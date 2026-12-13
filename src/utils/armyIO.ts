@@ -53,6 +53,32 @@ const isString = (value: unknown): value is string => typeof value === 'string';
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value);
 
+const isNonNegativeInteger = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0;
+
+/**
+ * Sanitize a model-count map (a unit's `composition` or a point tier's
+ * `composition`). Every count must be a non-negative integer; any other
+ * value (fractional, negative, non-finite, non-numeric) is dropped and
+ * counted so the caller can include it in the dropped-values warning.
+ * Unsafe keys are skipped silently, as elsewhere in this module.
+ */
+const sanitizeCountMap = (
+  value: Record<string, unknown>
+): { map: Record<string, number>; dropped: number } => {
+  const map: Record<string, number> = {};
+  let dropped = 0;
+  for (const [key, count] of Object.entries(value)) {
+    if (!isSafeKey(key)) continue;
+    if (isNonNegativeInteger(count)) {
+      map[key] = count;
+    } else {
+      dropped += 1;
+    }
+  }
+  return { map, dropped };
+};
+
 /** Coerce to a finite number if possible, else fall back to a string, else 0. */
 const numOrStr = (value: unknown): number | string => {
   if (isFiniteNumber(value)) return value;
@@ -282,13 +308,16 @@ const sanitizeModelGroups = (
   return { modelGroups, dropped };
 };
 
-const sanitizeUnitPointTier = (value: unknown): UnitPointTier | null => {
+const sanitizeUnitPointTier = (
+  value: unknown,
+  onDropped: (count: number) => void
+): UnitPointTier | null => {
   if (!isPlainObject(value)) return null;
-  const composition: Record<string, number> = {};
+  let composition: Record<string, number> = {};
   if (isPlainObject(value.composition)) {
-    for (const [key, v] of Object.entries(value.composition)) {
-      if (isSafeKey(key) && isFiniteNumber(v)) composition[key] = v;
-    }
+    const { map, dropped } = sanitizeCountMap(value.composition);
+    composition = map;
+    onDropped(dropped);
   }
   return {
     composition,
@@ -368,11 +397,9 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
   if (typeof raw.isWarlord === 'boolean') unit.isWarlord = raw.isWarlord;
 
   if (isPlainObject(raw.composition)) {
-    const composition: Record<string, number> = {};
-    for (const [key, value] of Object.entries(raw.composition)) {
-      if (isSafeKey(key) && isFiniteNumber(value)) composition[key] = value;
-    }
-    unit.composition = composition;
+    const { map, dropped: compositionDropped } = sanitizeCountMap(raw.composition);
+    unit.composition = map;
+    dropped += compositionDropped;
   }
 
   const { modelGroups, dropped: modelGroupsDropped } = sanitizeModelGroups(raw.modelGroups);
@@ -380,12 +407,16 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
   dropped += modelGroupsDropped;
 
   if (Array.isArray(raw.pointTiers)) {
+    let tierValuesDropped = 0;
     const { items: pointTiers, dropped: pointTiersDropped } = sanitizeEntries(
       raw.pointTiers,
-      sanitizeUnitPointTier
+      (entry) =>
+        sanitizeUnitPointTier(entry, (count) => {
+          tierValuesDropped += count;
+        })
     );
     unit.pointTiers = pointTiers;
-    dropped += pointTiersDropped;
+    dropped += pointTiersDropped + tierValuesDropped;
   }
 
   if (Array.isArray(raw.detachmentBonuses)) {
@@ -581,7 +612,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
 
   if (droppedNestedEntries > 0) {
     warnings.push(
-      `${droppedNestedEntries} malformed nested value${droppedNestedEntries === 1 ? '' : 's'} (inside a unit's modelGroups, pointTiers, options, weapons, or abilities) ${droppedNestedEntries === 1 ? 'was' : 'were'} invalid and ${droppedNestedEntries === 1 ? 'has' : 'have'} been dropped. The rest of the army imported normally.`
+      `${droppedNestedEntries} malformed nested value${droppedNestedEntries === 1 ? '' : 's'} (inside a unit's modelGroups, pointTiers, composition counts, options, weapons, or abilities) ${droppedNestedEntries === 1 ? 'was' : 'were'} invalid and ${droppedNestedEntries === 1 ? 'has' : 'have'} been dropped. The rest of the army imported normally.`
     );
   }
 
