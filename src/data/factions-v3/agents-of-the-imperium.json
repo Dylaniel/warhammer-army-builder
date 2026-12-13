@@ -7879,6 +7879,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-hunter-killer-missile",
+            "description": "Wargear: Hunter-killer missile",
+            "exclusiveWith": []
+          },
+          {
             "id": "hull-weapon-heavy-bolter",
             "description": "Hull weapon: Heavy bolter",
             "exclusiveWith": [
@@ -7932,6 +7937,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "lasgun-array",
           "heavy-bolter",
           "multi-laser"
@@ -11808,6 +11814,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "heavy-bolter",
           "immolation-flamers"
         ]

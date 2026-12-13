@@ -13324,6 +13324,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-heavy-weapons",
+            "description": "Wargear: Heavy Weapons",
+            "exclusiveWith": []
+          },
+          {
             "id": "hull-weapon-twin-shuriken-catapult",
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
@@ -28356,6 +28361,8 @@
           }
         ],
         "equippedWargear": [
+          "destructor",
+          "shuriken-pistol",
           "witchblade"
         ]
       }
@@ -31658,6 +31665,7 @@
         ],
         "equippedWargear": [
           "huskblade",
+          "shadow-field",
           "splinter-pistol"
         ]
       }

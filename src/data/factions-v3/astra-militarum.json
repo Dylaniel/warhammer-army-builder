@@ -35081,6 +35081,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-frame",
           "heavy-flamer"
         ]
       }
@@ -35212,6 +35213,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-frame",
           "twin-multi-laser"
         ]
       }

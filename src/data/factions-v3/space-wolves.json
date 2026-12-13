@@ -4227,6 +4227,7 @@
           }
         ],
         "equippedWargear": [
+          "crushing-teeth-and-claws",
           "iron-priest-hammer",
           "servo-arm"
         ]
@@ -6346,6 +6347,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
           "helfrost-destructor",
           "twin-stormstrike-missile-launcher",
           "two-skyhammer-missile-launchers"
@@ -6540,6 +6542,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
           "twin-lascannon",
           "twin-helfrost-cannon",
           "two-skyhammer-missile-launchers"
@@ -12432,6 +12435,7 @@
           }
         ],
         "equippedWargear": [
+          "crushing-teeth-and-claws",
           "relic-weapon",
           "bolt-pistol"
         ]
@@ -15728,6 +15732,7 @@
           }
         ],
         "equippedWargear": [
+          "crushing-teeth-and-claws",
           "bolt-pistol",
           "relic-weapon"
         ]

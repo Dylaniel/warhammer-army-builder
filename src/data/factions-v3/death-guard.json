@@ -1053,6 +1053,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "cerberus-neutron-pulse-array"
         ]
       }
@@ -1202,6 +1203,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [
+          {
+            "id": "wargear-havoc-launcher",
+            "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
           {
             "id": "pintle-weapon-combi-bolter",
             "description": "Pintle weapon: Combi-bolter",
@@ -1986,6 +1992,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-havoc-launcher",
+            "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
             "id": "pintle-weapon-combi-bolter",
             "description": "Pintle weapon: Combi-bolter",
             "exclusiveWith": [
@@ -2015,6 +2026,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "predator-twin-lascannon"
         ]
       }
@@ -2179,6 +2191,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-havoc-launcher",
+            "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
             "id": "pintle-weapon-combi-bolter",
             "description": "Pintle weapon: Combi-bolter",
             "exclusiveWith": [
@@ -2208,6 +2225,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "predator-autocannon"
         ]
       }
@@ -2335,6 +2353,11 @@
             "exclusiveWith": []
           },
           {
+            "id": "wargear-havoc-launcher",
+            "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
             "id": "pintle-weapon-combi-bolter",
             "description": "Pintle weapon: Combi-bolter",
             "exclusiveWith": [
@@ -2349,7 +2372,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks"
+        ]
       }
     },
     "pointTiers": [
@@ -2608,6 +2633,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
           "lascannon",
           "twin-heavy-bolter",
           "thunderhawk-cluster-bombs",
@@ -7040,6 +7066,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-feet",
           "twin-heavy-bolter",
           "anvilus-autocannon-battery"
         ]
@@ -7314,6 +7341,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "twin-falchion-volcano-cannon",
           "twin-heavy-bolter",
           "two-quad-lascannons"
@@ -7594,6 +7622,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-havoc-launcher",
+            "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
             "id": "frontal-weapon-twin-heavy-bolter",
             "description": "Frontal weapon: Twin heavy bolter",
             "exclusiveWith": [
@@ -7683,6 +7716,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "demolisher-cannon",
           "fellblade-accelerator-cannon",
           "twin-heavy-bolter",
@@ -7872,6 +7906,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
           "twin-avenger-bolt-cannon",
           "two-twin-autocannons",
           "two-twin-hellstrike-launchers"
@@ -11205,6 +11240,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "autocannon",
           "two-heavy-bolters",
           "kratos-battlecannon"
@@ -11440,6 +11476,11 @@
             "exclusiveWith": []
           },
           {
+            "id": "wargear-storm-bolter",
+            "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
             "id": "additional-weapon-heavy-bolter",
             "description": "Additional weapon: Heavy bolter",
             "exclusiveWith": [
@@ -11491,6 +11532,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "quad-launcher",
           "two-twin-volkite-culverins"
         ]
@@ -11682,6 +11724,11 @@
             "exclusiveWith": []
           },
           {
+            "id": "wargear-storm-bolter",
+            "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
             "id": "wargear-explorator-augury-web",
             "description": "Wargear: Explorator augury web",
             "exclusiveWith": []
@@ -11724,6 +11771,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "twin-lascannon"
         ]
       }
@@ -12005,6 +12053,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-feet",
           "grav-flux-bombard",
           "two-heavy-flamers"
         ]
@@ -13754,6 +13803,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "siege-melta-array",
           "skyreaper-battery",
           "two-heavy-flamers",
@@ -17187,6 +17237,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "plagueburst-mortar",
           "heavy-slugger",
           "2-entropy-cannons"
@@ -17997,6 +18048,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-feet",
           "heavy-plasma-cannon"
         ]
       }
@@ -18274,6 +18326,11 @@
             "exclusiveWith": []
           },
           {
+            "id": "wargear-storm-bolter",
+            "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
             "id": "sponsons-two-heavy-bolters",
             "description": "Sponsons: Two heavy bolters",
             "exclusiveWith": [
@@ -18289,6 +18346,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "heavy-bolter",
           "herakles-pattern-autocannon",
           "two-heavy-bolters"
@@ -18445,6 +18503,11 @@
             "exclusiveWith": []
           },
           {
+            "id": "wargear-storm-bolter",
+            "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
             "id": "sponsons-two-heavy-bolters",
             "description": "Sponsons: Two heavy bolters",
             "exclusiveWith": [
@@ -18460,6 +18523,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "heavy-bolter",
           "punisher-rotary-cannon",
           "two-heavy-bolters"
@@ -18616,6 +18680,11 @@
             "exclusiveWith": []
           },
           {
+            "id": "wargear-storm-bolter",
+            "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
             "id": "sponsons-two-heavy-bolters",
             "description": "Sponsons: Two heavy bolters",
             "exclusiveWith": [
@@ -18631,6 +18700,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "heavy-bolter",
           "venator-neutron-laser",
           "two-heavy-bolters"
@@ -19637,6 +19707,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "twin-heavy-bolter",
           "two-quad-lascannons"
         ]
@@ -19861,6 +19932,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
           "vengeance-launcher",
           "twin-heavy-bolter",
           "two-twin-hellstrike-launchers"
@@ -21185,6 +21257,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "dreadhammer-siege-cannon"
         ]
       }

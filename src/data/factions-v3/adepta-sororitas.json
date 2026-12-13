@@ -1648,6 +1648,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "heavy-bolter",
           "castigator-autocannons"
         ]
@@ -3719,6 +3720,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "heavy-bolter",
           "exorcist-missile-launcher"
         ]
@@ -4504,6 +4506,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "heavy-bolter",
           "immolation-flamers"
         ]
@@ -8071,6 +8074,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "storm-bolter",
           "dozer-ram",
           "repressor-twin-heavy-flamer"

@@ -102,6 +102,8 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber-array",
           "command-uplink"
         ]
       }
@@ -246,6 +248,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
           "cognis-heavy-stubber",
           "heavy-phosphor-blaster",
           "twin-cognis-lascannon",
@@ -369,6 +372,8 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber-array",
           "command-uplink"
         ]
       }
@@ -7260,6 +7265,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-hull",
           "cognis-heavy-stubber",
           "disruptor-missile-launcher",
           "belleros-energy-cannon"

@@ -1659,6 +1659,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "heavy-rail-rifle-heavy-rail-rifle",
             "description": "Heavy rail rifle: Heavy rail rifle",
             "exclusiveWith": [
@@ -2752,6 +2757,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "support-systems-1-4-battlesuit-support-system",
             "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
@@ -3420,6 +3430,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "support-systems-1-4-battlesuit-support-system",
             "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
@@ -4061,6 +4076,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "support-systems-1-4-battlesuit-support-system",
             "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
@@ -4566,6 +4586,11 @@
         "maxQuantity": 5,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "support-systems-1-4-battlesuit-support-system",
             "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
@@ -4735,6 +4760,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [
+          {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
           {
             "id": "support-systems-1-4-battlesuit-support-system",
             "description": "Support Systems (1-4): Battlesuit support system",
@@ -5011,6 +5041,11 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "weapons-plasma-rifle",
             "description": "Weapons: Plasma rifle",
             "exclusiveWith": [
@@ -5044,6 +5079,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [
+          {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
           {
             "id": "weapons-missile-pod",
             "description": "Weapons: Missile pod",
@@ -5191,6 +5231,11 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "weapons-burst-cannon",
             "description": "Weapons: Burst cannon",
             "exclusiveWith": [
@@ -5226,6 +5271,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [
+          {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
           {
             "id": "weapons-burst-cannon",
             "description": "Weapons: Burst cannon",
@@ -6220,7 +6270,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "honour-stave",
           "hover-drone"
@@ -11434,6 +11490,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
+          {
             "id": "wargear-semi-automatic-grenade-launcher",
             "description": "Wargear: Semi-automatic grenade launcher",
             "exclusiveWith": []
@@ -13399,6 +13460,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [
+          {
+            "id": "wargear-drones-0-2",
+            "description": "Wargear: Drones (0-2)",
+            "exclusiveWith": []
+          },
           {
             "id": "wargear-pulse-pistol",
             "description": "Wargear: Pulse pistol",

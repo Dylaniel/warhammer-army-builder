@@ -121,6 +121,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-bulk",
           "twin-tesla-destructor",
           "gauss-cannon"
         ]
@@ -11205,6 +11206,7 @@
           }
         ],
         "equippedWargear": [
+          "armoured-bulk",
           "tesseract-singularity-chamber",
           "two-tesla-cannons"
         ]
