@@ -47,7 +47,7 @@ Spawn by role type, so the role is built into the agent: `openforge-implementer`
 
 Every brief contains:
 
-1. **Role and branch:** one line restating the role, and the branch to work on.
+1. **Role and branch:** one line restating the role, and the branch to work on. Keep it even though sub-agents do see `CLAUDE.md`: a probe given no brief (task 7.5) received `CLAUDE.md` and the memory index but was only "not certain" it was a sub-agent.
 2. **Task and acceptance criteria:** what done looks like, in testable terms.
 3. **Scope:** the files in scope, and explicitly what is out of scope.
 4. **Required reading:** only what the task needs, e.g. `src/data/README.md` for data work, `.agents/TABLETOP_RULES.md` for rules logic, `.agents/RUNBOOK.md` if it runs the app. Point to the runbook; don't paste it.

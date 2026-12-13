@@ -15,6 +15,7 @@
 | 6.5 Warlord warning | `7e0277f` | Orchestrator diff and build review plus sub-agent runtime check; adversarial QA waived (small UI change). |
 | 6.6 BSData pipeline & hydration | `e247d27` | Loop 1 adversarial QA passed (two fresh testers); follow-ups became 6.13–6.15. |
 | 6.10 Abilities below composition | `c210349` | Orchestrator source-order and build check plus sub-agent runtime check; adversarial QA waived. |
+| 7.5 Verify role wiring | docs only, 2026-12-13 | Orchestrator check plus a no-tools Haiku probe; no code, so no review or QA. |
 
 ---
 
@@ -197,3 +198,12 @@
 
 - [x] **6.10 Move Abilities below Composition & Wargear**
   - Owner request: in the unit detail view, Abilities pushed Composition and Wargear Options below the fold. Abilities is now the last section, rendered as a third accordion matching the two above it and defaulted open so nothing previously visible became hidden. Verified order: stat block → weapons → Unit Composition → Wargear Options → Abilities.
+
+---
+
+## Phase 7 — Process & Infrastructure (completed tasks)
+
+- [x] **7.5 Verify role wiring in a fresh session** *(2026-12-13, orchestrator only, no code)*
+  - A fresh orchestrator session identified its role from `CLAUDE.md` and `.agents/ORCHESTRATOR.md`, and `openforge-implementer`, `openforge-reviewer` and `openforge-qa` were listed as agent types.
+  - A Haiku `general-purpose` sub-agent told nothing about its role, with no tools, reported that its context contained `CLAUDE.md` (it quoted the first heading) and the memory index (it quoted the first entry, which tells sub-agents to ignore the orchestrator notes). It said it was "not certain" but believed it was a sub-agent, and that the orchestrator-only memory notes did not apply to it.
+  - Outcome: sub-agents do receive `CLAUDE.md` and do not adopt the orchestrator's notes. The role line in every brief stays mandatory anyway, since the unbriefed probe was unsure of its role (`ORCHESTRATOR.md`, Briefing).
