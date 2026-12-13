@@ -17,6 +17,7 @@
 | 6.6 BSData pipeline & hydration | `e247d27` | Loop 1 adversarial QA passed (two fresh testers); follow-ups became 6.13–6.15. |
 | 6.7 Army import/export via JSON | merged 2026-12-13 | Review REQUEST_CHANGES, fixed, re-review APPROVE; QA Pass 1 failed (6 defects), Loop 1 re-verify passed D1–D6 but found New-1, Loop 2 passed; CI green on the merged tip. |
 | 6.10 Abilities below composition | `c210349` | Orchestrator source-order and build check plus sub-agent runtime check; adversarial QA waived. |
+| 6.12 Chapter rosters include base Space Marines | `55dfcc2` | Review APPROVE; CI green on `c96225b`; runtime QA passed (every picker category for 5 chapters plus 3 unchanged factions matched the composed data, Black Templars same-id replacements, army round trip, rapid switching). |
 | 6.13 T'au Empire never loads | `da64395` | Review APPROVE (Haiku); QA waived (review-only gate); orchestrator runtime check: a T'au army's Battleline picker lists Breacher Team and Strike Team. |
 | 7.1 CI workflow | merged 2026-12-13 | Review APPROVE (Haiku); first GitHub Actions run passed every step on Linux (run 49104553943). |
 | 7.3 Gemini example out of the build | merged 2026-12-13 | Low-tier rename: CI passed on the branch; orchestrator tsc and lint check. |
@@ -212,6 +213,11 @@
 
 - [x] **6.10 Move Abilities below Composition & Wargear**
   - Owner request: in the unit detail view, Abilities pushed Composition and Wargear Options below the fold. Abilities is now the last section, rendered as a third accordion matching the two above it and defaulted open so nothing previously visible became hidden. Verified order: stat block → weapons → Unit Composition → Wargear Options → Abilities.
+
+- [x] **6.12 BUG (MAJOR): chapter factions shipped without the core Space Marine roster** *(merged 2026-12-13)*
+  - Black Templars, Blood Angels, Dark Angels, Deathwatch and Space Wolves each shipped only their own datasheets, so their armies couldn't add Intercessors, Terminators or a basic Captain. Rather than copy the 3.4 MB base file into each chapter, `useFactionUnits` now composes a chapter's roster at load time: base `space-marines.json`, minus the units BSData hides for that chapter, plus the chapter's own units, which replace a base unit with the same id. `parse-bsdata.ts` generates the exclusions into `src/data/chapterOverlays.json` from the base catalogue's `instanceOf primary-catalogue` hide modifiers; `composeChapterRoster` (`src/utils/chapterRoster.ts`) stamps each unit with the chapter's faction name so the picker's faction filter keeps them.
+  - Totals: Black Templars 163 (15 excluded, 20 own, 9 replacing base units), Blood Angels 185, Dark Angels 177, Deathwatch 158 (11 excluded, e.g. no Tactical or Scout Squad), Space Wolves 196. The 27 faction data files were unchanged.
+  - QA: every picker category matched the composed data for all five chapters, Space Marines, Orks and T'au were unchanged, Black Templars same-id units showed the chapter's version, a Black Templars army priced, saved, exported and re-imported correctly, and rapid army and faction switching never showed a stale roster.
 
 - [x] **6.13 BUG (MAJOR): T'au Empire never loads** *(found by 6.6 QA; merged 2026-12-13)*
   - `useFactionUnits.ts` turned `T'au Empire` into `t'au-empire`, but the data file is `t-au-empire.json`. New `getFactionDataSlug` in `unitUtils.ts` collapses every run of non-alphanumeric characters to one dash; a script confirmed all 27 `SUPPORTED_FACTIONS` resolve to a `factions-v3` file, and a runtime check showed T'au units in the picker.
