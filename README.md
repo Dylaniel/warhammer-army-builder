@@ -40,3 +40,11 @@ Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.
 ## Working on this repo
 
 AI agents start with `CLAUDE.md`, which says which guide applies to them. Contributors should read `.agents/AGENTS.md` before changing anything, and `tasks/tasks.md` for what is in flight.
+
+## Licence
+
+Copyright (C) 2025–2026 Dylaniel.
+
+OpenForge's source code is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See [`LICENSE`](LICENSE) for the full text.
+
+The licence covers this project's own code only. Warhammer 40,000 names, rules text and datasheet content are the property of Games Workshop, and the unit data derived from the BSData community catalogues is subject to that project's own terms; neither is licensed here.
