@@ -97,14 +97,15 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - So a Blood Angels army today cannot add Intercessors, Terminators, a basic Captain, or any core unit; the picker offers only Death Company / Sanguinor / Dante and similar. Five of 27 factions are effectively unusable for real list-building.
   - Fix direction: model a chapter as `base Space Marines roster + chapter overlay` rather than as a standalone faction, which resolves 6.11 and 6.12 together.
 
-- [ ] **6.13 BUG (MAJOR): T'au Empire never loads** *(found by 6.6 QA)*
-  - `useFactionUnits.ts` (~line 33) turns `T'au Empire` into `t'au-empire`, but the data file is `t-au-empire.json`, so every category in a T'au army is empty. Normalize the apostrophe and confirm the other 26 factions still resolve.
+- [x] **6.13 BUG (MAJOR): T'au Empire never loads** *(found by 6.6 QA)* — *merged 2026-12-13; archive after the runtime spot check*
+  - `useFactionUnits.ts` turned `T'au Empire` into `t'au-empire`, but the data file is `t-au-empire.json`. Fixed in `74f6e90`: new `getFactionDataSlug` in `unitUtils.ts`; a script confirmed all 27 `SUPPORTED_FACTIONS` resolve to a `factions-v3` file.
+  - Review: APPROVE (Haiku reviewer). QA waived (review-only gate). Still to do: an orchestrator runtime spot check that a T'au army's unit picker fills, once the browser is free of 6.7 QA.
 
 - [ ] **6.14 BUG (MAJOR): saved armies can be wiped on app start** *(found by 6.6 QA)*
   - `OpenForgeApp.tsx` (~lines 33-37): the save effect runs on mount while `armies` is still the initial `[]`, before the load effect has applied, and can overwrite a saved roster. Skip saving until the initial load has happened. (The 6.7 branch wraps the save in try/catch but does not fix this.)
 
 - [ ] **6.15 Small fixes bundle** *(minor, from 6.6 QA)*
-  - Unused `getAllUnits` / `getUnitsByRole` / `getUnitById` in `unitUtils.ts`: delete or document. Fractional composition counts (e.g. `3.7x`) pass validation. A unit zeroed to 0 models still costs its cheapest tier — confirm whether the round-up decision covers this. `toFinitePoints` accepts negative and scientific-notation totals. `scripts/hydrate-units.js` help text says `units.json` but it writes to `src/data/factions/`.
+  - Unused `getAllUnits` / `getUnitsByRole` / `getUnitById` in `unitUtils.ts`: delete or document. Fractional composition counts (e.g. `3.7x`) pass validation. A unit zeroed to 0 models still costs its cheapest tier — confirm whether the round-up decision covers this. `toFinitePoints` accepts negative and scientific-notation totals. `scripts/hydrate-units.js` help text says `units.json` but it writes to `src/data/factions/`, and its `toKebabCase` deletes apostrophes (`tau-empire`) where the app's `getFactionDataSlug` dashes them (`t-au-empire`); it only writes the legacy directory, so align or retire it.
 
 ---
 
