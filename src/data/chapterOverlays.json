@@ -1,0 +1,55 @@
+{
+  "Black Templars": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": [
+      "gladiator-lancer",
+      "gladiator-reaper",
+      "gladiator-valiant",
+      "impulsor",
+      "land-raider-crusader",
+      "librarian",
+      "librarian-in-phobos-armour",
+      "librarian-in-terminator-armour",
+      "librarian-on-bike-legends",
+      "librarian-with-jump-pack-legends",
+      "librarius-adept-crucible",
+      "repulsor",
+      "repulsor-executioner",
+      "sternguard-veteran-squad",
+      "terminator-squad"
+    ]
+  },
+  "Blood Angels": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Dark Angels": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Deathwatch": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": [
+      "assault-squad-legends",
+      "assault-squad-with-jump-packs-legends",
+      "devastator-squad",
+      "land-speeder-storm-legends",
+      "relic-terminator-squad-legends",
+      "scout-bike-squad-legends",
+      "scout-sniper-squad-legends",
+      "scout-squad",
+      "tactical-squad",
+      "terminator-assault-squad",
+      "terminator-squad"
+    ]
+  },
+  "Space Wolves": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": [
+      "apothecary",
+      "apothecary-biologis",
+      "devastator-squad",
+      "tactical-squad"
+    ]
+  }
+}

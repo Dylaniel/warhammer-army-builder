@@ -25,14 +25,14 @@ The dev server, the browser profile and `localStorage` are shared. Two agents dr
 
 ## Type-check, lint and build
 
-- For checking code, prefer `npx tsc --noEmit` and `npx next lint`.
+- For checking code, prefer `npx tsc --noEmit` and `npx next lint --max-warnings 0`.
 - **Don't run `npm run build` while the dev server is running.** They share `.next`, and building corrupts it, giving spurious 500 errors and `ENOENT routes-manifest.json`. If that happens: stop the preview, delete `.next`, and restart the preview.
-- **Expected baseline:** exactly one lint warning, `src/components/BattleModeTab.tsx:98` `@typescript-eslint/no-explicit-any`. Anything else is new.
+- **Lint must be clean:** zero warnings and zero errors. CI fails on any warning (task 7.6).
 
 ## CI
 
-- GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `npx tsc --noEmit`, `npx next lint` and `npm run build` on Linux for every push to `main` or a `task-*` branch, and for pull requests to `main`.
-- Lint warnings don't fail the job; only errors do.
+- GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `npx tsc --noEmit`, `npx next lint --max-warnings 0` and `npm run build` on Linux for every push to `main` or a `task-*` branch, and for pull requests to `main`.
+- Any lint warning fails the job, as does any error.
 - The repository is public, so the result of a branch's latest run can be read without signing in:
   `curl -s "https://api.github.com/repos/Dylaniel/warhammer-army-builder/actions/runs?branch=<branch>&per_page=1"` (look at `head_sha`, `status` and `conclusion`).
 

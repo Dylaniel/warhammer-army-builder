@@ -2,12 +2,16 @@ import { useState, useEffect } from 'react';
 import { Unit } from '../types/army';
 import genericUnits from '../data/units.json';
 import { getFactionDataSlug } from '../utils/unitUtils';
+import { composeChapterRoster, getChapterOverlay } from '../utils/chapterRoster';
 
 interface UseFactionUnitsResult {
   units: Unit[];
   loading: boolean;
   error: Error | null;
 }
+
+/** Faction JSON is generated to match `Unit`; the imported literal types are too wide to check structurally. */
+const toUnits = (data: unknown): Unit[] => data as Unit[];
 
 export function useFactionUnits(faction: string): UseFactionUnitsResult {
   const [units, setUnits] = useState<Unit[]>([]);
@@ -33,15 +37,28 @@ export function useFactionUnits(faction: string): UseFactionUnitsResult {
         // Normalize the faction name to match the JSON file name (e.g., "T'au Empire" -> "t-au-empire")
         const normalizedFaction = getFactionDataSlug(faction);
 
-        let factionUnits = [];
+        let factionUnits: Unit[] = [];
         try {
-          // Fallback to static if dynamic is breaking Next.js client bundling
-          if (normalizedFaction === 'space-marines') {
+          const overlay = getChapterOverlay(faction);
+          if (overlay !== undefined) {
+            // Chapter: base roster minus units hidden for it, plus the chapter's own units
+            const baseData = await import(
+              `../data/factions-v3/${getFactionDataSlug(overlay.baseFaction)}.json`
+            );
+            const chapterData = await import(`../data/factions-v3/${normalizedFaction}.json`);
+            factionUnits = composeChapterRoster(
+              toUnits(baseData.default || baseData),
+              toUnits(chapterData.default || chapterData),
+              overlay.excludedBaseUnitIds,
+              faction
+            );
+          } else if (normalizedFaction === 'space-marines') {
+            // Fallback to static if dynamic is breaking Next.js client bundling
             const data = await import('../data/factions-v3/space-marines.json');
-            factionUnits = data.default || data;
+            factionUnits = toUnits(data.default || data);
           } else {
             const factionData = await import(`../data/factions-v3/${normalizedFaction}.json`);
-            factionUnits = factionData.default || factionData;
+            factionUnits = toUnits(factionData.default || factionData);
           }
         } catch (importError) {
           console.warn(`Could not load specific data for faction: ${faction}`, importError);
