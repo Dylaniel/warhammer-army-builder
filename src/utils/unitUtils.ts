@@ -35,6 +35,19 @@ export const SUPPORTED_FACTIONS = [
 ];
 
 /**
+ * Convert a faction name into its factions-v3 data file slug, e.g.
+ * "T'au Empire" -> "t-au-empire" and "Space Marines" -> "space-marines".
+ * Lowercases, collapses every run of non-alphanumeric characters to a
+ * single "-", and trims leading and trailing "-".
+ */
+export const getFactionDataSlug = (faction: string): string => {
+  return faction
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+};
+
+/**
  * Get all available generic units (from units.json)
  */
 export const getAllUnits = (): Unit[] => {

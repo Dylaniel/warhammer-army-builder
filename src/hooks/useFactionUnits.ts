@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Unit } from '../types/army';
 import genericUnits from '../data/units.json';
+import { getFactionDataSlug } from '../utils/unitUtils';
 
 interface UseFactionUnitsResult {
   units: Unit[];
@@ -29,8 +30,8 @@ export function useFactionUnits(faction: string): UseFactionUnitsResult {
       setError(null);
 
       try {
-        // Normalize the faction name to match the JSON file name (e.g., "Space Marines" -> "space-marines")
-        const normalizedFaction = faction.toLowerCase().replace(/\s+/g, '-');
+        // Normalize the faction name to match the JSON file name (e.g., "T'au Empire" -> "t-au-empire")
+        const normalizedFaction = getFactionDataSlug(faction);
 
         let factionUnits = [];
         try {
