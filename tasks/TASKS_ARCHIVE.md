@@ -22,6 +22,7 @@
 | 6.14 Saved armies wiped on app start | `bc37a0f` | Review APPROVE; CI green on `afa30d3`; runtime QA passed: the premature `"[]"` write seen on `main` is gone, 10 reloads byte-identical, every later change persists. |
 | 7.1 CI workflow | merged 2026-12-13 | Review APPROVE (Haiku); first GitHub Actions run passed every step on Linux (run 49104553943). |
 | 7.3 Gemini example out of the build | merged 2026-12-13 | Low-tier rename: CI passed on the branch; orchestrator tsc and lint check. |
+| 7.4 Split oversized components | merged 2026-12-13 | Review APPROVE; CI green on `7ef75ac`; runtime QA passed: `innerText` and normalised `innerHTML` identical to `main` in 102 of 102 views, plus warlord, counters, export fallback and Battle Mode re-checked. |
 | 7.5 Verify role wiring | docs only, 2026-12-13 | Orchestrator check plus a no-tools Haiku probe; no code, so no review or QA. |
 | 7.6 Lint warnings fail CI | `fbd244c` | Review APPROVE (Haiku); CI green on the branch tip (run 49107306793); orchestrator re-ran tsc and lint with `--max-warnings 0` on the merge. |
 
@@ -239,6 +240,9 @@
 
 - [x] **7.3 Take `geminiUnitInterfacesExample.ts` out of the build** *(2026-12-13)*
   - Moved unchanged (100% rename) to `docs/archive/geminiUnitInterfacesExample.ts.txt`, so `tsc` and the build no longer compile it. Nothing imported it. Older docs that name the root path are left as history.
+
+- [x] **7.4 Split oversized components** *(merged 2026-12-13)*
+  - `ArmyDetailTab.tsx` went from 730 to about 280 lines and `UnitDetailTab.tsx` from 446 to 157, split into `ArmyTopBar`, `ArmyHeaderCard`, `WarlordWarningBanner`, `ExportArmyControl`, `CategorySection`, `AvailableUnitRow`, `ArmyUnitRow`, `UnitStatsCard`, `StatGrid`, `UnitCompositionSection`, `ModelGroupCounter`, `UnitWargearSection` and `UnitAbilitiesSection`, with the category-to-role mapping moved to `src/utils/armyCategories.ts`. No behaviour change: QA compared the same seeded armies on `main` and the branch and found identical text and markup. Five components are still over the ~150-line guideline (listed in `AGENTS.md`).
 
 - [x] **7.5 Verify role wiring in a fresh session** *(2026-12-13, orchestrator only, no code)*
   - A fresh orchestrator session identified its role from `CLAUDE.md` and `.agents/ORCHESTRATOR.md`, and `openforge-implementer`, `openforge-reviewer` and `openforge-qa` were listed as agent types.
