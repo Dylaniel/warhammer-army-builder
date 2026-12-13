@@ -27,7 +27,7 @@ These rules govern all AI-assisted work in this repository. They are **living st
 - **Export types from `src/types/`** — never inline complex type definitions inside component files. The canonical source of truth for domain shapes is `army.ts`.
 - **Component files are for rendering only.** Business logic (point calculations, validation, unit lookups) belongs in `src/utils/`. Do not duplicate logic already present in `unitUtils.ts`.
 - **Components use default exports** (`export default function ArmyDetailTab`), matching the existing codebase. Small helper components used only inside one file stay unexported. Don't convert existing files.
-- Keep components **focused and flat**. If a component exceeds ~150 lines it almost certainly needs to be split. Known violations: `ArmyDetailTab.tsx` (730 lines) and `UnitDetailTab.tsx` (446), scheduled for splitting in task 7.4. Don't make them bigger: put new sub-components in their own files.
+- Keep components **focused and flat**. If a component exceeds ~150 lines it almost certainly needs to be split. Still over it after the 7.4 split: `ArmyDetailTab.tsx` and `NewArmyModal.tsx` (about 280 lines each), `BattleModeTab.tsx` (207), `OpenForgeTab.tsx` (196), `EditArmyModal.tsx` (168) and `UnitDetailTab.tsx` (157). Don't make them bigger: put new sub-components in their own files.
 
 ```typescript
 // ✅ DO: typed props, logic delegated to utils

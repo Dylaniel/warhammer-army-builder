@@ -1,0 +1,32 @@
+import React from 'react';
+import { Army } from '../types/army';
+import ExportArmyControl from './ExportArmyControl';
+
+interface ArmyHeaderCardProps {
+  army: Army;
+  onEdit: () => void;
+}
+
+export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
+  return (
+    <div
+      className="bg-gray-800 dark:bg-gray-800 bg-gray-100 rounded-lg p-4 mb-4"
+      style={{ boxShadow: '0 0 0 2px #000' }}
+    >
+      <div className="flex justify-between items-start mb-1">
+        <h2 className="text-lg font-bold uppercase text-white pr-2">{army.armyName}</h2>
+        <div className="flex items-center gap-2 flex-shrink-0">
+          <ExportArmyControl army={army} />
+          <button
+            onClick={onEdit}
+            className="px-2 py-1 bg-blue-600 text-xs rounded text-white hover:bg-blue-700 transition-colors"
+          >
+            Edit
+          </button>
+        </div>
+      </div>
+      <div className="text-sm mb-1 text-gray-300">Faction: {army.faction}</div>
+      <div className="text-sm mb-1 text-gray-300">Detachment: {army.detachment}</div>
+    </div>
+  );
+}
