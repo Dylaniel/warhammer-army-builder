@@ -11,8 +11,8 @@ These rules govern all AI-assisted work in this repository. They are **living st
 - **Prefer explicit types over inference** for all function signatures, props, and data-shape boundaries. `any` is banned; use `unknown` and narrow it.
 - **Export types from `src/types/`** — never inline complex type definitions inside component files. The canonical source of truth for domain shapes is `army.ts`.
 - **Component files are for rendering only.** Business logic (point calculations, validation, unit lookups) belongs in `src/utils/`. Do not duplicate logic already present in `unitUtils.ts`.
-- Use **named exports** for components, not default where avoidable. Default exports are acceptable only for Next.js page/layout files required by the framework.
-- Keep components **focused and flat**. If a component exceeds ~150 lines it almost certainly needs to be split.
+- **Components use default exports** (`export default function ArmyDetailTab`), matching the existing codebase. Small helper components used only inside one file stay unexported. Don't convert existing files.
+- Keep components **focused and flat**. If a component exceeds ~150 lines it almost certainly needs to be split. Known violations: `ArmyDetailTab.tsx` (730 lines) and `UnitDetailTab.tsx` (446), scheduled for splitting in task 7.4. Don't make them bigger: put new sub-components in their own files.
 
 ```typescript
 // ✅ DO: typed props, logic delegated to utils
@@ -23,7 +23,7 @@ interface UnitCardProps {
   selectedOptions: string[];
 }
 
-export function UnitCard({ unit, selectedOptions }: UnitCardProps) {
+export default function UnitCard({ unit, selectedOptions }: UnitCardProps) {
   const points = calculateUnitPoints(unit, selectedOptions);
   // ...
 }
@@ -38,49 +38,31 @@ export default function UnitCard({ unit, opts }: any) {
 
 - **Tailwind utility classes only** — no inline `style={{}}` objects except for truly dynamic values that Tailwind cannot express (e.g. pixel-precise `gridTemplateRows`). See `OpenForgeApp.tsx` for the current approved exception pattern.
 - Do not introduce a new CSS file unless absolutely necessary. The project uses Tailwind; keep it that way.
-- Theme-aware styling uses the `useTheme()` hook from `ThemeContext.tsx`. Never hardcode light/dark color values — always branch on `theme`.
+- **Theme with Tailwind `dark:` variants.** `ThemeContext` puts a `dark` or `light` class on the page root and Tailwind is configured with `darkMode: 'class'`, so write `bg-gray-100 dark:bg-gray-800`. Use the `useTheme()` hook only to read or toggle the theme, or where a value can't be a Tailwind class (e.g. the inline grid styles in `OpenForgeApp.tsx`).
 
 ---
 
 ## 2. Data Layer — `src/data/` and `src/types/`
 
-### The `units.json` Schema
+### Where unit data lives
 
-Every entry in `src/data/units.json` **must** conform to the `Unit` interface in `src/types/army.ts`. Before adding or modifying a unit entry, verify all fields are present and correctly typed:
+Read `src/data/README.md` before any data work. In short: **`src/data/factions-v3/` is the live unit data.** `factions/` and `factions-v2/` are history: don't edit them or use them as a reference for current shapes. `src/data/units.json` holds only the deliberate `Max Point Tester` fixture.
+
+### Unit shape
+
+The source of truth is `src/types/army.ts`, with `.agents/TABLETOP_RULES.md` for the game rules behind it. A unit is a container of **model groups**:
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | `string` | kebab-case, globally unique, e.g. `"sm-infernus-squad"` |
-| `name` | `string` | Display name, Title Case |
-| `faction` | `string` | Must match the faction string used on the `Army` object |
-| `role` | `UnitRole` | One of the enum values in `army.ts` |
-| `basePoints` | `number` | Base cost with no options applied |
-| `stats` | `UnitStats` | All six stat fields required |
-| `options` | `UnitOption[]` | Empty array `[]` is valid; never omit the key |
-| `weapons` | `Weapon[]` | All weapon fields required per `Weapon` interface |
-| `abilities` | `string[]` | Empty array `[]` is valid; never omit the key |
+| `id` | `string` | kebab-case, unique within its faction file, e.g. `"intercessor-squad"` |
+| `name`, `faction` | `string` | `faction` must match the string on the `Army` |
+| `role` | `UnitRole` | One of the enum values in `army.ts` (`"HQ"`, `"TROOPS"`, …) |
+| `modelGroups` | `Record<string, ModelGroup>` | Each group has its own stats and `minQuantity` / `maxQuantity` |
+| `pointTiers` | `UnitPointTier[]` | Priced configurations: a `composition` (group id → count) plus `points` |
+| `weapons`, `abilities`, `options` | arrays | Empty `[]` is valid; never omit the key. Rules text verbatim from the source |
+| `composition` | `Record<string, number>` | Only on units inside a saved army, keyed by model-group id |
 
-```jsonc
-// ✅ DO: complete, schema-valid entry
-{
-  "id": "sm-infernus-squad",
-  "faction": "Space Marines",
-  "role": "TROOPS",
-  "basePoints": 90,
-  "stats": { "movement": 6, "toughness": 4, "save": "3+", "wounds": 2, "leadership": "6+", "objectiveControl": 1 },
-  "options": [],
-  "weapons": [{ "id": "bolt-pistol", "name": "Bolt Pistol", "type": "Pistol", ... }],
-  "abilities": ["Incendiary Terror"]
-}
-
-// ❌ DON'T: missing keys, wrong role casing, bad stat types
-{
-  "id": "infer-sq",
-  "role": "Troops",    // wrong — must be "TROOPS"
-  "save": 3,           // wrong — should be "3+" per existing convention
-  "abilities": null    // wrong — must be an array, even if empty
-}
-```
+`stats`, `profiles` and `pointsTiers` are deprecated legacy fields, and `basePoints` is only a fallback for units without `pointTiers`; don't build new features on them. Points are tier-based by total model count, never per model.
 
 ### Type Evolution
 
@@ -137,25 +119,36 @@ Every commit made by an AI agent in this repository must follow this format:
 
 - **Commit atomically.** One logical change per commit. Do not bundle unrelated edits.
 - **Always stage specific files** (`git add <file> <file>`). Never `git add .` or `git add -A` without first running `git status` to verify exactly what is staged.
-- The `[Model: ...]` line is the **final line** of every commit message. It records which model authored the commit for traceability — it is not an assertion of correctness. **Include as many details as possible** in the model name (e.g., `[Model: Google Gemini 3.1 Pro (High)]` or `[Model: Anthropic Claude Sonnet 4.6 (Thinking)]`). This convention should be the standard always.
-- Human reviewers must verify AI-authored changes before merging to main.
+- The `[Model: ...]` line is the **final line** of every commit message. It records which model authored the commit for traceability — it is not an assertion of correctness. Name the model that actually did the work at the time, e.g. `[Model: Claude Sonnet 5]` (see model currency in the routing policy, §0).
+- Code changes are reviewed before they merge: see §7 (Code Review Gate).
 - **Zero Uncommitted Changes (Orchestrator Hygiene):** The Lead Orchestrator must never conclude its execution cycle with an unclean working directory. Immediately before shutting down, the Orchestrator must run `git status`. If any modifications exist (including updates to `AGENTS.md` or other configuration files), the Orchestrator must stage, commit, and push them to the remote repository.
 
 ```bash
 # ✅ DO: targeted staging, atomic commit, model tag
 git status
-git add src/data/units.json scripts/hydrate-units.js
-git commit -m "feat: add hydrate-units script and Infernus Squad data entry
+git add src/utils/armyIO.ts src/components/NewArmyModal.tsx
+git commit -m "feat: add Import Army from JSON flow to army creation
 
-Adds standalone Node.js utility to parse Warhammer datasheet text
-and safely append normalized unit objects to src/data/units.json.
+Parses and validates pasted army JSON in src/utils/armyIO.ts and
+adds the import textarea to NewArmyModal.
 
-[Model: Anthropic Claude Sonnet 4.6 (Thinking)]"
+[Model: Claude Sonnet 5]"
 
 # ❌ DON'T: bulk-stage, vague message, no model tag
 git add .
 git commit -m "stuff"
 ```
+
+### What needs a pull request
+
+| Change | Route |
+|---|---|
+| Docs only (`.md` files: `AGENTS.md`, `tasks.md`, the archive, READMEs) | Commit directly to `main`; no PR |
+| Anything touching code, data, scripts, dependencies or config (`src/`, `src/data/`, `scripts/`, `package.json` and lockfile, `tsconfig.json`, `.gitattributes`, lint or build config) | A sub-agent implements it on a task branch, and it merges through the review gate in §7 |
+
+- **The orchestrator plans and coordinates; it does not implement.** It never authors code changes or opens pull requests as part of its own work.
+- **Case-by-case exception:** the owner may tell the orchestrator in chat to make a specific small change itself instead of spawning a sub-agent. That permission covers only the change named, does not carry over to later changes, and the change still follows the routing in the table above.
+- **Until PR enforcement is set up** (tasks 7.1 and 7.2: CI and branch protection), code changes still go through a task branch and the §7 review gate, and the orchestrator merges locally once the gate passes.
 
 ## Workspace Execution & Model Routing Policy
 
@@ -236,14 +229,15 @@ When parallel scaling *is* valid and authorized, the total background pool must 
 
 ### 5. Git Isolation & Commit Protocol
 
-*   **Branch Isolation:** Every sub-agent must spin up its own isolated Git branch or separate worktree named after the specific task ID (e.g., `task-0.2-cleanup`). Under no circumstances should two sub-agents commit directly to the same branch.
-*   **Atomic Commits:** Sub-agents must make highly atomic commits focused on single changes, appended with their runtime signature (e.g., `git commit -m "feat: added points validator [Model: Sonnet]"`).
-*   **Orchestrator Review & Auto-Merge:** Sub-agents must push their completed branches to remote/local stashes and signal the Lead Orchestrator. The Orchestrator (`Gemini 3.1 Pro`) holds the responsibility for running tests via QA sub-agents. If a QA test passes (either during Pass 1 or Pass 2), the Orchestrator must **automatically merge** the feature branch into `main` and push to the remote. Do not halt and ask for permission to merge. **The Orchestrator must ensure they are updating task tracking lists (e.g., `tasks.md`) to verify task completion as the final step before making their merge commits. The Orchestrator must immediately push its commits to the remote (`git push`) at the end of all merges to ensure changes reflect for the user.**
-*   **Worktree Cleanup:** If utilizing git worktrees for sub-agents, the Orchestrator must ensure they are removed (`git worktree remove`) after the branches are merged to prevent IDE clutter.
+*   **Branch Isolation:** The orchestrator creates one branch per task, named after its task ID (e.g. `task-6.7-import-export`), and sub-agents commit their work there. Two sub-agents never commit to the same branch at the same time (see the Single-Checkout Constraint in §2).
+*   **Atomic Commits:** Sub-agents make atomic commits, each ending with their own runtime signature (see engineering rules §5).
+*   **Sub-agents never merge or push to `main`.** They commit on the task branch and report back.
+*   **Orchestrator Merge:** once the review gate (§7) and, where required, QA (§6) pass, the orchestrator updates `tasks.md` (archiving the task if it is verified), merges the branch into `main` and pushes immediately. It does not halt to ask permission to merge.
+*   **Worktree Cleanup:** if git worktrees are used, remove them (`git worktree remove`) after the branch merges.
 
 ## 6. Phase Verification & QA Hand-Off
 
-This protocol enforces a maximum of one self-correction loop per user prompt to prevent infinite token-drain loops and ensure human oversight.
+This protocol caps automated fix loops (two per user prompt, see §2 below) to prevent token-drain loops and keep the owner in the loop. For High tier work, QA runs after the code review gate (§7) has approved the change.
 
 ### 1. Initial Test Pass & Changelog Generation
 Whenever an implementation sub-agent completes an initial assignment:
@@ -258,7 +252,7 @@ Whenever an implementation sub-agent completes an initial assignment:
 
 ### 2. The Self-Correction Loop (The "Two-Strike" Rule)
 If QA detects any failures, errors, or broken visual/state logic, the system is permitted **up to two** automated fix-and-reverify loops per user prompt (raised from one). Each loop follows the fresh-tester and structured-handoff protocol below.
-*   **Reroute to Orchestrator:** The failure list passes back to the Lead Orchestrator, which modifies the implementation to resolve the specific defects found.
+*   **Reroute:** The failure list goes back to the orchestrator, which hands it to a freshly spawned fix sub-agent (the orchestrator never makes the fix itself; see engineering rules §5).
 *   **Generate Fixes Changelog:** The Orchestrator must generate a dedicated "Fixes Changelog" detailing the exact lines, logic, or components altered during that correction step, with commit hashes.
 *   **Reverify:** A **freshly spawned** tester re-checks the work (see below).
 
@@ -287,8 +281,55 @@ If a QA test passes at any loop, the Orchestrator will automatically merge the f
 *   **One owner per check:** each individual QA check — one defect, one area of functionality, one branch — is owned by exactly one agent for its entire lifecycle. No redundant or duplicate agents re-testing the same check.
 *   **Independent checks run concurrently:** multiple checks with no unmet dependency and no blast-radius overlap may and should run in parallel, up to the standing caps (§3, and the §2 Diminishing Returns cap). This holds for **both** the Initial Test Pass and the Final Test Pass; Pass 2's limit reads as "one agent per check, dependency- and blast-radius-gated like everything else," not a hard global cap of 1 for the whole pass.
 *   **Pass 1 note:** the historical cap of 2 concurrent QA sub-agents is superseded by the standing caps in §3.
-*   QA is read-only and therefore parallelizes freely under the Single-Checkout Constraint (§2) — it is the best use of spare concurrency headroom.
+*   Static checks (reading code, scripts over data files, `tsc`) parallelize freely. Browser-driving QA shares the dev server and `localStorage`, so it must serialize or self-isolate (Shared Runtime Constraint, §2).
 
-### 5. Sub-Agent Lifecycle & Termination Protocol
-*   **Graceful Teardown:** Sub-agents must never be left running idle. However, the Lead Orchestrator must not forcefully "kill" a sub-agent that has successfully completed its objective. Instead, the Orchestrator must use the appropriate graceful shutdown mechanism (e.g., instructing the agent to self-terminate with a success code, resolving the agent's task promise, or using a `.dismiss()`/`.complete()` API). 
-*   **UI Status Requirement:** The teardown method chosen must result in the Antigravity workspace UI displaying the agent's final status as a successful completion state (e.g., "Completed") rather than a forced "Killed" state. Hard terminations should be strictly reserved for rogue, hung, or failing agents.
+### 5. Sub-Agent Lifecycle
+*   Claude Code sub-agents end when they return their report. Don't leave background sub-agents running once their work is done.
+*   Stop an agent early only if it is hung, looping or clearly off-task, and say so in the report.
+*   A sub-agent cut off by a usage limit may leave uncommitted work on its branch. Check `git status`, validate what is there, and commit it (crediting the original model in the message) before spawning a replacement.
+
+## 7. Code Review Gate
+
+Every code change (see engineering rules §5, "What needs a pull request") is reviewed by an independent agent before it merges. Until PR enforcement exists (tasks 7.1 and 7.2), the gate applies to task branches in the same way.
+
+### When it applies
+
+| Change | Gate |
+|---|---|
+| Docs only | None |
+| Low tier, mechanical (rename, typo, comment) | CI only once it exists; until then the orchestrator checks that `tsc` and lint pass |
+| Medium tier, or anything touching `src/`, `src/data/`, `scripts/`, dependencies or config | Review |
+| High tier, or anything touching persistence, points maths, untrusted input or data regeneration | Review, then QA (§6) |
+
+### The reviewer
+
+*   A **fresh** sub-agent per review: never the author, never a previous reviewer, never the orchestrator. Sonnet by default; Haiku for a small, fully specified Medium change.
+*   It is **static**: it reads the diff and the code, and runs `npx tsc --noEmit` and `npx next lint` until CI exists. It does not drive the browser; runtime behaviour is QA's job. It never runs `npm run build` while a dev server is running, because the two share `.next`.
+*   It receives the task's acceptance criteria, the diff (`git diff main...<branch>`), the files the brief declared in scope, and a scope note. Nothing from the author's transcript.
+
+### What it checks
+
+1.  Every acceptance criterion, traced to `file:line`.
+2.  This document's rules: no `any`, no unchecked casts at a trust boundary, business logic in `src/utils/`, styling and state rules, commit format.
+3.  Scope: files touched against files declared, flagging any unexpected data, fixture, config or dependency change.
+4.  Risk areas: persistence, points maths, untrusted input, data shape.
+5.  Type-check and lint results.
+
+### The review artifact
+
+Posted as a PR comment once PRs exist; until then returned to the orchestrator:
+
+```
+VERDICT: APPROVE | REQUEST_CHANGES | BLOCK
+Criteria:    <criterion> — met / not met — <file:line>
+Findings:    <severity> — <file:line> — <rule or reason> — <what to change>
+Scope:       <files outside the declared scope, or "none">
+Checks:      tsc <pass/fail>, lint <pass/fail>, CI <status or "not set up">
+Not checked: <what the reviewer did not verify>
+```
+
+### What happens next
+
+*   **APPROVE:** the change proceeds to QA (High tier) or to merge. The orchestrator merges only on an APPROVE with checks passing. This is enforced by convention: GitHub can't require approvals here, because every agent works under the owner's login and GitHub doesn't count an author's approval of their own pull request.
+*   **REQUEST_CHANGES:** a **fresh fix sub-agent** (not the original author, not the reviewer) makes the requested changes, given the review artifact, the diff, the task's acceptance criteria and a scope note. A **fresh reviewer** then reviews again. Each task gets one review revision round, separate from QA's two-loop budget; a second REQUEST_CHANGES is treated as a BLOCK.
+*   **BLOCK:** the task stops and goes to the orchestrator as blocked, with the review artifact and the reviewer's reasoning. The orchestrator marks it blocked in `tasks.md`, writes its own assessment of the artifact, and then either resolves it within its own scope (re-scoping the brief, splitting the task, or commissioning one fresh re-review if the reviewer plainly misread the task) or escalates to the owner with the artifact and its assessment. Nothing merges over a BLOCK.
