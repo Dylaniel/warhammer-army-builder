@@ -88,10 +88,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - So a Blood Angels army today cannot add Intercessors, Terminators, a basic Captain, or any core unit; the picker offers only Death Company / Sanguinor / Dante and similar. Five of 27 factions are effectively unusable for real list-building.
   - Fix direction: model a chapter as `base Space Marines roster + chapter overlay` rather than as a standalone faction, which resolves 6.11 and 6.12 together.
 
-- [x] **6.13 BUG (MAJOR): T'au Empire never loads** *(found by 6.6 QA)* — *merged 2026-12-13; archive after the runtime spot check*
-  - `useFactionUnits.ts` turned `T'au Empire` into `t'au-empire`, but the data file is `t-au-empire.json`. Fixed in `74f6e90`: new `getFactionDataSlug` in `unitUtils.ts`; a script confirmed all 27 `SUPPORTED_FACTIONS` resolve to a `factions-v3` file.
-  - Review: APPROVE (Haiku reviewer). QA waived (review-only gate). Still to do: an orchestrator runtime spot check that a T'au army's unit picker fills, once the browser is free of 6.7 QA.
-
 - [ ] **6.14 BUG (MAJOR): saved armies can be wiped on app start** *(found by 6.6 QA)*
   - `OpenForgeApp.tsx` (~lines 19-47): the save effect runs on mount while `armies` is still the initial `[]`, before the load effect has applied, and can overwrite a saved roster. Skip saving until the initial load has happened. (6.7 wrapped the save in try/catch, which doesn't fix this.)
 
