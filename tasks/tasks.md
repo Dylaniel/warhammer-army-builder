@@ -109,9 +109,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **7.4 Split oversized components** *(unblocked: 6.7 merged)*
   - `ArmyDetailTab.tsx` (730 lines) and `UnitDetailTab.tsx` (446) break the ~150-line rule, and every UI task has to read them whole. Start by moving `WarlordWarningBanner`, `ExportArmyControl` and `AvailableUnitRow` into their own files.
 
-- [ ] **7.6 Make lint warnings fail CI** *(from the 7.1 review)*
-  - `next lint` exits 0 on warnings, so a new `any` (a warning in `.eslintrc.json`) passes CI. Fix the one baseline warning (`src/components/BattleModeTab.tsx:98`), then run lint in CI with `--max-warnings 0` and drop the baseline note from `.agents/RUNBOOK.md`.
-
 ---
 
 ## Parking Lot

@@ -22,6 +22,7 @@
 | 7.1 CI workflow | merged 2026-12-13 | Review APPROVE (Haiku); first GitHub Actions run passed every step on Linux (run 49104553943). |
 | 7.3 Gemini example out of the build | merged 2026-12-13 | Low-tier rename: CI passed on the branch; orchestrator tsc and lint check. |
 | 7.5 Verify role wiring | docs only, 2026-12-13 | Orchestrator check plus a no-tools Haiku probe; no code, so no review or QA. |
+| 7.6 Lint warnings fail CI | `fbd244c` | Review APPROVE (Haiku); CI green on the branch tip (run 49107306793); orchestrator re-ran tsc and lint with `--max-warnings 0` on the merge. |
 
 ---
 
@@ -238,3 +239,6 @@
   - A fresh orchestrator session identified its role from `CLAUDE.md` and `.agents/ORCHESTRATOR.md`, and `openforge-implementer`, `openforge-reviewer` and `openforge-qa` were listed as agent types.
   - A Haiku `general-purpose` sub-agent told nothing about its role, with no tools, reported that its context contained `CLAUDE.md` (it quoted the first heading) and the memory index (it quoted the first entry, which tells sub-agents to ignore the orchestrator notes). It said it was "not certain" but believed it was a sub-agent, and that the orchestrator-only memory notes did not apply to it.
   - Outcome: sub-agents do receive `CLAUDE.md` and do not adopt the orchestrator's notes. The role line in every brief stays mandatory anyway, since the unbriefed probe was unsure of its role (`ORCHESTRATOR.md`, Briefing).
+
+- [x] **7.6 Make lint warnings fail CI** *(merged 2026-12-13)*
+  - `next lint` exits 0 on warnings, so a new `any` passed CI. The one baseline warning was an unneeded `activePhase as any` in `useBattleModeRules` (`BattleModeTab.tsx`): the `'All'` early return already narrows `activePhase` to `GamePhase`, the element type of `rule.phase`, so the cast was dropped with no runtime change. CI now runs `npx next lint --max-warnings 0`; the runbook and reviewer agent no longer mention a baseline warning.
