@@ -48,7 +48,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
-- **6.7:** decide whether to add file download/upload alongside copy and paste.
+- **Army import/export:** decide whether to add file download/upload alongside copy and paste (6.7 shipped copy and paste only).
 - **Connect Vercel** when ready to deploy.
 
 ---
@@ -63,17 +63,8 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 > List sharing and JSON ecosystem integration.
 
-- [/] **6.4a Fix lost updates on army-list actions** *(found by 6.4 QA)*
-  - `OpenForgeTab.tsx` built new state from the render-time `armies` prop in `handleCreateArmy`, the army card's delete handler and the `EditArmyModal` submit, so two actions landing together could drop one.
-  - **Fixed on the 6.7 branch** (`d3cbc72`: all three now use `setArmies(prev => ...)`). Closes when 6.7 merges.
-
 - [ ] **6.4b Sanitize legacy composition display values** *(found by Task 6.4 Pass 2 QA — minor)*
-  - `describeUnitComposition`'s legacy fallback in `unitUtils.ts` (~lines 151-155) interpolates `count` with no type/finite check, so a corrupted legacy `composition` renders literal roster text like `-3x Sergeant, nullx Marine, notanumberx Garbage`. No crash and no `NaN`, but inconsistent with the `modelGroups` path, which coerces defensively via `normalizeModelGroupComposition`.
-
-- [/] **6.7 Army Import / Export via JSON** — *in progress on `task-6.7-import-export` (pushed, not merged)*
-  - Built: clipboard export with a textarea fallback (`ArmyDetailTab`), paste-to-import during army creation (`NewArmyModal`), all parsing and validation in `src/utils/armyIO.ts`.
-  - QA: Pass 1 failed (six defects, two of them app crashes from unchecked nested import data). Loop 1 fixes committed (`e47cab8`, `3598524`, `d3cbc72`, `932d286`). The final pass was interrupted twice and has not run.
-  - Next: static review and final QA under the review gate in `ORCHESTRATOR.md` §7. Owner raised adding file download/upload alongside copy/paste — undecided.
+  - `describeUnitComposition`'s legacy fallback in `unitUtils.ts` (~lines 267-271) interpolates `count` with no type/finite check, so a corrupted legacy `composition` renders literal roster text like `-3x Sergeant, nullx Marine, notanumberx Garbage`. No crash and no `NaN`, but inconsistent with the `modelGroups` path, which coerces defensively via `normalizeModelGroupComposition`.
 
 - [ ] **6.8 Per-Model Wargear — parser hydration** *(prerequisite for 6.9)*
   - `ModelGroup.equippedWargear` and `ModelGroup.availableOptions` exist in `army.ts` but are **empty for all 1597 units** — `parse-bsdata.ts` never populated them. Extend the parser to resolve BSData `entryLink`/`infoLink` references (including into the shared `* Library.cat` catalogues) and fill both fields, keeping the two concepts distinct: `equippedWargear` = what this group already carries (display), `availableOptions` = what it may swap (choice), with `exclusiveWith` for conflicting selections.
@@ -102,10 +93,14 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Review: APPROVE (Haiku reviewer). QA waived (review-only gate). Still to do: an orchestrator runtime spot check that a T'au army's unit picker fills, once the browser is free of 6.7 QA.
 
 - [ ] **6.14 BUG (MAJOR): saved armies can be wiped on app start** *(found by 6.6 QA)*
-  - `OpenForgeApp.tsx` (~lines 33-37): the save effect runs on mount while `armies` is still the initial `[]`, before the load effect has applied, and can overwrite a saved roster. Skip saving until the initial load has happened. (The 6.7 branch wraps the save in try/catch but does not fix this.)
+  - `OpenForgeApp.tsx` (~lines 19-47): the save effect runs on mount while `armies` is still the initial `[]`, before the load effect has applied, and can overwrite a saved roster. Skip saving until the initial load has happened. (6.7 wrapped the save in try/catch, which doesn't fix this.)
 
 - [ ] **6.15 Small fixes bundle** *(minor, from 6.6 QA)*
-  - Unused `getAllUnits` / `getUnitsByRole` / `getUnitById` in `unitUtils.ts`: delete or document. Fractional composition counts (e.g. `3.7x`) pass validation. A unit zeroed to 0 models still costs its cheapest tier — confirm whether the round-up decision covers this. `toFinitePoints` accepts negative and scientific-notation totals. `scripts/hydrate-units.js` help text says `units.json` but it writes to `src/data/factions/`, and its `toKebabCase` deletes apostrophes (`tau-empire`) where the app's `getFactionDataSlug` dashes them (`t-au-empire`); it only writes the legacy directory, so align or retire it.
+  - Unused `getAllUnits` / `getUnitsByRole` / `getUnitById` in `unitUtils.ts`: delete or document. Fractional composition counts (e.g. `3.7x`) pass validation. A unit zeroed to 0 models still costs its cheapest tier — confirm whether the round-up decision covers this. `toFinitePoints` accepts negative and scientific-notation totals. Import (`armyIO.ts`) accepts negative composition counts (6.7 QA saw a unit with `-1` models priced at 160 pts). React logged "two children with the same key" warnings while hostile imported data was on screen (6.7 QA); the source is unidentified. `scripts/hydrate-units.js` help text says `units.json` but it writes to `src/data/factions/`, and its `toKebabCase` deletes apostrophes (`tau-empire`) where the app's `getFactionDataSlug` dashes them (`t-au-empire`); it only writes the legacy directory, so align or retire it.
+
+- [ ] **6.16 Army list edit-modal follow-ups** *(minor, from 6.7 Loop 2 QA; not regressions)*
+  - `OpenForgeTab.tsx`: `editingArmy` isn't cleared when the army detail view opens, so an Edit modal left open behind it reappears after View then Back. If the edited army changes underneath the modal, the modal closes and the user's unsaved typing is lost without notice. A failed save (`QuotaExceededError`) is only logged to the console, never shown to the user.
+  - Unverified: with two armies of the same name, the tester reported that editing the second card renamed the first stored army. By the code that shouldn't happen (edit is identity-based since `c0ae5e0`); confirm or rule out at runtime. The detail view still keys on `viewingArmyIndex`, but the tester couldn't reach a failure through the UI.
 
 ---
 
@@ -116,7 +111,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **7.2 PR enforcement on `main`** *(needs the owner: install the GitHub CLI and sign in)*
   - Protect `main`: require a pull request, require the 7.1 check (`CI / check`), block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
 
-- [ ] **7.4 Split oversized components** *(blocked until 6.7 merges, since 6.7 edits `ArmyDetailTab`)*
+- [ ] **7.4 Split oversized components** *(unblocked: 6.7 merged)*
   - `ArmyDetailTab.tsx` (730 lines) and `UnitDetailTab.tsx` (446) break the ~150-line rule, and every UI task has to read them whole. Start by moving `WarlordWarningBanner`, `ExportArmyControl` and `AvailableUnitRow` into their own files.
 
 - [ ] **7.6 Make lint warnings fail CI** *(from the 7.1 review)*
