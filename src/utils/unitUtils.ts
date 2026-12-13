@@ -1,5 +1,4 @@
 import { Army, Unit, UnitOption, UnitStats } from '../types/army';
-import unitsData from '../data/units.json';
 
 /**
  * Official supported factions for dropdowns and lazy loading
@@ -45,27 +44,6 @@ export const getFactionDataSlug = (faction: string): string => {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-};
-
-/**
- * Get all available generic units (from units.json)
- */
-export const getAllUnits = (): Unit[] => {
-  return unitsData as Unit[];
-};
-
-/**
- * Get units by role
- */
-export const getUnitsByRole = (role: Unit['role']): Unit[] => {
-  return getAllUnits().filter((unit) => unit.role === role);
-};
-
-/**
- * Find a specific unit by ID
- */
-export const getUnitById = (id: string): Unit | undefined => {
-  return getAllUnits().find((unit) => unit.id === id);
 };
 
 /**
