@@ -141,7 +141,10 @@ export const normalizeModelGroupComposition = (
     const group = groups[groupId];
     const raw = composition ? composition[groupId] : undefined;
     const defaultValue = cheapestTierComposition?.[groupId] ?? group.minQuantity;
-    const value = typeof raw === 'number' && Number.isFinite(raw) ? raw : defaultValue;
+    // Counts are whole models: floor fractional values, then clamp into the
+    // group's [minQuantity, maxQuantity] (which also rejects negatives and
+    // absurdly large values such as 1e9).
+    const value = typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : defaultValue;
     normalized[groupId] = Math.max(group.minQuantity, Math.min(group.maxQuantity, value));
   }
   return normalized;
