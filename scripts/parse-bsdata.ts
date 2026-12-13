@@ -765,6 +765,37 @@ const isContainerGroup = (group: XmlNode): boolean => {
   return bounds.min === undefined && bounds.max === undefined;
 };
 
+/** Direct links and inline entries of a container group. */
+const containerEntriesOf = (group: XmlNode): XmlNode[] =>
+  listOf(group, 'entryLinks', 'entryLink').concat(listOf(group, 'selectionEntries', 'selectionEntry'));
+
+/**
+ * What a direct entry of a container group ("Wargear") is. Container entries are
+ * not alternatives to each other, so each is judged on its own limits. BSData
+ * often puts min/max on the linked target rather than on the link, so the link's
+ * own limits win and the target's fill in whatever the link leaves unset.
+ *  - 'equipped': required (min >= 1), or carrying a weapon profile with no limits
+ *    at all (Havoc launcher, Armoured tracks, Armoured hull): part of the default
+ *    loadout. The profile may come from the entry, its link target or an infoLink.
+ *  - 'option': capped by a max and not required (Storm bolter 0-1), or a linked
+ *    group such as "Drones (0-2)": an optional addition.
+ *  - 'skip': unconstrained gear with no weapon profile (a rules-only upgrade),
+ *    which is neither a choice nor a weapon, so it is left out, not invented.
+ */
+const classifyContainerEntry = (index: SourceIndex, node: XmlNode): 'equipped' | 'option' | 'skip' => {
+  const targetId = attr(node, 'targetId');
+  const target = targetId === undefined ? node : resolve(index, targetId);
+  if (target === undefined) return 'skip';
+  if (attr(node, 'type') === 'selectionEntryGroup') return 'option';
+  const own = selectionBounds(node);
+  const inherited: Bounds = target === node ? {} : selectionBounds(target);
+  const min = own.min !== undefined ? own.min : inherited.min;
+  const max = own.max !== undefined ? own.max : inherited.max;
+  if (min !== undefined && min > 0) return 'equipped';
+  if (max !== undefined) return 'option';
+  return hasWeaponProfile(index, target) ? 'equipped' : 'skip';
+};
+
 const buildWargearOptions = (index: SourceIndex, modelNode: XmlNode, diagnostics: RunDiagnostics): WargearOption[] => {
   const options: WargearOption[] = [];
   const used = new Set<string>();
@@ -774,17 +805,14 @@ const buildWargearOptions = (index: SourceIndex, modelNode: XmlNode, diagnostics
     const group = groups[g];
     const groupName = attr(group, 'name') || 'Options';
     if (isContainerGroup(group)) {
-      // Entries of a pure container are not alternatives. Those the source caps
-      // with a max and does not require (Hunter-killer missile, Storm bolter) are
-      // optional additions: listed, with nothing excluded.
-      const optional = listOf(group, 'entryLinks', 'entryLink').concat(
-        listOf(group, 'selectionEntries', 'selectionEntry')
-      );
-      for (let i = 0; i < optional.length; i += 1) {
-        const name = attr(optional[i], 'name');
+      // Entries of a pure container are not alternatives to one another (see
+      // classifyContainerEntry): only the optional ones become options, with
+      // nothing excluded.
+      const entries = containerEntriesOf(group);
+      for (let i = 0; i < entries.length; i += 1) {
+        const name = attr(entries[i], 'name');
         if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
-        const bounds = selectionBounds(optional[i]);
-        if (bounds.max === undefined || (bounds.min !== undefined && bounds.min > 0)) continue;
+        if (classifyContainerEntry(index, entries[i]) !== 'option') continue;
         options.push({
           id: uniqueId(slug(groupName + '-' + name), used),
           description: groupName + ': ' + name,
@@ -873,10 +901,19 @@ const buildEquippedWargear = (index: SourceIndex, modelNode: XmlNode): string[] 
   if (attr(modelNode, 'type') === 'model') addUnconstrainedWeaponLinks(modelNode);
   const groups = wargearGroupsOf(modelNode);
   for (let g = 0; g < groups.length; g += 1) {
-    addMandatoryLinks(groups[g]);
-    // A group with no cap of its own is not a pick-one choice, so an entry that
-    // must be taken is simply part of the loadout (Necron Chronomancer's stave).
-    if (selectionBounds(groups[g]).max === undefined) addMandatoryWeapons(groups[g]);
+    if (isContainerGroup(groups[g])) {
+      const entries = containerEntriesOf(groups[g]);
+      for (let i = 0; i < entries.length; i += 1) {
+        const name = attr(entries[i], 'name');
+        if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
+        if (classifyContainerEntry(index, entries[i]) === 'equipped') add(name);
+      }
+    } else {
+      addMandatoryLinks(groups[g]);
+      // A group with no cap of its own is not a pick-one choice, so an entry that
+      // must be taken is simply part of the loadout (Necron Chronomancer's stave).
+      if (selectionBounds(groups[g]).max === undefined) addMandatoryWeapons(groups[g]);
+    }
     const defaultId = attr(groups[g], 'defaultSelectionEntryId');
     if (defaultId === undefined) continue;
     const target = resolve(index, defaultId);
