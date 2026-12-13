@@ -29,7 +29,9 @@ const CHAPTER_OVERLAYS: Record<string, ChapterOverlay> = parseChapterOverlays(ch
 
 /** The overlay for a chapter faction, or undefined if it is not a chapter that imports a base roster. */
 export const getChapterOverlay = (faction: string): ChapterOverlay | undefined =>
-  Object.prototype.hasOwnProperty.call(CHAPTER_OVERLAYS, faction) ? CHAPTER_OVERLAYS[faction] : undefined;
+  Object.prototype.hasOwnProperty.call(CHAPTER_OVERLAYS, faction)
+    ? CHAPTER_OVERLAYS[faction]
+    : undefined;
 
 /**
  * Builds a chapter's roster: the base units it can take (base minus excluded, copied and

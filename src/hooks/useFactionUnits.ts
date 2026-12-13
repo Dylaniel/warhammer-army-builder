@@ -42,7 +42,9 @@ export function useFactionUnits(faction: string): UseFactionUnitsResult {
           const overlay = getChapterOverlay(faction);
           if (overlay !== undefined) {
             // Chapter: base roster minus units hidden for it, plus the chapter's own units
-            const baseData = await import(`../data/factions-v3/${getFactionDataSlug(overlay.baseFaction)}.json`);
+            const baseData = await import(
+              `../data/factions-v3/${getFactionDataSlug(overlay.baseFaction)}.json`
+            );
             const chapterData = await import(`../data/factions-v3/${normalizedFaction}.json`);
             factionUnits = composeChapterRoster(
               toUnits(baseData.default || baseData),
