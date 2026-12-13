@@ -1,87 +1,42 @@
-# OpenForge - Warhammer Army Builder
+# OpenForge — Warhammer 40,000 Army Builder
 
-A React-based Warhammer army builder application with a modern mobile-first UI design.
+A mobile-first army builder for Warhammer 40,000 10th edition. Build lists by faction and detachment, scale squads model group by model group with tier-based points, designate a Warlord, and run a phase-by-phase Battle Mode at the table.
 
-## Features
+Everything runs in the browser: armies are saved to `localStorage`, and there is no backend or account system.
 
-- **OpenForge Tab**: Create and manage army lists with a clean, card-based interface
-- **Reference Tab**: Quick access to game rules and faction information
-- **Profile Tab**: User settings and profile management
-- **Responsive Design**: Mobile-first design with bottom navigation
-- **Modal System**: Create new armies with a modal form interface
+## Getting started
 
-## Component Structure
-
-```
-src/components/
-├── OpenForgeApp.tsx        # Main app shell and tab management
-├── Header.tsx              # App header with title and menu
-├── BottomNavigation.tsx    # Bottom tab navigation
-├── OpenForgeTab.tsx        # Army list management
-├── ReferenceTab.tsx        # Rules and reference content
-├── ProfileTab.tsx          # User profile and settings
-├── NewArmyModal.tsx        # Modal for creating new armies
-└── FloatingActionButton.tsx # FAB for adding new armies
+```bash
+npm install
+npm run dev
 ```
 
-## Getting Started
+Then open [http://localhost:3000](http://localhost:3000). The UI is designed around a 390×844 phone shell.
 
-1. Install dependencies:
+| Script | Does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint with Prettier (auto-fix) |
+| `npm run parse:bsdata` | Regenerate unit data from BattleScribe catalogues (see `src/data/README.md`) |
 
-   ```bash
-   npm install
-   ```
+## Stack
 
-2. Run the development server:
+Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.
 
-   ```bash
-   npm run dev
-   ```
+## Layout
 
-3. Open [http://localhost:3000](http://localhost:3000) in your browser.
+| Path | Contents |
+|---|---|
+| `src/app/` | Next.js entry (`layout.tsx`, `page.tsx`) |
+| `src/components/` | UI: `OpenForgeApp` (shell and tabs), `OpenForgeTab` (army list), `ArmyDetailTab`, `UnitDetailTab`, `BattleModeTab`, modals, reference and profile tabs |
+| `src/hooks/`, `src/utils/`, `src/types/` | Data loading, business logic (points, composition, validation), and the shared types in `army.ts` |
+| `src/data/` | Faction unit data and detachments; read its README first |
+| `scripts/` | Data pipeline scripts |
+| `tasks/` | `tasks.md` (open work and decisions) and `TASKS_ARCHIVE.md` (completed work) |
+| `.agents/` | `AGENTS.md` (rules for AI agents working in this repo) and `TABLETOP_RULES.md` (10th edition domain rules) |
+| `docs/archive/` | Superseded planning documents, kept for history |
 
-## Technology Stack
+## Working on this repo
 
-- **Next.js 14**: React framework with App Router
-- **TypeScript**: Type-safe development
-- **Tailwind CSS**: Utility-first CSS framework
-- **React Hooks**: State management and side effects
-
-## Development
-
-The app is built with a component-based architecture where each tab is a separate component. The main `OpenForgeApp` component manages the active tab state and renders the appropriate content.
-
-### Key Features
-
-- **Tab Navigation**: Switch between Reference, OpenForge, and Profile tabs
-- **Modal System**: Create new armies with form validation
-- **Responsive Layout**: Mobile-first design with proper spacing
-- **Dark Theme**: Consistent dark theme throughout the application
-
-## Future Enhancements
-
-- Army list editing and management
-- Unit selection and customization
-- Points calculation and validation
-- Army list sharing and export
-- User authentication and data persistence
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## Documentation
-
-Additional documentation can be found in the `scripts/` directory:
-
-- `prd.md` - Project Requirements Document
-- `.windsurfrules` - Development guidelines
-- `tasks.json` - Project roadmap and tasks
+AI agents and contributors should read `.agents/AGENTS.md` before changing anything, and `tasks/tasks.md` for what is in flight.
