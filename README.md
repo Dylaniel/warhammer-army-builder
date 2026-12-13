@@ -34,9 +34,9 @@ Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.
 | `src/data/` | Faction unit data and detachments; read its README first |
 | `scripts/` | Data pipeline scripts |
 | `tasks/` | `tasks.md` (open work and decisions) and `TASKS_ARCHIVE.md` (completed work) |
-| `.agents/` | `AGENTS.md` (rules for AI agents working in this repo) and `TABLETOP_RULES.md` (10th edition domain rules) |
+| `.agents/` | `AGENTS.md` (engineering rules for every agent), `ORCHESTRATOR.md` (the orchestrator's role and policy), `RUNBOOK.md` (running and testing the app), `TABLETOP_RULES.md` (10th edition domain rules) |
 | `docs/archive/` | Superseded planning documents, kept for history |
 
 ## Working on this repo
 
-AI agents and contributors should read `.agents/AGENTS.md` before changing anything, and `tasks/tasks.md` for what is in flight.
+AI agents start with `CLAUDE.md`, which says which guide applies to them. Contributors should read `.agents/AGENTS.md` before changing anything, and `tasks/tasks.md` for what is in flight.
