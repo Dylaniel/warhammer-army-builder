@@ -13,8 +13,11 @@
 | 6.3 Vercel readiness | `903c1dc` | Orchestrator build check; no adversarial QA. |
 | 6.4 Unit composition schema & UI | `e989fce` | Pass 2 adversarial QA confirmed the Pass 1 fixes; its two non-critical findings became 6.4a/6.4b. |
 | 6.5 Warlord warning | `7e0277f` | Orchestrator diff and build review plus sub-agent runtime check; adversarial QA waived (small UI change). |
+| 6.4a Lost updates on army-list actions | with 6.7, 2026-12-13 | Fixed on the 6.7 branch; verified by 6.7 QA (D5 and New-1). |
 | 6.6 BSData pipeline & hydration | `e247d27` | Loop 1 adversarial QA passed (two fresh testers); follow-ups became 6.13–6.15. |
+| 6.7 Army import/export via JSON | merged 2026-12-13 | Review REQUEST_CHANGES, fixed, re-review APPROVE; QA Pass 1 failed (6 defects), Loop 1 re-verify passed D1–D6 but found New-1, Loop 2 passed; CI green on the merged tip. |
 | 6.10 Abilities below composition | `c210349` | Orchestrator source-order and build check plus sub-agent runtime check; adversarial QA waived. |
+| 6.13 T'au Empire never loads | `da64395` | Review APPROVE (Haiku); QA waived (review-only gate); orchestrator runtime check: a T'au army's Battleline picker lists Breacher Team and Strike Team. |
 | 7.1 CI workflow | merged 2026-12-13 | Review APPROVE (Haiku); first GitHub Actions run passed every step on Linux (run 49104553943). |
 | 7.3 Gemini example out of the build | merged 2026-12-13 | Low-tier rename: CI passed on the branch; orchestrator tsc and lint check. |
 | 7.5 Verify role wiring | docs only, 2026-12-13 | Orchestrator check plus a no-tools Haiku probe; no code, so no review or QA. |
@@ -198,8 +201,20 @@
 - [x] **6.6 (original scope note)** *(original task wording, kept for reference)*
   - Build a Node.js parsing script (`scripts/parse-bsdata.ts`) to read machine-readable community XML/CAT files (fetched automatically from the community repository at `https://github.com/BSData/wh40k-10e.git` into `/raw-data`) and transform them into 10th-edition compliant JSON files mapped perfectly to the Task 6.1 entity-centric schema. Spawn parallel sub-agents to execute this script across all 26 factions, replacing the currently incomplete partial-hydration files with perfectly accurate datasets.
 
+- [x] **6.4a Fix lost updates on army-list actions** *(found by 6.4 QA; closed by the 6.7 merge, 2026-12-13)*
+  - `OpenForgeTab.tsx` built new state from the render-time `armies` prop, so two actions landing together could drop one. Create, delete and edit now use functional updaters (`d3cbc72`), and delete and edit resolve their army by object identity rather than list index (`ea3615b`, `c0ae5e0`).
+
+- [x] **6.7 Army Import / Export via JSON** *(merged 2026-12-13)*
+  - Export: an Export JSON button in the army header copies the army via the Clipboard API, with a selectable textarea fallback when the clipboard is missing or refuses. Import: a paste box in the New Army modal. All parsing and validation lives in `src/utils/armyIO.ts`: every nested field is narrowed with type guards, malformed members are dropped with a warning, input over 2,000,000 characters is rejected before parsing, `__proto__`/`constructor`/`prototype` keys are skipped, and an unknown faction or odd points value warns rather than blocks. A failed `localStorage` save is caught and logged.
+  - Review: round 1 REQUEST_CHANGES (import dropped unit `detachmentBonuses`/`pointsTiers`/`profiles`; delete and edit still used render-time indexes; prototype keys), fixed in `4a69e95`, `36b030b`, `ea3615b`; round 2 APPROVE.
+  - QA: Pass 1 failed with six defects (two crashes from unchecked nested import data, an oversized-import white screen, silent points bypass, lost updates, a stuck Copy Failed label), fixed in `e47cab8`, `3598524`, `d3cbc72`, `932d286`. The Loop 1 re-verify passed all six over 73+ hostile-input cases and a full round trip, but found New-1 (the Edit modal retargeted to another army when the list changed under it). Fixed in `c0ae5e0`; Loop 2 passed. Minor leftovers became 6.16; negative composition counts and unexplained duplicate-key warnings went to 6.15.
+  - File download/upload was not built; it is an open owner decision (tasks.md, Waiting on the owner).
+
 - [x] **6.10 Move Abilities below Composition & Wargear**
   - Owner request: in the unit detail view, Abilities pushed Composition and Wargear Options below the fold. Abilities is now the last section, rendered as a third accordion matching the two above it and defaulted open so nothing previously visible became hidden. Verified order: stat block → weapons → Unit Composition → Wargear Options → Abilities.
+
+- [x] **6.13 BUG (MAJOR): T'au Empire never loads** *(found by 6.6 QA; merged 2026-12-13)*
+  - `useFactionUnits.ts` turned `T'au Empire` into `t'au-empire`, but the data file is `t-au-empire.json`. New `getFactionDataSlug` in `unitUtils.ts` collapses every run of non-alphanumeric characters to one dash; a script confirmed all 27 `SUPPORTED_FACTIONS` resolve to a `factions-v3` file, and a runtime check showed T'au units in the picker.
 
 ---
 

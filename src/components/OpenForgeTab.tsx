@@ -82,7 +82,9 @@ function ArmyCard({
 export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewingArmyIndex, setViewingArmyIndex] = useState<number | null>(null);
-  const [editingArmyIndex, setEditingArmyIndex] = useState<number | null>(null);
+  // Track the army being edited by object identity, not list position, so a
+  // list change while the modal is open can't retarget it to another army.
+  const [editingArmy, setEditingArmy] = useState<Army | null>(null);
   const MAX_ARMIES = 10;
 
   const handleCreateArmy = (formData: {
@@ -97,7 +99,14 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
     alliedUnits: Unit[];
   }) => {
     if (armies.length < MAX_ARMIES) {
-      setArmies([...armies, formData]);
+      // Functional updater — resolves against the latest committed armies
+      // state rather than the `armies` prop closed over at render time, so
+      // a concurrent update (e.g. a Delete Army click landing in the same
+      // tick) isn't silently overwritten. See the same fix in
+      // `onArmyUpdate` below and in `ArmyDetailTab.tsx:22-28`.
+      setArmies((prevArmies) =>
+        prevArmies.length < MAX_ARMIES ? [...prevArmies, formData] : prevArmies
+      );
       setIsModalOpen(false);
     }
   };
@@ -154,25 +163,32 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
             <ArmyCard
               key={index}
               army={army}
-              onDelete={() => setArmies(armies.filter((_, i) => i !== realIndex))}
+              // Resolve against the army this card renders (object identity),
+              // not a render-time index, so several updates queued in one tick
+              // each hit their own army.
+              onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a !== army))}
               onView={() => setViewingArmyIndex(realIndex)}
-              onEdit={() => setEditingArmyIndex(realIndex)}
+              onEdit={() => setEditingArmy(army)}
             />
           );
         })}
       </div>
 
-      {editingArmyIndex !== null && armies[editingArmyIndex] && (
+      {editingArmy !== null && armies.includes(editingArmy) && (
         <EditArmyModal
           isOpen={true}
-          onClose={() => setEditingArmyIndex(null)}
+          onClose={() => setEditingArmy(null)}
           onSubmit={(updatedData) => {
-            const updatedArmies = [...armies];
-            updatedArmies[editingArmyIndex] = { ...armies[editingArmyIndex], ...updatedData };
-            setArmies(updatedArmies);
-            setEditingArmyIndex(null);
+            // Functional updater, same reasoning as handleCreateArmy/onDelete
+            // above. Replace only the entry that is the army this modal was
+            // opened for (object identity); if it is gone, change nothing.
+            const editedArmy = editingArmy;
+            setArmies((prevArmies) =>
+              prevArmies.map((a) => (a === editedArmy ? { ...a, ...updatedData } : a))
+            );
+            setEditingArmy(null);
           }}
-          army={armies[editingArmyIndex]}
+          army={editingArmy}
         />
       )}
     </section>
