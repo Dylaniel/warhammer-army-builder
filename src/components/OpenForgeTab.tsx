@@ -161,9 +161,10 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
             <ArmyCard
               key={index}
               army={army}
-              onDelete={() =>
-                setArmies((prevArmies) => prevArmies.filter((_, i) => i !== realIndex))
-              }
+              // Resolve against the army this card renders (object identity),
+              // not a render-time index, so several updates queued in one tick
+              // each hit their own army.
+              onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a !== army))}
               onView={() => setViewingArmyIndex(realIndex)}
               onEdit={() => setEditingArmyIndex(realIndex)}
             />
@@ -178,13 +179,12 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
           onSubmit={(updatedData) => {
             // Functional updater, same reasoning as handleCreateArmy/onDelete
             // above — must not resolve against the `armies` prop snapshot.
-            setArmies((prevArmies) => {
-              const target = prevArmies[editingArmyIndex];
-              if (!target) return prevArmies;
-              const updatedArmies = [...prevArmies];
-              updatedArmies[editingArmyIndex] = { ...target, ...updatedData };
-              return updatedArmies;
-            });
+            // Replace the entry that is the army this modal was opened for
+            // (object identity). If it is gone from prevArmies, change nothing.
+            const editedArmy = armies[editingArmyIndex];
+            setArmies((prevArmies) =>
+              prevArmies.map((a) => (a === editedArmy ? { ...a, ...updatedData } : a))
+            );
             setEditingArmyIndex(null);
           }}
           army={armies[editingArmyIndex]}
