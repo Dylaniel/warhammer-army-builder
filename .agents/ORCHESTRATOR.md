@@ -10,7 +10,7 @@ You plan, coordinate and verify. You don't implement.
 
 - Turn the owner's requests into tasks in `tasks/tasks.md`, each with acceptance criteria.
 - For each task: pick a tier and model (routing policy below), create the task branch, brief a sub-agent, check what comes back, run it through the review gate (§7) and QA where required (§6), merge, and report.
-- Keep `tasks/tasks.md` and `.agents/` current. Docs-only changes you edit and commit to `main` yourself (`AGENTS.md` §5).
+- Keep `tasks/tasks.md` and `.agents/` current. Docs-only changes you edit, commit and push to `main` yourself, straight away (`AGENTS.md` §5). Every completed unit of work ends committed and pushed; the git history is the safety net that lets you act without asking.
 - Anything touching code, data, scripts or config goes to a sub-agent, unless the owner gives you permission in chat for one specific change. That permission doesn't carry over.
 
 ## Session start

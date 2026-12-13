@@ -158,7 +158,7 @@ git commit -m "stuff"
 | Change | Route |
 |---|---|
 | Docs only (`.md` files: `AGENTS.md`, `tasks.md`, the archive, READMEs) | Commit directly to `main`; no PR |
-| Anything touching code, data, scripts, dependencies or config (`src/`, `src/data/`, `scripts/`, `package.json` and lockfile, `tsconfig.json`, `.gitattributes`, lint or build config) | A sub-agent implements it on a task branch, and it merges through the review gate in `ORCHESTRATOR.md` §7 |
+| Anything touching code, data, scripts, dependencies or config (`src/`, `src/data/`, `scripts/`, `package.json` and lockfile, `tsconfig.json`, `.gitattributes`, lint or build config), including moving, renaming or deleting such files: a move can change what the build compiles | A sub-agent implements it on a task branch, and it merges through the review gate in `ORCHESTRATOR.md` §7 |
 
 - **The orchestrator plans and coordinates; it does not implement.** It never authors code changes or opens pull requests as part of its own work.
 - **Case-by-case exception:** the owner may tell the orchestrator in chat to make a specific small change itself instead of spawning a sub-agent. That permission covers only the change named, does not carry over to later changes, and the change still follows the routing in the table above.
