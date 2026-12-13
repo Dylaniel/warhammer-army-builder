@@ -70,7 +70,7 @@ Don't take a sub-agent's summary on trust.
 
 ## Merge checklist
 
-1. The review gate passed (§7), and QA where required (§6).
+1. The review gate passed (§7), QA where required (§6), and CI passed on the branch's pushed tip (`.agents/RUNBOOK.md`, CI).
 2. Update `tasks/tasks.md`. If the task is verified, move it to `TASKS_ARCHIVE.md` with its merge and QA record, extracting follow-ups and decisions first.
 3. Run `git diff --cached --name-status` before every commit: an earlier `git mv` or `git rm` stays staged and will ride along with an unrelated commit.
 4. Merge with `--no-ff`, check the type-check or build output, then push.
@@ -240,14 +240,14 @@ Every code change (see `AGENTS.md` §5, "What needs a pull request") is reviewed
 | Change | Gate |
 |---|---|
 | Docs only | None |
-| Low tier, mechanical (rename, typo, comment) | CI only once it exists; until then the orchestrator checks that `tsc` and lint pass |
+| Low tier, mechanical (rename, typo, comment) | CI passes on the pushed branch, and the orchestrator checks that `tsc` and lint pass |
 | Medium tier, or anything touching `src/`, `src/data/`, `scripts/`, dependencies or config | Review |
 | High tier, or anything touching persistence, points maths, untrusted input or data regeneration | Review, then QA (§6) |
 
 ### The reviewer
 
 *   A **fresh** sub-agent per review: never the author, never a previous reviewer, never the orchestrator. Sonnet by default; Haiku for a small, fully specified Medium change.
-*   It is **static**: it reads the diff and the code, and runs `npx tsc --noEmit` and `npx next lint` until CI exists. It does not drive the browser; runtime behaviour is QA's job. It never runs `npm run build` while a dev server is running, because the two share `.next`.
+*   It is **static**: it reads the diff and the code, and runs `npx tsc --noEmit` and `npx next lint`. It does not drive the browser; runtime behaviour is QA's job. It never runs `npm run build` while a dev server is running, because the two share `.next`.
 *   It receives the task's acceptance criteria, the diff (`git diff main...<branch>`), the files the brief declared in scope, and a scope note. Nothing from the author's transcript.
 
 ### What it checks
