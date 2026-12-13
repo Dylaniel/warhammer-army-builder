@@ -124,9 +124,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **7.4 Split oversized components** *(blocked until 6.7 merges, since 6.7 edits `ArmyDetailTab`)*
   - `ArmyDetailTab.tsx` (730 lines) and `UnitDetailTab.tsx` (446) break the ~150-line rule, and every UI task has to read them whole. Start by moving `WarlordWarningBanner`, `ExportArmyControl` and `AvailableUnitRow` into their own files.
 
-- [ ] **7.5 Verify role wiring in a fresh session** *(do first in the next session; orchestrator only, no code)*
-  - `CLAUDE.md` and the `.claude/agents/` types are read at session start, so they couldn't be tested in the session that created them. Check that a fresh orchestrator states its role unprompted, that `openforge-implementer`, `openforge-reviewer` and `openforge-qa` appear as agent types, and whether sub-agents receive `CLAUDE.md` (probe with a Haiku agent told nothing about its role). If sub-agents don't get it, keep the role line in every brief (`ORCHESTRATOR.md`, Briefing). Also confirm sub-agents no longer read the orchestrator's memory notes as their own.
-
 ---
 
 ## Parking Lot
