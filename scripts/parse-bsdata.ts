@@ -16,6 +16,9 @@
  *  - `entryLink` targets are resolved through a single global id index built from
  *    every `.cat` and the `.gst`. BSData ids are GUID-unique across catalogues, so
  *    this resolves cross-catalogue library links without modelling `catalogueLink`.
+ *    The one place `catalogueLink` is read is the chapter overlay step (task 6.12):
+ *    chapter catalogues that import the base Space Marines roster get an entry in
+ *    `src/data/chapterOverlays.json` listing base units hidden for that chapter.
  *  - `modifier` elements are only interpreted for point costs, and only the simple
  *    `set` / `increment` / `decrement` forms driven by an `atLeast` / `greaterThan`
  *    `selections` condition. Conditional-on-anything-else and `repeats`-driven cost
@@ -1407,6 +1410,160 @@ const runValidateOnly = (): void => {
   printReports(reports);
 };
 
+/* ------------------------------------------------------------------ */
+/* Chapter overlays (task 6.12)                                        */
+/* ------------------------------------------------------------------ */
+
+/** The base roster that chapter catalogues import via `catalogueLink`. */
+const CHAPTER_BASE_FACTION = 'Space Marines';
+
+interface ChapterOverlay {
+  baseFaction: string;
+  excludedBaseUnitIds: string[];
+}
+
+const OVERLAY_FILE = path.join(REPO_ROOT, 'src', 'data', 'chapterOverlays.json');
+
+/**
+ * Three-valued evaluation of one BSData condition for a given primary catalogue.
+ * Only `instanceOf` / `notInstanceOf` on `primary-catalogue` `selections` with value 1
+ * are understood; anything else is `undefined` (cannot decide).
+ */
+const evalCondition = (cond: XmlNode, chapterId: string): boolean | undefined => {
+  const type = attr(cond, 'type');
+  if (attr(cond, 'scope') !== 'primary-catalogue' || attr(cond, 'field') !== 'selections') return undefined;
+  if (attr(cond, 'value') !== '1') return undefined;
+  const isChapter = attr(cond, 'childId') === chapterId;
+  if (type === 'instanceOf') return isChapter;
+  if (type === 'notInstanceOf') return !isChapter;
+  return undefined;
+};
+
+/** Evaluates a container's `conditions` + `conditionGroups`. `mode` is how the children combine. */
+const evalConditionContainer = (
+  node: XmlNode,
+  mode: 'and' | 'or',
+  chapterId: string
+): boolean | undefined => {
+  const results: (boolean | undefined)[] = [];
+  const conds = listOf(node, 'conditions', 'condition');
+  for (let i = 0; i < conds.length; i += 1) results.push(evalCondition(conds[i], chapterId));
+  const groups = listOf(node, 'conditionGroups', 'conditionGroup');
+  for (let i = 0; i < groups.length; i += 1) {
+    results.push(evalConditionContainer(groups[i], attr(groups[i], 'type') === 'or' ? 'or' : 'and', chapterId));
+  }
+  if (results.length === 0) return true;
+  if (mode === 'and') {
+    if (results.indexOf(false) !== -1) return false;
+    return results.indexOf(undefined) !== -1 ? undefined : true;
+  }
+  if (results.indexOf(true) !== -1) return true;
+  return results.indexOf(undefined) !== -1 ? undefined : false;
+};
+
+interface HideModifier {
+  modifier: XmlNode;
+  /** Enclosing modifierGroups (their conditions AND with the modifier's own). */
+  groups: XmlNode[];
+}
+
+/** Every `set hidden=true` modifier on a node, including those in nested modifierGroups. */
+const hideModifiersOf = (node: XmlNode, groups: XmlNode[]): HideModifier[] => {
+  let out: HideModifier[] = [];
+  const mods = listOf(node, 'modifiers', 'modifier');
+  for (let i = 0; i < mods.length; i += 1) {
+    const m = mods[i];
+    if (attr(m, 'type') === 'set' && attr(m, 'field') === 'hidden' && attr(m, 'value') === 'true') {
+      out.push({ modifier: m, groups });
+    }
+  }
+  const nested = listOf(node, 'modifierGroups', 'modifierGroup');
+  for (let i = 0; i < nested.length; i += 1) out = out.concat(hideModifiersOf(nested[i], groups.concat([nested[i]])));
+  return out;
+};
+
+/**
+ * Does this entry/link end up hidden for the chapter? `'ambiguous'` means a hide
+ * modifier mentioning the chapter could not be fully evaluated (repeats, other scopes...).
+ */
+const hiddenFor = (node: XmlNode, chapterId: string): boolean | 'ambiguous' => {
+  const hides = hideModifiersOf(node, []);
+  let ambiguous = false;
+  for (let i = 0; i < hides.length; i += 1) {
+    const h = hides[i];
+    if (JSON.stringify(h.modifier).indexOf(chapterId) === -1 && h.groups.every((g) => JSON.stringify(g).indexOf(chapterId) === -1)) {
+      continue; // not chapter-specific
+    }
+    if (isNode(h.modifier.repeats) || (Array.isArray(h.modifier.repeats) && h.modifier.repeats.length > 0)) {
+      ambiguous = true;
+      continue;
+    }
+    const results = h.groups.map((g) => evalConditionContainer(g, 'and', chapterId));
+    results.push(evalConditionContainer(h.modifier, 'and', chapterId));
+    if (results.indexOf(false) !== -1) continue;
+    if (results.indexOf(undefined) !== -1) {
+      ambiguous = true;
+      continue;
+    }
+    return true;
+  }
+  return ambiguous ? 'ambiguous' : false;
+};
+
+/**
+ * For every mapped catalogue that `catalogueLink`s the base Space Marines catalogue with
+ * `importRootEntries="true"`, list the base datasheets hidden for that chapter.
+ * A base unit is excluded when its own entry hides for the chapter, or when every
+ * root `entryLink` pointing at it does. Ambiguous cases are NOT excluded and are reported.
+ */
+const buildChapterOverlays = (
+  index: SourceIndex,
+  baseCatalogueFile: string,
+  baseUnitIdByNodeId: Map<string, string>,
+  baseUnitOrder: string[],
+  ambiguities: string[]
+): Record<string, ChapterOverlay> => {
+  const out: Record<string, ChapterOverlay> = {};
+  const base = index.catalogues.get(baseCatalogueFile);
+  if (base === undefined) return out;
+  const baseId = attr(base.root, 'id');
+  const rootLinks = listOf(base.root, 'entryLinks', 'entryLink');
+
+  for (let i = 0; i < FACTION_CATALOGUES.length; i += 1) {
+    const mapping = FACTION_CATALOGUES[i];
+    if (mapping.file === baseCatalogueFile) continue;
+    const chapter = index.catalogues.get(mapping.file);
+    if (chapter === undefined) continue;
+    const links = listOf(chapter.root, 'catalogueLinks', 'catalogueLink');
+    const importsBase = links.some(
+      (l) => attr(l, 'targetId') === baseId && attr(l, 'importRootEntries') === 'true'
+    );
+    if (!importsBase) continue;
+    const chapterId = attr(chapter.root, 'id');
+    if (chapterId === undefined) continue;
+
+    const excluded = new Set<string>();
+    baseUnitIdByNodeId.forEach((unitId, nodeId) => {
+      const hit = index.byId.get(nodeId);
+      if (hit === undefined) return;
+      const own = hiddenFor(hit.node, chapterId);
+      const linkVerdicts = rootLinks
+        .filter((l) => attr(l, 'targetId') === nodeId)
+        .map((l) => hiddenFor(l, chapterId));
+      const label = mapping.faction + ': ' + (attr(hit.node, 'name') || nodeId);
+      if (own === 'ambiguous' || linkVerdicts.indexOf('ambiguous') !== -1) ambiguities.push(label);
+      const allLinksHide = linkVerdicts.length > 0 && linkVerdicts.every((v) => v === true);
+      if (own === true || allLinksHide) excluded.add(unitId);
+    });
+
+    out[mapping.faction] = {
+      baseFaction: CHAPTER_BASE_FACTION,
+      excludedBaseUnitIds: baseUnitOrder.filter((id) => excluded.has(id)),
+    };
+  }
+  return out;
+};
+
 const run = (): void => {
   if (!fs.existsSync(RAW_DIR)) {
     console.error('raw-data/ not found. Clone the BSData wh40k-10e catalogues there first.');
@@ -1428,6 +1585,9 @@ const run = (): void => {
   const diagnostics = newDiagnostics();
   const reports: FactionReport[] = [];
   const missingCatalogues: string[] = [];
+  const baseUnitIdByNodeId = new Map<string, string>();
+  const baseUnitOrder: string[] = [];
+  const baseCatalogueFile = 'Imperium - Space Marines.cat';
 
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 
@@ -1443,16 +1603,24 @@ const run = (): void => {
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
       const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, diagnostics);
-      if (unit !== undefined) units.push(unit);
+      if (unit !== undefined) {
+        units.push(unit);
+        if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
+      }
     }
     units.sort((a, b) => a.name.localeCompare(b.name));
 
+    if (mapping.file === baseCatalogueFile) units.forEach((u) => baseUnitOrder.push(u.id));
     const outFile = factionFileName(mapping.faction);
     fs.writeFileSync(path.join(OUT_DIR, outFile), JSON.stringify(units, null, 2) + '\n', {
       encoding: 'utf8',
     });
     reports.push(reportFor(mapping.faction, outFile, units));
   }
+
+  const ambiguities: string[] = [];
+  const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
+  fs.writeFileSync(OVERLAY_FILE, JSON.stringify(overlays, null, 2) + '\n', { encoding: 'utf8' });
 
   const mapped = FACTION_CATALOGUES.map((m) => m.file);
   const unmapped = Array.from(index.catalogues.keys()).filter(
@@ -1489,6 +1657,13 @@ const run = (): void => {
   console.log('UNMAPPED CATALOGUES (no SUPPORTED_FACTIONS equivalent, skipped):');
   for (let i = 0; i < unmapped.length; i += 1) console.log('  - ' + unmapped[i]);
 
+  console.log('');
+  console.log('CHAPTER OVERLAYS (' + OVERLAY_FILE + ')');
+  Object.keys(overlays).forEach((name) => {
+    console.log('  ' + name + ': ' + String(overlays[name].excludedBaseUnitIds.length) + ' base units excluded');
+  });
+  console.log('  ambiguous hide modifiers (not excluded): ' + String(ambiguities.length));
+  ambiguities.forEach((a) => console.log('    - ' + a));
   console.log('');
   console.log('Wrote ' + String(reports.length) + ' faction files to ' + OUT_DIR);
 };

@@ -21,7 +21,7 @@ Check:
 2. The `AGENTS.md` rules: no `any`, no unchecked casts at a trust boundary, business logic in `src/utils/`, styling and state rules, commit format.
 3. Scope: files touched against files declared, flagging any unexpected data, fixture, config or dependency change.
 4. Risk areas: persistence, points maths, untrusted input, data shape.
-5. Type-check and lint results (the one expected lint warning is listed in `.agents/RUNBOOK.md`).
+5. Type-check and lint results (`npx next lint --max-warnings 0`: any warning is a finding).
 
 Return exactly this artifact, then nothing else:
 
