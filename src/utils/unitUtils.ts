@@ -418,14 +418,17 @@ export const validateUnitOptions = (unit: Unit, selectedOptionIds: string[]): bo
 };
 
 /**
- * Coerce a value that is supposed to be a point total into a finite number,
- * returning `undefined` for anything else (a non-numeric string smuggled in
- * via corrupt/legacy localStorage, `NaN`, `Infinity`, `null`, `undefined`,
- * etc.) so callers can safely fall back instead of silently string-
- * concatenating or propagating `NaN`/`Infinity`.
+ * Coerce a value that is supposed to be a point total into a finite,
+ * non-negative number, returning `undefined` for anything else (a
+ * non-numeric string smuggled in via corrupt/legacy localStorage, `NaN`,
+ * `Infinity`, a negative number, `null`, `undefined`, etc.) so callers can
+ * safely fall back instead of silently string-concatenating, propagating
+ * `NaN`/`Infinity`, or letting a negative total reduce the army's points.
+ * 0 is valid (genuinely free units). There is deliberately no upper bound:
+ * the `Max Point Tester` fixture is 200,000 points on purpose.
  */
 const toFinitePoints = (value: unknown): number | undefined =>
-  typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
 
 /**
  * Resolve the points to display/sum for a single army-unit instance.
@@ -437,7 +440,7 @@ const toFinitePoints = (value: unknown): number | undefined =>
  * (e.g. spawned Spore Mines, Ripper Swarms) are legitimately 0 points, and
  * treating 0 as "missing" would wrongly substitute a nonzero fallback price
  * for them. `toFinitePoints` only rejects genuinely non-numeric/non-finite
- * values, never a valid 0.
+ * values or negatives, never a valid 0.
  */
 export const getSafeUnitPoints = (armyUnit: Unit): number =>
   toFinitePoints(armyUnit.totalPoints) ?? toFinitePoints(armyUnit.basePoints) ?? 0;
