@@ -43,7 +43,7 @@ Types live in `src/types/army.ts`. In `factions-v3`, each unit has:
 | `raw-data/` (repo root, gitignored) | BattleScribe community catalogues, fetched by `scripts/fetch-data.js` |
 | `factions-v3/` | `npm run parse:bsdata` (`scripts/parse-bsdata.ts`), reading `raw-data/` |
 | `factions-v2/` | `scripts/migrate-units-to-profiles.js` (history) |
-| `factions/` | `scripts/hydrate-units.js` (history; still writes here, so don't use it for current data) |
+| `factions/` | `scripts/hydrate-units.js` (history; retired and deleted, no longer in the repo) |
 
 ## Known data issues
 
