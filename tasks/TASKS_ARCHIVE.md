@@ -16,6 +16,7 @@
 | 6.6 BSData pipeline & hydration | `e247d27` | Loop 1 adversarial QA passed (two fresh testers); follow-ups became 6.13–6.15. |
 | 6.10 Abilities below composition | `c210349` | Orchestrator source-order and build check plus sub-agent runtime check; adversarial QA waived. |
 | 7.1 CI workflow | merged 2026-12-13 | Review APPROVE (Haiku); first GitHub Actions run passed every step on Linux (run 49104553943). |
+| 7.3 Gemini example out of the build | merged 2026-12-13 | Low-tier rename: CI passed on the branch; orchestrator tsc and lint check. |
 | 7.5 Verify role wiring | docs only, 2026-12-13 | Orchestrator check plus a no-tools Haiku probe; no code, so no review or QA. |
 
 ---
@@ -208,6 +209,9 @@
   - `.github/workflows/ci.yml`: on pull requests to `main` and on pushes to `main` and `task-**` branches, runs `npm ci`, `npx tsc --noEmit`, `npx next lint` and `npm run build` on `ubuntu-latest` with Node 22 (`permissions: contents: read`, superseded runs cancelled).
   - Push triggers on `task-**` were added beyond the original spec (pull requests only) so task branches get a CI result while PR enforcement (7.2) is still blocked.
   - Review noted that lint warnings don't fail the job; that became 7.6.
+
+- [x] **7.3 Take `geminiUnitInterfacesExample.ts` out of the build** *(2026-12-13)*
+  - Moved unchanged (100% rename) to `docs/archive/geminiUnitInterfacesExample.ts.txt`, so `tsc` and the build no longer compile it. Nothing imported it. Older docs that name the root path are left as history.
 
 - [x] **7.5 Verify role wiring in a fresh session** *(2026-12-13, orchestrator only, no code)*
   - A fresh orchestrator session identified its role from `CLAUDE.md` and `.agents/ORCHESTRATOR.md`, and `openforge-implementer`, `openforge-reviewer` and `openforge-qa` were listed as agent types.

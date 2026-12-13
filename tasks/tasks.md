@@ -116,9 +116,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **7.2 PR enforcement on `main`** *(needs the owner: install the GitHub CLI and sign in)*
   - Protect `main`: require a pull request, require the 7.1 check (`CI / check`), block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
 
-- [ ] **7.3 Take `geminiUnitInterfacesExample.ts` out of the build**
-  - Historical design reference at the repo root that `tsc` still compiles (it broke the build once). Move it to `docs/archive/` under a non-`.ts` name, or exclude it in `tsconfig.json`.
-
 - [ ] **7.4 Split oversized components** *(blocked until 6.7 merges, since 6.7 edits `ArmyDetailTab`)*
   - `ArmyDetailTab.tsx` (730 lines) and `UnitDetailTab.tsx` (446) break the ~150-line rule, and every UI task has to read them whole. Start by moving `WarlordWarningBanner`, `ExportArmyControl` and `AvailableUnitRow` into their own files.
 
