@@ -82,7 +82,9 @@ function ArmyCard({
 export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewingArmyIndex, setViewingArmyIndex] = useState<number | null>(null);
-  const [editingArmyIndex, setEditingArmyIndex] = useState<number | null>(null);
+  // Track the army being edited by object identity, not list position, so a
+  // list change while the modal is open can't retarget it to another army.
+  const [editingArmy, setEditingArmy] = useState<Army | null>(null);
   const MAX_ARMIES = 10;
 
   const handleCreateArmy = (formData: {
@@ -166,28 +168,27 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
               // each hit their own army.
               onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a !== army))}
               onView={() => setViewingArmyIndex(realIndex)}
-              onEdit={() => setEditingArmyIndex(realIndex)}
+              onEdit={() => setEditingArmy(army)}
             />
           );
         })}
       </div>
 
-      {editingArmyIndex !== null && armies[editingArmyIndex] && (
+      {editingArmy !== null && armies.includes(editingArmy) && (
         <EditArmyModal
           isOpen={true}
-          onClose={() => setEditingArmyIndex(null)}
+          onClose={() => setEditingArmy(null)}
           onSubmit={(updatedData) => {
             // Functional updater, same reasoning as handleCreateArmy/onDelete
-            // above — must not resolve against the `armies` prop snapshot.
-            // Replace the entry that is the army this modal was opened for
-            // (object identity). If it is gone from prevArmies, change nothing.
-            const editedArmy = armies[editingArmyIndex];
+            // above. Replace only the entry that is the army this modal was
+            // opened for (object identity); if it is gone, change nothing.
+            const editedArmy = editingArmy;
             setArmies((prevArmies) =>
               prevArmies.map((a) => (a === editedArmy ? { ...a, ...updatedData } : a))
             );
-            setEditingArmyIndex(null);
+            setEditingArmy(null);
           }}
-          army={armies[editingArmyIndex]}
+          army={editingArmy}
         />
       )}
     </section>
