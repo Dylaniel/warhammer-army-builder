@@ -19,6 +19,7 @@
 | 6.10 Abilities below composition | `c210349` | Orchestrator source-order and build check plus sub-agent runtime check; adversarial QA waived. |
 | 6.12 Chapter rosters include base Space Marines | `55dfcc2` | Review APPROVE; CI green on `c96225b`; runtime QA passed (every picker category for 5 chapters plus 3 unchanged factions matched the composed data, Black Templars same-id replacements, army round trip, rapid switching). |
 | 6.13 T'au Empire never loads | `da64395` | Review APPROVE (Haiku); QA waived (review-only gate); orchestrator runtime check: a T'au army's Battleline picker lists Breacher Team and Strike Team. |
+| 6.14 Saved armies wiped on app start | `bc37a0f` | Review APPROVE; CI green on `afa30d3`; runtime QA passed: the premature `"[]"` write seen on `main` is gone, 10 reloads byte-identical, every later change persists. |
 | 7.1 CI workflow | merged 2026-12-13 | Review APPROVE (Haiku); first GitHub Actions run passed every step on Linux (run 49104553943). |
 | 7.3 Gemini example out of the build | merged 2026-12-13 | Low-tier rename: CI passed on the branch; orchestrator tsc and lint check. |
 | 7.5 Verify role wiring | docs only, 2026-12-13 | Orchestrator check plus a no-tools Haiku probe; no code, so no review or QA. |
@@ -222,6 +223,10 @@
 
 - [x] **6.13 BUG (MAJOR): T'au Empire never loads** *(found by 6.6 QA; merged 2026-12-13)*
   - `useFactionUnits.ts` turned `T'au Empire` into `t'au-empire`, but the data file is `t-au-empire.json`. New `getFactionDataSlug` in `unitUtils.ts` collapses every run of non-alphanumeric characters to one dash; a script confirmed all 27 `SUPPORTED_FACTIONS` resolve to a `factions-v3` file, and a runtime check showed T'au units in the picker.
+
+- [x] **6.14 BUG (MAJOR): saved armies could be wiped on app start** *(found by 6.6 QA; merged 2026-12-13)*
+  - `OpenForgeApp.tsx` saved `armies` on mount while the list was still the initial `[]`, before the load effect's `setArmies` applied, so every start briefly wrote `"[]"` over the stored roster. A crash or tab close in that window lost the data, and a second mount pass could read the `[]` back. A new `isLoaded` state, set at the end of the load effect, gates the save effect (state, not a ref, so the save can't run in the same commit as the load).
+  - QA logged every `armies` write during load: on `main` the sequence was `"[]"` then the real data; on the fix only the real data. Ten reloads of a 55 KB roster were byte-identical, and create, edit, add-unit, delete and delete-all all persisted, including actions fired the instant the page loaded. The persistent wipe itself didn't reproduce on `main` in this build. Pre-existing findings (non-array stored values crash the app; two tabs overwrite each other) went to 6.16.
 
 ---
 
