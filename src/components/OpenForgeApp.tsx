@@ -15,6 +15,12 @@ export default function OpenForgeApp() {
   const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabType>('openForge');
   const [armies, setArmies] = useState<Army[]>([]);
+  // Becomes true only after the initial load has been applied. The save effect
+  // is gated on it so the initial `[]` never overwrites stored data (including
+  // under StrictMode's double-invoked mount effects). It must be state, not a
+  // ref: a ref set in the load effect would already be true when the save
+  // effect runs in the same commit.
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // Load armies from localStorage on mount
   useEffect(() => {
@@ -28,6 +34,7 @@ export default function OpenForgeApp() {
         }
       }
     }
+    setIsLoaded(true);
   }, []);
 
   // Save armies to localStorage whenever it changes. Wrapped in try/catch:
@@ -36,6 +43,7 @@ export default function OpenForgeApp() {
   // render-triggered effect crashes the whole React tree. Persistence
   // failing should never stop the user from continuing to work in-memory.
   useEffect(() => {
+    if (!isLoaded) return;
     if (typeof window !== 'undefined') {
       try {
         localStorage.setItem('armies', JSON.stringify(armies));
@@ -43,7 +51,7 @@ export default function OpenForgeApp() {
         console.error('Failed to save armies to localStorage:', error);
       }
     }
-  }, [armies]);
+  }, [armies, isLoaded]);
 
   const renderActiveTab = () => {
     switch (activeTab) {
