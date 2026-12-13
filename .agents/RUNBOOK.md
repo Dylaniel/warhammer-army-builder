@@ -1,0 +1,41 @@
+# OpenForge — Runbook
+
+How to run, check and test the app in this environment. Read it before running the dev server, building, or driving the browser. These are hard-won quirks; following them avoids false failures.
+
+## Running the app
+
+- `.claude/launch.json` defines **`openforge-dev`** (`npm run dev`, port 3000). Start it with `mcp__Claude_Browser__preview_start` using `name: "openforge-dev"`, then `navigate` to http://localhost:3000.
+- **Leave the dev server running when you finish.** Other agents may be using it; don't call `preview_stop` unless your brief says to.
+
+## Reading and driving the page
+
+- The browser pane often isn't displayed, so `screenshot` times out. Read the page as text instead.
+- `read_page` and `find` can return an empty tree, and `get_page_text` can return stale text after a click. The reliable read is `javascript_tool` with `document.body.innerText` (or `textContent`), done in the same call as the action you're checking.
+- To fill React inputs from `javascript_tool`, set the value through the native setter and dispatch `input` and `change` events; plain `.value = ...` is ignored by React.
+- `.click()` on a disabled button does nothing. Buttons only become disabled after React re-renders, so several clicks fired in one synchronous burst can include no-op clicks on a button that was just disabled. Leave a render between clicks when testing a min/max boundary.
+
+## Test data
+
+- Armies live in `localStorage['armies']`. Seed test armies there with `javascript_tool` and reload.
+- When you finish, remove the test armies (`localStorage.removeItem('armies')`, or restore what was there). Leave the `theme` key alone; it's the owner's preference.
+
+## Sharing the runtime with other agents
+
+The dev server, the browser profile and `localStorage` are shared. Two agents driving the browser at once will clobber each other's seeded data. If you might be running alongside another agent: open your own tab, re-check `localStorage` immediately before every assertion, and say in your report that the runtime was shared.
+
+## Type-check, lint and build
+
+- For checking code, prefer `npx tsc --noEmit` and `npx next lint`.
+- **Don't run `npm run build` while the dev server is running.** They share `.next`, and building corrupts it, giving spurious 500 errors and `ENOENT routes-manifest.json`. If that happens: stop the preview, delete `.next`, and restart the preview.
+- **Expected baseline:** exactly one lint warning, `src/components/BattleModeTab.tsx:98` `@typescript-eslint/no-explicit-any`. Anything else is new.
+
+## Shell and platform
+
+- Windows. The Bash tool is Git Bash; PowerShell is also available. There's no `python3`: use `node` for scripts and JSON work.
+- Git on this machine has `core.autocrlf=true`; `.gitattributes` pins source files to LF, which keeps prettier happy. Don't fight it. To check a committed file's line endings, use `git cat-file -p <blob> | od -c`, not `grep -cU` (it gives false positives here).
+- The GitHub CLI (`gh`) isn't installed yet (task 7.2).
+- Data files: see `src/data/README.md` (which directory is live, and the byte-order mark in older files).
+
+## Usage limits
+
+Sub-agents can be cut off by the session usage limit partway through a task, sometimes leaving uncommitted work on their branch. The orchestrator checks for that before starting a replacement.
