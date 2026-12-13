@@ -60,7 +60,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "fidelity"
+        ]
       }
     },
     "pointTiers": [
@@ -151,7 +153,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       },
       "ethereal-guard": {
         "id": "ethereal-guard",
@@ -168,7 +172,9 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "supreme-honour-blade"
+        ]
       }
     },
     "pointTiers": [
@@ -324,31 +330,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-missile-pod",
-            "description": "Wargear: Missile pod",
+            "id": "burst-cannons-2-burst-cannons",
+            "description": "Burst Cannons: 2 burst cannons",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-heavy-rail-cannon"
+              "burst-cannons-2-cyclic-ion-blasters"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "burst-cannons-2-cyclic-ion-blasters",
+            "description": "Burst Cannons: 2 cyclic ion blasters",
             "exclusiveWith": [
-              "wargear-missile-pod",
-              "wargear-twin-heavy-rail-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-rail-cannon",
-            "description": "Wargear: Twin heavy rail cannon",
-            "exclusiveWith": [
-              "wargear-missile-pod",
-              "wargear-armoured-hull"
+              "burst-cannons-2-burst-cannons"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "missile-pod",
+          "armoured-hull",
+          "twin-heavy-rail-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -547,21 +547,50 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-missile-pod",
-            "description": "Wargear: Missile pod",
+            "id": "swiftstrike-burst-cannon-swiftstrike-railgun",
+            "description": "Swiftstrike Burst Cannon: Swiftstrike railgun",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "swiftstrike-burst-cannon-swiftstrike-burst-cannon",
+              "swiftstrike-burst-cannon-ion-cannon"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "swiftstrike-burst-cannon-swiftstrike-burst-cannon",
+            "description": "Swiftstrike Burst Cannon: Swiftstrike burst cannon",
             "exclusiveWith": [
-              "wargear-missile-pod"
+              "swiftstrike-burst-cannon-swiftstrike-railgun",
+              "swiftstrike-burst-cannon-ion-cannon"
+            ]
+          },
+          {
+            "id": "swiftstrike-burst-cannon-ion-cannon",
+            "description": "Swiftstrike Burst Cannon: Ion cannon",
+            "exclusiveWith": [
+              "swiftstrike-burst-cannon-swiftstrike-railgun",
+              "swiftstrike-burst-cannon-swiftstrike-burst-cannon"
+            ]
+          },
+          {
+            "id": "long-barrelled-burst-cannons-2-long-barrelled-burst-cannons",
+            "description": "Long-barrelled Burst Cannons: 2 Long-barrelled burst cannons",
+            "exclusiveWith": [
+              "long-barrelled-burst-cannons-2-cyclic-ion-blasters"
+            ]
+          },
+          {
+            "id": "long-barrelled-burst-cannons-2-cyclic-ion-blasters",
+            "description": "Long-barrelled Burst Cannons: 2 Cyclic ion blasters",
+            "exclusiveWith": [
+              "long-barrelled-burst-cannons-2-long-barrelled-burst-cannons"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "missile-pod",
+          "armoured-hull",
+          "swiftstrike-burst-cannon",
+          "2-long-barrelled-burst-cannons"
+        ]
       }
     },
     "pointTiers": [
@@ -1390,7 +1419,12 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "pulse-pistol",
+          "pulse-blaster",
+          "support-turret"
+        ]
       }
     },
     "pointTiers": [
@@ -1588,6 +1622,20 @@
             "exclusiveWith": [
               "support-systems-0-2-weapon-support-system"
             ]
+          },
+          {
+            "id": "secondary-weapons-twin-plasma-rifle",
+            "description": "Secondary Weapons: Twin plasma rifle",
+            "exclusiveWith": [
+              "secondary-weapons-twin-smart-missile-system"
+            ]
+          },
+          {
+            "id": "secondary-weapons-twin-smart-missile-system",
+            "description": "Secondary Weapons: Twin smart missile system",
+            "exclusiveWith": [
+              "secondary-weapons-twin-plasma-rifle"
+            ]
           }
         ],
         "equippedWargear": [
@@ -1611,21 +1659,52 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "heavy-rail-rifle-heavy-rail-rifle",
+            "description": "Heavy rail rifle: Heavy rail rifle",
             "exclusiveWith": [
-              "wargear-crushing-bulk"
+              "heavy-rail-rifle-high-yield-missile-pods"
             ]
           },
           {
-            "id": "wargear-crushing-bulk",
-            "description": "Wargear: Crushing bulk",
+            "id": "heavy-rail-rifle-high-yield-missile-pods",
+            "description": "Heavy rail rifle: High-yield missile pods",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "heavy-rail-rifle-heavy-rail-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-0-2-weapon-support-system",
+            "description": "Support Systems (0-2): Weapon support system",
+            "exclusiveWith": [
+              "support-systems-0-2-seeker-missile"
+            ]
+          },
+          {
+            "id": "support-systems-0-2-seeker-missile",
+            "description": "Support Systems (0-2): Seeker missile",
+            "exclusiveWith": [
+              "support-systems-0-2-weapon-support-system"
+            ]
+          },
+          {
+            "id": "secondary-weapons-twin-plasma-rifle",
+            "description": "Secondary Weapons: Twin plasma rifle",
+            "exclusiveWith": [
+              "secondary-weapons-twin-smart-missile-system"
+            ]
+          },
+          {
+            "id": "secondary-weapons-twin-smart-missile-system",
+            "description": "Secondary Weapons: Twin smart missile system",
+            "exclusiveWith": [
+              "secondary-weapons-twin-plasma-rifle"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "crushing-bulk",
+          "heavy-rail-rifle"
+        ]
       }
     },
     "pointTiers": [
@@ -2055,7 +2134,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "fireblade-pulse-rifle",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -2162,7 +2244,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "high-intensity-plasma-rifle",
+          "dawn-blade"
+        ]
       }
     },
     "pointTiers": [
@@ -2667,21 +2752,186 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "support-systems-1-4-battlesuit-support-system",
+            "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
             ]
           },
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "support-systems-1-4-shield-generator",
+            "description": "Support Systems (1-4): Shield generator",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-weapon-support-system",
+            "description": "Support Systems (1-4): Weapon support system",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-missile-pod",
+            "description": "Support Systems (1-4): Missile pod",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-burst-cannon",
+            "description": "Support Systems (1-4): Burst cannon",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-airbursting-fragmentation-projector",
+            "description": "Support Systems (1-4): Airbursting fragmentation projector",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-cyclic-ion-blaster",
+            "description": "Support Systems (1-4): Cyclic ion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-tau-flamer",
+            "description": "Support Systems (1-4): T'au flamer",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-fusion-blaster",
+            "description": "Support Systems (1-4): Fusion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-plasma-rifle",
+            "description": "Support Systems (1-4): Plasma rifle",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-high-output-burst-cannon"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-high-output-burst-cannon",
+            "description": "Support Systems (1-4): High-output burst cannon",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists",
+          "high-output-burst-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -3170,21 +3420,159 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "support-systems-1-4-battlesuit-support-system",
+            "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
             ]
           },
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "support-systems-1-4-shield-generator",
+            "description": "Support Systems (1-4): Shield generator",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-weapon-support-system",
+            "description": "Support Systems (1-4): Weapon support system",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-missile-pod",
+            "description": "Support Systems (1-4): Missile pod",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-burst-cannon",
+            "description": "Support Systems (1-4): Burst cannon",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-airbursting-fragmentation-projector",
+            "description": "Support Systems (1-4): Airbursting fragmentation projector",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-cyclic-ion-blaster",
+            "description": "Support Systems (1-4): Cyclic ion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-tau-flamer",
+            "description": "Support Systems (1-4): T'au flamer",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-fusion-blaster",
+            "description": "Support Systems (1-4): Fusion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-plasma-rifle",
+            "description": "Support Systems (1-4): Plasma rifle",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists"
+        ]
       }
     },
     "pointTiers": [
@@ -3673,21 +4061,159 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "support-systems-1-4-battlesuit-support-system",
+            "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
             ]
           },
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "support-systems-1-4-shield-generator",
+            "description": "Support Systems (1-4): Shield generator",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-weapon-support-system",
+            "description": "Support Systems (1-4): Weapon support system",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-missile-pod",
+            "description": "Support Systems (1-4): Missile pod",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-burst-cannon",
+            "description": "Support Systems (1-4): Burst cannon",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-airbursting-fragmentation-projector",
+            "description": "Support Systems (1-4): Airbursting fragmentation projector",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-cyclic-ion-blaster",
+            "description": "Support Systems (1-4): Cyclic ion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-tau-flamer",
+            "description": "Support Systems (1-4): T'au flamer",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-fusion-blaster",
+            "description": "Support Systems (1-4): Fusion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-plasma-rifle",
+            "description": "Support Systems (1-4): Plasma rifle",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists"
+        ]
       }
     },
     "pointTiers": [
@@ -3839,7 +4365,11 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "pulse-pistol"
+          "pulse-pistol",
+          "light-missile-pod",
+          "high-energy-fusion-blaster",
+          "flechette-launcher",
+          "battlesuit-fists"
         ]
       }
     },
@@ -4036,21 +4566,159 @@
         "maxQuantity": 5,
         "availableOptions": [
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "support-systems-1-4-battlesuit-support-system",
+            "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
             ]
           },
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "support-systems-1-4-shield-generator",
+            "description": "Support Systems (1-4): Shield generator",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-tau-flamer",
+            "description": "Support Systems (1-4): T'au flamer",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-weapon-support-system",
+            "description": "Support Systems (1-4): Weapon support system",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-burst-cannon",
+            "description": "Support Systems (1-4): Burst cannon",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-missile-pod",
+            "description": "Support Systems (1-4): Missile pod",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-plasma-rifle",
+            "description": "Support Systems (1-4): Plasma rifle",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-airbursting-fragmentation-projector",
+            "description": "Support Systems (1-4): Airbursting fragmentation projector",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-cyclic-ion-blaster",
+            "description": "Support Systems (1-4): Cyclic ion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-fusion-blaster"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-fusion-blaster",
+            "description": "Support Systems (1-4): Fusion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-plasma-rifle",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists"
+        ]
       },
       "crisis-shasvre": {
         "id": "crisis-shasvre",
@@ -4068,21 +4736,159 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "support-systems-1-4-battlesuit-support-system",
+            "description": "Support Systems (1-4): Battlesuit support system",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
             ]
           },
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "support-systems-1-4-shield-generator",
+            "description": "Support Systems (1-4): Shield generator",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-weapon-support-system",
+            "description": "Support Systems (1-4): Weapon support system",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-missile-pod",
+            "description": "Support Systems (1-4): Missile pod",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-burst-cannon",
+            "description": "Support Systems (1-4): Burst cannon",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-airbursting-fragmentation-projector",
+            "description": "Support Systems (1-4): Airbursting fragmentation projector",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-cyclic-ion-blaster",
+            "description": "Support Systems (1-4): Cyclic ion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-tau-flamer",
+            "description": "Support Systems (1-4): T'au flamer",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-fusion-blaster",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-fusion-blaster",
+            "description": "Support Systems (1-4): Fusion blaster",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-plasma-rifle"
+            ]
+          },
+          {
+            "id": "support-systems-1-4-plasma-rifle",
+            "description": "Support Systems (1-4): Plasma rifle",
+            "exclusiveWith": [
+              "support-systems-1-4-battlesuit-support-system",
+              "support-systems-1-4-shield-generator",
+              "support-systems-1-4-weapon-support-system",
+              "support-systems-1-4-missile-pod",
+              "support-systems-1-4-burst-cannon",
+              "support-systems-1-4-airbursting-fragmentation-projector",
+              "support-systems-1-4-cyclic-ion-blaster",
+              "support-systems-1-4-tau-flamer",
+              "support-systems-1-4-fusion-blaster"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists"
+        ]
       }
     },
     "pointTiers": [
@@ -4205,21 +5011,23 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "weapons-plasma-rifle",
+            "description": "Weapons: Plasma rifle",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "weapons-missile-pod"
             ]
           },
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "weapons-missile-pod",
+            "description": "Weapons: Missile pod",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "weapons-plasma-rifle"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists"
+        ]
       },
       "crisis-fireknife-shasvre": {
         "id": "crisis-fireknife-shasvre",
@@ -4237,21 +5045,23 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "weapons-missile-pod",
+            "description": "Weapons: Missile pod",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "weapons-plasma-rifle"
             ]
           },
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "weapons-plasma-rifle",
+            "description": "Weapons: Plasma rifle",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "weapons-missile-pod"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists"
+        ]
       }
     },
     "pointTiers": [
@@ -4381,21 +5191,25 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "weapons-burst-cannon",
+            "description": "Weapons: Burst cannon",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "weapons-tau-flamer"
             ]
           },
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "weapons-tau-flamer",
+            "description": "Weapons: T'au flamer",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "weapons-burst-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists",
+          "burst-cannon",
+          "tau-flamer"
+        ]
       },
       "crisis-starscythe-shasvre": {
         "id": "crisis-starscythe-shasvre",
@@ -4413,21 +5227,23 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
+            "id": "weapons-burst-cannon",
+            "description": "Weapons: Burst cannon",
             "exclusiveWith": [
-              "wargear-drones-0-2"
+              "weapons-tau-flamer"
             ]
           },
           {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
+            "id": "weapons-tau-flamer",
+            "description": "Weapons: T'au flamer",
             "exclusiveWith": [
-              "wargear-battlesuit-fists"
+              "weapons-burst-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists"
+        ]
       }
     },
     "pointTiers": [
@@ -4569,7 +5385,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists",
+          "fusion-blaster"
+        ]
       },
       "crisis-sunforge-shasvre": {
         "id": "crisis-sunforge-shasvre",
@@ -4611,7 +5430,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "fusion-blaster",
+          "battlesuit-fists"
+        ]
       }
     },
     "pointTiers": [
@@ -4710,7 +5532,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "shade"
         ]
       }
     },
@@ -4838,21 +5661,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-accelerator-burst-cannon",
-            "description": "Wargear: Accelerator burst cannon",
+            "id": "twin-pulse-carbines-2-twin-pulse-carbines",
+            "description": "Twin Pulse Carbines: 2 Twin pulse carbines",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "twin-pulse-carbines-2-smart-missile-systems"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "twin-pulse-carbines-2-smart-missile-systems",
+            "description": "Twin Pulse Carbines: 2 Smart missile systems",
             "exclusiveWith": [
-              "wargear-accelerator-burst-cannon"
+              "twin-pulse-carbines-2-twin-pulse-carbines"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "accelerator-burst-cannon",
+          "armoured-hull",
+          "2-twin-pulse-carbines"
+        ]
       }
     },
     "pointTiers": [
@@ -5393,23 +6220,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-honour-stave"
-            ]
-          },
-          {
-            "id": "wargear-honour-stave",
-            "description": "Wargear: Honour stave",
-            "exclusiveWith": [
-              "wargear-drones-0-2"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "honour-stave",
+          "hover-drone"
+        ]
       }
     },
     "pointTiers": [
@@ -5811,7 +6626,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "pulse-pistol",
+          "close-combat-weapons",
+          "longshot-pulse-rifles"
+        ]
       }
     },
     "pointTiers": [
@@ -5985,8 +6804,51 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "twin-tau-flamer-twin-tau-flamer",
+            "description": "Twin T'au flamer: Twin T'au flamer",
+            "exclusiveWith": [
+              "twin-tau-flamer-twin-fusion-blaster",
+              "twin-tau-flamer-twin-burst-cannon"
+            ]
+          },
+          {
+            "id": "twin-tau-flamer-twin-fusion-blaster",
+            "description": "Twin T'au flamer: Twin fusion blaster",
+            "exclusiveWith": [
+              "twin-tau-flamer-twin-tau-flamer",
+              "twin-tau-flamer-twin-burst-cannon"
+            ]
+          },
+          {
+            "id": "twin-tau-flamer-twin-burst-cannon",
+            "description": "Twin T'au flamer: Twin burst cannon",
+            "exclusiveWith": [
+              "twin-tau-flamer-twin-tau-flamer",
+              "twin-tau-flamer-twin-fusion-blaster"
+            ]
+          },
+          {
+            "id": "fusion-collider-fusion-collider",
+            "description": "Fusion collider: Fusion collider",
+            "exclusiveWith": [
+              "fusion-collider-cyclic-ion-raker"
+            ]
+          },
+          {
+            "id": "fusion-collider-cyclic-ion-raker",
+            "description": "Fusion collider: Cyclic ion raker",
+            "exclusiveWith": [
+              "fusion-collider-fusion-collider"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "ghostkeel-fists",
+          "twin-tau-flamer",
+          "fusion-collider"
+        ]
       }
     },
     "pointTiers": [
@@ -6112,8 +6974,35 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-options-kroot-bolt-thrower-and-kroot-rifle",
+            "description": "Wargear Options: Kroot bolt thrower and Kroot rifle",
+            "exclusiveWith": [
+              "wargear-options-twin-kroot-gun",
+              "wargear-options-baggage-harness"
+            ]
+          },
+          {
+            "id": "wargear-options-twin-kroot-gun",
+            "description": "Wargear Options: Twin Kroot gun",
+            "exclusiveWith": [
+              "wargear-options-kroot-bolt-thrower-and-kroot-rifle",
+              "wargear-options-baggage-harness"
+            ]
+          },
+          {
+            "id": "wargear-options-baggage-harness",
+            "description": "Wargear Options: Baggage harness",
+            "exclusiveWith": [
+              "wargear-options-kroot-bolt-thrower-and-kroot-rifle",
+              "wargear-options-twin-kroot-gun"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "great-knarloc-beak-and-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -6289,8 +7178,51 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "railgun-railgun",
+            "description": "Railgun: Railgun",
+            "exclusiveWith": [
+              "railgun-ion-cannon"
+            ]
+          },
+          {
+            "id": "railgun-ion-cannon",
+            "description": "Railgun: Ion cannon",
+            "exclusiveWith": [
+              "railgun-railgun"
+            ]
+          },
+          {
+            "id": "twin-pulse-carbines-2-accelerator-burst-cannons",
+            "description": "Twin Pulse Carbines: 2 Accelerator burst cannons",
+            "exclusiveWith": [
+              "twin-pulse-carbines-2-twin-pulse-carbines",
+              "twin-pulse-carbines-2-smart-missile-systems"
+            ]
+          },
+          {
+            "id": "twin-pulse-carbines-2-twin-pulse-carbines",
+            "description": "Twin Pulse Carbines: 2 Twin pulse carbines",
+            "exclusiveWith": [
+              "twin-pulse-carbines-2-accelerator-burst-cannons",
+              "twin-pulse-carbines-2-smart-missile-systems"
+            ]
+          },
+          {
+            "id": "twin-pulse-carbines-2-smart-missile-systems",
+            "description": "Twin Pulse Carbines: 2 Smart missile systems",
+            "exclusiveWith": [
+              "twin-pulse-carbines-2-accelerator-burst-cannons",
+              "twin-pulse-carbines-2-twin-pulse-carbines"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "armoured-hull",
+          "railgun",
+          "2-twin-pulse-carbines"
+        ]
       }
     },
     "pointTiers": [
@@ -6394,7 +7326,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "burst-cannon",
+          "close-combat-weapon"
+        ]
       },
       "heavy-gun-drone-w-twin-burst-cannon": {
         "id": "heavy-gun-drone-w-twin-burst-cannon",
@@ -6426,7 +7361,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "twin-burst-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -7134,7 +8072,10 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "knarloc-beak-and-talons",
+          "kroot-rifle"
+        ]
       }
     },
     "pointTiers": [
@@ -7304,21 +8245,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
+            "id": "kroot-rifle-kroot-carbine",
+            "description": "Kroot Rifle: Kroot carbine",
             "exclusiveWith": [
-              "wargear-kroot-pistol"
+              "kroot-rifle-kroot-rifle"
             ]
           },
           {
-            "id": "wargear-kroot-pistol",
-            "description": "Wargear: Kroot pistol",
+            "id": "kroot-rifle-kroot-rifle",
+            "description": "Kroot Rifle: Kroot rifle",
             "exclusiveWith": [
-              "wargear-close-combat-weapon"
+              "kroot-rifle-kroot-carbine"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "kroot-pistol",
+          "kroot-rifle"
+        ]
       }
     },
     "pointTiers": [
@@ -7491,7 +8436,9 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ripping-fangs"
+        ]
       },
       "kroot-farstalker": {
         "id": "kroot-farstalker",
@@ -7630,6 +8577,7 @@
         ],
         "equippedWargear": [
           "kroot-pistol",
+          "ritual-blade",
           "farstalker-firearm"
         ]
       }
@@ -8028,7 +8976,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-ritualistic-blades",
+          "kroot-scattergun"
+        ]
       }
     },
     "pointTiers": [
@@ -8103,7 +9054,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ripping-fangs"
+        ]
       }
     },
     "pointTiers": [
@@ -8516,21 +9469,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-kalamandras-bite",
-            "description": "Wargear: Kalamandra's bite",
+            "id": "wargear-options-kroot-long-gun",
+            "description": "Wargear Options: Kroot long gun",
             "exclusiveWith": [
-              "wargear-close-combat-weapon"
+              "wargear-options-blast-javelin-and-hunting-javelin"
             ]
           },
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
+            "id": "wargear-options-blast-javelin-and-hunting-javelin",
+            "description": "Wargear Options: Blast javelin and hunting javelin",
             "exclusiveWith": [
-              "wargear-kalamandras-bite"
+              "wargear-options-kroot-long-gun"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "kalamandras-bite",
+          "close-combat-weapon",
+          "kroot-long-gun"
+        ]
       }
     },
     "pointTiers": [
@@ -8911,7 +9868,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "kroot-rifle",
+          "shapers-blade"
+        ]
       }
     },
     "pointTiers": [
@@ -9308,21 +10268,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-shapers-blade",
-            "description": "Wargear: Shaper's blade",
+            "id": "wargear-options-bladestave-and-prey-hook",
+            "description": "Wargear Options: Bladestave and prey-hook",
             "exclusiveWith": [
-              "wargear-kroot-pistol"
+              "wargear-options-dart-bow-and-tri-blade"
             ]
           },
           {
-            "id": "wargear-kroot-pistol",
-            "description": "Wargear: Kroot pistol",
+            "id": "wargear-options-dart-bow-and-tri-blade",
+            "description": "Wargear Options: Dart-bow and tri-blade",
             "exclusiveWith": [
-              "wargear-shapers-blade"
+              "wargear-options-bladestave-and-prey-hook"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "shapers-blade",
+          "kroot-pistol",
+          "dart-bow-and-tri-blade"
+        ]
       }
     },
     "pointTiers": [
@@ -9542,7 +10506,9 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "krootox-fists",
+          "repeater-cannon"
         ]
       },
       "krootox-rider-w-tanglecannon": {
@@ -9561,7 +10527,9 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "krootox-fists",
+          "tanglecannon"
         ]
       }
     },
@@ -10026,7 +10994,14 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "seeker-missile",
+          "missile-pod",
+          "armoured-hull",
+          "heavy-rail-cannon",
+          "long-barrelled-burst-cannon-array",
+          "ion-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -10154,7 +11129,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "missile-pod",
+          "armoured-hull",
+          "long-barrelled-burst-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -10371,7 +11350,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "pulse-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "pulse-carbine"
         ]
       },
       "pathfinders-w-pulse-carbine-and-grenade-launcher": {
@@ -10392,7 +11372,8 @@
         "equippedWargear": [
           "semi-automatic-grenade-launcher",
           "pulse-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "pulse-carbine"
         ]
       },
       "pathfinders-w-ion-rifle": {
@@ -10412,7 +11393,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "pulse-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "ion-rifle"
         ]
       },
       "pathfinders-w-rail-rifle": {
@@ -10432,7 +11414,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "pulse-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "rail-rifle"
         ]
       },
       "pathfinder-shasui": {
@@ -10451,57 +11434,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-pulse-pistol",
-              "wargear-drones-0-2",
-              "wargear-semi-automatic-grenade-launcher",
-              "wargear-pulse-carbine"
-            ]
-          },
-          {
-            "id": "wargear-pulse-pistol",
-            "description": "Wargear: Pulse pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-drones-0-2",
-              "wargear-semi-automatic-grenade-launcher",
-              "wargear-pulse-carbine"
-            ]
-          },
-          {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-semi-automatic-grenade-launcher",
-              "wargear-pulse-carbine"
-            ]
-          },
-          {
             "id": "wargear-semi-automatic-grenade-launcher",
             "description": "Wargear: Semi-automatic grenade launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pathfinder-drone-grav-inhibitor-drone",
+            "description": "Pathfinder Drone: Grav-inhibitor drone",
             "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-drones-0-2",
-              "wargear-pulse-carbine"
+              "pathfinder-drone-pulse-accelerator-drone",
+              "pathfinder-drone-recon-drone"
             ]
           },
           {
-            "id": "wargear-pulse-carbine",
-            "description": "Wargear: Pulse carbine",
+            "id": "pathfinder-drone-pulse-accelerator-drone",
+            "description": "Pathfinder Drone: Pulse accelerator drone",
             "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-drones-0-2",
-              "wargear-semi-automatic-grenade-launcher"
+              "pathfinder-drone-grav-inhibitor-drone",
+              "pathfinder-drone-recon-drone"
+            ]
+          },
+          {
+            "id": "pathfinder-drone-recon-drone",
+            "description": "Pathfinder Drone: Recon drone",
+            "exclusiveWith": [
+              "pathfinder-drone-grav-inhibitor-drone",
+              "pathfinder-drone-pulse-accelerator-drone"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "pulse-pistol",
+          "pulse-carbine"
+        ]
       }
     },
     "pointTiers": [
@@ -10636,21 +11602,25 @@
         "maxQuantity": 3,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "piranha-burst-cannon-piranha-burst-cannon",
+            "description": "Piranha Burst Cannon: Piranha burst cannon",
             "exclusiveWith": [
-              "wargear-twin-pulse-carbine"
+              "piranha-burst-cannon-piranha-fusion-blaster"
             ]
           },
           {
-            "id": "wargear-twin-pulse-carbine",
-            "description": "Wargear: Twin pulse carbine",
+            "id": "piranha-burst-cannon-piranha-fusion-blaster",
+            "description": "Piranha Burst Cannon: Piranha fusion blaster",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "piranha-burst-cannon-piranha-burst-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-pulse-carbine",
+          "piranha-burst-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -10774,23 +11744,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
-            "exclusiveWith": [
-              "wargear-pulse-submunitions-cannon"
-            ]
-          },
-          {
-            "id": "wargear-pulse-submunitions-cannon",
-            "description": "Wargear: Pulse submunitions cannon",
-            "exclusiveWith": [
-              "wargear-battlesuit-fists"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "battlesuit-fists",
+          "pulse-submunitions-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -10933,31 +11891,26 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-seeker-missile",
-            "description": "Wargear: Seeker missile",
+            "id": "accelerator-burst-cannon-missile-pod",
+            "description": "Accelerator Burst Cannon: Missile pod",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-quad-ion-turret"
+              "accelerator-burst-cannon-accelerator-burst-cannon"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "accelerator-burst-cannon-accelerator-burst-cannon",
+            "description": "Accelerator Burst Cannon: Accelerator burst cannon",
             "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-quad-ion-turret"
-            ]
-          },
-          {
-            "id": "wargear-quad-ion-turret",
-            "description": "Wargear: Quad ion turret",
-            "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-armoured-hull"
+              "accelerator-burst-cannon-missile-pod"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "seeker-missile",
+          "armoured-hull",
+          "quad-ion-turret",
+          "accelerator-burst-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -11085,7 +12038,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "remora-seeker-missile",
+          "twin-long-barrelled-burst-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -11327,8 +12284,51 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "heavy-burst-cannon-heavy-burst-cannon",
+            "description": "Heavy Burst Cannon: Heavy burst cannon",
+            "exclusiveWith": [
+              "heavy-burst-cannon-ion-accelerator"
+            ]
+          },
+          {
+            "id": "heavy-burst-cannon-ion-accelerator",
+            "description": "Heavy Burst Cannon: Ion accelerator",
+            "exclusiveWith": [
+              "heavy-burst-cannon-heavy-burst-cannon"
+            ]
+          },
+          {
+            "id": "twin-plasma-rifles-twin-fusion-blaster",
+            "description": "Twin Plasma Rifles: Twin fusion blaster",
+            "exclusiveWith": [
+              "twin-plasma-rifles-twin-plasma-rifle",
+              "twin-plasma-rifles-twin-smart-missile-system"
+            ]
+          },
+          {
+            "id": "twin-plasma-rifles-twin-plasma-rifle",
+            "description": "Twin Plasma Rifles: Twin plasma rifle",
+            "exclusiveWith": [
+              "twin-plasma-rifles-twin-fusion-blaster",
+              "twin-plasma-rifles-twin-smart-missile-system"
+            ]
+          },
+          {
+            "id": "twin-plasma-rifles-twin-smart-missile-system",
+            "description": "Twin Plasma Rifles: Twin smart missile system",
+            "exclusiveWith": [
+              "twin-plasma-rifles-twin-fusion-blaster",
+              "twin-plasma-rifles-twin-plasma-rifle"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "riptide-fists",
+          "heavy-burst-cannon",
+          "twin-plasma-rifle"
+        ]
       }
     },
     "pointTiers": [
@@ -12048,7 +13048,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists",
+          "experimental-pulse-submunitions-rifle"
+        ]
       }
     },
     "pointTiers": [
@@ -12183,21 +13186,34 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "twin-pulse-carbines-2-accelerator-burst-cannons",
+            "description": "Twin Pulse Carbines: 2 Accelerator burst cannons",
             "exclusiveWith": [
-              "wargear-seeker-missile-rack"
+              "twin-pulse-carbines-2-twin-pulse-carbines",
+              "twin-pulse-carbines-2-smart-missile-systems"
             ]
           },
           {
-            "id": "wargear-seeker-missile-rack",
-            "description": "Wargear: Seeker missile rack",
+            "id": "twin-pulse-carbines-2-twin-pulse-carbines",
+            "description": "Twin Pulse Carbines: 2 Twin pulse carbines",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "twin-pulse-carbines-2-accelerator-burst-cannons",
+              "twin-pulse-carbines-2-smart-missile-systems"
+            ]
+          },
+          {
+            "id": "twin-pulse-carbines-2-smart-missile-systems",
+            "description": "Twin Pulse Carbines: 2 Smart missile systems",
+            "exclusiveWith": [
+              "twin-pulse-carbines-2-accelerator-burst-cannons",
+              "twin-pulse-carbines-2-twin-pulse-carbines"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "seeker-missile-rack"
+        ]
       }
     },
     "pointTiers": [
@@ -12384,31 +13400,29 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
-            "exclusiveWith": [
-              "wargear-drones-0-2",
-              "wargear-pulse-pistol"
-            ]
-          },
-          {
-            "id": "wargear-drones-0-2",
-            "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-battlesuit-fists",
-              "wargear-pulse-pistol"
-            ]
-          },
-          {
             "id": "wargear-pulse-pistol",
             "description": "Wargear: Pulse pistol",
+            "exclusiveWith": []
+          },
+          {
+            "id": "burst-cannon-burst-cannon",
+            "description": "Burst cannon: Burst cannon",
             "exclusiveWith": [
-              "wargear-battlesuit-fists",
-              "wargear-drones-0-2"
+              "burst-cannon-fusion-blaster"
+            ]
+          },
+          {
+            "id": "burst-cannon-fusion-blaster",
+            "description": "Burst cannon: Fusion blaster",
+            "exclusiveWith": [
+              "burst-cannon-burst-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "battlesuit-fists",
+          "burst-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -12633,43 +13647,52 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-cluster-rocket-system",
-            "description": "Wargear: Cluster rocket system",
+            "id": "pulse-driver-cannon-pulse-driver-cannon",
+            "description": "Pulse Driver Cannon: Pulse driver cannon",
             "exclusiveWith": [
-              "wargear-destroyer-missiles",
-              "wargear-thunderous-footfalls",
-              "wargear-twin-smart-missile-system"
+              "pulse-driver-cannon-pulse-blast-cannon"
             ]
           },
           {
-            "id": "wargear-destroyer-missiles",
-            "description": "Wargear: Destroyer missiles",
+            "id": "pulse-driver-cannon-pulse-blast-cannon",
+            "description": "Pulse Driver Cannon: Pulse blast cannon",
             "exclusiveWith": [
-              "wargear-cluster-rocket-system",
-              "wargear-thunderous-footfalls",
-              "wargear-twin-smart-missile-system"
+              "pulse-driver-cannon-pulse-driver-cannon"
             ]
           },
           {
-            "id": "wargear-thunderous-footfalls",
-            "description": "Wargear: Thunderous footfalls",
+            "id": "twin-tau-flamer-twin-tau-flamer",
+            "description": "Twin T'au Flamer: Twin T'au flamer",
             "exclusiveWith": [
-              "wargear-cluster-rocket-system",
-              "wargear-destroyer-missiles",
-              "wargear-twin-smart-missile-system"
+              "twin-tau-flamer-twin-airbursting-fragmentation-projector",
+              "twin-tau-flamer-twin-burst-cannon"
             ]
           },
           {
-            "id": "wargear-twin-smart-missile-system",
-            "description": "Wargear: Twin smart missile system",
+            "id": "twin-tau-flamer-twin-airbursting-fragmentation-projector",
+            "description": "Twin T'au Flamer: Twin airbursting fragmentation projector",
             "exclusiveWith": [
-              "wargear-cluster-rocket-system",
-              "wargear-destroyer-missiles",
-              "wargear-thunderous-footfalls"
+              "twin-tau-flamer-twin-tau-flamer",
+              "twin-tau-flamer-twin-burst-cannon"
+            ]
+          },
+          {
+            "id": "twin-tau-flamer-twin-burst-cannon",
+            "description": "Twin T'au Flamer: Twin burst cannon",
+            "exclusiveWith": [
+              "twin-tau-flamer-twin-tau-flamer",
+              "twin-tau-flamer-twin-airbursting-fragmentation-projector"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cluster-rocket-system",
+          "destroyer-missiles",
+          "thunderous-footfalls",
+          "twin-smart-missile-system",
+          "pulse-driver-cannon",
+          "twin-tau-flamer"
+        ]
       }
     },
     "pointTiers": [
@@ -12824,7 +13847,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "pulse-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "pulse-carbine"
         ]
       },
       "fire-warrior-w-pulse-rifle": {
@@ -12914,7 +13938,12 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "pulse-pistol",
+          "pulse-rifle",
+          "support-turret"
+        ]
       }
     },
     "pointTiers": [
@@ -13061,31 +14090,26 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-seeker-missile",
-            "description": "Wargear: Seeker missile",
+            "id": "missile-pod-missile-pod",
+            "description": "Missile Pod: Missile pod",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-ion-rifle"
+              "missile-pod-twin-missile-pod"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "missile-pod-twin-missile-pod",
+            "description": "Missile Pod: Twin missile pod",
             "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-twin-ion-rifle"
-            ]
-          },
-          {
-            "id": "wargear-twin-ion-rifle",
-            "description": "Wargear: Twin ion rifle",
-            "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-armoured-hull"
+              "missile-pod-missile-pod"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "seeker-missile",
+          "armoured-hull",
+          "twin-ion-rifle",
+          "missile-pod"
+        ]
       }
     },
     "pointTiers": [
@@ -13293,31 +14317,50 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-burst-cannon",
-            "description": "Wargear: Burst cannon",
+            "id": "arm-weapons-tri-axis-ion-cannon",
+            "description": "Arm Weapons: Tri-axis ion cannon",
             "exclusiveWith": [
-              "wargear-smart-missile-system",
-              "wargear-crushing-feet"
+              "arm-weapons-fusion-eradicator"
             ]
           },
           {
-            "id": "wargear-smart-missile-system",
-            "description": "Wargear: Smart missile system",
+            "id": "arm-weapons-fusion-eradicator",
+            "description": "Arm Weapons: Fusion eradicator",
             "exclusiveWith": [
-              "wargear-burst-cannon",
-              "wargear-crushing-feet"
+              "arm-weapons-tri-axis-ion-cannon"
             ]
           },
           {
-            "id": "wargear-crushing-feet",
-            "description": "Wargear: Crushing feet",
+            "id": "carapace-weapon-3-pulse-ordnance-drivers",
+            "description": "Carapace Weapon: 3 Pulse ordnance drivers",
             "exclusiveWith": [
-              "wargear-burst-cannon",
-              "wargear-smart-missile-system"
+              "carapace-weapon-2-nexus-missile-launchers",
+              "carapace-weapon-heavy-rail-cannon-array-and-fragmentation-cluster-shell-launcher"
+            ]
+          },
+          {
+            "id": "carapace-weapon-2-nexus-missile-launchers",
+            "description": "Carapace Weapon: 2 Nexus missile launchers",
+            "exclusiveWith": [
+              "carapace-weapon-3-pulse-ordnance-drivers",
+              "carapace-weapon-heavy-rail-cannon-array-and-fragmentation-cluster-shell-launcher"
+            ]
+          },
+          {
+            "id": "carapace-weapon-heavy-rail-cannon-array-and-fragmentation-cluster-shell-launcher",
+            "description": "Carapace Weapon: Heavy rail cannon array and fragmentation cluster shell launcher",
+            "exclusiveWith": [
+              "carapace-weapon-3-pulse-ordnance-drivers",
+              "carapace-weapon-2-nexus-missile-launchers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "burst-cannon",
+          "smart-missile-system",
+          "crushing-feet",
+          "3-pulse-ordnance-drivers"
+        ]
       }
     },
     "pointTiers": [
@@ -13514,7 +14557,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "pulse-rifle",
+          "close-combat-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -13710,7 +14756,8 @@
         "equippedWargear": [
           "shardstorm-burst-system",
           "mv15-gun-drone",
-          "xv-pulse-pistol"
+          "xv-pulse-pistol",
+          "fusion-eliminator"
         ]
       },
       "rilocai": {
@@ -13731,7 +14778,8 @@
         "equippedWargear": [
           "shardstorm-burst-system",
           "mv15-gun-drone",
-          "xv-pulse-pistol"
+          "xv-pulse-pistol",
+          "ion-scattercannon"
         ]
       }
     },
@@ -13815,7 +14863,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "drone-defenders"
+        ]
       }
     },
     "pointTiers": [
@@ -13893,7 +14943,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "supremacy-railgun"
+        ]
       }
     },
     "pointTiers": [
@@ -14187,21 +15239,65 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "burst-cannons-2-cyclic-ion-blasters",
+            "description": "Burst Cannons: 2 cyclic ion blasters",
             "exclusiveWith": [
-              "wargear-missile-pod"
+              "burst-cannons-2-burst-cannons"
             ]
           },
           {
-            "id": "wargear-missile-pod",
-            "description": "Wargear: Missile pod",
+            "id": "burst-cannons-2-burst-cannons",
+            "description": "Burst Cannons: 2 burst cannons",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "burst-cannons-2-cyclic-ion-blasters"
+            ]
+          },
+          {
+            "id": "ion-cannons-2-ion-cannons",
+            "description": "Ion Cannons: 2 Ion cannons",
+            "exclusiveWith": [
+              "ion-cannons-2-swiftstrike-burst-cannons",
+              "ion-cannons-2-swiftstrike-railguns"
+            ]
+          },
+          {
+            "id": "ion-cannons-2-swiftstrike-burst-cannons",
+            "description": "Ion Cannons: 2 Swiftstrike burst cannons",
+            "exclusiveWith": [
+              "ion-cannons-2-ion-cannons",
+              "ion-cannons-2-swiftstrike-railguns"
+            ]
+          },
+          {
+            "id": "ion-cannons-2-swiftstrike-railguns",
+            "description": "Ion Cannons: 2 Swiftstrike railguns",
+            "exclusiveWith": [
+              "ion-cannons-2-ion-cannons",
+              "ion-cannons-2-swiftstrike-burst-cannons"
+            ]
+          },
+          {
+            "id": "transport-bay-transport-bay",
+            "description": "Transport Bay: Transport bay",
+            "exclusiveWith": [
+              "transport-bay-2-skyspear-missile-racks"
+            ]
+          },
+          {
+            "id": "transport-bay-2-skyspear-missile-racks",
+            "description": "Transport Bay: 2 Skyspear missile racks",
+            "exclusiveWith": [
+              "transport-bay-transport-bay"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "missile-pod",
+          "2-burst-cannons",
+          "2-ion-cannons",
+          "transport-bay"
+        ]
       }
     },
     "pointTiers": [
@@ -14327,8 +15423,48 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "plasma-rifles-2-plasma-rifles",
+            "description": "Plasma Rifles: 2 Plasma rifles",
+            "exclusiveWith": [
+              "plasma-rifles-2-fusion-blasters",
+              "plasma-rifles-2-missile-pods",
+              "plasma-rifles-2-rail-rifles"
+            ]
+          },
+          {
+            "id": "plasma-rifles-2-fusion-blasters",
+            "description": "Plasma Rifles: 2 Fusion blasters",
+            "exclusiveWith": [
+              "plasma-rifles-2-plasma-rifles",
+              "plasma-rifles-2-missile-pods",
+              "plasma-rifles-2-rail-rifles"
+            ]
+          },
+          {
+            "id": "plasma-rifles-2-missile-pods",
+            "description": "Plasma Rifles: 2 Missile pods",
+            "exclusiveWith": [
+              "plasma-rifles-2-plasma-rifles",
+              "plasma-rifles-2-fusion-blasters",
+              "plasma-rifles-2-rail-rifles"
+            ]
+          },
+          {
+            "id": "plasma-rifles-2-rail-rifles",
+            "description": "Plasma Rifles: 2 Rail rifles",
+            "exclusiveWith": [
+              "plasma-rifles-2-plasma-rifles",
+              "plasma-rifles-2-fusion-blasters",
+              "plasma-rifles-2-missile-pods"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "armoured-hull",
+          "2-plasma-rifles"
+        ]
       }
     },
     "pointTiers": [
@@ -14477,7 +15613,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "stingwing-claws",
+          "neutron-blaster"
+        ]
       },
       "vespid-stingwings-w-neutron-blaster": {
         "id": "vespid-stingwings-w-neutron-blaster",
@@ -14535,7 +15674,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "stingwing-claws"
+          "stingwing-claws",
+          "neutron-grenade-launcher"
         ]
       },
       "vespid-stingwings-w-neutron-rail-rifle": {
@@ -14554,7 +15694,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "stingwing-claws"
+          "stingwing-claws",
+          "neutron-rail-rifle"
         ]
       }
     },
@@ -14911,45 +16052,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
-            "exclusiveWith": [
-              "wargear-flechette-pod",
-              "wargear-ionic-discharge-cannon",
-              "wargear-phased-plasma-flamer"
-            ]
-          },
-          {
-            "id": "wargear-flechette-pod",
-            "description": "Wargear: Flechette pod",
-            "exclusiveWith": [
-              "wargear-battlesuit-fists",
-              "wargear-ionic-discharge-cannon",
-              "wargear-phased-plasma-flamer"
-            ]
-          },
-          {
-            "id": "wargear-ionic-discharge-cannon",
-            "description": "Wargear: Ionic discharge cannon",
-            "exclusiveWith": [
-              "wargear-battlesuit-fists",
-              "wargear-flechette-pod",
-              "wargear-phased-plasma-flamer"
-            ]
-          },
-          {
-            "id": "wargear-phased-plasma-flamer",
-            "description": "Wargear: Phased plasma-flamer",
-            "exclusiveWith": [
-              "wargear-battlesuit-fists",
-              "wargear-flechette-pod",
-              "wargear-ionic-discharge-cannon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "battlesuit-fists",
+          "flechette-pod",
+          "ionic-discharge-cannon",
+          "phased-plasma-flamer"
+        ]
       }
     },
     "pointTiers": [

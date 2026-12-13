@@ -320,7 +320,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-pistol"
+          "plasma-pistol",
+          "power-weapon"
         ]
       },
       "deathwatch-veteran-w-stalker-bolt-rifle": {
@@ -426,6 +427,7 @@
         ],
         "equippedWargear": [
           "close-combat-weapon",
+          "special-issue-bolt-pistol",
           "deathwatch-marksman-bolt-carbine"
         ]
       },
@@ -603,7 +605,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "neural-shredder",
+          "phase-sword-and-poison-blades"
+        ]
       }
     },
     "pointTiers": [
@@ -765,21 +770,58 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "wargear-hurricane-bolter",
+            "description": "Wargear: Hurricane bolter",
+            "exclusiveWith": []
+          },
+          {
+            "id": "centreline-weapon-twin-assault-cannon",
+            "description": "Centreline weapon: Twin assault cannon",
             "exclusiveWith": [
-              "wargear-hurricane-bolter"
+              "centreline-weapon-twin-lascannon"
             ]
           },
           {
-            "id": "wargear-hurricane-bolter",
-            "description": "Wargear: Hurricane bolter",
+            "id": "centreline-weapon-twin-lascannon",
+            "description": "Centreline weapon: Twin lascannon",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "centreline-weapon-twin-assault-cannon"
+            ]
+          },
+          {
+            "id": "missile-choice-2-blackstar-rocket-launchers",
+            "description": "Missile choice: 2 Blackstar rocket launchers",
+            "exclusiveWith": [
+              "missile-choice-2-stormstrike-missile-launchers"
+            ]
+          },
+          {
+            "id": "missile-choice-2-stormstrike-missile-launchers",
+            "description": "Missile choice: 2 Stormstrike missile launchers",
+            "exclusiveWith": [
+              "missile-choice-2-blackstar-rocket-launchers"
+            ]
+          },
+          {
+            "id": "wargear-auspex-array",
+            "description": "Wargear: Auspex array",
+            "exclusiveWith": [
+              "wargear-infernum-halo-launcher"
+            ]
+          },
+          {
+            "id": "wargear-infernum-halo-launcher",
+            "description": "Wargear: Infernum halo-launcher",
+            "exclusiveWith": [
+              "wargear-auspex-array"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-assault-cannon",
+          "2-blackstar-rocket-launchers"
+        ]
       }
     },
     "pointTiers": [
@@ -905,7 +947,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "life-draining-touch",
+          "animus-speculum"
+        ]
       }
     },
     "pointTiers": [
@@ -997,7 +1042,10 @@
         "minQuantity": 1,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "unholy-gaze",
+          "warp-grasp"
+        ]
       }
     },
     "pointTiers": [
@@ -1269,6 +1317,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "boltgun"
         ]
       },
@@ -1287,7 +1336,10 @@
         "minQuantity": 2,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "boltgun"
+        ]
       },
       "legionnaire-w-heavy-weapon": {
         "id": "legionnaire-w-heavy-weapon",
@@ -1319,7 +1371,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       },
       "legionnaire-w-special-weapon": {
         "id": "legionnaire-w-special-weapon",
@@ -1361,7 +1415,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -3616,7 +3672,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "executioner-pistol",
+          "power-sword-and-neuro-gauntlet"
+        ]
       }
     },
     "pointTiers": [
@@ -3817,7 +3876,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "arbites-combat-shotgun",
+          "arbites-shotpistol"
+        ]
       },
       "cyber-mastiff": {
         "id": "cyber-mastiff",
@@ -3834,7 +3897,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mechanical-bite"
+        ]
       },
       "exaction-vigilant-w-medi-kit": {
         "id": "exaction-vigilant-w-medi-kit",
@@ -3851,7 +3916,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-combat-shotgun",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "exaction-vigilant-w-excruciator-maul": {
         "id": "exaction-vigilant-w-excruciator-maul",
@@ -3868,7 +3937,12 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "excruciator-maul",
+          "arbites-combat-shotgun",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "exaction-vigilant-w-soulguilt-scanner": {
         "id": "exaction-vigilant-w-soulguilt-scanner",
@@ -3885,7 +3959,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-combat-shotgun",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "exaction-vigilant-w-shotgun": {
         "id": "exaction-vigilant-w-shotgun",
@@ -3902,7 +3980,11 @@
         "minQuantity": 4,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-combat-shotgun",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "exaction-vigilant-w-grenade-launcher": {
         "id": "exaction-vigilant-w-grenade-launcher",
@@ -3919,7 +4001,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-grenade-launcher",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "exaction-vigilant-w-executioner-shotgun": {
         "id": "exaction-vigilant-w-executioner-shotgun",
@@ -3936,7 +4022,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "executioner-shotgun",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "exaction-vigilant-w-heavy-stubber": {
         "id": "exaction-vigilant-w-heavy-stubber",
@@ -3953,7 +4043,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-stubber",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "exaction-vigilant-w-webber": {
         "id": "exaction-vigilant-w-webber",
@@ -3970,7 +4064,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "webber",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       }
     },
     "pointTiers": [
@@ -4228,7 +4326,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "bolt-rifle"
         ]
       },
       "kill-team-intercessor-w-special-weapon": {
@@ -4343,7 +4442,8 @@
           }
         ],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "bolt-rifle"
         ]
       },
       "kill-team-intercessor-w-lv-ranged-weapon": {
@@ -4383,7 +4483,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "astartes-chainsword"
+          "astartes-chainsword",
+          "heavy-bolt-pistol"
         ]
       },
       "kill-team-outrider": {
@@ -4402,7 +4503,9 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "astartes-chainsword"
+          "astartes-chainsword",
+          "twin-bolt-rifle",
+          "bolt-pistol"
         ]
       },
       "kill-team-intercessor-w-plasma-pistol-and-incinerator": {
@@ -4612,7 +4715,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "nemesis-force-weapon"
         ]
       },
       "terminator": {
@@ -4631,7 +4735,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "nemesis-force-weapon"
         ]
       },
       "terminator-w-heavy-weapon": {
@@ -4674,7 +4779,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "nemesis-force-weapon"
+        ]
       },
       "terminator-w-narthecium": {
         "id": "terminator-w-narthecium",
@@ -4691,7 +4798,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "nemesis-force-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -4981,7 +5090,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "navis-heavy-shotgun"
         ]
       },
       "navis-armsman-w-special-weapon": {
@@ -5045,7 +5155,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "autopistol",
+          "power-weapon"
         ]
       },
       "navis-armsman": {
@@ -5064,7 +5176,8 @@
         "maxQuantity": 7,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "navis-shotgun"
         ]
       },
       "navis-armsman-w-chainfist": {
@@ -5083,7 +5196,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "autopistol",
+          "chainfist"
         ]
       }
     },
@@ -5217,7 +5332,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -5476,7 +5593,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "heavy-bolt-rifle"
         ]
       },
       "kill-team-heavy-intercessor-w-heavy-bolter": {
@@ -5496,7 +5614,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "heavy-bolter"
         ]
       },
       "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets": {
@@ -5514,7 +5633,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flamestorm-gauntlets",
+          "power-fists"
+        ]
       },
       "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets": {
         "id": "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets",
@@ -5531,7 +5653,11 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "auto-boltstorm-gauntlets",
+          "power-fists",
+          "fragstorm-grenade-launcher"
+        ]
       },
       "kill-team-heavy-intercessor-w-melta-rifle": {
         "id": "kill-team-heavy-intercessor-w-melta-rifle",
@@ -5550,7 +5676,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "melta-rifle"
         ]
       },
       "kill-team-heavy-intercessor-w-multi-melta": {
@@ -5590,7 +5717,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "assault-bolters"
         ]
       },
       "kill-team-heavy-intercessor-w-jump-pack-plasma-exterminators": {
@@ -5609,7 +5737,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "plasma-exterminators"
         ]
       }
     },
@@ -5920,8 +6049,55 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-weapon-inquisitorial-melee-weapon",
+            "description": "Melee weapon: Inquisitorial melee weapon",
+            "exclusiveWith": [
+              "melee-weapon-force-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapon-force-weapon",
+            "description": "Melee weapon: Force weapon",
+            "exclusiveWith": [
+              "melee-weapon-inquisitorial-melee-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-bolt-pistol",
+            "description": "Ranged weapon: Bolt pistol",
+            "exclusiveWith": [
+              "ranged-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-combi-weapon",
+            "description": "Ranged weapon: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapon-bolt-pistol"
+            ]
+          },
+          {
+            "id": "wargear-blessed-wardings",
+            "description": "Wargear: Blessed wardings",
+            "exclusiveWith": [
+              "wargear-psychic-gifts"
+            ]
+          },
+          {
+            "id": "wargear-psychic-gifts",
+            "description": "Wargear: Psychic gifts",
+            "exclusiveWith": [
+              "wargear-blessed-wardings"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "inquisitorial-melee-weapon",
+          "bolt-pistol",
+          "blessed-wardings"
+        ]
       }
     },
     "pointTiers": [
@@ -6041,7 +6217,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-pistol",
+          "psychic-blast",
+          "nemesis-daemon-hammer"
+        ]
       }
     },
     "pointTiers": [
@@ -6155,7 +6335,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "dirgesinger",
+          "psychic-tempest",
+          "power-fist"
+        ]
       }
     },
     "pointTiers": [
@@ -6273,7 +6457,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "artificer-bolt-pistol",
+          "mind-assault",
+          "runestaff-and-barbarisater"
+        ]
       }
     },
     "pointTiers": [
@@ -6390,7 +6578,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "castigation",
+          "condemnor-stake",
+          "master-crafted-power-sword"
+        ]
       }
     },
     "pointTiers": [
@@ -6698,8 +6890,70 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-psychic-shock-wave",
+            "description": "Wargear: Psychic shock wave",
+            "exclusiveWith": []
+          },
+          {
+            "id": "melee-weapon-inquisitorial-melee-weapon",
+            "description": "Melee weapon: Inquisitorial melee weapon",
+            "exclusiveWith": [
+              "melee-weapon-force-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapon-force-weapon",
+            "description": "Melee weapon: Force weapon",
+            "exclusiveWith": [
+              "melee-weapon-inquisitorial-melee-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-storm-bolter",
+            "description": "Ranged weapon: Storm bolter",
+            "exclusiveWith": [
+              "ranged-weapon-combi-weapon",
+              "ranged-weapon-psycannon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-combi-weapon",
+            "description": "Ranged weapon: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapon-storm-bolter",
+              "ranged-weapon-psycannon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-psycannon",
+            "description": "Ranged weapon: Psycannon",
+            "exclusiveWith": [
+              "ranged-weapon-storm-bolter",
+              "ranged-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "wargear-psychic-gifts",
+            "description": "Wargear: Psychic gifts",
+            "exclusiveWith": [
+              "wargear-blessed-wardings"
+            ]
+          },
+          {
+            "id": "wargear-blessed-wardings",
+            "description": "Wargear: Blessed wardings",
+            "exclusiveWith": [
+              "wargear-psychic-gifts"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "inquisitorial-melee-weapon",
+          "storm-bolter",
+          "blessed-wardings"
+        ]
       }
     },
     "pointTiers": [
@@ -6792,7 +7046,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "master-crafted-multi-melta",
+          "master-crafted-power-sword"
+        ]
       }
     },
     "pointTiers": [
@@ -6956,7 +7213,12 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "jindarii-tox-cycler",
+          "stubcarbine",
+          "butcher-blade",
+          "garralisks-claws-and-teeth"
+        ]
       }
     },
     "pointTiers": [
@@ -7074,7 +7336,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "inferno-pistol",
+          "power-sword"
+        ]
       },
       "stentor-i-52": {
         "id": "stentor-i-52",
@@ -7091,7 +7356,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hydraulic-vox-ram"
+        ]
       }
     },
     "pointTiers": [
@@ -7296,7 +7563,10 @@
         "minQuantity": 2,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "agent-melee-weapon",
+          "agent-firearm"
+        ]
       },
       "agent-w-plasma-pistol": {
         "id": "agent-w-plasma-pistol",
@@ -7313,7 +7583,11 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plasma-pistol",
+          "agent-melee-weapon",
+          "agent-firearm"
+        ]
       },
       "agent-w-eviscerator": {
         "id": "agent-w-eviscerator",
@@ -7330,7 +7604,11 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "eviscerator",
+          "agent-melee-weapon",
+          "agent-firearm"
+        ]
       },
       "agent-w-mystic-stave": {
         "id": "agent-w-mystic-stave",
@@ -7347,7 +7625,11 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mystic-stave",
+          "agent-melee-weapon",
+          "agent-firearm"
+        ]
       },
       "servitor-w-heavy-bolter": {
         "id": "servitor-w-heavy-bolter",
@@ -7364,7 +7646,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-bolter",
+          "agent-melee-weapon"
+        ]
       },
       "servitor-w-multi-melta": {
         "id": "servitor-w-multi-melta",
@@ -7382,7 +7667,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "multi-melta"
+          "multi-melta",
+          "agent-melee-weapon"
         ]
       },
       "servitor-w-plasma-cannon": {
@@ -7400,7 +7686,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plasma-cannon",
+          "agent-melee-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -7590,31 +7879,63 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "hull-weapon-heavy-bolter",
+            "description": "Hull weapon: Heavy bolter",
             "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-lasgun-array"
+              "hull-weapon-heavy-flamer"
             ]
           },
           {
-            "id": "wargear-hunter-killer-missile",
-            "description": "Wargear: Hunter-killer missile",
+            "id": "hull-weapon-heavy-flamer",
+            "description": "Hull weapon: Heavy flamer",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lasgun-array"
+              "hull-weapon-heavy-bolter"
             ]
           },
           {
-            "id": "wargear-lasgun-array",
-            "description": "Wargear: Lasgun array",
+            "id": "pintle-weapon-storm-bolter",
+            "description": "Pintle weapon: Storm bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
+              "pintle-weapon-heavy-stubber"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-stubber",
+            "description": "Pintle weapon: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "turret-weapon-heavy-bolter",
+            "description": "Turret weapon: Heavy bolter",
+            "exclusiveWith": [
+              "turret-weapon-heavy-flamer",
+              "turret-weapon-multi-laser"
+            ]
+          },
+          {
+            "id": "turret-weapon-heavy-flamer",
+            "description": "Turret weapon: Heavy flamer",
+            "exclusiveWith": [
+              "turret-weapon-heavy-bolter",
+              "turret-weapon-multi-laser"
+            ]
+          },
+          {
+            "id": "turret-weapon-multi-laser",
+            "description": "Turret weapon: Multi-laser",
+            "exclusiveWith": [
+              "turret-weapon-heavy-bolter",
+              "turret-weapon-heavy-flamer"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "lasgun-array",
+          "heavy-bolter",
+          "multi-laser"
+        ]
       }
     },
     "pointTiers": [
@@ -7714,7 +8035,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heirloom-pistol",
+          "monomolecular-rapier"
+        ]
       }
     },
     "pointTiers": [
@@ -7978,7 +8302,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "jokaero-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -8224,7 +8551,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "artificer-crozius"
         ]
       },
       "vael-donatus": {
@@ -8244,7 +8572,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "boltgun"
+          "boltgun",
+          "close-combat-weapon"
         ]
       },
       "zameon-gydrael": {
@@ -8283,7 +8612,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "close-combat-weapon",
+          "frag-cannon"
         ]
       },
       "antor-delassio": {
@@ -8321,7 +8652,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-lightning-claws"
+        ]
       },
       "jensus-natorian": {
         "id": "jensus-natorian",
@@ -8339,7 +8672,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "psychic-cleanse",
+          "force-weapon"
         ]
       },
       "drenn-redblade": {
@@ -8379,7 +8714,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "long-vigil-ranged-weapon",
-          "heavy-flamer"
+          "heavy-flamer",
+          "power-fist"
         ]
       },
       "ennox-sorrlock": {
@@ -8398,7 +8734,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "long-vigil-ranged-weapon"
+          "long-vigil-ranged-weapon",
+          "close-combat-weapon"
         ]
       },
       "jetek-suberei": {
@@ -8417,7 +8754,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "long-vigil-melee-weapon"
+          "long-vigil-melee-weapon",
+          "deathwatch-twin-boltgun"
         ]
       }
     },
@@ -9590,7 +9928,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "force-orb-cane"
+        ]
       }
     },
     "pointTiers": [
@@ -9687,7 +10027,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "negotiator-pistols",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -10074,7 +10417,8 @@
           }
         ],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "twin-boltgun"
         ]
       },
       "kill-team-terminator": {
@@ -10462,7 +10806,9 @@
         "minQuantity": 0,
         "maxQuantity": 4,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "deathwatch-thunder-hammer"
+        ]
       },
       "kill-team-veteran-w-heavy-weapon": {
         "id": "kill-team-veteran-w-heavy-weapon",
@@ -10837,7 +11183,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "monomolecular-cane-rapier",
+          "household-pistol"
+        ]
       },
       "death-cult-assassin": {
         "id": "death-cult-assassin",
@@ -10854,7 +11203,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "dartmask",
+          "death-cult-power-blade"
+        ]
       },
       "lectro-maester": {
         "id": "lectro-maester",
@@ -10872,7 +11224,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "voltaic-pistol"
         ]
       },
       "rejuvenant-adept": {
@@ -10891,7 +11244,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "laspistol"
         ]
       }
     },
@@ -11113,7 +11467,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "holy-fire",
+          "burning-hands"
+        ]
       },
       "salvationist": {
         "id": "salvationist",
@@ -11130,7 +11487,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       },
       "death-cult-assassin": {
         "id": "death-cult-assassin",
@@ -11147,7 +11506,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "death-cult-blades"
+        ]
       },
       "missionary-w-plasma-gun": {
         "id": "missionary-w-plasma-gun",
@@ -11180,6 +11541,7 @@
           }
         ],
         "equippedWargear": [
+          "sanctifier-melee-weapon",
           "plasma-gun"
         ]
       },
@@ -11199,7 +11561,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-flamer"
+          "ministorum-flamer",
+          "sanctifier-melee-weapon"
         ]
       },
       "sanctifier-w-hand-flamer": {
@@ -11218,7 +11581,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-hand-flamer"
+          "ministorum-hand-flamer",
+          "sanctifier-melee-weapon"
         ]
       },
       "sanctifier-w-two-hand-flamers": {
@@ -11237,7 +11601,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-hand-flamer"
+          "ministorum-hand-flamer",
+          "close-combat-weapon"
         ]
       },
       "sanctifier-w-simulacrum-imperialis": {
@@ -11256,7 +11621,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-hand-flamer"
+          "ministorum-hand-flamer",
+          "close-combat-weapon"
         ]
       }
     },
@@ -11412,31 +11778,39 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile"
-            ]
-          },
-          {
-            "id": "wargear-heavy-bolter",
-            "description": "Wargear: Heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
+            "exclusiveWith": []
+          },
+          {
+            "id": "turret-weapon-immolation-flamers",
+            "description": "Turret weapon: Immolation flamers",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter"
+              "turret-weapon-twin-heavy-bolter",
+              "turret-weapon-twin-multi-melta"
+            ]
+          },
+          {
+            "id": "turret-weapon-twin-heavy-bolter",
+            "description": "Turret weapon: Twin heavy bolter",
+            "exclusiveWith": [
+              "turret-weapon-immolation-flamers",
+              "turret-weapon-twin-multi-melta"
+            ]
+          },
+          {
+            "id": "turret-weapon-twin-multi-melta",
+            "description": "Turret weapon: Twin multi-melta",
+            "exclusiveWith": [
+              "turret-weapon-immolation-flamers",
+              "turret-weapon-twin-heavy-bolter"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-bolter",
+          "immolation-flamers"
+        ]
       }
     },
     "pointTiers": [
@@ -12270,7 +12644,8 @@
         ],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "marksman-bolt-carbine"
         ]
       },
       "kill-team-infiltrator-w-jump-pack": {
@@ -12290,7 +12665,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "accelerator-autocannon"
         ]
       },
       "kill-team-infiltrator-w-occulus-bolt-carbine": {
@@ -12309,7 +12685,9 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "occulus-bolt-carbine",
+          "paired-combat-blades"
         ]
       },
       "kill-team-infiltrator-w-combat-knife": {
@@ -12343,6 +12721,7 @@
           }
         ],
         "equippedWargear": [
+          "special-issue-bolt-pistol",
           "combat-knife"
         ]
       },
@@ -12505,7 +12884,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-shotpistol",
+          "shock-maul"
+        ]
       },
       "subductor": {
         "id": "subductor",
@@ -12522,7 +12904,10 @@
         "minQuantity": 9,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-shotpistol",
+          "shock-maul"
+        ]
       },
       "cyber-mastiff": {
         "id": "cyber-mastiff",
@@ -12539,7 +12924,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mechanical-bite"
+        ]
       }
     },
     "pointTiers": [
@@ -12630,7 +13017,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mk-1-assault-weapon",
+          "power-claw"
+        ]
       }
     },
     "pointTiers": [
@@ -12805,7 +13195,9 @@
           }
         ],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "twin-boltgun",
+          "close-combat-weapon"
         ]
       },
       "veteran-biker": {
@@ -12825,7 +13217,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "twin-boltgun"
         ]
       }
     },
@@ -13015,7 +13408,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "arbites-combat-shotgun",
+          "arbites-shotpistol"
+        ]
       },
       "cyber-mastiff": {
         "id": "cyber-mastiff",
@@ -13032,7 +13429,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mechanical-bite"
+        ]
       },
       "vigilant-w-shotgun": {
         "id": "vigilant-w-shotgun",
@@ -13049,7 +13448,11 @@
         "minQuantity": 7,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-combat-shotgun",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "vigilant-w-grenade-launcher": {
         "id": "vigilant-w-grenade-launcher",
@@ -13066,7 +13469,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arbites-grenade-launcher",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "vigilant-w-executioner-shotgun": {
         "id": "vigilant-w-executioner-shotgun",
@@ -13083,7 +13490,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "executioner-shotgun",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "vigilant-w-heavy-stubber": {
         "id": "vigilant-w-heavy-stubber",
@@ -13100,7 +13511,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-stubber",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       },
       "vigilant-w-webber": {
         "id": "vigilant-w-webber",
@@ -13117,7 +13532,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "webber",
+          "close-combat-weapon",
+          "arbites-shotpistol"
+        ]
       }
     },
     "pointTiers": [
@@ -13258,7 +13677,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "exitus-pistol",
+          "exitus-rifle",
+          "vindicare-combat-knife"
+        ]
       }
     },
     "pointTiers": [
@@ -13399,7 +13822,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "artificer-shotgun",
+          "laspistol"
         ]
       },
       "canid": {
@@ -13417,7 +13842,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "vicious-bite"
+        ]
       },
       "voidsman": {
         "id": "voidsman",
@@ -13435,7 +13862,9 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "lasgun",
+          "laspistol"
         ]
       },
       "voidsman-w-rotor-cannon": {
@@ -13454,7 +13883,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "voidsman-rotor-cannon",
+          "laspistol"
         ]
       }
     },
@@ -13553,7 +13984,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hellfire-extremis",
+          "master-crafted-power-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -13628,7 +14062,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "vigil-spear"
+        ]
       }
     },
     "pointTiers": [

@@ -90,7 +90,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       },
       "mutant": {
         "id": "mutant",
@@ -107,7 +109,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "blasphemous-appendages"
+        ]
       }
     },
     "pointTiers": [
@@ -772,7 +776,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "balefire-pike",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -935,6 +942,7 @@
           }
         ],
         "equippedWargear": [
+          "brutal-assault-weapon",
           "autopistol"
         ]
       },
@@ -953,7 +961,10 @@
         "minQuantity": 9,
         "maxQuantity": 19,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autopistol",
+          "brutal-assault-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -1197,7 +1208,10 @@
         "minQuantity": 0,
         "maxQuantity": 19,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autopistol",
+          "brutal-assault-weapon"
+        ]
       },
       "cultist-w-autogun-and-close-combat-weapon": {
         "id": "cultist-w-autogun-and-close-combat-weapon",
@@ -1214,7 +1228,10 @@
         "minQuantity": 0,
         "maxQuantity": 19,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "autogun"
+        ]
       },
       "cultist-w-flamer": {
         "id": "cultist-w-flamer",
@@ -1231,7 +1248,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flamer",
+          "close-combat-weapon"
+        ]
       },
       "cultist-w-cultist-grenade-launcher": {
         "id": "cultist-w-cultist-grenade-launcher",
@@ -1248,7 +1268,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cultist-grenade-launcher",
+          "close-combat-weapon"
+        ]
       },
       "cultist-w-heavy-stubber": {
         "id": "cultist-w-heavy-stubber",
@@ -1265,7 +1288,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-stubber",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -1747,7 +1773,9 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "commune-blade"
+        ]
       },
       "iconarch": {
         "id": "iconarch",
@@ -1765,7 +1793,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "chaos-icon"
+          "chaos-icon",
+          "autopistol",
+          "close-combat-weapon"
         ]
       },
       "mindwitch": {
@@ -1783,7 +1813,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "warp-curse"
+        ]
       },
       "cult-demagogue": {
         "id": "cult-demagogue",
@@ -1815,7 +1848,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autopistol",
+          "commune-stave"
+        ]
       }
     },
     "pointTiers": [
@@ -2013,6 +2049,7 @@
           }
         ],
         "equippedWargear": [
+          "chainsword",
           "bolt-pistol"
         ]
       },
@@ -2031,7 +2068,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autopistol",
+          "close-combat-weapon"
+        ]
       },
       "beastman-w-great-weapon": {
         "id": "beastman-w-great-weapon",
@@ -2048,7 +2088,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "great-weapon",
+          "autopistol"
+        ]
       },
       "beastman-w-corrupted-stave": {
         "id": "beastman-w-corrupted-stave",
@@ -2065,7 +2108,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "corrupted-stave",
+          "autopistol"
+        ]
       }
     },
     "pointTiers": [
@@ -2165,7 +2211,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "brutal-weapons"
+        ]
       },
       "nightmare-hulk": {
         "id": "nightmare-hulk",
@@ -2182,7 +2230,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       }
     },
     "pointTiers": [
@@ -2256,7 +2306,9 @@
         "minQuantity": 16,
         "maxQuantity": 16,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "diseased-claws-and-fangs"
+        ]
       }
     },
     "pointTiers": [
@@ -2353,7 +2405,9 @@
         "minQuantity": 4,
         "maxQuantity": 4,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "electro-goads"
+        ]
       }
     },
     "pointTiers": [
@@ -3064,8 +3118,72 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-weapon-enforcer-melee-weapon",
+            "description": "Melee weapon: Enforcer melee weapon",
+            "exclusiveWith": [
+              "melee-weapon-power-weapon",
+              "melee-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "melee-weapon-power-weapon",
+            "description": "Melee weapon: Power weapon",
+            "exclusiveWith": [
+              "melee-weapon-enforcer-melee-weapon",
+              "melee-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "melee-weapon-power-fist",
+            "description": "Melee weapon: Power fist",
+            "exclusiveWith": [
+              "melee-weapon-enforcer-melee-weapon",
+              "melee-weapon-power-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-enforcer-pistol",
+            "description": "Ranged weapon: Enforcer pistol",
+            "exclusiveWith": [
+              "ranged-weapon-autogun",
+              "ranged-weapon-lasgun",
+              "ranged-weapon-shotgun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-autogun",
+            "description": "Ranged weapon: Autogun",
+            "exclusiveWith": [
+              "ranged-weapon-enforcer-pistol",
+              "ranged-weapon-lasgun",
+              "ranged-weapon-shotgun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-lasgun",
+            "description": "Ranged weapon: Lasgun",
+            "exclusiveWith": [
+              "ranged-weapon-enforcer-pistol",
+              "ranged-weapon-autogun",
+              "ranged-weapon-shotgun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-shotgun",
+            "description": "Ranged weapon: Shotgun",
+            "exclusiveWith": [
+              "ranged-weapon-enforcer-pistol",
+              "ranged-weapon-autogun",
+              "ranged-weapon-lasgun"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "enforcer-melee-weapon",
+          "enforcer-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -3333,6 +3451,8 @@
           }
         ],
         "equippedWargear": [
+          "renegade-firearm",
+          "close-combat-weapons",
           "heavy-stubber"
         ]
       }
@@ -3429,7 +3549,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mauler-goad-and-ripper-claw"
+        ]
       },
       "chaos-mauler-hound": {
         "id": "chaos-mauler-hound",
@@ -3446,7 +3568,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "befouled-fangs-and-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -3549,7 +3673,9 @@
         "minQuantity": 2,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-weapon"
+        ]
       },
       "brute-w-power-drill": {
         "id": "brute-w-power-drill",
@@ -3566,7 +3692,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-power-drill"
+        ]
       }
     },
     "pointTiers": [
@@ -3640,7 +3768,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-plague-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -4342,7 +4472,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "chaos-stave",
+          "laspistol",
+          "psychic-strike"
+        ]
       }
     },
     "pointTiers": [
@@ -5015,7 +5149,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-pistol",
+          "power-fist"
+        ]
       },
       "traitor-ogryn": {
         "id": "traitor-ogryn",
@@ -5032,7 +5169,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -5340,7 +5479,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "lasgun"
         ]
       },
       "guardsman-w-flamer": {
@@ -5359,7 +5499,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "flamer"
         ]
       },
       "guardsman-w-plasma-gun": {
@@ -5378,7 +5519,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "plasma-gun"
         ]
       },
       "guardsman-w-meltagun": {
@@ -5397,7 +5539,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "meltagun"
         ]
       },
       "guardsman-w-cultist-sniper-rifle": {
@@ -5416,7 +5559,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "cultist-sniper-rifle"
         ]
       },
       "guardsman-w-cultist-grenade-launcher": {
@@ -5435,7 +5579,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "cultist-grenade-launcher"
         ]
       }
     },

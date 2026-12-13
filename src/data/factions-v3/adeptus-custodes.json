@@ -104,7 +104,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "lastrum-bolt-cannon",
+          "interceptor-lance"
+        ]
       },
       "agamatus-custodian-adrathic-devastator": {
         "id": "agamatus-custodian-adrathic-devastator",
@@ -121,7 +124,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "adrathic-devastator",
+          "interceptor-lance"
+        ]
       },
       "agamatus-custodian-twin-las-pulsar": {
         "id": "agamatus-custodian-twin-las-pulsar",
@@ -138,7 +144,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-las-pulsar",
+          "interceptor-lance"
+        ]
       }
     },
     "pointTiers": [
@@ -230,7 +239,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "somnus"
+        ]
       }
     },
     "pointTiers": [
@@ -356,7 +367,8 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
-          "balistus-grenade-launcher"
+          "balistus-grenade-launcher",
+          "guardian-spear"
         ]
       },
       "allarus-custodian-castellan-axe": {
@@ -375,7 +387,8 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
-          "balistus-grenade-launcher"
+          "balistus-grenade-launcher",
+          "castellan-axe"
         ]
       },
       "allarus-custodian-vexilla-misericordia": {
@@ -394,7 +407,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "balistus-grenade-launcher"
+          "balistus-grenade-launcher",
+          "misericordia"
         ]
       }
     },
@@ -549,7 +563,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "armoured-tracks"
+        ]
       }
     },
     "pointTiers": [
@@ -682,7 +699,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "solerite-power-gauntlet",
+          "lastrum-storm-bolter"
+        ]
       },
       "aquilon-custodian-gauntlet-twin-adrathic-destructor": {
         "id": "aquilon-custodian-gauntlet-twin-adrathic-destructor",
@@ -699,7 +719,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "solerite-power-gauntlet",
+          "twin-adrathic-destructor"
+        ]
       },
       "aquilon-custodian-gauntlet-infernus-firepike": {
         "id": "aquilon-custodian-gauntlet-infernus-firepike",
@@ -716,7 +739,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "solerite-power-gauntlet",
+          "infernus-firepike"
+        ]
       },
       "aquilon-custodian-talon-infernus-firepike": {
         "id": "aquilon-custodian-talon-infernus-firepike",
@@ -733,7 +759,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "infernus-firepike",
+          "solerite-power-talon"
+        ]
       },
       "aquilon-custodian-talon-lastrum-bolter": {
         "id": "aquilon-custodian-talon-lastrum-bolter",
@@ -750,7 +779,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "lastrum-storm-bolter",
+          "solerite-power-talon"
+        ]
       },
       "aquilon-custodian-talon-twin-adrathic-destructor": {
         "id": "aquilon-custodian-talon-twin-adrathic-destructor",
@@ -767,7 +799,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-adrathic-destructor",
+          "solerite-power-talon"
+        ]
       }
     },
     "pointTiers": [
@@ -915,7 +950,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arachnus-heavy-blaze-cannon",
+          "arachnus-magna-blaze-cannon",
+          "armoured-hull"
+        ]
       }
     },
     "pointTiers": [
@@ -1245,7 +1284,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "vaultswords"
+        ]
       }
     },
     "pointTiers": [
@@ -1368,21 +1409,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "equipped-with-twin-iliastus-accelerator-cannon",
+            "description": "Equipped with: Twin iliastus accelerator cannon",
             "exclusiveWith": [
-              "wargear-twin-lastrum-bolt-cannon"
+              "equipped-with-twin-arachnus-heavy-blaze-cannon"
             ]
           },
           {
-            "id": "wargear-twin-lastrum-bolt-cannon",
-            "description": "Wargear: Twin lastrum bolt cannon",
+            "id": "equipped-with-twin-arachnus-heavy-blaze-cannon",
+            "description": "Equipped with: Twin arachnus heavy blaze cannon",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "equipped-with-twin-iliastus-accelerator-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-lastrum-bolt-cannon",
+          "twin-iliastus-accelerator-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -1715,8 +1760,36 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "equipped-with-infernus-incinerator",
+            "description": "equipped with: Infernus incinerator",
+            "exclusiveWith": [
+              "equipped-with-lastrum-storm-bolter",
+              "equipped-with-twin-adrathic-destructor"
+            ]
+          },
+          {
+            "id": "equipped-with-lastrum-storm-bolter",
+            "description": "equipped with: Lastrum storm bolter",
+            "exclusiveWith": [
+              "equipped-with-infernus-incinerator",
+              "equipped-with-twin-adrathic-destructor"
+            ]
+          },
+          {
+            "id": "equipped-with-twin-adrathic-destructor",
+            "description": "equipped with: Twin adrathic destructor",
+            "exclusiveWith": [
+              "equipped-with-infernus-incinerator",
+              "equipped-with-lastrum-storm-bolter"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "achillus-dreadspear",
+          "lastrum-storm-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -2011,7 +2084,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "galatus-warblade"
+        ]
       }
     },
     "pointTiers": [
@@ -2144,7 +2219,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-arachnus-blaze-cannon",
+          "twin-lastrum-bolt-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -2260,7 +2339,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "guardian-spear"
+        ]
       },
       "custodian-guard-sentinel-blade-praesidium-shield": {
         "id": "custodian-guard-sentinel-blade-praesidium-shield",
@@ -2277,7 +2358,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "sentinel-blade"
+        ]
       },
       "custodian-guard-vexilla-praesidium-shield-misericordia": {
         "id": "custodian-guard-vexilla-praesidium-shield-misericordia",
@@ -2294,7 +2377,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "misericordia"
+        ]
       }
     },
     "pointTiers": [
@@ -2389,7 +2474,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "adrasite-spear"
+        ]
       },
       "custodian-guard-pyrithite-spear": {
         "id": "custodian-guard-pyrithite-spear",
@@ -2406,7 +2493,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "pyrithite-spear"
+        ]
       }
     },
     "pointTiers": [
@@ -2510,7 +2599,9 @@
         "minQuantity": 0,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "guardian-spear"
+        ]
       },
       "custodian-warden-castellan-axe": {
         "id": "custodian-warden-castellan-axe",
@@ -2527,7 +2618,9 @@
         "minQuantity": 0,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "castellan-axe"
+        ]
       },
       "custodian-warden-w-vexilla": {
         "id": "custodian-warden-w-vexilla",
@@ -4005,7 +4098,12 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arachnus-heavy-blaze-cannon",
+          "armoured-hull",
+          "spiculus-heavy-bolt-launcher",
+          "twin-lastrum-bolt-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -4106,7 +4204,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-arachnus-blaze-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -4187,7 +4288,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "boltgun",
+          "close-combat-weapon"
+        ]
       },
       "prosecutor": {
         "id": "prosecutor",
@@ -4204,7 +4308,10 @@
         "minQuantity": 3,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "boltgun",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -4312,7 +4419,10 @@
         "minQuantity": 5,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "adrastus-bolt-caliver",
+          "misericordia"
+        ]
       }
     },
     "pointTiers": [
@@ -5043,8 +5153,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "equipped-with-guardian-spear",
+            "description": "equipped with: Guardian Spear",
+            "exclusiveWith": [
+              "equipped-with-castellan-axe"
+            ]
+          },
+          {
+            "id": "equipped-with-castellan-axe",
+            "description": "equipped with: Castellan Axe",
+            "exclusiveWith": [
+              "equipped-with-guardian-spear"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "balistus-grenade-launcher",
+          "guardian-spear"
+        ]
       }
     },
     "pointTiers": [
@@ -5370,8 +5498,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "equipped-with-vertus-hurricane-bolter",
+            "description": "equipped with: Vertus hurricane bolter",
+            "exclusiveWith": [
+              "equipped-with-salvo-launcher"
+            ]
+          },
+          {
+            "id": "equipped-with-salvo-launcher",
+            "description": "equipped with: Salvo launcher",
+            "exclusiveWith": [
+              "equipped-with-vertus-hurricane-bolter"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "interceptor-lance",
+          "salvo-launcher"
+        ]
       }
     },
     "pointTiers": [
@@ -5738,21 +5884,35 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-feet",
-            "description": "Wargear: Armoured feet",
+            "id": "wargear-options-arachnus-storm-cannon",
+            "description": "Wargear Options: Arachnus storm cannon",
             "exclusiveWith": [
-              "wargear-spiculus-bolt-launcher"
+              "wargear-options-iliastus-accelerator-culverin",
+              "wargear-options-telemon-caestus-and-twin-plasma-projector"
             ]
           },
           {
-            "id": "wargear-spiculus-bolt-launcher",
-            "description": "Wargear: Spiculus bolt launcher",
+            "id": "wargear-options-iliastus-accelerator-culverin",
+            "description": "Wargear Options: Iliastus accelerator culverin",
             "exclusiveWith": [
-              "wargear-armoured-feet"
+              "wargear-options-arachnus-storm-cannon",
+              "wargear-options-telemon-caestus-and-twin-plasma-projector"
+            ]
+          },
+          {
+            "id": "wargear-options-telemon-caestus-and-twin-plasma-projector",
+            "description": "Wargear Options: Telemon caestus and twin plasma projector",
+            "exclusiveWith": [
+              "wargear-options-arachnus-storm-cannon",
+              "wargear-options-iliastus-accelerator-culverin"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-feet",
+          "spiculus-bolt-launcher",
+          "iliastus-accelerator-culverin"
+        ]
       }
     },
     "pointTiers": [
@@ -5854,7 +6014,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "warlord"
+          "warlord",
+          "watchers-axe",
+          "eagles-scream"
         ]
       }
     },
@@ -5940,7 +6102,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "gnosis"
+        ]
       }
     },
     "pointTiers": [
@@ -6052,7 +6216,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "venatari-lance"
+        ]
       },
       "venatari-custodian-kinetic-destroyer-tarsus-buckler": {
         "id": "venatari-custodian-kinetic-destroyer-tarsus-buckler",
@@ -6069,7 +6235,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "kinetic-destroyer",
+          "tarsis-buckler"
+        ]
       }
     },
     "pointTiers": [
@@ -6405,21 +6574,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-combi-bolter",
-            "description": "Wargear: Combi-bolter",
+            "id": "equipped-with-multi-melta",
+            "description": "equipped with: Multi-melta",
             "exclusiveWith": [
-              "wargear-contemptor-combat-weapon"
+              "equipped-with-kheres-pattern-assault-cannon"
             ]
           },
           {
-            "id": "wargear-contemptor-combat-weapon",
-            "description": "Wargear: Contemptor combat weapon",
+            "id": "equipped-with-kheres-pattern-assault-cannon",
+            "description": "equipped with: Kheres-pattern assault cannon",
             "exclusiveWith": [
-              "wargear-combi-bolter"
+              "equipped-with-multi-melta"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "combi-bolter",
+          "contemptor-combat-weapon",
+          "multi-melta"
+        ]
       }
     },
     "pointTiers": [
@@ -6600,7 +6773,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "godhammer-lascannon",
+          "twin-heavy-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -6706,7 +6883,10 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "interceptor-lance",
+          "salvo-launcher"
+        ]
       },
       "vertus-praetor-hurricane-bolter": {
         "id": "vertus-praetor-hurricane-bolter",
@@ -6723,7 +6903,10 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "interceptor-lance",
+          "vertus-hurricane-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -6801,7 +6984,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "executioner-greatblade"
+        ]
       },
       "vigilator": {
         "id": "vigilator",
@@ -6818,7 +7003,9 @@
         "minQuantity": 3,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "executioner-greatblade"
+        ]
       }
     },
     "pointTiers": [
@@ -6919,7 +7106,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "witchseeker-flamer"
+          "witchseeker-flamer",
+          "close-combat-weapon"
         ]
       },
       "witchseeker": {
@@ -6938,7 +7126,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "witchseeker-flamer"
+          "witchseeker-flamer",
+          "close-combat-weapon"
         ]
       }
     },

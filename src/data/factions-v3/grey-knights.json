@@ -398,8 +398,48 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "storm-bolter-storm-bolter",
+            "description": "Storm Bolter: Storm bolter",
+            "exclusiveWith": [
+              "storm-bolter-incinerator",
+              "storm-bolter-psycannon",
+              "storm-bolter-psilencer"
+            ]
+          },
+          {
+            "id": "storm-bolter-incinerator",
+            "description": "Storm Bolter: Incinerator",
+            "exclusiveWith": [
+              "storm-bolter-storm-bolter",
+              "storm-bolter-psycannon",
+              "storm-bolter-psilencer"
+            ]
+          },
+          {
+            "id": "storm-bolter-psycannon",
+            "description": "Storm Bolter: Psycannon",
+            "exclusiveWith": [
+              "storm-bolter-storm-bolter",
+              "storm-bolter-incinerator",
+              "storm-bolter-psilencer"
+            ]
+          },
+          {
+            "id": "storm-bolter-psilencer",
+            "description": "Storm Bolter: Psilencer",
+            "exclusiveWith": [
+              "storm-bolter-storm-bolter",
+              "storm-bolter-incinerator",
+              "storm-bolter-psycannon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "nemesis-force-weapon",
+          "storm-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -499,7 +539,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "nemesis-force-sword"
         ]
       }
     },
@@ -884,7 +925,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "nemesis-force-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -1265,7 +1309,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "crozius-arcanum",
+          "storm-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -1669,21 +1716,24 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-vortex-of-doom",
-            "description": "Wargear: Vortex of Doom",
+            "id": "wargear-storm-bolter",
+            "description": "Wargear: Storm bolter",
             "exclusiveWith": [
-              "wargear-nemesis-force-weapon"
+              "wargear-combi-weapon"
             ]
           },
           {
-            "id": "wargear-nemesis-force-weapon",
-            "description": "Wargear: Nemesis force weapon",
+            "id": "wargear-combi-weapon",
+            "description": "Wargear: Combi-weapon",
             "exclusiveWith": [
-              "wargear-vortex-of-doom"
+              "wargear-storm-bolter"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "vortex-of-doom",
+          "nemesis-force-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -2113,7 +2163,12 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servo-arm",
+          "omnissian-power-axe",
+          "grav-pistol",
+          "forge-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -2550,7 +2605,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "purifying-flame",
+          "black-blade-of-antwyr"
         ]
       }
     },
@@ -4098,8 +4155,48 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "storm-bolter-storm-bolter",
+            "description": "Storm Bolter: Storm bolter",
+            "exclusiveWith": [
+              "storm-bolter-incinerator",
+              "storm-bolter-psycannon",
+              "storm-bolter-psilencer"
+            ]
+          },
+          {
+            "id": "storm-bolter-incinerator",
+            "description": "Storm Bolter: Incinerator",
+            "exclusiveWith": [
+              "storm-bolter-storm-bolter",
+              "storm-bolter-psycannon",
+              "storm-bolter-psilencer"
+            ]
+          },
+          {
+            "id": "storm-bolter-psycannon",
+            "description": "Storm Bolter: Psycannon",
+            "exclusiveWith": [
+              "storm-bolter-storm-bolter",
+              "storm-bolter-incinerator",
+              "storm-bolter-psilencer"
+            ]
+          },
+          {
+            "id": "storm-bolter-psilencer",
+            "description": "Storm Bolter: Psilencer",
+            "exclusiveWith": [
+              "storm-bolter-storm-bolter",
+              "storm-bolter-incinerator",
+              "storm-bolter-psycannon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "nemesis-force-weapon",
+          "storm-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -4600,8 +4697,102 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-fragstorm-grenade-launcher",
+            "description": "Wargear: Fragstorm grenade launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "dreadfists-nemesis-mace",
+            "description": "Dreadfists: Nemesis mace",
+            "exclusiveWith": [
+              "dreadfists-nemesis-flail",
+              "dreadfists-dreadfists",
+              "dreadfists-nemesis-daemon-greathammer",
+              "dreadfists-nemesis-greatsword"
+            ]
+          },
+          {
+            "id": "dreadfists-nemesis-flail",
+            "description": "Dreadfists: Nemesis flail",
+            "exclusiveWith": [
+              "dreadfists-nemesis-mace",
+              "dreadfists-dreadfists",
+              "dreadfists-nemesis-daemon-greathammer",
+              "dreadfists-nemesis-greatsword"
+            ]
+          },
+          {
+            "id": "dreadfists-dreadfists",
+            "description": "Dreadfists: Dreadfists",
+            "exclusiveWith": [
+              "dreadfists-nemesis-mace",
+              "dreadfists-nemesis-flail",
+              "dreadfists-nemesis-daemon-greathammer",
+              "dreadfists-nemesis-greatsword"
+            ]
+          },
+          {
+            "id": "dreadfists-nemesis-daemon-greathammer",
+            "description": "Dreadfists: Nemesis daemon greathammer",
+            "exclusiveWith": [
+              "dreadfists-nemesis-mace",
+              "dreadfists-nemesis-flail",
+              "dreadfists-dreadfists",
+              "dreadfists-nemesis-greatsword"
+            ]
+          },
+          {
+            "id": "dreadfists-nemesis-greatsword",
+            "description": "Dreadfists: Nemesis greatsword",
+            "exclusiveWith": [
+              "dreadfists-nemesis-mace",
+              "dreadfists-nemesis-flail",
+              "dreadfists-dreadfists",
+              "dreadfists-nemesis-daemon-greathammer"
+            ]
+          },
+          {
+            "id": "ranged-weapons-sublimator",
+            "description": "Ranged Weapons: Sublimator",
+            "exclusiveWith": [
+              "ranged-weapons-gatling-psilencer",
+              "ranged-weapons-heavy-incinerator",
+              "ranged-weapons-heavy-psycannon"
+            ]
+          },
+          {
+            "id": "ranged-weapons-gatling-psilencer",
+            "description": "Ranged Weapons: Gatling psilencer",
+            "exclusiveWith": [
+              "ranged-weapons-sublimator",
+              "ranged-weapons-heavy-incinerator",
+              "ranged-weapons-heavy-psycannon"
+            ]
+          },
+          {
+            "id": "ranged-weapons-heavy-incinerator",
+            "description": "Ranged Weapons: Heavy incinerator",
+            "exclusiveWith": [
+              "ranged-weapons-sublimator",
+              "ranged-weapons-gatling-psilencer",
+              "ranged-weapons-heavy-psycannon"
+            ]
+          },
+          {
+            "id": "ranged-weapons-heavy-psycannon",
+            "description": "Ranged Weapons: Heavy psycannon",
+            "exclusiveWith": [
+              "ranged-weapons-sublimator",
+              "ranged-weapons-gatling-psilencer",
+              "ranged-weapons-heavy-incinerator"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "dreadfists"
+        ]
       }
     },
     "pointTiers": [
@@ -4716,7 +4907,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "malleus-argyrum",
+          "searing-purity"
         ]
       }
     },
@@ -5165,29 +5358,68 @@
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
+            "exclusiveWith": []
+          },
+          {
+            "id": "twin-heavy-bolter-twin-assault-cannon",
+            "description": "Twin Heavy Bolter: Twin assault cannon",
             "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-armoured-tracks"
+              "twin-heavy-bolter-twin-lascannon",
+              "twin-heavy-bolter-twin-heavy-bolter",
+              "twin-heavy-bolter-multi-melta",
+              "twin-heavy-bolter-twin-psycannon"
             ]
           },
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "twin-heavy-bolter-twin-lascannon",
+            "description": "Twin Heavy Bolter: Twin lascannon",
             "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile"
+              "twin-heavy-bolter-twin-assault-cannon",
+              "twin-heavy-bolter-twin-heavy-bolter",
+              "twin-heavy-bolter-multi-melta",
+              "twin-heavy-bolter-twin-psycannon"
+            ]
+          },
+          {
+            "id": "twin-heavy-bolter-twin-heavy-bolter",
+            "description": "Twin Heavy Bolter: Twin heavy bolter",
+            "exclusiveWith": [
+              "twin-heavy-bolter-twin-assault-cannon",
+              "twin-heavy-bolter-twin-lascannon",
+              "twin-heavy-bolter-multi-melta",
+              "twin-heavy-bolter-twin-psycannon"
+            ]
+          },
+          {
+            "id": "twin-heavy-bolter-multi-melta",
+            "description": "Twin Heavy Bolter: Multi-melta",
+            "exclusiveWith": [
+              "twin-heavy-bolter-twin-assault-cannon",
+              "twin-heavy-bolter-twin-lascannon",
+              "twin-heavy-bolter-twin-heavy-bolter",
+              "twin-heavy-bolter-twin-psycannon"
+            ]
+          },
+          {
+            "id": "twin-heavy-bolter-twin-psycannon",
+            "description": "Twin Heavy Bolter: Twin Psycannon",
+            "exclusiveWith": [
+              "twin-heavy-bolter-twin-assault-cannon",
+              "twin-heavy-bolter-twin-lascannon",
+              "twin-heavy-bolter-twin-heavy-bolter",
+              "twin-heavy-bolter-multi-melta"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "twin-heavy-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -5336,31 +5568,41 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
+            "id": "thunderhawk-heavy-cannon-thunderhawk-heavy-cannon",
+            "description": "Thunderhawk Heavy Cannon: Thunderhawk heavy cannon",
             "exclusiveWith": [
-              "wargear-lascannon",
-              "wargear-armoured-hull"
+              "thunderhawk-heavy-cannon-turbo-laser-destructor"
             ]
           },
           {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
+            "id": "thunderhawk-heavy-cannon-turbo-laser-destructor",
+            "description": "Thunderhawk Heavy Cannon: Turbo-laser destructor",
             "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-hull"
+              "thunderhawk-heavy-cannon-thunderhawk-heavy-cannon"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
+            "id": "thunderhawk-cluster-bombs-thunderhawk-cluster-bombs",
+            "description": "Thunderhawk Cluster Bombs: Thunderhawk cluster bombs",
             "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-lascannon"
+              "thunderhawk-cluster-bombs-hellstrike-missile-battery"
+            ]
+          },
+          {
+            "id": "thunderhawk-cluster-bombs-hellstrike-missile-battery",
+            "description": "Thunderhawk Cluster Bombs: Hellstrike missile battery",
+            "exclusiveWith": [
+              "thunderhawk-cluster-bombs-thunderhawk-cluster-bombs"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-heavy-bolter",
+          "lascannon",
+          "armoured-hull",
+          "thunderhawk-heavy-cannon",
+          "thunderhawk-cluster-bombs"
+        ]
       }
     },
     "pointTiers": [
@@ -5524,7 +5766,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "incinerator"
+          "incinerator",
+          "close-combat-weapon"
         ]
       },
       "interceptor-w-psilencer": {
@@ -5543,7 +5786,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "psilencer"
+          "psilencer",
+          "close-combat-weapon"
         ]
       },
       "interceptor-w-psycannon": {
@@ -5562,7 +5806,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "psycannon"
+          "psycannon",
+          "close-combat-weapon"
         ]
       },
       "justicar": {
@@ -5718,7 +5963,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "scourging",
+          "the-titansword"
         ]
       }
     },
@@ -5926,7 +6173,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-heavy-bolter",
+          "armoured-tracks",
+          "godhammer-lascannon"
+        ]
       }
     },
     "pointTiers": [
@@ -6140,7 +6391,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-incinerator",
+          "armoured-tracks",
+          "twin-psycannon"
+        ]
       }
     },
     "pointTiers": [
@@ -6350,7 +6605,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-assault-cannon",
+          "armoured-tracks",
+          "hurricane-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -6559,7 +6818,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-assault-cannon",
+          "armoured-tracks",
+          "flamestorm-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -6727,8 +6990,59 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "dreadfists-nemesis-greatsword",
+            "description": "Dreadfists: Nemesis greatsword",
+            "exclusiveWith": [
+              "dreadfists-nemesis-daemon-greathammer",
+              "dreadfists-dreadfists"
+            ]
+          },
+          {
+            "id": "dreadfists-nemesis-daemon-greathammer",
+            "description": "Dreadfists: Nemesis daemon greathammer",
+            "exclusiveWith": [
+              "dreadfists-nemesis-greatsword",
+              "dreadfists-dreadfists"
+            ]
+          },
+          {
+            "id": "dreadfists-dreadfists",
+            "description": "Dreadfists: Dreadfists",
+            "exclusiveWith": [
+              "dreadfists-nemesis-greatsword",
+              "dreadfists-nemesis-daemon-greathammer"
+            ]
+          },
+          {
+            "id": "ranged-weapons-gatling-psilencer",
+            "description": "Ranged Weapons: Gatling psilencer",
+            "exclusiveWith": [
+              "ranged-weapons-heavy-psycannon",
+              "ranged-weapons-heavy-incinerator"
+            ]
+          },
+          {
+            "id": "ranged-weapons-heavy-psycannon",
+            "description": "Ranged Weapons: Heavy psycannon",
+            "exclusiveWith": [
+              "ranged-weapons-gatling-psilencer",
+              "ranged-weapons-heavy-incinerator"
+            ]
+          },
+          {
+            "id": "ranged-weapons-heavy-incinerator",
+            "description": "Ranged Weapons: Heavy incinerator",
+            "exclusiveWith": [
+              "ranged-weapons-gatling-psilencer",
+              "ranged-weapons-heavy-psycannon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "dreadfists"
+        ]
       }
     },
     "pointTiers": [
@@ -7211,7 +7525,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "incinerator"
+          "incinerator",
+          "close-combat-weapon"
         ]
       },
       "purgator-w-psilencer": {
@@ -7230,7 +7545,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "psilencer"
+          "psilencer",
+          "close-combat-weapon"
         ]
       },
       "purgator-w-psycannon": {
@@ -7249,7 +7565,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "psycannon"
+          "psycannon",
+          "close-combat-weapon"
         ]
       },
       "justicar": {
@@ -7466,7 +7783,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "incinerator",
-          "purifying-flame"
+          "purifying-flame",
+          "close-combat-weapon"
         ]
       },
       "purifier-w-psilencer": {
@@ -7486,7 +7804,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "psilencer",
-          "purifying-flame"
+          "purifying-flame",
+          "close-combat-weapon"
         ]
       },
       "purifier-w-psycannon": {
@@ -7506,7 +7825,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "psycannon",
-          "purifying-flame"
+          "purifying-flame",
+          "close-combat-weapon"
         ]
       },
       "knight-of-the-flame": {
@@ -7659,29 +7979,32 @@
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
+            "exclusiveWith": []
+          },
+          {
+            "id": "twin-heavy-bolter-twin-lascannon",
+            "description": "Twin Heavy Bolter: Twin lascannon",
             "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-armoured-tracks"
+              "twin-heavy-bolter-twin-heavy-bolter"
             ]
           },
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "twin-heavy-bolter-twin-heavy-bolter",
+            "description": "Twin Heavy Bolter: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile"
+              "twin-heavy-bolter-twin-lascannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "twin-heavy-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -7805,7 +8128,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "armoured-tracks"
+        ]
       }
     },
     "pointTiers": [
@@ -7949,7 +8275,9 @@
         "minQuantity": 2,
         "maxQuantity": 4,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servo-arm"
+        ]
       },
       "servitor-with-heavy-bolter": {
         "id": "servitor-with-heavy-bolter",
@@ -7966,7 +8294,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-bolter",
+          "servitors-tools"
+        ]
       },
       "servitor-with-multi-melta": {
         "id": "servitor-with-multi-melta",
@@ -7983,7 +8314,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "multi-melta",
+          "servitors-tools"
+        ]
       },
       "servitor-with-plasma-cannon": {
         "id": "servitor-with-plasma-cannon",
@@ -8000,7 +8334,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plasma-cannon",
+          "servitors-tools"
+        ]
       }
     },
     "pointTiers": [
@@ -8171,21 +8508,50 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
+            "id": "skyhammer-missile-launcher-twin-heavy-bolter",
+            "description": "Skyhammer missile launcher: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "skyhammer-missile-launcher-typhoon-missile-launcher",
+              "skyhammer-missile-launcher-skyhammer-missile-launcher"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "skyhammer-missile-launcher-typhoon-missile-launcher",
+            "description": "Skyhammer missile launcher: Typhoon missile launcher",
             "exclusiveWith": [
-              "wargear-twin-assault-cannon"
+              "skyhammer-missile-launcher-twin-heavy-bolter",
+              "skyhammer-missile-launcher-skyhammer-missile-launcher"
+            ]
+          },
+          {
+            "id": "skyhammer-missile-launcher-skyhammer-missile-launcher",
+            "description": "Skyhammer missile launcher: Skyhammer missile launcher",
+            "exclusiveWith": [
+              "skyhammer-missile-launcher-twin-heavy-bolter",
+              "skyhammer-missile-launcher-typhoon-missile-launcher"
+            ]
+          },
+          {
+            "id": "las-talon-las-talon",
+            "description": "Las-talon: Las-talon",
+            "exclusiveWith": [
+              "las-talon-icarus-stormcannon"
+            ]
+          },
+          {
+            "id": "las-talon-icarus-stormcannon",
+            "description": "Las-talon: Icarus stormcannon",
+            "exclusiveWith": [
+              "las-talon-las-talon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-assault-cannon",
+          "armoured-hull",
+          "skyhammer-missile-launcher",
+          "las-talon"
+        ]
       }
     },
     "pointTiers": [
@@ -8406,29 +8772,63 @@
           {
             "id": "wargear-2-hurricane-bolters",
             "description": "Wargear: 2 Hurricane bolters",
+            "exclusiveWith": []
+          },
+          {
+            "id": "twin-assault-cannon-twin-assault-cannon",
+            "description": "Twin Assault Cannon: Twin assault cannon",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-stormstrike-missile-launcher"
+              "twin-assault-cannon-twin-lascannon",
+              "twin-assault-cannon-twin-heavy-plasma-cannon"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "twin-assault-cannon-twin-lascannon",
+            "description": "Twin Assault Cannon: Twin lascannon",
             "exclusiveWith": [
-              "wargear-2-hurricane-bolters",
-              "wargear-stormstrike-missile-launcher"
+              "twin-assault-cannon-twin-assault-cannon",
+              "twin-assault-cannon-twin-heavy-plasma-cannon"
             ]
           },
           {
-            "id": "wargear-stormstrike-missile-launcher",
-            "description": "Wargear: Stormstrike missile launcher",
+            "id": "twin-assault-cannon-twin-heavy-plasma-cannon",
+            "description": "Twin Assault Cannon: Twin heavy plasma cannon",
             "exclusiveWith": [
-              "wargear-2-hurricane-bolters",
-              "wargear-armoured-hull"
+              "twin-assault-cannon-twin-assault-cannon",
+              "twin-assault-cannon-twin-lascannon"
+            ]
+          },
+          {
+            "id": "typhoon-missile-launcher-twin-heavy-bolter",
+            "description": "Typhoon missile launcher: Twin heavy bolter",
+            "exclusiveWith": [
+              "typhoon-missile-launcher-typhoon-missile-launcher",
+              "typhoon-missile-launcher-twin-multi-melta"
+            ]
+          },
+          {
+            "id": "typhoon-missile-launcher-typhoon-missile-launcher",
+            "description": "Typhoon missile launcher: Typhoon missile launcher",
+            "exclusiveWith": [
+              "typhoon-missile-launcher-twin-heavy-bolter",
+              "typhoon-missile-launcher-twin-multi-melta"
+            ]
+          },
+          {
+            "id": "typhoon-missile-launcher-twin-multi-melta",
+            "description": "Typhoon missile launcher: Twin multi-melta",
+            "exclusiveWith": [
+              "typhoon-missile-launcher-twin-heavy-bolter",
+              "typhoon-missile-launcher-typhoon-missile-launcher"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "stormstrike-missile-launcher",
+          "twin-assault-cannon",
+          "typhoon-missile-launcher"
+        ]
       }
     },
     "pointTiers": [
@@ -8584,21 +8984,47 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
+            "id": "skyhammer-missile-launcher-twin-lascannon",
+            "description": "Skyhammer missile launcher: Twin lascannon",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "skyhammer-missile-launcher-twin-heavy-bolter",
+              "skyhammer-missile-launcher-typhoon-missile-launcher",
+              "skyhammer-missile-launcher-skyhammer-missile-launcher"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "skyhammer-missile-launcher-twin-heavy-bolter",
+            "description": "Skyhammer missile launcher: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-twin-assault-cannon"
+              "skyhammer-missile-launcher-twin-lascannon",
+              "skyhammer-missile-launcher-typhoon-missile-launcher",
+              "skyhammer-missile-launcher-skyhammer-missile-launcher"
+            ]
+          },
+          {
+            "id": "skyhammer-missile-launcher-typhoon-missile-launcher",
+            "description": "Skyhammer missile launcher: Typhoon missile launcher",
+            "exclusiveWith": [
+              "skyhammer-missile-launcher-twin-lascannon",
+              "skyhammer-missile-launcher-twin-heavy-bolter",
+              "skyhammer-missile-launcher-skyhammer-missile-launcher"
+            ]
+          },
+          {
+            "id": "skyhammer-missile-launcher-skyhammer-missile-launcher",
+            "description": "Skyhammer missile launcher: Skyhammer missile launcher",
+            "exclusiveWith": [
+              "skyhammer-missile-launcher-twin-lascannon",
+              "skyhammer-missile-launcher-twin-heavy-bolter",
+              "skyhammer-missile-launcher-typhoon-missile-launcher"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-assault-cannon",
+          "armoured-hull",
+          "skyhammer-missile-launcher"
+        ]
       }
     },
     "pointTiers": [
@@ -8790,7 +9216,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       },
       "justicar": {
         "id": "justicar",
@@ -9802,9 +10230,50 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "assault-cannon-assault-cannon",
+            "description": "Assault Cannon: Assault cannon",
+            "exclusiveWith": [
+              "assault-cannon-heavy-plasma-cannon",
+              "assault-cannon-twin-lascannon"
+            ]
+          },
+          {
+            "id": "assault-cannon-heavy-plasma-cannon",
+            "description": "Assault Cannon: Heavy plasma cannon",
+            "exclusiveWith": [
+              "assault-cannon-assault-cannon",
+              "assault-cannon-twin-lascannon"
+            ]
+          },
+          {
+            "id": "assault-cannon-twin-lascannon",
+            "description": "Assault Cannon: Twin lascannon",
+            "exclusiveWith": [
+              "assault-cannon-assault-cannon",
+              "assault-cannon-heavy-plasma-cannon"
+            ]
+          },
+          {
+            "id": "storm-bolter-and-dreadnought-combat-weapon-storm-bolter-and-dreadnought-combat-weapon",
+            "description": "Storm Bolter and Dreadnought Combat Weapon: Storm bolter and Dreadnought combat weapon",
+            "exclusiveWith": [
+              "storm-bolter-and-dreadnought-combat-weapon-heavy-flamer-and-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "storm-bolter-and-dreadnought-combat-weapon-heavy-flamer-and-dreadnought-combat-weapon",
+            "description": "Storm Bolter and Dreadnought Combat Weapon: Heavy flamer and Dreadnought combat weapon",
+            "exclusiveWith": [
+              "storm-bolter-and-dreadnought-combat-weapon-storm-bolter-and-dreadnought-combat-weapon"
+            ]
+          }
+        ],
         "equippedWargear": [
-          "assault-cannon-storm-bolter-and-dreadnought-combat-weapon"
+          "assault-cannon-storm-bolter-and-dreadnought-combat-weapon",
+          "assault-cannon",
+          "storm-bolter-and-dreadnought-combat-weapon"
         ]
       }
     },

@@ -92,7 +92,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-bolt-pistol",
+          "crozius-arcanum-and-power-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -193,7 +196,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "lions-wrath",
+          "the-sword-of-secrets"
+        ]
       }
     },
     "pointTiers": [
@@ -293,7 +299,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "master-crafted-storm-bolter",
+          "the-sword-of-silence"
+        ]
       }
     },
     "pointTiers": [
@@ -553,7 +562,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "power-fist",
+          "storm-bolter"
+        ]
       },
       "deathwing-apothecary": {
         "id": "deathwing-apothecary",
@@ -570,7 +582,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "chainfist"
+        ]
       },
       "deathwing-champion": {
         "id": "deathwing-champion",
@@ -587,7 +602,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "halberd-of-caliban"
+        ]
       },
       "deathwing-command-terminator": {
         "id": "deathwing-command-terminator",
@@ -604,7 +621,10 @@
         "minQuantity": 0,
         "maxQuantity": 7,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "power-fist"
+        ]
       },
       "deathwing-terminator-w-chainfist": {
         "id": "deathwing-terminator-w-chainfist",
@@ -621,7 +641,10 @@
         "minQuantity": 0,
         "maxQuantity": 7,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "chainfist"
+        ]
       },
       "deathwing-terminator-w-heavy-weapon": {
         "id": "deathwing-terminator-w-heavy-weapon",
@@ -722,7 +745,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "power-weapon"
+        ]
       },
       "deathwing-command-terminator-w-twin-claws": {
         "id": "deathwing-command-terminator-w-twin-claws",
@@ -758,7 +784,9 @@
         "minQuantity": 0,
         "maxQuantity": 7,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "thunder-hammer"
+        ]
       }
     },
     "pointTiers": [
@@ -2832,7 +2860,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "power-weapon"
+        ]
       },
       "deathwing-terminator": {
         "id": "deathwing-terminator",
@@ -2849,7 +2880,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "power-fist"
+        ]
       },
       "deathwing-terminator-w-chainfist": {
         "id": "deathwing-terminator-w-chainfist",
@@ -2866,7 +2900,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-bolter",
+          "chainfist"
+        ]
       },
       "deathwing-terminator-w-heavy-weapon": {
         "id": "deathwing-terminator-w-heavy-weapon",
@@ -3097,7 +3134,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "the-deliverer",
+          "mind-wipe",
+          "traitors-bane"
+        ]
       }
     },
     "pointTiers": [
@@ -3202,7 +3243,10 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-bolt-pistol",
+          "calibanite-greatsword"
+        ]
       }
     },
     "pointTiers": [
@@ -3343,21 +3387,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close Combat Weapon",
+            "id": "main-weapon-assault-cannon",
+            "description": "Main Weapon: Assault cannon",
             "exclusiveWith": [
-              "wargear-plasma-storm-battery"
+              "main-weapon-heavy-bolter"
             ]
           },
           {
-            "id": "wargear-plasma-storm-battery",
-            "description": "Wargear: Plasma storm battery",
+            "id": "main-weapon-heavy-bolter",
+            "description": "Main Weapon: Heavy bolter",
             "exclusiveWith": [
-              "wargear-close-combat-weapon"
+              "main-weapon-assault-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "plasma-storm-battery",
+          "heavy-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -3452,7 +3500,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-pistol",
+          "enmitys-edge"
+        ]
       }
     },
     "pointTiers": [
@@ -3584,7 +3635,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "warlord"
+          "warlord",
+          "arma-luminis",
+          "fealty"
         ]
       }
     },
@@ -3724,31 +3777,26 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "main-weapon-avenger-mega-bolter",
+            "description": "Main Weapon: Avenger mega bolter",
             "exclusiveWith": [
-              "wargear-blacksword-missiles",
-              "wargear-twin-heavy-bolter"
+              "main-weapon-nephilim-lascannons"
             ]
           },
           {
-            "id": "wargear-blacksword-missiles",
-            "description": "Wargear: Blacksword missiles",
+            "id": "main-weapon-nephilim-lascannons",
+            "description": "Main Weapon: Nephilim lascannons",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-heavy-bolter"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-blacksword-missiles"
+              "main-weapon-avenger-mega-bolter"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "blacksword-missiles",
+          "twin-heavy-bolter",
+          "avenger-mega-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -3894,7 +3942,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-pistol",
+          "black-knight-combat-weapon",
+          "plasma-talon"
+        ]
       },
       "ravenwing-black-knight": {
         "id": "ravenwing-black-knight",
@@ -3911,7 +3963,11 @@
         "minQuantity": 2,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plasma-talon",
+          "bolt-pistol",
+          "black-knight-combat-weapon"
+        ]
       },
       "ravenwing-black-knight-w-grenade-launcher": {
         "id": "ravenwing-black-knight-w-grenade-launcher",
@@ -3929,7 +3985,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "astartes-grenade-launcher"
+          "astartes-grenade-launcher",
+          "black-knight-combat-weapon",
+          "bolt-pistol"
         ]
       }
     },
@@ -4903,6 +4961,8 @@
           }
         ],
         "equippedWargear": [
+          "black-knight-combat-weapon",
+          "bolt-pistol",
           "plasma-talon"
         ]
       },
@@ -4937,6 +4997,8 @@
           }
         ],
         "equippedWargear": [
+          "black-knight-combat-weapon",
+          "bolt-pistol",
           "plasma-talon"
         ]
       },
@@ -4956,21 +5018,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt Pistol",
+            "id": "plasma-talon-astartes-grenade-launcher",
+            "description": "Plasma Talon: Astartes grenade launcher",
             "exclusiveWith": [
-              "wargear-master-crafted-power-weapon"
+              "plasma-talon-plasma-talon"
             ]
           },
           {
-            "id": "wargear-master-crafted-power-weapon",
-            "description": "Wargear: Master-crafted power weapon",
+            "id": "plasma-talon-plasma-talon",
+            "description": "Plasma Talon: Plasma talon",
             "exclusiveWith": [
-              "wargear-bolt-pistol"
+              "plasma-talon-astartes-grenade-launcher"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-pistol",
+          "master-crafted-power-weapon",
+          "plasma-talon"
+        ]
       }
     },
     "pointTiers": [
@@ -5110,7 +5176,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "hurricane-bolter",
+          "rift-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -5212,8 +5282,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "main-weapon-assault-cannon",
+            "description": "Main Weapon: Assault cannon",
+            "exclusiveWith": [
+              "main-weapon-heavy-bolter"
+            ]
+          },
+          {
+            "id": "main-weapon-heavy-bolter",
+            "description": "Main Weapon: Heavy bolter",
+            "exclusiveWith": [
+              "main-weapon-assault-cannon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "heavy-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -6732,7 +6820,11 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-heavy-bolter",
+          "power-weapon",
+          "twin-assault-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -6860,7 +6952,12 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-pistol",
+          "master-crafted-plasma-cannon",
+          "twin-storm-bolter",
+          "the-raven-sword"
+        ]
       }
     },
     "pointTiers": [

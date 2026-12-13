@@ -379,7 +379,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "transmatter-inverter",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -495,7 +498,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "kroml-ks-revenge",
+          "warforge-gauntlets"
+        ]
       }
     },
     "pointTiers": [
@@ -930,7 +936,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "graviton-hammer",
+          "graviton-rifle"
+        ]
       },
       "e-cog": {
         "id": "e-cog",
@@ -947,7 +956,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon"
+        ]
       },
       "ironkyn-assistant": {
         "id": "ironkyn-assistant",
@@ -964,7 +976,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "las-beam-cutter",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -1107,6 +1122,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-cannon"
         ]
       }
@@ -1229,7 +1245,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "bane"
+        ]
       }
     },
     "pointTiers": [
@@ -1390,7 +1409,9 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-concussion-gauntlets"
+        ]
       },
       "beserk-w-mole-grenade-launcher": {
         "id": "beserk-w-mole-grenade-launcher",
@@ -1423,6 +1444,7 @@
           }
         ],
         "equippedWargear": [
+          "mole-grenade-launcher",
           "heavy-plasma-axe"
         ]
       }
@@ -1570,7 +1592,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plasma-picks",
+          "autoch-pattern-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -1933,8 +1958,41 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "crest-teleport-crest",
+            "description": "Crest: Teleport crest",
+            "exclusiveWith": [
+              "crest-weavefield-crest"
+            ]
+          },
+          {
+            "id": "crest-weavefield-crest",
+            "description": "Crest: Weavefield crest",
+            "exclusiveWith": [
+              "crest-teleport-crest"
+            ]
+          },
+          {
+            "id": "melee-weapon-mass-hammer",
+            "description": "Melee weapon: Mass hammer",
+            "exclusiveWith": [
+              "melee-weapon-darkstar-axe"
+            ]
+          },
+          {
+            "id": "melee-weapon-darkstar-axe",
+            "description": "Melee weapon: Darkstar axe",
+            "exclusiveWith": [
+              "melee-weapon-mass-hammer"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "autoch-pattern-combi-bolter",
+          "weavefield-crest",
+          "mass-hammer"
+        ]
       }
     },
     "pointTiers": [
@@ -2136,6 +2194,7 @@
           }
         ],
         "equippedWargear": [
+          "exo-armour-grenade-launcher",
           "etacarn-plasma-gun",
           "concussion-gauntlet",
           "weavefield-crest"
@@ -2186,6 +2245,7 @@
           }
         ],
         "equippedWargear": [
+          "exo-armour-grenade-launcher",
           "etacarn-plasma-gun",
           "concussion-gauntlet"
         ]
@@ -2599,7 +2659,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ancestral-ward-stave",
+          "ancestral-wrath"
+        ]
       },
       "corv": {
         "id": "corv",
@@ -2616,7 +2679,10 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolter",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -2888,6 +2954,8 @@
         ],
         "equippedWargear": [
           "weavefield-crest",
+          "close-combat-weapon",
+          "autoch-pattern-bolt-pistol",
           "autoch-pattern-bolter"
         ]
       },
@@ -2906,7 +2974,11 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "autoch-pattern-bolter"
+        ]
       },
       "hearthkyn-warrior-w-ion-blaster": {
         "id": "hearthkyn-warrior-w-ion-blaster",
@@ -2923,7 +2995,11 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "ion-blaster"
+        ]
       },
       "hearthkyn-warrior-w-plasma-knife": {
         "id": "hearthkyn-warrior-w-plasma-knife",
@@ -2940,7 +3016,11 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "plasma-knife"
+        ]
       },
       "hearthkyn-warrior-w-hylas-rotary-cannon": {
         "id": "hearthkyn-warrior-w-hylas-rotary-cannon",
@@ -2957,7 +3037,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "hylas-rotary-cannon"
+        ]
       },
       "hearthkyn-warrior-w-hylas-auto-rifle": {
         "id": "hearthkyn-warrior-w-hylas-auto-rifle",
@@ -2974,7 +3058,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "hylas-auto-rifle"
+        ]
       },
       "hearthkyn-warrior-w-l7-missile-launcher": {
         "id": "hearthkyn-warrior-w-l7-missile-launcher",
@@ -2991,7 +3079,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "l7-missile-launcher"
+        ]
       },
       "hearthkyn-warrior-w-magna-rail-rifle": {
         "id": "hearthkyn-warrior-w-magna-rail-rifle",
@@ -3008,7 +3100,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "magna-rail-rifle"
+        ]
       },
       "hearthkyn-warrior-w-etacarn-plasma-beamer": {
         "id": "hearthkyn-warrior-w-etacarn-plasma-beamer",
@@ -3025,7 +3121,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon",
+          "etacarn-plasma-beamer"
+        ]
       }
     },
     "pointTiers": [
@@ -3225,21 +3325,65 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-matr-autocannon",
-            "description": "Wargear: MATR autocannon",
+            "id": "main-weapon-sp-heavy-conversion-beamer",
+            "description": "Main weapon: SP heavy conversion beamer",
             "exclusiveWith": [
-              "wargear-armoured-wheels"
+              "main-weapon-heavy-magna-rail-cannon",
+              "main-weapon-cyclic-ion-cannon"
             ]
           },
           {
-            "id": "wargear-armoured-wheels",
-            "description": "Wargear: Armoured wheels",
+            "id": "main-weapon-heavy-magna-rail-cannon",
+            "description": "Main weapon: Heavy magna-rail cannon",
             "exclusiveWith": [
-              "wargear-matr-autocannon"
+              "main-weapon-sp-heavy-conversion-beamer",
+              "main-weapon-cyclic-ion-cannon"
+            ]
+          },
+          {
+            "id": "main-weapon-cyclic-ion-cannon",
+            "description": "Main weapon: Cyclic ion cannon",
+            "exclusiveWith": [
+              "main-weapon-sp-heavy-conversion-beamer",
+              "main-weapon-heavy-magna-rail-cannon"
+            ]
+          },
+          {
+            "id": "sponson-weapons-twin-bolt-cannon",
+            "description": "Sponson weapons: Twin bolt cannon",
+            "exclusiveWith": [
+              "sponson-weapons-twin-ion-beamer"
+            ]
+          },
+          {
+            "id": "sponson-weapons-twin-ion-beamer",
+            "description": "Sponson weapons: Twin ion beamer",
+            "exclusiveWith": [
+              "sponson-weapons-twin-bolt-cannon"
+            ]
+          },
+          {
+            "id": "wargear-pan-spectral-scanner",
+            "description": "Wargear: Pan spectral scanner",
+            "exclusiveWith": [
+              "wargear-hekaton-warhead"
+            ]
+          },
+          {
+            "id": "wargear-hekaton-warhead",
+            "description": "Wargear: Hekaton warhead",
+            "exclusiveWith": [
+              "wargear-pan-spectral-scanner"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "matr-autocannon",
+          "armoured-wheels",
+          "cyclic-ion-cannon",
+          "twin-bolt-cannon",
+          "pan-spectral-scanner"
+        ]
       }
     },
     "pointTiers": [
@@ -3394,7 +3538,12 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-revolver",
+          "bolt-shotgun",
+          "magna-coil-autocannon",
+          "plasma-knife"
+        ]
       },
       "hernkyn-pioneer-w-comms-array": {
         "id": "hernkyn-pioneer-w-comms-array",
@@ -3411,7 +3560,12 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-revolver",
+          "bolt-shotgun",
+          "magna-coil-autocannon",
+          "plasma-knife"
+        ]
       },
       "hernkyn-pioneer-w-pan-spectral-scanner": {
         "id": "hernkyn-pioneer-w-pan-spectral-scanner",
@@ -3428,7 +3582,12 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-revolver",
+          "bolt-shotgun",
+          "magna-coil-autocannon",
+          "plasma-knife"
+        ]
       },
       "hernkyn-pioneer-w-searchlight": {
         "id": "hernkyn-pioneer-w-searchlight",
@@ -3445,7 +3604,12 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-revolver",
+          "bolt-shotgun",
+          "magna-coil-autocannon",
+          "plasma-knife"
+        ]
       },
       "hernkyn-pioneer-w-hylas-rotary-cannon": {
         "id": "hernkyn-pioneer-w-hylas-rotary-cannon",
@@ -3462,7 +3626,13 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hylas-rotary-cannon",
+          "bolt-revolver",
+          "bolt-shotgun",
+          "magna-coil-autocannon",
+          "plasma-knife"
+        ]
       },
       "hernkyn-pioneer-w-ion-beamer": {
         "id": "hernkyn-pioneer-w-ion-beamer",
@@ -3479,7 +3649,13 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ion-beamer",
+          "bolt-revolver",
+          "bolt-shotgun",
+          "magna-coil-autocannon",
+          "plasma-knife"
+        ]
       }
     },
     "pointTiers": [
@@ -3640,7 +3816,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bolt-shotgun",
+          "close-combat-weapon"
+        ]
       },
       "hernkyn-yaegir-w-apm-launcher": {
         "id": "hernkyn-yaegir-w-apm-launcher",
@@ -3657,7 +3836,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "apm-launcher",
+          "close-combat-weapon"
+        ]
       },
       "hernkyn-yaegir-w-magna-coil-rifle": {
         "id": "hernkyn-yaegir-w-magna-coil-rifle",
@@ -3674,7 +3856,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "magna-coil-rifle",
+          "close-combat-weapon"
+        ]
       },
       "hernkyn-yaegir-w-revolver-and-knife": {
         "id": "hernkyn-yaegir-w-revolver-and-knife",
@@ -3691,7 +3876,9 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       },
       "yaegir-theyn": {
         "id": "yaegir-theyn",
@@ -3724,6 +3911,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-shotgun"
         ]
       }
@@ -3880,7 +4068,10 @@
         "minQuantity": 2,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-volkanite-disintegrator",
+          "plasma-knife"
+        ]
       }
     },
     "pointTiers": [
@@ -4442,8 +4633,55 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "crest-rampart-crest",
+            "description": "Crest: Rampart crest",
+            "exclusiveWith": [
+              "crest-teleport-crest"
+            ]
+          },
+          {
+            "id": "crest-teleport-crest",
+            "description": "Crest: Teleport crest",
+            "exclusiveWith": [
+              "crest-rampart-crest"
+            ]
+          },
+          {
+            "id": "melee-weapon-mass-gauntlet",
+            "description": "Melee weapon: Mass gauntlet",
+            "exclusiveWith": [
+              "melee-weapon-forgewrought-plasma-axe"
+            ]
+          },
+          {
+            "id": "melee-weapon-forgewrought-plasma-axe",
+            "description": "Melee weapon: Forgewrought plasma axe",
+            "exclusiveWith": [
+              "melee-weapon-mass-gauntlet"
+            ]
+          },
+          {
+            "id": "ranged-weapon-autoch-pattern-combi-bolter",
+            "description": "Ranged weapon: Autoch-pattern combi-bolter",
+            "exclusiveWith": [
+              "ranged-weapon-volkanite-disintegrator"
+            ]
+          },
+          {
+            "id": "ranged-weapon-volkanite-disintegrator",
+            "description": "Ranged weapon: Volkanite disintegrator",
+            "exclusiveWith": [
+              "ranged-weapon-autoch-pattern-combi-bolter"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "rampart-crest",
+          "forgewrought-plasma-axe",
+          "autoch-pattern-combi-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -4597,7 +4835,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "magna-coil-autocannon",
+          "armoured-hull"
+        ]
       }
     },
     "pointTiers": [
@@ -4724,31 +4965,29 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-twin-magna-coil-autocannon",
-            "description": "Wargear: Twin magna-coil autocannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-smoke-launcher"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-magna-coil-autocannon",
-              "wargear-smoke-launcher"
-            ]
-          },
-          {
             "id": "wargear-smoke-launcher",
             "description": "Wargear: Smoke launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "weapon-magna-rail-cannon",
+            "description": "Weapon: Magna-rail cannon ",
             "exclusiveWith": [
-              "wargear-twin-magna-coil-autocannon",
-              "wargear-armoured-hull"
+              "weapon-hylas-rotary-cannon"
+            ]
+          },
+          {
+            "id": "weapon-hylas-rotary-cannon",
+            "description": "Weapon: HYLas rotary cannon",
+            "exclusiveWith": [
+              "weapon-magna-rail-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "magna-rail-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -6177,7 +6416,10 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autoch-pattern-bolt-pistol",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -6337,21 +6579,35 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-twin-bolt-cannon",
-            "description": "Wargear: Twin bolt cannon",
+            "id": "turret-weapon-matr-autocannon",
+            "description": "Turret weapon: MATR autocannon",
             "exclusiveWith": [
-              "wargear-armoured-wheels"
+              "turret-weapon-hylas-beam-cannon",
+              "turret-weapon-l7-missile-launcher-and-sagitaur-missile-launcher"
             ]
           },
           {
-            "id": "wargear-armoured-wheels",
-            "description": "Wargear: Armoured wheels",
+            "id": "turret-weapon-hylas-beam-cannon",
+            "description": "Turret weapon: HYLas beam cannon",
             "exclusiveWith": [
-              "wargear-twin-bolt-cannon"
+              "turret-weapon-matr-autocannon",
+              "turret-weapon-l7-missile-launcher-and-sagitaur-missile-launcher"
+            ]
+          },
+          {
+            "id": "turret-weapon-l7-missile-launcher-and-sagitaur-missile-launcher",
+            "description": "Turret weapon: L7 missile launcher and Sagitaur missile launcher",
+            "exclusiveWith": [
+              "turret-weapon-matr-autocannon",
+              "turret-weapon-hylas-beam-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-bolt-cannon",
+          "armoured-wheels",
+          "hylas-beam-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -6983,7 +7239,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "rampart-crest",
-          "volkanite-disintegrator"
+          "volkanite-disintegrator",
+          "blade-of-the-ancestors"
         ]
       }
     },
