@@ -40,7 +40,7 @@ The following items appeared in earlier planning but have been **deliberately sc
 Context that shapes decisions but isn't a task. Keep it current.
 
 - **The GitHub repository is public** (`Dylaniel/warhammer-army-builder`). Anything committed, including these docs, is world-readable.
-- **There is no licence file.** Without one, the code defaults to "all rights reserved": others can view and fork it on GitHub but have no right to reuse it. An earlier README claimed MIT, but no licence file ever existed. A licence would cover only the owner's own code, never Games Workshop material.
+- **Licensed under GPLv3 or later** (owner's choice, 2026-12-13; full text in `LICENSE`, notice in `README.md`). Anyone may reuse and modify the code, but anything they distribute from it must also be GPL. Because the app runs entirely in the browser, its code is distributed to every user, so the share-alike terms apply without needing the AGPL. The licence covers only the project's own code, never Games Workshop material or BSData-derived data.
 - **The app ships Games Workshop rules text and BSData-derived datasheets.** That content is Games Workshop's intellectual property. Weigh this before promoting the app publicly or monetising it.
 - **Not yet deployed.** Vercel isn't connected. The app is static, with no backend or environment variables, so it needs no special configuration when it is. Vercel's free Hobby plan is for non-commercial use only.
 - **No accounts or server.** Armies live in each user's browser `localStorage`; moving between devices relies on 6.7's import and export.
@@ -48,7 +48,6 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
-- **Choose a licence,** or confirm "all rights reserved".
 - **6.7:** decide whether to add file download/upload alongside copy and paste.
 - **Connect Vercel** when ready to deploy.
 
