@@ -40,6 +40,14 @@ const MAX_IMPORT_JSON_LENGTH = 2_000_000;
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+/**
+ * Keys that must never be copied onto a plain-object record built from
+ * untrusted JSON: `JSON.parse` can yield an own "__proto__" key, and
+ * assigning it on a `{}` literal sets the prototype instead of adding a key.
+ */
+const UNSAFE_KEYS = ['__proto__', 'constructor', 'prototype'];
+const isSafeKey = (key: string): boolean => !UNSAFE_KEYS.includes(key);
+
 const isString = (value: unknown): value is string => typeof value === 'string';
 
 const isFiniteNumber = (value: unknown): value is number =>
@@ -263,6 +271,7 @@ const sanitizeModelGroups = (
   const modelGroups: Record<string, ModelGroup> = {};
   let dropped = 0;
   for (const [key, entry] of Object.entries(value)) {
+    if (!isSafeKey(key)) continue;
     const group = sanitizeModelGroup(entry);
     if (group === null) {
       dropped += 1;
@@ -278,7 +287,7 @@ const sanitizeUnitPointTier = (value: unknown): UnitPointTier | null => {
   const composition: Record<string, number> = {};
   if (isPlainObject(value.composition)) {
     for (const [key, v] of Object.entries(value.composition)) {
-      if (isFiniteNumber(v)) composition[key] = v;
+      if (isSafeKey(key) && isFiniteNumber(v)) composition[key] = v;
     }
   }
   return {
@@ -361,7 +370,7 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
   if (isPlainObject(raw.composition)) {
     const composition: Record<string, number> = {};
     for (const [key, value] of Object.entries(raw.composition)) {
-      if (isFiniteNumber(value)) composition[key] = value;
+      if (isSafeKey(key) && isFiniteNumber(value)) composition[key] = value;
     }
     unit.composition = composition;
   }
