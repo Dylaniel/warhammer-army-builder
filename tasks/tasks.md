@@ -55,7 +55,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [/] **6.7 Army Import / Export via JSON** — *in progress on `task-6.7-import-export` (pushed, not merged)*
   - Built: clipboard export with a textarea fallback (`ArmyDetailTab`), paste-to-import during army creation (`NewArmyModal`), all parsing and validation in `src/utils/armyIO.ts`.
   - QA: Pass 1 failed (six defects, two of them app crashes from unchecked nested import data). Loop 1 fixes committed (`e47cab8`, `3598524`, `d3cbc72`, `932d286`). The final pass was interrupted twice and has not run.
-  - Next: static review and final QA under the review gate in AGENTS.md §7. Owner raised adding file download/upload alongside copy/paste — undecided.
+  - Next: static review and final QA under the review gate in `ORCHESTRATOR.md` §7. Owner raised adding file download/upload alongside copy/paste — undecided.
 
 - [ ] **6.8 Per-Model Wargear — parser hydration** *(prerequisite for 6.9)*
   - `ModelGroup.equippedWargear` and `ModelGroup.availableOptions` exist in `army.ts` but are **empty for all 1597 units** — `parse-bsdata.ts` never populated them. Extend the parser to resolve BSData `entryLink`/`infoLink` references (including into the shared `* Library.cat` catalogues) and fill both fields, keeping the two concepts distinct: `equippedWargear` = what this group already carries (display), `availableOptions` = what it may swap (choice), with `exclusiveWith` for conflicting selections.
@@ -98,7 +98,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - GitHub Actions on pull requests to `main`: `npm ci`, `npx tsc --noEmit`, `npx next lint`, `npm run build`, on Linux (matching Vercel's build environment). No CI exists today.
 
 - [ ] **7.2 PR enforcement on `main`** *(needs the owner: install the GitHub CLI and sign in)*
-  - Protect `main`: require a pull request, require the 7.1 checks, block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see AGENTS.md §7).
+  - Protect `main`: require a pull request, require the 7.1 checks, block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
 
 - [ ] **7.3 Take `geminiUnitInterfacesExample.ts` out of the build**
   - Historical design reference at the repo root that `tsc` still compiles (it broke the build once). Move it to `docs/archive/` under a non-`.ts` name, or exclude it in `tsconfig.json`.
