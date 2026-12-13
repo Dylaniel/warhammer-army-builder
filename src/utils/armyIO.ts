@@ -3,6 +3,7 @@ import {
   DetachmentBonus,
   GamePhase,
   ModelGroup,
+  Profile,
   Unit,
   UnitOption,
   UnitPointTier,
@@ -286,6 +287,32 @@ const sanitizeUnitPointTier = (value: unknown): UnitPointTier | null => {
   };
 };
 
+/** Deprecated legacy `pointsTiers` entry; still read by `calculateUnitPoints` for legacy units. */
+type LegacyPointsTier = NonNullable<Unit['pointsTiers']>[number];
+
+const sanitizeLegacyPointsTier = (value: unknown): LegacyPointsTier | null => {
+  if (!isPlainObject(value)) return null;
+  if (!isFiniteNumber(value.models) || !isFiniteNumber(value.points)) return null;
+  return { models: value.models, points: value.points };
+};
+
+/** Deprecated legacy `profiles` entry; still read as a fallback by `UnitDetailTab` and `unitUtils`. */
+const sanitizeProfile = (value: unknown): Profile | null => {
+  if (!isPlainObject(value)) return null;
+  if (!isString(value.name)) return null;
+  const minQuantity = isFiniteNumber(value.minQuantity) ? value.minQuantity : 0;
+  const profile: Profile = {
+    name: value.name,
+    stats: sanitizeStats(value.stats),
+    minQuantity,
+    maxQuantity: isFiniteNumber(value.maxQuantity) ? value.maxQuantity : minQuantity,
+  };
+  if (Array.isArray(value.equippedWeapons)) {
+    profile.equippedWeapons = value.equippedWeapons.filter(isString);
+  }
+  return profile;
+};
+
 /**
  * Build a fully-formed `Unit` from a loosely-shaped, already-`looksLikeUnit`
  * object. Every field the `Unit` interface requires is defaulted if absent
@@ -350,6 +377,30 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
     );
     unit.pointTiers = pointTiers;
     dropped += pointTiersDropped;
+  }
+
+  if (Array.isArray(raw.detachmentBonuses)) {
+    const { items, dropped: bonusesDropped } = sanitizeEntries(
+      raw.detachmentBonuses,
+      sanitizeDetachmentBonus
+    );
+    unit.detachmentBonuses = items;
+    dropped += bonusesDropped;
+  }
+
+  if (Array.isArray(raw.pointsTiers)) {
+    const { items, dropped: tiersDropped } = sanitizeEntries(
+      raw.pointsTiers,
+      sanitizeLegacyPointsTier
+    );
+    unit.pointsTiers = items;
+    dropped += tiersDropped;
+  }
+
+  if (Array.isArray(raw.profiles)) {
+    const { items, dropped: profilesDropped } = sanitizeEntries(raw.profiles, sanitizeProfile);
+    unit.profiles = items;
+    dropped += profilesDropped;
   }
 
   return { unit, dropped };
