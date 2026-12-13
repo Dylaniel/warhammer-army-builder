@@ -95,7 +95,7 @@ export function useBattleModeRules(army: Army, activePhase: GamePhase | 'All') {
         !rule.phase ||
         rule.phase.length === 0 ||
         rule.phase.includes('Any') ||
-        rule.phase.includes(activePhase as any)
+        rule.phase.includes(activePhase)
       );
     });
   }, [army, activePhase]);
