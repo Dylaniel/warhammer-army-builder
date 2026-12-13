@@ -277,10 +277,18 @@ export const describeUnitComposition = (unit: Unit): string => {
     return `No models selected (choose from: ${groupNames.join(', ')})`;
   }
 
+  // Legacy fallback: keys are display names. A corrupted `composition`
+  // (negative, fractional, null or non-numeric counts) must never leak into
+  // the UI, so keep only finite counts, floored, that are still positive.
   if (unit.composition && Object.keys(unit.composition).length > 0) {
-    return Object.entries(unit.composition)
-      .map(([name, count]) => `${count}x ${name}`)
-      .join(', ');
+    const legacyParts = Object.entries(unit.composition)
+      .map(([name, count]): [string, number] => [
+        name,
+        typeof count === 'number' && Number.isFinite(count) ? Math.floor(count) : 0,
+      ])
+      .filter(([, count]) => count > 0)
+      .map(([name, count]) => `${count}x ${name}`);
+    if (legacyParts.length > 0) return legacyParts.join(', ');
   }
 
   return `${unit.quantity || 1}x ${unit.name} Models`;
