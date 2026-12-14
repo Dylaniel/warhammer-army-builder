@@ -1,13 +1,10 @@
-import React from 'react';
-import { parseAndValidateArmyJson } from '../utils/armyIO';
+import React, { useEffect, useRef } from 'react';
+import { MAX_IMPORT_JSON_LENGTH } from '../utils/armyIO';
 
-// Mirrors the character cap in armyIO.ts (not exported). Only used to reject
-// oversize files before reading them; armyIO still enforces the real cap on
-// whatever text is read. File size is in bytes (>= characters), so a file
-// at or below this can never be wrongly rejected here.
-const MAX_IMPORT_FILE_BYTES = 2_000_000;
-const MAX_REPORTED_SIZE = 64_000_000;
-
+// Byte pre-check only: rejects oversize files before reading them. The
+// character cap in armyIO.ts stays authoritative for whatever text is read
+// (a multi-byte file can be rejected here while under the character cap, which
+// the message below reports honestly in bytes).
 interface ImportFileControlProps {
   /** Receives the file's text so it can fill the paste box for review. */
   onText: (text: string) => void;
@@ -16,16 +13,26 @@ interface ImportFileControlProps {
 
 /** File picker for army JSON (Task 6.17). Feeds the same paste box as manual input. */
 export default function ImportFileControl({ onText, onError }: ImportFileControlProps) {
+  // Latest-request counter: ignores stale reads and anything after unmount.
+  const requestId = useRef(0);
+  useEffect(() => {
+    return () => {
+      requestId.current += 1;
+    };
+  }, []);
+
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     // Reset so choosing the same file again still fires onChange.
     e.target.value = '';
     if (!file) return;
+    const myId = ++requestId.current;
 
-    if (file.size > MAX_IMPORT_FILE_BYTES) {
-      // Reuse the parser's own oversize message so wording never drifts.
-      const probe = parseAndValidateArmyJson('x'.repeat(Math.min(file.size, MAX_REPORTED_SIZE)));
-      onError(probe.ok ? 'That file is too large to import.' : probe.error);
+    if (file.size > MAX_IMPORT_JSON_LENGTH) {
+      const mb = (n: number) => (n / 1_000_000).toFixed(1);
+      onError(
+        `That file is too large to import (${mb(file.size)} MB, limit ${mb(MAX_IMPORT_JSON_LENGTH)} MB). Exported armies are typically a few KB.`
+      );
       return;
     }
     if (file.size === 0) {
@@ -35,13 +42,16 @@ export default function ImportFileControl({ onText, onError }: ImportFileControl
 
     file.text().then(
       (text) => {
+        if (myId !== requestId.current) return;
         if (!text.trim()) {
           onError('That file is empty.');
           return;
         }
         onText(text);
       },
-      () => onError('Could not read that file. Please try again.')
+      () => {
+        if (myId === requestId.current) onError('Could not read that file. Please try again.');
+      }
     );
   };
 
@@ -58,7 +68,7 @@ export default function ImportFileControl({ onText, onError }: ImportFileControl
         type="file"
         accept=".json,application/json"
         onChange={handleChange}
-        className="block w-full text-xs text-gray-300 file:mr-2 file:px-2 file:py-1 file:rounded file:border-0 file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+        className="block w-full text-xs dark:text-gray-300 text-gray-700 file:mr-2 file:px-2 file:py-1 file:rounded file:border-0 file:bg-purple-600 file:text-white hover:file:bg-purple-700"
       />
     </div>
   );

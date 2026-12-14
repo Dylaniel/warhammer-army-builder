@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Army } from '../types/army';
 import { serializeArmy } from '../utils/armyIO';
 import { toArmyFileName } from '../utils/armyFileName';
@@ -14,8 +14,19 @@ interface DownloadArmyButtonProps {
  */
 export default function DownloadArmyButton({ army }: DownloadArmyButtonProps) {
   const [error, setError] = useState<string | null>(null);
+  const errorTimer = useRef<number | null>(null);
+
+  const clearErrorTimer = () => {
+    if (errorTimer.current !== null) {
+      window.clearTimeout(errorTimer.current);
+      errorTimer.current = null;
+    }
+  };
+
+  useEffect(() => clearErrorTimer, []);
 
   const handleDownload = () => {
+    clearErrorTimer();
     let url: string | null = null;
     try {
       const blob = new Blob([serializeArmy(army)], { type: 'application/json' });
@@ -29,11 +40,11 @@ export default function DownloadArmyButton({ army }: DownloadArmyButtonProps) {
       setError(null);
     } catch {
       setError('Download failed. Use Export JSON to copy the army instead.');
-      window.setTimeout(() => setError(null), 4000);
+      errorTimer.current = window.setTimeout(() => setError(null), 4000);
     } finally {
       if (url) {
         const toRevoke = url;
-        window.setTimeout(() => URL.revokeObjectURL(toRevoke), 0);
+        window.setTimeout(() => URL.revokeObjectURL(toRevoke), 1000);
       }
     }
   };
