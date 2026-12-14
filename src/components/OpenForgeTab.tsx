@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, Dispatch, SetStateAction } from 'react';
+import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import { formatFactionLabel } from '../utils/subFactions';
 import NewArmyModal from './NewArmyModal';
 import { Army, Unit } from '../types/army';
 import ArmyDetailTab from './ArmyDetailTab';
 import EditArmyModal from './EditArmyModal';
+import DismissibleNotice from './DismissibleNotice';
 import { calculateArmyPoints } from '../utils/unitUtils';
 
 interface OpenForgeTabProps {
@@ -86,7 +87,19 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
   // Track the army being edited by object identity, not list position, so a
   // list change while the modal is open can't retarget it to another army.
   const [editingArmy, setEditingArmy] = useState<Army | null>(null);
+  const [editNotice, setEditNotice] = useState<string | null>(null);
   const MAX_ARMIES = 10;
+
+  // If the army being edited is no longer in the list (e.g. another tab changed the
+  // stored list), close the modal and say so rather than losing typing silently.
+  useEffect(() => {
+    if (editingArmy !== null && !armies.includes(editingArmy)) {
+      setEditingArmy(null);
+      setEditNotice(
+        'The army you were editing was changed elsewhere, so the edit was closed and not saved.'
+      );
+    }
+  }, [armies, editingArmy]);
 
   const handleCreateArmy = (formData: {
     armyName: string;
@@ -148,6 +161,10 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
         {armies.length >= MAX_ARMIES ? `Army Limit Reached (${MAX_ARMIES})` : 'Create Army'}
       </button>
 
+      {editNotice !== null && (
+        <DismissibleNotice message={editNotice} onDismiss={() => setEditNotice(null)} />
+      )}
+
       {isModalOpen && (
         <NewArmyModal
           isOpen={true}
@@ -168,7 +185,10 @@ export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
               // not a render-time index, so several updates queued in one tick
               // each hit their own army.
               onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a !== army))}
-              onView={() => setViewingArmyIndex(realIndex)}
+              onView={() => {
+                setEditingArmy(null);
+                setViewingArmyIndex(realIndex);
+              }}
               onEdit={() => setEditingArmy(army)}
             />
           );
