@@ -7,7 +7,8 @@ import OpenForgeTab from './OpenForgeTab';
 import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
 import { Army } from '../types/army';
-import { migrateLegacyArmy } from '../utils/subFactions';
+import DismissibleNotice from './DismissibleNotice';
+import { ARMIES_KEY, loadArmiesFromStorage, saveArmiesToStorage } from '../utils/storedArmies';
 import { useTheme } from './ThemeContext';
 
 type TabType = 'reference' | 'openForge' | 'profile';
@@ -22,38 +23,32 @@ export default function OpenForgeApp() {
   // ref: a ref set in the load effect would already be true when the save
   // effect runs in the same commit.
   const [isLoaded, setIsLoaded] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Load armies from localStorage on mount
+  // Load armies from localStorage on mount, through the safe-load path.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('armies');
-      if (stored) {
-        try {
-          // Chapters used to be top-level factions: migrate them to Space Marines + sub-faction.
-          const parsed: Army[] = JSON.parse(stored);
-          setArmies(Array.isArray(parsed) ? parsed.map(migrateLegacyArmy) : parsed);
-        } catch {
-          localStorage.removeItem('armies');
-        }
-      }
-    }
+    if (typeof window !== 'undefined') setArmies(loadArmiesFromStorage(localStorage));
     setIsLoaded(true);
   }, []);
 
-  // Save armies to localStorage whenever it changes. Wrapped in try/catch:
-  // `setItem` can throw (e.g. `QuotaExceededError` from an oversized import,
-  // or a browser blocking storage entirely) and an uncaught throw inside a
-  // render-triggered effect crashes the whole React tree. Persistence
-  // failing should never stop the user from continuing to work in-memory.
+  // Another tab changed the stored list: reload through the same safe-load path.
+  // The `storage` event never fires in the tab that wrote, and the save below skips
+  // writes that match storage, so this cannot loop.
   useEffect(() => {
-    if (!isLoaded) return;
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('armies', JSON.stringify(armies));
-      } catch (error) {
-        console.error('Failed to save armies to localStorage:', error);
-      }
-    }
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage) return;
+      if (event.key !== null && event.key !== ARMIES_KEY) return;
+      setArmies(loadArmiesFromStorage(localStorage, event.key === null ? null : event.newValue));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  // Save armies whenever they change. A failure (e.g. QuotaExceededError) is shown to
+  // the user and never crashes the tree; the user can keep working in memory.
+  useEffect(() => {
+    if (!isLoaded || typeof window === 'undefined') return;
+    setSaveError(saveArmiesToStorage(localStorage, armies));
   }, [armies, isLoaded]);
 
   const renderActiveTab = () => {
@@ -116,6 +111,9 @@ export default function OpenForgeApp() {
           }}
         >
           <main className="no-scrollbar overflow-y-auto absolute inset-0 h-full w-full z-[1]">
+            {saveError !== null && (
+              <DismissibleNotice message={saveError} onDismiss={() => setSaveError(null)} />
+            )}
             {renderActiveTab()}
           </main>
         </div>
