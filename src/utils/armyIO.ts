@@ -539,7 +539,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   } catch {
     return {
       ok: false,
-      error: 'That text is not valid JSON. Paste an army exported from OpenForge.',
+      error: 'That text is not valid JSON. Paste or choose an army file exported from OpenForge.',
     };
   }
 

@@ -29,9 +29,9 @@ export default function ImportFileControl({ onText, onError }: ImportFileControl
     const myId = ++requestId.current;
 
     if (file.size > MAX_IMPORT_JSON_LENGTH) {
-      const mb = (n: number) => (n / 1_000_000).toFixed(1);
+      const bytes = (n: number) => `${n.toLocaleString('en-US')} bytes`;
       onError(
-        `That file is too large to import (${mb(file.size)} MB, limit ${mb(MAX_IMPORT_JSON_LENGTH)} MB). Exported armies are typically a few KB.`
+        `That file is too large to import (${bytes(file.size)}, limit ${bytes(MAX_IMPORT_JSON_LENGTH)}). Exported armies are typically a few KB.`
       );
       return;
     }

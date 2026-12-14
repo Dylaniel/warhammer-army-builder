@@ -1,6 +1,7 @@
 const MAX_BASE_LENGTH = 100;
 const FALLBACK_FILE_NAME = 'army.json';
-const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\s*\..*)?$/i;
+const WINDOWS_RESERVED =
+  /^(con|prn|aux|nul|com[1-9\u00b9\u00b2\u00b3]|lpt[1-9\u00b9\u00b2\u00b3])(\s*\..*)?$/i;
 
 /**
  * Turns an army name into a safe `.json` download filename: strips
@@ -18,6 +19,7 @@ export const toArmyFileName = (armyName: string): string => {
   const base = Array.from(cleaned)
     .slice(0, MAX_BASE_LENGTH)
     .join('')
+    .replace(/\.json$/i, '')
     .replace(/^[.\s]+|[.\s]+$/g, '');
   if (!base || WINDOWS_RESERVED.test(base)) return FALLBACK_FILE_NAME;
   return `${base}.json`;
