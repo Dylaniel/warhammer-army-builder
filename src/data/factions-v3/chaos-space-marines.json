@@ -10786,22 +10786,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-balefire-pike",
-            "description": "Wargear: Balefire pike",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-balefire-pike"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "balefire-pike",
           "close-combat-weapon"
@@ -12096,22 +12081,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-accursed-crozius"
-            ]
-          },
-          {
-            "id": "wargear-accursed-crozius",
-            "description": "Wargear: Accursed crozius",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "accursed-crozius"
@@ -12660,22 +12630,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-commune-stave"
-            ]
-          },
-          {
-            "id": "wargear-commune-stave",
-            "description": "Wargear: Commune stave",
-            "exclusiveWith": [
-              "wargear-autopistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autopistol",
           "commune-stave"
@@ -14895,32 +14850,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-combi-weapon",
-              "wargear-exalted-weapon"
-            ]
-          },
-          {
-            "id": "wargear-combi-weapon",
-            "description": "Wargear: Combi-weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-exalted-weapon"
-            ]
-          },
-          {
-            "id": "wargear-exalted-weapon",
-            "description": "Wargear: Exalted weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-combi-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "combi-weapon",
@@ -16562,32 +16492,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bile-maw",
-            "description": "Wargear: Bile maw",
-            "exclusiveWith": [
-              "wargear-blightreaper-cannon",
-              "wargear-greater-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-blightreaper-cannon",
-            "description": "Wargear: Blightreaper cannon",
-            "exclusiveWith": [
-              "wargear-bile-maw",
-              "wargear-greater-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-greater-plague-probe",
-            "description": "Wargear: Greater plague probe",
-            "exclusiveWith": [
-              "wargear-bile-maw",
-              "wargear-blightreaper-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bile-maw",
           "blightreaper-cannon",
@@ -16724,44 +16629,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-demolisher-cannon",
-            "description": "Wargear: Demolisher cannon",
-            "exclusiveWith": [
-              "wargear-hellcrusher-claws",
-              "wargear-hellmaw-flame-cannons",
-              "wargear-scorpion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-hellcrusher-claws",
-            "description": "Wargear: Hellcrusher claws",
-            "exclusiveWith": [
-              "wargear-demolisher-cannon",
-              "wargear-hellmaw-flame-cannons",
-              "wargear-scorpion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-hellmaw-flame-cannons",
-            "description": "Wargear: Hellmaw flame cannons",
-            "exclusiveWith": [
-              "wargear-demolisher-cannon",
-              "wargear-hellcrusher-claws",
-              "wargear-scorpion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-scorpion-cannon",
-            "description": "Wargear: Scorpion cannon",
-            "exclusiveWith": [
-              "wargear-demolisher-cannon",
-              "wargear-hellcrusher-claws",
-              "wargear-hellmaw-flame-cannons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "demolisher-cannon",
           "hellcrusher-claws",
@@ -18868,22 +18736,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hellforged-weapons",
-            "description": "Wargear: Hellforged weapons",
-            "exclusiveWith": [
-              "wargear-infernal-cannon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-cannon",
-            "description": "Wargear: Infernal cannon",
-            "exclusiveWith": [
-              "wargear-hellforged-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "hellforged-weapons",
           "infernal-cannon"
@@ -19546,22 +19399,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hellforged-weapons",
-            "description": "Wargear: Hellforged weapons",
-            "exclusiveWith": [
-              "wargear-infernal-cannon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-cannon",
-            "description": "Wargear: Infernal cannon",
-            "exclusiveWith": [
-              "wargear-hellforged-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "hellforged-weapons",
           "infernal-cannon"
@@ -19784,32 +19622,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-blade-struts",
-            "description": "Wargear: Blade struts",
-            "exclusiveWith": [
-              "wargear-kharybdis-storm-launcher",
-              "wargear-melta-array"
-            ]
-          },
-          {
-            "id": "wargear-kharybdis-storm-launcher",
-            "description": "Wargear: Kharybdis storm launcher",
-            "exclusiveWith": [
-              "wargear-blade-struts",
-              "wargear-melta-array"
-            ]
-          },
-          {
-            "id": "wargear-melta-array",
-            "description": "Wargear: Melta array",
-            "exclusiveWith": [
-              "wargear-blade-struts",
-              "wargear-kharybdis-storm-launcher"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "blade-struts",
           "kharybdis-storm-launcher",
@@ -19972,8 +19785,8 @@
         "maxQuantity": 19,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol",
-          "chainblade"
+          "chainblade",
+          "bolt-pistol"
         ]
       },
       "berzerker-w-chainblade-and-plasma-pistol": {
@@ -20837,44 +20650,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-baleflamer",
-            "description": "Wargear: Baleflamer",
-            "exclusiveWith": [
-              "wargear-combi-bolter",
-              "wargear-last-argument-and-power-fist",
-              "wargear-servo-harness"
-            ]
-          },
-          {
-            "id": "wargear-combi-bolter",
-            "description": "Wargear: Combi-bolter",
-            "exclusiveWith": [
-              "wargear-baleflamer",
-              "wargear-last-argument-and-power-fist",
-              "wargear-servo-harness"
-            ]
-          },
-          {
-            "id": "wargear-last-argument-and-power-fist",
-            "description": "Wargear: Last Argument and power fist",
-            "exclusiveWith": [
-              "wargear-baleflamer",
-              "wargear-combi-bolter",
-              "wargear-servo-harness"
-            ]
-          },
-          {
-            "id": "wargear-servo-harness",
-            "description": "Wargear: Servo-harness",
-            "exclusiveWith": [
-              "wargear-baleflamer",
-              "wargear-combi-bolter",
-              "wargear-last-argument-and-power-fist"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "baleflamer",
           "combi-bolter",
@@ -20982,22 +20758,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-kytan-cleaver",
-            "description": "Wargear: Kytan cleaver",
-            "exclusiveWith": [
-              "wargear-kytan-gatling-cannon"
-            ]
-          },
-          {
-            "id": "wargear-kytan-gatling-cannon",
-            "description": "Wargear: Kytan gatling cannon",
-            "exclusiveWith": [
-              "wargear-kytan-cleaver"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kytan-cleaver",
           "kytan-gatling-cannon"
@@ -23890,22 +23651,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-axe-of-dismemberment"
-            ]
-          },
-          {
-            "id": "wargear-axe-of-dismemberment",
-            "description": "Wargear: Axe of dismemberment",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "axe-of-dismemberment"
@@ -24592,32 +24338,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-rite-of-possession",
-              "wargear-staff-of-possession"
-            ]
-          },
-          {
-            "id": "wargear-rite-of-possession",
-            "description": "Wargear: Rite of Possession",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-staff-of-possession"
-            ]
-          },
-          {
-            "id": "wargear-staff-of-possession",
-            "description": "Wargear: Staff of possession",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-rite-of-possession"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "rite-of-possession",
@@ -26604,22 +26325,7 @@
         },
         "minQuantity": 2,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-crushing-fists",
-            "description": "Wargear: Crushing fists",
-            "exclusiveWith": [
-              "wargear-fleshmetal-guns"
-            ]
-          },
-          {
-            "id": "wargear-fleshmetal-guns",
-            "description": "Wargear: Fleshmetal guns",
-            "exclusiveWith": [
-              "wargear-crushing-fists"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "crushing-fists",
           "fleshmetal-guns"
@@ -26961,8 +26667,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "bubotic-weapons",
-          "plague-knives"
+          "plague-knives",
+          "bubotic-weapons"
         ]
       },
       "plague-marine-w-heavy-plague-weapon": {
@@ -26981,8 +26687,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-plague-weapon",
-          "plague-knives"
+          "plague-knives",
+          "heavy-plague-weapon"
         ]
       },
       "plague-marine-w-blight-launcher": {
@@ -27001,8 +26707,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "blight-launcher",
-          "plague-knives"
+          "plague-knives",
+          "blight-launcher"
         ]
       },
       "plague-marine-w-boltgun": {
@@ -27021,8 +26727,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "boltgun",
-          "plague-knives"
+          "plague-knives",
+          "boltgun"
         ]
       },
       "plague-marine-w-plague-spewer": {
@@ -27041,8 +26747,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plague-spewer",
-          "plague-knives"
+          "plague-knives",
+          "plague-spewer"
         ]
       },
       "plague-marine-w-icon-of-despair": {
@@ -27061,8 +26767,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "boltgun",
-          "plague-knives"
+          "plague-knives",
+          "boltgun"
         ]
       },
       "plague-marine-w-meltagun": {
@@ -27081,8 +26787,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "meltagun",
-          "plague-knives"
+          "plague-knives",
+          "meltagun"
         ]
       },
       "plague-marine-w-plague-belcher": {
@@ -27101,8 +26807,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plague-belcher",
-          "plague-knives"
+          "plague-knives",
+          "plague-belcher"
         ]
       },
       "plague-marine-w-plasma-gun": {
@@ -27121,8 +26827,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-gun",
-          "plague-knives"
+          "plague-knives",
+          "plasma-gun"
         ]
       }
     },
@@ -31459,32 +31165,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-chaos-stave",
-            "description": "Wargear: Chaos stave",
-            "exclusiveWith": [
-              "wargear-laspistol",
-              "wargear-psychic-strike"
-            ]
-          },
-          {
-            "id": "wargear-laspistol",
-            "description": "Wargear: Laspistol",
-            "exclusiveWith": [
-              "wargear-chaos-stave",
-              "wargear-psychic-strike"
-            ]
-          },
-          {
-            "id": "wargear-psychic-strike",
-            "description": "Wargear: Psychic Strike",
-            "exclusiveWith": [
-              "wargear-chaos-stave",
-              "wargear-laspistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "chaos-stave",
           "laspistol",
@@ -32406,44 +32087,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-hellstrike-missile-battery",
-            "description": "Wargear: Hellstrike missile battery",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-heavy-bolter",
           "twin-lascannon",
@@ -33122,32 +32766,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-infernal-gaze",
-              "wargear-force-weapon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-gaze",
-            "description": "Wargear: Infernal Gaze",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-force-weapon"
-            ]
-          },
-          {
-            "id": "wargear-force-weapon",
-            "description": "Wargear: Force weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-infernal-gaze"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "infernal-gaze",
@@ -39855,22 +39474,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-power-fist"
-            ]
-          },
-          {
-            "id": "wargear-power-fist",
-            "description": "Wargear: Power fist",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "power-fist"
@@ -40752,22 +40356,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-excruciator-cannon",
-            "description": "Wargear: Excruciator cannon",
-            "exclusiveWith": [
-              "wargear-soulflayer-tendrils-and-claws"
-            ]
-          },
-          {
-            "id": "wargear-soulflayer-tendrils-and-claws",
-            "description": "Wargear: Soulflayer tendrils and claws",
-            "exclusiveWith": [
-              "wargear-excruciator-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "excruciator-cannon",
           "soulflayer-tendrils-and-claws"
@@ -41585,44 +41174,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-plasma-pistol",
-            "description": "Wargear: Plasma pistol",
-            "exclusiveWith": [
-              "wargear-flamer-tendril",
-              "wargear-forge-weapon",
-              "wargear-melta-tendril"
-            ]
-          },
-          {
-            "id": "wargear-flamer-tendril",
-            "description": "Wargear: Flamer tendril",
-            "exclusiveWith": [
-              "wargear-plasma-pistol",
-              "wargear-forge-weapon",
-              "wargear-melta-tendril"
-            ]
-          },
-          {
-            "id": "wargear-forge-weapon",
-            "description": "Wargear: Forge weapon",
-            "exclusiveWith": [
-              "wargear-plasma-pistol",
-              "wargear-flamer-tendril",
-              "wargear-melta-tendril"
-            ]
-          },
-          {
-            "id": "wargear-melta-tendril",
-            "description": "Wargear: Melta tendril",
-            "exclusiveWith": [
-              "wargear-plasma-pistol",
-              "wargear-flamer-tendril",
-              "wargear-forge-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "plasma-pistol",
           "flamer-tendril",
@@ -41751,43 +41303,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
-            "id": "wargear-scorpius-multi-launcher",
-            "description": "Wargear: Scorpius multi-launcher",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "scorpius-multi-launcher"
         ]
       }
@@ -41895,32 +41422,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-xiphon-missile-battery",
-            "description": "Wargear: Xiphon missile battery",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-lascannon",
           "armoured-hull",

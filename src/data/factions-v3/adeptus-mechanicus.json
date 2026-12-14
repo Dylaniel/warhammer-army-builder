@@ -1544,22 +1544,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-power-fist"
-            ]
-          },
-          {
-            "id": "wargear-power-fist",
-            "description": "Wargear: Power fist",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "mechanicus-pistol",
           "power-fist"
@@ -2635,23 +2620,9 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-ironstrider-feet",
-            "description": "Wargear: Ironstrider feet",
-            "exclusiveWith": [
-              "wargear-twin-cognis-autocannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-cognis-autocannon",
-            "description": "Wargear: Twin cognis autocannon",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "ironstrider-feet",
           "twin-cognis-autocannon"
         ]
       },
@@ -2669,23 +2640,9 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-ironstrider-feet",
-            "description": "Wargear: Ironstrider feet",
-            "exclusiveWith": [
-              "wargear-twin-cognis-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-cognis-lascannon",
-            "description": "Wargear: Twin cognis lascannon",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "ironstrider-feet",
           "twin-cognis-lascannon"
         ]
       }
@@ -5167,9 +5124,9 @@
         "availableOptions": [],
         "equippedWargear": [
           "mechanicus-pistol",
+          "sulphur-breath",
           "cavalry-arc-maul",
-          "clawed-limbs",
-          "sulphur-breath"
+          "clawed-limbs"
         ]
       },
       "serberys-sulphurhound-twin-phosphor-pistols": {
@@ -5188,9 +5145,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "sulphur-breath",
           "clawed-limbs",
-          "phosphor-pistol",
-          "sulphur-breath"
+          "phosphor-pistol"
         ]
       },
       "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol": {
@@ -5209,10 +5166,10 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "sulphur-breath",
           "phosphor-blast-carbine",
           "phosphor-pistol",
-          "clawed-limbs",
-          "sulphur-breath"
+          "clawed-limbs"
         ]
       }
     },
@@ -5411,8 +5368,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-arc-rifle",
-          "servo-claw"
+          "servo-claw",
+          "heavy-arc-rifle"
         ]
       },
       "gun-servitor-w-heavy-bolter": {
@@ -5431,8 +5388,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-bolter",
-          "servo-claw"
+          "servo-claw",
+          "heavy-bolter"
         ]
       },
       "combat-servitor-w-incendine-igniter": {
@@ -5451,8 +5408,8 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
-          "incendine-igniter",
-          "servo-claw"
+          "servo-claw",
+          "incendine-igniter"
         ]
       },
       "combat-servitor-w-meltagun": {
@@ -5471,8 +5428,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "meltagun",
-          "servo-claw"
+          "servo-claw",
+          "meltagun"
         ]
       },
       "combat-servitor-w-phophor-blaster": {
@@ -5491,8 +5448,8 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
-          "phosphor-blaster",
-          "servo-claw"
+          "servo-claw",
+          "phosphor-blaster"
         ]
       }
     },
@@ -5666,8 +5623,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-bolter",
-          "servitors-tools"
+          "servitors-tools",
+          "heavy-bolter"
         ]
       },
       "servitor-with-multi-melta": {
@@ -5686,8 +5643,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "multi-melta",
-          "servitors-tools"
+          "servitors-tools",
+          "multi-melta"
         ]
       },
       "servitor-with-plasma-cannon": {
@@ -5706,8 +5663,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-cannon",
-          "servitors-tools"
+          "servitors-tools",
+          "plasma-cannon"
         ]
       }
     },
@@ -6451,22 +6408,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-control-stave"
-            ]
-          },
-          {
-            "id": "wargear-control-stave",
-            "description": "Wargear: Control stave",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "mechanicus-pistol",
           "control-stave"
@@ -6685,8 +6627,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "transuranic-arquebus",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "transuranic-arquebus"
         ]
       },
       "skitarii-ranger-w-arc-rifle": {
@@ -6705,8 +6647,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "arc-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "arc-rifle"
         ]
       },
       "skitarii-ranger-w-plasma-caliver": {
@@ -6725,8 +6667,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-caliver",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "plasma-caliver"
         ]
       },
       "skitarii-ranger-w-galvanic-rifle": {
@@ -6745,8 +6687,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "galvanic-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "galvanic-rifle"
         ]
       },
       "skitarii-ranger-w-data-tether": {
@@ -6765,8 +6707,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "galvanic-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "galvanic-rifle"
         ]
       },
       "skitarii-ranger-w-omnispex": {
@@ -6785,8 +6727,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "galvanic-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "galvanic-rifle"
         ]
       }
     },
@@ -7006,8 +6948,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "transuranic-arquebus",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "transuranic-arquebus"
         ]
       },
       "skitarii-vanguard-w-arc-rifle": {
@@ -7026,8 +6968,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "arc-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "arc-rifle"
         ]
       },
       "skitarii-vanguard-w-plasma-caliver": {
@@ -7046,8 +6988,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-caliver",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "plasma-caliver"
         ]
       },
       "skitarii-vanguard-w-radium-carbine": {
@@ -7066,8 +7008,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "radium-carbine",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "radium-carbine"
         ]
       },
       "skitarii-vanguard-w-data-tether": {
@@ -7086,8 +7028,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "radium-carbine",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "radium-carbine"
         ]
       },
       "skitarii-vanguard-w-omnispex": {
@@ -7106,8 +7048,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "radium-carbine",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "radium-carbine"
         ]
       }
     },
@@ -7363,23 +7305,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-cognis-heavy-stubber-array"
-            ]
-          },
-          {
-            "id": "wargear-cognis-heavy-stubber-array",
-            "description": "Wargear: Cognis heavy stubber array",
-            "exclusiveWith": [
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber-array"
+        ]
       }
     },
     "pointTiers": [
@@ -7492,33 +7422,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-ironstrider-feet",
-            "description": "Wargear: Ironstrider feet",
-            "exclusiveWith": [
-              "wargear-phosphor-serpenta",
-              "wargear-radium-jezzail"
-            ]
-          },
-          {
-            "id": "wargear-phosphor-serpenta",
-            "description": "Wargear: Phosphor serpenta",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet",
-              "wargear-radium-jezzail"
-            ]
-          },
-          {
-            "id": "wargear-radium-jezzail",
-            "description": "Wargear: Radium jezzail",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet",
-              "wargear-phosphor-serpenta"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "ironstrider-feet",
           "phosphor-serpenta",
           "radium-jezzail"
         ]
@@ -7634,22 +7540,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-phosphor-serpenta",
-            "description": "Wargear: Phosphor serpenta",
-            "exclusiveWith": [
-              "wargear-taser-lance"
-            ]
-          },
-          {
-            "id": "wargear-taser-lance",
-            "description": "Wargear: Taser lance",
-            "exclusiveWith": [
-              "wargear-phosphor-serpenta"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "phosphor-serpenta",
           "taser-lance"
@@ -8976,32 +8867,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-servo-arm",
-              "wargear-omnissian-axe"
-            ]
-          },
-          {
-            "id": "wargear-servo-arm",
-            "description": "Wargear: Servo arm",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol",
-              "wargear-omnissian-axe"
-            ]
-          },
-          {
-            "id": "wargear-omnissian-axe",
-            "description": "Wargear: Omnissian axe",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol",
-              "wargear-servo-arm"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "mechanicus-pistol",
           "servo-arm",
@@ -9805,22 +9671,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-servo-arc-claw"
-            ]
-          },
-          {
-            "id": "wargear-servo-arc-claw",
-            "description": "Wargear: Servo-arc claw",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "mechanicus-pistol",
           "servo-arc-claw"

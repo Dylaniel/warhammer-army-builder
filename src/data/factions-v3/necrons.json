@@ -853,32 +853,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-doomsday-blaster",
-            "description": "Wargear: Doomsday blaster",
-            "exclusiveWith": [
-              "wargear-doomstalker-limbs",
-              "wargear-twin-gauss-flayer"
-            ]
-          },
-          {
-            "id": "wargear-doomstalker-limbs",
-            "description": "Wargear: Doomstalker limbs",
-            "exclusiveWith": [
-              "wargear-doomsday-blaster",
-              "wargear-twin-gauss-flayer"
-            ]
-          },
-          {
-            "id": "wargear-twin-gauss-flayer",
-            "description": "Wargear: Twin gauss flayer",
-            "exclusiveWith": [
-              "wargear-doomsday-blaster",
-              "wargear-doomstalker-limbs"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "doomsday-blaster",
           "doomstalker-limbs",
@@ -1004,8 +979,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "atomiser-beam",
-          "claws"
+          "claws",
+          "atomiser-beam"
         ]
       },
       "canoptek-macrocyte-w-tesla-caster": {
@@ -1024,8 +999,8 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "tesla-caster",
-          "claws"
+          "claws",
+          "tesla-caster"
         ]
       },
       "canoptek-macrocyte-w-accelerator-mandible": {
@@ -1063,8 +1038,8 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "gauss-scalpel",
-          "claws"
+          "claws",
+          "gauss-scalpel"
         ]
       }
     },
@@ -1150,22 +1125,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-atomiser-beam",
-            "description": "Wargear: Atomiser beam",
-            "exclusiveWith": [
-              "wargear-reanimators-claws"
-            ]
-          },
-          {
-            "id": "wargear-reanimators-claws",
-            "description": "Wargear: Reanimator's claws",
-            "exclusiveWith": [
-              "wargear-atomiser-beam"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "atomiser-beam",
           "reanimators-claws"
@@ -1347,38 +1307,17 @@
           {
             "id": "wargear-gloom-prism",
             "description": "Wargear: Gloom prism",
-            "exclusiveWith": [
-              "wargear-automaton-claws",
-              "wargear-fabricator-claw-array",
-              "wargear-two-particle-beamers"
-            ]
-          },
-          {
-            "id": "wargear-automaton-claws",
-            "description": "Wargear: Automaton claws",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-fabricator-claw-array",
-              "wargear-two-particle-beamers"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-fabricator-claw-array",
             "description": "Wargear: Fabricator claw array",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-automaton-claws",
-              "wargear-two-particle-beamers"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-two-particle-beamers",
             "description": "Wargear: Two particle beamers",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-automaton-claws",
-              "wargear-fabricator-claw-array"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -1622,32 +1561,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-gloom-prism",
-            "description": "Wargear: Gloom prism",
-            "exclusiveWith": [
-              "wargear-exile-cannon",
-              "wargear-tomb-sentinel-claws"
-            ]
-          },
-          {
-            "id": "wargear-exile-cannon",
-            "description": "Wargear: Exile cannon",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-tomb-sentinel-claws"
-            ]
-          },
-          {
-            "id": "wargear-tomb-sentinel-claws",
-            "description": "Wargear: Tomb Sentinel claws",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-exile-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "gloom-prism",
           "exile-cannon",
@@ -1750,32 +1664,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-gloom-prism",
-            "description": "Wargear: Gloom prism",
-            "exclusiveWith": [
-              "wargear-gauss-slicers",
-              "wargear-tomb-stalker-claws"
-            ]
-          },
-          {
-            "id": "wargear-gauss-slicers",
-            "description": "Wargear: Gauss slicers",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-tomb-stalker-claws"
-            ]
-          },
-          {
-            "id": "wargear-tomb-stalker-claws",
-            "description": "Wargear: Tomb Stalker claws",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-gauss-slicers"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "gloom-prism",
           "gauss-slicers",
@@ -3211,33 +3100,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-heavy-death-ray",
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-heavy-death-ray",
-            "description": "Wargear: Heavy death ray",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-twin-tesla-destructor",
-            "description": "Wargear: Twin tesla destructor",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-heavy-death-ray"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "armoured-bulk",
           "heavy-death-ray",
           "twin-tesla-destructor"
         ]
@@ -3348,33 +3213,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-doomsday-cannon",
-              "wargear-gauss-flayer-array"
-            ]
-          },
-          {
-            "id": "wargear-doomsday-cannon",
-            "description": "Wargear: Doomsday cannon",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-gauss-flayer-array"
-            ]
-          },
-          {
-            "id": "wargear-gauss-flayer-array",
-            "description": "Wargear: Gauss flayer array",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-doomsday-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "armoured-bulk",
           "doomsday-cannon",
           "gauss-flayer-array"
         ]
@@ -4534,23 +4375,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-gauss-flayer-array"
-            ]
-          },
-          {
-            "id": "wargear-gauss-flayer-array",
-            "description": "Wargear: Gauss flayer array",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "armoured-bulk",
           "gauss-flayer-array"
         ]
       }
@@ -4934,22 +4761,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-enmitic-disintegrator-pistols"
-            ]
-          },
-          {
-            "id": "wargear-enmitic-disintegrator-pistols",
-            "description": "Wargear: Enmitic disintegrator pistols",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "enmitic-disintegrator-pistols"
@@ -5943,8 +5755,8 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
-          "enmitic-exterminator",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "enmitic-exterminator"
         ]
       },
       "destroyer-w-gauss-destructor": {
@@ -5963,8 +5775,8 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
-          "gauss-destructor",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "gauss-destructor"
         ]
       }
     },
@@ -7144,8 +6956,8 @@
         "maxQuantity": 20,
         "availableOptions": [],
         "equippedWargear": [
-          "gauss-flayer",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "gauss-flayer"
         ]
       },
       "warrior-w-gauss-reaper": {
@@ -7164,8 +6976,8 @@
         "maxQuantity": 20,
         "availableOptions": [],
         "equippedWargear": [
-          "gauss-reaper",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "gauss-reaper"
         ]
       }
     },
@@ -7298,47 +7110,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-blade-tail-and-whip-coils",
-            "description": "Wargear: Blade tail and whip coils",
-            "exclusiveWith": [
-              "wargear-enmitic-disintegrators",
-              "wargear-nullstone-field-generator",
-              "wargear-unmaker-gauntlet"
-            ]
-          },
-          {
-            "id": "wargear-enmitic-disintegrators",
-            "description": "Wargear: Enmitic disintegrators",
-            "exclusiveWith": [
-              "wargear-blade-tail-and-whip-coils",
-              "wargear-nullstone-field-generator",
-              "wargear-unmaker-gauntlet"
-            ]
-          },
-          {
-            "id": "wargear-nullstone-field-generator",
-            "description": "Wargear: Nullstone field generator",
-            "exclusiveWith": [
-              "wargear-blade-tail-and-whip-coils",
-              "wargear-enmitic-disintegrators",
-              "wargear-unmaker-gauntlet"
-            ]
-          },
-          {
-            "id": "wargear-unmaker-gauntlet",
-            "description": "Wargear: Unmaker gauntlet",
-            "exclusiveWith": [
-              "wargear-blade-tail-and-whip-coils",
-              "wargear-enmitic-disintegrators",
-              "wargear-nullstone-field-generator"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "blade-tail-and-whip-coils",
           "enmitic-disintegrators",
+          "nullstone-field-generator",
           "unmaker-gauntlet"
         ]
       }
@@ -7522,23 +7298,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-twin-tesla-destructor",
-            "description": "Wargear: Twin tesla destructor",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "armoured-bulk",
           "twin-tesla-destructor"
         ]
       }
@@ -7629,23 +7391,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-twin-tesla-destructor",
-            "description": "Wargear: Twin tesla destructor",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "armoured-bulk",
           "twin-tesla-destructor"
         ]
       }
@@ -7740,22 +7488,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-tesla-sphere"
-            ]
-          },
-          {
-            "id": "wargear-tesla-sphere",
-            "description": "Wargear: Tesla sphere",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-bulk",
           "tesla-sphere"
@@ -8736,22 +8469,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-overlords-blade",
-            "description": "Wargear: Overlord's blade",
-            "exclusiveWith": [
-              "wargear-resurrection-orb"
-            ]
-          },
-          {
-            "id": "wargear-resurrection-orb",
-            "description": "Wargear: Resurrection orb",
-            "exclusiveWith": [
-              "wargear-overlords-blade"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "overlords-blade",
           "resurrection-orb"
@@ -9865,22 +9583,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-relic-gauss-blaster"
-            ]
-          },
-          {
-            "id": "wargear-relic-gauss-blaster",
-            "description": "Wargear: Relic gauss blaster",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "relic-gauss-blaster"
@@ -10638,32 +10341,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-enmitic-annihilator",
-            "description": "Wargear: Enmitic annihilator",
-            "exclusiveWith": [
-              "wargear-flensing-claw",
-              "wargear-hyperphase-harvester"
-            ]
-          },
-          {
-            "id": "wargear-flensing-claw",
-            "description": "Wargear: Flensing claw",
-            "exclusiveWith": [
-              "wargear-enmitic-annihilator",
-              "wargear-hyperphase-harvester"
-            ]
-          },
-          {
-            "id": "wargear-hyperphase-harvester",
-            "description": "Wargear: Hyperphase harvester",
-            "exclusiveWith": [
-              "wargear-enmitic-annihilator",
-              "wargear-flensing-claw"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "enmitic-annihilator",
           "flensing-claw",
@@ -11301,34 +10979,10 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-ctan-powers",
-              "wargear-tesla-sphere"
-            ]
-          },
-          {
-            "id": "wargear-ctan-powers",
-            "description": "Wargear: C'tan Powers",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-tesla-sphere"
-            ]
-          },
-          {
-            "id": "wargear-tesla-sphere",
-            "description": "Wargear: Tesla sphere",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-ctan-powers"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-bulk",
+          "ctan-powers",
           "tesla-sphere"
         ]
       }
@@ -11788,28 +11442,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-crackling-tendrils",
-            "description": "Wargear: Crackling tendrils",
-            "exclusiveWith": [
-              "wargear-seismic-assault",
-              "wargear-relatavistic-tether"
-            ]
-          },
-          {
-            "id": "wargear-seismic-assault",
-            "description": "Wargear: Seismic assault",
-            "exclusiveWith": [
-              "wargear-crackling-tendrils",
-              "wargear-relatavistic-tether"
-            ]
-          },
-          {
             "id": "wargear-relatavistic-tether",
             "description": "Wargear: Relatavistic Tether",
-            "exclusiveWith": [
-              "wargear-crackling-tendrils",
-              "wargear-seismic-assault"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [

@@ -3147,22 +3147,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-master-crafted-power-weapon"
-            ]
-          },
-          {
-            "id": "wargear-master-crafted-power-weapon",
-            "description": "Wargear: Master-crafted Power Weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "master-crafted-power-weapon"
@@ -6040,22 +6025,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-black-sword"
-            ]
-          },
-          {
-            "id": "wargear-black-sword",
-            "description": "Wargear: Black Sword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "black-sword"
@@ -7559,22 +7529,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-black-sword"
-            ]
-          },
-          {
-            "id": "wargear-black-sword",
-            "description": "Wargear: Black Sword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "black-sword"
@@ -10347,70 +10302,19 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-hurricane-bolter",
-            "description": "Wargear: Hurricane Bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -12679,9 +12583,9 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "sternguard-bolt-rifle",
-          "close-combat-weapon",
-          "sternguard-bolt-pistol"
+          "close-combat-weapon"
         ]
       },
       "sternguard-veteran-sergeant": {
@@ -12739,8 +12643,8 @@
           }
         ],
         "equippedWargear": [
-          "close-combat-weapon",
-          "sternguard-bolt-pistol"
+          "sternguard-bolt-pistol",
+          "close-combat-weapon"
         ]
       },
       "sternguard-veteran-w-special-weapon": {
@@ -12774,8 +12678,8 @@
           }
         ],
         "equippedWargear": [
-          "close-combat-weapon",
-          "sternguard-bolt-pistol"
+          "sternguard-bolt-pistol",
+          "close-combat-weapon"
         ]
       },
       "sternguard-veteran-w-combi-weapon": {
@@ -12794,9 +12698,9 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "combi-weapon",
-          "close-combat-weapon",
-          "sternguard-bolt-pistol"
+          "close-combat-weapon"
         ]
       }
     },

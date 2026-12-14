@@ -369,22 +369,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-control-stave"
-            ]
-          },
-          {
-            "id": "wargear-control-stave",
-            "description": "Wargear: Control stave",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "mechanicus-pistol",
           "control-stave"
@@ -603,8 +588,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "transuranic-arquebus",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "transuranic-arquebus"
         ]
       },
       "skitarii-ranger-w-arc-rifle": {
@@ -623,8 +608,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "arc-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "arc-rifle"
         ]
       },
       "skitarii-ranger-w-plasma-caliver": {
@@ -643,8 +628,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-caliver",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "plasma-caliver"
         ]
       },
       "skitarii-ranger-w-galvanic-rifle": {
@@ -663,8 +648,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "galvanic-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "galvanic-rifle"
         ]
       },
       "skitarii-ranger-w-data-tether": {
@@ -683,8 +668,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "galvanic-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "galvanic-rifle"
         ]
       },
       "skitarii-ranger-w-omnispex": {
@@ -703,8 +688,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "galvanic-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "galvanic-rifle"
         ]
       }
     },
@@ -924,8 +909,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "transuranic-arquebus",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "transuranic-arquebus"
         ]
       },
       "skitarii-vanguard-w-arc-rifle": {
@@ -944,8 +929,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "arc-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "arc-rifle"
         ]
       },
       "skitarii-vanguard-w-plasma-caliver": {
@@ -964,8 +949,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-caliver",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "plasma-caliver"
         ]
       },
       "skitarii-vanguard-w-radium-carbine": {
@@ -984,8 +969,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "radium-carbine",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "radium-carbine"
         ]
       },
       "skitarii-vanguard-w-data-tether": {
@@ -1004,8 +989,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "radium-carbine",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "radium-carbine"
         ]
       },
       "skitarii-vanguard-w-omnispex": {
@@ -1024,8 +1009,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "radium-carbine",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "radium-carbine"
         ]
       }
     },

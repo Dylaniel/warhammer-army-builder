@@ -760,22 +760,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-balefire-pike",
-            "description": "Wargear: Balefire pike",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-balefire-pike"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "balefire-pike",
           "close-combat-weapon"
@@ -1832,22 +1817,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-commune-stave"
-            ]
-          },
-          {
-            "id": "wargear-commune-stave",
-            "description": "Wargear: Commune stave",
-            "exclusiveWith": [
-              "wargear-autopistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autopistol",
           "commune-stave"
@@ -4446,32 +4416,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-chaos-stave",
-            "description": "Wargear: Chaos stave",
-            "exclusiveWith": [
-              "wargear-laspistol",
-              "wargear-psychic-strike"
-            ]
-          },
-          {
-            "id": "wargear-laspistol",
-            "description": "Wargear: Laspistol",
-            "exclusiveWith": [
-              "wargear-chaos-stave",
-              "wargear-psychic-strike"
-            ]
-          },
-          {
-            "id": "wargear-psychic-strike",
-            "description": "Wargear: Psychic Strike",
-            "exclusiveWith": [
-              "wargear-chaos-stave",
-              "wargear-laspistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "chaos-stave",
           "laspistol",
@@ -5133,22 +5078,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-power-fist"
-            ]
-          },
-          {
-            "id": "wargear-power-fist",
-            "description": "Wargear: Power fist",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "power-fist"

@@ -545,9 +545,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "crushing-teeth-and-claws",
           "bolt-pistol",
-          "wolf-claws",
-          "crushing-teeth-and-claws"
+          "wolf-claws"
         ]
       }
     },
@@ -2636,22 +2636,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-helfrost-pistol",
-            "description": "Wargear: Helfrost pistol",
-            "exclusiveWith": [
-              "wargear-tempest-hammer-and-servo-arm"
-            ]
-          },
-          {
-            "id": "wargear-tempest-hammer-and-servo-arm",
-            "description": "Wargear: Tempest hammer and Servo-arm",
-            "exclusiveWith": [
-              "wargear-helfrost-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "helfrost-pistol",
           "tempest-hammer-and-servo-arm"
@@ -4457,8 +4442,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "storm-bolter",
-          "tyrnak-and-fenrir",
-          "axe-morkai"
+          "axe-morkai",
+          "tyrnak-and-fenrir"
         ]
       }
     },
@@ -4579,9 +4564,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "axe-morkai",
           "storm-bolter",
-          "flurry-of-teeth-and-claws",
-          "axe-morkai"
+          "flurry-of-teeth-and-claws"
         ]
       }
     },
@@ -5078,9 +5063,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "boltgun",
-          "bolt-pistol",
-          "close-combat-weapon"
+          "bolt-pistol"
         ]
       },
       "long-fang-w-lascannon": {
@@ -5099,9 +5084,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
-          "lascannon",
-          "close-combat-weapon"
+          "lascannon"
         ]
       },
       "long-fang-w-heavy-bolter": {
@@ -5120,9 +5105,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
-          "heavy-bolter",
-          "close-combat-weapon"
+          "heavy-bolter"
         ]
       },
       "long-fang-w-grav-cannon": {
@@ -5141,9 +5126,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
-          "grav-cannon",
-          "close-combat-weapon"
+          "grav-cannon"
         ]
       },
       "long-fang-w-missile-launcher": {
@@ -5162,9 +5147,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
-          "missile-launcher",
-          "close-combat-weapon"
+          "missile-launcher"
         ]
       },
       "long-fang-w-plasma-cannon": {
@@ -5183,9 +5168,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
-          "plasma-cannon",
-          "close-combat-weapon"
+          "plasma-cannon"
         ]
       },
       "long-fang-w-multi-melta": {
@@ -5204,9 +5189,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
-          "multi-melta",
-          "close-combat-weapon"
+          "multi-melta"
         ]
       },
       "long-fang-w-heavy-flamer": {
@@ -5225,9 +5210,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
-          "heavy-flamer",
-          "close-combat-weapon"
+          "heavy-flamer"
         ]
       }
     },
@@ -6097,8 +6082,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "meltagun",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "meltagun"
         ]
       }
     },
@@ -6688,8 +6673,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "wolf-guard-weapon",
-          "plasma-pistol",
-          "crushing-teeth-and-claws"
+          "crushing-teeth-and-claws",
+          "plasma-pistol"
         ]
       },
       "thunderwolf-w-boltgun": {
@@ -6709,8 +6694,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "wolf-guard-weapon",
-          "boltgun",
-          "crushing-teeth-and-claws"
+          "crushing-teeth-and-claws",
+          "boltgun"
         ]
       },
       "thunderwolf-w-storm-shield": {
@@ -6730,7 +6715,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "wolf-guard-weapon",
-          "crushing-teeth-and-claws"
+          "crushing-teeth-and-claws",
+          "storm-shield"
         ]
       },
       "thunderwolf-w-bolt-pistol": {
@@ -6750,8 +6736,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "wolf-guard-weapon",
-          "bolt-pistol",
-          "crushing-teeth-and-claws"
+          "crushing-teeth-and-claws",
+          "bolt-pistol"
         ]
       }
     },
@@ -17212,22 +17198,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-crozius-arcanum",
-            "description": "Wargear: Crozius arcanum",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol"
-            ]
-          },
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-crozius-arcanum"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "crozius-arcanum",
           "absolvor-bolt-pistol"
@@ -18440,8 +18411,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "wulfen-weapons",
-          "stormfrag-auto-launcher"
+          "stormfrag-auto-launcher",
+          "wulfen-weapons"
         ]
       },
       "wulfen-w-death-totem": {
@@ -18719,6 +18690,7 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
+          "storm-shield",
           "thunder-hammer"
         ]
       },
@@ -18738,8 +18710,9 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "thunder-hammer",
-          "stormfrag-auto-launcher"
+          "storm-shield",
+          "stormfrag-auto-launcher",
+          "thunder-hammer"
         ]
       }
     },

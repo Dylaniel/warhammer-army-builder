@@ -3938,10 +3938,10 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "excruciator-maul",
           "arbites-combat-shotgun",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "excruciator-maul"
         ]
       },
       "exaction-vigilant-w-soulguilt-scanner": {
@@ -4002,9 +4002,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "arbites-grenade-launcher",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "arbites-grenade-launcher"
         ]
       },
       "exaction-vigilant-w-executioner-shotgun": {
@@ -4023,9 +4023,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "executioner-shotgun",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "executioner-shotgun"
         ]
       },
       "exaction-vigilant-w-heavy-stubber": {
@@ -4044,9 +4044,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-stubber",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "heavy-stubber"
         ]
       },
       "exaction-vigilant-w-webber": {
@@ -4065,9 +4065,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "webber",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "webber"
         ]
       }
     },
@@ -5308,31 +5308,13 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
-            "id": "wargear-storm-bolter",
-            "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "storm-bolter"
         ]
       }
@@ -7175,44 +7157,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-jindarii-tox-cycler",
-            "description": "Wargear: Jindarii tox-cycler",
-            "exclusiveWith": [
-              "wargear-stubcarbine",
-              "wargear-butcher-blade",
-              "wargear-garralisks-claws-and-teeth"
-            ]
-          },
-          {
-            "id": "wargear-stubcarbine",
-            "description": "Wargear: Stubcarbine",
-            "exclusiveWith": [
-              "wargear-jindarii-tox-cycler",
-              "wargear-butcher-blade",
-              "wargear-garralisks-claws-and-teeth"
-            ]
-          },
-          {
-            "id": "wargear-butcher-blade",
-            "description": "Wargear: Butcher blade",
-            "exclusiveWith": [
-              "wargear-jindarii-tox-cycler",
-              "wargear-stubcarbine",
-              "wargear-garralisks-claws-and-teeth"
-            ]
-          },
-          {
-            "id": "wargear-garralisks-claws-and-teeth",
-            "description": "Wargear: Garralisk's claws and teeth",
-            "exclusiveWith": [
-              "wargear-jindarii-tox-cycler",
-              "wargear-stubcarbine",
-              "wargear-butcher-blade"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "jindarii-tox-cycler",
           "stubcarbine",
@@ -7584,9 +7529,9 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-pistol",
           "agent-melee-weapon",
-          "agent-firearm"
+          "agent-firearm",
+          "plasma-pistol"
         ]
       },
       "agent-w-eviscerator": {
@@ -7605,9 +7550,9 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "eviscerator",
           "agent-melee-weapon",
-          "agent-firearm"
+          "agent-firearm",
+          "eviscerator"
         ]
       },
       "agent-w-mystic-stave": {
@@ -7626,9 +7571,9 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "mystic-stave",
           "agent-melee-weapon",
-          "agent-firearm"
+          "agent-firearm",
+          "mystic-stave"
         ]
       },
       "servitor-w-heavy-bolter": {
@@ -7647,8 +7592,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-bolter",
-          "agent-melee-weapon"
+          "agent-melee-weapon",
+          "heavy-bolter"
         ]
       },
       "servitor-w-multi-melta": {
@@ -7667,8 +7612,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "multi-melta",
-          "agent-melee-weapon"
+          "agent-melee-weapon",
+          "multi-melta"
         ]
       },
       "servitor-w-plasma-cannon": {
@@ -7687,8 +7632,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-cannon",
-          "agent-melee-weapon"
+          "agent-melee-weapon",
+          "plasma-cannon"
         ]
       }
     },
@@ -8292,22 +8237,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-jokaero-weapons"
-            ]
-          },
-          {
-            "id": "wargear-jokaero-weapons",
-            "description": "Wargear: Jokaero weapons",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "jokaero-weapons"
@@ -9918,23 +9848,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-laspistol",
-            "description": "Wargear: Laspistol",
-            "exclusiveWith": [
-              "wargear-force-orb-cane"
-            ]
-          },
-          {
-            "id": "wargear-force-orb-cane",
-            "description": "Wargear: Force-orb cane",
-            "exclusiveWith": [
-              "wargear-laspistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "laspistol",
           "force-orb-cane"
         ]
       }
@@ -11173,22 +11089,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-monomolecular-cane-rapier",
-            "description": "Wargear: Monomolecular cane-rapier",
-            "exclusiveWith": [
-              "wargear-household-pistol"
-            ]
-          },
-          {
-            "id": "wargear-household-pistol",
-            "description": "Wargear: Household pistol",
-            "exclusiveWith": [
-              "wargear-monomolecular-cane-rapier"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "monomolecular-cane-rapier",
           "household-pistol"
@@ -11567,8 +11468,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-flamer",
-          "sanctifier-melee-weapon"
+          "sanctifier-melee-weapon",
+          "ministorum-flamer"
         ]
       },
       "sanctifier-w-hand-flamer": {
@@ -11587,8 +11488,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-hand-flamer",
-          "sanctifier-melee-weapon"
+          "sanctifier-melee-weapon",
+          "ministorum-hand-flamer"
         ]
       },
       "sanctifier-w-two-hand-flamers": {
@@ -13202,8 +13103,8 @@
           }
         ],
         "equippedWargear": [
-          "bolt-pistol",
           "twin-boltgun",
+          "bolt-pistol",
           "close-combat-weapon"
         ]
       },
@@ -13477,9 +13378,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "arbites-grenade-launcher",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "arbites-grenade-launcher"
         ]
       },
       "vigilant-w-executioner-shotgun": {
@@ -13498,9 +13399,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "executioner-shotgun",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "executioner-shotgun"
         ]
       },
       "vigilant-w-heavy-stubber": {
@@ -13519,9 +13420,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-stubber",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "heavy-stubber"
         ]
       },
       "vigilant-w-webber": {
@@ -13540,9 +13441,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "webber",
           "close-combat-weapon",
-          "arbites-shotpistol"
+          "arbites-shotpistol",
+          "webber"
         ]
       }
     },
@@ -13829,9 +13730,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "laspistol",
           "close-combat-weapon",
-          "artificer-shotgun",
-          "laspistol"
+          "artificer-shotgun"
         ]
       },
       "canid": {
@@ -13869,9 +13770,9 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
+          "laspistol",
           "close-combat-weapon",
-          "lasgun",
-          "laspistol"
+          "lasgun"
         ]
       },
       "voidsman-w-rotor-cannon": {
@@ -13891,8 +13792,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
-          "voidsman-rotor-cannon",
-          "laspistol"
+          "laspistol",
+          "voidsman-rotor-cannon"
         ]
       }
     },

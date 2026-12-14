@@ -909,22 +909,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-storm-bolter",
-            "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-nemesis-force-weapon"
-            ]
-          },
-          {
-            "id": "wargear-nemesis-force-weapon",
-            "description": "Wargear: Nemesis force weapon",
-            "exclusiveWith": [
-              "wargear-storm-bolter"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "storm-bolter",
           "nemesis-force-weapon"
@@ -1293,22 +1278,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-crozius-arcanum",
-            "description": "Wargear: Crozius arcanum",
-            "exclusiveWith": [
-              "wargear-storm-bolter"
-            ]
-          },
-          {
-            "id": "wargear-storm-bolter",
-            "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-crozius-arcanum"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "crozius-arcanum",
           "storm-bolter"
@@ -2125,44 +2095,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-servo-arm",
-            "description": "Wargear: Servo-arm",
-            "exclusiveWith": [
-              "wargear-omnissian-power-axe",
-              "wargear-grav-pistol",
-              "wargear-forge-bolter"
-            ]
-          },
-          {
-            "id": "wargear-omnissian-power-axe",
-            "description": "Wargear: Omnissian power axe",
-            "exclusiveWith": [
-              "wargear-servo-arm",
-              "wargear-grav-pistol",
-              "wargear-forge-bolter"
-            ]
-          },
-          {
-            "id": "wargear-grav-pistol",
-            "description": "Wargear: Grav-pistol",
-            "exclusiveWith": [
-              "wargear-servo-arm",
-              "wargear-omnissian-power-axe",
-              "wargear-forge-bolter"
-            ]
-          },
-          {
-            "id": "wargear-forge-bolter",
-            "description": "Wargear: Forge bolter",
-            "exclusiveWith": [
-              "wargear-servo-arm",
-              "wargear-omnissian-power-axe",
-              "wargear-grav-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "servo-arm",
           "omnissian-power-axe",
@@ -5766,8 +5699,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "incinerator",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "incinerator"
         ]
       },
       "interceptor-w-psilencer": {
@@ -5786,8 +5719,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "psilencer",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "psilencer"
         ]
       },
       "interceptor-w-psycannon": {
@@ -5806,8 +5739,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "psycannon",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "psycannon"
         ]
       },
       "justicar": {
@@ -6109,68 +6042,17 @@
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-multi-melta",
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-heavy-bolter",
-              "wargear-godhammer-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-godhammer-lascannon",
-            "description": "Wargear: Godhammer lascannon",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -6327,68 +6209,17 @@
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-heavy-incinerator",
-              "wargear-armoured-tracks",
-              "wargear-twin-psycannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-multi-melta",
-              "wargear-heavy-incinerator",
-              "wargear-armoured-tracks",
-              "wargear-twin-psycannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-heavy-incinerator",
-              "wargear-armoured-tracks",
-              "wargear-twin-psycannon"
-            ]
-          },
-          {
-            "id": "wargear-heavy-incinerator",
-            "description": "Wargear: Heavy incinerator",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-armoured-tracks",
-              "wargear-twin-psycannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-heavy-incinerator",
-              "wargear-twin-psycannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-psycannon",
-            "description": "Wargear: Twin psycannon",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-heavy-incinerator",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -6541,68 +6372,17 @@
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks",
-              "wargear-hurricane-bolter"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks",
-              "wargear-hurricane-bolter"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks",
-              "wargear-hurricane-bolter"
-            ]
-          },
-          {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-armoured-tracks",
-              "wargear-hurricane-bolter"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-hurricane-bolter"
-            ]
-          },
-          {
-            "id": "wargear-hurricane-bolter",
-            "description": "Wargear: Hurricane bolter",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -6754,68 +6534,17 @@
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks",
-              "wargear-flamestorm-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks",
-              "wargear-flamestorm-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks",
-              "wargear-flamestorm-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-armoured-tracks",
-              "wargear-flamestorm-cannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-flamestorm-cannon"
-            ]
-          },
-          {
-            "id": "wargear-flamestorm-cannon",
-            "description": "Wargear: Flamestorm cannon",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -7525,8 +7254,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "incinerator",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "incinerator"
         ]
       },
       "purgator-w-psilencer": {
@@ -7545,8 +7274,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "psilencer",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "psilencer"
         ]
       },
       "purgator-w-psycannon": {
@@ -7565,8 +7294,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "psycannon",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "psycannon"
         ]
       },
       "justicar": {
@@ -7782,9 +7511,9 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "incinerator",
-          "purifying-flame",
-          "close-combat-weapon"
+          "purifying-flame"
         ]
       },
       "purifier-w-psilencer": {
@@ -7803,9 +7532,9 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "psilencer",
-          "purifying-flame",
-          "close-combat-weapon"
+          "purifying-flame"
         ]
       },
       "purifier-w-psycannon": {
@@ -7824,9 +7553,9 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "psycannon",
-          "purifying-flame",
-          "close-combat-weapon"
+          "purifying-flame"
         ]
       },
       "knight-of-the-flame": {
@@ -8104,28 +7833,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-bolter",
-            "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-hunter-killer-missile"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -8295,8 +8005,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-bolter",
-          "servitors-tools"
+          "servitors-tools",
+          "heavy-bolter"
         ]
       },
       "servitor-with-multi-melta": {
@@ -8315,8 +8025,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "multi-melta",
-          "servitors-tools"
+          "servitors-tools",
+          "multi-melta"
         ]
       },
       "servitor-with-plasma-cannon": {
@@ -8335,8 +8045,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-cannon",
-          "servitors-tools"
+          "servitors-tools",
+          "plasma-cannon"
         ]
       }
     },

@@ -6482,9 +6482,47 @@
         },
         "minQuantity": 0,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "replace-pistol-hand-flamer",
+            "description": "Replace Pistol: Hand flamer",
+            "exclusiveWith": [
+              "replace-pistol-inferno-pistol",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-pistol-inferno-pistol",
+            "description": "Replace Pistol: Inferno Pistol",
+            "exclusiveWith": [
+              "replace-pistol-hand-flamer",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-pistol-plasma-pistol",
+            "description": "Replace Pistol: Plasma pistol",
+            "exclusiveWith": [
+              "replace-pistol-hand-flamer",
+              "replace-pistol-inferno-pistol",
+              "replace-pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-pistol-heavy-bolt-pistol",
+            "description": "Replace Pistol: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "replace-pistol-hand-flamer",
+              "replace-pistol-inferno-pistol",
+              "replace-pistol-plasma-pistol"
+            ]
+          }
+        ],
         "equippedWargear": [
-          "eviscerator"
+          "eviscerator",
+          "heavy-bolt-pistol"
         ]
       },
       "death-company-marine": {
@@ -10034,22 +10072,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-astartes-chainsword"
-            ]
-          },
-          {
-            "id": "wargear-astartes-chainsword",
-            "description": "Wargear: Astartes Chainsword",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "absolvor-bolt-pistol",
           "astartes-chainsword"
@@ -13311,22 +13334,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-astartes-chainsword"
-            ]
-          },
-          {
-            "id": "wargear-astartes-chainsword",
-            "description": "Wargear: Astartes Chainsword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "astartes-chainsword"

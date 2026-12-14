@@ -566,10 +566,106 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "sister-superior-ranged-weapons-boltgun",
+            "description": "Sister Superior Ranged Weapons: Boltgun",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-bolt-pistol",
+            "description": "Sister Superior Ranged Weapons: Bolt pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-inferno-pistol",
+            "description": "Sister Superior Ranged Weapons: Inferno pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-ministorum-hand-flamer",
+            "description": "Sister Superior Ranged Weapons: Ministorum hand flamer",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-plasma-pistol",
+            "description": "Sister Superior Ranged Weapons: Plasma pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-condemnor-boltgun",
+            "description": "Sister Superior Ranged Weapons: Condemnor boltgun",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-combi-weapon",
+            "description": "Sister Superior Ranged Weapons: Combi-weapon",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun"
+            ]
+          },
+          {
+            "id": "sister-superior-melee-weapons-power-weapon",
+            "description": "Sister Superior Melee Weapons: Power weapon",
+            "exclusiveWith": []
+          },
+          {
+            "id": "sister-superior-melee-weapons-chainsword",
+            "description": "Sister Superior Melee Weapons: Chainsword",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "boltgun"
         ]
       },
       "battle-sister": {
@@ -611,6 +707,7 @@
         "equippedWargear": [
           "bolt-pistol",
           "boltgun",
+          "simulacrum-imperialis",
           "close-combat-weapon"
         ]
       },
@@ -663,10 +760,25 @@
         },
         "minQuantity": 0,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "special-weapons-ministorum-flamer",
+            "description": "Special Weapons: Ministorum flamer",
+            "exclusiveWith": []
+          },
+          {
+            "id": "special-weapons-meltagun",
+            "description": "Special Weapons: Meltagun",
+            "exclusiveWith": []
+          },
+          {
+            "id": "special-weapons-artificer-crafted-storm-bolter",
+            "description": "Special Weapons: Artificer-crafted storm bolter",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "bolt-pistol",
-          "special-weapons",
           "close-combat-weapon"
         ]
       }
@@ -1635,16 +1747,12 @@
           {
             "id": "secondary-weapons-storm-bolter",
             "description": "Secondary weapons: Storm bolter",
-            "exclusiveWith": [
-              "secondary-weapons-hunter-killer-missile"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "secondary-weapons-hunter-killer-missile",
             "description": "Secondary weapons: Hunter-Killer Missile",
-            "exclusiveWith": [
-              "secondary-weapons-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -1949,8 +2057,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "condemnor-bolt-pistol",
-          "null-mace"
+          "null-mace",
+          "condemnor-bolt-pistol"
         ]
       }
     },
@@ -2253,10 +2361,47 @@
               "melee-weapon-anointed-halberd",
               "melee-weapon-hallowed-mace"
             ]
+          },
+          {
+            "id": "pistols-bolt-pistol",
+            "description": "Pistols: Bolt pistol",
+            "exclusiveWith": [
+              "pistols-plasma-pistol",
+              "pistols-inferno-pistol",
+              "pistols-ministorum-hand-flamer"
+            ]
+          },
+          {
+            "id": "pistols-plasma-pistol",
+            "description": "Pistols: Plasma pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-inferno-pistol",
+              "pistols-ministorum-hand-flamer"
+            ]
+          },
+          {
+            "id": "pistols-inferno-pistol",
+            "description": "Pistols: Inferno pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-ministorum-hand-flamer"
+            ]
+          },
+          {
+            "id": "pistols-ministorum-hand-flamer",
+            "description": "Pistols: Ministorum hand flamer",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-inferno-pistol"
+            ]
           }
         ],
         "equippedWargear": [
-          "hallowed-mace"
+          "hallowed-mace",
+          "bolt-pistol"
         ]
       },
       "celestian-sacresant-anointed-halberd": {
@@ -2885,22 +3030,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-dialogus-staff"
-            ]
-          },
-          {
-            "id": "wargear-dialogus-staff",
-            "description": "Wargear: Dialogus Staff",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "dialogus-staff"
@@ -3173,22 +3303,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-mace-of-the-righteous"
-            ]
-          },
-          {
-            "id": "wargear-mace-of-the-righteous",
-            "description": "Wargear: Mace of the Righteous",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "mace-of-the-righteous"
@@ -3467,10 +3582,106 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "sister-superior-ranged-weapons-boltgun",
+            "description": "Sister Superior Ranged Weapons: Boltgun",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-bolt-pistol",
+            "description": "Sister Superior Ranged Weapons: Bolt pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-inferno-pistol",
+            "description": "Sister Superior Ranged Weapons: Inferno pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-ministorum-hand-flamer",
+            "description": "Sister Superior Ranged Weapons: Ministorum hand flamer",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-plasma-pistol",
+            "description": "Sister Superior Ranged Weapons: Plasma pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-condemnor-boltgun",
+            "description": "Sister Superior Ranged Weapons: Condemnor boltgun",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-combi-weapon",
+            "description": "Sister Superior Ranged Weapons: Combi-weapon",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun"
+            ]
+          },
+          {
+            "id": "sister-superior-melee-weapons-power-weapon",
+            "description": "Sister Superior Melee Weapons: Power weapon",
+            "exclusiveWith": []
+          },
+          {
+            "id": "sister-superior-melee-weapons-chainsword",
+            "description": "Sister Superior Melee Weapons: Chainsword",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "boltgun"
         ]
       },
       "dominion": {
@@ -3512,6 +3723,7 @@
         "equippedWargear": [
           "bolt-pistol",
           "boltgun",
+          "simulacrum-imperialis",
           "close-combat-weapon"
         ]
       },
@@ -3992,22 +4204,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-chirugeons-tools"
-            ]
-          },
-          {
-            "id": "wargear-chirugeons-tools",
-            "description": "Wargear: Chirugeon's tools",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "chirugeons-tools"
@@ -4294,32 +4491,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-boltgun",
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-boltgun",
-            "description": "Wargear: Boltgun",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-boltgun"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "boltgun",
@@ -5151,58 +5323,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-ministorum-heavy-flamer",
-            "description": "Wargear: Ministorum heavy flamer",
-            "exclusiveWith": [
-              "wargear-heavy-bolter",
-              "wargear-melta-missile-array",
-              "wargear-mace-of-saint-praxedes",
-              "wargear-throne-of-blame"
-            ]
-          },
-          {
-            "id": "wargear-heavy-bolter",
-            "description": "Wargear: Heavy bolter",
-            "exclusiveWith": [
-              "wargear-ministorum-heavy-flamer",
-              "wargear-melta-missile-array",
-              "wargear-mace-of-saint-praxedes",
-              "wargear-throne-of-blame"
-            ]
-          },
-          {
-            "id": "wargear-melta-missile-array",
-            "description": "Wargear: Melta missile array",
-            "exclusiveWith": [
-              "wargear-ministorum-heavy-flamer",
-              "wargear-heavy-bolter",
-              "wargear-mace-of-saint-praxedes",
-              "wargear-throne-of-blame"
-            ]
-          },
-          {
-            "id": "wargear-mace-of-saint-praxedes",
-            "description": "Wargear: Mace of Saint Praxedes",
-            "exclusiveWith": [
-              "wargear-ministorum-heavy-flamer",
-              "wargear-heavy-bolter",
-              "wargear-melta-missile-array",
-              "wargear-throne-of-blame"
-            ]
-          },
-          {
-            "id": "wargear-throne-of-blame",
-            "description": "Wargear: Throne of Blame",
-            "exclusiveWith": [
-              "wargear-ministorum-heavy-flamer",
-              "wargear-heavy-bolter",
-              "wargear-melta-missile-array",
-              "wargear-mace-of-saint-praxedes"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "ministorum-heavy-flamer",
           "heavy-bolter",
@@ -8061,16 +8182,12 @@
           {
             "id": "may-be-equipped-with-storm-bolter",
             "description": "May be equipped with: Storm bolter",
-            "exclusiveWith": [
-              "may-be-equipped-with-heavy-flamer"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "may-be-equipped-with-heavy-flamer",
             "description": "May be equipped with: Heavy flamer",
-            "exclusiveWith": [
-              "may-be-equipped-with-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -8340,10 +8457,106 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "sister-superior-ranged-weapons-boltgun",
+            "description": "Sister Superior Ranged Weapons: Boltgun",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-bolt-pistol",
+            "description": "Sister Superior Ranged Weapons: Bolt pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-inferno-pistol",
+            "description": "Sister Superior Ranged Weapons: Inferno pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-ministorum-hand-flamer",
+            "description": "Sister Superior Ranged Weapons: Ministorum hand flamer",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-plasma-pistol",
+            "description": "Sister Superior Ranged Weapons: Plasma pistol",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-condemnor-boltgun",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-condemnor-boltgun",
+            "description": "Sister Superior Ranged Weapons: Condemnor boltgun",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "sister-superior-ranged-weapons-combi-weapon",
+            "description": "Sister Superior Ranged Weapons: Combi-weapon",
+            "exclusiveWith": [
+              "sister-superior-ranged-weapons-boltgun",
+              "sister-superior-ranged-weapons-bolt-pistol",
+              "sister-superior-ranged-weapons-inferno-pistol",
+              "sister-superior-ranged-weapons-ministorum-hand-flamer",
+              "sister-superior-ranged-weapons-plasma-pistol",
+              "sister-superior-ranged-weapons-condemnor-boltgun"
+            ]
+          },
+          {
+            "id": "sister-superior-melee-weapons-power-weapon",
+            "description": "Sister Superior Melee Weapons: Power weapon",
+            "exclusiveWith": []
+          },
+          {
+            "id": "sister-superior-melee-weapons-chainsword",
+            "description": "Sister Superior Melee Weapons: Chainsword",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "boltgun"
         ]
       },
       "retributor": {
@@ -8823,8 +9036,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-hand-flamer",
-          "sanctifier-melee-weapon"
+          "sanctifier-melee-weapon",
+          "ministorum-hand-flamer"
         ]
       },
       "miraculist": {
@@ -8882,8 +9095,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "ministorum-flamer",
-          "sanctifier-melee-weapon"
+          "sanctifier-melee-weapon",
+          "ministorum-flamer"
         ]
       },
       "salvationist": {
@@ -9487,6 +9700,7 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "simulacrum-imperialis",
           "close-combat-weapon",
           "autopistol"
         ]
@@ -9529,8 +9743,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
-          "novitiate-autogun",
-          "autopistol"
+          "autopistol",
+          "novitiate-autogun"
         ]
       },
       "sister-novitiate-melee-weapon": {
@@ -9549,8 +9763,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "novitiate-melee-weapon",
-          "autopistol"
+          "autopistol",
+          "novitiate-melee-weapon"
         ]
       }
     },
@@ -9668,31 +9882,13 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-Killer Missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
-            "id": "wargear-storm-bolter",
-            "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "storm-bolter"
         ]
       }

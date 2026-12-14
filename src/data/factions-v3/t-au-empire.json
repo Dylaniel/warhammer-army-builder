@@ -1369,54 +1369,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-pulse-pistol",
-              "wargear-pulse-blaster",
-              "wargear-support-turret",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-pulse-pistol",
-            "description": "Wargear: Pulse pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-blaster",
-              "wargear-support-turret",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-pulse-blaster",
-            "description": "Wargear: Pulse blaster",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-support-turret",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-support-turret",
-            "description": "Wargear: Support turret",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-pulse-blaster",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
             "id": "wargear-drones-0-2",
             "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-pulse-blaster",
-              "wargear-support-turret"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -2115,28 +2070,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-fireblade-pulse-rifle",
-            "description": "Wargear: Fireblade pulse rifle",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-fireblade-pulse-rifle",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
             "id": "wargear-drones-0-2",
             "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-fireblade-pulse-rifle",
-              "wargear-close-combat-weapon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -5413,26 +5349,7 @@
           {
             "id": "wargear-drones-0-2",
             "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-battlesuit-fists",
-              "wargear-fusion-blaster"
-            ]
-          },
-          {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
-            "exclusiveWith": [
-              "wargear-drones-0-2",
-              "wargear-fusion-blaster"
-            ]
-          },
-          {
-            "id": "wargear-fusion-blaster",
-            "description": "Wargear: Fusion blaster",
-            "exclusiveWith": [
-              "wargear-drones-0-2",
-              "wargear-battlesuit-fists"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -5456,28 +5373,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-fusion-blaster",
-            "description": "Wargear: Fusion blaster",
-            "exclusiveWith": [
-              "wargear-battlesuit-fists",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-battlesuit-fists",
-            "description": "Wargear: Battlesuit fists",
-            "exclusiveWith": [
-              "wargear-fusion-blaster",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
             "id": "wargear-drones-0-2",
             "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-fusion-blaster",
-              "wargear-battlesuit-fists"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -6275,6 +6173,11 @@
             "id": "wargear-drones-0-2",
             "description": "Wargear: Drones (0-2)",
             "exclusiveWith": []
+          },
+          {
+            "id": "hover-drone-hover-drone",
+            "description": "Hover Drone: Hover Drone",
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -6656,32 +6559,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-pulse-pistol",
-            "description": "Wargear: Pulse pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapons",
-              "wargear-longshot-pulse-rifles"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapons",
-            "description": "Wargear: Close combat weapons",
-            "exclusiveWith": [
-              "wargear-pulse-pistol",
-              "wargear-longshot-pulse-rifles"
-            ]
-          },
-          {
-            "id": "wargear-longshot-pulse-rifles",
-            "description": "Wargear: Longshot pulse rifles",
-            "exclusiveWith": [
-              "wargear-pulse-pistol",
-              "wargear-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "pulse-pistol",
           "close-combat-weapons",
@@ -6884,6 +6762,11 @@
               "twin-tau-flamer-twin-tau-flamer",
               "twin-tau-flamer-twin-fusion-blaster"
             ]
+          },
+          {
+            "id": "battlesuit-support-system-battlesuit-support-system",
+            "description": "Battlesuit Support System: Battlesuit support system",
+            "exclusiveWith": []
           },
           {
             "id": "fusion-collider-fusion-collider",
@@ -7366,22 +7249,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-burst-cannon",
-            "description": "Wargear: Burst cannon",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-burst-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "burst-cannon",
           "close-combat-weapon"
@@ -7401,22 +7269,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-twin-burst-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-burst-cannon",
-            "description": "Wargear: Twin burst cannon",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "twin-burst-cannon"
@@ -9016,22 +8869,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-ritualistic-blades",
-            "description": "Wargear: Twin ritualistic blades",
-            "exclusiveWith": [
-              "wargear-kroot-scattergun"
-            ]
-          },
-          {
-            "id": "wargear-kroot-scattergun",
-            "description": "Wargear: Kroot scattergun",
-            "exclusiveWith": [
-              "wargear-twin-ritualistic-blades"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-ritualistic-blades",
           "kroot-scattergun"
@@ -9908,22 +9746,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-kroot-rifle",
-            "description": "Wargear: Kroot rifle",
-            "exclusiveWith": [
-              "wargear-shapers-blade"
-            ]
-          },
-          {
-            "id": "wargear-shapers-blade",
-            "description": "Wargear: Shaper's blade",
-            "exclusiveWith": [
-              "wargear-kroot-rifle"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kroot-rifle",
           "shapers-blade"
@@ -10773,6 +10596,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "seeker-missiles-0-2-seeker-missile",
+            "description": "Seeker Missiles (0-2): Seeker missile",
+            "exclusiveWith": []
+          },
+          {
             "id": "railgun-railgun",
             "description": "Railgun: Railgun",
             "exclusiveWith": [
@@ -10982,74 +10810,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-seeker-missile",
-            "description": "Wargear: Seeker missile",
-            "exclusiveWith": [
-              "wargear-missile-pod",
-              "wargear-armoured-hull",
-              "wargear-heavy-rail-cannon",
-              "wargear-long-barrelled-burst-cannon-array",
-              "wargear-ion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-missile-pod",
-            "description": "Wargear: Missile pod",
-            "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-armoured-hull",
-              "wargear-heavy-rail-cannon",
-              "wargear-long-barrelled-burst-cannon-array",
-              "wargear-ion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-missile-pod",
-              "wargear-heavy-rail-cannon",
-              "wargear-long-barrelled-burst-cannon-array",
-              "wargear-ion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-heavy-rail-cannon",
-            "description": "Wargear: Heavy rail cannon",
-            "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-missile-pod",
-              "wargear-armoured-hull",
-              "wargear-long-barrelled-burst-cannon-array",
-              "wargear-ion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-long-barrelled-burst-cannon-array",
-            "description": "Wargear: Long-barrelled burst cannon array",
-            "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-missile-pod",
-              "wargear-armoured-hull",
-              "wargear-heavy-rail-cannon",
-              "wargear-ion-cannon"
-            ]
-          },
-          {
-            "id": "wargear-ion-cannon",
-            "description": "Wargear: Ion cannon",
-            "exclusiveWith": [
-              "wargear-seeker-missile",
-              "wargear-missile-pod",
-              "wargear-armoured-hull",
-              "wargear-heavy-rail-cannon",
-              "wargear-long-barrelled-burst-cannon-array"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "seeker-missile",
           "missile-pod",
@@ -11159,32 +10920,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-missile-pod",
-            "description": "Wargear: Missile pod",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-long-barrelled-burst-cannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-missile-pod",
-              "wargear-long-barrelled-burst-cannon"
-            ]
-          },
-          {
-            "id": "wargear-long-barrelled-burst-cannon",
-            "description": "Wargear: Long-barrelled burst cannon",
-            "exclusiveWith": [
-              "wargear-missile-pod",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "missile-pod",
           "armoured-hull",
@@ -12073,32 +11809,7 @@
         },
         "minQuantity": 2,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-remora-seeker-missile",
-              "wargear-twin-long-barrelled-burst-cannon"
-            ]
-          },
-          {
-            "id": "wargear-remora-seeker-missile",
-            "description": "Wargear: Remora seeker missile",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-twin-long-barrelled-burst-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-long-barrelled-burst-cannon",
-            "description": "Wargear: Twin long-barrelled burst cannon",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-remora-seeker-missile"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "remora-seeker-missile",
@@ -13954,54 +13665,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-pulse-pistol",
-              "wargear-pulse-rifle",
-              "wargear-support-turret",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-pulse-pistol",
-            "description": "Wargear: Pulse pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-rifle",
-              "wargear-support-turret",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-pulse-rifle",
-            "description": "Wargear: Pulse rifle",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-support-turret",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
-            "id": "wargear-support-turret",
-            "description": "Wargear: Support turret",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-pulse-rifle",
-              "wargear-drones-0-2"
-            ]
-          },
-          {
             "id": "wargear-drones-0-2",
             "description": "Wargear: Drones (0-2)",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-pulse-pistol",
-              "wargear-pulse-rifle",
-              "wargear-support-turret"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -14607,22 +14273,7 @@
         },
         "minQuantity": 2,
         "maxQuantity": 4,
-        "availableOptions": [
-          {
-            "id": "wargear-pulse-rifle",
-            "description": "Wargear: Pulse rifle",
-            "exclusiveWith": [
-              "wargear-close-combat-weapons"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapons",
-            "description": "Wargear: Close combat weapons",
-            "exclusiveWith": [
-              "wargear-pulse-rifle"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "pulse-rifle",
           "close-combat-weapons"
@@ -15086,7 +14737,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "tidewall-defence-platform-tidewall-defence-platform",
+            "description": "Tidewall Defence Platform: Tidewall Defence Platform",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": []
       }
     },
@@ -15655,28 +15312,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-stingwing-claws",
-            "description": "Wargear: Stingwing claws",
-            "exclusiveWith": [
-              "wargear-neutron-blaster",
-              "wargear-oversight-drone"
-            ]
-          },
-          {
-            "id": "wargear-neutron-blaster",
-            "description": "Wargear: Neutron blaster",
-            "exclusiveWith": [
-              "wargear-stingwing-claws",
-              "wargear-oversight-drone"
-            ]
-          },
-          {
             "id": "wargear-oversight-drone",
             "description": "Wargear: Oversight Drone",
-            "exclusiveWith": [
-              "wargear-stingwing-claws",
-              "wargear-neutron-blaster"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [

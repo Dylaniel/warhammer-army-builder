@@ -541,26 +541,7 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-storm-bolter",
-            "description": "Wargear: Storm Bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -924,32 +905,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-arachnus-heavy-blaze-cannon",
-            "description": "Wargear: Arachnus heavy blaze cannon",
-            "exclusiveWith": [
-              "wargear-arachnus-magna-blaze-cannon",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
-            "id": "wargear-arachnus-magna-blaze-cannon",
-            "description": "Wargear: Arachnus magna-blaze cannon",
-            "exclusiveWith": [
-              "wargear-arachnus-heavy-blaze-cannon",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-arachnus-heavy-blaze-cannon",
-              "wargear-arachnus-magna-blaze-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "arachnus-heavy-blaze-cannon",
           "arachnus-magna-blaze-cannon",
@@ -2193,32 +2149,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-arachnus-blaze-cannon",
-              "wargear-twin-lastrum-bolt-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-arachnus-blaze-cannon",
-            "description": "Wargear: Twin arachnus blaze cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-lastrum-bolt-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-lastrum-bolt-cannon",
-            "description": "Wargear: Twin lastrum bolt cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-arachnus-blaze-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-hull",
           "twin-arachnus-blaze-cannon",
@@ -4060,44 +3991,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-arachnus-heavy-blaze-cannon",
-            "description": "Wargear: Arachnus heavy blaze cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-spiculus-heavy-bolt-launcher",
-              "wargear-twin-lastrum-bolt-cannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-arachnus-heavy-blaze-cannon",
-              "wargear-spiculus-heavy-bolt-launcher",
-              "wargear-twin-lastrum-bolt-cannon"
-            ]
-          },
-          {
-            "id": "wargear-spiculus-heavy-bolt-launcher",
-            "description": "Wargear: Spiculus heavy bolt launcher",
-            "exclusiveWith": [
-              "wargear-arachnus-heavy-blaze-cannon",
-              "wargear-armoured-hull",
-              "wargear-twin-lastrum-bolt-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-lastrum-bolt-cannon",
-            "description": "Wargear: Twin lastrum bolt cannon",
-            "exclusiveWith": [
-              "wargear-arachnus-heavy-blaze-cannon",
-              "wargear-armoured-hull",
-              "wargear-spiculus-heavy-bolt-launcher"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "arachnus-heavy-blaze-cannon",
           "armoured-hull",
@@ -4188,22 +4082,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-arachnus-blaze-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-arachnus-blaze-cannon",
-            "description": "Wargear: Twin arachnus blaze cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-hull",
           "twin-arachnus-blaze-cannon"
@@ -6725,52 +6604,12 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannon",
-              "wargear-storm-bolter",
-              "wargear-twin-heavy-bolter"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-godhammer-lascannon",
-              "wargear-storm-bolter",
-              "wargear-twin-heavy-bolter"
-            ]
-          },
-          {
-            "id": "wargear-godhammer-lascannon",
-            "description": "Wargear: Godhammer lascannon",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-twin-heavy-bolter"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannon",
-              "wargear-twin-heavy-bolter"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannon",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [

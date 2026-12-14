@@ -912,6 +912,7 @@
         "availableOptions": [],
         "equippedWargear": [
           "boltgun",
+          "astartes-shield",
           "close-combat-weapon"
         ]
       },
@@ -931,7 +932,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "power-weapon"
+          "power-weapon",
+          "astartes-shield"
         ]
       },
       "veteran-w-stalker-pattern-boltgun-and-ccw": {
@@ -1009,7 +1011,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "xenophase-blade"
+          "xenophase-blade",
+          "astartes-shield"
         ]
       },
       "sgt-w-boltgun-and-xenophase-blade": {
@@ -1088,7 +1091,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "combi-weapon"
+          "combi-weapon",
+          "astartes-shield"
         ]
       }
     },

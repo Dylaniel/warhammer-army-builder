@@ -441,32 +441,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hyper-blight-grenades",
-            "description": "Wargear: Hyper blight grenades",
-            "exclusiveWith": [
-              "wargear-injector-pistol",
-              "wargear-plague-knives"
-            ]
-          },
-          {
-            "id": "wargear-injector-pistol",
-            "description": "Wargear: Injector pistol",
-            "exclusiveWith": [
-              "wargear-hyper-blight-grenades",
-              "wargear-plague-knives"
-            ]
-          },
-          {
-            "id": "wargear-plague-knives",
-            "description": "Wargear: Plague knives",
-            "exclusiveWith": [
-              "wargear-hyper-blight-grenades",
-              "wargear-injector-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "hyper-blight-grenades",
           "injector-pistol",
@@ -686,8 +661,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "combi-bolter",
-          "bubotic-blade"
+          "bubotic-blade",
+          "combi-bolter"
         ]
       },
       "blightlord-terminator-w-combi-weapon": {
@@ -706,8 +681,8 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
-          "combi-weapon",
-          "bubotic-blade"
+          "bubotic-blade",
+          "combi-weapon"
         ]
       },
       "blightlord-terminator-w-plague-spewer-and-ccw": {
@@ -726,8 +701,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon",
-          "plague-spewer"
+          "plague-spewer",
+          "close-combat-weapon"
         ]
       },
       "blightlord-terminator-w-flail": {
@@ -785,8 +760,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "reaper-autocannon",
-          "bubotic-blade"
+          "bubotic-blade",
+          "reaper-autocannon"
         ]
       },
       "blightlord-terminator-w-plague-spewer-and-bubotic-blade": {
@@ -3003,23 +2978,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hellforged-weapons",
-            "description": "Wargear: Hellforged weapons",
-            "exclusiveWith": [
-              "wargear-infernal-cannon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-cannon",
-            "description": "Wargear: Infernal cannon",
-            "exclusiveWith": [
-              "wargear-hellforged-weapons"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "hellforged-weapons",
+          "infernal-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -3384,23 +3347,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hellforged-weapons",
-            "description": "Wargear: Hellforged weapons",
-            "exclusiveWith": [
-              "wargear-infernal-cannon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-cannon",
-            "description": "Wargear: Infernal cannon",
-            "exclusiveWith": [
-              "wargear-hellforged-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "hellforged-weapons",
           "infernal-cannon"
         ]
       }
@@ -5622,8 +5571,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "flamer",
-          "brutal-assault-weapon"
+          "brutal-assault-weapon",
+          "flamer"
         ]
       },
       "cultist-w-heavy-stubber": {
@@ -5642,8 +5591,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-stubber",
-          "brutal-assault-weapon"
+          "brutal-assault-weapon",
+          "heavy-stubber"
         ]
       },
       "cultist-w-grenade-launcher": {
@@ -5662,8 +5611,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "grenade-launcher",
-          "brutal-assault-weapon"
+          "brutal-assault-weapon",
+          "grenade-launcher"
         ]
       }
     },
@@ -8125,22 +8074,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-heavy-blight-launcher",
-            "description": "Wargear: Heavy blight launcher",
-            "exclusiveWith": [
-              "wargear-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-plague-probe",
-            "description": "Wargear: Plague probe",
-            "exclusiveWith": [
-              "wargear-heavy-blight-launcher"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "heavy-blight-launcher",
           "plague-probe"
@@ -8486,22 +8420,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-plague-sprayer"
-            ]
-          },
-          {
-            "id": "wargear-plague-sprayer",
-            "description": "Wargear: Plague sprayer",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "plague-sprayer"
@@ -9173,32 +9092,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bile-maw",
-            "description": "Wargear: Bile maw",
-            "exclusiveWith": [
-              "wargear-blightreaper-cannon",
-              "wargear-greater-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-blightreaper-cannon",
-            "description": "Wargear: Blightreaper cannon",
-            "exclusiveWith": [
-              "wargear-bile-maw",
-              "wargear-greater-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-greater-plague-probe",
-            "description": "Wargear: Greater plague probe",
-            "exclusiveWith": [
-              "wargear-bile-maw",
-              "wargear-blightreaper-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bile-maw",
           "blightreaper-cannon",
@@ -10252,22 +10146,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-boltgun",
-            "description": "Wargear: Boltgun",
-            "exclusiveWith": [
-              "wargear-plague-knife"
-            ]
-          },
-          {
-            "id": "wargear-plague-knife",
-            "description": "Wargear: Plague knife",
-            "exclusiveWith": [
-              "wargear-boltgun"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "boltgun",
           "plague-knife"
@@ -12773,22 +12652,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-plasma-pistol",
-            "description": "Wargear: Plasma pistol",
-            "exclusiveWith": [
-              "wargear-great-plague-blade"
-            ]
-          },
-          {
-            "id": "wargear-great-plague-blade",
-            "description": "Wargear: Great plague blade",
-            "exclusiveWith": [
-              "wargear-plasma-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "plasma-pistol",
           "great-plague-blade"
@@ -13145,22 +13009,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-power-fist",
-            "description": "Wargear: Power fist",
-            "exclusiveWith": [
-              "wargear-twin-plague-spewer"
-            ]
-          },
-          {
-            "id": "wargear-twin-plague-spewer",
-            "description": "Wargear: Twin plague spewer",
-            "exclusiveWith": [
-              "wargear-power-fist"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "power-fist",
           "twin-plague-spewer"
@@ -13538,32 +13387,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-corrupted-staff",
-              "wargear-plague-wind"
-            ]
-          },
-          {
-            "id": "wargear-corrupted-staff",
-            "description": "Wargear: Corrupted staff",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-plague-wind"
-            ]
-          },
-          {
-            "id": "wargear-plague-wind",
-            "description": "Wargear: Plague Wind",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-corrupted-staff"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "corrupted-staff",
@@ -14247,44 +14071,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-bile-spurt",
-            "description": "Wargear: Bile spurt",
-            "exclusiveWith": [
-              "wargear-gnashing-maw",
-              "wargear-missile-launcher",
-              "wargear-multi-melta"
-            ]
-          },
-          {
-            "id": "wargear-gnashing-maw",
-            "description": "Wargear: Gnashing maw",
-            "exclusiveWith": [
-              "wargear-bile-spurt",
-              "wargear-missile-launcher",
-              "wargear-multi-melta"
-            ]
-          },
-          {
-            "id": "wargear-missile-launcher",
-            "description": "Wargear: Missile launcher",
-            "exclusiveWith": [
-              "wargear-bile-spurt",
-              "wargear-gnashing-maw",
-              "wargear-multi-melta"
-            ]
-          },
-          {
-            "id": "wargear-multi-melta",
-            "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-bile-spurt",
-              "wargear-gnashing-maw",
-              "wargear-missile-launcher"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bile-spurt",
           "gnashing-maw",
@@ -14655,22 +14442,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-plasma-pistol",
-            "description": "Wargear: Plasma pistol",
-            "exclusiveWith": [
-              "wargear-cursed-plague-bell"
-            ]
-          },
-          {
-            "id": "wargear-cursed-plague-bell",
-            "description": "Wargear: Cursed plague bell",
-            "exclusiveWith": [
-              "wargear-plasma-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "plasma-pistol",
           "cursed-plague-bell"
@@ -15816,8 +15588,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "bubotic-weapons",
-          "plague-knives"
+          "plague-knives",
+          "bubotic-weapons"
         ]
       },
       "plague-marine-w-heavy-plague-weapon": {
@@ -15836,8 +15608,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "heavy-plague-weapon",
-          "plague-knives"
+          "plague-knives",
+          "heavy-plague-weapon"
         ]
       },
       "plague-marine-w-blight-launcher": {
@@ -15876,8 +15648,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "boltgun",
-          "plague-knives"
+          "plague-knives",
+          "boltgun"
         ]
       },
       "plague-marine-w-plague-spewer": {
@@ -15916,9 +15688,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "plague-knives",
           "boltgun",
-          "icon-of-despair",
-          "plague-knives"
+          "icon-of-despair"
         ]
       },
       "plague-marine-w-meltagun": {
@@ -15937,8 +15709,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "meltagun",
-          "plague-knives"
+          "plague-knives",
+          "meltagun"
         ]
       },
       "plague-marine-w-plasma-gun": {
@@ -15957,8 +15729,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-gun",
-          "plague-knives"
+          "plague-knives",
+          "plasma-gun"
         ]
       },
       "plague-marine-w-plague-belcher": {
@@ -15977,8 +15749,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "plague-belcher",
-          "plague-knives"
+          "plague-knives",
+          "plague-belcher"
         ]
       }
     },
@@ -16932,22 +16704,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-balesword"
-            ]
-          },
-          {
-            "id": "wargear-balesword",
-            "description": "Wargear: Balesword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "balesword"
@@ -18829,44 +18586,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-hellstrike-missile-battery",
-            "description": "Wargear: Hellstrike missile battery",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-heavy-bolter",
           "twin-lascannon",
@@ -20292,22 +20012,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-plasma-pistol",
-            "description": "Wargear: Plasma pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-plasma-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "plasma-pistol",
           "close-combat-weapon"
@@ -21483,43 +21188,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
-            "id": "wargear-scorpius-multi-launcher",
-            "description": "Wargear: Scorpius multi-launcher",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "scorpius-multi-launcher"
         ]
       }
@@ -21627,32 +21307,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-xiphon-missile-battery",
-            "description": "Wargear: Xiphon missile battery",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-lascannon",
           "armoured-hull",

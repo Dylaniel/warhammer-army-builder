@@ -94,28 +94,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-twin-big-shoota",
-            "description": "Wargear: Twin big shoota",
-            "exclusiveWith": [
-              "wargear-wing-missiles",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
             "id": "wargear-wing-missiles",
             "description": "Wargear: Wing missiles",
-            "exclusiveWith": [
-              "wargear-twin-big-shoota",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-big-shoota",
-              "wargear-wing-missiles"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -1134,32 +1115,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-beastchoppa",
-            "description": "Wargear: Beastchoppa",
-            "exclusiveWith": [
-              "wargear-beast-snagga-klaw",
-              "wargear-shoota"
-            ]
-          },
-          {
-            "id": "wargear-beast-snagga-klaw",
-            "description": "Wargear: Beast Snagga klaw",
-            "exclusiveWith": [
-              "wargear-beastchoppa",
-              "wargear-shoota"
-            ]
-          },
-          {
-            "id": "wargear-shoota",
-            "description": "Wargear: Shoota",
-            "exclusiveWith": [
-              "wargear-beastchoppa",
-              "wargear-beast-snagga-klaw"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "beastchoppa",
           "beast-snagga-klaw",
@@ -1872,22 +1828,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapons",
-            "description": "Wargear: Close combat weapons",
-            "exclusiveWith": [
-              "wargear-kannon"
-            ]
-          },
-          {
-            "id": "wargear-kannon",
-            "description": "Wargear: Kannon",
-            "exclusiveWith": [
-              "wargear-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapons",
           "kannon"
@@ -1907,22 +1848,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapons",
-            "description": "Wargear: Close combat weapons",
-            "exclusiveWith": [
-              "wargear-lobba"
-            ]
-          },
-          {
-            "id": "wargear-lobba",
-            "description": "Wargear: Lobba",
-            "exclusiveWith": [
-              "wargear-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapons",
           "lobba"
@@ -1942,22 +1868,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapons",
-            "description": "Wargear: Close combat weapons",
-            "exclusiveWith": [
-              "wargear-zzap-gun"
-            ]
-          },
-          {
-            "id": "wargear-zzap-gun",
-            "description": "Wargear: Zzap gun",
-            "exclusiveWith": [
-              "wargear-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapons",
           "zzap-gun"
@@ -5589,32 +5500,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-big-shoota",
-            "description": "Wargear: Big shoota",
-            "exclusiveWith": [
-              "wargear-twin-supa-shoota",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
-            "id": "wargear-twin-supa-shoota",
-            "description": "Wargear: Twin supa-shoota",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-twin-supa-shoota"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "big-shoota",
           "twin-supa-shoota",
@@ -5737,44 +5623,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-big-shoota",
-            "description": "Wargear: Big shoota",
-            "exclusiveWith": [
-              "wargear-grot-blasta",
-              "wargear-spiked-wheels",
-              "wargear-mek-speshul"
-            ]
-          },
-          {
-            "id": "wargear-grot-blasta",
-            "description": "Wargear: Grot blasta",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-spiked-wheels",
-              "wargear-mek-speshul"
-            ]
-          },
-          {
-            "id": "wargear-spiked-wheels",
-            "description": "Wargear: Spiked wheels",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-grot-blasta",
-              "wargear-mek-speshul"
-            ]
-          },
-          {
-            "id": "wargear-mek-speshul",
-            "description": "Wargear: Mek speshul",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-grot-blasta",
-              "wargear-spiked-wheels"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "big-shoota",
           "grot-blasta",
@@ -8443,32 +8292,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-deffkilla-boomstikks",
-            "description": "Wargear: Deffkilla boomstikks",
-            "exclusiveWith": [
-              "wargear-killa-jet",
-              "wargear-snagga-klaw"
-            ]
-          },
-          {
-            "id": "wargear-killa-jet",
-            "description": "Wargear: Killa jet",
-            "exclusiveWith": [
-              "wargear-deffkilla-boomstikks",
-              "wargear-snagga-klaw"
-            ]
-          },
-          {
-            "id": "wargear-snagga-klaw",
-            "description": "Wargear: Snagga klaw",
-            "exclusiveWith": [
-              "wargear-deffkilla-boomstikks",
-              "wargear-killa-jet"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "deffkilla-boomstikks",
           "killa-jet",
@@ -8590,32 +8414,7 @@
         },
         "minQuantity": 2,
         "maxQuantity": 6,
-        "availableOptions": [
-          {
-            "id": "wargear-kopta-rokkits",
-            "description": "Wargear: Kopta rokkits",
-            "exclusiveWith": [
-              "wargear-slugga",
-              "wargear-spinnin-blades"
-            ]
-          },
-          {
-            "id": "wargear-slugga",
-            "description": "Wargear: Slugga",
-            "exclusiveWith": [
-              "wargear-kopta-rokkits",
-              "wargear-spinnin-blades"
-            ]
-          },
-          {
-            "id": "wargear-spinnin-blades",
-            "description": "Wargear: Spinnin’ blades",
-            "exclusiveWith": [
-              "wargear-kopta-rokkits",
-              "wargear-slugga"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kopta-rokkits",
           "slugga",
@@ -8636,32 +8435,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-kustom-mega-blasta",
-            "description": "Wargear: Kustom mega-blasta",
-            "exclusiveWith": [
-              "wargear-slugga",
-              "wargear-spinnin-blades"
-            ]
-          },
-          {
-            "id": "wargear-slugga",
-            "description": "Wargear: Slugga",
-            "exclusiveWith": [
-              "wargear-kustom-mega-blasta",
-              "wargear-spinnin-blades"
-            ]
-          },
-          {
-            "id": "wargear-spinnin-blades",
-            "description": "Wargear: Spinnin’ blades",
-            "exclusiveWith": [
-              "wargear-kustom-mega-blasta",
-              "wargear-slugga"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kustom-mega-blasta",
           "slugga",
@@ -9574,58 +9348,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-rokkit-launcha",
-            "description": "Wargear: Rokkit launcha",
-            "exclusiveWith": [
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-deffstorm-mega-shoota",
-              "wargear-klaw-of-gork"
-            ]
-          },
-          {
-            "id": "wargear-skorcha",
-            "description": "Wargear: Skorcha",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha",
-              "wargear-twin-big-shoota",
-              "wargear-deffstorm-mega-shoota",
-              "wargear-klaw-of-gork"
-            ]
-          },
-          {
-            "id": "wargear-twin-big-shoota",
-            "description": "Wargear: Twin big shoota",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha",
-              "wargear-skorcha",
-              "wargear-deffstorm-mega-shoota",
-              "wargear-klaw-of-gork"
-            ]
-          },
-          {
-            "id": "wargear-deffstorm-mega-shoota",
-            "description": "Wargear: Deffstorm mega-shoota",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha",
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-klaw-of-gork"
-            ]
-          },
-          {
-            "id": "wargear-klaw-of-gork",
-            "description": "Wargear: Klaw of Gork",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha",
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-deffstorm-mega-shoota"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "rokkit-launcha",
           "skorcha",
@@ -9853,22 +9576,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-spiked-wheel",
-            "description": "Wargear: Spiked wheel",
-            "exclusiveWith": [
-              "wargear-grot-guided-bomms"
-            ]
-          },
-          {
-            "id": "wargear-grot-guided-bomms",
-            "description": "Wargear: Grot-guided bomms",
-            "exclusiveWith": [
-              "wargear-spiked-wheel"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "spiked-wheel",
           "grot-guided-bomms"
@@ -10234,22 +9942,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 8,
-        "availableOptions": [
-          {
-            "id": "wargear-grot-tank-shoota",
-            "description": "Wargear: Grot tank shoota",
-            "exclusiveWith": [
-              "wargear-ramshackle-hull"
-            ]
-          },
-          {
-            "id": "wargear-ramshackle-hull",
-            "description": "Wargear: Ramshackle hull",
-            "exclusiveWith": [
-              "wargear-grot-tank-shoota"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grot-tank-shoota",
           "ramshackle-hull"
@@ -10269,22 +9962,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 8,
-        "availableOptions": [
-          {
-            "id": "wargear-grotzooka",
-            "description": "Wargear: Grotzooka",
-            "exclusiveWith": [
-              "wargear-ramshackle-hull"
-            ]
-          },
-          {
-            "id": "wargear-ramshackle-hull",
-            "description": "Wargear: Ramshackle hull",
-            "exclusiveWith": [
-              "wargear-grotzooka"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grotzooka",
           "ramshackle-hull"
@@ -10304,22 +9982,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 8,
-        "availableOptions": [
-          {
-            "id": "wargear-kustom-mega-blasta",
-            "description": "Wargear: Kustom mega-blasta",
-            "exclusiveWith": [
-              "wargear-ramshackle-hull"
-            ]
-          },
-          {
-            "id": "wargear-ramshackle-hull",
-            "description": "Wargear: Ramshackle hull",
-            "exclusiveWith": [
-              "wargear-kustom-mega-blasta"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kustom-mega-blasta",
           "ramshackle-hull"
@@ -10339,22 +10002,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 8,
-        "availableOptions": [
-          {
-            "id": "wargear-ramshackle-hull",
-            "description": "Wargear: Ramshackle hull",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha"
-            ]
-          },
-          {
-            "id": "wargear-rokkit-launcha",
-            "description": "Wargear: Rokkit launcha",
-            "exclusiveWith": [
-              "wargear-ramshackle-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "ramshackle-hull",
           "rokkit-launcha"
@@ -10374,22 +10022,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 8,
-        "availableOptions": [
-          {
-            "id": "wargear-skorcha",
-            "description": "Wargear: Skorcha",
-            "exclusiveWith": [
-              "wargear-ramshackle-hull"
-            ]
-          },
-          {
-            "id": "wargear-ramshackle-hull",
-            "description": "Wargear: Ramshackle hull",
-            "exclusiveWith": [
-              "wargear-skorcha"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "skorcha",
           "ramshackle-hull"
@@ -11343,58 +10976,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-eavy-lobba",
-            "description": "Wargear: ’Eavy lobba",
-            "exclusiveWith": [
-              "wargear-butcha-boyz",
-              "wargear-savage-horns-and-hooves",
-              "wargear-saw-blades",
-              "wargear-stikka-kannon"
-            ]
-          },
-          {
-            "id": "wargear-butcha-boyz",
-            "description": "Wargear: Butcha boyz",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-savage-horns-and-hooves",
-              "wargear-saw-blades",
-              "wargear-stikka-kannon"
-            ]
-          },
-          {
-            "id": "wargear-savage-horns-and-hooves",
-            "description": "Wargear: Savage horns and hooves",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-butcha-boyz",
-              "wargear-saw-blades",
-              "wargear-stikka-kannon"
-            ]
-          },
-          {
-            "id": "wargear-saw-blades",
-            "description": "Wargear: Saw blades",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-butcha-boyz",
-              "wargear-savage-horns-and-hooves",
-              "wargear-stikka-kannon"
-            ]
-          },
-          {
-            "id": "wargear-stikka-kannon",
-            "description": "Wargear: Stikka kannon",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-butcha-boyz",
-              "wargear-savage-horns-and-hooves",
-              "wargear-saw-blades"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "eavy-lobba",
           "butcha-boyz",
@@ -11984,74 +11566,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-eavy-lobba",
-            "description": "Wargear: ’Eavy lobba",
-            "exclusiveWith": [
-              "wargear-butcha-boyz",
-              "wargear-savage-horns-and-hooves",
-              "wargear-saw-blades",
-              "wargear-stikka-kannon",
-              "wargear-wurrtower"
-            ]
-          },
-          {
-            "id": "wargear-butcha-boyz",
-            "description": "Wargear: Butcha boyz",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-savage-horns-and-hooves",
-              "wargear-saw-blades",
-              "wargear-stikka-kannon",
-              "wargear-wurrtower"
-            ]
-          },
-          {
-            "id": "wargear-savage-horns-and-hooves",
-            "description": "Wargear: Savage horns and hooves",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-butcha-boyz",
-              "wargear-saw-blades",
-              "wargear-stikka-kannon",
-              "wargear-wurrtower"
-            ]
-          },
-          {
-            "id": "wargear-saw-blades",
-            "description": "Wargear: Saw blades",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-butcha-boyz",
-              "wargear-savage-horns-and-hooves",
-              "wargear-stikka-kannon",
-              "wargear-wurrtower"
-            ]
-          },
-          {
-            "id": "wargear-stikka-kannon",
-            "description": "Wargear: Stikka kannon",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-butcha-boyz",
-              "wargear-savage-horns-and-hooves",
-              "wargear-saw-blades",
-              "wargear-wurrtower"
-            ]
-          },
-          {
-            "id": "wargear-wurrtower",
-            "description": "Wargear: Wurrtower",
-            "exclusiveWith": [
-              "wargear-eavy-lobba",
-              "wargear-butcha-boyz",
-              "wargear-savage-horns-and-hooves",
-              "wargear-saw-blades",
-              "wargear-stikka-kannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "eavy-lobba",
           "butcha-boyz",
@@ -12343,22 +11858,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 6,
-        "availableOptions": [
-          {
-            "id": "wargear-kan-klaw",
-            "description": "Wargear: Kan klaw",
-            "exclusiveWith": [
-              "wargear-kan-shoota"
-            ]
-          },
-          {
-            "id": "wargear-kan-shoota",
-            "description": "Wargear: Kan shoota",
-            "exclusiveWith": [
-              "wargear-kan-klaw"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kan-klaw",
           "kan-shoota"
@@ -12378,22 +11878,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 6,
-        "availableOptions": [
-          {
-            "id": "wargear-grotzooka",
-            "description": "Wargear: Grotzooka",
-            "exclusiveWith": [
-              "wargear-kan-klaw"
-            ]
-          },
-          {
-            "id": "wargear-kan-klaw",
-            "description": "Wargear: Kan klaw",
-            "exclusiveWith": [
-              "wargear-grotzooka"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grotzooka",
           "kan-klaw"
@@ -12413,22 +11898,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 6,
-        "availableOptions": [
-          {
-            "id": "wargear-kan-klaw",
-            "description": "Wargear: Kan klaw",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha"
-            ]
-          },
-          {
-            "id": "wargear-rokkit-launcha",
-            "description": "Wargear: Rokkit launcha",
-            "exclusiveWith": [
-              "wargear-kan-klaw"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kan-klaw",
           "rokkit-launcha"
@@ -12448,22 +11918,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 6,
-        "availableOptions": [
-          {
-            "id": "wargear-kan-klaw",
-            "description": "Wargear: Kan klaw",
-            "exclusiveWith": [
-              "wargear-skorcha"
-            ]
-          },
-          {
-            "id": "wargear-skorcha",
-            "description": "Wargear: Skorcha",
-            "exclusiveWith": [
-              "wargear-kan-klaw"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kan-klaw",
           "skorcha"
@@ -12920,44 +12375,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-grot-blasta",
-            "description": "Wargear: Grot blasta",
-            "exclusiveWith": [
-              "wargear-spiked-wheels",
-              "wargear-burna-exhausts",
-              "wargear-rivet-kannon"
-            ]
-          },
-          {
-            "id": "wargear-spiked-wheels",
-            "description": "Wargear: Spiked wheels",
-            "exclusiveWith": [
-              "wargear-grot-blasta",
-              "wargear-burna-exhausts",
-              "wargear-rivet-kannon"
-            ]
-          },
-          {
-            "id": "wargear-burna-exhausts",
-            "description": "Wargear: Burna exhausts",
-            "exclusiveWith": [
-              "wargear-grot-blasta",
-              "wargear-spiked-wheels",
-              "wargear-rivet-kannon"
-            ]
-          },
-          {
-            "id": "wargear-rivet-kannon",
-            "description": "Wargear: Rivet kannon",
-            "exclusiveWith": [
-              "wargear-grot-blasta",
-              "wargear-spiked-wheels",
-              "wargear-burna-exhausts"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grot-blasta",
           "spiked-wheels",
@@ -14024,44 +13442,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-big-shoota",
-            "description": "Wargear: Twin big shoota",
-            "exclusiveWith": [
-              "wargear-nose-drill",
-              "wargear-rokkit-cannon",
-              "wargear-wing-missiles"
-            ]
-          },
-          {
-            "id": "wargear-nose-drill",
-            "description": "Wargear: Nose drill",
-            "exclusiveWith": [
-              "wargear-twin-big-shoota",
-              "wargear-rokkit-cannon",
-              "wargear-wing-missiles"
-            ]
-          },
-          {
-            "id": "wargear-rokkit-cannon",
-            "description": "Wargear: Rokkit cannon",
-            "exclusiveWith": [
-              "wargear-twin-big-shoota",
-              "wargear-nose-drill",
-              "wargear-wing-missiles"
-            ]
-          },
-          {
-            "id": "wargear-wing-missiles",
-            "description": "Wargear: Wing missiles",
-            "exclusiveWith": [
-              "wargear-twin-big-shoota",
-              "wargear-nose-drill",
-              "wargear-rokkit-cannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-big-shoota",
           "nose-drill",
@@ -14787,22 +14168,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-grot-crew",
-            "description": "Wargear: Grot crew",
-            "exclusiveWith": [
-              "wargear-smasha-gun"
-            ]
-          },
-          {
-            "id": "wargear-smasha-gun",
-            "description": "Wargear: Smasha gun",
-            "exclusiveWith": [
-              "wargear-grot-crew"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grot-crew",
           "smasha-gun"
@@ -14822,22 +14188,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-grot-crew",
-            "description": "Wargear: Grot crew",
-            "exclusiveWith": [
-              "wargear-bubblechukka"
-            ]
-          },
-          {
-            "id": "wargear-bubblechukka",
-            "description": "Wargear: Bubblechukka",
-            "exclusiveWith": [
-              "wargear-grot-crew"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grot-crew",
           "bubblechukka"
@@ -14857,22 +14208,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-grot-crew",
-            "description": "Wargear: Grot crew",
-            "exclusiveWith": [
-              "wargear-kustom-mega-kannon"
-            ]
-          },
-          {
-            "id": "wargear-kustom-mega-kannon",
-            "description": "Wargear: Kustom mega-kannon",
-            "exclusiveWith": [
-              "wargear-grot-crew"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grot-crew",
           "kustom-mega-kannon"
@@ -14892,22 +14228,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-grot-crew",
-            "description": "Wargear: Grot crew",
-            "exclusiveWith": [
-              "wargear-traktor-kannon"
-            ]
-          },
-          {
-            "id": "wargear-traktor-kannon",
-            "description": "Wargear: Traktor kannon",
-            "exclusiveWith": [
-              "wargear-grot-crew"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grot-crew",
           "traktor-kannon"
@@ -15292,58 +14613,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-kustom-mega-blasta",
-            "description": "Wargear: Kustom mega-blasta",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha",
-              "wargear-twin-big-shoota",
-              "wargear-klaw-of-mork",
-              "wargear-kustom-mega-zappa"
-            ]
-          },
-          {
-            "id": "wargear-rokkit-launcha",
-            "description": "Wargear: Rokkit launcha",
-            "exclusiveWith": [
-              "wargear-kustom-mega-blasta",
-              "wargear-twin-big-shoota",
-              "wargear-klaw-of-mork",
-              "wargear-kustom-mega-zappa"
-            ]
-          },
-          {
-            "id": "wargear-twin-big-shoota",
-            "description": "Wargear: Twin big shoota",
-            "exclusiveWith": [
-              "wargear-kustom-mega-blasta",
-              "wargear-rokkit-launcha",
-              "wargear-klaw-of-mork",
-              "wargear-kustom-mega-zappa"
-            ]
-          },
-          {
-            "id": "wargear-klaw-of-mork",
-            "description": "Wargear: Klaw of Mork",
-            "exclusiveWith": [
-              "wargear-kustom-mega-blasta",
-              "wargear-rokkit-launcha",
-              "wargear-twin-big-shoota",
-              "wargear-kustom-mega-zappa"
-            ]
-          },
-          {
-            "id": "wargear-kustom-mega-zappa",
-            "description": "Wargear: Kustom mega-zappa",
-            "exclusiveWith": [
-              "wargear-kustom-mega-blasta",
-              "wargear-rokkit-launcha",
-              "wargear-twin-big-shoota",
-              "wargear-klaw-of-mork"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kustom-mega-blasta",
           "rokkit-launcha",
@@ -15994,22 +15264,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-kustom-shoota",
-            "description": "Wargear: Kustom shoota",
-            "exclusiveWith": [
-              "wargear-waaagh-banner"
-            ]
-          },
-          {
-            "id": "wargear-waaagh-banner",
-            "description": "Wargear: Waaagh! banner",
-            "exclusiveWith": [
-              "wargear-kustom-shoota"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "kustom-shoota",
           "waaagh-banner"
@@ -16404,6 +15659,11 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [
+          {
+            "id": "slugga-slugga",
+            "description": "Slugga: Slugga",
+            "exclusiveWith": []
+          },
           {
             "id": "choppa-choppa",
             "description": "Choppa: Choppa",
@@ -17000,7 +16260,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "grot-orderly-grot-orderly",
+            "description": "Grot Orderly: Grot orderly",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "beast-snagga-klaw"
         ]
@@ -17538,7 +16804,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "grot-orderly-grot-orderly",
+            "description": "Grot Orderly: Grot orderly",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "urty-syringe",
           "power-klaw"
@@ -18229,32 +17501,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-saw-blades",
-            "description": "Wargear: Saw blades",
-            "exclusiveWith": [
-              "wargear-sawn-off-shotgun",
-              "wargear-squig-launchas"
-            ]
-          },
-          {
-            "id": "wargear-sawn-off-shotgun",
-            "description": "Wargear: Sawn-off shotgun",
-            "exclusiveWith": [
-              "wargear-saw-blades",
-              "wargear-squig-launchas"
-            ]
-          },
-          {
-            "id": "wargear-squig-launchas",
-            "description": "Wargear: Squig launchas",
-            "exclusiveWith": [
-              "wargear-saw-blades",
-              "wargear-sawn-off-shotgun"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "saw-blades",
           "sawn-off-shotgun",
@@ -18363,32 +17610,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-rokkit-launcha",
-            "description": "Wargear: Rokkit launcha",
-            "exclusiveWith": [
-              "wargear-saw-blades",
-              "wargear-kustom-shokk-rifle"
-            ]
-          },
-          {
-            "id": "wargear-saw-blades",
-            "description": "Wargear: Saw blades",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha",
-              "wargear-kustom-shokk-rifle"
-            ]
-          },
-          {
-            "id": "wargear-kustom-shokk-rifle",
-            "description": "Wargear: Kustom shokk rifle",
-            "exclusiveWith": [
-              "wargear-rokkit-launcha",
-              "wargear-saw-blades"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "rokkit-launcha",
           "saw-blades",
@@ -18607,7 +17829,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "kannon-kannon",
+            "description": "Kannon: Kannon",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "gorin-horns"
         ]
@@ -18967,92 +18195,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-big-shoota",
-            "description": "Wargear: Big shoota",
-            "exclusiveWith": [
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-deffkannon",
-              "wargear-mega-choppa",
-              "wargear-supa-gatler",
-              "wargear-supa-rokkits"
-            ]
-          },
-          {
-            "id": "wargear-skorcha",
-            "description": "Wargear: Skorcha",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-twin-big-shoota",
-              "wargear-deffkannon",
-              "wargear-mega-choppa",
-              "wargear-supa-gatler",
-              "wargear-supa-rokkits"
-            ]
-          },
-          {
-            "id": "wargear-twin-big-shoota",
-            "description": "Wargear: Twin big shoota",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-skorcha",
-              "wargear-deffkannon",
-              "wargear-mega-choppa",
-              "wargear-supa-gatler",
-              "wargear-supa-rokkits"
-            ]
-          },
-          {
-            "id": "wargear-deffkannon",
-            "description": "Wargear: Deffkannon",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-mega-choppa",
-              "wargear-supa-gatler",
-              "wargear-supa-rokkits"
-            ]
-          },
-          {
-            "id": "wargear-mega-choppa",
-            "description": "Wargear: Mega-choppa",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-deffkannon",
-              "wargear-supa-gatler",
-              "wargear-supa-rokkits"
-            ]
-          },
-          {
-            "id": "wargear-supa-gatler",
-            "description": "Wargear: Supa-gatler",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-deffkannon",
-              "wargear-mega-choppa",
-              "wargear-supa-rokkits"
-            ]
-          },
-          {
-            "id": "wargear-supa-rokkits",
-            "description": "Wargear: Supa-rokkits",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-skorcha",
-              "wargear-twin-big-shoota",
-              "wargear-deffkannon",
-              "wargear-mega-choppa",
-              "wargear-supa-gatler"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "big-shoota",
           "skorcha",
@@ -19527,28 +18670,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-big-shoota",
-            "description": "Wargear: Big shoota",
-            "exclusiveWith": [
-              "wargear-wreckin-ball",
-              "wargear-spiked-wheel"
-            ]
-          },
-          {
             "id": "wargear-wreckin-ball",
             "description": "Wargear: Wreckin' ball",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-spiked-wheel"
-            ]
-          },
-          {
-            "id": "wargear-spiked-wheel",
-            "description": "Wargear: Spiked wheel",
-            "exclusiveWith": [
-              "wargear-big-shoota",
-              "wargear-wreckin-ball"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -21109,6 +20233,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
+            "id": "attack-squig-attack-squig",
+            "description": "Attack Squig: Attack squig",
+            "exclusiveWith": []
+          },
+          {
             "id": "big-choppa-big-choppa",
             "description": "Big Choppa: Big choppa",
             "exclusiveWith": [
@@ -21660,22 +20789,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-uge-choppa",
-            "description": "Wargear: ’Uge choppa",
-            "exclusiveWith": [
-              "wargear-big-shoota"
-            ]
-          },
-          {
-            "id": "wargear-big-shoota",
-            "description": "Wargear: Big shoota",
-            "exclusiveWith": [
-              "wargear-uge-choppa"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "uge-choppa",
           "big-shoota"
@@ -23329,16 +22443,12 @@
           {
             "id": "wargear-options-blastajet-force-field",
             "description": "Wargear Options: Blastajet Force Field",
-            "exclusiveWith": [
-              "wargear-options-twin-supa-shoota"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-options-twin-supa-shoota",
             "description": "Wargear Options: Twin supa-shoota",
-            "exclusiveWith": [
-              "wargear-options-blastajet-force-field"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -24031,22 +23141,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-weirdboy-staff",
-            "description": "Wargear: Weirdboy staff",
-            "exclusiveWith": [
-              "wargear-eadbanger"
-            ]
-          },
-          {
-            "id": "wargear-eadbanger",
-            "description": "Wargear: ’Eadbanger",
-            "exclusiveWith": [
-              "wargear-weirdboy-staff"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "weirdboy-staff",
           "eadbanger"
@@ -24595,22 +23690,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-eyez-of-mork",
-            "description": "Wargear: Eyez of Mork",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-eyez-of-mork"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "eyez-of-mork",
           "close-combat-weapon"

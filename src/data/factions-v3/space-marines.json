@@ -6507,32 +6507,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-reductor-pistol"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol",
-              "wargear-reductor-pistol"
-            ]
-          },
-          {
-            "id": "wargear-reductor-pistol",
-            "description": "Wargear: Reductor Pistol",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol",
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "absolvor-bolt-pistol",
           "close-combat-weapon",
@@ -8014,22 +7989,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "absolvor-bolt-pistol",
           "close-combat-weapon"
@@ -9524,32 +9484,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-astartes-chainsword",
-            "description": "Wargear: Astartes Chainsword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-twin-boltgun"
-            ]
-          },
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-astartes-chainsword",
-              "wargear-twin-boltgun"
-            ]
-          },
-          {
-            "id": "wargear-twin-boltgun",
-            "description": "Wargear: Twin boltgun",
-            "exclusiveWith": [
-              "wargear-astartes-chainsword",
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "astartes-chainsword",
           "bolt-pistol",
@@ -11854,44 +11789,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-storm-bolter",
-            "description": "Wargear: Twin Storm Bolter",
-            "exclusiveWith": [
-              "wargear-armoured-feet",
-              "wargear-ballistus-lascannon",
-              "wargear-ballistus-missile-launcher"
-            ]
-          },
-          {
-            "id": "wargear-armoured-feet",
-            "description": "Wargear: Armoured Feet",
-            "exclusiveWith": [
-              "wargear-twin-storm-bolter",
-              "wargear-ballistus-lascannon",
-              "wargear-ballistus-missile-launcher"
-            ]
-          },
-          {
-            "id": "wargear-ballistus-lascannon",
-            "description": "Wargear: Ballistus Lascannon",
-            "exclusiveWith": [
-              "wargear-twin-storm-bolter",
-              "wargear-armoured-feet",
-              "wargear-ballistus-missile-launcher"
-            ]
-          },
-          {
-            "id": "wargear-ballistus-missile-launcher",
-            "description": "Wargear: Ballistus Missile Launcher",
-            "exclusiveWith": [
-              "wargear-twin-storm-bolter",
-              "wargear-armoured-feet",
-              "wargear-ballistus-lascannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-storm-bolter",
           "armoured-feet",
@@ -14115,22 +14013,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-heavy-bolt-pistol",
-            "description": "Wargear: Heavy Bolt Pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-heavy-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "heavy-bolt-pistol",
           "close-combat-weapon"
@@ -14643,32 +14526,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-firefury-missile-batteries",
-              "wargear-twin-magna-melta"
-            ]
-          },
-          {
-            "id": "wargear-firefury-missile-batteries",
-            "description": "Wargear: Firefury Missile Batteries",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-magna-melta"
-            ]
-          },
-          {
-            "id": "wargear-twin-magna-melta",
-            "description": "Wargear: Twin Magna-Melta",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-firefury-missile-batteries"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-hull",
           "firefury-missile-batteries",
@@ -19351,32 +19209,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-instigator-bolt-carbine",
-              "wargear-combat-knife"
-            ]
-          },
-          {
-            "id": "wargear-instigator-bolt-carbine",
-            "description": "Wargear: Instigator Bolt Carbine",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-combat-knife"
-            ]
-          },
-          {
-            "id": "wargear-combat-knife",
-            "description": "Wargear: Combat Knife",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-instigator-bolt-carbine"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "instigator-bolt-carbine",
@@ -26179,7 +26012,732 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "weapons-twin-bolt-rifle",
+            "description": "Weapons: Twin bolt rifle",
+            "exclusiveWith": []
+          },
+          {
+            "id": "weapons-teeth-and-claws",
+            "description": "Weapons: Teeth and claws",
+            "exclusiveWith": []
+          },
+          {
+            "id": "ranged-weapons-combi-weapon",
+            "description": "Ranged Weapons: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-master-crafted-bolter",
+            "description": "Ranged Weapons: Master-crafted bolter",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-smite",
+            "description": "Ranged Weapons: Smite",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-storm-bolter",
+            "description": "Ranged Weapons: Storm bolter",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-forge-bolter",
+            "description": "Ranged Weapons: Forge bolter",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-master-crafted-bolt-carbine",
+            "description": "Ranged Weapons: Master-crafted bolt carbine",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-master-crafted-heavy-bolt-rifle",
+            "description": "Ranged Weapons: Master-crafted heavy bolt rifle",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-angelus-boltgun",
+            "description": "Ranged Weapons: Angelus boltgun",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-pyreblaster",
+            "description": "Ranged Weapons: Pyreblaster",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-stormfrag-auto-launcher",
+            "description": "Ranged Weapons: Stormfrag auto-launcher",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster"
+            ]
+          },
+          {
+            "id": "ravenwing-weapons-plasma-talon",
+            "description": "Ravenwing Weapons: Plasma talon",
+            "exclusiveWith": [
+              "ravenwing-weapons-astartes-grenade-launcher"
+            ]
+          },
+          {
+            "id": "ravenwing-weapons-astartes-grenade-launcher",
+            "description": "Ravenwing Weapons: Astartes Grenade Launcher",
+            "exclusiveWith": [
+              "ravenwing-weapons-plasma-talon"
+            ]
+          },
+          {
+            "id": "pistols-absolvor-bolt-pistol",
+            "description": "Pistols: Absolvor bolt pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-bolt-pistol",
+            "description": "Pistols: Bolt pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-hand-flamer",
+            "description": "Pistols: Hand flamer",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-heavy-bolt-pistol",
+            "description": "Pistols: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-plasma-pistol",
+            "description": "Pistols: Plasma pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-boltstorm-gauntlet",
+            "description": "Pistols: Boltstorm gauntlet",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-grav-pistol",
+            "description": "Pistols: Grav pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-neo-volkite-pistol",
+            "description": "Pistols: Neo-volkite pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-pyre-pistol",
+            "description": "Pistols: Pyre pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-helfrost-pistol",
+            "description": "Pistols: Helfrost pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-inferno-pistol",
+            "description": "Pistols: Inferno Pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol"
+            ]
+          },
+          {
+            "id": "melee-weapons-close-combat-weapon",
+            "description": "Melee Weapons: Close combat weapon",
+            "exclusiveWith": [
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-crozius-arcanum",
+            "description": "Melee Weapons: Crozius arcanum",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-force-weapon",
+            "description": "Melee Weapons: Force weapon",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-omnissian-power-axe",
+            "description": "Melee Weapons: Omnissian power axe",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-fist",
+            "description": "Melee Weapons: Power fist",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-servo-arm",
+            "description": "Melee Weapons: Servo-arm",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-master-crafted-power-weapon",
+            "description": "Melee Weapons: Master-crafted power weapon",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-master-crafted-chainsword",
+            "description": "Melee Weapons: Master-crafted chainsword",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-thunder-hammer",
+            "description": "Melee Weapons: Thunder hammer",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-twin-lightning-claws",
+            "description": "Melee Weapons: Twin lightning claws",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-calibanite-greatsword",
+            "description": "Melee Weapons: Calibanite greatsword",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-great-weapon-of-the-unforgiven",
+            "description": "Melee Weapons: Great weapon of the Unforgiven",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-relic-weapon",
+            "description": "Melee Weapons: Relic weapon",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-encarmine-blade",
+            "description": "Melee Weapons: Encarmine blade",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-encarmine-spear",
+            "description": "Melee Weapons: Encarmine spear",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-eviscerator",
+            "description": "Melee Weapons: Eviscerator",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-black-sword",
+            "description": "Melee Weapons: Black Sword",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator"
+            ]
+          }
+        ],
         "equippedWargear": []
       }
     },
@@ -27661,22 +28219,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-crozius-arcanum"
-            ]
-          },
-          {
-            "id": "wargear-crozius-arcanum",
-            "description": "Wargear: Crozius arcanum",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "absolvor-bolt-pistol",
           "crozius-arcanum"
@@ -30683,32 +31226,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-crozius-arcanum",
-              "wargear-twin-bolt-rifle"
-            ]
-          },
-          {
-            "id": "wargear-crozius-arcanum",
-            "description": "Wargear: Crozius arcanum",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol",
-              "wargear-twin-bolt-rifle"
-            ]
-          },
-          {
-            "id": "wargear-twin-bolt-rifle",
-            "description": "Wargear: Twin bolt rifle",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol",
-              "wargear-crozius-arcanum"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "absolvor-bolt-pistol",
           "crozius-arcanum",
@@ -35563,32 +36081,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-twin-boltgun",
-              "wargear-master-crafted-power-weapon"
-            ]
-          },
-          {
-            "id": "wargear-twin-boltgun",
-            "description": "Wargear: Twin boltgun",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-master-crafted-power-weapon"
-            ]
-          },
-          {
-            "id": "wargear-master-crafted-power-weapon",
-            "description": "Wargear: Master-crafted Power Weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-twin-boltgun"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "twin-boltgun",
@@ -40300,54 +40793,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-icarus-rocket-pod",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-tempest-bolter",
-              "wargear-twin-heavy-onslaught-gatling-cannon"
-            ]
-          },
-          {
             "id": "wargear-icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-tempest-bolter",
-              "wargear-twin-heavy-onslaught-gatling-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-ironhail-heavy-stubber",
             "description": "Wargear: Ironhail Heavy Stubber",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-tempest-bolter",
-              "wargear-twin-heavy-onslaught-gatling-cannon"
-            ]
-          },
-          {
-            "id": "wargear-tempest-bolter",
-            "description": "Wargear: Tempest Bolter",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-twin-heavy-onslaught-gatling-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-onslaught-gatling-cannon",
-            "description": "Wargear: Twin Heavy Onslaught Gatling Cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-tempest-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -40523,54 +40976,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-icarus-rocket-pod",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-multi-melta",
-              "wargear-twin-las-talon"
-            ]
-          },
-          {
             "id": "wargear-icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-multi-melta",
-              "wargear-twin-las-talon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-ironhail-heavy-stubber",
             "description": "Wargear: Ironhail Heavy Stubber",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-multi-melta",
-              "wargear-twin-las-talon"
-            ]
-          },
-          {
-            "id": "wargear-multi-melta",
-            "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-twin-las-talon"
-            ]
-          },
-          {
-            "id": "wargear-twin-las-talon",
-            "description": "Wargear: Twin Las-talon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-ironhail-heavy-stubber",
-              "wargear-multi-melta"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -41252,40 +41665,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-skyspear-missile-launcher"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-skyspear-missile-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-skyspear-missile-launcher"
-            ]
-          },
-          {
-            "id": "wargear-skyspear-missile-launcher",
-            "description": "Wargear: Skyspear Missile Launcher",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -42786,32 +43173,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-disintegration-combi-gun",
-              "wargear-disintegration-pistol"
-            ]
-          },
-          {
-            "id": "wargear-disintegration-combi-gun",
-            "description": "Wargear: Disintegration Combi-gun",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-disintegration-pistol"
-            ]
-          },
-          {
-            "id": "wargear-disintegration-pistol",
-            "description": "Wargear: Disintegration Pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-disintegration-combi-gun"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "disintegration-combi-gun",
@@ -46344,22 +46706,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-executioner-relic-blade"
-            ]
-          },
-          {
-            "id": "wargear-executioner-relic-blade",
-            "description": "Wargear: Executioner Relic Blade",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "absolvor-bolt-pistol",
           "executioner-relic-blade"
@@ -47013,70 +47360,19 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-heavy-bolter",
-              "wargear-godhammer-lascannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-heavy-bolter",
-              "wargear-godhammer-lascannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-twin-heavy-bolter",
-              "wargear-godhammer-lascannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-heavy-bolter",
-              "wargear-godhammer-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-godhammer-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-godhammer-lascannon",
-            "description": "Wargear: Godhammer Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-heavy-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -47563,70 +47859,19 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-hurricane-bolter",
-            "description": "Wargear: Hurricane Bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -47846,88 +48091,24 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-combi-weapon",
-              "wargear-godhammer-lascannons",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-grav-cannon"
-            ]
-          },
-          {
             "id": "wargear-combi-weapon",
             "description": "Wargear: Combi-weapon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannons",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-grav-cannon"
-            ]
-          },
-          {
-            "id": "wargear-godhammer-lascannons",
-            "description": "Wargear: Godhammer Lascannons",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-combi-weapon",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-grav-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-combi-weapon",
-              "wargear-godhammer-lascannons",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-grav-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-combi-weapon",
-              "wargear-godhammer-lascannons",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-grav-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-combi-weapon",
-              "wargear-godhammer-lascannons",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-grav-cannon"
-            ]
-          },
-          {
-            "id": "wargear-grav-cannon",
-            "description": "Wargear: Grav-cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-combi-weapon",
-              "wargear-godhammer-lascannons",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -48109,54 +48290,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-godhammer-lascannons",
-              "wargear-helios-launcher",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
-            "id": "wargear-godhammer-lascannons",
-            "description": "Wargear: Godhammer Lascannons",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-helios-launcher",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
-            "id": "wargear-helios-launcher",
-            "description": "Wargear: Helios Launcher",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannons",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannons",
-              "wargear-helios-launcher",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-godhammer-lascannons",
-              "wargear-helios-launcher",
-              "wargear-hunter-killer-missile"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -48341,54 +48482,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-quad-heavy-bolter"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-quad-heavy-bolter"
-            ]
-          },
-          {
-            "id": "wargear-multi-melta",
-            "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-quad-heavy-bolter"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-quad-heavy-bolter"
-            ]
-          },
-          {
-            "id": "wargear-quad-heavy-bolter",
-            "description": "Wargear: Quad Heavy Bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -48825,70 +48926,19 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon",
-              "wargear-flamestorm-cannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon",
-              "wargear-flamestorm-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon",
-              "wargear-flamestorm-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon",
-              "wargear-flamestorm-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-flamestorm-cannon"
-            ]
-          },
-          {
-            "id": "wargear-flamestorm-cannon",
-            "description": "Wargear: Flamestorm Cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -49126,34 +49176,10 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-heavy-bolter",
-            "description": "Wargear: Heavy Bolter",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-cerberus-launcher"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-heavy-bolter",
-              "wargear-cerberus-launcher"
-            ]
-          },
-          {
-            "id": "wargear-cerberus-launcher",
-            "description": "Wargear: Cerberus Launcher",
-            "exclusiveWith": [
-              "wargear-heavy-bolter",
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "heavy-bolter",
+          "close-combat-weapon",
           "cerberus-launcher"
         ]
       }
@@ -49273,32 +49299,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-assault-cannon",
-            "description": "Wargear: Assault Cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-tempest-salvo-launcher"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-assault-cannon",
-              "wargear-tempest-salvo-launcher"
-            ]
-          },
-          {
-            "id": "wargear-tempest-salvo-launcher",
-            "description": "Wargear: Tempest Salvo Launcher",
-            "exclusiveWith": [
-              "wargear-assault-cannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "assault-cannon",
           "armoured-hull",
@@ -51411,32 +51412,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-force-weapon",
-              "wargear-smite"
-            ]
-          },
-          {
-            "id": "wargear-force-weapon",
-            "description": "Wargear: Force weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-smite"
-            ]
-          },
-          {
-            "id": "wargear-smite",
-            "description": "Wargear: Smite",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-force-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "force-weapon",
@@ -52950,32 +52926,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-force-weapon",
-              "wargear-smite"
-            ]
-          },
-          {
-            "id": "wargear-force-weapon",
-            "description": "Wargear: Force weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-smite"
-            ]
-          },
-          {
-            "id": "wargear-smite",
-            "description": "Wargear: Smite",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-force-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "force-weapon",
@@ -58877,7 +58828,732 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "weapons-twin-bolt-rifle",
+            "description": "Weapons: Twin bolt rifle",
+            "exclusiveWith": []
+          },
+          {
+            "id": "weapons-teeth-and-claws",
+            "description": "Weapons: Teeth and claws",
+            "exclusiveWith": []
+          },
+          {
+            "id": "ranged-weapons-combi-weapon",
+            "description": "Ranged Weapons: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-master-crafted-bolter",
+            "description": "Ranged Weapons: Master-crafted bolter",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-smite",
+            "description": "Ranged Weapons: Smite",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-storm-bolter",
+            "description": "Ranged Weapons: Storm bolter",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-forge-bolter",
+            "description": "Ranged Weapons: Forge bolter",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-master-crafted-bolt-carbine",
+            "description": "Ranged Weapons: Master-crafted bolt carbine",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-master-crafted-heavy-bolt-rifle",
+            "description": "Ranged Weapons: Master-crafted heavy bolt rifle",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-angelus-boltgun",
+            "description": "Ranged Weapons: Angelus boltgun",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-pyreblaster",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-pyreblaster",
+            "description": "Ranged Weapons: Pyreblaster",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-stormfrag-auto-launcher"
+            ]
+          },
+          {
+            "id": "ranged-weapons-stormfrag-auto-launcher",
+            "description": "Ranged Weapons: Stormfrag auto-launcher",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-master-crafted-bolter",
+              "ranged-weapons-smite",
+              "ranged-weapons-storm-bolter",
+              "ranged-weapons-forge-bolter",
+              "ranged-weapons-master-crafted-bolt-carbine",
+              "ranged-weapons-master-crafted-heavy-bolt-rifle",
+              "ranged-weapons-angelus-boltgun",
+              "ranged-weapons-pyreblaster"
+            ]
+          },
+          {
+            "id": "ravenwing-weapons-plasma-talon",
+            "description": "Ravenwing Weapons: Plasma talon",
+            "exclusiveWith": [
+              "ravenwing-weapons-astartes-grenade-launcher"
+            ]
+          },
+          {
+            "id": "ravenwing-weapons-astartes-grenade-launcher",
+            "description": "Ravenwing Weapons: Astartes Grenade Launcher",
+            "exclusiveWith": [
+              "ravenwing-weapons-plasma-talon"
+            ]
+          },
+          {
+            "id": "pistols-absolvor-bolt-pistol",
+            "description": "Pistols: Absolvor bolt pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-bolt-pistol",
+            "description": "Pistols: Bolt pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-hand-flamer",
+            "description": "Pistols: Hand flamer",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-heavy-bolt-pistol",
+            "description": "Pistols: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-plasma-pistol",
+            "description": "Pistols: Plasma pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-boltstorm-gauntlet",
+            "description": "Pistols: Boltstorm gauntlet",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-grav-pistol",
+            "description": "Pistols: Grav pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-neo-volkite-pistol",
+            "description": "Pistols: Neo-volkite pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-pyre-pistol",
+            "description": "Pistols: Pyre pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-helfrost-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-helfrost-pistol",
+            "description": "Pistols: Helfrost pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-inferno-pistol",
+            "description": "Pistols: Inferno Pistol",
+            "exclusiveWith": [
+              "pistols-absolvor-bolt-pistol",
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-heavy-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-boltstorm-gauntlet",
+              "pistols-grav-pistol",
+              "pistols-neo-volkite-pistol",
+              "pistols-pyre-pistol",
+              "pistols-helfrost-pistol"
+            ]
+          },
+          {
+            "id": "melee-weapons-close-combat-weapon",
+            "description": "Melee Weapons: Close combat weapon",
+            "exclusiveWith": [
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-crozius-arcanum",
+            "description": "Melee Weapons: Crozius arcanum",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-force-weapon",
+            "description": "Melee Weapons: Force weapon",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-omnissian-power-axe",
+            "description": "Melee Weapons: Omnissian power axe",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-fist",
+            "description": "Melee Weapons: Power fist",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-servo-arm",
+            "description": "Melee Weapons: Servo-arm",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-master-crafted-power-weapon",
+            "description": "Melee Weapons: Master-crafted power weapon",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-master-crafted-chainsword",
+            "description": "Melee Weapons: Master-crafted chainsword",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-thunder-hammer",
+            "description": "Melee Weapons: Thunder hammer",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-twin-lightning-claws",
+            "description": "Melee Weapons: Twin lightning claws",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-calibanite-greatsword",
+            "description": "Melee Weapons: Calibanite greatsword",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-great-weapon-of-the-unforgiven",
+            "description": "Melee Weapons: Great weapon of the Unforgiven",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-relic-weapon",
+            "description": "Melee Weapons: Relic weapon",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-encarmine-blade",
+            "description": "Melee Weapons: Encarmine blade",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-encarmine-spear",
+            "description": "Melee Weapons: Encarmine spear",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-eviscerator",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-eviscerator",
+            "description": "Melee Weapons: Eviscerator",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-black-sword"
+            ]
+          },
+          {
+            "id": "melee-weapons-black-sword",
+            "description": "Melee Weapons: Black Sword",
+            "exclusiveWith": [
+              "melee-weapons-close-combat-weapon",
+              "melee-weapons-crozius-arcanum",
+              "melee-weapons-force-weapon",
+              "melee-weapons-omnissian-power-axe",
+              "melee-weapons-power-fist",
+              "melee-weapons-servo-arm",
+              "melee-weapons-master-crafted-power-weapon",
+              "melee-weapons-master-crafted-chainsword",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws",
+              "melee-weapons-calibanite-greatsword",
+              "melee-weapons-great-weapon-of-the-unforgiven",
+              "melee-weapons-relic-weapon",
+              "melee-weapons-encarmine-blade",
+              "melee-weapons-encarmine-spear",
+              "melee-weapons-eviscerator"
+            ]
+          }
+        ],
         "equippedWargear": []
       }
     },
@@ -61974,32 +62650,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-master-crafted-scoped-bolt-carbine",
-              "wargear-paired-combat-blades"
-            ]
-          },
-          {
-            "id": "wargear-master-crafted-scoped-bolt-carbine",
-            "description": "Wargear: Master-crafted Scoped Bolt Carbine",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-paired-combat-blades"
-            ]
-          },
-          {
-            "id": "wargear-paired-combat-blades",
-            "description": "Wargear: Paired Combat Blades",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-master-crafted-scoped-bolt-carbine"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "master-crafted-scoped-bolt-carbine",
@@ -63488,22 +64139,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-combat-knife",
-            "description": "Wargear: Combat Knife",
-            "exclusiveWith": [
-              "wargear-master-crafted-special-issue-bolt-pistol"
-            ]
-          },
-          {
-            "id": "wargear-master-crafted-special-issue-bolt-pistol",
-            "description": "Wargear: Master-crafted Special Issue Bolt Pistol",
-            "exclusiveWith": [
-              "wargear-combat-knife"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "combat-knife",
           "master-crafted-special-issue-bolt-pistol"
@@ -65005,22 +65641,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-combi-weapon",
-            "description": "Wargear: Combi-weapon",
-            "exclusiveWith": [
-              "wargear-paired-combat-blades"
-            ]
-          },
-          {
-            "id": "wargear-paired-combat-blades",
-            "description": "Wargear: Paired Combat Blades",
-            "exclusiveWith": [
-              "wargear-combi-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "combi-weapon",
           "paired-combat-blades"
@@ -67718,22 +68339,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-master-crafted-power-weapon"
-            ]
-          },
-          {
-            "id": "wargear-master-crafted-power-weapon",
-            "description": "Wargear: Master-crafted Power Weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "master-crafted-power-weapon"
@@ -70405,28 +71011,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
-            "id": "wargear-storm-bolter",
-            "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -70598,28 +71185,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-twin-plasma-gun"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-twin-plasma-gun"
-            ]
-          },
-          {
-            "id": "wargear-twin-plasma-gun",
-            "description": "Wargear: Twin Plasma Gun",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -70935,9 +71503,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "astartes-grenade-launcher",
           "combat-knife",
-          "astartes-shotgun"
+          "astartes-shotgun",
+          "astartes-grenade-launcher"
         ]
       },
       "scout-biker-w-twin-boltgun": {
@@ -70957,8 +71525,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "twin-boltgun",
-          "combat-knife",
-          "astartes-shotgun"
+          "astartes-shotgun",
+          "combat-knife"
         ]
       },
       "scout-biker-sergeant": {
@@ -71348,9 +71916,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "scout-sniper-rifle",
           "close-combat-weapon",
-          "bolt-pistol",
-          "scout-sniper-rifle"
+          "bolt-pistol"
         ]
       },
       "scout-snipers": {
@@ -72803,44 +73371,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-hellstrike-missile-battery",
-            "description": "Wargear: Hellstrike missile battery",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-heavy-bolter",
           "twin-lascannon",
@@ -73265,40 +73796,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-icarus-stormcannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-icarus-stormcannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-icarus-stormcannon"
-            ]
-          },
-          {
-            "id": "wargear-icarus-stormcannon",
-            "description": "Wargear: Icarus Stormcannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -73486,9 +73991,9 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "sternguard-bolt-rifle",
-          "close-combat-weapon",
-          "sternguard-bolt-pistol"
+          "close-combat-weapon"
         ]
       },
       "sternguard-veteran-sergeant": {
@@ -73546,8 +74051,8 @@
           }
         ],
         "equippedWargear": [
-          "close-combat-weapon",
           "sternguard-bolt-pistol",
+          "close-combat-weapon",
           "sternguard-bolt-rifle"
         ]
       },
@@ -73582,8 +74087,8 @@
           }
         ],
         "equippedWargear": [
-          "close-combat-weapon",
-          "sternguard-bolt-pistol"
+          "sternguard-bolt-pistol",
+          "close-combat-weapon"
         ]
       },
       "sternguard-veteran-w-combi-weapon": {
@@ -73602,9 +74107,9 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "combi-weapon",
-          "close-combat-weapon",
-          "sternguard-bolt-pistol"
+          "close-combat-weapon"
         ]
       }
     },
@@ -73964,44 +74469,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-fragstorm-grenade-launcher",
-            "description": "Wargear: Fragstorm grenade launcher",
-            "exclusiveWith": [
-              "wargear-onslaught-gatling-cannon",
-              "wargear-twin-ironhail-heavy-stubber",
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-onslaught-gatling-cannon",
-            "description": "Wargear: Onslaught gatling cannon",
-            "exclusiveWith": [
-              "wargear-fragstorm-grenade-launcher",
-              "wargear-twin-ironhail-heavy-stubber",
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-twin-ironhail-heavy-stubber",
-            "description": "Wargear: Twin Ironhail Heavy Stubber",
-            "exclusiveWith": [
-              "wargear-fragstorm-grenade-launcher",
-              "wargear-onslaught-gatling-cannon",
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-fragstorm-grenade-launcher",
-              "wargear-onslaught-gatling-cannon",
-              "wargear-twin-ironhail-heavy-stubber"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "fragstorm-grenade-launcher",
           "onslaught-gatling-cannon",
@@ -74123,44 +74591,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-hammerstrike-missile-launcher",
-              "wargear-krakstorm-grenade-launcher",
-              "wargear-melta-destroyer"
-            ]
-          },
-          {
-            "id": "wargear-hammerstrike-missile-launcher",
-            "description": "Wargear: Hammerstrike Missile Launcher",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-krakstorm-grenade-launcher",
-              "wargear-melta-destroyer"
-            ]
-          },
-          {
-            "id": "wargear-krakstorm-grenade-launcher",
-            "description": "Wargear: Krakstorm Grenade Launcher",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-hammerstrike-missile-launcher",
-              "wargear-melta-destroyer"
-            ]
-          },
-          {
-            "id": "wargear-melta-destroyer",
-            "description": "Wargear: Melta Destroyer",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-hammerstrike-missile-launcher",
-              "wargear-krakstorm-grenade-launcher"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "hammerstrike-missile-launcher",
@@ -74283,44 +74714,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-stormfury-missiles",
-              "wargear-thunderstrike-las-talon",
-              "wargear-twin-icarus-rocket-pod"
-            ]
-          },
-          {
-            "id": "wargear-stormfury-missiles",
-            "description": "Wargear: Stormfury Missiles",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-thunderstrike-las-talon",
-              "wargear-twin-icarus-rocket-pod"
-            ]
-          },
-          {
-            "id": "wargear-thunderstrike-las-talon",
-            "description": "Wargear: Thunderstrike Las-talon",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-stormfury-missiles",
-              "wargear-twin-icarus-rocket-pod"
-            ]
-          },
-          {
-            "id": "wargear-twin-icarus-rocket-pod",
-            "description": "Wargear: Twin Icarus Rocket Pod",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-stormfury-missiles",
-              "wargear-thunderstrike-las-talon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "stormfury-missiles",
@@ -75139,8 +75533,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
-          "bolt-pistol",
-          "accelerator-autocannon"
+          "accelerator-autocannon",
+          "bolt-pistol"
         ]
       },
       "suppressor": {
@@ -76135,22 +76529,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-tarantula-air-defence-missiles"
-            ]
-          },
-          {
-            "id": "wargear-tarantula-air-defence-missiles",
-            "description": "Wargear: Tarantula Air Defence Missiles",
-            "exclusiveWith": [
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-hull",
           "tarantula-air-defence-missiles"
@@ -77767,44 +78146,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-grav-pistol",
-            "description": "Wargear: Grav-pistol",
-            "exclusiveWith": [
-              "wargear-omnissian-power-axe",
-              "wargear-servo-arm",
-              "wargear-forge-bolter"
-            ]
-          },
-          {
-            "id": "wargear-omnissian-power-axe",
-            "description": "Wargear: Omnissian power axe",
-            "exclusiveWith": [
-              "wargear-grav-pistol",
-              "wargear-servo-arm",
-              "wargear-forge-bolter"
-            ]
-          },
-          {
-            "id": "wargear-servo-arm",
-            "description": "Wargear: Servo-arm",
-            "exclusiveWith": [
-              "wargear-grav-pistol",
-              "wargear-omnissian-power-axe",
-              "wargear-forge-bolter"
-            ]
-          },
-          {
-            "id": "wargear-forge-bolter",
-            "description": "Wargear: Forge Bolter",
-            "exclusiveWith": [
-              "wargear-grav-pistol",
-              "wargear-omnissian-power-axe",
-              "wargear-servo-arm"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "grav-pistol",
           "omnissian-power-axe",
@@ -80293,70 +80635,19 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-lascannon",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-terminus-lascannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-terminus-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-terminus-lascannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-lascannon",
-              "wargear-storm-bolter",
-              "wargear-terminus-lascannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-lascannon",
-              "wargear-multi-melta",
-              "wargear-terminus-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-terminus-lascannon",
-            "description": "Wargear: Terminus Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-lascannon",
-              "wargear-multi-melta",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -80716,58 +81007,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-flamer",
-              "wargear-gunners-servo-arms",
-              "wargear-plasma-cutter"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-flamer",
-              "wargear-gunners-servo-arms",
-              "wargear-plasma-cutter"
-            ]
-          },
-          {
-            "id": "wargear-flamer",
-            "description": "Wargear: Flamer",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-close-combat-weapon",
-              "wargear-gunners-servo-arms",
-              "wargear-plasma-cutter"
-            ]
-          },
-          {
-            "id": "wargear-gunners-servo-arms",
-            "description": "Wargear: Gunner's Servo Arms",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-close-combat-weapon",
-              "wargear-flamer",
-              "wargear-plasma-cutter"
-            ]
-          },
-          {
-            "id": "wargear-plasma-cutter",
-            "description": "Wargear: Plasma Cutter",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-close-combat-weapon",
-              "wargear-flamer",
-              "wargear-gunners-servo-arms"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
           "close-combat-weapon",
@@ -80790,22 +81030,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-thunderfire-cannon"
-            ]
-          },
-          {
-            "id": "wargear-thunderfire-cannon",
-            "description": "Wargear: Thunderfire Cannon",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "thunderfire-cannon"
@@ -81116,32 +81341,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-hellstrike-missile-battery",
-            "description": "Wargear: Hellstrike missile battery",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-heavy-bolter",
           "armoured-hull",
@@ -82698,6 +82898,11 @@
               "aux-weapons-twin-storm-bolter",
               "aux-weapons-twin-heavy-bolter-and-twin-icarus-ironhail-heavy-stubber"
             ]
+          },
+          {
+            "id": "icarus-rocket-pod-icarus-rocket-pod",
+            "description": "Icarus Rocket Pod: Icarus rocket pod",
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": []
@@ -83286,40 +83491,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-demolisher-cannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-demolisher-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-demolisher-cannon"
-            ]
-          },
-          {
-            "id": "wargear-demolisher-cannon",
-            "description": "Wargear: Demolisher Cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -83459,43 +83638,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-laservolley-cannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-laservolley-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-laservolley-cannon"
-            ]
-          },
-          {
-            "id": "wargear-laservolley-cannon",
-            "description": "Wargear: Laservolley cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "laservolley-cannon"
         ]
       }
@@ -83657,40 +83811,14 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-whirlwind-vengeance-launcher"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-whirlwind-vengeance-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-whirlwind-vengeance-launcher"
-            ]
-          },
-          {
-            "id": "wargear-whirlwind-vengeance-launcher",
-            "description": "Wargear: Whirlwind Vengeance Launcher",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -83819,43 +83947,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
-            "id": "wargear-scorpius-multi-launcher",
-            "description": "Wargear: Scorpius multi-launcher",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
+          "armoured-tracks",
           "scorpius-multi-launcher"
         ]
       }
@@ -83963,32 +84066,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-xiphon-missile-battery",
-            "description": "Wargear: Xiphon missile battery",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-lascannon",
           "armoured-hull",

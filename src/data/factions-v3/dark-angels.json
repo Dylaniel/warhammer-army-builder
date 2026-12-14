@@ -5150,32 +5150,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-hurricane-bolter",
-              "wargear-rift-cannon"
-            ]
-          },
-          {
-            "id": "wargear-hurricane-bolter",
-            "description": "Wargear: Hurricane bolter",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-rift-cannon"
-            ]
-          },
-          {
-            "id": "wargear-rift-cannon",
-            "description": "Wargear: Rift cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-hurricane-bolter"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-hull",
           "hurricane-bolter",
@@ -6794,32 +6769,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin Heavy Bolter",
-            "exclusiveWith": [
-              "wargear-power-weapon",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-power-weapon",
-            "description": "Wargear: Power Weapon",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin Assault Cannon",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-power-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "twin-heavy-bolter",
           "power-weapon",

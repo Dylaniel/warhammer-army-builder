@@ -363,22 +363,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-transmatter-inverter",
-            "description": "Wargear: Transmatter inverter",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-transmatter-inverter"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "transmatter-inverter",
           "close-combat-weapon"
@@ -920,22 +905,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-graviton-hammer",
-            "description": "Wargear: Graviton hammer",
-            "exclusiveWith": [
-              "wargear-graviton-rifle"
-            ]
-          },
-          {
-            "id": "wargear-graviton-rifle",
-            "description": "Wargear: Graviton rifle",
-            "exclusiveWith": [
-              "wargear-graviton-hammer"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "graviton-hammer",
           "graviton-rifle"
@@ -2643,22 +2613,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-ancestral-ward-stave",
-            "description": "Wargear: Ancestral ward stave",
-            "exclusiveWith": [
-              "wargear-ancestral-wrath"
-            ]
-          },
-          {
-            "id": "wargear-ancestral-wrath",
-            "description": "Wargear: Ancestral Wrath",
-            "exclusiveWith": [
-              "wargear-ancestral-ward-stave"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "ancestral-ward-stave",
           "ancestral-wrath"
@@ -3017,9 +2972,9 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
+          "plasma-knife",
           "autoch-pattern-bolt-pistol",
-          "close-combat-weapon",
-          "plasma-knife"
+          "close-combat-weapon"
         ]
       },
       "hearthkyn-warrior-w-hylas-rotary-cannon": {
@@ -3627,11 +3582,11 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "hylas-rotary-cannon",
           "bolt-revolver",
           "bolt-shotgun",
           "magna-coil-autocannon",
-          "plasma-knife"
+          "plasma-knife",
+          "hylas-rotary-cannon"
         ]
       },
       "hernkyn-pioneer-w-ion-beamer": {
@@ -3650,11 +3605,11 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "ion-beamer",
           "bolt-revolver",
           "bolt-shotgun",
           "magna-coil-autocannon",
-          "plasma-knife"
+          "plasma-knife",
+          "ion-beamer"
         ]
       }
     },
@@ -3817,8 +3772,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-shotgun",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "bolt-shotgun"
         ]
       },
       "hernkyn-yaegir-w-apm-launcher": {
@@ -3837,8 +3792,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "apm-launcher",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "apm-launcher"
         ]
       },
       "hernkyn-yaegir-w-magna-coil-rifle": {
@@ -3857,8 +3812,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "magna-coil-rifle",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "magna-coil-rifle"
         ]
       },
       "hernkyn-yaegir-w-revolver-and-knife": {
@@ -4050,6 +4005,7 @@
           }
         ],
         "equippedWargear": [
+          "preymark-crest",
           "disintegrator-and-knife"
         ]
       },
@@ -4200,6 +4156,7 @@
           }
         ],
         "equippedWargear": [
+          "preymark-crest",
           "autoch-pattern-bolter",
           "plasma-sword"
         ]
@@ -4799,43 +4756,13 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-twin-magna-coil-autocannon",
-            "description": "Wargear: Twin magna-coil autocannon",
-            "exclusiveWith": [
-              "wargear-magna-coil-autocannon",
-              "wargear-smoke-launcher",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
-            "id": "wargear-magna-coil-autocannon",
-            "description": "Wargear: Magna-coil autocannon",
-            "exclusiveWith": [
-              "wargear-twin-magna-coil-autocannon",
-              "wargear-smoke-launcher",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
             "id": "wargear-smoke-launcher",
             "description": "Wargear: Smoke launcher",
-            "exclusiveWith": [
-              "wargear-twin-magna-coil-autocannon",
-              "wargear-magna-coil-autocannon",
-              "wargear-armoured-hull"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-magna-coil-autocannon",
-              "wargear-magna-coil-autocannon",
-              "wargear-smoke-launcher"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
+          "twin-magna-coil-autocannon",
           "magna-coil-autocannon",
           "armoured-hull"
         ]
@@ -6401,22 +6328,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autoch-pattern-bolt-pistol",
-            "description": "Wargear: Autoch-pattern bolt pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-autoch-pattern-bolt-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon"

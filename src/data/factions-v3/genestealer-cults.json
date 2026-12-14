@@ -2030,22 +2030,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-cult-claws"
-            ]
-          },
-          {
-            "id": "wargear-cult-claws",
-            "description": "Wargear: Cult claws",
-            "exclusiveWith": [
-              "wargear-autopistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autopistol",
           "cult-claws"
@@ -5159,108 +5144,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-baneblade-cannon"
-            ]
-          },
-          {
-            "id": "wargear-coaxial-autocannon",
-            "description": "Wargear: Coaxial autocannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-baneblade-cannon"
-            ]
-          },
-          {
-            "id": "wargear-demolisher-cannon",
-            "description": "Wargear: Demolisher cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-baneblade-cannon"
-            ]
-          },
-          {
-            "id": "wargear-heavy-stubber",
-            "description": "Wargear: Heavy stubber",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-baneblade-cannon"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-baneblade-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-wargear-options",
-              "wargear-baneblade-cannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-baneblade-cannon"
-            ]
-          },
-          {
-            "id": "wargear-baneblade-cannon",
-            "description": "Wargear: Baneblade cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -5780,54 +5666,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-tremor-cannon"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-tremor-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-wargear-options",
-              "wargear-tremor-cannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-tremor-cannon"
-            ]
-          },
-          {
-            "id": "wargear-tremor-cannon",
-            "description": "Wargear: Tremor cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -6337,54 +6178,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-quake-cannon"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-quake-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-wargear-options",
-              "wargear-quake-cannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-quake-cannon"
-            ]
-          },
-          {
-            "id": "wargear-quake-cannon",
-            "description": "Wargear: Quake cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -6521,28 +6317,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-earthshaker-cannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-earthshaker-cannon"
-            ]
-          },
-          {
-            "id": "wargear-earthshaker-cannon",
-            "description": "Wargear: Earthshaker cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -7234,22 +7011,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-psionic-cascade",
-            "description": "Wargear: Psionic cascade",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-psionic-cascade"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "psionic-cascade",
           "close-combat-weapon"
@@ -7942,48 +7704,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-injector-goad",
-            "description": "Wargear: Injector goad",
-            "exclusiveWith": [
-              "wargear-autopistol",
-              "wargear-chemical-vials",
-              "wargear-alchemicus-familiar"
-            ]
-          },
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-injector-goad",
-              "wargear-chemical-vials",
-              "wargear-alchemicus-familiar"
-            ]
-          },
-          {
-            "id": "wargear-chemical-vials",
-            "description": "Wargear: Chemical vials",
-            "exclusiveWith": [
-              "wargear-injector-goad",
-              "wargear-autopistol",
-              "wargear-alchemicus-familiar"
-            ]
-          },
-          {
-            "id": "wargear-alchemicus-familiar",
-            "description": "Wargear: Alchemicus familiar",
-            "exclusiveWith": [
-              "wargear-injector-goad",
-              "wargear-autopistol",
-              "wargear-chemical-vials"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "injector-goad",
           "autopistol",
-          "chemical-vials"
+          "chemical-vials",
+          "alchemicus-familiar"
         ]
       }
     },
@@ -11630,26 +11356,7 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-stubber"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-heavy-stubber"
-            ]
-          },
-          {
-            "id": "wargear-heavy-stubber",
-            "description": "Wargear: Heavy stubber",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -11739,22 +11446,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-pintle-mounted-heavy-stubber"
-            ]
-          },
-          {
-            "id": "wargear-pintle-mounted-heavy-stubber",
-            "description": "Wargear: Pintle-mounted heavy stubber",
-            "exclusiveWith": [
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-hull",
           "pintle-mounted-heavy-stubber"
@@ -12653,22 +12345,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-autopistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autopistol",
           "close-combat-weapon"
@@ -15524,28 +15201,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-deathstrike-missile"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-deathstrike-missile"
-            ]
-          },
-          {
-            "id": "wargear-deathstrike-missile",
-            "description": "Wargear: Deathstrike Missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -16670,54 +16328,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-magma-cannon"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-magma-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-wargear-options",
-              "wargear-magma-cannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-magma-cannon"
-            ]
-          },
-          {
-            "id": "wargear-magma-cannon",
-            "description": "Wargear: Magma cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -16803,22 +16416,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-battery-close-combat-weapons",
-            "description": "Wargear: Battery close combat weapons",
-            "exclusiveWith": [
-              "wargear-earthshaker-cannon"
-            ]
-          },
-          {
-            "id": "wargear-earthshaker-cannon",
-            "description": "Wargear: Earthshaker cannon",
-            "exclusiveWith": [
-              "wargear-battery-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "battery-close-combat-weapons",
           "earthshaker-cannon"
@@ -16913,8 +16511,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "earthshaker-cannon",
-          "close-combat-weapons"
+          "close-combat-weapons",
+          "earthshaker-cannon"
         ]
       }
     },
@@ -17974,22 +17572,7 @@
         },
         "minQuantity": 10,
         "maxQuantity": 20,
-        "availableOptions": [
-          {
-            "id": "wargear-blinding-venom",
-            "description": "Wargear: Blinding venom",
-            "exclusiveWith": [
-              "wargear-fleshborer"
-            ]
-          },
-          {
-            "id": "wargear-fleshborer",
-            "description": "Wargear: Fleshborer",
-            "exclusiveWith": [
-              "wargear-blinding-venom"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "blinding-venom",
           "fleshborer"
@@ -18290,44 +17873,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-demolition-charge-cache",
-            "description": "Wargear: Demolition charge cache",
-            "exclusiveWith": [
-              "wargear-heavy-stubber",
-              "wargear-twin-autocannon",
-              "wargear-goliath-wheels"
-            ]
-          },
-          {
-            "id": "wargear-heavy-stubber",
-            "description": "Wargear: Heavy stubber",
-            "exclusiveWith": [
-              "wargear-demolition-charge-cache",
-              "wargear-twin-autocannon",
-              "wargear-goliath-wheels"
-            ]
-          },
-          {
-            "id": "wargear-twin-autocannon",
-            "description": "Wargear: Twin autocannon",
-            "exclusiveWith": [
-              "wargear-demolition-charge-cache",
-              "wargear-heavy-stubber",
-              "wargear-goliath-wheels"
-            ]
-          },
-          {
-            "id": "wargear-goliath-wheels",
-            "description": "Wargear: Goliath wheels",
-            "exclusiveWith": [
-              "wargear-demolition-charge-cache",
-              "wargear-heavy-stubber",
-              "wargear-twin-autocannon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "demolition-charge-cache",
           "heavy-stubber",
@@ -19230,23 +18776,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapons",
-            "description": "Wargear: Close combat weapons",
-            "exclusiveWith": [
-              "wargear-heavy-mortar"
-            ]
-          },
-          {
-            "id": "wargear-heavy-mortar",
-            "description": "Wargear: Heavy mortar",
-            "exclusiveWith": [
-              "wargear-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapons",
           "heavy-mortar"
         ]
       }
@@ -19325,23 +18857,9 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapons",
-            "description": "Wargear: Close combat weapons",
-            "exclusiveWith": [
-              "wargear-heavy-quad-launcher"
-            ]
-          },
-          {
-            "id": "wargear-heavy-quad-launcher",
-            "description": "Wargear: Heavy quad launcher",
-            "exclusiveWith": [
-              "wargear-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapons",
           "heavy-quad-launcher"
         ]
       }
@@ -19885,108 +19403,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-hellhammer-cannon"
-            ]
-          },
-          {
-            "id": "wargear-coaxial-autocannon",
-            "description": "Wargear: Coaxial autocannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-hellhammer-cannon"
-            ]
-          },
-          {
-            "id": "wargear-demolisher-cannon",
-            "description": "Wargear: Demolisher cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-hellhammer-cannon"
-            ]
-          },
-          {
-            "id": "wargear-heavy-stubber",
-            "description": "Wargear: Heavy stubber",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-hellhammer-cannon"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-hellhammer-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-wargear-options",
-              "wargear-hellhammer-cannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-hellhammer-cannon"
-            ]
-          },
-          {
-            "id": "wargear-hellhammer-cannon",
-            "description": "Wargear: Hellhammer cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-coaxial-autocannon",
-              "wargear-demolisher-cannon",
-              "wargear-heavy-stubber",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -20781,28 +20200,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-hydra-autocannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hydra-autocannon"
-            ]
-          },
-          {
-            "id": "wargear-hydra-autocannon",
-            "description": "Wargear: Hydra autocannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -20899,8 +20299,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "hydra-quad-autocannon",
-          "close-combat-weapons"
+          "close-combat-weapons",
+          "hydra-quad-autocannon"
         ]
       }
     },
@@ -22023,32 +21423,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon",
-              "wargear-cult-sniper-rifle"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-autopistol",
-              "wargear-cult-sniper-rifle"
-            ]
-          },
-          {
-            "id": "wargear-cult-sniper-rifle",
-            "description": "Wargear: Cult sniper rifle",
-            "exclusiveWith": [
-              "wargear-autopistol",
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autopistol",
           "close-combat-weapon",
@@ -23241,22 +22616,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-liberator-autostubs"
-            ]
-          },
-          {
-            "id": "wargear-liberator-autostubs",
-            "description": "Wargear: Liberator autostubs",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "liberator-autostubs"
@@ -24514,26 +23874,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-leman-russ-battle-cannon",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-leman-russ-battle-cannon",
-            "description": "Wargear: Leman Russ battle cannon",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-leman-russ-battle-cannon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -25610,26 +24951,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-demolisher-battle-cannon",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-demolisher-battle-cannon",
-            "description": "Wargear: Demolisher battle cannon",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-demolisher-battle-cannon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -25849,26 +25171,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-eradicator-nova-cannon",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-eradicator-nova-cannon",
-            "description": "Wargear: Eradicator nova cannon",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-eradicator-nova-cannon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -26100,28 +25403,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-executioner-plasma-cannon",
-              "wargear-wargear-options"
-            ]
-          },
-          {
-            "id": "wargear-executioner-plasma-cannon",
-            "description": "Wargear: Executioner plasma cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-wargear-options"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-executioner-plasma-cannon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -26341,26 +25625,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-exterminator-autocannon",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-exterminator-autocannon",
-            "description": "Wargear: Exterminator autocannon",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-exterminator-autocannon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -26573,26 +25838,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-punisher-gatling-cannon",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-punisher-gatling-cannon",
-            "description": "Wargear: Punisher gatling cannon",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-punisher-gatling-cannon"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -26811,26 +26057,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-vanquisher-battle-cannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-vanquisher-battle-cannon"
-            ]
-          },
-          {
-            "id": "wargear-vanquisher-battle-cannon",
-            "description": "Wargear: Vanquisher battle cannon",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -31186,22 +30413,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-force-stave",
-            "description": "Wargear: Force stave",
-            "exclusiveWith": [
-              "wargear-autopistol"
-            ]
-          },
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-force-stave"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "force-stave",
           "autopistol"
@@ -32256,26 +31468,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-eagle-rockets"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-storm-eagle-rockets"
-            ]
-          },
-          {
-            "id": "wargear-storm-eagle-rockets",
-            "description": "Wargear: Storm eagle rockets",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -32372,8 +31565,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-eagle-rockets",
-          "close-combat-weapons"
+          "close-combat-weapons",
+          "storm-eagle-rockets"
         ]
       }
     },
@@ -32464,22 +31657,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-distendible-jaw",
-            "description": "Wargear: Distendible jaw",
-            "exclusiveWith": [
-              "wargear-mawloc-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-mawloc-scything-talons",
-            "description": "Wargear: Mawloc scything talons",
-            "exclusiveWith": [
-              "wargear-distendible-jaw"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "distendible-jaw",
           "mawloc-scything-talons"
@@ -32561,22 +31739,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-battery-close-combat-weapons",
-            "description": "Wargear: Battery close combat weapons",
-            "exclusiveWith": [
-              "wargear-medusa-siege-cannon"
-            ]
-          },
-          {
-            "id": "wargear-medusa-siege-cannon",
-            "description": "Wargear: Medusa siege cannon",
-            "exclusiveWith": [
-              "wargear-battery-close-combat-weapons"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "battery-close-combat-weapons",
           "medusa-siege-cannon"
@@ -32666,22 +31829,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-minotaur-twin-earthshaker-cannon"
-            ]
-          },
-          {
-            "id": "wargear-minotaur-twin-earthshaker-cannon",
-            "description": "Wargear: Minotaur twin earthshaker cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "armoured-tracks",
           "minotaur-twin-earthshaker-cannon"
@@ -34209,22 +33357,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-autopistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autopistol",
           "close-combat-weapon"
@@ -35479,22 +34612,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-barbed-ovipositor",
-            "description": "Wargear: Barbed ovipositor",
-            "exclusiveWith": [
-              "wargear-clawed-limbs"
-            ]
-          },
-          {
-            "id": "wargear-clawed-limbs",
-            "description": "Wargear: Clawed limbs",
-            "exclusiveWith": [
-              "wargear-barbed-ovipositor"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "barbed-ovipositor",
           "clawed-limbs"
@@ -36823,32 +35941,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-laspistol",
-            "description": "Wargear: Laspistol",
-            "exclusiveWith": [
-              "wargear-psychic-maelstrom",
-              "wargear-force-weapon"
-            ]
-          },
-          {
-            "id": "wargear-psychic-maelstrom",
-            "description": "Wargear: Psychic maelstrom",
-            "exclusiveWith": [
-              "wargear-laspistol",
-              "wargear-force-weapon"
-            ]
-          },
-          {
-            "id": "wargear-force-weapon",
-            "description": "Wargear: Force weapon",
-            "exclusiveWith": [
-              "wargear-laspistol",
-              "wargear-psychic-maelstrom"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "laspistol",
           "psychic-maelstrom",
@@ -38108,32 +37201,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-toxin-injector-claw",
-            "description": "Wargear: Toxin injector claw",
-            "exclusiveWith": [
-              "wargear-scoped-needle-pistol",
-              "wargear-cult-bonesword"
-            ]
-          },
-          {
-            "id": "wargear-scoped-needle-pistol",
-            "description": "Wargear: Scoped needle pistol",
-            "exclusiveWith": [
-              "wargear-toxin-injector-claw",
-              "wargear-cult-bonesword"
-            ]
-          },
-          {
-            "id": "wargear-cult-bonesword",
-            "description": "Wargear: Cult bonesword",
-            "exclusiveWith": [
-              "wargear-toxin-injector-claw",
-              "wargear-scoped-needle-pistol"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "toxin-injector-claw",
           "scoped-needle-pistol",
@@ -38317,22 +37385,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-quartermasters-close-combat-weapon",
-            "description": "Wargear: Quartermaster's close combat weapon",
-            "exclusiveWith": [
-              "wargear-quartermasters-pistol"
-            ]
-          },
-          {
-            "id": "wargear-quartermasters-pistol",
-            "description": "Wargear: Quartermaster's pistol",
-            "exclusiveWith": [
-              "wargear-quartermasters-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "quartermasters-close-combat-weapon",
           "quartermasters-pistol"
@@ -39236,44 +38289,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-remote-explosives",
-              "wargear-close-combat-weapon",
-              "wargear-demolition-charges"
-            ]
-          },
-          {
-            "id": "wargear-remote-explosives",
-            "description": "Wargear: Remote explosives",
-            "exclusiveWith": [
-              "wargear-autopistol",
-              "wargear-close-combat-weapon",
-              "wargear-demolition-charges"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-autopistol",
-              "wargear-remote-explosives",
-              "wargear-demolition-charges"
-            ]
-          },
-          {
-            "id": "wargear-demolition-charges",
-            "description": "Wargear: Demolition charges",
-            "exclusiveWith": [
-              "wargear-autopistol",
-              "wargear-remote-explosives",
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "autopistol",
           "remote-explosives",
@@ -43035,54 +42051,9 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-volcano-cannon"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options",
-              "wargear-volcano-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-wargear-options",
-              "wargear-volcano-cannon"
-            ]
-          },
-          {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-volcano-cannon"
-            ]
-          },
-          {
-            "id": "wargear-volcano-cannon",
-            "description": "Wargear: Volcano cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-wargear-options"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -44412,68 +43383,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-lascannon",
-              "wargear-heavy-stubber",
-              "wargear-armoured-tracks",
-              "wargear-vulcan-mega-bolter"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-lascannon",
-              "wargear-heavy-stubber",
-              "wargear-armoured-tracks",
-              "wargear-vulcan-mega-bolter"
-            ]
-          },
-          {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-twin-heavy-bolter",
-              "wargear-heavy-stubber",
-              "wargear-armoured-tracks",
-              "wargear-vulcan-mega-bolter"
-            ]
-          },
-          {
-            "id": "wargear-heavy-stubber",
-            "description": "Wargear: Heavy stubber",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-twin-heavy-bolter",
-              "wargear-lascannon",
-              "wargear-armoured-tracks",
-              "wargear-vulcan-mega-bolter"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-twin-heavy-bolter",
-              "wargear-lascannon",
-              "wargear-heavy-stubber",
-              "wargear-vulcan-mega-bolter"
-            ]
-          },
-          {
-            "id": "wargear-vulcan-mega-bolter",
-            "description": "Wargear: Vulcan mega-bolter",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-twin-heavy-bolter",
-              "wargear-lascannon",
-              "wargear-heavy-stubber",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
@@ -45258,22 +44168,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "twin-heavy-bolter"
@@ -45293,22 +44188,7 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-twin-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
           "twin-lascannon"
@@ -45701,7 +44581,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "wargear-options-storm-bolter",
+            "description": "Wargear Options: Storm bolter",
+            "exclusiveWith": []
+          }
+        ],
         "equippedWargear": [
           "twin-autocannon",
           "armoured-tracks"
@@ -46096,22 +44982,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-gaping-maw",
-            "description": "Wargear: Gaping maw",
-            "exclusiveWith": [
-              "wargear-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-scything-talons",
-            "description": "Wargear: Scything talons",
-            "exclusiveWith": [
-              "wargear-gaping-maw"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "gaping-maw",
           "scything-talons"
@@ -46916,22 +45787,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bio-electric-pulse",
-            "description": "Wargear: Bio-electric pulse",
-            "exclusiveWith": [
-              "wargear-trygon-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-trygon-scything-talons",
-            "description": "Wargear: Trygon scything talons",
-            "exclusiveWith": [
-              "wargear-bio-electric-pulse"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "bio-electric-pulse",
           "trygon-scything-talons"
@@ -47021,22 +45877,7 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-flensing-whips",
-            "description": "Wargear: Flensing Whips",
-            "exclusiveWith": [
-              "wargear-tyrannocyte-bio-weapons"
-            ]
-          },
-          {
-            "id": "wargear-tyrannocyte-bio-weapons",
-            "description": "Wargear: Tyrannocyte Bio-weapons",
-            "exclusiveWith": [
-              "wargear-flensing-whips"
-            ]
-          }
-        ],
+        "availableOptions": [],
         "equippedWargear": [
           "flensing-whips",
           "tyrannocyte-bio-weapons"
@@ -49837,26 +48678,7 @@
           {
             "id": "wargear-wargear-options",
             "description": "Wargear: Wargear Options",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-wyvern-quad-stormshard-mortar"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-wyvern-quad-stormshard-mortar"
-            ]
-          },
-          {
-            "id": "wargear-wyvern-quad-stormshard-mortar",
-            "description": "Wargear: Wyvern quad stormshard mortar",
-            "exclusiveWith": [
-              "wargear-wargear-options",
-              "wargear-armoured-tracks"
-            ]
+            "exclusiveWith": []
           }
         ],
         "equippedWargear": [
