@@ -28,20 +28,21 @@ export default function DownloadArmyButton({ army }: DownloadArmyButtonProps) {
   const handleDownload = () => {
     clearErrorTimer();
     let url: string | null = null;
+    let link: HTMLAnchorElement | null = null;
     try {
       const blob = new Blob([serializeArmy(army)], { type: 'application/json' });
       url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
+      link = document.createElement('a');
       link.href = url;
       link.download = toArmyFileName(army.armyName);
       document.body.appendChild(link);
       link.click();
-      document.body.removeChild(link);
       setError(null);
     } catch {
       setError('Download failed. Use Export JSON to copy the army instead.');
       errorTimer.current = window.setTimeout(() => setError(null), 4000);
     } finally {
+      if (link && link.parentNode) link.parentNode.removeChild(link);
       if (url) {
         const toRevoke = url;
         window.setTimeout(() => URL.revokeObjectURL(toRevoke), 1000);
@@ -60,7 +61,7 @@ export default function DownloadArmyButton({ army }: DownloadArmyButtonProps) {
         Download JSON
       </button>
       {error && (
-        <span role="alert" className="text-xs text-red-400">
+        <span role="alert" className="w-full basis-full text-xs text-red-400 break-words">
           {error}
         </span>
       )}
