@@ -583,6 +583,16 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   const rawSubFaction: unknown = parsed.subFaction;
   const warnings: string[] = [];
   let subFaction: string | undefined = resolved.subFaction;
+  if (
+    resolved.subFaction !== undefined &&
+    rawSubFaction !== undefined &&
+    rawSubFaction !== null &&
+    rawSubFaction !== resolved.subFaction
+  ) {
+    warnings.push(
+      `"faction" is the legacy chapter ${resolved.subFaction}, so that chapter was used and the different "subFaction" was dropped.`
+    );
+  }
   if (subFaction === undefined && rawSubFaction !== undefined && rawSubFaction !== null) {
     if (isString(rawSubFaction) && isSubFactionOf(resolved.faction, rawSubFaction)) {
       subFaction = rawSubFaction;

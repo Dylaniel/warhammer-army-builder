@@ -47,12 +47,18 @@ export const getDetachmentOptions = (faction: string, subFaction?: string): stri
 export const getRosterName = (faction: string, subFaction?: string): string =>
   subFaction !== undefined && isSubFactionOf(faction, subFaction) ? subFaction : faction;
 
-/** Whether a catalogue unit belongs to the army's faction (or its chosen sub-faction). */
+/**
+ * Whether a catalogue unit belongs to the army's roster: the sub-faction's when a valid one
+ * is set (its composed roster is stamped with the chapter name), otherwise the faction's.
+ */
 export const unitMatchesArmy = (
   unitFaction: string,
   faction: string,
   subFaction?: string
-): boolean => unitFaction === faction || (subFaction !== undefined && unitFaction === subFaction);
+): boolean =>
+  subFaction !== undefined && isSubFactionOf(faction, subFaction)
+    ? unitFaction === subFaction
+    : unitFaction === faction;
 
 /** Migrates a legacy saved army (chapter as `faction`) to the sub-faction shape. */
 export const migrateLegacyArmy = (army: Army): Army => {
@@ -69,7 +75,7 @@ export interface FactionFormValue {
 }
 
 /** Changing faction clears the sub-faction and the detachment. */
-export const changeFaction = (value: FactionFormValue, faction: string): FactionFormValue => ({
+export const changeFaction = (faction: string): FactionFormValue => ({
   faction,
   detachment: '',
 });

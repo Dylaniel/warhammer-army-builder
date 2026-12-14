@@ -35,7 +35,7 @@ export default function FactionSelects({ value, onChange }: FactionSelectsProps)
           id="faction"
           name="faction"
           value={value.faction}
-          onChange={(e) => onChange(changeFaction(value, e.target.value))}
+          onChange={(e) => onChange(changeFaction(e.target.value))}
           className={SELECT_CLASS}
           required
         >
