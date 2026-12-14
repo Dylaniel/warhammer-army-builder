@@ -80,6 +80,25 @@ export interface WargearOption {
   id: string;
   description: string; // e.g., "Replace bolt rifle with power fist"
   exclusiveWith?: string[]; // Prevents conflicting selections
+  name?: string; // Display name of the item chosen, e.g. "Combi-weapon" (always set on generated options)
+  groupId?: string; // id of the WargearChoiceGroup (in the same ModelGroup.wargearGroups) this option belongs to
+  max?: number; // Cap on this one option when tighter than its group's (only set inside pick-N groups)
+}
+
+/**
+ * One BSData selection slot of a model: a pick-one / pick-N group ("Weapon 1",
+ * "Replace Pistol"), or a single optional addition (a group of exactly one
+ * option). Two slots that offer the same weapon (Chimera hull and turret) are
+ * two separate groups.
+ */
+export interface WargearChoiceGroup {
+  id: string; // unique within the ModelGroup
+  name: string; // BSData group name, or the item's name for a one-option group
+  min: number; // selections required per model (0 if none)
+  max: number | null; // selections allowed per model; null = no cap
+  defaultOptionIds: string[]; // options selected by default; [] when BSData names no valid default
+  replaces?: string[]; // equippedWargear ids this group's default item stands in for
+  perModels?: number; // when set, `max` applies once per this many models in the unit
 }
 
 /**
@@ -96,6 +115,8 @@ export interface ModelGroup {
   maxQuantity: number; // e.g., 1 (for sergeant) or 9 (for base marines)
   availableOptions: WargearOption[]; // Wargear options specific to this model type; [] valid, never omit
   equippedWargear: string[]; // Selected loadout IDs for this group; [] valid, never omit
+  wargearGroups?: WargearChoiceGroup[]; // Choice slots behind availableOptions; omitted when there are none
+  wargearNames?: Record<string, string>; // equippedWargear id -> display name; omitted when nothing is equipped
 }
 
 /**
