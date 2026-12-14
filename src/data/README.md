@@ -30,6 +30,21 @@ Types live in `src/types/army.ts`. In `factions-v3`, each unit has:
 
 `stats`, `profiles`, `pointsTiers` and name-keyed compositions are deprecated legacy fields. Points follow `.agents/TABLETOP_RULES.md`: tier-based by total model count, never per model. Ability and rules text must be verbatim from the source.
 
+### Wargear on a model group (task 6.9a)
+
+Each `ModelGroup` carries its default loadout and its choices. All of it is generated; the parser keys on BSData selection entries, never on item names.
+
+- `equippedWargear`: the default loadout as bare slugs (`storm-bolter`). `wargearNames` maps each of those ids to its display name (`"storm-bolter": "Storm bolter"`). A weapon carried twice (Chimera hull and turret) still appears once here; its slots are separate groups below.
+- `wargearGroups`: one `WargearChoiceGroup` per BSData slot, with `id` (unique within the model group), `name` (the BSData group name), `min` / `max` selections per model (`max: null` = no cap) and `defaultOptionIds`. Omitted when the model has no options; `wargearNames` is omitted when nothing is equipped.
+- `availableOptions[]` gain `name` (display name of the item) and `groupId` (into `wargearGroups`). Existing `id`, `description` and `exclusiveWith` are unchanged in shape.
+- **Group kinds** (read them from the data, there is no kind field):
+  - *Pick-one*: two or more options, `max: 1`. Options are pairwise `exclusiveWith`.
+  - *Pick-N*: `max > 1` (Boss Nob 2/2, Crisis Starscythe 2/2, Support Systems 1-4, Ravenwing Weapons 0-2). The group `max` governs and `exclusiveWith` is `[]`. An option may carry its own tighter `max` (Smash hammer `max: 1` in a 2/2 group). A single item taken several times (Dakkajet's "Twin Supa-shootas (2-3)") is a one-option pick-N group: a counter with `min` / `max`.
+  - *Optional addition*: an entry with a max and no min outside a capped group ("Storm bolter 0-1", "Drones (0-2)") is its own **one-option group** with `min: 0`, so every addition has its own counter and limit. There is no shared "Optional" group.
+- **Defaults:** `defaultOptionIds` is the group's BSData default entry, matched by id; when that id sits outside the group but exactly one choice has the same name, that choice is used. When the default dangles or points at an unrelated entry (Dreadnought arms, Big Mek's mega-blasta) it stays `[]`: nothing is guessed. BSData does not say how many copies the default stands for when a group has `min` > 1 (Boss Nob: `min: 2`, default Smash hammer); the UI must decide.
+- `replaces`: `equippedWargear` id(s) the group's default item stands in for. Set only when the default is known and the group has more than one choice.
+- `perModels`: BSData's "for every N models" is an `increment` modifier with a `repeat` of value N on a max constraint. Where it sits on an optional entry or a group (with base max 0), `perModels: N` is set and `max` is the allowance per block of N models. The current catalogues produce none: the four entries that use it are loadout entries, not options, and are listed in the parser run report. Sternguard's "1 per 5 models" is not a `repeat` in BSData (it is separate model entries plus a "10 models" condition), so it is not emitted.
+
 ## Chapter rosters
 
 In BSData each chapter catalogue (Blood Angels, Dark Angels, Black Templars, Space Wolves, Deathwatch) `catalogueLink`s the whole Space Marines roster with `importRootEntries="true"`. The chapter files in `factions-v3/` hold only that chapter's own units. The base roster is composed in at load time rather than copied into each file.
