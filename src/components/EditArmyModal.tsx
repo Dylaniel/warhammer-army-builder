@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Army } from '../types/army';
 import FactionSelects from './FactionSelects';
+import { getArmyFormError } from '../utils/armyForm';
 
 interface EditArmyModalProps {
   isOpen: boolean;
@@ -20,7 +21,10 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     points: army.points,
   });
 
+  const [error, setError] = useState<string | null>(null);
+
   useEffect(() => {
+    setError(null);
     setFormData({
       armyName: army.armyName,
       faction: army.faction,
@@ -32,11 +36,14 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(formData);
+    const problem = getArmyFormError(formData);
+    setError(problem);
+    if (problem === null) onSubmit(formData);
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    setError(null);
 
     if (name === 'points') {
       const numValue = parseInt(value);
@@ -64,7 +71,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     >
       <div className="rounded-lg p-6 w-full max-w-md mx-auto shadow-lg bg-gray-800 dark:bg-gray-800 bg-white text-gray-900 dark:text-white">
         <h3 className="text-xl font-bold mb-4">Edit Army</h3>
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="flex items-center mb-2">
             <label
               className="w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300"
@@ -88,9 +95,10 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
               subFaction: formData.subFaction,
               detachment: formData.detachment,
             }}
-            onChange={(next) =>
-              setFormData((prev) => ({ ...prev, ...next, subFaction: next.subFaction }))
-            }
+            onChange={(next) => {
+              setError(null);
+              setFormData((prev) => ({ ...prev, ...next, subFaction: next.subFaction }));
+            }}
           />
           <div className="flex items-center mb-2">
             <label
@@ -111,6 +119,11 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
               required
             />
           </div>
+          {error && (
+            <div role="alert" className="text-sm text-red-500">
+              {error}
+            </div>
+          )}
           <div className="flex justify-end space-x-2 mt-4">
             <button
               type="button"
