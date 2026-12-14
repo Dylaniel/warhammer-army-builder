@@ -5329,7 +5329,8 @@
         "equippedWargear": [
           "twin-magna-coil-autocannon",
           "magna-coil-autocannon",
-          "armoured-hull"
+          "armoured-hull",
+          "smoke-launcher"
         ],
         "wargearGroups": [
           {
@@ -5337,13 +5338,19 @@
             "name": "Smoke launcher",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "wargear-smoke-launcher"
+            ],
+            "replaces": [
+              "smoke-launcher"
+            ]
           }
         ],
         "wargearNames": {
           "twin-magna-coil-autocannon": "Twin magna-coil autocannon",
           "magna-coil-autocannon": "Magna-coil autocannon",
-          "armoured-hull": "Armoured hull"
+          "armoured-hull": "Armoured hull",
+          "smoke-launcher": "Smoke launcher"
         }
       }
     },
@@ -5499,6 +5506,7 @@
         "equippedWargear": [
           "twin-magna-coil-autocannon",
           "armoured-hull",
+          "smoke-launcher",
           "magna-rail-cannon"
         ],
         "wargearGroups": [
@@ -5507,7 +5515,12 @@
             "name": "Smoke launcher",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "wargear-smoke-launcher"
+            ],
+            "replaces": [
+              "smoke-launcher"
+            ]
           },
           {
             "id": "weapon",
@@ -5525,6 +5538,7 @@
         "wargearNames": {
           "twin-magna-coil-autocannon": "Twin magna-coil autocannon",
           "armoured-hull": "Armoured hull",
+          "smoke-launcher": "Smoke launcher",
           "magna-rail-cannon": "Magna-rail cannon "
         }
       }

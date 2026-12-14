@@ -2278,7 +2278,8 @@
               "hunting-lance-hunting-lance"
             ],
             "name": "Goad lance",
-            "groupId": "hunting-lance"
+            "groupId": "hunting-lance",
+            "unitMax": 2
           },
           {
             "id": "hunting-lance-hunting-lance",
@@ -3538,11 +3539,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
-            "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "id": "sponsons-2-twin-heavy-flamers",
+            "description": "Sponsons: 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-bolters"
+            ],
+            "name": "2 Twin Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-twin-heavy-bolters",
+            "description": "Sponsons: 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-flamers"
+            ],
+            "name": "2 Twin Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Bolters",
+            "groupId": "additional-sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Flamers",
+            "groupId": "additional-sponsons"
           }
         ],
         "equippedWargear": [
@@ -3556,10 +3586,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "additional-sponsons",
+            "name": "Additional sponsons",
             "min": 0,
-            "max": null,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -4080,11 +4117,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
-            "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "id": "sponsons-2-twin-heavy-flamers",
+            "description": "Sponsons: 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-bolters"
+            ],
+            "name": "2 Twin Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-twin-heavy-bolters",
+            "description": "Sponsons: 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-flamers"
+            ],
+            "name": "2 Twin Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Bolters",
+            "groupId": "additional-sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Flamers",
+            "groupId": "additional-sponsons"
           }
         ],
         "equippedWargear": [
@@ -4095,10 +4161,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "additional-sponsons",
+            "name": "Additional sponsons",
             "min": 0,
-            "max": null,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -4609,11 +4682,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
-            "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "id": "sponsons-2-twin-heavy-flamers",
+            "description": "Sponsons: 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-bolters"
+            ],
+            "name": "2 Twin Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-twin-heavy-bolters",
+            "description": "Sponsons: 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-flamers"
+            ],
+            "name": "2 Twin Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Bolters",
+            "groupId": "additional-sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Flamers",
+            "groupId": "additional-sponsons"
           }
         ],
         "equippedWargear": [
@@ -4624,10 +4726,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "additional-sponsons",
+            "name": "Additional sponsons",
             "min": 0,
-            "max": null,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -4765,11 +4874,29 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "heavy-bolter-heavy-bolter",
+            "description": "Heavy Bolter: Heavy bolter",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "heavy-bolter"
+          },
+          {
+            "id": "heavy-bolter-heavy-flamer",
+            "description": "Heavy Bolter: Heavy flamer",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "heavy-bolter"
           }
         ],
         "equippedWargear": [
@@ -4778,10 +4905,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "heavy-bolter",
+            "name": "Heavy Bolter",
+            "min": 1,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -12909,11 +13043,29 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "heavy-bolter-heavy-bolter",
+            "description": "Heavy Bolter: Heavy bolter",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "heavy-bolter"
+          },
+          {
+            "id": "heavy-bolter-heavy-flamer",
+            "description": "Heavy Bolter: Heavy flamer",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "heavy-bolter"
           }
         ],
         "equippedWargear": [
@@ -12922,10 +13074,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "heavy-bolter",
+            "name": "Heavy Bolter",
+            "min": 1,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -14098,11 +14257,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
-            "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "id": "sponsons-2-twin-heavy-flamers",
+            "description": "Sponsons: 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-bolters"
+            ],
+            "name": "2 Twin Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-twin-heavy-bolters",
+            "description": "Sponsons: 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-flamers"
+            ],
+            "name": "2 Twin Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Bolters",
+            "groupId": "additional-sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Flamers",
+            "groupId": "additional-sponsons"
           }
         ],
         "equippedWargear": [
@@ -14113,10 +14301,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "additional-sponsons",
+            "name": "Additional sponsons",
             "min": 0,
-            "max": null,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -17540,11 +17735,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
-            "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "id": "sponsons-2-twin-heavy-flamers",
+            "description": "Sponsons: 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-bolters"
+            ],
+            "name": "2 Twin Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-twin-heavy-bolters",
+            "description": "Sponsons: 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-flamers"
+            ],
+            "name": "2 Twin Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Bolters",
+            "groupId": "additional-sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Flamers",
+            "groupId": "additional-sponsons"
           }
         ],
         "equippedWargear": [
@@ -17558,10 +17782,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "additional-sponsons",
+            "name": "Additional sponsons",
             "min": 0,
-            "max": null,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -18235,11 +18466,29 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "heavy-bolter-heavy-bolter",
+            "description": "Heavy Bolter: Heavy bolter",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "heavy-bolter"
+          },
+          {
+            "id": "heavy-bolter-heavy-flamer",
+            "description": "Heavy Bolter: Heavy flamer",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "heavy-bolter"
           }
         ],
         "equippedWargear": [
@@ -18248,10 +18497,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "heavy-bolter",
+            "name": "Heavy Bolter",
+            "min": 1,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -19832,7 +20088,8 @@
               "laspistol-plasma-pistol"
             ],
             "name": "Bolt pistol",
-            "groupId": "laspistol"
+            "groupId": "laspistol",
+            "unitMax": 1
           },
           {
             "id": "laspistol-laspistol",
@@ -19852,7 +20109,8 @@
               "laspistol-laspistol"
             ],
             "name": "Plasma pistol",
-            "groupId": "laspistol"
+            "groupId": "laspistol",
+            "unitMax": 1
           }
         ],
         "equippedWargear": [
@@ -20369,29 +20627,149 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "lascannon-lascannon",
+            "description": "Lascannon: Lascannon",
+            "exclusiveWith": [
+              "lascannon-heavy-bolter",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Lascannon",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-bolter",
+            "description": "Lascannon: Heavy bolter",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-flamer",
+            "description": "Lascannon: Heavy flamer",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-heavy-flamers",
+            "description": "Sponsons: 2 Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-multi-meltas",
+            "description": "Sponsons: 2 Multi-meltas",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Multi-meltas",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-plasma-cannons",
+            "description": "Sponsons: 2 Plasma Cannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas"
+            ],
+            "name": "2 Plasma Cannons",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "pintle-mount-storm-bolter",
+            "description": "Pintle Mount: Storm bolter",
+            "exclusiveWith": [
+              "pintle-mount-heavy-stubber"
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-mount"
+          },
+          {
+            "id": "pintle-mount-heavy-stubber",
+            "description": "Pintle Mount: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-mount-storm-bolter"
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-mount"
           }
         ],
         "equippedWargear": [
           "leman-russ-battle-cannon",
-          "armoured-tracks"
+          "armoured-tracks",
+          "lascannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "lascannon",
+            "name": "Lascannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "lascannon-lascannon"
+            ],
+            "replaces": [
+              "lascannon"
+            ]
+          },
+          {
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "pintle-mount",
+            "name": "Pintle Mount",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
         "wargearNames": {
           "leman-russ-battle-cannon": "Leman Russ battle cannon",
-          "armoured-tracks": "Armoured tracks"
+          "armoured-tracks": "Armoured tracks",
+          "lascannon": "Lascannon"
         }
       }
     },
@@ -21547,29 +21925,149 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "lascannon-lascannon",
+            "description": "Lascannon: Lascannon",
+            "exclusiveWith": [
+              "lascannon-heavy-bolter",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Lascannon",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-bolter",
+            "description": "Lascannon: Heavy bolter",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-flamer",
+            "description": "Lascannon: Heavy flamer",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-heavy-flamers",
+            "description": "Sponsons: 2 Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-multi-meltas",
+            "description": "Sponsons: 2 Multi-meltas",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Multi-meltas",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-plasma-cannons",
+            "description": "Sponsons: 2 Plasma Cannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas"
+            ],
+            "name": "2 Plasma Cannons",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "pintle-mount-storm-bolter",
+            "description": "Pintle Mount: Storm bolter",
+            "exclusiveWith": [
+              "pintle-mount-heavy-stubber"
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-mount"
+          },
+          {
+            "id": "pintle-mount-heavy-stubber",
+            "description": "Pintle Mount: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-mount-storm-bolter"
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-mount"
           }
         ],
         "equippedWargear": [
           "demolisher-battle-cannon",
-          "armoured-tracks"
+          "armoured-tracks",
+          "lascannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "lascannon",
+            "name": "Lascannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "lascannon-lascannon"
+            ],
+            "replaces": [
+              "lascannon"
+            ]
+          },
+          {
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "pintle-mount",
+            "name": "Pintle Mount",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
         "wargearNames": {
           "demolisher-battle-cannon": "Demolisher battle cannon",
-          "armoured-tracks": "Armoured tracks"
+          "armoured-tracks": "Armoured tracks",
+          "lascannon": "Lascannon"
         }
       }
     },
@@ -21782,29 +22280,149 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "lascannon-lascannon",
+            "description": "Lascannon: Lascannon",
+            "exclusiveWith": [
+              "lascannon-heavy-bolter",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Lascannon",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-bolter",
+            "description": "Lascannon: Heavy bolter",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-flamer",
+            "description": "Lascannon: Heavy flamer",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-heavy-flamers",
+            "description": "Sponsons: 2 Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-multi-meltas",
+            "description": "Sponsons: 2 Multi-meltas",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Multi-meltas",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-plasma-cannons",
+            "description": "Sponsons: 2 Plasma Cannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas"
+            ],
+            "name": "2 Plasma Cannons",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "pintle-mount-storm-bolter",
+            "description": "Pintle Mount: Storm bolter",
+            "exclusiveWith": [
+              "pintle-mount-heavy-stubber"
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-mount"
+          },
+          {
+            "id": "pintle-mount-heavy-stubber",
+            "description": "Pintle Mount: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-mount-storm-bolter"
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-mount"
           }
         ],
         "equippedWargear": [
           "eradicator-nova-cannon",
-          "armoured-tracks"
+          "armoured-tracks",
+          "lascannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "lascannon",
+            "name": "Lascannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "lascannon-lascannon"
+            ],
+            "replaces": [
+              "lascannon"
+            ]
+          },
+          {
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "pintle-mount",
+            "name": "Pintle Mount",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
         "wargearNames": {
           "eradicator-nova-cannon": "Eradicator nova cannon",
-          "armoured-tracks": "Armoured tracks"
+          "armoured-tracks": "Armoured tracks",
+          "lascannon": "Lascannon"
         }
       }
     },
@@ -22031,29 +22649,149 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "lascannon-lascannon",
+            "description": "Lascannon: Lascannon",
+            "exclusiveWith": [
+              "lascannon-heavy-bolter",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Lascannon",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-bolter",
+            "description": "Lascannon: Heavy bolter",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-flamer",
+            "description": "Lascannon: Heavy flamer",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-heavy-flamers",
+            "description": "Sponsons: 2 Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-multi-meltas",
+            "description": "Sponsons: 2 Multi-meltas",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Multi-meltas",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-plasma-cannons",
+            "description": "Sponsons: 2 Plasma Cannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas"
+            ],
+            "name": "2 Plasma Cannons",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "pintle-mount-storm-bolter",
+            "description": "Pintle Mount: Storm bolter",
+            "exclusiveWith": [
+              "pintle-mount-heavy-stubber"
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-mount"
+          },
+          {
+            "id": "pintle-mount-heavy-stubber",
+            "description": "Pintle Mount: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-mount-storm-bolter"
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-mount"
           }
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "executioner-plasma-cannon"
+          "executioner-plasma-cannon",
+          "lascannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "lascannon",
+            "name": "Lascannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "lascannon-lascannon"
+            ],
+            "replaces": [
+              "lascannon"
+            ]
+          },
+          {
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "pintle-mount",
+            "name": "Pintle Mount",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "executioner-plasma-cannon": "Executioner plasma cannon"
+          "executioner-plasma-cannon": "Executioner plasma cannon",
+          "lascannon": "Lascannon"
         }
       }
     },
@@ -22266,29 +23004,149 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "lascannon-lascannon",
+            "description": "Lascannon: Lascannon",
+            "exclusiveWith": [
+              "lascannon-heavy-bolter",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Lascannon",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-bolter",
+            "description": "Lascannon: Heavy bolter",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-flamer",
+            "description": "Lascannon: Heavy flamer",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-heavy-flamers",
+            "description": "Sponsons: 2 Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-multi-meltas",
+            "description": "Sponsons: 2 Multi-meltas",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Multi-meltas",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-plasma-cannons",
+            "description": "Sponsons: 2 Plasma Cannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas"
+            ],
+            "name": "2 Plasma Cannons",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "pintle-mount-storm-bolter",
+            "description": "Pintle Mount: Storm bolter",
+            "exclusiveWith": [
+              "pintle-mount-heavy-stubber"
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-mount"
+          },
+          {
+            "id": "pintle-mount-heavy-stubber",
+            "description": "Pintle Mount: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-mount-storm-bolter"
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-mount"
           }
         ],
         "equippedWargear": [
           "exterminator-autocannon",
-          "armoured-tracks"
+          "armoured-tracks",
+          "lascannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "lascannon",
+            "name": "Lascannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "lascannon-lascannon"
+            ],
+            "replaces": [
+              "lascannon"
+            ]
+          },
+          {
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "pintle-mount",
+            "name": "Pintle Mount",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
         "wargearNames": {
           "exterminator-autocannon": "Exterminator autocannon",
-          "armoured-tracks": "Armoured tracks"
+          "armoured-tracks": "Armoured tracks",
+          "lascannon": "Lascannon"
         }
       }
     },
@@ -22494,29 +23352,149 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "lascannon-lascannon",
+            "description": "Lascannon: Lascannon",
+            "exclusiveWith": [
+              "lascannon-heavy-bolter",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Lascannon",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-bolter",
+            "description": "Lascannon: Heavy bolter",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-flamer",
+            "description": "Lascannon: Heavy flamer",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-heavy-flamers",
+            "description": "Sponsons: 2 Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-multi-meltas",
+            "description": "Sponsons: 2 Multi-meltas",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Multi-meltas",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-plasma-cannons",
+            "description": "Sponsons: 2 Plasma Cannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas"
+            ],
+            "name": "2 Plasma Cannons",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "pintle-mount-storm-bolter",
+            "description": "Pintle Mount: Storm bolter",
+            "exclusiveWith": [
+              "pintle-mount-heavy-stubber"
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-mount"
+          },
+          {
+            "id": "pintle-mount-heavy-stubber",
+            "description": "Pintle Mount: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-mount-storm-bolter"
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-mount"
           }
         ],
         "equippedWargear": [
           "punisher-gatling-cannon",
-          "armoured-tracks"
+          "armoured-tracks",
+          "lascannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "lascannon",
+            "name": "Lascannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "lascannon-lascannon"
+            ],
+            "replaces": [
+              "lascannon"
+            ]
+          },
+          {
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "pintle-mount",
+            "name": "Pintle Mount",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
         "wargearNames": {
           "punisher-gatling-cannon": "Punisher gatling cannon",
-          "armoured-tracks": "Armoured tracks"
+          "armoured-tracks": "Armoured tracks",
+          "lascannon": "Lascannon"
         }
       }
     },
@@ -22728,29 +23706,149 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "lascannon-lascannon",
+            "description": "Lascannon: Lascannon",
+            "exclusiveWith": [
+              "lascannon-heavy-bolter",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Lascannon",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-bolter",
+            "description": "Lascannon: Heavy bolter",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "lascannon-heavy-flamer",
+            "description": "Lascannon: Heavy flamer",
+            "exclusiveWith": [
+              "lascannon-lascannon",
+              "lascannon-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "lascannon"
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-heavy-flamers",
+            "description": "Sponsons: 2 Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-multi-meltas",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-multi-meltas",
+            "description": "Sponsons: 2 Multi-meltas",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-plasma-cannons"
+            ],
+            "name": "2 Multi-meltas",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-plasma-cannons",
+            "description": "Sponsons: 2 Plasma Cannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters",
+              "sponsons-2-heavy-flamers",
+              "sponsons-2-multi-meltas"
+            ],
+            "name": "2 Plasma Cannons",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "pintle-mount-storm-bolter",
+            "description": "Pintle Mount: Storm bolter",
+            "exclusiveWith": [
+              "pintle-mount-heavy-stubber"
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-mount"
+          },
+          {
+            "id": "pintle-mount-heavy-stubber",
+            "description": "Pintle Mount: Heavy stubber",
+            "exclusiveWith": [
+              "pintle-mount-storm-bolter"
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-mount"
           }
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "vanquisher-battle-cannon"
+          "vanquisher-battle-cannon",
+          "lascannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "lascannon",
+            "name": "Lascannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "lascannon-lascannon"
+            ],
+            "replaces": [
+              "lascannon"
+            ]
+          },
+          {
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "pintle-mount",
+            "name": "Pintle Mount",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "vanquisher-battle-cannon": "Vanquisher battle cannon"
+          "vanquisher-battle-cannon": "Vanquisher battle cannon",
+          "lascannon": "Lascannon"
         }
       }
     },
@@ -26768,11 +27866,29 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "heavy-bolter-heavy-bolter",
+            "description": "Heavy Bolter: Heavy bolter",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "heavy-bolter"
+          },
+          {
+            "id": "heavy-bolter-heavy-flamer",
+            "description": "Heavy Bolter: Heavy flamer",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "heavy-bolter"
           }
         ],
         "equippedWargear": [
@@ -26781,10 +27897,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "heavy-bolter",
+            "name": "Heavy Bolter",
+            "min": 1,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -28302,7 +29425,8 @@
               "hot-shot-lasgun-hot-shot-lasgun"
             ],
             "name": "Flamer",
-            "groupId": "hot-shot-lasgun"
+            "groupId": "hot-shot-lasgun",
+            "unitMax": 1
           },
           {
             "id": "hot-shot-lasgun-grenade-launcher",
@@ -28315,7 +29439,8 @@
               "hot-shot-lasgun-hot-shot-lasgun"
             ],
             "name": "Grenade launcher",
-            "groupId": "hot-shot-lasgun"
+            "groupId": "hot-shot-lasgun",
+            "unitMax": 1
           },
           {
             "id": "hot-shot-lasgun-meltagun",
@@ -28328,7 +29453,8 @@
               "hot-shot-lasgun-hot-shot-lasgun"
             ],
             "name": "Meltagun",
-            "groupId": "hot-shot-lasgun"
+            "groupId": "hot-shot-lasgun",
+            "unitMax": 1
           },
           {
             "id": "hot-shot-lasgun-hot-shot-volley-gun",
@@ -28341,7 +29467,8 @@
               "hot-shot-lasgun-hot-shot-lasgun"
             ],
             "name": "Hot-shot volley gun",
-            "groupId": "hot-shot-lasgun"
+            "groupId": "hot-shot-lasgun",
+            "unitMax": 1
           },
           {
             "id": "hot-shot-lasgun-plasma-gun",
@@ -28354,7 +29481,8 @@
               "hot-shot-lasgun-hot-shot-lasgun"
             ],
             "name": "Plasma gun",
-            "groupId": "hot-shot-lasgun"
+            "groupId": "hot-shot-lasgun",
+            "unitMax": 1
           },
           {
             "id": "hot-shot-lasgun-hot-shot-lasgun",
@@ -34767,11 +35895,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
-            "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "id": "sponsons-2-twin-heavy-flamers",
+            "description": "Sponsons: 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-bolters"
+            ],
+            "name": "2 Twin Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-twin-heavy-bolters",
+            "description": "Sponsons: 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-flamers"
+            ],
+            "name": "2 Twin Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Bolters",
+            "groupId": "additional-sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Flamers",
+            "groupId": "additional-sponsons"
           }
         ],
         "equippedWargear": [
@@ -34782,10 +35939,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "additional-sponsons",
+            "name": "Additional sponsons",
             "min": 0,
-            "max": null,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -36317,11 +37481,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
-            "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "id": "sponsons-2-twin-heavy-flamers",
+            "description": "Sponsons: 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-bolters"
+            ],
+            "name": "2 Twin Heavy Flamers",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "sponsons-2-twin-heavy-bolters",
+            "description": "Sponsons: 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "sponsons-2-twin-heavy-flamers"
+            ],
+            "name": "2 Twin Heavy Bolters",
+            "groupId": "sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Bolters",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Bolters",
+            "groupId": "additional-sponsons"
+          },
+          {
+            "id": "additional-sponsons-2-lascannons-and-2-twin-heavy-flamers",
+            "description": "Additional sponsons: 2 Lascannons and 2 Twin Heavy Flamers",
+            "exclusiveWith": [
+              "additional-sponsons-2-lascannons-and-2-twin-heavy-bolters"
+            ],
+            "name": "2 Lascannons and 2 Twin Heavy Flamers",
+            "groupId": "additional-sponsons"
           }
         ],
         "equippedWargear": [
@@ -36333,10 +37526,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "sponsons",
+            "name": "Sponsons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "additional-sponsons",
+            "name": "Additional sponsons",
             "min": 0,
-            "max": null,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],
@@ -41446,11 +42646,29 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wargear-options",
-            "description": "Wargear: Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
-            "name": "Wargear Options",
-            "groupId": "wargear-wargear-options"
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-options-hunter-killer-missile"
+          },
+          {
+            "id": "heavy-bolter-heavy-bolter",
+            "description": "Heavy Bolter: Heavy bolter",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-flamer"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "heavy-bolter"
+          },
+          {
+            "id": "heavy-bolter-heavy-flamer",
+            "description": "Heavy Bolter: Heavy flamer",
+            "exclusiveWith": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "name": "Heavy flamer",
+            "groupId": "heavy-bolter"
           }
         ],
         "equippedWargear": [
@@ -41459,10 +42677,17 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wargear-options",
-            "name": "Wargear Options",
+            "id": "wargear-options-hunter-killer-missile",
+            "name": "Hunter-killer missile",
             "min": 0,
-            "max": null,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "heavy-bolter",
+            "name": "Heavy Bolter",
+            "min": 1,
+            "max": 1,
             "defaultOptionIds": []
           }
         ],

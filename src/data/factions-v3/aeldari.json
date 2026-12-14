@@ -4100,29 +4100,89 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-heavy-weapons-legends",
-            "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": [],
-            "name": "Heavy Weapons [Legends]",
-            "groupId": "wargear-heavy-weapons-legends"
+            "id": "heavy-weapons-legends-aeldari-missile-launcher",
+            "description": "Heavy Weapons [Legends]: Aeldari missile launcher",
+            "exclusiveWith": [
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Aeldari missile launcher",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-bright-lance",
+            "description": "Heavy Weapons [Legends]: Bright Lance",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-scatter-laser",
+            "description": "Heavy Weapons [Legends]: Scatter Laser",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-starcannon",
+            "description": "Heavy Weapons [Legends]: Starcannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-shuriken-cannon",
+            "description": "Heavy Weapons [Legends]: Shuriken Cannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon"
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
           "d-impaler",
-          "wraithbone-hull"
+          "wraithbone-hull",
+          "shuriken-cannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-heavy-weapons-legends",
+            "id": "heavy-weapons-legends",
             "name": "Heavy Weapons [Legends]",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
           }
         ],
         "wargearNames": {
           "d-impaler": "D-Impaler",
-          "wraithbone-hull": "Wraithbone hull"
+          "wraithbone-hull": "Wraithbone hull",
+          "shuriken-cannon": "Shuriken Cannon"
         }
       }
     },
@@ -13852,13 +13912,6 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-heavy-weapons",
-            "description": "Wargear: Heavy Weapons",
-            "exclusiveWith": [],
-            "name": "Heavy Weapons",
-            "groupId": "wargear-heavy-weapons"
-          },
-          {
             "id": "hull-weapon-twin-shuriken-catapult",
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
@@ -13875,21 +13928,75 @@
             ],
             "name": "Shuriken Cannon",
             "groupId": "hull-weapon"
+          },
+          {
+            "id": "heavy-weapons-shuriken-cannon",
+            "description": "Heavy Weapons: Shuriken Cannon",
+            "exclusiveWith": [
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-scatter-laser",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-missile-launcher",
+            "description": "Heavy Weapons: Missile Launcher",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-scatter-laser",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Missile Launcher",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-bright-lance",
+            "description": "Heavy Weapons: Bright Lance",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-scatter-laser",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-scatter-laser",
+            "description": "Heavy Weapons: Scatter Laser",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-starcannon",
+            "description": "Heavy Weapons: Starcannon",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-scatter-laser"
+            ],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons"
           }
         ],
         "equippedWargear": [
           "pulse-laser",
           "wraithbone-hull",
-          "twin-shuriken-catapult"
+          "twin-shuriken-catapult",
+          "shuriken-cannon"
         ],
         "wargearGroups": [
-          {
-            "id": "wargear-heavy-weapons",
-            "name": "Heavy Weapons",
-            "min": 1,
-            "max": 1,
-            "defaultOptionIds": []
-          },
           {
             "id": "hull-weapon",
             "name": "Hull weapon",
@@ -13901,12 +14008,25 @@
             "replaces": [
               "twin-shuriken-catapult"
             ]
+          },
+          {
+            "id": "heavy-weapons",
+            "name": "Heavy Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "heavy-weapons-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
           }
         ],
         "wargearNames": {
           "pulse-laser": "Pulse Laser",
           "wraithbone-hull": "Wraithbone hull",
-          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+          "twin-shuriken-catapult": "Twin Shuriken Catapult",
+          "shuriken-cannon": "Shuriken Cannon"
         }
       }
     },
@@ -19096,29 +19216,89 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-heavy-weapons-legends",
-            "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": [],
-            "name": "Heavy Weapons [Legends]",
-            "groupId": "wargear-heavy-weapons-legends"
+            "id": "heavy-weapons-legends-aeldari-missile-launcher",
+            "description": "Heavy Weapons [Legends]: Aeldari missile launcher",
+            "exclusiveWith": [
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Aeldari missile launcher",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-bright-lance",
+            "description": "Heavy Weapons [Legends]: Bright Lance",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-scatter-laser",
+            "description": "Heavy Weapons [Legends]: Scatter Laser",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-starcannon",
+            "description": "Heavy Weapons [Legends]: Starcannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-shuriken-cannon",
+            "description": "Heavy Weapons [Legends]: Shuriken Cannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon"
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
           "lynx-pulsar",
-          "wraithbone-hull"
+          "wraithbone-hull",
+          "shuriken-cannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-heavy-weapons-legends",
+            "id": "heavy-weapons-legends",
             "name": "Heavy Weapons [Legends]",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
           }
         ],
         "wargearNames": {
           "lynx-pulsar": "Lynx Pulsar",
-          "wraithbone-hull": "Wraithbone hull"
+          "wraithbone-hull": "Wraithbone hull",
+          "shuriken-cannon": "Shuriken Cannon"
         }
       }
     },
@@ -21340,29 +21520,89 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-heavy-weapons-legends",
-            "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": [],
-            "name": "Heavy Weapons [Legends]",
-            "groupId": "wargear-heavy-weapons-legends"
+            "id": "heavy-weapons-legends-aeldari-missile-launcher",
+            "description": "Heavy Weapons [Legends]: Aeldari missile launcher",
+            "exclusiveWith": [
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Aeldari missile launcher",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-bright-lance",
+            "description": "Heavy Weapons [Legends]: Bright Lance",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-scatter-laser",
+            "description": "Heavy Weapons [Legends]: Scatter Laser",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-starcannon",
+            "description": "Heavy Weapons [Legends]: Starcannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-shuriken-cannon",
+            "description": "Heavy Weapons [Legends]: Shuriken Cannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon"
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
           "twin-scorpion-pulsar",
-          "wraithbone-hull"
+          "wraithbone-hull",
+          "shuriken-cannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-heavy-weapons-legends",
+            "id": "heavy-weapons-legends",
             "name": "Heavy Weapons [Legends]",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
           }
         ],
         "wargearNames": {
           "twin-scorpion-pulsar": "Twin Scorpion Pulsar",
-          "wraithbone-hull": "Wraithbone hull"
+          "wraithbone-hull": "Wraithbone hull",
+          "shuriken-cannon": "Shuriken Cannon"
         }
       }
     },
@@ -28790,27 +29030,87 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-heavy-weapons",
-            "description": "Wargear: Heavy Weapons",
-            "exclusiveWith": [],
-            "name": "Heavy Weapons",
-            "groupId": "wargear-heavy-weapons"
+            "id": "heavy-weapons-shuriken-cannon",
+            "description": "Heavy Weapons: Shuriken Cannon",
+            "exclusiveWith": [
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-scatter-laser",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-missile-launcher",
+            "description": "Heavy Weapons: Missile Launcher",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-scatter-laser",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Missile Launcher",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-bright-lance",
+            "description": "Heavy Weapons: Bright Lance",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-scatter-laser",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-scatter-laser",
+            "description": "Heavy Weapons: Scatter Laser",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-starcannon"
+            ],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons"
+          },
+          {
+            "id": "heavy-weapons-starcannon",
+            "description": "Heavy Weapons: Starcannon",
+            "exclusiveWith": [
+              "heavy-weapons-shuriken-cannon",
+              "heavy-weapons-missile-launcher",
+              "heavy-weapons-bright-lance",
+              "heavy-weapons-scatter-laser"
+            ],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons"
           }
         ],
         "equippedWargear": [
-          "war-walker-feet"
+          "war-walker-feet",
+          "shuriken-cannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-heavy-weapons",
+            "id": "heavy-weapons",
             "name": "Heavy Weapons",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-weapons-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
           }
         ],
         "wargearNames": {
-          "war-walker-feet": "War Walker feet"
+          "war-walker-feet": "War Walker feet",
+          "shuriken-cannon": "Shuriken Cannon"
         }
       }
     },
@@ -30571,27 +30871,87 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-heavy-weapons-legends",
-            "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": [],
-            "name": "Heavy Weapons [Legends]",
-            "groupId": "wargear-heavy-weapons-legends"
+            "id": "heavy-weapons-legends-aeldari-missile-launcher",
+            "description": "Heavy Weapons [Legends]: Aeldari missile launcher",
+            "exclusiveWith": [
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Aeldari missile launcher",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-bright-lance",
+            "description": "Heavy Weapons [Legends]: Bright Lance",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-scatter-laser",
+            "description": "Heavy Weapons [Legends]: Scatter Laser",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-starcannon",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-starcannon",
+            "description": "Heavy Weapons [Legends]: Starcannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons-legends"
+          },
+          {
+            "id": "heavy-weapons-legends-shuriken-cannon",
+            "description": "Heavy Weapons [Legends]: Shuriken Cannon",
+            "exclusiveWith": [
+              "heavy-weapons-legends-aeldari-missile-launcher",
+              "heavy-weapons-legends-bright-lance",
+              "heavy-weapons-legends-scatter-laser",
+              "heavy-weapons-legends-starcannon"
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
-          "wasp-feet"
+          "wasp-feet",
+          "shuriken-cannon"
         ],
         "wargearGroups": [
           {
-            "id": "wargear-heavy-weapons-legends",
+            "id": "heavy-weapons-legends",
             "name": "Heavy Weapons [Legends]",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-weapons-legends-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
           }
         ],
         "wargearNames": {
-          "wasp-feet": "Wasp feet"
+          "wasp-feet": "Wasp feet",
+          "shuriken-cannon": "Shuriken Cannon"
         }
       }
     },

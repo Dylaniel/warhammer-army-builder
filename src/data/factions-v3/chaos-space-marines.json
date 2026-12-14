@@ -10053,7 +10053,8 @@
               "melee-weapon-accursed-weapon"
             ],
             "name": "Chainfist",
-            "groupId": "melee-weapon"
+            "groupId": "melee-weapon",
+            "unitMax": 2
           },
           {
             "id": "melee-weapon-power-fist",
@@ -10063,7 +10064,8 @@
               "melee-weapon-accursed-weapon"
             ],
             "name": "Power fist",
-            "groupId": "melee-weapon"
+            "groupId": "melee-weapon",
+            "unitMax": 6
           },
           {
             "id": "melee-weapon-accursed-weapon",
@@ -10196,7 +10198,8 @@
               "wargear-combi-bolter-and-accursed-weapon"
             ],
             "name": "Paired accursed weapons",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "unitMax": 1
           },
           {
             "id": "wargear-combi-bolter-and-accursed-weapon",
@@ -11075,7 +11078,8 @@
               "bolt-pistol-bolt-pistol"
             ],
             "name": "Plasma pistol",
-            "groupId": "bolt-pistol"
+            "groupId": "bolt-pistol",
+            "unitMax": 2
           },
           {
             "id": "boltgun-and-accursed-weapon-paired-accursed-weapons",
@@ -11084,7 +11088,8 @@
               "boltgun-and-accursed-weapon-boltgun-and-accursed-weapon"
             ],
             "name": "Paired accursed weapons",
-            "groupId": "boltgun-and-accursed-weapon"
+            "groupId": "boltgun-and-accursed-weapon",
+            "unitMax": 1
           },
           {
             "id": "boltgun-and-accursed-weapon-boltgun-and-accursed-weapon",
@@ -14219,7 +14224,8 @@
               "replace-heavy-missile-launcher-heavy-missile-launcher"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-missile-launcher"
+            "groupId": "replace-heavy-missile-launcher",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-missile-launcher-hades-lascannon",
@@ -14281,7 +14287,8 @@
               "replace-heavy-baleflamer-heavy-baleflamer"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-baleflamer"
+            "groupId": "replace-heavy-baleflamer",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-baleflamer-hades-lascannon",
@@ -23915,7 +23922,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Meltagun",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-flamer",
@@ -23931,7 +23939,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Flamer",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-havoc-autocannon",
@@ -23947,7 +23956,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Havoc autocannon",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-heavy-bolter",
@@ -23963,7 +23973,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Heavy bolter",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-lascannon",
@@ -23979,7 +23990,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Lascannon",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-missile-launcher",
@@ -23995,7 +24007,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Missile launcher",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-plasma-gun",
@@ -24011,7 +24024,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Plasma gun",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-reaper-chaincannon",
@@ -24027,7 +24041,8 @@
               "weapon-plasma-pistol-and-astartes-chainsword"
             ],
             "name": "Reaper chaincannon",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           },
           {
             "id": "weapon-plasma-pistol-and-astartes-chainsword",
@@ -24043,7 +24058,8 @@
               "weapon-reaper-chaincannon"
             ],
             "name": "Plasma pistol and Astartes chainsword",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "unitMax": 1
           }
         ],
         "equippedWargear": [

@@ -2713,7 +2713,8 @@
           }
         ],
         "equippedWargear": [
-          "armoured-tracks"
+          "armoured-tracks",
+          "combi-bolter"
         ],
         "wargearGroups": [
           {
@@ -2721,7 +2722,12 @@
             "name": "Combi-bolter",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "wargear-combi-bolter"
+            ],
+            "replaces": [
+              "combi-bolter"
+            ]
           },
           {
             "id": "wargear-havoc-launcher",
@@ -2739,7 +2745,8 @@
           }
         ],
         "wargearNames": {
-          "armoured-tracks": "Armoured tracks"
+          "armoured-tracks": "Armoured tracks",
+          "combi-bolter": "Combi-bolter"
         }
       }
     },
@@ -3007,7 +3014,8 @@
               "weapons-combi-bolter-power-fist"
             ],
             "name": "Paired accursed weapons",
-            "groupId": "weapons"
+            "groupId": "weapons",
+            "unitMax": 2
           },
           {
             "id": "weapons-combi-weapon-power-fist",
@@ -5544,7 +5552,8 @@
               "replace-heavy-missile-launcher-heavy-missile-launcher"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-missile-launcher"
+            "groupId": "replace-heavy-missile-launcher",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-missile-launcher-hades-lascannon",
@@ -5617,7 +5626,8 @@
               "replace-heavy-baleflamer-heavy-baleflamer"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-baleflamer"
+            "groupId": "replace-heavy-baleflamer",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-baleflamer-hades-lascannon",

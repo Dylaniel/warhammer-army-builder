@@ -6933,7 +6933,8 @@
             "description": "Wargear: Anchorite Sarcophagus",
             "exclusiveWith": [],
             "name": "Anchorite Sarcophagus",
-            "groupId": "wargear-anchorite-sarcophagus"
+            "groupId": "wargear-anchorite-sarcophagus",
+            "unitMax": 1
           },
           {
             "id": "melee-weapons-twin-penitent-buzz-blades",

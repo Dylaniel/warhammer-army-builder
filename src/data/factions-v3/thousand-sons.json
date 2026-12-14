@@ -5377,7 +5377,8 @@
               "replace-heavy-missile-launcher-heavy-missile-launcher"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-missile-launcher"
+            "groupId": "replace-heavy-missile-launcher",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-missile-launcher-hades-lascannon",
@@ -5439,7 +5440,8 @@
               "replace-heavy-baleflamer-heavy-baleflamer"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-baleflamer"
+            "groupId": "replace-heavy-baleflamer",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-baleflamer-hades-lascannon",

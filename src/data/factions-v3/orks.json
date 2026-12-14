@@ -7772,6 +7772,9 @@
             "max": 3,
             "defaultOptionIds": [
               "twin-supa-shootas-2-3-twin-supa-shoota"
+            ],
+            "replaces": [
+              "twin-supa-shoota"
             ]
           }
         ],
@@ -10423,7 +10426,8 @@
         "equippedWargear": [
           "armoured-hull",
           "mega-tank-weapons",
-          "twin-big-shoota"
+          "twin-big-shoota",
+          "twin-grotzooka"
         ],
         "wargearGroups": [
           {
@@ -10432,17 +10436,20 @@
             "min": 2,
             "max": 2,
             "defaultOptionIds": [
-              "wargear-options-twin-big-shoota"
+              "wargear-options-twin-big-shoota",
+              "wargear-options-twin-grotzooka"
             ],
             "replaces": [
-              "twin-big-shoota"
+              "twin-big-shoota",
+              "twin-grotzooka"
             ]
           }
         ],
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "mega-tank-weapons": "Mega-tank weapons",
-          "twin-big-shoota": "Twin big shoota"
+          "twin-big-shoota": "Twin big shoota",
+          "twin-grotzooka": "Twin grotzooka"
         }
       }
     },
@@ -13960,7 +13967,9 @@
         ],
         "equippedWargear": [
           "stompy-feet",
-          "boombits"
+          "boombits",
+          "killkannon",
+          "dread-rippa-klaw"
         ],
         "wargearGroups": [
           {
@@ -13968,12 +13977,21 @@
             "name": "Wargear Options",
             "min": 2,
             "max": 2,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "wargear-options-killkannon",
+              "wargear-options-dread-rippa-klaw"
+            ],
+            "replaces": [
+              "killkannon",
+              "dread-rippa-klaw"
+            ]
           }
         ],
         "wargearNames": {
           "stompy-feet": "Stompy feet",
-          "boombits": "Boombits"
+          "boombits": "Boombits",
+          "killkannon": "Killkannon",
+          "dread-rippa-klaw": "Dread rippa klaw"
         }
       }
     },
@@ -15368,7 +15386,9 @@
           }
         ],
         "equippedWargear": [
-          "stompy-feet"
+          "stompy-feet",
+          "killkannon",
+          "dread-rippa-klaw"
         ],
         "wargearGroups": [
           {
@@ -15376,11 +15396,20 @@
             "name": "Wargear Options",
             "min": 2,
             "max": 2,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "wargear-options-killkannon",
+              "wargear-options-dread-rippa-klaw"
+            ],
+            "replaces": [
+              "killkannon",
+              "dread-rippa-klaw"
+            ]
           }
         ],
         "wargearNames": {
-          "stompy-feet": "Stompy feet"
+          "stompy-feet": "Stompy feet",
+          "killkannon": "Killkannon",
+          "dread-rippa-klaw": "Dread rippa klaw"
         }
       }
     },

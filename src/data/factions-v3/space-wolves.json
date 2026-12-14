@@ -19653,7 +19653,8 @@
           }
         ],
         "equippedWargear": [
-          "fenrisian-great-axe"
+          "fenrisian-great-axe",
+          "great-wolf-claw"
         ],
         "wargearGroups": [
           {
@@ -19661,11 +19662,19 @@
             "name": "Wargear",
             "min": 2,
             "max": 2,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "wargear-fenrisian-great-axe",
+              "wargear-great-wolf-claw"
+            ],
+            "replaces": [
+              "fenrisian-great-axe",
+              "great-wolf-claw"
+            ]
           }
         ],
         "wargearNames": {
-          "fenrisian-great-axe": "Fenrisian great axe"
+          "fenrisian-great-axe": "Fenrisian great axe",
+          "great-wolf-claw": "Great wolf claw"
         }
       }
     },

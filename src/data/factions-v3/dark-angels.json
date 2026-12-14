@@ -5180,7 +5180,8 @@
               "plasma-talon-replacement-plasma-talon"
             ],
             "name": "Astartes grenade launcher",
-            "groupId": "plasma-talon-replacement"
+            "groupId": "plasma-talon-replacement",
+            "unitMax": 1
           },
           {
             "id": "plasma-talon-replacement-plasma-talon",
@@ -5239,7 +5240,8 @@
               "plasma-talon-replacement-plasma-talon"
             ],
             "name": "Astartes grenade launcher",
-            "groupId": "plasma-talon-replacement"
+            "groupId": "plasma-talon-replacement",
+            "unitMax": 1
           },
           {
             "id": "plasma-talon-replacement-plasma-talon",
@@ -5298,7 +5300,8 @@
               "plasma-talon-plasma-talon"
             ],
             "name": "Astartes grenade launcher",
-            "groupId": "plasma-talon"
+            "groupId": "plasma-talon",
+            "unitMax": 1
           },
           {
             "id": "plasma-talon-plasma-talon",

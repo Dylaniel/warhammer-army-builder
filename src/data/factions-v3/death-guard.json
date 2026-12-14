@@ -640,7 +640,8 @@
               "ranged-weapon-combi-bolter"
             ],
             "name": "Combi-weapon",
-            "groupId": "ranged-weapon"
+            "groupId": "ranged-weapon",
+            "unitMax": 6
           },
           {
             "id": "ranged-weapon-combi-bolter",
@@ -2602,7 +2603,8 @@
           }
         ],
         "equippedWargear": [
-          "armoured-tracks"
+          "armoured-tracks",
+          "combi-bolter"
         ],
         "wargearGroups": [
           {
@@ -2610,7 +2612,12 @@
             "name": "Combi-bolter",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "wargear-combi-bolter"
+            ],
+            "replaces": [
+              "combi-bolter"
+            ]
           },
           {
             "id": "wargear-havoc-launcher",
@@ -2628,7 +2635,8 @@
           }
         ],
         "wargearNames": {
-          "armoured-tracks": "Armoured tracks"
+          "armoured-tracks": "Armoured tracks",
+          "combi-bolter": "Combi-bolter"
         }
       }
     },
@@ -7148,7 +7156,8 @@
               "replace-heavy-missile-launcher-heavy-missile-launcher"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-missile-launcher"
+            "groupId": "replace-heavy-missile-launcher",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-missile-launcher-hades-lascannon",
@@ -7210,7 +7219,8 @@
               "replace-heavy-baleflamer-heavy-baleflamer"
             ],
             "name": "Electroscourge",
-            "groupId": "replace-heavy-baleflamer"
+            "groupId": "replace-heavy-baleflamer",
+            "unitMax": 1
           },
           {
             "id": "replace-heavy-baleflamer-hades-lascannon",
@@ -10232,7 +10242,8 @@
               "replace-helbrute-fist-helbrute-fist-with-heavy-flamer"
             ],
             "name": "Power scourge",
-            "groupId": "replace-helbrute-fist"
+            "groupId": "replace-helbrute-fist",
+            "unitMax": 1
           },
           {
             "id": "replace-helbrute-fist-missile-launcher",
@@ -10244,7 +10255,8 @@
               "replace-helbrute-fist-helbrute-fist-with-heavy-flamer"
             ],
             "name": "Missile launcher",
-            "groupId": "replace-helbrute-fist"
+            "groupId": "replace-helbrute-fist",
+            "unitMax": 1
           },
           {
             "id": "replace-helbrute-fist-helbrute-hammer",
@@ -10256,7 +10268,8 @@
               "replace-helbrute-fist-helbrute-fist-with-heavy-flamer"
             ],
             "name": "Helbrute hammer",
-            "groupId": "replace-helbrute-fist"
+            "groupId": "replace-helbrute-fist",
+            "unitMax": 1
           },
           {
             "id": "replace-helbrute-fist-helbrute-fist-with-combi-bolter",
@@ -10331,7 +10344,8 @@
               "replace-multi-melta-plasma-cannon"
             ],
             "name": "Power scourge",
-            "groupId": "replace-multi-melta"
+            "groupId": "replace-multi-melta",
+            "unitMax": 1
           },
           {
             "id": "replace-multi-melta-helbrute-hammer",
@@ -10348,7 +10362,8 @@
               "replace-multi-melta-plasma-cannon"
             ],
             "name": "Helbrute hammer",
-            "groupId": "replace-multi-melta"
+            "groupId": "replace-multi-melta",
+            "unitMax": 1
           },
           {
             "id": "replace-multi-melta-missile-launcher",
@@ -10365,7 +10380,8 @@
               "replace-multi-melta-plasma-cannon"
             ],
             "name": "Missile launcher",
-            "groupId": "replace-multi-melta"
+            "groupId": "replace-multi-melta",
+            "unitMax": 1
           },
           {
             "id": "replace-multi-melta-multi-melta",

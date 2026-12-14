@@ -12672,7 +12672,8 @@
               "wargear-devourer"
             ],
             "name": "Venom cannon",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "unitMax": 1
           },
           {
             "id": "wargear-barbed-strangler",
@@ -12684,7 +12685,8 @@
               "wargear-devourer"
             ],
             "name": "Barbed strangler",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "unitMax": 1
           },
           {
             "id": "wargear-devourer",
@@ -12771,7 +12773,8 @@
               "wargear-barbed-strangler"
             ],
             "name": "Venom cannon",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "unitMax": 1
           },
           {
             "id": "wargear-devourer",
@@ -12795,7 +12798,8 @@
               "wargear-devourer"
             ],
             "name": "Barbed strangler",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "unitMax": 1
           }
         ],
         "equippedWargear": [

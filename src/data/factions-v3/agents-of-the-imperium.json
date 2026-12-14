@@ -2742,7 +2742,8 @@
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
             ],
             "name": "Black Shield blades",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "unitMax": 1
           },
           {
             "id": "wargear-deathwatch-thunder-hammer",
@@ -2756,7 +2757,8 @@
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
             ],
             "name": "Deathwatch thunder hammer",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "unitMax": 2
           },
           {
             "id": "wargear-boltgun-and-power-weapon",
@@ -13780,7 +13782,8 @@
               "equipment-infiltrator-comms-array"
             ],
             "name": "Helix Gauntlet",
-            "groupId": "equipment"
+            "groupId": "equipment",
+            "unitMax": 1
           },
           {
             "id": "equipment-infiltrator-comms-array",
@@ -13789,7 +13792,8 @@
               "equipment-helix-gauntlet"
             ],
             "name": "Infiltrator Comms Array",
-            "groupId": "equipment"
+            "groupId": "equipment",
+            "unitMax": 1
           }
         ],
         "equippedWargear": [
@@ -13964,7 +13968,8 @@
               "ranged-weapon-choice-las-fusil"
             ],
             "name": "Bolt carbine",
-            "groupId": "ranged-weapon-choice"
+            "groupId": "ranged-weapon-choice",
+            "unitMax": 1
           }
         ],
         "equippedWargear": [

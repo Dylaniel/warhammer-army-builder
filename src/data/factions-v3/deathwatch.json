@@ -3793,7 +3793,8 @@
               "equipment-infiltrator-comms-array"
             ],
             "name": "Helix Gauntlet",
-            "groupId": "equipment"
+            "groupId": "equipment",
+            "unitMax": 1
           },
           {
             "id": "equipment-infiltrator-comms-array",
@@ -3802,7 +3803,8 @@
               "equipment-helix-gauntlet"
             ],
             "name": "Infiltrator Comms Array",
-            "groupId": "equipment"
+            "groupId": "equipment",
+            "unitMax": 1
           }
         ],
         "equippedWargear": [

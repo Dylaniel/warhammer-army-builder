@@ -8326,7 +8326,8 @@
               "pistol-weapon-inferno-pistol"
             ],
             "name": "Plasma pistol",
-            "groupId": "pistol-weapon"
+            "groupId": "pistol-weapon",
+            "unitMax": 2
           },
           {
             "id": "pistol-weapon-hand-flamer",
@@ -8337,7 +8338,8 @@
               "pistol-weapon-inferno-pistol"
             ],
             "name": "Hand flamer",
-            "groupId": "pistol-weapon"
+            "groupId": "pistol-weapon",
+            "unitMax": 1
           },
           {
             "id": "pistol-weapon-inferno-pistol",
@@ -8348,7 +8350,8 @@
               "pistol-weapon-hand-flamer"
             ],
             "name": "Inferno Pistol",
-            "groupId": "pistol-weapon"
+            "groupId": "pistol-weapon",
+            "unitMax": 1
           },
           {
             "id": "melee-weapon-power-weapon",
@@ -8359,7 +8362,8 @@
               "melee-weapon-astartes-chainsword"
             ],
             "name": "Power weapon",
-            "groupId": "melee-weapon"
+            "groupId": "melee-weapon",
+            "unitMax": 2
           },
           {
             "id": "melee-weapon-power-fist",
@@ -8370,7 +8374,8 @@
               "melee-weapon-astartes-chainsword"
             ],
             "name": "Power fist",
-            "groupId": "melee-weapon"
+            "groupId": "melee-weapon",
+            "unitMax": 2
           },
           {
             "id": "melee-weapon-eviscerator",
@@ -8381,7 +8386,8 @@
               "melee-weapon-astartes-chainsword"
             ],
             "name": "Eviscerator",
-            "groupId": "melee-weapon"
+            "groupId": "melee-weapon",
+            "unitMax": 1
           },
           {
             "id": "melee-weapon-astartes-chainsword",
@@ -12562,7 +12568,9 @@
           }
         ],
         "equippedWargear": [
-          "twin-boltgun"
+          "twin-boltgun",
+          "bolt-pistol",
+          "astartes-chainsword"
         ],
         "wargearGroups": [
           {
@@ -12570,18 +12578,30 @@
             "name": "Pistol Options",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "pistol-options-bolt-pistol"
+            ],
+            "replaces": [
+              "bolt-pistol"
+            ]
           },
           {
             "id": "chainsword-options",
             "name": "Chainsword Options",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "chainsword-options-astartes-chainsword"
+            ],
+            "replaces": [
+              "astartes-chainsword"
+            ]
           }
         ],
         "wargearNames": {
-          "twin-boltgun": "Twin boltgun"
+          "twin-boltgun": "Twin boltgun",
+          "bolt-pistol": "Bolt pistol",
+          "astartes-chainsword": "Astartes Chainsword"
         }
       }
     },

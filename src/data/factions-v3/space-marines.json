@@ -5122,7 +5122,8 @@
         ],
         "equippedWargear": [
           "astartes-chainsword",
-          "twin-boltgun"
+          "twin-boltgun",
+          "bolt-pistol"
         ],
         "wargearGroups": [
           {
@@ -5130,12 +5131,18 @@
             "name": "Pistol Options",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "pistol-options-bolt-pistol"
+            ],
+            "replaces": [
+              "bolt-pistol"
+            ]
           }
         ],
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
-          "twin-boltgun": "Twin boltgun"
+          "twin-boltgun": "Twin boltgun",
+          "bolt-pistol": "Bolt pistol"
         }
       }
     },
@@ -23316,7 +23323,8 @@
               "replace-bolt-pistol-thunder-hammer"
             ],
             "name": "Relic Shield",
-            "groupId": "replace-bolt-pistol"
+            "groupId": "replace-bolt-pistol",
+            "unitMax": 1
           },
           {
             "id": "replace-bolt-pistol-storm-bolter",
@@ -32432,7 +32440,8 @@
           }
         ],
         "equippedWargear": [
-          "armoured-feet"
+          "armoured-feet",
+          "dreadnought-combat-weapon-w-storm-bolter"
         ],
         "wargearGroups": [
           {
@@ -32447,11 +32456,17 @@
             "name": "Right Arm Weapon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "right-arm-weapon-dreadnought-combat-weapon-w-storm-bolter"
+            ],
+            "replaces": [
+              "dreadnought-combat-weapon-w-storm-bolter"
+            ]
           }
         ],
         "wargearNames": {
-          "armoured-feet": "Armoured feet"
+          "armoured-feet": "Armoured feet",
+          "dreadnought-combat-weapon-w-storm-bolter": "Dreadnought Combat Weapon w/ Storm Bolter"
         }
       }
     },
@@ -37821,7 +37836,9 @@
           }
         ],
         "equippedWargear": [
-          "twin-boltgun"
+          "twin-boltgun",
+          "bolt-pistol",
+          "astartes-chainsword"
         ],
         "wargearGroups": [
           {
@@ -37829,18 +37846,30 @@
             "name": "Pistol Options",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "pistol-options-bolt-pistol"
+            ],
+            "replaces": [
+              "bolt-pistol"
+            ]
           },
           {
             "id": "chainsword-options",
             "name": "Chainsword Options",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "chainsword-options-astartes-chainsword"
+            ],
+            "replaces": [
+              "astartes-chainsword"
+            ]
           }
         ],
         "wargearNames": {
-          "twin-boltgun": "Twin boltgun"
+          "twin-boltgun": "Twin boltgun",
+          "bolt-pistol": "Bolt pistol",
+          "astartes-chainsword": "Astartes Chainsword"
         }
       },
       "veteran-bikers": {
@@ -38156,7 +38185,9 @@
           }
         ],
         "equippedWargear": [
-          "twin-boltgun"
+          "twin-boltgun",
+          "astartes-chainsword",
+          "bolt-pistol"
         ],
         "wargearGroups": [
           {
@@ -38164,18 +38195,30 @@
             "name": "Chainsword Options",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "chainsword-options-astartes-chainsword"
+            ],
+            "replaces": [
+              "astartes-chainsword"
+            ]
           },
           {
             "id": "pistol-options",
             "name": "Pistol Options",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "pistol-options-bolt-pistol"
+            ],
+            "replaces": [
+              "bolt-pistol"
+            ]
           }
         ],
         "wargearNames": {
-          "twin-boltgun": "Twin boltgun"
+          "twin-boltgun": "Twin boltgun",
+          "astartes-chainsword": "Astartes Chainsword",
+          "bolt-pistol": "Bolt pistol"
         }
       }
     },
@@ -38663,7 +38706,8 @@
           }
         ],
         "equippedWargear": [
-          "armoured-tracks"
+          "armoured-tracks",
+          "plasma-destroyer"
         ],
         "wargearGroups": [
           {
@@ -38692,11 +38736,17 @@
             "name": "Turrent Weapon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "turrent-weapon-plasma-destroyer"
+            ],
+            "replaces": [
+              "plasma-destroyer"
+            ]
           }
         ],
         "wargearNames": {
-          "armoured-tracks": "Armoured Tracks"
+          "armoured-tracks": "Armoured Tracks",
+          "plasma-destroyer": "Plasma Destroyer"
         }
       }
     },
@@ -58978,7 +59028,8 @@
         "equippedWargear": [
           "twin-boltgun",
           "force-weapon",
-          "smite"
+          "smite",
+          "bolt-pistol"
         ],
         "wargearGroups": [
           {
@@ -58986,13 +59037,19 @@
             "name": "Weapon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "weapon-bolt-pistol"
+            ],
+            "replaces": [
+              "bolt-pistol"
+            ]
           }
         ],
         "wargearNames": {
           "twin-boltgun": "Twin boltgun",
           "force-weapon": "Force weapon",
-          "smite": "Smite"
+          "smite": "Smite",
+          "bolt-pistol": "Bolt pistol"
         }
       }
     },
@@ -68908,7 +68965,8 @@
           }
         ],
         "equippedWargear": [
-          "armoured-feet"
+          "armoured-feet",
+          "2-twin-heavy-bolters"
         ],
         "wargearGroups": [
           {
@@ -68916,11 +68974,17 @@
             "name": "Weapon Selections",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "weapon-selections-2-twin-heavy-bolters"
+            ],
+            "replaces": [
+              "2-twin-heavy-bolters"
+            ]
           }
         ],
         "wargearNames": {
-          "armoured-feet": "Armoured Feet"
+          "armoured-feet": "Armoured Feet",
+          "2-twin-heavy-bolters": "2 Twin Heavy Bolters"
         }
       }
     },
@@ -83994,7 +84058,9 @@
           }
         ],
         "equippedWargear": [
-          "twin-boltgun"
+          "twin-boltgun",
+          "omnissian-power-axe",
+          "bolt-pistol"
         ],
         "wargearGroups": [
           {
@@ -84002,14 +84068,24 @@
             "name": "Melee Weapon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "melee-weapon-omnissian-power-axe"
+            ],
+            "replaces": [
+              "omnissian-power-axe"
+            ]
           },
           {
             "id": "ranged-weapon",
             "name": "Ranged Weapon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "ranged-weapon-bolt-pistol"
+            ],
+            "replaces": [
+              "bolt-pistol"
+            ]
           },
           {
             "id": "servo-harness",
@@ -84020,7 +84096,9 @@
           }
         ],
         "wargearNames": {
-          "twin-boltgun": "Twin boltgun"
+          "twin-boltgun": "Twin boltgun",
+          "omnissian-power-axe": "Omnissian power axe",
+          "bolt-pistol": "Bolt pistol"
         }
       }
     },

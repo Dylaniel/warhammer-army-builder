@@ -13512,7 +13512,8 @@
               "pistol-option-pyre-pistol"
             ],
             "name": "Plasma pistol",
-            "groupId": "pistol-option"
+            "groupId": "pistol-option",
+            "unitMax": 1
           },
           {
             "id": "pistol-option-pyre-pistol",
@@ -13522,7 +13523,8 @@
               "pistol-option-plasma-pistol"
             ],
             "name": "Pyre Pistol",
-            "groupId": "pistol-option"
+            "groupId": "pistol-option",
+            "unitMax": 2
           },
           {
             "id": "melee-option-thunder-hammer",
