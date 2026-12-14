@@ -1,0 +1,58 @@
+import React, { useState } from 'react';
+import { Army } from '../types/army';
+import { serializeArmy } from '../utils/armyIO';
+import { toArmyFileName } from '../utils/armyFileName';
+
+interface DownloadArmyButtonProps {
+  army: Army;
+}
+
+/**
+ * Saves the army as a `.json` file (Task 6.17). Uses a Blob + temporary
+ * object URL + anchor `download`, so it works without the Clipboard API.
+ * Failures show a visible error instead of failing silently.
+ */
+export default function DownloadArmyButton({ army }: DownloadArmyButtonProps) {
+  const [error, setError] = useState<string | null>(null);
+
+  const handleDownload = () => {
+    let url: string | null = null;
+    try {
+      const blob = new Blob([serializeArmy(army)], { type: 'application/json' });
+      url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = toArmyFileName(army.armyName);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setError(null);
+    } catch {
+      setError('Download failed. Use Export JSON to copy the army instead.');
+      window.setTimeout(() => setError(null), 4000);
+    } finally {
+      if (url) {
+        const toRevoke = url;
+        window.setTimeout(() => URL.revokeObjectURL(toRevoke), 0);
+      }
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleDownload}
+        className="px-2 py-1 bg-purple-600 text-xs rounded text-white hover:bg-purple-700 transition-colors"
+        title="Download this army as a .json file"
+      >
+        Download JSON
+      </button>
+      {error && (
+        <span role="alert" className="text-xs text-red-400">
+          {error}
+        </span>
+      )}
+    </>
+  );
+}
