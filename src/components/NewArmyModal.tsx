@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Unit } from '../types/army';
 import FactionSelects from './FactionSelects';
+import ImportFileControl from './ImportFileControl';
 import { parseAndValidateArmyJson } from '../utils/armyIO';
 
 interface NewArmyModalProps {
@@ -197,6 +198,13 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
               rows={6}
               placeholder="Paste JSON exported from another army here..."
               className="w-full px-3 py-2 rounded bg-gray-700 dark:bg-gray-700 bg-gray-100 focus:outline-none focus:ring text-white dark:text-white text-gray-900 text-xs font-mono"
+            />
+            <ImportFileControl
+              onText={(text) => {
+                setImportText(text);
+                setImportError(null);
+              }}
+              onError={setImportError}
             />
             {importError && (
               <div role="alert" className="text-sm text-red-400 dark:text-red-400">
