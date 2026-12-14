@@ -34,7 +34,7 @@ import { isSubFactionOf, resolveFactionSelection } from './subFactions';
 // multi-megabyte `armyName`) blowing past `localStorage`'s quota once saved
 // — see the QuotaExceededError guard in `OpenForgeApp.tsx`. 2MB is far more
 // than any legitimate exported army (a few KB) will ever need.
-const MAX_IMPORT_JSON_LENGTH = 2_000_000;
+export const MAX_IMPORT_JSON_LENGTH = 2_000_000;
 
 // --- Primitive guards -------------------------------------------------
 
@@ -539,7 +539,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   } catch {
     return {
       ok: false,
-      error: 'That text is not valid JSON. Paste an army exported from OpenForge.',
+      error: 'That text is not valid JSON. Paste or choose an army file exported from OpenForge.',
     };
   }
 
