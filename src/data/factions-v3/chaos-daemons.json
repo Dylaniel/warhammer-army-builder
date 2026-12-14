@@ -90,7 +90,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       },
       "mutant": {
         "id": "mutant",
@@ -107,7 +109,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "blasphemous-appendages"
+        ]
       }
     },
     "pointTiers": [
@@ -813,8 +817,50 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "daemon-hammer-daemon-hammer",
+            "description": "Daemon hammer: Daemon hammer",
+            "exclusiveWith": [
+              "daemon-hammer-accursed-weapon",
+              "daemon-hammer-astartes-chainblade"
+            ]
+          },
+          {
+            "id": "daemon-hammer-accursed-weapon",
+            "description": "Daemon hammer: Accursed weapon",
+            "exclusiveWith": [
+              "daemon-hammer-daemon-hammer",
+              "daemon-hammer-astartes-chainblade"
+            ]
+          },
+          {
+            "id": "daemon-hammer-astartes-chainblade",
+            "description": "Daemon hammer: Astartes chainblade",
+            "exclusiveWith": [
+              "daemon-hammer-daemon-hammer",
+              "daemon-hammer-accursed-weapon"
+            ]
+          },
+          {
+            "id": "plasma-pistol-plasma-pistol",
+            "description": "Plasma pistol: Plasma pistol",
+            "exclusiveWith": [
+              "plasma-pistol-power-fist"
+            ]
+          },
+          {
+            "id": "plasma-pistol-power-fist",
+            "description": "Plasma pistol: Power fist",
+            "exclusiveWith": [
+              "plasma-pistol-plasma-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "daemon-hammer",
+          "plasma-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -1519,8 +1565,62 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "combi-bolter-combi-bolter",
+            "description": "Combi-bolter: Combi-bolter",
+            "exclusiveWith": [
+              "combi-bolter-combi-weapon"
+            ]
+          },
+          {
+            "id": "combi-bolter-combi-weapon",
+            "description": "Combi-bolter: Combi-weapon",
+            "exclusiveWith": [
+              "combi-bolter-combi-bolter"
+            ]
+          },
+          {
+            "id": "exalted-weapon-exalted-weapon",
+            "description": "Exalted weapon: Exalted weapon",
+            "exclusiveWith": [
+              "exalted-weapon-chainfist",
+              "exalted-weapon-paired-accursed-weapons",
+              "exalted-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "exalted-weapon-chainfist",
+            "description": "Exalted weapon: Chainfist",
+            "exclusiveWith": [
+              "exalted-weapon-exalted-weapon",
+              "exalted-weapon-paired-accursed-weapons",
+              "exalted-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "exalted-weapon-paired-accursed-weapons",
+            "description": "Exalted weapon: Paired accursed weapons",
+            "exclusiveWith": [
+              "exalted-weapon-exalted-weapon",
+              "exalted-weapon-chainfist",
+              "exalted-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "exalted-weapon-power-fist",
+            "description": "Exalted weapon: Power fist",
+            "exclusiveWith": [
+              "exalted-weapon-exalted-weapon",
+              "exalted-weapon-chainfist",
+              "exalted-weapon-paired-accursed-weapons"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "combi-bolter",
+          "exalted-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -2224,8 +2324,49 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "accursed-weapon-accursed-weapon",
+            "description": "Accursed weapon: Accursed weapon",
+            "exclusiveWith": [
+              "accursed-weapon-power-fist",
+              "accursed-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "accursed-weapon-power-fist",
+            "description": "Accursed weapon: Power fist",
+            "exclusiveWith": [
+              "accursed-weapon-accursed-weapon",
+              "accursed-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "accursed-weapon-twin-lightning-claws",
+            "description": "Accursed weapon: Twin lightning claws",
+            "exclusiveWith": [
+              "accursed-weapon-accursed-weapon",
+              "accursed-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "bolt-pistol-plasma-pistol",
+            "description": "Bolt pistol: Plasma pistol",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol"
+            ]
+          },
+          {
+            "id": "bolt-pistol-bolt-pistol",
+            "description": "Bolt pistol: Bolt pistol",
+            "exclusiveWith": [
+              "bolt-pistol-plasma-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -3000,8 +3141,40 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "bolt-pistol-bolt-pistol",
+            "description": "Bolt Pistol: Bolt pistol",
+            "exclusiveWith": [
+              "bolt-pistol-plasma-pistol"
+            ]
+          },
+          {
+            "id": "bolt-pistol-plasma-pistol",
+            "description": "Bolt Pistol: Plasma pistol",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol"
+            ]
+          },
+          {
+            "id": "boltgun-and-accursed-weapon-paired-accursed-weapons",
+            "description": "Boltgun and Accursed Weapon: Paired accursed weapons",
+            "exclusiveWith": [
+              "boltgun-and-accursed-weapon-boltgun-and-accursed-weapon"
+            ]
+          },
+          {
+            "id": "boltgun-and-accursed-weapon-boltgun-and-accursed-weapon",
+            "description": "Boltgun and Accursed Weapon: Boltgun and accursed weapon",
+            "exclusiveWith": [
+              "boltgun-and-accursed-weapon-paired-accursed-weapons"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "bolt-pistol",
+          "boltgun-and-accursed-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -3664,23 +3837,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-balefire-pike",
-            "description": "Wargear: Balefire pike",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-balefire-pike"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "balefire-pike",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -3843,6 +4004,7 @@
           }
         ],
         "equippedWargear": [
+          "brutal-assault-weapon",
           "autopistol"
         ]
       },
@@ -3861,7 +4023,10 @@
         "minQuantity": 9,
         "maxQuantity": 19,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autopistol",
+          "brutal-assault-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -4105,7 +4270,10 @@
         "minQuantity": 0,
         "maxQuantity": 19,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autopistol",
+          "brutal-assault-weapon"
+        ]
       },
       "cultist-w-autogun-and-close-combat-weapon": {
         "id": "cultist-w-autogun-and-close-combat-weapon",
@@ -4122,7 +4290,10 @@
         "minQuantity": 0,
         "maxQuantity": 19,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "autogun"
+        ]
       },
       "cultist-w-flamer": {
         "id": "cultist-w-flamer",
@@ -4139,7 +4310,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flamer",
+          "close-combat-weapon"
+        ]
       },
       "cultist-w-cultist-grenade-launcher": {
         "id": "cultist-w-cultist-grenade-launcher",
@@ -4156,7 +4330,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cultist-grenade-launcher",
+          "close-combat-weapon"
+        ]
       },
       "cultist-w-heavy-stubber": {
         "id": "cultist-w-heavy-stubber",
@@ -4173,7 +4350,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-stubber",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -4850,23 +5030,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-accursed-crozius"
-            ]
-          },
-          {
-            "id": "wargear-accursed-crozius",
-            "description": "Wargear: Accursed crozius",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "accursed-crozius"
+        ]
       },
       "dark-disciple": {
         "id": "dark-disciple",
@@ -4883,7 +5051,9 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -5350,7 +5520,9 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "commune-blade"
+        ]
       },
       "iconarch": {
         "id": "iconarch",
@@ -5368,7 +5540,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "chaos-icon"
+          "chaos-icon",
+          "autopistol",
+          "close-combat-weapon"
         ]
       },
       "mindwitch": {
@@ -5386,7 +5560,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "warp-curse"
+        ]
       },
       "cult-demagogue": {
         "id": "cult-demagogue",
@@ -5402,23 +5579,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-autopistol",
-            "description": "Wargear: Autopistol",
-            "exclusiveWith": [
-              "wargear-commune-stave"
-            ]
-          },
-          {
-            "id": "wargear-commune-stave",
-            "description": "Wargear: Commune stave",
-            "exclusiveWith": [
-              "wargear-autopistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "autopistol",
+          "commune-stave"
+        ]
       }
     },
     "pointTiers": [
@@ -5616,6 +5781,7 @@
           }
         ],
         "equippedWargear": [
+          "chainsword",
           "bolt-pistol"
         ]
       },
@@ -5634,7 +5800,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "autopistol",
+          "close-combat-weapon"
+        ]
       },
       "beastman-w-great-weapon": {
         "id": "beastman-w-great-weapon",
@@ -5651,7 +5820,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "great-weapon",
+          "autopistol"
+        ]
       },
       "beastman-w-corrupted-stave": {
         "id": "beastman-w-corrupted-stave",
@@ -5668,7 +5840,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "corrupted-stave",
+          "autopistol"
+        ]
       }
     },
     "pointTiers": [
@@ -5768,7 +5943,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "brutal-weapons"
+        ]
       },
       "nightmare-hulk": {
         "id": "nightmare-hulk",
@@ -5785,7 +5962,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       }
     },
     "pointTiers": [
@@ -6078,8 +6257,120 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-weapon-accursed-weapon",
+            "description": "Melee weapon: Accursed weapon",
+            "exclusiveWith": [
+              "melee-weapon-power-fist",
+              "melee-weapon-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "melee-weapon-power-fist",
+            "description": "Melee weapon: Power fist",
+            "exclusiveWith": [
+              "melee-weapon-accursed-weapon",
+              "melee-weapon-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "melee-weapon-astartes-chainsword",
+            "description": "Melee weapon: Astartes chainsword",
+            "exclusiveWith": [
+              "melee-weapon-accursed-weapon",
+              "melee-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "ranged-weapon-plasma-pistol",
+            "description": "Ranged weapon: Plasma pistol",
+            "exclusiveWith": [
+              "ranged-weapon-accursed-weapon",
+              "ranged-weapon-power-fist",
+              "ranged-weapon-boltgun",
+              "ranged-weapon-meltagun",
+              "ranged-weapon-flamer",
+              "ranged-weapon-plasma-gun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-accursed-weapon",
+            "description": "Ranged weapon: Accursed weapon",
+            "exclusiveWith": [
+              "ranged-weapon-plasma-pistol",
+              "ranged-weapon-power-fist",
+              "ranged-weapon-boltgun",
+              "ranged-weapon-meltagun",
+              "ranged-weapon-flamer",
+              "ranged-weapon-plasma-gun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-power-fist",
+            "description": "Ranged weapon: Power fist",
+            "exclusiveWith": [
+              "ranged-weapon-plasma-pistol",
+              "ranged-weapon-accursed-weapon",
+              "ranged-weapon-boltgun",
+              "ranged-weapon-meltagun",
+              "ranged-weapon-flamer",
+              "ranged-weapon-plasma-gun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-boltgun",
+            "description": "Ranged weapon: Boltgun",
+            "exclusiveWith": [
+              "ranged-weapon-plasma-pistol",
+              "ranged-weapon-accursed-weapon",
+              "ranged-weapon-power-fist",
+              "ranged-weapon-meltagun",
+              "ranged-weapon-flamer",
+              "ranged-weapon-plasma-gun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-meltagun",
+            "description": "Ranged weapon: Meltagun",
+            "exclusiveWith": [
+              "ranged-weapon-plasma-pistol",
+              "ranged-weapon-accursed-weapon",
+              "ranged-weapon-power-fist",
+              "ranged-weapon-boltgun",
+              "ranged-weapon-flamer",
+              "ranged-weapon-plasma-gun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-flamer",
+            "description": "Ranged weapon: Flamer",
+            "exclusiveWith": [
+              "ranged-weapon-plasma-pistol",
+              "ranged-weapon-accursed-weapon",
+              "ranged-weapon-power-fist",
+              "ranged-weapon-boltgun",
+              "ranged-weapon-meltagun",
+              "ranged-weapon-plasma-gun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-plasma-gun",
+            "description": "Ranged weapon: Plasma gun",
+            "exclusiveWith": [
+              "ranged-weapon-plasma-pistol",
+              "ranged-weapon-accursed-weapon",
+              "ranged-weapon-power-fist",
+              "ranged-weapon-boltgun",
+              "ranged-weapon-meltagun",
+              "ranged-weapon-flamer"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "astartes-chainsword",
+          "flamer"
+        ]
       },
       "havoc-w-autocannon": {
         "id": "havoc-w-autocannon",
@@ -6097,7 +6388,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "havoc-autocannon"
         ]
       },
       "havoc-w-lascannon": {
@@ -6116,7 +6408,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "havoc-lascannon"
         ]
       },
       "havoc-w-missile-launcher": {
@@ -6135,7 +6428,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "havoc-missile-launcher"
         ]
       },
       "havoc-w-reaper-chaincannon": {
@@ -6154,7 +6448,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "havoc-reaper-chaincannon"
         ]
       },
       "havoc-w-heavy-bolter": {
@@ -6173,7 +6468,8 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "havoc-heavy-bolter"
         ]
       }
     },
@@ -6511,8 +6807,113 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-bolt-pistol-bolt-pistol",
+            "description": "Replace bolt pistol: Bolt pistol",
+            "exclusiveWith": [
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-astartes-chainsword",
+              "replace-bolt-pistol-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-plasma-pistol",
+            "description": "Replace bolt pistol: Plasma pistol",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-astartes-chainsword",
+              "replace-bolt-pistol-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-accursed-weapon",
+            "description": "Replace bolt pistol: Accursed weapon",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-astartes-chainsword",
+              "replace-bolt-pistol-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-astartes-chainsword",
+            "description": "Replace bolt pistol: Astartes chainsword",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-heavy-melee-weapon",
+            "description": "Replace bolt pistol: Heavy melee weapon",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "replace-boltgun-boltgun",
+            "description": "Replace boltgun: Boltgun",
+            "exclusiveWith": [
+              "replace-boltgun-plasma-pistol",
+              "replace-boltgun-accursed-weapon",
+              "replace-boltgun-astartes-chainsword",
+              "replace-boltgun-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-boltgun-plasma-pistol",
+            "description": "Replace boltgun: Plasma pistol",
+            "exclusiveWith": [
+              "replace-boltgun-boltgun",
+              "replace-boltgun-accursed-weapon",
+              "replace-boltgun-astartes-chainsword",
+              "replace-boltgun-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-boltgun-accursed-weapon",
+            "description": "Replace boltgun: Accursed weapon",
+            "exclusiveWith": [
+              "replace-boltgun-boltgun",
+              "replace-boltgun-plasma-pistol",
+              "replace-boltgun-astartes-chainsword",
+              "replace-boltgun-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-boltgun-astartes-chainsword",
+            "description": "Replace boltgun: Astartes chainsword",
+            "exclusiveWith": [
+              "replace-boltgun-boltgun",
+              "replace-boltgun-plasma-pistol",
+              "replace-boltgun-accursed-weapon",
+              "replace-boltgun-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "replace-boltgun-heavy-melee-weapon",
+            "description": "Replace boltgun: Heavy melee weapon",
+            "exclusiveWith": [
+              "replace-boltgun-boltgun",
+              "replace-boltgun-plasma-pistol",
+              "replace-boltgun-accursed-weapon",
+              "replace-boltgun-astartes-chainsword"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "bolt-pistol",
+          "boltgun"
+        ]
       },
       "legionary-w-boltgun": {
         "id": "legionary-w-boltgun",
@@ -6573,7 +6974,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "heavy-melee-weapon"
         ]
       },
       "legionary-w-balefire-tome": {
@@ -6593,7 +6995,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "balefire-tome"
         ]
       },
       "legionary-w-other-weapon": {
@@ -7440,33 +7843,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-rite-of-possession",
-              "wargear-staff-of-possession"
-            ]
-          },
-          {
-            "id": "wargear-rite-of-possession",
-            "description": "Wargear: Rite of Possession",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-staff-of-possession"
-            ]
-          },
-          {
-            "id": "wargear-staff-of-possession",
-            "description": "Wargear: Staff of possession",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-rite-of-possession"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "rite-of-possession",
+          "staff-of-possession"
+        ]
       }
     },
     "pointTiers": [
@@ -7539,7 +7921,9 @@
         "minQuantity": 16,
         "maxQuantity": 16,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "diseased-claws-and-fangs"
+        ]
       }
     },
     "pointTiers": [
@@ -7636,7 +8020,9 @@
         "minQuantity": 4,
         "maxQuantity": 4,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "electro-goads"
+        ]
       }
     },
     "pointTiers": [
@@ -7727,7 +8113,9 @@
         "minQuantity": 1,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       }
     },
     "pointTiers": [
@@ -7971,8 +8359,50 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-weapon-astartes-chainsword",
+            "description": "Melee weapon: Astartes chainsword",
+            "exclusiveWith": [
+              "melee-weapon-accursed-weapon",
+              "melee-weapon-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapon-accursed-weapon",
+            "description": "Melee weapon: Accursed weapon",
+            "exclusiveWith": [
+              "melee-weapon-astartes-chainsword",
+              "melee-weapon-heavy-melee-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapon-heavy-melee-weapon",
+            "description": "Melee weapon: Heavy melee weapon",
+            "exclusiveWith": [
+              "melee-weapon-astartes-chainsword",
+              "melee-weapon-accursed-weapon"
+            ]
+          },
+          {
+            "id": "pistol-bolt-pistol",
+            "description": "Pistol: Bolt pistol",
+            "exclusiveWith": [
+              "pistol-plasma-pistol"
+            ]
+          },
+          {
+            "id": "pistol-plasma-pistol",
+            "description": "Pistol: Plasma pistol",
+            "exclusiveWith": [
+              "pistol-bolt-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "astartes-chainsword",
+          "bolt-pistol"
+        ]
       },
       "raptor": {
         "id": "raptor",
@@ -8050,7 +8480,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "mutations"
         ]
       },
       "raptor-w-meltagun": {
@@ -8091,7 +8522,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
-          "bolt-pistol"
+          "bolt-pistol",
+          "plasma-gun"
         ]
       },
       "raptor-w-flamer": {
@@ -8111,7 +8543,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
-          "bolt-pistol"
+          "bolt-pistol",
+          "flamer"
         ]
       }
     },
@@ -8843,8 +9276,72 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-weapon-enforcer-melee-weapon",
+            "description": "Melee weapon: Enforcer melee weapon",
+            "exclusiveWith": [
+              "melee-weapon-power-weapon",
+              "melee-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "melee-weapon-power-weapon",
+            "description": "Melee weapon: Power weapon",
+            "exclusiveWith": [
+              "melee-weapon-enforcer-melee-weapon",
+              "melee-weapon-power-fist"
+            ]
+          },
+          {
+            "id": "melee-weapon-power-fist",
+            "description": "Melee weapon: Power fist",
+            "exclusiveWith": [
+              "melee-weapon-enforcer-melee-weapon",
+              "melee-weapon-power-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-enforcer-pistol",
+            "description": "Ranged weapon: Enforcer pistol",
+            "exclusiveWith": [
+              "ranged-weapon-autogun",
+              "ranged-weapon-lasgun",
+              "ranged-weapon-shotgun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-autogun",
+            "description": "Ranged weapon: Autogun",
+            "exclusiveWith": [
+              "ranged-weapon-enforcer-pistol",
+              "ranged-weapon-lasgun",
+              "ranged-weapon-shotgun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-lasgun",
+            "description": "Ranged weapon: Lasgun",
+            "exclusiveWith": [
+              "ranged-weapon-enforcer-pistol",
+              "ranged-weapon-autogun",
+              "ranged-weapon-shotgun"
+            ]
+          },
+          {
+            "id": "ranged-weapon-shotgun",
+            "description": "Ranged weapon: Shotgun",
+            "exclusiveWith": [
+              "ranged-weapon-enforcer-pistol",
+              "ranged-weapon-autogun",
+              "ranged-weapon-lasgun"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "enforcer-melee-weapon",
+          "enforcer-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -9112,6 +9609,8 @@
           }
         ],
         "equippedWargear": [
+          "renegade-firearm",
+          "close-combat-weapons",
           "heavy-stubber"
         ]
       }
@@ -9208,7 +9707,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mauler-goad-and-ripper-claw"
+        ]
       },
       "chaos-mauler-hound": {
         "id": "chaos-mauler-hound",
@@ -9225,7 +9726,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "befouled-fangs-and-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -9328,7 +9831,9 @@
         "minQuantity": 2,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-weapon"
+        ]
       },
       "brute-w-power-drill": {
         "id": "brute-w-power-drill",
@@ -9345,7 +9850,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-power-drill"
+        ]
       }
     },
     "pointTiers": [
@@ -9419,7 +9926,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-plague-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -10095,33 +10604,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-chaos-stave",
-            "description": "Wargear: Chaos stave",
-            "exclusiveWith": [
-              "wargear-laspistol",
-              "wargear-psychic-strike"
-            ]
-          },
-          {
-            "id": "wargear-laspistol",
-            "description": "Wargear: Laspistol",
-            "exclusiveWith": [
-              "wargear-chaos-stave",
-              "wargear-psychic-strike"
-            ]
-          },
-          {
-            "id": "wargear-psychic-strike",
-            "description": "Wargear: Psychic Strike",
-            "exclusiveWith": [
-              "wargear-chaos-stave",
-              "wargear-laspistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "chaos-stave",
+          "laspistol",
+          "psychic-strike"
+        ]
       }
     },
     "pointTiers": [
@@ -10794,33 +11282,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-infernal-gaze",
-              "wargear-force-weapon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-gaze",
-            "description": "Wargear: Infernal Gaze",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-force-weapon"
-            ]
-          },
-          {
-            "id": "wargear-force-weapon",
-            "description": "Wargear: Force weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-infernal-gaze"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "infernal-gaze",
+          "force-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -11523,31 +11990,30 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-infernal-gaze",
-            "description": "Wargear: Infernal Gaze",
-            "exclusiveWith": [
-              "wargear-force-weapon",
-              "wargear-chaos-familiar"
-            ]
-          },
-          {
-            "id": "wargear-force-weapon",
-            "description": "Wargear: Force weapon",
-            "exclusiveWith": [
-              "wargear-infernal-gaze",
-              "wargear-chaos-familiar"
-            ]
-          },
-          {
             "id": "wargear-chaos-familiar",
             "description": "Wargear: Chaos Familiar",
+            "exclusiveWith": []
+          },
+          {
+            "id": "replace-combi-bolter-combi-bolter",
+            "description": "Replace combi-bolter: Combi-bolter",
             "exclusiveWith": [
-              "wargear-infernal-gaze",
-              "wargear-force-weapon"
+              "replace-combi-bolter-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-combi-bolter-combi-weapon",
+            "description": "Replace combi-bolter: Combi-weapon",
+            "exclusiveWith": [
+              "replace-combi-bolter-combi-bolter"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "infernal-gaze",
+          "force-weapon",
+          "combi-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -12204,23 +12670,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-power-fist"
-            ]
-          },
-          {
-            "id": "wargear-power-fist",
-            "description": "Wargear: Power fist",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "power-fist"
+        ]
       },
       "traitor-ogryn": {
         "id": "traitor-ogryn",
@@ -12237,7 +12691,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ogryn-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -12545,7 +13001,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "lasgun"
         ]
       },
       "guardsman-w-flamer": {
@@ -12564,7 +13021,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "flamer"
         ]
       },
       "guardsman-w-plasma-gun": {
@@ -12583,7 +13041,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "plasma-gun"
         ]
       },
       "guardsman-w-meltagun": {
@@ -12602,7 +13061,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "meltagun"
         ]
       },
       "guardsman-w-cultist-sniper-rifle": {
@@ -12621,7 +13081,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "cultist-sniper-rifle"
         ]
       },
       "guardsman-w-cultist-grenade-launcher": {
@@ -12640,7 +13101,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "cultist-grenade-launcher"
         ]
       }
     },
@@ -12740,7 +13202,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "warp-claws"
+        ]
       },
       "warp-talon": {
         "id": "warp-talon",
@@ -12757,7 +13221,9 @@
         "minQuantity": 4,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "warp-claws"
+        ]
       }
     },
     "pointTiers": [

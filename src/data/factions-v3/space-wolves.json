@@ -74,7 +74,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "foehammer"
+        ]
       }
     },
     "pointTiers": [
@@ -253,6 +255,7 @@
         ],
         "equippedWargear": [
           "heavy-flamer",
+          "trueclaw",
           "assault-cannon"
         ]
       }
@@ -541,7 +544,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "crushing-teeth-and-claws",
+          "bolt-pistol",
+          "wolf-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -624,7 +631,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "teeth-and-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -695,7 +704,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "teeth-and-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -911,7 +922,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
-          "astartes-chainsword"
+          "astartes-chainsword",
+          "bolt-carbine"
         ]
       }
     },
@@ -1021,7 +1033,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "glacius",
+          "crushing-teeth-and-claws"
         ]
       }
     },
@@ -1122,7 +1136,10 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "morkai-bolt-pistol",
+          "morkai-combat-knife"
+        ]
       }
     },
     "pointTiers": [
@@ -2619,23 +2636,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-helfrost-pistol",
-            "description": "Wargear: Helfrost pistol",
-            "exclusiveWith": [
-              "wargear-tempest-hammer-and-servo-arm"
-            ]
-          },
-          {
-            "id": "wargear-tempest-hammer-and-servo-arm",
-            "description": "Wargear: Tempest hammer and Servo-arm",
-            "exclusiveWith": [
-              "wargear-helfrost-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "helfrost-pistol",
+          "tempest-hammer-and-servo-arm"
+        ]
       }
     },
     "pointTiers": [
@@ -4182,31 +4187,35 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-crushing-teeth-and-claws",
-            "description": "Wargear: Crushing teeth and claws",
+            "id": "boltgun-options-bolt-pistol",
+            "description": "Boltgun Options: Bolt pistol",
             "exclusiveWith": [
-              "wargear-iron-priest-hammer",
-              "wargear-servo-arm"
+              "boltgun-options-boltgun",
+              "boltgun-options-helfrost-pistol"
             ]
           },
           {
-            "id": "wargear-iron-priest-hammer",
-            "description": "Wargear: Iron Priest hammer",
+            "id": "boltgun-options-boltgun",
+            "description": "Boltgun Options: Boltgun",
             "exclusiveWith": [
-              "wargear-crushing-teeth-and-claws",
-              "wargear-servo-arm"
+              "boltgun-options-bolt-pistol",
+              "boltgun-options-helfrost-pistol"
             ]
           },
           {
-            "id": "wargear-servo-arm",
-            "description": "Wargear: Servo-arm",
+            "id": "boltgun-options-helfrost-pistol",
+            "description": "Boltgun Options: Helfrost pistol",
             "exclusiveWith": [
-              "wargear-crushing-teeth-and-claws",
-              "wargear-iron-priest-hammer"
+              "boltgun-options-bolt-pistol",
+              "boltgun-options-boltgun"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "crushing-teeth-and-claws",
+          "iron-priest-hammer",
+          "servo-arm"
+        ]
       }
     },
     "pointTiers": [
@@ -4302,7 +4311,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "wyrmclaw"
         ]
       }
     },
@@ -4431,7 +4441,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "axe-morkai",
+          "tyrnak-and-fenrir"
         ]
       }
     },
@@ -4552,7 +4564,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "axe-morkai",
+          "storm-bolter",
+          "flurry-of-teeth-and-claws"
         ]
       }
     },
@@ -5049,6 +5063,7 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "boltgun",
           "bolt-pistol"
         ]
@@ -5069,7 +5084,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "close-combat-weapon",
+          "bolt-pistol",
+          "lascannon"
         ]
       },
       "long-fang-w-heavy-bolter": {
@@ -5088,7 +5105,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "close-combat-weapon",
+          "bolt-pistol",
+          "heavy-bolter"
         ]
       },
       "long-fang-w-grav-cannon": {
@@ -5107,7 +5126,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "close-combat-weapon",
+          "bolt-pistol",
+          "grav-cannon"
         ]
       },
       "long-fang-w-missile-launcher": {
@@ -5126,7 +5147,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "close-combat-weapon",
+          "bolt-pistol",
+          "missile-launcher"
         ]
       },
       "long-fang-w-plasma-cannon": {
@@ -5145,7 +5168,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "close-combat-weapon",
+          "bolt-pistol",
+          "plasma-cannon"
         ]
       },
       "long-fang-w-multi-melta": {
@@ -5164,6 +5189,7 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "bolt-pistol",
           "multi-melta"
         ]
@@ -5184,7 +5210,9 @@
         "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "close-combat-weapon",
+          "bolt-pistol",
+          "heavy-flamer"
         ]
       }
     },
@@ -5316,7 +5344,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-pistol"
+          "plasma-pistol",
+          "claw-of-the-jackalwolf"
         ]
       }
     },
@@ -5437,7 +5466,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "storm-bolter",
-          "heavy-flamer"
+          "heavy-flamer",
+          "murderclaws"
         ]
       }
     },
@@ -5566,7 +5596,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "staff-of-the-stormcaller",
+          "living-lightning"
         ]
       }
     },
@@ -5663,7 +5695,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "frostfang"
         ]
       }
     },
@@ -5988,7 +6021,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "flamer"
+        ]
       },
       "skyclaw-w-grav-gun": {
         "id": "skyclaw-w-grav-gun",
@@ -6005,7 +6041,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "grav-gun"
+        ]
       },
       "skyclaw-w-plasma-gun": {
         "id": "skyclaw-w-plasma-gun",
@@ -6022,7 +6061,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "plasma-gun"
+        ]
       },
       "skyclaw-w-meltagun": {
         "id": "skyclaw-w-meltagun",
@@ -6040,6 +6082,7 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
+          "close-combat-weapon",
           "meltagun"
         ]
       }
@@ -6250,21 +6293,50 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "nose-weapon-twin-lascannon",
+            "description": "Nose weapon: Twin lascannon",
             "exclusiveWith": [
-              "wargear-helfrost-destructor"
+              "nose-weapon-twin-stormstrike-missile-launcher"
             ]
           },
           {
-            "id": "wargear-helfrost-destructor",
-            "description": "Wargear: Helfrost destructor",
+            "id": "nose-weapon-twin-stormstrike-missile-launcher",
+            "description": "Nose weapon: Twin stormstrike missile launcher",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "nose-weapon-twin-lascannon"
+            ]
+          },
+          {
+            "id": "sponson-weapons-two-skyhammer-missile-launchers",
+            "description": "Sponson weapons: Two skyhammer missile launchers",
+            "exclusiveWith": [
+              "sponson-weapons-two-twin-multi-meltas",
+              "sponson-weapons-two-twin-heavy-bolters"
+            ]
+          },
+          {
+            "id": "sponson-weapons-two-twin-multi-meltas",
+            "description": "Sponson weapons: Two twin multi-meltas",
+            "exclusiveWith": [
+              "sponson-weapons-two-skyhammer-missile-launchers",
+              "sponson-weapons-two-twin-heavy-bolters"
+            ]
+          },
+          {
+            "id": "sponson-weapons-two-twin-heavy-bolters",
+            "description": "Sponson weapons: Two twin heavy bolters",
+            "exclusiveWith": [
+              "sponson-weapons-two-skyhammer-missile-launchers",
+              "sponson-weapons-two-twin-multi-meltas"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "helfrost-destructor",
+          "twin-stormstrike-missile-launcher",
+          "two-skyhammer-missile-launchers"
+        ]
       }
     },
     "pointTiers": [
@@ -6430,31 +6502,36 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "sponson-weapons-two-skyhammer-missile-launchers",
+            "description": "Sponson weapons: Two skyhammer missile launchers",
             "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-twin-helfrost-cannon"
+              "sponson-weapons-two-twin-multi-meltas",
+              "sponson-weapons-two-twin-heavy-bolters"
             ]
           },
           {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
+            "id": "sponson-weapons-two-twin-multi-meltas",
+            "description": "Sponson weapons: Two twin multi-meltas",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-helfrost-cannon"
+              "sponson-weapons-two-skyhammer-missile-launchers",
+              "sponson-weapons-two-twin-heavy-bolters"
             ]
           },
           {
-            "id": "wargear-twin-helfrost-cannon",
-            "description": "Wargear: Twin helfrost cannon",
+            "id": "sponson-weapons-two-twin-heavy-bolters",
+            "description": "Sponson weapons: Two twin heavy bolters",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-lascannon"
+              "sponson-weapons-two-skyhammer-missile-launchers",
+              "sponson-weapons-two-twin-multi-meltas"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-lascannon",
+          "twin-helfrost-cannon",
+          "two-skyhammer-missile-launchers"
+        ]
       }
     },
     "pointTiers": [
@@ -6596,6 +6673,7 @@
         "availableOptions": [],
         "equippedWargear": [
           "wolf-guard-weapon",
+          "crushing-teeth-and-claws",
           "plasma-pistol"
         ]
       },
@@ -6616,6 +6694,7 @@
         "availableOptions": [],
         "equippedWargear": [
           "wolf-guard-weapon",
+          "crushing-teeth-and-claws",
           "boltgun"
         ]
       },
@@ -6635,7 +6714,9 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
-          "wolf-guard-weapon"
+          "wolf-guard-weapon",
+          "crushing-teeth-and-claws",
+          "storm-shield"
         ]
       },
       "thunderwolf-w-bolt-pistol": {
@@ -6655,6 +6736,7 @@
         "availableOptions": [],
         "equippedWargear": [
           "wolf-guard-weapon",
+          "crushing-teeth-and-claws",
           "bolt-pistol"
         ]
       }
@@ -6783,7 +6865,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plasma-pistol",
+          "artificer-crozius"
+        ]
       }
     },
     "pointTiers": [
@@ -6964,21 +7049,39 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-dreadnought-combat-weapon",
-            "description": "Wargear: Dreadnought Combat Weapon",
+            "id": "wargear-fenrisian-great-axe-and-blizzard-shield",
+            "description": "Wargear: Fenrisian great axe and blizzard shield",
+            "exclusiveWith": []
+          },
+          {
+            "id": "replace-assault-cannon-assault-cannon",
+            "description": "Replace assault cannon: Assault Cannon",
             "exclusiveWith": [
-              "wargear-fenrisian-great-axe-and-blizzard-shield"
+              "replace-assault-cannon-multi-melta",
+              "replace-assault-cannon-helfrost-cannon"
             ]
           },
           {
-            "id": "wargear-fenrisian-great-axe-and-blizzard-shield",
-            "description": "Wargear: Fenrisian great axe and blizzard shield",
+            "id": "replace-assault-cannon-multi-melta",
+            "description": "Replace assault cannon: Multi-melta",
             "exclusiveWith": [
-              "wargear-dreadnought-combat-weapon"
+              "replace-assault-cannon-assault-cannon",
+              "replace-assault-cannon-helfrost-cannon"
+            ]
+          },
+          {
+            "id": "replace-assault-cannon-helfrost-cannon",
+            "description": "Replace assault cannon: Helfrost cannon",
+            "exclusiveWith": [
+              "replace-assault-cannon-assault-cannon",
+              "replace-assault-cannon-multi-melta"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "dreadnought-combat-weapon",
+          "assault-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -7139,7 +7242,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "boltgun"
+          "boltgun",
+          "heirloom-weapon"
         ]
       },
       "wolf-guard-w-combi-weapon": {
@@ -7158,7 +7262,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "combi-weapon"
+          "combi-weapon",
+          "heirloom-weapon"
         ]
       },
       "wolf-guard-w-plasma-pistol": {
@@ -7177,7 +7282,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-pistol"
+          "plasma-pistol",
+          "heirloom-weapon"
         ]
       },
       "wolf-guard-w-storm-bolter": {
@@ -7196,7 +7302,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-bolter"
+          "storm-bolter",
+          "heirloom-weapon"
         ]
       },
       "wolf-guard-w-storm-shield": {
@@ -7214,7 +7321,9 @@
         "minQuantity": 0,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heirloom-weapon"
+        ]
       },
       "wolf-guard-w-bolt-pistol": {
         "id": "wolf-guard-w-bolt-pistol",
@@ -7232,7 +7341,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "heirloom-weapon"
         ]
       }
     },
@@ -8785,8 +8895,62 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-master-crafted-power-weapon-thunder-hammer",
+            "description": "Replace Master-crafted Power Weapon: Thunder Hammer",
+            "exclusiveWith": [
+              "replace-master-crafted-power-weapon-master-crafted-power-weapon"
+            ]
+          },
+          {
+            "id": "replace-master-crafted-power-weapon-master-crafted-power-weapon",
+            "description": "Replace Master-crafted Power Weapon: Master-crafted Power Weapon",
+            "exclusiveWith": [
+              "replace-master-crafted-power-weapon-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-storm-shield-plasma-pistol",
+            "description": "Replace Storm Shield: Plasma pistol",
+            "exclusiveWith": [
+              "replace-storm-shield-storm-shield",
+              "replace-storm-shield-master-crafted-bolt-carbine",
+              "replace-storm-shield-master-crafted-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-storm-shield-storm-shield",
+            "description": "Replace Storm Shield: Storm Shield",
+            "exclusiveWith": [
+              "replace-storm-shield-plasma-pistol",
+              "replace-storm-shield-master-crafted-bolt-carbine",
+              "replace-storm-shield-master-crafted-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-storm-shield-master-crafted-bolt-carbine",
+            "description": "Replace Storm Shield: Master-crafted Bolt Carbine",
+            "exclusiveWith": [
+              "replace-storm-shield-plasma-pistol",
+              "replace-storm-shield-storm-shield",
+              "replace-storm-shield-master-crafted-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-storm-shield-master-crafted-heavy-bolt-pistol",
+            "description": "Replace Storm Shield: Master-crafted Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "replace-storm-shield-plasma-pistol",
+              "replace-storm-shield-storm-shield",
+              "replace-storm-shield-master-crafted-bolt-carbine"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "master-crafted-power-weapon",
+          "storm-shield"
+        ]
       }
     },
     "pointTiers": [
@@ -10353,8 +10517,144 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-storm-bolter-power-weapon",
+            "description": "Replace storm bolter: Power weapon",
+            "exclusiveWith": [
+              "replace-storm-bolter-combi-weapon",
+              "replace-storm-bolter-storm-bolter",
+              "replace-storm-bolter-thunder-hammer",
+              "replace-storm-bolter-power-fist",
+              "replace-storm-bolter-chainfist"
+            ]
+          },
+          {
+            "id": "replace-storm-bolter-combi-weapon",
+            "description": "Replace storm bolter: Combi-weapon",
+            "exclusiveWith": [
+              "replace-storm-bolter-power-weapon",
+              "replace-storm-bolter-storm-bolter",
+              "replace-storm-bolter-thunder-hammer",
+              "replace-storm-bolter-power-fist",
+              "replace-storm-bolter-chainfist"
+            ]
+          },
+          {
+            "id": "replace-storm-bolter-storm-bolter",
+            "description": "Replace storm bolter: Storm bolter",
+            "exclusiveWith": [
+              "replace-storm-bolter-power-weapon",
+              "replace-storm-bolter-combi-weapon",
+              "replace-storm-bolter-thunder-hammer",
+              "replace-storm-bolter-power-fist",
+              "replace-storm-bolter-chainfist"
+            ]
+          },
+          {
+            "id": "replace-storm-bolter-thunder-hammer",
+            "description": "Replace storm bolter: Thunder hammer",
+            "exclusiveWith": [
+              "replace-storm-bolter-power-weapon",
+              "replace-storm-bolter-combi-weapon",
+              "replace-storm-bolter-storm-bolter",
+              "replace-storm-bolter-power-fist",
+              "replace-storm-bolter-chainfist"
+            ]
+          },
+          {
+            "id": "replace-storm-bolter-power-fist",
+            "description": "Replace storm bolter: Power fist",
+            "exclusiveWith": [
+              "replace-storm-bolter-power-weapon",
+              "replace-storm-bolter-combi-weapon",
+              "replace-storm-bolter-storm-bolter",
+              "replace-storm-bolter-thunder-hammer",
+              "replace-storm-bolter-chainfist"
+            ]
+          },
+          {
+            "id": "replace-storm-bolter-chainfist",
+            "description": "Replace storm bolter: Chainfist",
+            "exclusiveWith": [
+              "replace-storm-bolter-power-weapon",
+              "replace-storm-bolter-combi-weapon",
+              "replace-storm-bolter-storm-bolter",
+              "replace-storm-bolter-thunder-hammer",
+              "replace-storm-bolter-power-fist"
+            ]
+          },
+          {
+            "id": "replace-power-weapon-power-weapon",
+            "description": "Replace power weapon: Power weapon",
+            "exclusiveWith": [
+              "replace-power-weapon-thunder-hammer",
+              "replace-power-weapon-power-fist",
+              "replace-power-weapon-twin-lightning-claws",
+              "replace-power-weapon-chainfist",
+              "replace-power-weapon-relic-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "replace-power-weapon-thunder-hammer",
+            "description": "Replace power weapon: Thunder hammer",
+            "exclusiveWith": [
+              "replace-power-weapon-power-weapon",
+              "replace-power-weapon-power-fist",
+              "replace-power-weapon-twin-lightning-claws",
+              "replace-power-weapon-chainfist",
+              "replace-power-weapon-relic-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "replace-power-weapon-power-fist",
+            "description": "Replace power weapon: Power fist",
+            "exclusiveWith": [
+              "replace-power-weapon-power-weapon",
+              "replace-power-weapon-thunder-hammer",
+              "replace-power-weapon-twin-lightning-claws",
+              "replace-power-weapon-chainfist",
+              "replace-power-weapon-relic-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "replace-power-weapon-twin-lightning-claws",
+            "description": "Replace power weapon: Twin lightning claws",
+            "exclusiveWith": [
+              "replace-power-weapon-power-weapon",
+              "replace-power-weapon-thunder-hammer",
+              "replace-power-weapon-power-fist",
+              "replace-power-weapon-chainfist",
+              "replace-power-weapon-relic-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "replace-power-weapon-chainfist",
+            "description": "Replace power weapon: Chainfist",
+            "exclusiveWith": [
+              "replace-power-weapon-power-weapon",
+              "replace-power-weapon-thunder-hammer",
+              "replace-power-weapon-power-fist",
+              "replace-power-weapon-twin-lightning-claws",
+              "replace-power-weapon-relic-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "replace-power-weapon-relic-shield-and-close-combat-weapon",
+            "description": "Replace power weapon: Relic shield and close combat weapon",
+            "exclusiveWith": [
+              "replace-power-weapon-power-weapon",
+              "replace-power-weapon-thunder-hammer",
+              "replace-power-weapon-power-fist",
+              "replace-power-weapon-twin-lightning-claws",
+              "replace-power-weapon-chainfist"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "storm-bolter",
+          "power-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -11968,8 +12268,163 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "relic-weapon-relic-weapon",
+            "description": "Relic weapon: Relic weapon",
+            "exclusiveWith": [
+              "relic-weapon-plasma-pistol",
+              "relic-weapon-power-fist",
+              "relic-weapon-thunder-hammer",
+              "relic-weapon-twin-lightning-claws",
+              "relic-weapon-storm-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "relic-weapon-plasma-pistol",
+            "description": "Relic weapon: Plasma pistol",
+            "exclusiveWith": [
+              "relic-weapon-relic-weapon",
+              "relic-weapon-power-fist",
+              "relic-weapon-thunder-hammer",
+              "relic-weapon-twin-lightning-claws",
+              "relic-weapon-storm-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "relic-weapon-power-fist",
+            "description": "Relic weapon: Power fist",
+            "exclusiveWith": [
+              "relic-weapon-relic-weapon",
+              "relic-weapon-plasma-pistol",
+              "relic-weapon-thunder-hammer",
+              "relic-weapon-twin-lightning-claws",
+              "relic-weapon-storm-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "relic-weapon-thunder-hammer",
+            "description": "Relic weapon: Thunder hammer",
+            "exclusiveWith": [
+              "relic-weapon-relic-weapon",
+              "relic-weapon-plasma-pistol",
+              "relic-weapon-power-fist",
+              "relic-weapon-twin-lightning-claws",
+              "relic-weapon-storm-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "relic-weapon-twin-lightning-claws",
+            "description": "Relic weapon: Twin lightning claws",
+            "exclusiveWith": [
+              "relic-weapon-relic-weapon",
+              "relic-weapon-plasma-pistol",
+              "relic-weapon-power-fist",
+              "relic-weapon-thunder-hammer",
+              "relic-weapon-storm-shield-and-close-combat-weapon"
+            ]
+          },
+          {
+            "id": "relic-weapon-storm-shield-and-close-combat-weapon",
+            "description": "Relic weapon: Storm shield and close combat weapon",
+            "exclusiveWith": [
+              "relic-weapon-relic-weapon",
+              "relic-weapon-plasma-pistol",
+              "relic-weapon-power-fist",
+              "relic-weapon-thunder-hammer",
+              "relic-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "bolt-pistol-bolt-pistol",
+            "description": "Bolt pistol: Bolt pistol",
+            "exclusiveWith": [
+              "bolt-pistol-combi-weapon",
+              "bolt-pistol-master-crafted-boltgun",
+              "bolt-pistol-storm-bolter",
+              "bolt-pistol-power-fist",
+              "bolt-pistol-relic-weapon",
+              "bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "bolt-pistol-combi-weapon",
+            "description": "Bolt pistol: Combi-weapon",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol",
+              "bolt-pistol-master-crafted-boltgun",
+              "bolt-pistol-storm-bolter",
+              "bolt-pistol-power-fist",
+              "bolt-pistol-relic-weapon",
+              "bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "bolt-pistol-master-crafted-boltgun",
+            "description": "Bolt pistol: Master-crafted boltgun",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol",
+              "bolt-pistol-combi-weapon",
+              "bolt-pistol-storm-bolter",
+              "bolt-pistol-power-fist",
+              "bolt-pistol-relic-weapon",
+              "bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "bolt-pistol-storm-bolter",
+            "description": "Bolt pistol: Storm bolter",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol",
+              "bolt-pistol-combi-weapon",
+              "bolt-pistol-master-crafted-boltgun",
+              "bolt-pistol-power-fist",
+              "bolt-pistol-relic-weapon",
+              "bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "bolt-pistol-power-fist",
+            "description": "Bolt pistol: Power fist",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol",
+              "bolt-pistol-combi-weapon",
+              "bolt-pistol-master-crafted-boltgun",
+              "bolt-pistol-storm-bolter",
+              "bolt-pistol-relic-weapon",
+              "bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "bolt-pistol-relic-weapon",
+            "description": "Bolt pistol: Relic weapon",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol",
+              "bolt-pistol-combi-weapon",
+              "bolt-pistol-master-crafted-boltgun",
+              "bolt-pistol-storm-bolter",
+              "bolt-pistol-power-fist",
+              "bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "bolt-pistol-thunder-hammer",
+            "description": "Bolt pistol: Thunder hammer",
+            "exclusiveWith": [
+              "bolt-pistol-bolt-pistol",
+              "bolt-pistol-combi-weapon",
+              "bolt-pistol-master-crafted-boltgun",
+              "bolt-pistol-storm-bolter",
+              "bolt-pistol-power-fist",
+              "bolt-pistol-relic-weapon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "crushing-teeth-and-claws",
+          "relic-weapon",
+          "bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -12116,7 +12571,9 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "teeth-and-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -12271,7 +12728,9 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "teeth-and-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -12498,8 +12957,101 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "pistols-bolt-pistol",
+            "description": "Pistols: Bolt pistol",
+            "exclusiveWith": [
+              "pistols-plasma-pistol"
+            ]
+          },
+          {
+            "id": "pistols-plasma-pistol",
+            "description": "Pistols: Plasma pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol"
+            ]
+          },
+          {
+            "id": "ranged-weapons-boltgun",
+            "description": "Ranged weapons: Boltgun",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-storm-bolter"
+            ]
+          },
+          {
+            "id": "ranged-weapons-combi-weapon",
+            "description": "Ranged weapons: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapons-boltgun",
+              "ranged-weapons-storm-bolter"
+            ]
+          },
+          {
+            "id": "ranged-weapons-storm-bolter",
+            "description": "Ranged weapons: Storm bolter",
+            "exclusiveWith": [
+              "ranged-weapons-boltgun",
+              "ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapons-astartes-chainsword",
+            "description": "Melee weapons: Astartes Chainsword",
+            "exclusiveWith": [
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-fist",
+            "description": "Melee weapons: Power fist",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-weapon",
+            "description": "Melee weapons: Power weapon",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-thunder-hammer",
+            "description": "Melee weapons: Thunder Hammer",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-twin-lightning-claws",
+            "description": "Melee weapons: Twin lightning claws",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "bolt-pistol",
+          "boltgun"
+        ]
       }
     },
     "pointTiers": [
@@ -12711,8 +13263,100 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "heavy-weapons-assault-cannon",
+            "description": "Heavy weapons: Assault Cannon",
+            "exclusiveWith": [
+              "heavy-weapons-heavy-flamer",
+              "heavy-weapons-cyclone-missile-launcher"
+            ]
+          },
+          {
+            "id": "heavy-weapons-heavy-flamer",
+            "description": "Heavy weapons: Heavy Flamer",
+            "exclusiveWith": [
+              "heavy-weapons-assault-cannon",
+              "heavy-weapons-cyclone-missile-launcher"
+            ]
+          },
+          {
+            "id": "heavy-weapons-cyclone-missile-launcher",
+            "description": "Heavy weapons: Cyclone missile launcher",
+            "exclusiveWith": [
+              "heavy-weapons-assault-cannon",
+              "heavy-weapons-heavy-flamer"
+            ]
+          },
+          {
+            "id": "bolters-combi-weapon",
+            "description": "Bolters: Combi-weapon",
+            "exclusiveWith": [
+              "bolters-storm-bolter"
+            ]
+          },
+          {
+            "id": "bolters-storm-bolter",
+            "description": "Bolters: Storm bolter",
+            "exclusiveWith": [
+              "bolters-combi-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-fist",
+            "description": "Melee weapons: Power fist",
+            "exclusiveWith": [
+              "melee-weapons-power-weapon",
+              "melee-weapons-chainfist",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-weapon",
+            "description": "Melee weapons: Power weapon",
+            "exclusiveWith": [
+              "melee-weapons-power-fist",
+              "melee-weapons-chainfist",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-chainfist",
+            "description": "Melee weapons: Chainfist",
+            "exclusiveWith": [
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-thunder-hammer",
+            "description": "Melee weapons: Thunder Hammer",
+            "exclusiveWith": [
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-chainfist",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-twin-lightning-claws",
+            "description": "Melee weapons: Twin lightning claws",
+            "exclusiveWith": [
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-chainfist",
+              "melee-weapons-thunder-hammer"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "storm-bolter",
+          "power-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -12931,8 +13575,101 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "pistols-bolt-pistol",
+            "description": "Pistols: Bolt pistol",
+            "exclusiveWith": [
+              "pistols-plasma-pistol"
+            ]
+          },
+          {
+            "id": "pistols-plasma-pistol",
+            "description": "Pistols: Plasma pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol"
+            ]
+          },
+          {
+            "id": "ranged-weapons-boltgun",
+            "description": "Ranged weapons: Boltgun",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-storm-bolter"
+            ]
+          },
+          {
+            "id": "ranged-weapons-combi-weapon",
+            "description": "Ranged weapons: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapons-boltgun",
+              "ranged-weapons-storm-bolter"
+            ]
+          },
+          {
+            "id": "ranged-weapons-storm-bolter",
+            "description": "Ranged weapons: Storm bolter",
+            "exclusiveWith": [
+              "ranged-weapons-boltgun",
+              "ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapons-astartes-chainsword",
+            "description": "Melee weapons: Astartes Chainsword",
+            "exclusiveWith": [
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-fist",
+            "description": "Melee weapons: Power fist",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-weapon",
+            "description": "Melee weapons: Power weapon",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-thunder-hammer",
+            "description": "Melee weapons: Thunder Hammer",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-twin-lightning-claws",
+            "description": "Melee weapons: Twin lightning claws",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "bolt-pistol",
+          "astartes-chainsword"
+        ]
       }
     },
     "pointTiers": [
@@ -13135,7 +13872,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "master-crafted-power-weapon",
+          "storm-bolter"
+        ]
       },
       "wolf-guard-terminator-w-assault-cannon": {
         "id": "wolf-guard-terminator-w-assault-cannon",
@@ -13153,7 +13893,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "power-fist"
+          "power-fist",
+          "assault-cannon"
         ]
       },
       "wolf-guard-terminator-w-storm-shield": {
@@ -13172,7 +13913,8 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
-          "storm-shield"
+          "storm-shield",
+          "master-crafted-power-weapon"
         ]
       }
     },
@@ -14803,8 +15545,183 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-bolt-pistol-bolt-pistol",
+            "description": "Replace bolt pistol: Bolt pistol",
+            "exclusiveWith": [
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-master-crafted-boltgun",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-storm-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-relic-weapon",
+              "replace-bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-combi-weapon",
+            "description": "Replace bolt pistol: Combi-weapon",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-master-crafted-boltgun",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-storm-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-relic-weapon",
+              "replace-bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-master-crafted-boltgun",
+            "description": "Replace bolt pistol: Master-crafted boltgun",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-storm-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-relic-weapon",
+              "replace-bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-plasma-pistol",
+            "description": "Replace bolt pistol: Plasma pistol",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-master-crafted-boltgun",
+              "replace-bolt-pistol-storm-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-relic-weapon",
+              "replace-bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-storm-bolter",
+            "description": "Replace bolt pistol: Storm bolter",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-master-crafted-boltgun",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-relic-weapon",
+              "replace-bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-power-fist",
+            "description": "Replace bolt pistol: Power fist",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-master-crafted-boltgun",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-storm-bolter",
+              "replace-bolt-pistol-relic-weapon",
+              "replace-bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-relic-weapon",
+            "description": "Replace bolt pistol: Relic Weapon",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-master-crafted-boltgun",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-storm-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-thunder-hammer"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-thunder-hammer",
+            "description": "Replace bolt pistol: Thunder Hammer",
+            "exclusiveWith": [
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-master-crafted-boltgun",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-storm-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-relic-weapon"
+            ]
+          },
+          {
+            "id": "replace-relic-weapon-relic-weapon",
+            "description": "Replace relic weapon: Relic Weapon",
+            "exclusiveWith": [
+              "replace-relic-weapon-plasma-pistol",
+              "replace-relic-weapon-power-fist",
+              "replace-relic-weapon-thunder-hammer",
+              "replace-relic-weapon-relic-shield-and-close-combat-weapon",
+              "replace-relic-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-relic-weapon-plasma-pistol",
+            "description": "Replace relic weapon: Plasma pistol",
+            "exclusiveWith": [
+              "replace-relic-weapon-relic-weapon",
+              "replace-relic-weapon-power-fist",
+              "replace-relic-weapon-thunder-hammer",
+              "replace-relic-weapon-relic-shield-and-close-combat-weapon",
+              "replace-relic-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-relic-weapon-power-fist",
+            "description": "Replace relic weapon: Power fist",
+            "exclusiveWith": [
+              "replace-relic-weapon-relic-weapon",
+              "replace-relic-weapon-plasma-pistol",
+              "replace-relic-weapon-thunder-hammer",
+              "replace-relic-weapon-relic-shield-and-close-combat-weapon",
+              "replace-relic-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-relic-weapon-thunder-hammer",
+            "description": "Replace relic weapon: Thunder Hammer",
+            "exclusiveWith": [
+              "replace-relic-weapon-relic-weapon",
+              "replace-relic-weapon-plasma-pistol",
+              "replace-relic-weapon-power-fist",
+              "replace-relic-weapon-relic-shield-and-close-combat-weapon",
+              "replace-relic-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-relic-weapon-relic-shield-and-close-combat-weapon",
+            "description": "Replace relic weapon: Relic shield and close combat weapon",
+            "exclusiveWith": [
+              "replace-relic-weapon-relic-weapon",
+              "replace-relic-weapon-plasma-pistol",
+              "replace-relic-weapon-power-fist",
+              "replace-relic-weapon-thunder-hammer",
+              "replace-relic-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-relic-weapon-twin-lightning-claws",
+            "description": "Replace relic weapon: Twin lightning claws",
+            "exclusiveWith": [
+              "replace-relic-weapon-relic-weapon",
+              "replace-relic-weapon-plasma-pistol",
+              "replace-relic-weapon-power-fist",
+              "replace-relic-weapon-thunder-hammer",
+              "replace-relic-weapon-relic-shield-and-close-combat-weapon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "crushing-teeth-and-claws",
+          "bolt-pistol",
+          "relic-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -16281,23 +17198,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-crozius-arcanum",
-            "description": "Wargear: Crozius arcanum",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol"
-            ]
-          },
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-crozius-arcanum"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "crozius-arcanum",
+          "absolvor-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -16515,7 +17420,9 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "teeth-and-claws"
+        ]
       },
       "wolf-scout-w-instigator-bolt-carbine": {
         "id": "wolf-scout-w-instigator-bolt-carbine",
@@ -16533,7 +17440,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "combat-blade"
+          "combat-blade",
+          "instigator-bolt-carbine"
         ]
       },
       "wolf-scout-pack-leader": {
@@ -16612,7 +17520,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "runic-stave",
+          "thunderclap"
         ]
       },
       "wolf-scout": {
@@ -16650,7 +17560,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "teeth-and-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -17066,9 +17978,136 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "ranged-weapons-boltgun",
+            "description": "Ranged weapons: Boltgun",
+            "exclusiveWith": [
+              "ranged-weapons-combi-weapon",
+              "ranged-weapons-storm-bolter"
+            ]
+          },
+          {
+            "id": "ranged-weapons-combi-weapon",
+            "description": "Ranged weapons: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapons-boltgun",
+              "ranged-weapons-storm-bolter"
+            ]
+          },
+          {
+            "id": "ranged-weapons-storm-bolter",
+            "description": "Ranged weapons: Storm bolter",
+            "exclusiveWith": [
+              "ranged-weapons-boltgun",
+              "ranged-weapons-combi-weapon"
+            ]
+          },
+          {
+            "id": "pistols-bolt-pistol",
+            "description": "Pistols: Bolt pistol",
+            "exclusiveWith": [
+              "pistols-plasma-pistol",
+              "pistols-hand-flamer",
+              "pistols-grav-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-plasma-pistol",
+            "description": "Pistols: Plasma pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-hand-flamer",
+              "pistols-grav-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-hand-flamer",
+            "description": "Pistols: Hand flamer",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-grav-pistol",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-grav-pistol",
+            "description": "Pistols: Grav-pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-hand-flamer",
+              "pistols-inferno-pistol"
+            ]
+          },
+          {
+            "id": "pistols-inferno-pistol",
+            "description": "Pistols: Inferno Pistol",
+            "exclusiveWith": [
+              "pistols-bolt-pistol",
+              "pistols-plasma-pistol",
+              "pistols-hand-flamer",
+              "pistols-grav-pistol"
+            ]
+          },
+          {
+            "id": "melee-weapons-astartes-chainsword",
+            "description": "Melee weapons: Astartes Chainsword",
+            "exclusiveWith": [
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-fist",
+            "description": "Melee weapons: Power fist",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-power-weapon",
+            "description": "Melee weapons: Power weapon",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-thunder-hammer",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-thunder-hammer",
+            "description": "Melee weapons: Thunder Hammer",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "melee-weapons-twin-lightning-claws",
+            "description": "Melee weapons: Twin lightning claws",
+            "exclusiveWith": [
+              "melee-weapons-astartes-chainsword",
+              "melee-weapons-power-fist",
+              "melee-weapons-power-weapon",
+              "melee-weapons-thunder-hammer"
+            ]
+          }
+        ],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "boltgun",
+          "bolt-pistol"
         ]
       },
       "wolf-scout-w-boltgun": {
@@ -17109,7 +18148,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
-          "bolt-pistol"
+          "bolt-pistol",
+          "astartes-shotgun"
         ]
       },
       "wolf-scout-w-combat-knife": {
@@ -17129,7 +18169,8 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
-          "bolt-pistol"
+          "bolt-pistol",
+          "combat-knife"
         ]
       },
       "wolf-scout-w-special-weapon": {
@@ -17369,7 +18410,10 @@
         "minQuantity": 0,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "stormfrag-auto-launcher",
+          "wulfen-weapons"
+        ]
       },
       "wulfen-w-death-totem": {
         "id": "wulfen-w-death-totem",
@@ -17386,7 +18430,9 @@
         "minQuantity": 0,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "wulfen-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -17544,7 +18590,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "fenrisian-great-axe"
+        ]
       }
     },
     "pointTiers": [
@@ -17641,7 +18689,10 @@
         "minQuantity": 0,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-shield",
+          "thunder-hammer"
+        ]
       },
       "wulfen-w-auto-launcher": {
         "id": "wulfen-w-auto-launcher",
@@ -17658,7 +18709,11 @@
         "minQuantity": 0,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "storm-shield",
+          "stormfrag-auto-launcher",
+          "thunder-hammer"
+        ]
       }
     },
     "pointTiers": [

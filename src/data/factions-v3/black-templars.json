@@ -1492,8 +1492,40 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-weapon-astartes-chainsword",
+            "description": "Melee Weapon: Astartes chainsword",
+            "exclusiveWith": [
+              "melee-weapon-master-crafted-power-weapon"
+            ]
+          },
+          {
+            "id": "melee-weapon-master-crafted-power-weapon",
+            "description": "Melee Weapon: Master-crafted Power Weapon",
+            "exclusiveWith": [
+              "melee-weapon-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "ranged-weapon-heavy-bolt-pistol",
+            "description": "Ranged Weapon: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "ranged-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon-combi-weapon",
+            "description": "Ranged Weapon: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapon-heavy-bolt-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "master-crafted-power-weapon",
+          "combi-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -1617,7 +1649,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "artificer-crozius",
+          "plasma-pistol"
+        ]
       },
       "cenobyte-servitor": {
         "id": "cenobyte-servitor",
@@ -1634,7 +1669,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -3110,23 +3147,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-master-crafted-power-weapon"
-            ]
-          },
-          {
-            "id": "wargear-master-crafted-power-weapon",
-            "description": "Wargear: Master-crafted Power Weapon",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "master-crafted-power-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -3338,7 +3363,9 @@
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "master-crafted-power-weapon"
+        ]
       },
       "initiate-w-bolt-rifle": {
         "id": "initiate-w-bolt-rifle",
@@ -3440,7 +3467,8 @@
         "maxQuantity": 8,
         "availableOptions": [],
         "equippedWargear": [
-          "close-combat-weapon"
+          "close-combat-weapon",
+          "neophyte-firearm"
         ]
       },
       "neophyte-w-astartes-chainsword": {
@@ -3963,7 +3991,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "combat-knife"
         ]
       },
       "neophyte-w-astartes-shotgun": {
@@ -3982,7 +4011,8 @@
         "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "astartes-shotgun"
         ]
       },
       "neophyte-w-boltgun": {
@@ -5995,23 +6025,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-black-sword"
-            ]
-          },
-          {
-            "id": "wargear-black-sword",
-            "description": "Wargear: Black Sword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "black-sword"
+        ]
       }
     },
     "pointTiers": [
@@ -7511,23 +7529,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-black-sword"
-            ]
-          },
-          {
-            "id": "wargear-black-sword",
-            "description": "Wargear: Black Sword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "black-sword"
+        ]
       }
     },
     "pointTiers": [
@@ -9036,21 +9042,29 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-crozius-arcanum",
-            "description": "Wargear: Crozius arcanum",
+            "id": "wargear-master-crafted-power-weapon",
+            "description": "Wargear: Master-crafted Power Weapon",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pistol-pyre-pistol",
+            "description": "Pistol: Pyre Pistol",
             "exclusiveWith": [
-              "wargear-master-crafted-power-weapon"
+              "pistol-absolvor-bolt-pistol"
             ]
           },
           {
-            "id": "wargear-master-crafted-power-weapon",
-            "description": "Wargear: Master-crafted Power Weapon",
+            "id": "pistol-absolvor-bolt-pistol",
+            "description": "Pistol: Absolvor bolt pistol",
             "exclusiveWith": [
-              "wargear-crozius-arcanum"
+              "pistol-pyre-pistol"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "crozius-arcanum",
+          "absolvor-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -9247,31 +9261,44 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-icarus-rocket-pod",
-              "wargear-lancer-laser-destroyer"
-            ]
-          },
-          {
             "id": "wargear-icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-mount-option-ironhail-heavy-stubber",
+            "description": "Pintle Mount Option: Ironhail Heavy Stubber",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-lancer-laser-destroyer"
+              "pintle-mount-option-multi-melta"
             ]
           },
           {
-            "id": "wargear-lancer-laser-destroyer",
-            "description": "Wargear: Lancer Laser Destroyer",
+            "id": "pintle-mount-option-multi-melta",
+            "description": "Pintle Mount Option: Multi-melta",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod"
+              "pintle-mount-option-ironhail-heavy-stubber"
+            ]
+          },
+          {
+            "id": "sponson-weapons-2-fragstorm-grenade-launchers",
+            "description": "Sponson Weapons: 2 Fragstorm Grenade Launchers",
+            "exclusiveWith": [
+              "sponson-weapons-2-storm-bolters"
+            ]
+          },
+          {
+            "id": "sponson-weapons-2-storm-bolters",
+            "description": "Sponson Weapons: 2 Storm Bolters",
+            "exclusiveWith": [
+              "sponson-weapons-2-fragstorm-grenade-launchers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "lancer-laser-destroyer",
+          "2-storm-bolters"
+        ]
       }
     },
     "pointTiers": [
@@ -9455,43 +9482,30 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-icarus-rocket-pod",
-              "wargear-tempest-bolter",
-              "wargear-twin-heavy-onslaught-gatling-cannon"
-            ]
-          },
-          {
             "id": "wargear-icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-mount-option-ironhail-heavy-stubber",
+            "description": "Pintle Mount Option: Ironhail Heavy Stubber",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-tempest-bolter",
-              "wargear-twin-heavy-onslaught-gatling-cannon"
+              "pintle-mount-option-multi-melta"
             ]
           },
           {
-            "id": "wargear-tempest-bolter",
-            "description": "Wargear: Tempest Bolter",
+            "id": "pintle-mount-option-multi-melta",
+            "description": "Pintle Mount Option: Multi-melta",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-twin-heavy-onslaught-gatling-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-heavy-onslaught-gatling-cannon",
-            "description": "Wargear: Twin Heavy Onslaught Gatling Cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-tempest-bolter"
+              "pintle-mount-option-ironhail-heavy-stubber"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "tempest-bolter",
+          "twin-heavy-onslaught-gatling-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -9660,31 +9674,30 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-icarus-rocket-pod",
-              "wargear-twin-las-talon"
-            ]
-          },
-          {
             "id": "wargear-icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-mount-option-ironhail-heavy-stubber",
+            "description": "Pintle Mount Option: Ironhail Heavy Stubber",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-las-talon"
+              "pintle-mount-option-multi-melta"
             ]
           },
           {
-            "id": "wargear-twin-las-talon",
-            "description": "Wargear: Twin Las-talon",
+            "id": "pintle-mount-option-multi-melta",
+            "description": "Pintle Mount Option: Multi-melta",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod"
+              "pintle-mount-option-ironhail-heavy-stubber"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-las-talon",
+          "multi-melta"
+        ]
       }
     },
     "pointTiers": [
@@ -9790,7 +9803,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "sword-of-the-high-marshals",
+          "ferocity"
+        ]
       }
     },
     "pointTiers": [
@@ -10024,8 +10040,76 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "option-bellicatus-missile-array",
+            "description": "Option: Bellicatus Missile Array",
+            "exclusiveWith": [
+              "option-orbital-comms-array",
+              "option-shield-dome",
+              "option-ironhail-skytalon-array"
+            ]
+          },
+          {
+            "id": "option-orbital-comms-array",
+            "description": "Option: Orbital Comms Array",
+            "exclusiveWith": [
+              "option-bellicatus-missile-array",
+              "option-shield-dome",
+              "option-ironhail-skytalon-array"
+            ]
+          },
+          {
+            "id": "option-shield-dome",
+            "description": "Option: Shield Dome",
+            "exclusiveWith": [
+              "option-bellicatus-missile-array",
+              "option-orbital-comms-array",
+              "option-ironhail-skytalon-array"
+            ]
+          },
+          {
+            "id": "option-ironhail-skytalon-array",
+            "description": "Option: Ironhail Skytalon Array",
+            "exclusiveWith": [
+              "option-bellicatus-missile-array",
+              "option-orbital-comms-array",
+              "option-shield-dome"
+            ]
+          },
+          {
+            "id": "pintle-mount-option-ironhail-heavy-stubber",
+            "description": "Pintle Mount Option: Ironhail Heavy Stubber",
+            "exclusiveWith": [
+              "pintle-mount-option-multi-melta"
+            ]
+          },
+          {
+            "id": "pintle-mount-option-multi-melta",
+            "description": "Pintle Mount Option: Multi-melta",
+            "exclusiveWith": [
+              "pintle-mount-option-ironhail-heavy-stubber"
+            ]
+          },
+          {
+            "id": "sponsons-2-fragstorm-grenade-launchers",
+            "description": "Sponsons: 2 Fragstorm Grenade Launchers",
+            "exclusiveWith": [
+              "sponsons-2-storm-bolters"
+            ]
+          },
+          {
+            "id": "sponsons-2-storm-bolters",
+            "description": "Sponsons: 2 Storm Bolters",
+            "exclusiveWith": [
+              "sponsons-2-fragstorm-grenade-launchers"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "armoured-hull",
+          "2-storm-bolters"
+        ]
       }
     },
     "pointTiers": [
@@ -10218,73 +10302,26 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-hurricane-bolter",
-            "description": "Wargear: Hurricane Bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-multi-melta",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-storm-bolter",
-              "wargear-twin-assault-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-twin-assault-cannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-assault-cannon",
-            "description": "Wargear: Twin assault cannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-hurricane-bolter",
-              "wargear-multi-melta",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "hurricane-bolter",
+          "twin-assault-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -11794,8 +11831,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "ranged-weapon-combi-weapon",
+            "description": "Ranged Weapon: Combi-weapon",
+            "exclusiveWith": [
+              "ranged-weapon-plasma-pistol"
+            ]
+          },
+          {
+            "id": "ranged-weapon-plasma-pistol",
+            "description": "Ranged Weapon: Plasma Pistol",
+            "exclusiveWith": [
+              "ranged-weapon-combi-weapon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "master-crafted-power-weapon",
+          "plasma-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -12008,43 +12063,46 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-multi-melta",
-              "wargear-hunter-slayer-missile",
-              "wargear-repulsor-defensive-array"
-            ]
-          },
-          {
             "id": "wargear-multi-melta",
             "description": "Wargear: Multi-melta",
+            "exclusiveWith": []
+          },
+          {
+            "id": "hull-weapon-twin-heavy-bolter",
+            "description": "Hull Weapon: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-hunter-slayer-missile",
-              "wargear-repulsor-defensive-array"
+              "hull-weapon-twin-lascannon"
             ]
           },
           {
-            "id": "wargear-hunter-slayer-missile",
-            "description": "Wargear: Hunter-slayer missile",
+            "id": "hull-weapon-twin-lascannon",
+            "description": "Hull Weapon: Twin lascannon",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-multi-melta",
-              "wargear-repulsor-defensive-array"
+              "hull-weapon-twin-heavy-bolter"
             ]
           },
           {
-            "id": "wargear-repulsor-defensive-array",
-            "description": "Wargear: Repulsor Defensive Array",
+            "id": "turret-weapon-heavy-onslaught-gatling-cannon",
+            "description": "Turret Weapon: Heavy Onslaught Gatling Cannon",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-multi-melta",
-              "wargear-hunter-slayer-missile"
+              "turret-weapon-las-talon"
+            ]
+          },
+          {
+            "id": "turret-weapon-las-talon",
+            "description": "Turret Weapon: Las-talon",
+            "exclusiveWith": [
+              "turret-weapon-heavy-onslaught-gatling-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "hunter-slayer-missile",
+          "repulsor-defensive-array",
+          "twin-heavy-bolter",
+          "heavy-onslaught-gatling-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -12303,73 +12361,47 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured Hull",
-            "exclusiveWith": [
-              "wargear-heavy-onslaught-gatling-cannon",
-              "wargear-icarus-rocket-pod",
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-icarus-ironhail-heavy-stubber",
-              "wargear-repulsor-executioner-defensive-array"
-            ]
-          },
-          {
-            "id": "wargear-heavy-onslaught-gatling-cannon",
-            "description": "Wargear: Heavy Onslaught Gatling Cannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-icarus-rocket-pod",
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-icarus-ironhail-heavy-stubber",
-              "wargear-repulsor-executioner-defensive-array"
-            ]
-          },
-          {
             "id": "wargear-icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-mount-option-ironhail-heavy-stubber",
+            "description": "Pintle Mount Option: Ironhail Heavy Stubber",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-heavy-onslaught-gatling-cannon",
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-icarus-ironhail-heavy-stubber",
-              "wargear-repulsor-executioner-defensive-array"
+              "pintle-mount-option-multi-melta"
             ]
           },
           {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
+            "id": "pintle-mount-option-multi-melta",
+            "description": "Pintle Mount Option: Multi-melta",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-heavy-onslaught-gatling-cannon",
-              "wargear-icarus-rocket-pod",
-              "wargear-twin-icarus-ironhail-heavy-stubber",
-              "wargear-repulsor-executioner-defensive-array"
+              "pintle-mount-option-ironhail-heavy-stubber"
             ]
           },
           {
-            "id": "wargear-twin-icarus-ironhail-heavy-stubber",
-            "description": "Wargear: Twin Icarus ironhail heavy stubber",
+            "id": "turret-weapon-macro-plasma-incinerator",
+            "description": "Turret Weapon: Macro Plasma Incinerator",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-heavy-onslaught-gatling-cannon",
-              "wargear-icarus-rocket-pod",
-              "wargear-twin-heavy-bolter",
-              "wargear-repulsor-executioner-defensive-array"
+              "turret-weapon-heavy-laser-destroyer"
             ]
           },
           {
-            "id": "wargear-repulsor-executioner-defensive-array",
-            "description": "Wargear: Repulsor Executioner Defensive Array",
+            "id": "turret-weapon-heavy-laser-destroyer",
+            "description": "Turret Weapon: Heavy Laser Destroyer",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-heavy-onslaught-gatling-cannon",
-              "wargear-icarus-rocket-pod",
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-icarus-ironhail-heavy-stubber"
+              "turret-weapon-macro-plasma-incinerator"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "heavy-onslaught-gatling-cannon",
+          "twin-heavy-bolter",
+          "twin-icarus-ironhail-heavy-stubber",
+          "repulsor-executioner-defensive-array",
+          "macro-plasma-incinerator"
+        ]
       }
     },
     "pointTiers": [
@@ -12551,6 +12583,7 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "sternguard-bolt-rifle",
           "close-combat-weapon"
         ]
@@ -12610,6 +12643,7 @@
           }
         ],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "close-combat-weapon"
         ]
       },
@@ -12644,6 +12678,7 @@
           }
         ],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "close-combat-weapon"
         ]
       },
@@ -12663,6 +12698,7 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
+          "sternguard-bolt-pistol",
           "combi-weapon",
           "close-combat-weapon"
         ]
@@ -12919,7 +12955,9 @@
         "minQuantity": 0,
         "maxQuantity": 0,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-lightning-claws"
+        ]
       }
     },
     "pointTiers": [

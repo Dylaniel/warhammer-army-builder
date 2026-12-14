@@ -106,21 +106,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
+            "id": "secondary-weapon-gauss-cannon",
+            "description": "Secondary weapon: Gauss cannon",
             "exclusiveWith": [
-              "wargear-twin-tesla-destructor"
+              "secondary-weapon-tesla-cannon"
             ]
           },
           {
-            "id": "wargear-twin-tesla-destructor",
-            "description": "Wargear: Twin tesla destructor",
+            "id": "secondary-weapon-tesla-cannon",
+            "description": "Secondary weapon: Tesla cannon",
             "exclusiveWith": [
-              "wargear-armoured-bulk"
+              "secondary-weapon-gauss-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-bulk",
+          "twin-tesla-destructor",
+          "gauss-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -216,7 +220,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "tachyon-arrow"
+          "tachyon-arrow",
+          "warscythe"
         ]
       }
     },
@@ -342,7 +347,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cosmic-insanity",
+          "golden-fists"
+        ]
       }
     },
     "pointTiers": [
@@ -473,7 +481,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "gaze-of-death",
+          "scythe-of-the-nightbringer"
+        ]
       }
     },
     "pointTiers": [
@@ -635,7 +646,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "spear-of-the-void-dragon",
+          "voltaic-storm",
+          "canoptek-tail-blades"
+        ]
       }
     },
     "pointTiers": [
@@ -720,7 +735,10 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cutting-beam",
+          "voidblade"
+        ]
       }
     },
     "pointTiers": [
@@ -835,33 +853,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-doomsday-blaster",
-            "description": "Wargear: Doomsday blaster",
-            "exclusiveWith": [
-              "wargear-doomstalker-limbs",
-              "wargear-twin-gauss-flayer"
-            ]
-          },
-          {
-            "id": "wargear-doomstalker-limbs",
-            "description": "Wargear: Doomstalker limbs",
-            "exclusiveWith": [
-              "wargear-doomsday-blaster",
-              "wargear-twin-gauss-flayer"
-            ]
-          },
-          {
-            "id": "wargear-twin-gauss-flayer",
-            "description": "Wargear: Twin gauss flayer",
-            "exclusiveWith": [
-              "wargear-doomsday-blaster",
-              "wargear-doomstalker-limbs"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "doomsday-blaster",
+          "doomstalker-limbs",
+          "twin-gauss-flayer"
+        ]
       }
     },
     "pointTiers": [
@@ -981,7 +978,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "claws",
+          "atomiser-beam"
+        ]
       },
       "canoptek-macrocyte-w-tesla-caster": {
         "id": "canoptek-macrocyte-w-tesla-caster",
@@ -998,7 +998,10 @@
         "minQuantity": 0,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "claws",
+          "tesla-caster"
+        ]
       },
       "canoptek-macrocyte-w-accelerator-mandible": {
         "id": "canoptek-macrocyte-w-accelerator-mandible",
@@ -1015,7 +1018,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "claws"
+        ]
       },
       "canoptek-macrocyte-w-gauss-scalpel": {
         "id": "canoptek-macrocyte-w-gauss-scalpel",
@@ -1032,7 +1037,10 @@
         "minQuantity": 0,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "claws",
+          "gauss-scalpel"
+        ]
       }
     },
     "pointTiers": [
@@ -1117,23 +1125,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-atomiser-beam",
-            "description": "Wargear: Atomiser beam",
-            "exclusiveWith": [
-              "wargear-reanimators-claws"
-            ]
-          },
-          {
-            "id": "wargear-reanimators-claws",
-            "description": "Wargear: Reanimator's claws",
-            "exclusiveWith": [
-              "wargear-atomiser-beam"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "atomiser-beam",
+          "reanimators-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -1206,7 +1202,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "feeder-mandibles"
+        ]
       }
     },
     "pointTiers": [
@@ -1309,41 +1307,22 @@
           {
             "id": "wargear-gloom-prism",
             "description": "Wargear: Gloom prism",
-            "exclusiveWith": [
-              "wargear-automaton-claws",
-              "wargear-fabricator-claw-array",
-              "wargear-two-particle-beamers"
-            ]
-          },
-          {
-            "id": "wargear-automaton-claws",
-            "description": "Wargear: Automaton claws",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-fabricator-claw-array",
-              "wargear-two-particle-beamers"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-fabricator-claw-array",
             "description": "Wargear: Fabricator claw array",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-automaton-claws",
-              "wargear-two-particle-beamers"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-two-particle-beamers",
             "description": "Wargear: Two particle beamers",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-automaton-claws",
-              "wargear-fabricator-claw-array"
-            ]
+            "exclusiveWith": []
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "automaton-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -1447,7 +1426,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-gauss-reaper",
+          "claws"
+        ]
       },
       "tomb-crawler-w-twin-gauss-reaper-2": {
         "id": "tomb-crawler-w-twin-gauss-reaper-2",
@@ -1480,6 +1462,7 @@
           }
         ],
         "equippedWargear": [
+          "claws",
           "twin-gauss-reaper"
         ]
       }
@@ -1578,33 +1561,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-gloom-prism",
-            "description": "Wargear: Gloom prism",
-            "exclusiveWith": [
-              "wargear-exile-cannon",
-              "wargear-tomb-sentinel-claws"
-            ]
-          },
-          {
-            "id": "wargear-exile-cannon",
-            "description": "Wargear: Exile cannon",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-tomb-sentinel-claws"
-            ]
-          },
-          {
-            "id": "wargear-tomb-sentinel-claws",
-            "description": "Wargear: Tomb Sentinel claws",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-exile-cannon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "gloom-prism",
+          "exile-cannon",
+          "tomb-sentinel-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -1702,33 +1664,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-gloom-prism",
-            "description": "Wargear: Gloom prism",
-            "exclusiveWith": [
-              "wargear-gauss-slicers",
-              "wargear-tomb-stalker-claws"
-            ]
-          },
-          {
-            "id": "wargear-gauss-slicers",
-            "description": "Wargear: Gauss slicers",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-tomb-stalker-claws"
-            ]
-          },
-          {
-            "id": "wargear-tomb-stalker-claws",
-            "description": "Wargear: Tomb Stalker claws",
-            "exclusiveWith": [
-              "wargear-gloom-prism",
-              "wargear-gauss-slicers"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "gloom-prism",
+          "gauss-slicers",
+          "tomb-stalker-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -1838,7 +1779,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "vicious-claws",
+          "transdimensional-beamer"
+        ]
       },
       "wraith-w-claws-and-particle-caster": {
         "id": "wraith-w-claws-and-particle-caster",
@@ -1855,7 +1799,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "vicious-claws",
+          "particle-caster"
+        ]
       },
       "wraith-w-claws": {
         "id": "wraith-w-claws",
@@ -1872,7 +1819,9 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "vicious-claws"
+        ]
       },
       "wraith-w-coils": {
         "id": "wraith-w-coils",
@@ -1889,7 +1838,9 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "whip-coils"
+        ]
       },
       "wraith-w-coils-and-beamer": {
         "id": "wraith-w-coils-and-beamer",
@@ -1906,7 +1857,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "transdimensional-beamer",
+          "whip-coils"
+        ]
       },
       "wraith-w-coils-and-particle-caster": {
         "id": "wraith-w-coils-and-particle-caster",
@@ -1923,7 +1877,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "particle-caster",
+          "whip-coils"
+        ]
       }
     },
     "pointTiers": [
@@ -2352,8 +2309,45 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-resurrection-orb",
+            "description": "Wargear: Resurrection orb",
+            "exclusiveWith": []
+          },
+          {
+            "id": "main-weapon-gauss-cannon",
+            "description": "Main weapon: Gauss cannon",
+            "exclusiveWith": [
+              "main-weapon-tesla-cannon"
+            ]
+          },
+          {
+            "id": "main-weapon-tesla-cannon",
+            "description": "Main weapon: Tesla cannon",
+            "exclusiveWith": [
+              "main-weapon-gauss-cannon"
+            ]
+          },
+          {
+            "id": "overlords-weapon-overlords-blade",
+            "description": "Overlord's Weapon: Overlord's blade",
+            "exclusiveWith": [
+              "overlords-weapon-staff-of-light"
+            ]
+          },
+          {
+            "id": "overlords-weapon-staff-of-light",
+            "description": "Overlord's Weapon: Staff of light",
+            "exclusiveWith": [
+              "overlords-weapon-overlords-blade"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "gauss-cannon",
+          "staff-of-light"
+        ]
       }
     },
     "pointTiers": [
@@ -2723,7 +2717,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "chronomancers-stave"
+        ]
       }
     },
     "pointTiers": [
@@ -2802,7 +2798,9 @@
         "minQuantity": 1,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "transdimensional-abductor"
+        ]
       }
     },
     "pointTiers": [
@@ -2901,7 +2899,10 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "scouring-eye",
+          "scythed-limbs"
+        ]
       }
     },
     "pointTiers": [
@@ -2987,7 +2988,10 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "synaptic-disintegrator",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -3096,33 +3100,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-heavy-death-ray",
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-heavy-death-ray",
-            "description": "Wargear: Heavy death ray",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-twin-tesla-destructor",
-            "description": "Wargear: Twin tesla destructor",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-heavy-death-ray"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-bulk",
+          "heavy-death-ray",
+          "twin-tesla-destructor"
+        ]
       }
     },
     "pointTiers": [
@@ -3230,33 +3213,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-doomsday-cannon",
-              "wargear-gauss-flayer-array"
-            ]
-          },
-          {
-            "id": "wargear-doomsday-cannon",
-            "description": "Wargear: Doomsday cannon",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-gauss-flayer-array"
-            ]
-          },
-          {
-            "id": "wargear-gauss-flayer-array",
-            "description": "Wargear: Gauss flayer array",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-doomsday-cannon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-bulk",
+          "doomsday-cannon",
+          "gauss-flayer-array"
+        ]
       }
     },
     "pointTiers": [
@@ -3815,7 +3777,9 @@
         "minQuantity": 1,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flayer-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -3925,7 +3889,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "gauss-annihilator",
+          "tesla-arc"
+        ]
       }
     },
     "pointTiers": [
@@ -4317,7 +4284,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "tremorglaive"
+        ]
       }
     },
     "pointTiers": [
@@ -4406,23 +4375,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-gauss-flayer-array"
-            ]
-          },
-          {
-            "id": "wargear-gauss-flayer-array",
-            "description": "Wargear: Gauss flayer array",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-bulk",
+          "gauss-flayer-array"
+        ]
       }
     },
     "pointTiers": [
@@ -4804,23 +4761,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-enmitic-disintegrator-pistols"
-            ]
-          },
-          {
-            "id": "wargear-enmitic-disintegrator-pistols",
-            "description": "Wargear: Enmitic disintegrator pistols",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "enmitic-disintegrator-pistols"
+        ]
       }
     },
     "pointTiers": [
@@ -5390,7 +5335,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "eldritch-lance",
+          "impaling-legs"
+        ]
       }
     },
     "pointTiers": [
@@ -5502,6 +5450,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "gauss-blaster"
         ]
       }
@@ -5602,7 +5551,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "gauntlet-of-fire",
+          "staff-of-the-destroyer"
+        ]
       }
     },
     "pointTiers": [
@@ -5683,7 +5635,10 @@
         "minQuantity": 1,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "gauss-cannon",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -5799,7 +5754,10 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "enmitic-exterminator"
+        ]
       },
       "destroyer-w-gauss-destructor": {
         "id": "destroyer-w-gauss-destructor",
@@ -5816,7 +5774,10 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "gauss-destructor"
+        ]
       }
     },
     "pointTiers": [
@@ -6220,8 +6181,39 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "weapon-lords-blade",
+            "description": "Weapon: Lord's blade",
+            "exclusiveWith": [
+              "weapon-staff-of-light"
+            ]
+          },
+          {
+            "id": "weapon-staff-of-light",
+            "description": "Weapon: Staff of light",
+            "exclusiveWith": [
+              "weapon-lords-blade"
+            ]
+          },
+          {
+            "id": "equipment-resurrection-orb",
+            "description": "Equipment: Resurrection orb",
+            "exclusiveWith": [
+              "equipment-nanoscarab-amulet"
+            ]
+          },
+          {
+            "id": "equipment-nanoscarab-amulet",
+            "description": "Equipment: Nanoscarab amulet",
+            "exclusiveWith": [
+              "equipment-resurrection-orb"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "staff-of-light"
+        ]
       }
     },
     "pointTiers": [
@@ -6598,8 +6590,30 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-resurrection-orb",
+            "description": "Wargear: Resurrection orb",
+            "exclusiveWith": []
+          },
+          {
+            "id": "weapon-lords-blade",
+            "description": "Weapon: Lord's blade",
+            "exclusiveWith": [
+              "weapon-staff-of-light"
+            ]
+          },
+          {
+            "id": "weapon-staff-of-light",
+            "description": "Weapon: Staff of light",
+            "exclusiveWith": [
+              "weapon-lords-blade"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "staff-of-light"
+        ]
       }
     },
     "pointTiers": [
@@ -6827,21 +6841,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-particle-whip",
-            "description": "Wargear: Particle whip",
+            "id": "weapons-four-death-rays",
+            "description": "Weapons: Four death rays",
             "exclusiveWith": [
-              "wargear-portal-of-exile"
+              "weapons-four-gauss-flux-arcs"
             ]
           },
           {
-            "id": "wargear-portal-of-exile",
-            "description": "Wargear: Portal of exile",
+            "id": "weapons-four-gauss-flux-arcs",
+            "description": "Weapons: Four gauss flux arcs",
             "exclusiveWith": [
-              "wargear-particle-whip"
+              "weapons-four-death-rays"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "particle-whip",
+          "portal-of-exile",
+          "four-gauss-flux-arcs"
+        ]
       }
     },
     "pointTiers": [
@@ -6937,7 +6955,10 @@
         "minQuantity": 0,
         "maxQuantity": 20,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "gauss-flayer"
+        ]
       },
       "warrior-w-gauss-reaper": {
         "id": "warrior-w-gauss-reaper",
@@ -6954,7 +6975,10 @@
         "minQuantity": 0,
         "maxQuantity": 20,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "gauss-reaper"
+        ]
       }
     },
     "pointTiers": [
@@ -7086,45 +7110,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-blade-tail-and-whip-coils",
-            "description": "Wargear: Blade tail and whip coils",
-            "exclusiveWith": [
-              "wargear-enmitic-disintegrators",
-              "wargear-nullstone-field-generator",
-              "wargear-unmaker-gauntlet"
-            ]
-          },
-          {
-            "id": "wargear-enmitic-disintegrators",
-            "description": "Wargear: Enmitic disintegrators",
-            "exclusiveWith": [
-              "wargear-blade-tail-and-whip-coils",
-              "wargear-nullstone-field-generator",
-              "wargear-unmaker-gauntlet"
-            ]
-          },
-          {
-            "id": "wargear-nullstone-field-generator",
-            "description": "Wargear: Nullstone field generator",
-            "exclusiveWith": [
-              "wargear-blade-tail-and-whip-coils",
-              "wargear-enmitic-disintegrators",
-              "wargear-unmaker-gauntlet"
-            ]
-          },
-          {
-            "id": "wargear-unmaker-gauntlet",
-            "description": "Wargear: Unmaker gauntlet",
-            "exclusiveWith": [
-              "wargear-blade-tail-and-whip-coils",
-              "wargear-enmitic-disintegrators",
-              "wargear-nullstone-field-generator"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "blade-tail-and-whip-coils",
+          "enmitic-disintegrators",
+          "nullstone-field-generator",
+          "unmaker-gauntlet"
+        ]
       }
     },
     "pointTiers": [
@@ -7207,7 +7199,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "staff-of-light"
+        ]
       }
     },
     "pointTiers": [
@@ -7304,23 +7298,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-twin-tesla-destructor",
-            "description": "Wargear: Twin tesla destructor",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-bulk",
+          "twin-tesla-destructor"
+        ]
       }
     },
     "pointTiers": [
@@ -7409,23 +7391,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-twin-tesla-destructor"
-            ]
-          },
-          {
-            "id": "wargear-twin-tesla-destructor",
-            "description": "Wargear: Twin tesla destructor",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-bulk",
+          "twin-tesla-destructor"
+        ]
       }
     },
     "pointTiers": [
@@ -7518,23 +7488,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-tesla-sphere"
-            ]
-          },
-          {
-            "id": "wargear-tesla-sphere",
-            "description": "Wargear: Tesla sphere",
-            "exclusiveWith": [
-              "wargear-armoured-bulk"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-bulk",
+          "tesla-sphere"
+        ]
       }
     },
     "pointTiers": [
@@ -7609,7 +7567,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ophydian-hyperphase-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -7696,7 +7656,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "staff-of-tomorrow"
+        ]
       }
     },
     "pointTiers": [
@@ -8105,8 +8067,40 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-resurrection-orb",
+            "description": "Wargear: Resurrection orb",
+            "exclusiveWith": []
+          },
+          {
+            "id": "weapons-overlords-blade-and-tachyon-arrow",
+            "description": "Weapons: Overlord's blade and tachyon arrow",
+            "exclusiveWith": [
+              "weapons-voidscythe",
+              "weapons-staff-of-light"
+            ]
+          },
+          {
+            "id": "weapons-voidscythe",
+            "description": "Weapons: Voidscythe",
+            "exclusiveWith": [
+              "weapons-overlords-blade-and-tachyon-arrow",
+              "weapons-staff-of-light"
+            ]
+          },
+          {
+            "id": "weapons-staff-of-light",
+            "description": "Weapons: Staff of light",
+            "exclusiveWith": [
+              "weapons-overlords-blade-and-tachyon-arrow",
+              "weapons-voidscythe"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "overlords-blade-and-tachyon-arrow"
+        ]
       }
     },
     "pointTiers": [
@@ -8475,23 +8469,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-overlords-blade",
-            "description": "Wargear: Overlord's blade",
-            "exclusiveWith": [
-              "wargear-resurrection-orb"
-            ]
-          },
-          {
-            "id": "wargear-resurrection-orb",
-            "description": "Wargear: Resurrection orb",
-            "exclusiveWith": [
-              "wargear-overlords-blade"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "overlords-blade",
+          "resurrection-orb"
+        ]
       }
     },
     "pointTiers": [
@@ -8855,7 +8837,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plasmic-lance"
+        ]
       }
     },
     "pointTiers": [
@@ -9219,7 +9203,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "abyssal-lance"
+        ]
       }
     },
     "pointTiers": [
@@ -9597,23 +9583,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-relic-gauss-blaster"
-            ]
-          },
-          {
-            "id": "wargear-relic-gauss-blaster",
-            "description": "Wargear: Relic gauss blaster",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "relic-gauss-blaster"
+        ]
       }
     },
     "pointTiers": [
@@ -9876,8 +9850,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "weapons-two-singularity-generators",
+            "description": "Weapons: Two singularity generators",
+            "exclusiveWith": [
+              "weapons-two-synaptic-obliterators-and-two-transdimensional-projectors"
+            ]
+          },
+          {
+            "id": "weapons-two-synaptic-obliterators-and-two-transdimensional-projectors",
+            "description": "Weapons: Two synaptic obliterators and two transdimensional projectors",
+            "exclusiveWith": [
+              "weapons-two-singularity-generators"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "titanic-forelimbs",
+          "two-singularity-generators"
+        ]
       }
     },
     "pointTiers": [
@@ -9948,7 +9940,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "skorpekh-hyperphase-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -10347,33 +10341,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-enmitic-annihilator",
-            "description": "Wargear: Enmitic annihilator",
-            "exclusiveWith": [
-              "wargear-flensing-claw",
-              "wargear-hyperphase-harvester"
-            ]
-          },
-          {
-            "id": "wargear-flensing-claw",
-            "description": "Wargear: Flensing claw",
-            "exclusiveWith": [
-              "wargear-enmitic-annihilator",
-              "wargear-hyperphase-harvester"
-            ]
-          },
-          {
-            "id": "wargear-hyperphase-harvester",
-            "description": "Wargear: Hyperphase harvester",
-            "exclusiveWith": [
-              "wargear-enmitic-annihilator",
-              "wargear-flensing-claw"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "enmitic-annihilator",
+          "flensing-claw",
+          "hyperphase-harvester"
+        ]
       }
     },
     "pointTiers": [
@@ -10737,7 +10710,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "staff-of-light"
+        ]
       }
     },
     "pointTiers": [
@@ -10884,21 +10859,35 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
+            "id": "secondary-weapons-two-gauss-cannons",
+            "description": "Secondary weapons: Two gauss cannons",
             "exclusiveWith": [
-              "wargear-tesseract-singularity-chamber"
+              "secondary-weapons-two-particle-beamers",
+              "secondary-weapons-two-tesla-cannons"
             ]
           },
           {
-            "id": "wargear-tesseract-singularity-chamber",
-            "description": "Wargear: Tesseract singularity chamber",
+            "id": "secondary-weapons-two-particle-beamers",
+            "description": "Secondary weapons: Two particle beamers",
             "exclusiveWith": [
-              "wargear-armoured-bulk"
+              "secondary-weapons-two-gauss-cannons",
+              "secondary-weapons-two-tesla-cannons"
+            ]
+          },
+          {
+            "id": "secondary-weapons-two-tesla-cannons",
+            "description": "Secondary weapons: Two tesla cannons",
+            "exclusiveWith": [
+              "secondary-weapons-two-gauss-cannons",
+              "secondary-weapons-two-particle-beamers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-bulk",
+          "tesseract-singularity-chamber",
+          "two-tesla-cannons"
+        ]
       }
     },
     "pointTiers": [
@@ -10990,33 +10979,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-bulk",
-            "description": "Wargear: Armoured bulk",
-            "exclusiveWith": [
-              "wargear-ctan-powers",
-              "wargear-tesla-sphere"
-            ]
-          },
-          {
-            "id": "wargear-ctan-powers",
-            "description": "Wargear: C'tan Powers",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-tesla-sphere"
-            ]
-          },
-          {
-            "id": "wargear-tesla-sphere",
-            "description": "Wargear: Tesla sphere",
-            "exclusiveWith": [
-              "wargear-armoured-bulk",
-              "wargear-ctan-powers"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-bulk",
+          "ctan-powers",
+          "tesla-sphere"
+        ]
       }
     },
     "pointTiers": [
@@ -11153,7 +11121,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "sceptre-of-eternal-glory",
+          "staff-of-stars",
+          "weapons-of-the-final-triarch"
+        ]
       },
       "triarchal-menhir": {
         "id": "triarchal-menhir",
@@ -11170,7 +11142,10 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "annihilator-beam",
+          "armoured-bulk"
+        ]
       }
     },
     "pointTiers": [
@@ -11332,6 +11307,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "twin-gauss-blaster"
         ]
       }
@@ -11466,31 +11442,15 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-crackling-tendrils",
-            "description": "Wargear: Crackling tendrils",
-            "exclusiveWith": [
-              "wargear-seismic-assault",
-              "wargear-relatavistic-tether"
-            ]
-          },
-          {
-            "id": "wargear-seismic-assault",
-            "description": "Wargear: Seismic assault",
-            "exclusiveWith": [
-              "wargear-crackling-tendrils",
-              "wargear-relatavistic-tether"
-            ]
-          },
-          {
             "id": "wargear-relatavistic-tether",
             "description": "Wargear: Relatavistic Tether",
-            "exclusiveWith": [
-              "wargear-crackling-tendrils",
-              "wargear-seismic-assault"
-            ]
+            "exclusiveWith": []
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "crackling-tendrils",
+          "seismic-assault"
+        ]
       }
     },
     "pointTiers": [
@@ -11571,7 +11531,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "empathic-obliterator"
+        ]
       }
     },
     "pointTiers": [
@@ -11827,8 +11789,36 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "weapon-heat-ray",
+            "description": "Weapon: Heat ray",
+            "exclusiveWith": [
+              "weapon-particle-shredder",
+              "weapon-heavy-gauss-cannon-array"
+            ]
+          },
+          {
+            "id": "weapon-particle-shredder",
+            "description": "Weapon: Particle shredder",
+            "exclusiveWith": [
+              "weapon-heat-ray",
+              "weapon-heavy-gauss-cannon-array"
+            ]
+          },
+          {
+            "id": "weapon-heavy-gauss-cannon-array",
+            "description": "Weapon: Heavy gauss cannon array",
+            "exclusiveWith": [
+              "weapon-heat-ray",
+              "weapon-particle-shredder"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "stalkers-forelimbs",
+          "heat-ray"
+        ]
       }
     },
     "pointTiers": [
@@ -12380,7 +12370,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "warscythe"
+        ]
       }
     },
     "pointTiers": [

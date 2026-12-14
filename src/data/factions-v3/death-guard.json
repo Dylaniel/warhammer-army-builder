@@ -68,7 +68,9 @@
         "minQuantity": 1,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "putrid-appendages"
+        ]
       }
     },
     "pointTiers": [
@@ -439,33 +441,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hyper-blight-grenades",
-            "description": "Wargear: Hyper blight grenades",
-            "exclusiveWith": [
-              "wargear-injector-pistol",
-              "wargear-plague-knives"
-            ]
-          },
-          {
-            "id": "wargear-injector-pistol",
-            "description": "Wargear: Injector pistol",
-            "exclusiveWith": [
-              "wargear-hyper-blight-grenades",
-              "wargear-plague-knives"
-            ]
-          },
-          {
-            "id": "wargear-plague-knives",
-            "description": "Wargear: Plague knives",
-            "exclusiveWith": [
-              "wargear-hyper-blight-grenades",
-              "wargear-injector-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "hyper-blight-grenades",
+          "injector-pistol",
+          "plague-knives"
+        ]
       }
     },
     "pointTiers": [
@@ -660,6 +641,7 @@
           }
         ],
         "equippedWargear": [
+          "bubotic-blade",
           "combi-bolter"
         ]
       },
@@ -678,7 +660,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bubotic-blade",
+          "combi-bolter"
+        ]
       },
       "blightlord-terminator-w-combi-weapon": {
         "id": "blightlord-terminator-w-combi-weapon",
@@ -696,6 +681,7 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
+          "bubotic-blade",
           "combi-weapon"
         ]
       },
@@ -714,7 +700,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plague-spewer",
+          "close-combat-weapon"
+        ]
       },
       "blightlord-terminator-w-flail": {
         "id": "blightlord-terminator-w-flail",
@@ -731,7 +720,9 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flail-of-corruption"
+        ]
       },
       "blightlord-terminator-w-blight-launcher": {
         "id": "blightlord-terminator-w-blight-launcher",
@@ -748,7 +739,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bubotic-blade",
+          "blight-launcher"
+        ]
       },
       "blightlord-terminator-w-reaper-autocannon": {
         "id": "blightlord-terminator-w-reaper-autocannon",
@@ -765,7 +759,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bubotic-blade",
+          "reaper-autocannon"
+        ]
       },
       "blightlord-terminator-w-plague-spewer-and-bubotic-blade": {
         "id": "blightlord-terminator-w-plague-spewer-and-bubotic-blade",
@@ -782,7 +779,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "bubotic-blade",
+          "plague-spewer"
+        ]
       }
     },
     "pointTiers": [
@@ -977,21 +977,60 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "pintle-weapon-heavy-bolter",
+            "description": "Pintle weapon: Heavy bolter",
             "exclusiveWith": [
-              "wargear-cerberus-neutron-pulse-array"
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
             ]
           },
           {
-            "id": "wargear-cerberus-neutron-pulse-array",
-            "description": "Wargear: Cerberus neutron pulse array",
+            "id": "pintle-weapon-heavy-flamer",
+            "description": "Pintle weapon: Heavy flamer",
             "exclusiveWith": [
-              "wargear-armoured-tracks"
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-multi-melta",
+            "description": "Pintle weapon: Multi-melta",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-storm-bolter",
+            "description": "Pintle weapon: Storm bolter",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta"
+            ]
+          },
+          {
+            "id": "sponsons-two-heavy-bolters",
+            "description": "Sponsons: Two heavy bolters",
+            "exclusiveWith": [
+              "sponsons-two-lascannons"
+            ]
+          },
+          {
+            "id": "sponsons-two-lascannons",
+            "description": "Sponsons: Two lascannons",
+            "exclusiveWith": [
+              "sponsons-two-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "cerberus-neutron-pulse-array"
+        ]
       }
     },
     "pointTiers": [
@@ -1142,41 +1181,28 @@
           {
             "id": "wargear-havoc-launcher",
             "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-weapon-combi-bolter",
+            "description": "Pintle weapon: Combi-bolter",
             "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-tracks",
-              "wargear-soulshatter-lascannon"
+              "pintle-weapon-combi-weapon"
             ]
           },
           {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
+            "id": "pintle-weapon-combi-weapon",
+            "description": "Pintle weapon: Combi-weapon",
             "exclusiveWith": [
-              "wargear-havoc-launcher",
-              "wargear-armoured-tracks",
-              "wargear-soulshatter-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-havoc-launcher",
-              "wargear-twin-heavy-bolter",
-              "wargear-soulshatter-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-soulshatter-lascannon",
-            "description": "Wargear: Soulshatter lascannon",
-            "exclusiveWith": [
-              "wargear-havoc-launcher",
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-tracks"
+              "pintle-weapon-combi-bolter"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-heavy-bolter",
+          "armoured-tracks",
+          "soulshatter-lascannon"
+        ]
       }
     },
     "pointTiers": [
@@ -1642,21 +1668,144 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
+            "id": "replace-chainsword-astartes-chainsword",
+            "description": "Replace chainsword: Astartes chainsword",
             "exclusiveWith": [
-              "wargear-nurglings-claws-and-teeth"
+              "replace-chainsword-accursed-weapon",
+              "replace-chainsword-power-fist",
+              "replace-chainsword-paired-accursed-weapons",
+              "replace-chainsword-bolt-pistol",
+              "replace-chainsword-plasma-pistol"
             ]
           },
           {
-            "id": "wargear-nurglings-claws-and-teeth",
-            "description": "Wargear: Nurgling's claws and teeth",
+            "id": "replace-chainsword-accursed-weapon",
+            "description": "Replace chainsword: Accursed weapon",
             "exclusiveWith": [
-              "wargear-close-combat-weapon"
+              "replace-chainsword-astartes-chainsword",
+              "replace-chainsword-power-fist",
+              "replace-chainsword-paired-accursed-weapons",
+              "replace-chainsword-bolt-pistol",
+              "replace-chainsword-plasma-pistol"
+            ]
+          },
+          {
+            "id": "replace-chainsword-power-fist",
+            "description": "Replace chainsword: Power fist",
+            "exclusiveWith": [
+              "replace-chainsword-astartes-chainsword",
+              "replace-chainsword-accursed-weapon",
+              "replace-chainsword-paired-accursed-weapons",
+              "replace-chainsword-bolt-pistol",
+              "replace-chainsword-plasma-pistol"
+            ]
+          },
+          {
+            "id": "replace-chainsword-paired-accursed-weapons",
+            "description": "Replace chainsword: Paired accursed weapons",
+            "exclusiveWith": [
+              "replace-chainsword-astartes-chainsword",
+              "replace-chainsword-accursed-weapon",
+              "replace-chainsword-power-fist",
+              "replace-chainsword-bolt-pistol",
+              "replace-chainsword-plasma-pistol"
+            ]
+          },
+          {
+            "id": "replace-chainsword-bolt-pistol",
+            "description": "Replace chainsword: Bolt pistol",
+            "exclusiveWith": [
+              "replace-chainsword-astartes-chainsword",
+              "replace-chainsword-accursed-weapon",
+              "replace-chainsword-power-fist",
+              "replace-chainsword-paired-accursed-weapons",
+              "replace-chainsword-plasma-pistol"
+            ]
+          },
+          {
+            "id": "replace-chainsword-plasma-pistol",
+            "description": "Replace chainsword: Plasma pistol",
+            "exclusiveWith": [
+              "replace-chainsword-astartes-chainsword",
+              "replace-chainsword-accursed-weapon",
+              "replace-chainsword-power-fist",
+              "replace-chainsword-paired-accursed-weapons",
+              "replace-chainsword-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-pistol-combi-weapon",
+            "description": "Replace pistol: Combi-weapon",
+            "exclusiveWith": [
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-bolt-pistol",
+              "replace-pistol-accursed-weapon",
+              "replace-pistol-power-fist",
+              "replace-pistol-combi-bolter"
+            ]
+          },
+          {
+            "id": "replace-pistol-plasma-pistol",
+            "description": "Replace pistol: Plasma pistol",
+            "exclusiveWith": [
+              "replace-pistol-combi-weapon",
+              "replace-pistol-bolt-pistol",
+              "replace-pistol-accursed-weapon",
+              "replace-pistol-power-fist",
+              "replace-pistol-combi-bolter"
+            ]
+          },
+          {
+            "id": "replace-pistol-bolt-pistol",
+            "description": "Replace pistol: Bolt pistol",
+            "exclusiveWith": [
+              "replace-pistol-combi-weapon",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-accursed-weapon",
+              "replace-pistol-power-fist",
+              "replace-pistol-combi-bolter"
+            ]
+          },
+          {
+            "id": "replace-pistol-accursed-weapon",
+            "description": "Replace pistol: Accursed weapon",
+            "exclusiveWith": [
+              "replace-pistol-combi-weapon",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-bolt-pistol",
+              "replace-pistol-power-fist",
+              "replace-pistol-combi-bolter"
+            ]
+          },
+          {
+            "id": "replace-pistol-power-fist",
+            "description": "Replace pistol: Power fist",
+            "exclusiveWith": [
+              "replace-pistol-combi-weapon",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-bolt-pistol",
+              "replace-pistol-accursed-weapon",
+              "replace-pistol-combi-bolter"
+            ]
+          },
+          {
+            "id": "replace-pistol-combi-bolter",
+            "description": "Replace pistol: Combi-bolter",
+            "exclusiveWith": [
+              "replace-pistol-combi-weapon",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-bolt-pistol",
+              "replace-pistol-accursed-weapon",
+              "replace-pistol-power-fist"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "nurglings-claws-and-teeth",
+          "astartes-chainsword",
+          "bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -1818,31 +1967,43 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-havoc-launcher",
-              "wargear-predator-twin-lascannon"
-            ]
-          },
-          {
             "id": "wargear-havoc-launcher",
             "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-weapon-combi-bolter",
+            "description": "Pintle weapon: Combi-bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-predator-twin-lascannon"
+              "pintle-weapon-combi-weapon"
             ]
           },
           {
-            "id": "wargear-predator-twin-lascannon",
-            "description": "Wargear: Predator twin lascannon",
+            "id": "pintle-weapon-combi-weapon",
+            "description": "Pintle weapon: Combi-weapon",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-havoc-launcher"
+              "pintle-weapon-combi-bolter"
+            ]
+          },
+          {
+            "id": "sponsons-2-heavy-bolters",
+            "description": "Sponsons: 2 heavy bolters",
+            "exclusiveWith": [
+              "sponsons-2-lascannons"
+            ]
+          },
+          {
+            "id": "sponsons-2-lascannons",
+            "description": "Sponsons: 2 lascannons",
+            "exclusiveWith": [
+              "sponsons-2-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "predator-twin-lascannon"
+        ]
       }
     },
     "pointTiers": [
@@ -2005,31 +2166,43 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-havoc-launcher",
-              "wargear-predator-autocannon"
-            ]
-          },
-          {
             "id": "wargear-havoc-launcher",
             "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-weapon-combi-bolter",
+            "description": "Pintle weapon: Combi-bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-predator-autocannon"
+              "pintle-weapon-combi-weapon"
             ]
           },
           {
-            "id": "wargear-predator-autocannon",
-            "description": "Wargear: Predator autocannon",
+            "id": "pintle-weapon-combi-weapon",
+            "description": "Pintle weapon: Combi-weapon",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-havoc-launcher"
+              "pintle-weapon-combi-bolter"
+            ]
+          },
+          {
+            "id": "sponsons-2-plague-heavy-bolters",
+            "description": "Sponsons: 2 plague heavy bolters",
+            "exclusiveWith": [
+              "sponsons-2-lascannons"
+            ]
+          },
+          {
+            "id": "sponsons-2-lascannons",
+            "description": "Sponsons: 2 lascannons",
+            "exclusiveWith": [
+              "sponsons-2-plague-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "predator-autocannon"
+        ]
       }
     },
     "pointTiers": [
@@ -2150,31 +2323,33 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-combi-bolter",
-              "wargear-havoc-launcher"
-            ]
-          },
-          {
             "id": "wargear-combi-bolter",
             "description": "Wargear: Combi-bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-havoc-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-havoc-launcher",
             "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "pintle-weapon-combi-bolter",
+            "description": "Pintle weapon: Combi-bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-combi-bolter"
+              "pintle-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "pintle-weapon-combi-weapon",
+            "description": "Pintle weapon: Combi-weapon",
+            "exclusiveWith": [
+              "pintle-weapon-combi-bolter"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks"
+        ]
       }
     },
     "pointTiers": [
@@ -2253,7 +2428,9 @@
         "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       }
     },
     "pointTiers": [
@@ -2402,31 +2579,41 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "bombs-or-missiles-thunderhawk-cluster-bombs",
+            "description": "Bombs or missiles: Thunderhawk cluster bombs",
             "exclusiveWith": [
-              "wargear-lascannon",
-              "wargear-twin-heavy-bolter"
+              "bombs-or-missiles-hellstrike-missile-array"
             ]
           },
           {
-            "id": "wargear-lascannon",
-            "description": "Wargear: Lascannon",
+            "id": "bombs-or-missiles-hellstrike-missile-array",
+            "description": "Bombs or missiles: Hellstrike missile array",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-twin-heavy-bolter"
+              "bombs-or-missiles-thunderhawk-cluster-bombs"
             ]
           },
           {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
+            "id": "main-weapon-thunderhawk-heavy-cannon",
+            "description": "Main weapon: Thunderhawk heavy cannon",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-lascannon"
+              "main-weapon-turbo-laser-destructor"
+            ]
+          },
+          {
+            "id": "main-weapon-turbo-laser-destructor",
+            "description": "Main weapon: Turbo-laser destructor",
+            "exclusiveWith": [
+              "main-weapon-thunderhawk-heavy-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "lascannon",
+          "twin-heavy-bolter",
+          "thunderhawk-cluster-bombs",
+          "thunderhawk-heavy-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -2791,23 +2978,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hellforged-weapons",
-            "description": "Wargear: Hellforged weapons",
-            "exclusiveWith": [
-              "wargear-infernal-cannon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-cannon",
-            "description": "Wargear: Infernal cannon",
-            "exclusiveWith": [
-              "wargear-hellforged-weapons"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "hellforged-weapons",
+          "infernal-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -3172,23 +3347,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-hellforged-weapons",
-            "description": "Wargear: Hellforged weapons",
-            "exclusiveWith": [
-              "wargear-infernal-cannon"
-            ]
-          },
-          {
-            "id": "wargear-infernal-cannon",
-            "description": "Wargear: Infernal cannon",
-            "exclusiveWith": [
-              "wargear-hellforged-weapons"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "hellforged-weapons",
+          "infernal-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -4646,8 +4809,120 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-chainsword-plague-fist",
+            "description": "Replace chainsword: Plague fist",
+            "exclusiveWith": [
+              "replace-chainsword-plague-encrusted-exalted-weapon",
+              "replace-chainsword-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "replace-chainsword-plague-encrusted-exalted-weapon",
+            "description": "Replace chainsword: Plague-encrusted exalted weapon",
+            "exclusiveWith": [
+              "replace-chainsword-plague-fist",
+              "replace-chainsword-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "replace-chainsword-astartes-chainsword",
+            "description": "Replace chainsword: Astartes chainsword",
+            "exclusiveWith": [
+              "replace-chainsword-plague-fist",
+              "replace-chainsword-plague-encrusted-exalted-weapon"
+            ]
+          },
+          {
+            "id": "replace-pistol-plague-fist",
+            "description": "Replace pistol: Plague fist",
+            "exclusiveWith": [
+              "replace-pistol-plague-encrusted-exalted-weapon",
+              "replace-pistol-twin-lightning-claws",
+              "replace-pistol-combi-bolter",
+              "replace-pistol-plague-bolt-pistol",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-pistol-plague-encrusted-exalted-weapon",
+            "description": "Replace pistol: Plague-encrusted exalted weapon",
+            "exclusiveWith": [
+              "replace-pistol-plague-fist",
+              "replace-pistol-twin-lightning-claws",
+              "replace-pistol-combi-bolter",
+              "replace-pistol-plague-bolt-pistol",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-pistol-twin-lightning-claws",
+            "description": "Replace pistol: Twin lightning claws",
+            "exclusiveWith": [
+              "replace-pistol-plague-fist",
+              "replace-pistol-plague-encrusted-exalted-weapon",
+              "replace-pistol-combi-bolter",
+              "replace-pistol-plague-bolt-pistol",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-pistol-combi-bolter",
+            "description": "Replace pistol: Combi-bolter",
+            "exclusiveWith": [
+              "replace-pistol-plague-fist",
+              "replace-pistol-plague-encrusted-exalted-weapon",
+              "replace-pistol-twin-lightning-claws",
+              "replace-pistol-plague-bolt-pistol",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-pistol-plague-bolt-pistol",
+            "description": "Replace pistol: Plague bolt pistol",
+            "exclusiveWith": [
+              "replace-pistol-plague-fist",
+              "replace-pistol-plague-encrusted-exalted-weapon",
+              "replace-pistol-twin-lightning-claws",
+              "replace-pistol-combi-bolter",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-pistol-plasma-pistol",
+            "description": "Replace pistol: Plasma pistol",
+            "exclusiveWith": [
+              "replace-pistol-plague-fist",
+              "replace-pistol-plague-encrusted-exalted-weapon",
+              "replace-pistol-twin-lightning-claws",
+              "replace-pistol-combi-bolter",
+              "replace-pistol-plague-bolt-pistol",
+              "replace-pistol-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-pistol-combi-weapon",
+            "description": "Replace pistol: Combi-weapon",
+            "exclusiveWith": [
+              "replace-pistol-plague-fist",
+              "replace-pistol-plague-encrusted-exalted-weapon",
+              "replace-pistol-twin-lightning-claws",
+              "replace-pistol-combi-bolter",
+              "replace-pistol-plague-bolt-pistol",
+              "replace-pistol-plasma-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "astartes-chainsword",
+          "plague-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -5057,8 +5332,72 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-combi-bolter-combi-bolter",
+            "description": "Replace combi-bolter: Combi-bolter",
+            "exclusiveWith": [
+              "replace-combi-bolter-plague-encrusted-exalted-weapon",
+              "replace-combi-bolter-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-combi-bolter-plague-encrusted-exalted-weapon",
+            "description": "Replace combi-bolter: Plague-encrusted exalted weapon",
+            "exclusiveWith": [
+              "replace-combi-bolter-combi-bolter",
+              "replace-combi-bolter-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-combi-bolter-combi-weapon",
+            "description": "Replace combi-bolter: Combi-weapon",
+            "exclusiveWith": [
+              "replace-combi-bolter-combi-bolter",
+              "replace-combi-bolter-plague-encrusted-exalted-weapon"
+            ]
+          },
+          {
+            "id": "replace-exalted-weapon-plague-encrusted-exalted-weapon",
+            "description": "Replace exalted weapon: Plague-encrusted exalted weapon",
+            "exclusiveWith": [
+              "replace-exalted-weapon-twin-lightning-claws",
+              "replace-exalted-weapon-chainfist",
+              "replace-exalted-weapon-plague-fist"
+            ]
+          },
+          {
+            "id": "replace-exalted-weapon-twin-lightning-claws",
+            "description": "Replace exalted weapon: Twin lightning claws",
+            "exclusiveWith": [
+              "replace-exalted-weapon-plague-encrusted-exalted-weapon",
+              "replace-exalted-weapon-chainfist",
+              "replace-exalted-weapon-plague-fist"
+            ]
+          },
+          {
+            "id": "replace-exalted-weapon-chainfist",
+            "description": "Replace exalted weapon: Chainfist",
+            "exclusiveWith": [
+              "replace-exalted-weapon-plague-encrusted-exalted-weapon",
+              "replace-exalted-weapon-twin-lightning-claws",
+              "replace-exalted-weapon-plague-fist"
+            ]
+          },
+          {
+            "id": "replace-exalted-weapon-plague-fist",
+            "description": "Replace exalted weapon: Plague fist",
+            "exclusiveWith": [
+              "replace-exalted-weapon-plague-encrusted-exalted-weapon",
+              "replace-exalted-weapon-twin-lightning-claws",
+              "replace-exalted-weapon-chainfist"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "combi-bolter",
+          "plague-encrusted-exalted-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -5191,7 +5530,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cultist-firearm",
+          "brutal-assault-weapon"
+        ]
       },
       "cultist": {
         "id": "cultist",
@@ -5208,7 +5550,10 @@
         "minQuantity": 0,
         "maxQuantity": 19,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "brutal-assault-weapon",
+          "cultist-firearm"
+        ]
       },
       "cultist-w-flamer": {
         "id": "cultist-w-flamer",
@@ -5225,7 +5570,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "brutal-assault-weapon",
+          "flamer"
+        ]
       },
       "cultist-w-heavy-stubber": {
         "id": "cultist-w-heavy-stubber",
@@ -5242,7 +5590,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "brutal-assault-weapon",
+          "heavy-stubber"
+        ]
       },
       "cultist-w-grenade-launcher": {
         "id": "cultist-w-grenade-launcher",
@@ -5259,7 +5610,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "brutal-assault-weapon",
+          "grenade-launcher"
+        ]
       }
     },
     "pointTiers": [
@@ -5348,7 +5702,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       }
     },
     "pointTiers": [
@@ -5807,8 +6163,87 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-combi-bolter-combi-bolter",
+            "description": "Replace combi-bolter: Combi-bolter",
+            "exclusiveWith": [
+              "replace-combi-bolter-combi-weapon",
+              "replace-combi-bolter-plague-encrusted-exalted-weapon"
+            ]
+          },
+          {
+            "id": "replace-combi-bolter-combi-weapon",
+            "description": "Replace combi-bolter: Combi-weapon",
+            "exclusiveWith": [
+              "replace-combi-bolter-combi-bolter",
+              "replace-combi-bolter-plague-encrusted-exalted-weapon"
+            ]
+          },
+          {
+            "id": "replace-combi-bolter-plague-encrusted-exalted-weapon",
+            "description": "Replace combi-bolter: Plague-encrusted exalted weapon",
+            "exclusiveWith": [
+              "replace-combi-bolter-combi-bolter",
+              "replace-combi-bolter-combi-weapon"
+            ]
+          },
+          {
+            "id": "replace-force-weapon-plague-encrusted-exalted-weapon",
+            "description": "Replace force weapon: Plague-encrusted exalted weapon",
+            "exclusiveWith": [
+              "replace-force-weapon-force-weapon",
+              "replace-force-weapon-chainfist",
+              "replace-force-weapon-plague-fist",
+              "replace-force-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-force-weapon-force-weapon",
+            "description": "Replace force weapon: Force weapon",
+            "exclusiveWith": [
+              "replace-force-weapon-plague-encrusted-exalted-weapon",
+              "replace-force-weapon-chainfist",
+              "replace-force-weapon-plague-fist",
+              "replace-force-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-force-weapon-chainfist",
+            "description": "Replace force weapon: Chainfist",
+            "exclusiveWith": [
+              "replace-force-weapon-plague-encrusted-exalted-weapon",
+              "replace-force-weapon-force-weapon",
+              "replace-force-weapon-plague-fist",
+              "replace-force-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-force-weapon-plague-fist",
+            "description": "Replace force weapon: Plague fist",
+            "exclusiveWith": [
+              "replace-force-weapon-plague-encrusted-exalted-weapon",
+              "replace-force-weapon-force-weapon",
+              "replace-force-weapon-chainfist",
+              "replace-force-weapon-twin-lightning-claws"
+            ]
+          },
+          {
+            "id": "replace-force-weapon-twin-lightning-claws",
+            "description": "Replace force weapon: Twin lightning claws",
+            "exclusiveWith": [
+              "replace-force-weapon-plague-encrusted-exalted-weapon",
+              "replace-force-weapon-force-weapon",
+              "replace-force-weapon-chainfist",
+              "replace-force-weapon-plague-fist"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "curse-of-the-leper",
+          "combi-bolter",
+          "force-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -5923,7 +6358,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "manreaper",
+          "plaguespurt-gauntlet"
+        ]
       },
       "deathshroud-terminator": {
         "id": "deathshroud-terminator",
@@ -5940,7 +6378,10 @@
         "minQuantity": 2,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plaguespurt-gauntlet",
+          "manreaper"
+        ]
       }
     },
     "pointTiers": [
@@ -6193,8 +6634,115 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-heavy-missile-launcher-electroscourge",
+            "description": "Replace heavy missile launcher: Electroscourge",
+            "exclusiveWith": [
+              "replace-heavy-missile-launcher-hades-lascannon",
+              "replace-heavy-missile-launcher-heavy-reaper-autocannon",
+              "replace-heavy-missile-launcher-heavy-missile-launcher"
+            ]
+          },
+          {
+            "id": "replace-heavy-missile-launcher-hades-lascannon",
+            "description": "Replace heavy missile launcher: Hades lascannon",
+            "exclusiveWith": [
+              "replace-heavy-missile-launcher-electroscourge",
+              "replace-heavy-missile-launcher-heavy-reaper-autocannon",
+              "replace-heavy-missile-launcher-heavy-missile-launcher"
+            ]
+          },
+          {
+            "id": "replace-heavy-missile-launcher-heavy-reaper-autocannon",
+            "description": "Replace heavy missile launcher: Heavy reaper autocannon",
+            "exclusiveWith": [
+              "replace-heavy-missile-launcher-electroscourge",
+              "replace-heavy-missile-launcher-hades-lascannon",
+              "replace-heavy-missile-launcher-heavy-missile-launcher"
+            ]
+          },
+          {
+            "id": "replace-heavy-missile-launcher-heavy-missile-launcher",
+            "description": "Replace heavy missile launcher: Heavy missile launcher",
+            "exclusiveWith": [
+              "replace-heavy-missile-launcher-electroscourge",
+              "replace-heavy-missile-launcher-hades-lascannon",
+              "replace-heavy-missile-launcher-heavy-reaper-autocannon"
+            ]
+          },
+          {
+            "id": "main-cannon-hades-battle-cannon",
+            "description": "Main cannon: Hades battle cannon",
+            "exclusiveWith": [
+              "main-cannon-ectoplasma-destructor"
+            ]
+          },
+          {
+            "id": "main-cannon-ectoplasma-destructor",
+            "description": "Main cannon: Ectoplasma destructor",
+            "exclusiveWith": [
+              "main-cannon-hades-battle-cannon"
+            ]
+          },
+          {
+            "id": "replace-heavy-baleflamer-electroscourge",
+            "description": "Replace heavy baleflamer: Electroscourge",
+            "exclusiveWith": [
+              "replace-heavy-baleflamer-hades-lascannon",
+              "replace-heavy-baleflamer-heavy-reaper-autocannon",
+              "replace-heavy-baleflamer-heavy-baleflamer"
+            ]
+          },
+          {
+            "id": "replace-heavy-baleflamer-hades-lascannon",
+            "description": "Replace heavy baleflamer: Hades lascannon",
+            "exclusiveWith": [
+              "replace-heavy-baleflamer-electroscourge",
+              "replace-heavy-baleflamer-heavy-reaper-autocannon",
+              "replace-heavy-baleflamer-heavy-baleflamer"
+            ]
+          },
+          {
+            "id": "replace-heavy-baleflamer-heavy-reaper-autocannon",
+            "description": "Replace heavy baleflamer: Heavy reaper autocannon",
+            "exclusiveWith": [
+              "replace-heavy-baleflamer-electroscourge",
+              "replace-heavy-baleflamer-hades-lascannon",
+              "replace-heavy-baleflamer-heavy-baleflamer"
+            ]
+          },
+          {
+            "id": "replace-heavy-baleflamer-heavy-baleflamer",
+            "description": "Replace heavy baleflamer: Heavy baleflamer",
+            "exclusiveWith": [
+              "replace-heavy-baleflamer-electroscourge",
+              "replace-heavy-baleflamer-hades-lascannon",
+              "replace-heavy-baleflamer-heavy-reaper-autocannon"
+            ]
+          },
+          {
+            "id": "replace-excruciator-cannons-two-excruciator-cannons",
+            "description": "Replace excruciator cannons: Two excruciator cannons",
+            "exclusiveWith": [
+              "replace-excruciator-cannons-two-magma-cutters"
+            ]
+          },
+          {
+            "id": "replace-excruciator-cannons-two-magma-cutters",
+            "description": "Replace excruciator cannons: Two magma cutters",
+            "exclusiveWith": [
+              "replace-excruciator-cannons-two-excruciator-cannons"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "shearing-claws",
+          "heavy-missile-launcher",
+          "hades-battle-cannon",
+          "heavy-baleflamer",
+          "two-excruciator-cannons"
+        ]
       }
     },
     "pointTiers": [
@@ -6400,8 +6948,77 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "carapace-weapon-aiolos-missile-launcher",
+            "description": "Carapace weapon: Aiolos missile launcher",
+            "exclusiveWith": [
+              "carapace-weapon-boreas-air-defence-missiles"
+            ]
+          },
+          {
+            "id": "carapace-weapon-boreas-air-defence-missiles",
+            "description": "Carapace weapon: Boreas air defence missiles",
+            "exclusiveWith": [
+              "carapace-weapon-aiolos-missile-launcher"
+            ]
+          },
+          {
+            "id": "chest-weapon-twin-heavy-bolter",
+            "description": "Chest weapon: Twin heavy bolter",
+            "exclusiveWith": [
+              "chest-weapon-twin-heavy-flamer"
+            ]
+          },
+          {
+            "id": "chest-weapon-twin-heavy-flamer",
+            "description": "Chest weapon: Twin heavy flamer",
+            "exclusiveWith": [
+              "chest-weapon-twin-heavy-bolter"
+            ]
+          },
+          {
+            "id": "main-weapon-anvilus-autocannon-battery",
+            "description": "Main weapon: Anvilus autocannon battery",
+            "exclusiveWith": [
+              "main-weapon-arachnus-heavy-lascannon-battery",
+              "main-weapon-volkite-falconet-battery",
+              "main-weapon-hellfire-plasma-carronade"
+            ]
+          },
+          {
+            "id": "main-weapon-arachnus-heavy-lascannon-battery",
+            "description": "Main weapon: Arachnus heavy lascannon battery",
+            "exclusiveWith": [
+              "main-weapon-anvilus-autocannon-battery",
+              "main-weapon-volkite-falconet-battery",
+              "main-weapon-hellfire-plasma-carronade"
+            ]
+          },
+          {
+            "id": "main-weapon-volkite-falconet-battery",
+            "description": "Main weapon: Volkite falconet battery",
+            "exclusiveWith": [
+              "main-weapon-anvilus-autocannon-battery",
+              "main-weapon-arachnus-heavy-lascannon-battery",
+              "main-weapon-hellfire-plasma-carronade"
+            ]
+          },
+          {
+            "id": "main-weapon-hellfire-plasma-carronade",
+            "description": "Main weapon: Hellfire plasma carronade",
+            "exclusiveWith": [
+              "main-weapon-anvilus-autocannon-battery",
+              "main-weapon-arachnus-heavy-lascannon-battery",
+              "main-weapon-volkite-falconet-battery"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "armoured-feet",
+          "twin-heavy-bolter",
+          "anvilus-autocannon-battery"
+        ]
       }
     },
     "pointTiers": [
@@ -6608,21 +7225,76 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "frontal-weapon-twin-heavy-bolter",
+            "description": "Frontal weapon: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-twin-falchion-volcano-cannon"
+              "frontal-weapon-twin-heavy-flamer"
             ]
           },
           {
-            "id": "wargear-twin-falchion-volcano-cannon",
-            "description": "Wargear: Twin Falchion volcano cannon",
+            "id": "frontal-weapon-twin-heavy-flamer",
+            "description": "Frontal weapon: Twin heavy flamer",
             "exclusiveWith": [
-              "wargear-armoured-tracks"
+              "frontal-weapon-twin-heavy-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-bolter",
+            "description": "Pintle weapon: Heavy bolter",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-flamer",
+            "description": "Pintle weapon: Heavy flamer",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-multi-melta",
+            "description": "Pintle weapon: Multi-melta",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-storm-bolter",
+            "description": "Pintle weapon: Storm bolter",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta"
+            ]
+          },
+          {
+            "id": "sponsons-two-quad-lascannons",
+            "description": "Sponsons: Two quad lascannons",
+            "exclusiveWith": [
+              "sponsons-two-laser-destroyers"
+            ]
+          },
+          {
+            "id": "sponsons-two-laser-destroyers",
+            "description": "Sponsons: Two laser destroyers",
+            "exclusiveWith": [
+              "sponsons-two-quad-lascannons"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "twin-falchion-volcano-cannon",
+          "twin-heavy-bolter",
+          "two-quad-lascannons"
+        ]
       }
     },
     "pointTiers": [
@@ -6899,43 +7571,106 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-havoc-launcher",
-              "wargear-demolisher-cannon",
-              "wargear-fellblade-accelerator-cannon"
-            ]
-          },
-          {
             "id": "wargear-havoc-launcher",
             "description": "Wargear: Havoc launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "frontal-weapon-twin-heavy-bolter",
+            "description": "Frontal weapon: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-demolisher-cannon",
-              "wargear-fellblade-accelerator-cannon"
+              "frontal-weapon-twin-heavy-flamer"
             ]
           },
           {
-            "id": "wargear-demolisher-cannon",
-            "description": "Wargear: Demolisher cannon",
+            "id": "frontal-weapon-twin-heavy-flamer",
+            "description": "Frontal weapon: Twin heavy flamer",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-havoc-launcher",
-              "wargear-fellblade-accelerator-cannon"
+              "frontal-weapon-twin-heavy-bolter"
             ]
           },
           {
-            "id": "wargear-fellblade-accelerator-cannon",
-            "description": "Wargear: Fellblade accelerator cannon",
+            "id": "pintle-weapon-heavy-bolter",
+            "description": "Pintle weapon: Heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-havoc-launcher",
-              "wargear-demolisher-cannon"
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter",
+              "pintle-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-flamer",
+            "description": "Pintle weapon: Heavy flamer",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter",
+              "pintle-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "pintle-weapon-multi-melta",
+            "description": "Pintle weapon: Multi-melta",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-storm-bolter",
+              "pintle-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "pintle-weapon-storm-bolter",
+            "description": "Pintle weapon: Storm bolter",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-combi-weapon"
+            ]
+          },
+          {
+            "id": "pintle-weapon-combi-weapon",
+            "description": "Pintle weapon: Combi-weapon",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "sponsons-two-quad-lascannons",
+            "description": "Sponsons: Two quad lascannons",
+            "exclusiveWith": [
+              "sponsons-two-laser-destroyers",
+              "sponsons-two-quad-heavy-bolters"
+            ]
+          },
+          {
+            "id": "sponsons-two-laser-destroyers",
+            "description": "Sponsons: Two laser destroyers",
+            "exclusiveWith": [
+              "sponsons-two-quad-lascannons",
+              "sponsons-two-quad-heavy-bolters"
+            ]
+          },
+          {
+            "id": "sponsons-two-quad-heavy-bolters",
+            "description": "Sponsons: Two quad heavy bolters",
+            "exclusiveWith": [
+              "sponsons-two-quad-lascannons",
+              "sponsons-two-laser-destroyers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "demolisher-cannon",
+          "fellblade-accelerator-cannon",
+          "twin-heavy-bolter",
+          "two-quad-lascannons"
+        ]
       }
     },
     "pointTiers": [
@@ -7091,21 +7826,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "door-weapons-two-twin-autocannons",
+            "description": "Door weapons: Two twin autocannons",
             "exclusiveWith": [
-              "wargear-twin-avenger-bolt-cannon"
+              "door-weapons-two-quad-heavy-bolters"
             ]
           },
           {
-            "id": "wargear-twin-avenger-bolt-cannon",
-            "description": "Wargear: Twin avenger bolt cannon",
+            "id": "door-weapons-two-quad-heavy-bolters",
+            "description": "Door weapons: Two quad heavy bolters",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "door-weapons-two-twin-autocannons"
+            ]
+          },
+          {
+            "id": "wing-weapons-two-twin-hellstrike-launchers",
+            "description": "Wing weapons: Two twin hellstrike launchers",
+            "exclusiveWith": [
+              "wing-weapons-two-twin-lascannons"
+            ]
+          },
+          {
+            "id": "wing-weapons-two-twin-lascannons",
+            "description": "Wing weapons: Two twin lascannons",
+            "exclusiveWith": [
+              "wing-weapons-two-twin-hellstrike-launchers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "twin-avenger-bolt-cannon",
+          "two-twin-autocannons",
+          "two-twin-hellstrike-launchers"
+        ]
       }
     },
     "pointTiers": [
@@ -7210,8 +7964,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "weapon-two-plaguespitters",
+            "description": "Weapon: Two plaguespitters",
+            "exclusiveWith": [
+              "weapon-fleshmower"
+            ]
+          },
+          {
+            "id": "weapon-fleshmower",
+            "description": "Weapon: Fleshmower",
+            "exclusiveWith": [
+              "weapon-two-plaguespitters"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "plague-probe",
+          "fleshmower"
+        ]
       }
     },
     "pointTiers": [
@@ -7302,23 +8074,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-heavy-blight-launcher",
-            "description": "Wargear: Heavy blight launcher",
-            "exclusiveWith": [
-              "wargear-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-plague-probe",
-            "description": "Wargear: Plague probe",
-            "exclusiveWith": [
-              "wargear-heavy-blight-launcher"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "heavy-blight-launcher",
+          "plague-probe"
+        ]
       }
     },
     "pointTiers": [
@@ -7660,23 +8420,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-plague-sprayer"
-            ]
-          },
-          {
-            "id": "wargear-plague-sprayer",
-            "description": "Wargear: Plague sprayer",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "plague-sprayer"
+        ]
       }
     },
     "pointTiers": [
@@ -7773,7 +8521,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "brutal-weapons"
+        ]
       },
       "nightmare-hulk": {
         "id": "nightmare-hulk",
@@ -7790,7 +8540,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hideous-mutations"
+        ]
       }
     },
     "pointTiers": [
@@ -8233,6 +8985,7 @@
           }
         ],
         "equippedWargear": [
+          "putrid-vomit",
           "plague-flail",
           "bilesword"
         ]
@@ -8339,33 +9092,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bile-maw",
-            "description": "Wargear: Bile maw",
-            "exclusiveWith": [
-              "wargear-blightreaper-cannon",
-              "wargear-greater-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-blightreaper-cannon",
-            "description": "Wargear: Blightreaper cannon",
-            "exclusiveWith": [
-              "wargear-bile-maw",
-              "wargear-greater-plague-probe"
-            ]
-          },
-          {
-            "id": "wargear-greater-plague-probe",
-            "description": "Wargear: Greater plague probe",
-            "exclusiveWith": [
-              "wargear-bile-maw",
-              "wargear-blightreaper-cannon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bile-maw",
+          "blightreaper-cannon",
+          "greater-plague-probe"
+        ]
       }
     },
     "pointTiers": [
@@ -8606,8 +9338,213 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-helbrute-fist-power-scourge",
+            "description": "Replace helbrute fist: Power scourge",
+            "exclusiveWith": [
+              "replace-helbrute-fist-missile-launcher",
+              "replace-helbrute-fist-helbrute-hammer",
+              "replace-helbrute-fist-helbrute-fist-with-combi-bolter",
+              "replace-helbrute-fist-helbrute-fist-with-heavy-flamer"
+            ]
+          },
+          {
+            "id": "replace-helbrute-fist-missile-launcher",
+            "description": "Replace helbrute fist: Missile launcher",
+            "exclusiveWith": [
+              "replace-helbrute-fist-power-scourge",
+              "replace-helbrute-fist-helbrute-hammer",
+              "replace-helbrute-fist-helbrute-fist-with-combi-bolter",
+              "replace-helbrute-fist-helbrute-fist-with-heavy-flamer"
+            ]
+          },
+          {
+            "id": "replace-helbrute-fist-helbrute-hammer",
+            "description": "Replace helbrute fist: Helbrute hammer",
+            "exclusiveWith": [
+              "replace-helbrute-fist-power-scourge",
+              "replace-helbrute-fist-missile-launcher",
+              "replace-helbrute-fist-helbrute-fist-with-combi-bolter",
+              "replace-helbrute-fist-helbrute-fist-with-heavy-flamer"
+            ]
+          },
+          {
+            "id": "replace-helbrute-fist-helbrute-fist-with-combi-bolter",
+            "description": "Replace helbrute fist: Helbrute fist with combi-bolter",
+            "exclusiveWith": [
+              "replace-helbrute-fist-power-scourge",
+              "replace-helbrute-fist-missile-launcher",
+              "replace-helbrute-fist-helbrute-hammer",
+              "replace-helbrute-fist-helbrute-fist-with-heavy-flamer"
+            ]
+          },
+          {
+            "id": "replace-helbrute-fist-helbrute-fist-with-heavy-flamer",
+            "description": "Replace helbrute fist: Helbrute fist with heavy flamer",
+            "exclusiveWith": [
+              "replace-helbrute-fist-power-scourge",
+              "replace-helbrute-fist-missile-launcher",
+              "replace-helbrute-fist-helbrute-hammer",
+              "replace-helbrute-fist-helbrute-fist-with-combi-bolter"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-twin-heavy-bolter",
+            "description": "Replace multi-melta: Twin heavy bolter",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-twin-lascannon",
+            "description": "Replace multi-melta: Twin lascannon",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-power-scourge",
+            "description": "Replace multi-melta: Power scourge",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-helbrute-hammer",
+            "description": "Replace multi-melta: Helbrute hammer",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-missile-launcher",
+            "description": "Replace multi-melta: Missile launcher",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-multi-melta",
+            "description": "Replace multi-melta: Multi-melta",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-twin-autocannon",
+            "description": "Replace multi-melta: Twin autocannon",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+            "description": "Replace multi-melta: Helbrute fist with heavy flamer",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-helbrute-fist-with-combi-bolter",
+            "description": "Replace multi-melta: Helbrute fist with combi-bolter",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-plasma-cannon"
+            ]
+          },
+          {
+            "id": "replace-multi-melta-plasma-cannon",
+            "description": "Replace multi-melta: Plasma cannon",
+            "exclusiveWith": [
+              "replace-multi-melta-twin-heavy-bolter",
+              "replace-multi-melta-twin-lascannon",
+              "replace-multi-melta-power-scourge",
+              "replace-multi-melta-helbrute-hammer",
+              "replace-multi-melta-missile-launcher",
+              "replace-multi-melta-multi-melta",
+              "replace-multi-melta-twin-autocannon",
+              "replace-multi-melta-helbrute-fist-with-heavy-flamer",
+              "replace-multi-melta-helbrute-fist-with-combi-bolter"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "helbrute-fist-with-combi-bolter",
+          "multi-melta"
+        ]
       }
     },
     "pointTiers": [
@@ -8727,21 +9664,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
+            "id": "replace-autocannon-havoc-launcher",
+            "description": "Replace autocannon: Havoc launcher",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "replace-autocannon-autocannon"
             ]
           },
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "replace-autocannon-autocannon",
+            "description": "Replace autocannon: Autocannon",
             "exclusiveWith": [
-              "wargear-twin-lascannon"
+              "replace-autocannon-havoc-launcher"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "twin-lascannon",
+          "armoured-hull",
+          "autocannon"
+        ]
       }
     },
     "pointTiers": [
@@ -8843,8 +9784,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "weapons-two-twin-autocannons",
+            "description": "Weapons: Two twin autocannons",
+            "exclusiveWith": [
+              "weapons-two-twin-lascannons"
+            ]
+          },
+          {
+            "id": "weapons-two-twin-lascannons",
+            "description": "Weapons: Two twin lascannons",
+            "exclusiveWith": [
+              "weapons-two-twin-autocannons"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "armoured-hull",
+          "two-twin-autocannons"
+        ]
       }
     },
     "pointTiers": [
@@ -9187,23 +10146,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-boltgun",
-            "description": "Wargear: Boltgun",
-            "exclusiveWith": [
-              "wargear-plague-knife"
-            ]
-          },
-          {
-            "id": "wargear-plague-knife",
-            "description": "Wargear: Plague knife",
-            "exclusiveWith": [
-              "wargear-boltgun"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "boltgun",
+          "plague-knife"
+        ]
       }
     },
     "pointTiers": [
@@ -10004,31 +10951,179 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-autocannon",
-              "wargear-hunter-killer-missile"
-            ]
-          },
-          {
-            "id": "wargear-autocannon",
-            "description": "Wargear: Autocannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
+            "exclusiveWith": []
+          },
+          {
+            "id": "hull-guns-two-heavy-bolters",
+            "description": "Hull guns: Two heavy bolters",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-autocannon"
+              "hull-guns-two-volkite-calivers",
+              "hull-guns-two-lascannons",
+              "hull-guns-two-autocannons"
+            ]
+          },
+          {
+            "id": "hull-guns-two-volkite-calivers",
+            "description": "Hull guns: Two volkite calivers",
+            "exclusiveWith": [
+              "hull-guns-two-heavy-bolters",
+              "hull-guns-two-lascannons",
+              "hull-guns-two-autocannons"
+            ]
+          },
+          {
+            "id": "hull-guns-two-lascannons",
+            "description": "Hull guns: Two lascannons",
+            "exclusiveWith": [
+              "hull-guns-two-heavy-bolters",
+              "hull-guns-two-volkite-calivers",
+              "hull-guns-two-autocannons"
+            ]
+          },
+          {
+            "id": "hull-guns-two-autocannons",
+            "description": "Hull guns: Two autocannons",
+            "exclusiveWith": [
+              "hull-guns-two-heavy-bolters",
+              "hull-guns-two-volkite-calivers",
+              "hull-guns-two-lascannons"
+            ]
+          },
+          {
+            "id": "main-weapon-kratos-battlecannon",
+            "description": "Main weapon: Kratos battlecannon",
+            "exclusiveWith": [
+              "main-weapon-melta-blast-gun",
+              "main-weapon-volkite-cardanelle"
+            ]
+          },
+          {
+            "id": "main-weapon-melta-blast-gun",
+            "description": "Main weapon: Melta blast-gun",
+            "exclusiveWith": [
+              "main-weapon-kratos-battlecannon",
+              "main-weapon-volkite-cardanelle"
+            ]
+          },
+          {
+            "id": "main-weapon-volkite-cardanelle",
+            "description": "Main weapon: Volkite cardanelle",
+            "exclusiveWith": [
+              "main-weapon-kratos-battlecannon",
+              "main-weapon-melta-blast-gun"
+            ]
+          },
+          {
+            "id": "pintle-weapon-combi-weapon",
+            "description": "Pintle weapon: Combi-weapon",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-havoc-launcher",
+              "pintle-weapon-twin-boltgun"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-bolter",
+            "description": "Pintle weapon: Heavy bolter",
+            "exclusiveWith": [
+              "pintle-weapon-combi-weapon",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-havoc-launcher",
+              "pintle-weapon-twin-boltgun"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-flamer",
+            "description": "Pintle weapon: Heavy flamer",
+            "exclusiveWith": [
+              "pintle-weapon-combi-weapon",
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-havoc-launcher",
+              "pintle-weapon-twin-boltgun"
+            ]
+          },
+          {
+            "id": "pintle-weapon-multi-melta",
+            "description": "Pintle weapon: Multi-melta",
+            "exclusiveWith": [
+              "pintle-weapon-combi-weapon",
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-havoc-launcher",
+              "pintle-weapon-twin-boltgun"
+            ]
+          },
+          {
+            "id": "pintle-weapon-havoc-launcher",
+            "description": "Pintle weapon: Havoc launcher",
+            "exclusiveWith": [
+              "pintle-weapon-combi-weapon",
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-twin-boltgun"
+            ]
+          },
+          {
+            "id": "pintle-weapon-twin-boltgun",
+            "description": "Pintle weapon: Twin boltgun",
+            "exclusiveWith": [
+              "pintle-weapon-combi-weapon",
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-havoc-launcher"
+            ]
+          },
+          {
+            "id": "sponsons-two-heavy-bolters",
+            "description": "Sponsons: Two heavy bolters",
+            "exclusiveWith": [
+              "sponsons-two-volkite-culverins",
+              "sponsons-two-lascannons",
+              "sponsons-two-heavy-flamers"
+            ]
+          },
+          {
+            "id": "sponsons-two-volkite-culverins",
+            "description": "Sponsons: Two volkite culverins",
+            "exclusiveWith": [
+              "sponsons-two-heavy-bolters",
+              "sponsons-two-lascannons",
+              "sponsons-two-heavy-flamers"
+            ]
+          },
+          {
+            "id": "sponsons-two-lascannons",
+            "description": "Sponsons: Two lascannons",
+            "exclusiveWith": [
+              "sponsons-two-heavy-bolters",
+              "sponsons-two-volkite-culverins",
+              "sponsons-two-heavy-flamers"
+            ]
+          },
+          {
+            "id": "sponsons-two-heavy-flamers",
+            "description": "Sponsons: Two heavy flamers",
+            "exclusiveWith": [
+              "sponsons-two-heavy-bolters",
+              "sponsons-two-volkite-culverins",
+              "sponsons-two-lascannons"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "autocannon",
+          "two-heavy-bolters",
+          "kratos-battlecannon"
+        ]
       }
     },
     "pointTiers": [
@@ -10255,43 +11350,71 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-quad-launcher"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-quad-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
+            "id": "additional-weapon-heavy-bolter",
+            "description": "Additional weapon: Heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-quad-launcher"
+              "additional-weapon-twin-heavy-bolter",
+              "additional-weapon-multi-melta",
+              "additional-weapon-twin-heavy-flamer"
             ]
           },
           {
-            "id": "wargear-quad-launcher",
-            "description": "Wargear: Quad launcher",
+            "id": "additional-weapon-twin-heavy-bolter",
+            "description": "Additional weapon: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
+              "additional-weapon-heavy-bolter",
+              "additional-weapon-multi-melta",
+              "additional-weapon-twin-heavy-flamer"
+            ]
+          },
+          {
+            "id": "additional-weapon-multi-melta",
+            "description": "Additional weapon: Multi-melta",
+            "exclusiveWith": [
+              "additional-weapon-heavy-bolter",
+              "additional-weapon-twin-heavy-bolter",
+              "additional-weapon-twin-heavy-flamer"
+            ]
+          },
+          {
+            "id": "additional-weapon-twin-heavy-flamer",
+            "description": "Additional weapon: Twin heavy flamer",
+            "exclusiveWith": [
+              "additional-weapon-heavy-bolter",
+              "additional-weapon-twin-heavy-bolter",
+              "additional-weapon-multi-melta"
+            ]
+          },
+          {
+            "id": "sponsons-two-twin-volkite-culverins",
+            "description": "Sponsons: Two twin volkite culverins",
+            "exclusiveWith": [
+              "sponsons-two-twin-multi-meltas"
+            ]
+          },
+          {
+            "id": "sponsons-two-twin-multi-meltas",
+            "description": "Sponsons: Two twin multi-meltas",
+            "exclusiveWith": [
+              "sponsons-two-twin-volkite-culverins"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "quad-launcher",
+          "two-twin-volkite-culverins"
+        ]
       }
     },
     "pointTiers": [
@@ -10475,57 +11598,61 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-twin-lascannon",
-              "wargear-explorator-augury-web"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-twin-lascannon",
-              "wargear-explorator-augury-web"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-twin-lascannon",
-              "wargear-explorator-augury-web"
-            ]
-          },
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-explorator-augury-web"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-explorator-augury-web",
             "description": "Wargear: Explorator augury web",
+            "exclusiveWith": []
+          },
+          {
+            "id": "additional-weapon-heavy-bolter",
+            "description": "Additional weapon: Heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-twin-lascannon"
+              "additional-weapon-twin-heavy-bolter",
+              "additional-weapon-multi-melta",
+              "additional-weapon-twin-heavy-flamer"
+            ]
+          },
+          {
+            "id": "additional-weapon-twin-heavy-bolter",
+            "description": "Additional weapon: Twin heavy bolter",
+            "exclusiveWith": [
+              "additional-weapon-heavy-bolter",
+              "additional-weapon-multi-melta",
+              "additional-weapon-twin-heavy-flamer"
+            ]
+          },
+          {
+            "id": "additional-weapon-multi-melta",
+            "description": "Additional weapon: Multi-melta",
+            "exclusiveWith": [
+              "additional-weapon-heavy-bolter",
+              "additional-weapon-twin-heavy-bolter",
+              "additional-weapon-twin-heavy-flamer"
+            ]
+          },
+          {
+            "id": "additional-weapon-twin-heavy-flamer",
+            "description": "Additional weapon: Twin heavy flamer",
+            "exclusiveWith": [
+              "additional-weapon-heavy-bolter",
+              "additional-weapon-twin-heavy-bolter",
+              "additional-weapon-multi-melta"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "twin-lascannon"
+        ]
       }
     },
     "pointTiers": [
@@ -10735,21 +11862,80 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-feet",
-            "description": "Wargear: Armoured feet",
+            "id": "wargear-hunter-killer-missile",
+            "description": "Wargear: Hunter-killer missile",
+            "exclusiveWith": []
+          },
+          {
+            "id": "arm-weapons-grav-flux-bombard",
+            "description": "Arm weapons: Grav-flux bombard",
             "exclusiveWith": [
-              "wargear-hunter-killer-missile"
+              "arm-weapons-cyclonic-melta-lance",
+              "arm-weapons-storm-cannon",
+              "arm-weapons-siege-claw-and-meltagun",
+              "arm-weapons-siege-drill-and-meltagun"
             ]
           },
           {
-            "id": "wargear-hunter-killer-missile",
-            "description": "Wargear: Hunter-killer missile",
+            "id": "arm-weapons-cyclonic-melta-lance",
+            "description": "Arm weapons: Cyclonic melta-lance",
             "exclusiveWith": [
-              "wargear-armoured-feet"
+              "arm-weapons-grav-flux-bombard",
+              "arm-weapons-storm-cannon",
+              "arm-weapons-siege-claw-and-meltagun",
+              "arm-weapons-siege-drill-and-meltagun"
+            ]
+          },
+          {
+            "id": "arm-weapons-storm-cannon",
+            "description": "Arm weapons: Storm cannon",
+            "exclusiveWith": [
+              "arm-weapons-grav-flux-bombard",
+              "arm-weapons-cyclonic-melta-lance",
+              "arm-weapons-siege-claw-and-meltagun",
+              "arm-weapons-siege-drill-and-meltagun"
+            ]
+          },
+          {
+            "id": "arm-weapons-siege-claw-and-meltagun",
+            "description": "Arm weapons: Siege claw and meltagun",
+            "exclusiveWith": [
+              "arm-weapons-grav-flux-bombard",
+              "arm-weapons-cyclonic-melta-lance",
+              "arm-weapons-storm-cannon",
+              "arm-weapons-siege-drill-and-meltagun"
+            ]
+          },
+          {
+            "id": "arm-weapons-siege-drill-and-meltagun",
+            "description": "Arm weapons: Siege drill  and meltagun",
+            "exclusiveWith": [
+              "arm-weapons-grav-flux-bombard",
+              "arm-weapons-cyclonic-melta-lance",
+              "arm-weapons-storm-cannon",
+              "arm-weapons-siege-claw-and-meltagun"
+            ]
+          },
+          {
+            "id": "replace-heavy-flamers-two-heavy-flamers",
+            "description": "Replace heavy flamers: Two heavy flamers",
+            "exclusiveWith": [
+              "replace-heavy-flamers-two-twin-volkite-calivers"
+            ]
+          },
+          {
+            "id": "replace-heavy-flamers-two-twin-volkite-calivers",
+            "description": "Replace heavy flamers: Two twin volkite calivers",
+            "exclusiveWith": [
+              "replace-heavy-flamers-two-heavy-flamers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-feet",
+          "grav-flux-bombard",
+          "two-heavy-flamers"
+        ]
       }
     },
     "pointTiers": [
@@ -11101,7 +12287,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "manreaper"
+        ]
       }
     },
     "pointTiers": [
@@ -11464,23 +12652,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-plasma-pistol",
-            "description": "Wargear: Plasma pistol",
-            "exclusiveWith": [
-              "wargear-great-plague-blade"
-            ]
-          },
-          {
-            "id": "wargear-great-plague-blade",
-            "description": "Wargear: Great plague blade",
-            "exclusiveWith": [
-              "wargear-plasma-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "plasma-pistol",
+          "great-plague-blade"
+        ]
       }
     },
     "pointTiers": [
@@ -11833,23 +13009,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-power-fist",
-            "description": "Wargear: Power fist",
-            "exclusiveWith": [
-              "wargear-twin-plague-spewer"
-            ]
-          },
-          {
-            "id": "wargear-twin-plague-spewer",
-            "description": "Wargear: Twin plague spewer",
-            "exclusiveWith": [
-              "wargear-power-fist"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "power-fist",
+          "twin-plague-spewer"
+        ]
       }
     },
     "pointTiers": [
@@ -12223,33 +13387,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-corrupted-staff",
-              "wargear-plague-wind"
-            ]
-          },
-          {
-            "id": "wargear-corrupted-staff",
-            "description": "Wargear: Corrupted staff",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-plague-wind"
-            ]
-          },
-          {
-            "id": "wargear-plague-wind",
-            "description": "Wargear: Plague Wind",
-            "exclusiveWith": [
-              "wargear-bolt-pistol",
-              "wargear-corrupted-staff"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "corrupted-staff",
+          "plague-wind"
+        ]
       }
     },
     "pointTiers": [
@@ -12411,31 +13554,85 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "front-sponsons-two-heavy-flamers",
+            "description": "Front sponsons: Two heavy flamers",
             "exclusiveWith": [
-              "wargear-siege-melta-array",
-              "wargear-skyreaper-battery"
+              "front-sponsons-two-lascannons",
+              "front-sponsons-two-heavy-bolters",
+              "front-sponsons-two-volkite-culverins"
             ]
           },
           {
-            "id": "wargear-siege-melta-array",
-            "description": "Wargear: Siege melta array",
+            "id": "front-sponsons-two-lascannons",
+            "description": "Front sponsons: Two lascannons",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-skyreaper-battery"
+              "front-sponsons-two-heavy-flamers",
+              "front-sponsons-two-heavy-bolters",
+              "front-sponsons-two-volkite-culverins"
             ]
           },
           {
-            "id": "wargear-skyreaper-battery",
-            "description": "Wargear: Skyreaper battery",
+            "id": "front-sponsons-two-heavy-bolters",
+            "description": "Front sponsons: Two heavy bolters",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-siege-melta-array"
+              "front-sponsons-two-heavy-flamers",
+              "front-sponsons-two-lascannons",
+              "front-sponsons-two-volkite-culverins"
+            ]
+          },
+          {
+            "id": "front-sponsons-two-volkite-culverins",
+            "description": "Front sponsons: Two volkite culverins",
+            "exclusiveWith": [
+              "front-sponsons-two-heavy-flamers",
+              "front-sponsons-two-lascannons",
+              "front-sponsons-two-heavy-bolters"
+            ]
+          },
+          {
+            "id": "rear-sponsons-two-heavy-flamers",
+            "description": "Rear sponsons: Two heavy flamers",
+            "exclusiveWith": [
+              "rear-sponsons-two-lascannons",
+              "rear-sponsons-two-heavy-bolters",
+              "rear-sponsons-two-volkite-culverins"
+            ]
+          },
+          {
+            "id": "rear-sponsons-two-lascannons",
+            "description": "Rear sponsons: Two lascannons",
+            "exclusiveWith": [
+              "rear-sponsons-two-heavy-flamers",
+              "rear-sponsons-two-heavy-bolters",
+              "rear-sponsons-two-volkite-culverins"
+            ]
+          },
+          {
+            "id": "rear-sponsons-two-heavy-bolters",
+            "description": "Rear sponsons: Two heavy bolters",
+            "exclusiveWith": [
+              "rear-sponsons-two-heavy-flamers",
+              "rear-sponsons-two-lascannons",
+              "rear-sponsons-two-volkite-culverins"
+            ]
+          },
+          {
+            "id": "rear-sponsons-two-volkite-culverins",
+            "description": "Rear sponsons: Two volkite culverins",
+            "exclusiveWith": [
+              "rear-sponsons-two-heavy-flamers",
+              "rear-sponsons-two-lascannons",
+              "rear-sponsons-two-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "siege-melta-array",
+          "skyreaper-battery",
+          "two-heavy-flamers",
+          "two-lascannons"
+        ]
       }
     },
     "pointTiers": [
@@ -12520,7 +13717,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "miasmic-gouts"
+        ]
       }
     },
     "pointTiers": [
@@ -12662,7 +13861,10 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "warlord"
+          "warlord",
+          "rotwind",
+          "lantern",
+          "silence"
         ]
       }
     },
@@ -12736,7 +13938,9 @@
         "minQuantity": 16,
         "maxQuantity": 16,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "diseased-claws-and-fangs"
+        ]
       }
     },
     "pointTiers": [
@@ -12867,45 +14071,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 2,
-        "availableOptions": [
-          {
-            "id": "wargear-bile-spurt",
-            "description": "Wargear: Bile spurt",
-            "exclusiveWith": [
-              "wargear-gnashing-maw",
-              "wargear-missile-launcher",
-              "wargear-multi-melta"
-            ]
-          },
-          {
-            "id": "wargear-gnashing-maw",
-            "description": "Wargear: Gnashing maw",
-            "exclusiveWith": [
-              "wargear-bile-spurt",
-              "wargear-missile-launcher",
-              "wargear-multi-melta"
-            ]
-          },
-          {
-            "id": "wargear-missile-launcher",
-            "description": "Wargear: Missile launcher",
-            "exclusiveWith": [
-              "wargear-bile-spurt",
-              "wargear-gnashing-maw",
-              "wargear-multi-melta"
-            ]
-          },
-          {
-            "id": "wargear-multi-melta",
-            "description": "Wargear: Multi-melta",
-            "exclusiveWith": [
-              "wargear-bile-spurt",
-              "wargear-gnashing-maw",
-              "wargear-missile-launcher"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bile-spurt",
+          "gnashing-maw",
+          "missile-launcher",
+          "multi-melta"
+        ]
       }
     },
     "pointTiers": [
@@ -13270,23 +14442,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-plasma-pistol",
-            "description": "Wargear: Plasma pistol",
-            "exclusiveWith": [
-              "wargear-cursed-plague-bell"
-            ]
-          },
-          {
-            "id": "wargear-cursed-plague-bell",
-            "description": "Wargear: Cursed plague bell",
-            "exclusiveWith": [
-              "wargear-plasma-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "plasma-pistol",
+          "cursed-plague-bell"
+        ]
       }
     },
     "pointTiers": [
@@ -13363,7 +14523,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "diseased-claws-and-teeth"
+        ]
       }
     },
     "pointTiers": [
@@ -13480,7 +14642,11 @@
         "minQuantity": 2,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "deaths-heads",
+          "foul-mouthparts",
+          "plaguesword"
+        ]
       },
       "plaguebringer": {
         "id": "plaguebringer",
@@ -13497,7 +14663,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "deaths-heads",
+          "foul-mouthparts",
+          "plaguesword"
+        ]
       }
     },
     "pointTiers": [
@@ -14335,8 +15505,72 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "plague-knives-options-plague-knives",
+            "description": "Plague knives options: Plague knives",
+            "exclusiveWith": [
+              "plague-knives-options-bubotic-weapons",
+              "plague-knives-options-power-fist"
+            ]
+          },
+          {
+            "id": "plague-knives-options-bubotic-weapons",
+            "description": "Plague knives options: Bubotic weapons",
+            "exclusiveWith": [
+              "plague-knives-options-plague-knives",
+              "plague-knives-options-power-fist"
+            ]
+          },
+          {
+            "id": "plague-knives-options-power-fist",
+            "description": "Plague knives options: Power fist",
+            "exclusiveWith": [
+              "plague-knives-options-plague-knives",
+              "plague-knives-options-bubotic-weapons"
+            ]
+          },
+          {
+            "id": "boltgun-options-bolt-pistol",
+            "description": "Boltgun options: Bolt pistol",
+            "exclusiveWith": [
+              "boltgun-options-boltgun",
+              "boltgun-options-plasma-gun",
+              "boltgun-options-plasma-pistol"
+            ]
+          },
+          {
+            "id": "boltgun-options-boltgun",
+            "description": "Boltgun options: Boltgun",
+            "exclusiveWith": [
+              "boltgun-options-bolt-pistol",
+              "boltgun-options-plasma-gun",
+              "boltgun-options-plasma-pistol"
+            ]
+          },
+          {
+            "id": "boltgun-options-plasma-gun",
+            "description": "Boltgun options: Plasma gun",
+            "exclusiveWith": [
+              "boltgun-options-bolt-pistol",
+              "boltgun-options-boltgun",
+              "boltgun-options-plasma-pistol"
+            ]
+          },
+          {
+            "id": "boltgun-options-plasma-pistol",
+            "description": "Boltgun options: Plasma pistol",
+            "exclusiveWith": [
+              "boltgun-options-bolt-pistol",
+              "boltgun-options-boltgun",
+              "boltgun-options-plasma-gun"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "plague-knives",
+          "boltgun"
+        ]
       },
       "plague-marine-w-bubotic-weapons": {
         "id": "plague-marine-w-bubotic-weapons",
@@ -14354,6 +15588,7 @@
         "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
+          "plague-knives",
           "bubotic-weapons"
         ]
       },
@@ -14372,7 +15607,10 @@
         "minQuantity": 0,
         "maxQuantity": 4,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plague-knives",
+          "heavy-plague-weapon"
+        ]
       },
       "plague-marine-w-blight-launcher": {
         "id": "plague-marine-w-blight-launcher",
@@ -14389,7 +15627,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plague-knives",
+          "blight-launcher"
+        ]
       },
       "plague-marine-w-boltgun": {
         "id": "plague-marine-w-boltgun",
@@ -14407,6 +15648,7 @@
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
+          "plague-knives",
           "boltgun"
         ]
       },
@@ -14425,7 +15667,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plague-knives",
+          "plague-spewer"
+        ]
       },
       "plague-marine-w-icon-of-despair": {
         "id": "plague-marine-w-icon-of-despair",
@@ -14443,6 +15688,7 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
+          "plague-knives",
           "boltgun",
           "icon-of-despair"
         ]
@@ -14462,7 +15708,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plague-knives",
+          "meltagun"
+        ]
       },
       "plague-marine-w-plasma-gun": {
         "id": "plague-marine-w-plasma-gun",
@@ -14480,6 +15729,7 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
+          "plague-knives",
           "plasma-gun"
         ]
       },
@@ -14498,7 +15748,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plague-knives",
+          "plague-belcher"
+        ]
       }
     },
     "pointTiers": [
@@ -15451,23 +16704,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-balesword"
-            ]
-          },
-          {
-            "id": "wargear-balesword",
-            "description": "Wargear: Balesword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "balesword"
+        ]
       }
     },
     "pointTiers": [
@@ -15548,7 +16789,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plaguesword"
+        ]
       },
       "plaguebearer": {
         "id": "plaguebearer",
@@ -15565,7 +16808,9 @@
         "minQuantity": 9,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "plaguesword"
+        ]
       }
     },
     "pointTiers": [
@@ -15720,21 +16965,40 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "pintle-weapon-rothail-volley-gun",
+            "description": "Pintle weapon: Rothail volley gun",
             "exclusiveWith": [
-              "wargear-plagueburst-mortar"
+              "pintle-weapon-heavy-slugger"
             ]
           },
           {
-            "id": "wargear-plagueburst-mortar",
-            "description": "Wargear: Plagueburst mortar",
+            "id": "pintle-weapon-heavy-slugger",
+            "description": "Pintle weapon: Heavy slugger",
             "exclusiveWith": [
-              "wargear-armoured-tracks"
+              "pintle-weapon-rothail-volley-gun"
+            ]
+          },
+          {
+            "id": "sponson-weapons-2-entropy-cannons",
+            "description": "Sponson weapons: 2 entropy cannons",
+            "exclusiveWith": [
+              "sponson-weapons-2-plaguespitters"
+            ]
+          },
+          {
+            "id": "sponson-weapons-2-plaguespitters",
+            "description": "Sponson weapons: 2 plaguespitters",
+            "exclusiveWith": [
+              "sponson-weapons-2-entropy-cannons"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "plagueburst-mortar",
+          "heavy-slugger",
+          "2-entropy-cannons"
+        ]
       }
     },
     "pointTiers": [
@@ -15811,7 +17075,9 @@
         "minQuantity": 10,
         "maxQuantity": 20,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "improvised-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -15977,21 +17243,47 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-boltgun",
-            "description": "Wargear: Boltgun",
+            "id": "weapon-graviton-cannon",
+            "description": "Weapon: Graviton cannon",
             "exclusiveWith": [
-              "wargear-close-combat-weapon"
+              "weapon-laser-destroyer",
+              "weapon-quad-heavy-bolter",
+              "weapon-quad-launcher"
             ]
           },
           {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
+            "id": "weapon-laser-destroyer",
+            "description": "Weapon: Laser destroyer",
             "exclusiveWith": [
-              "wargear-boltgun"
+              "weapon-graviton-cannon",
+              "weapon-quad-heavy-bolter",
+              "weapon-quad-launcher"
+            ]
+          },
+          {
+            "id": "weapon-quad-heavy-bolter",
+            "description": "Weapon: Quad heavy bolter",
+            "exclusiveWith": [
+              "weapon-graviton-cannon",
+              "weapon-laser-destroyer",
+              "weapon-quad-launcher"
+            ]
+          },
+          {
+            "id": "weapon-quad-launcher",
+            "description": "Weapon: Quad launcher",
+            "exclusiveWith": [
+              "weapon-graviton-cannon",
+              "weapon-laser-destroyer",
+              "weapon-quad-heavy-bolter"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "boltgun",
+          "close-combat-weapon",
+          "quad-heavy-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -16321,21 +17613,201 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-feet",
-            "description": "Wargear: Armoured feet",
+            "id": "wargear-cyclone-missile-launcher",
+            "description": "Wargear: Cyclone missile launcher",
+            "exclusiveWith": []
+          },
+          {
+            "id": "arm-weapons-twin-autocannon",
+            "description": "Arm weapons: Twin autocannon",
             "exclusiveWith": [
-              "wargear-cyclone-missile-launcher"
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
             ]
           },
           {
-            "id": "wargear-cyclone-missile-launcher",
-            "description": "Wargear: Cyclone missile launcher",
+            "id": "arm-weapons-twin-heavy-bolter",
+            "description": "Arm weapons: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-armoured-feet"
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-twin-lascannon",
+            "description": "Arm weapons: Twin lascannon",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-multi-melta",
+            "description": "Arm weapons: Multi-melta",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-twin-volkite-culverin",
+            "description": "Arm weapons: Twin volkite culverin",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-heavy-plasma-cannon",
+            "description": "Arm weapons: Heavy plasma cannon",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-conversion-beam-cannon",
+            "description": "Arm weapons: Conversion beam cannon",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-kheres-assault-cannon",
+            "description": "Arm weapons: Kheres assault cannon",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-dreadnought-chainfist",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-dreadnought-chainfist",
+            "description": "Arm weapons: Dreadnought chainfist",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-combat-weapon"
+            ]
+          },
+          {
+            "id": "arm-weapons-dreadnought-combat-weapon",
+            "description": "Arm weapons: Dreadnought combat weapon",
+            "exclusiveWith": [
+              "arm-weapons-twin-autocannon",
+              "arm-weapons-twin-heavy-bolter",
+              "arm-weapons-twin-lascannon",
+              "arm-weapons-multi-melta",
+              "arm-weapons-twin-volkite-culverin",
+              "arm-weapons-heavy-plasma-cannon",
+              "arm-weapons-conversion-beam-cannon",
+              "arm-weapons-kheres-assault-cannon",
+              "arm-weapons-dreadnought-chainfist"
+            ]
+          },
+          {
+            "id": "fist-weapons-heavy-flamer",
+            "description": "Fist weapons: Heavy flamer",
+            "exclusiveWith": [
+              "fist-weapons-combi-bolter",
+              "fist-weapons-plasma-blaster",
+              "fist-weapons-graviton-blaster"
+            ]
+          },
+          {
+            "id": "fist-weapons-combi-bolter",
+            "description": "Fist weapons: Combi-bolter",
+            "exclusiveWith": [
+              "fist-weapons-heavy-flamer",
+              "fist-weapons-plasma-blaster",
+              "fist-weapons-graviton-blaster"
+            ]
+          },
+          {
+            "id": "fist-weapons-plasma-blaster",
+            "description": "Fist weapons: Plasma blaster",
+            "exclusiveWith": [
+              "fist-weapons-heavy-flamer",
+              "fist-weapons-combi-bolter",
+              "fist-weapons-graviton-blaster"
+            ]
+          },
+          {
+            "id": "fist-weapons-graviton-blaster",
+            "description": "Fist weapons: Graviton blaster",
+            "exclusiveWith": [
+              "fist-weapons-heavy-flamer",
+              "fist-weapons-combi-bolter",
+              "fist-weapons-plasma-blaster"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-feet",
+          "heavy-plasma-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -16455,7 +17927,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "streams-of-brackish-filth",
+          "gnarlrod"
+        ]
       }
     },
     "pointTiers": [
@@ -16603,57 +18078,36 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-herakles-pattern-autocannon"
-            ]
-          },
-          {
-            "id": "wargear-heavy-bolter",
-            "description": "Wargear: Heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-herakles-pattern-autocannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-storm-bolter",
-              "wargear-herakles-pattern-autocannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
+            "id": "sponsons-two-heavy-bolters",
+            "description": "Sponsons: Two heavy bolters",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-herakles-pattern-autocannon"
+              "sponsons-two-lascannons"
             ]
           },
           {
-            "id": "wargear-herakles-pattern-autocannon",
-            "description": "Wargear: Herakles-pattern autocannon",
+            "id": "sponsons-two-lascannons",
+            "description": "Sponsons: Two lascannons",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
+              "sponsons-two-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "heavy-bolter",
+          "herakles-pattern-autocannon",
+          "two-heavy-bolters"
+        ]
       }
     },
     "pointTiers": [
@@ -16801,57 +18255,36 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-punisher-rotary-cannon"
-            ]
-          },
-          {
-            "id": "wargear-heavy-bolter",
-            "description": "Wargear: Heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-punisher-rotary-cannon"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-storm-bolter",
-              "wargear-punisher-rotary-cannon"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
+            "id": "sponsons-two-heavy-bolters",
+            "description": "Sponsons: Two heavy bolters",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-punisher-rotary-cannon"
+              "sponsons-two-lascannons"
             ]
           },
           {
-            "id": "wargear-punisher-rotary-cannon",
-            "description": "Wargear: Punisher rotary cannon",
+            "id": "sponsons-two-lascannons",
+            "description": "Sponsons: Two lascannons",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
+              "sponsons-two-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "heavy-bolter",
+          "punisher-rotary-cannon",
+          "two-heavy-bolters"
+        ]
       }
     },
     "pointTiers": [
@@ -16999,57 +18432,36 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-venator-neutron-laser"
-            ]
-          },
-          {
-            "id": "wargear-heavy-bolter",
-            "description": "Wargear: Heavy bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-venator-neutron-laser"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-storm-bolter",
-              "wargear-venator-neutron-laser"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
+            "id": "sponsons-two-heavy-bolters",
+            "description": "Sponsons: Two heavy bolters",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-venator-neutron-laser"
+              "sponsons-two-lascannons"
             ]
           },
           {
-            "id": "wargear-venator-neutron-laser",
-            "description": "Wargear: Venator neutron laser",
+            "id": "sponsons-two-lascannons",
+            "description": "Sponsons: Two lascannons",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-heavy-bolter",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
+              "sponsons-two-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "heavy-bolter",
+          "venator-neutron-laser",
+          "two-heavy-bolters"
+        ]
       }
     },
     "pointTiers": [
@@ -17174,45 +18586,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-heavy-bolter",
-            "description": "Wargear: Twin heavy bolter",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-armoured-hull",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-hellstrike-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-hellstrike-missile-battery",
-            "description": "Wargear: Hellstrike missile battery",
-            "exclusiveWith": [
-              "wargear-twin-heavy-bolter",
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "twin-heavy-bolter",
+          "twin-lascannon",
+          "armoured-hull",
+          "hellstrike-missile-battery"
+        ]
       }
     },
     "pointTiers": [
@@ -17701,31 +19081,96 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-nurglings-claws-and-teeth",
-            "description": "Wargear: Nurgling's claws and teeth",
+            "id": "replace-bolt-pistol-combi-weapon",
+            "description": "Replace bolt pistol: Combi-weapon",
             "exclusiveWith": [
-              "wargear-infernal-gaze",
-              "wargear-force-weapon"
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-combi-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-astartes-chainsword"
             ]
           },
           {
-            "id": "wargear-infernal-gaze",
-            "description": "Wargear: Infernal Gaze",
+            "id": "replace-bolt-pistol-bolt-pistol",
+            "description": "Replace bolt pistol: Bolt pistol",
             "exclusiveWith": [
-              "wargear-nurglings-claws-and-teeth",
-              "wargear-force-weapon"
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-combi-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-astartes-chainsword"
             ]
           },
           {
-            "id": "wargear-force-weapon",
-            "description": "Wargear: Force weapon",
+            "id": "replace-bolt-pistol-accursed-weapon",
+            "description": "Replace bolt pistol: Accursed weapon",
             "exclusiveWith": [
-              "wargear-nurglings-claws-and-teeth",
-              "wargear-infernal-gaze"
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-combi-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-combi-bolter",
+            "description": "Replace bolt pistol: Combi-bolter",
+            "exclusiveWith": [
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-power-fist",
+            "description": "Replace bolt pistol: Power fist",
+            "exclusiveWith": [
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-combi-bolter",
+              "replace-bolt-pistol-plasma-pistol",
+              "replace-bolt-pistol-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-plasma-pistol",
+            "description": "Replace bolt pistol: Plasma pistol",
+            "exclusiveWith": [
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-combi-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "replace-bolt-pistol-astartes-chainsword",
+            "description": "Replace bolt pistol: Astartes chainsword",
+            "exclusiveWith": [
+              "replace-bolt-pistol-combi-weapon",
+              "replace-bolt-pistol-bolt-pistol",
+              "replace-bolt-pistol-accursed-weapon",
+              "replace-bolt-pistol-combi-bolter",
+              "replace-bolt-pistol-power-fist",
+              "replace-bolt-pistol-plasma-pistol"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "nurglings-claws-and-teeth",
+          "infernal-gaze",
+          "force-weapon",
+          "bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -17915,8 +19360,77 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "frontal-weapon-twin-heavy-bolter",
+            "description": "Frontal weapon: Twin heavy bolter",
+            "exclusiveWith": [
+              "frontal-weapon-twin-heavy-flamer"
+            ]
+          },
+          {
+            "id": "frontal-weapon-twin-heavy-flamer",
+            "description": "Frontal weapon: Twin heavy flamer",
+            "exclusiveWith": [
+              "frontal-weapon-twin-heavy-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-bolter",
+            "description": "Pintle weapon: Heavy bolter",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-heavy-flamer",
+            "description": "Pintle weapon: Heavy flamer",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-multi-melta",
+            "description": "Pintle weapon: Multi-melta",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-storm-bolter",
+            "description": "Pintle weapon: Storm bolter",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta"
+            ]
+          },
+          {
+            "id": "sponsons-two-quad-lascannons",
+            "description": "Sponsons: Two quad lascannons",
+            "exclusiveWith": [
+              "sponsons-two-laser-destroyers"
+            ]
+          },
+          {
+            "id": "sponsons-two-laser-destroyers",
+            "description": "Sponsons: Two laser destroyers",
+            "exclusiveWith": [
+              "sponsons-two-quad-lascannons"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "armoured-tracks",
+          "twin-heavy-bolter",
+          "two-quad-lascannons"
+        ]
       }
     },
     "pointTiers": [
@@ -18099,21 +19613,50 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "nose-weapon-twin-heavy-bolter",
+            "description": "Nose weapon: Twin heavy bolter",
             "exclusiveWith": [
-              "wargear-vengeance-launcher"
+              "nose-weapon-twin-multi-melta",
+              "nose-weapon-typhoon-missile-launcher"
             ]
           },
           {
-            "id": "wargear-vengeance-launcher",
-            "description": "Wargear: Vengeance launcher",
+            "id": "nose-weapon-twin-multi-melta",
+            "description": "Nose weapon: Twin multi-melta",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "nose-weapon-twin-heavy-bolter",
+              "nose-weapon-typhoon-missile-launcher"
+            ]
+          },
+          {
+            "id": "nose-weapon-typhoon-missile-launcher",
+            "description": "Nose weapon: Typhoon missile launcher",
+            "exclusiveWith": [
+              "nose-weapon-twin-heavy-bolter",
+              "nose-weapon-twin-multi-melta"
+            ]
+          },
+          {
+            "id": "wing-weapons-two-twin-hellstrike-launchers",
+            "description": "Wing weapons: Two twin hellstrike launchers",
+            "exclusiveWith": [
+              "wing-weapons-two-twin-lascannons"
+            ]
+          },
+          {
+            "id": "wing-weapons-two-twin-lascannons",
+            "description": "Wing weapons: Two twin lascannons",
+            "exclusiveWith": [
+              "wing-weapons-two-twin-hellstrike-launchers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "vengeance-launcher",
+          "twin-heavy-bolter",
+          "two-twin-hellstrike-launchers"
+        ]
       }
     },
     "pointTiers": [
@@ -18469,23 +20012,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-plasma-pistol",
-            "description": "Wargear: Plasma pistol",
-            "exclusiveWith": [
-              "wargear-close-combat-weapon"
-            ]
-          },
-          {
-            "id": "wargear-close-combat-weapon",
-            "description": "Wargear: Close combat weapon",
-            "exclusiveWith": [
-              "wargear-plasma-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "plasma-pistol",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -18628,21 +20159,35 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-termite-drill",
-            "description": "Wargear: Termite drill",
+            "id": "weapons-two-storm-bolters",
+            "description": "Weapons: Two storm bolters",
             "exclusiveWith": [
-              "wargear-terrax-melta-cutter"
+              "weapons-two-heavy-flamers",
+              "weapons-two-twin-volkite-chargers"
             ]
           },
           {
-            "id": "wargear-terrax-melta-cutter",
-            "description": "Wargear: Terrax melta cutter",
+            "id": "weapons-two-heavy-flamers",
+            "description": "Weapons: Two heavy flamers",
             "exclusiveWith": [
-              "wargear-termite-drill"
+              "weapons-two-storm-bolters",
+              "weapons-two-twin-volkite-chargers"
+            ]
+          },
+          {
+            "id": "weapons-two-twin-volkite-chargers",
+            "description": "Weapons: Two twin volkite chargers",
+            "exclusiveWith": [
+              "weapons-two-storm-bolters",
+              "weapons-two-heavy-flamers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "termite-drill",
+          "terrax-melta-cutter",
+          "two-storm-bolters"
+        ]
       }
     },
     "pointTiers": [
@@ -19366,21 +20911,60 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
+            "id": "pintle-weapon-heavy-bolter",
+            "description": "Pintle weapon: Heavy bolter",
             "exclusiveWith": [
-              "wargear-dreadhammer-siege-cannon"
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
             ]
           },
           {
-            "id": "wargear-dreadhammer-siege-cannon",
-            "description": "Wargear: Dreadhammer siege cannon",
+            "id": "pintle-weapon-heavy-flamer",
+            "description": "Pintle weapon: Heavy flamer",
             "exclusiveWith": [
-              "wargear-armoured-tracks"
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-multi-melta",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-multi-melta",
+            "description": "Pintle weapon: Multi-melta",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-storm-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon-storm-bolter",
+            "description": "Pintle weapon: Storm bolter",
+            "exclusiveWith": [
+              "pintle-weapon-heavy-bolter",
+              "pintle-weapon-heavy-flamer",
+              "pintle-weapon-multi-melta"
+            ]
+          },
+          {
+            "id": "sponsons-two-heavy-bolters",
+            "description": "Sponsons: Two heavy bolters",
+            "exclusiveWith": [
+              "sponsons-two-lascannons"
+            ]
+          },
+          {
+            "id": "sponsons-two-lascannons",
+            "description": "Sponsons: Two lascannons",
+            "exclusiveWith": [
+              "sponsons-two-heavy-bolters"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "dreadhammer-siege-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -19479,7 +21063,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "lakrimae"
+        ]
       }
     },
     "pointTiers": [
@@ -19602,43 +21188,20 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter",
-              "wargear-scorpius-multi-launcher"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-scorpius-multi-launcher"
-            ]
-          },
-          {
-            "id": "wargear-scorpius-multi-launcher",
-            "description": "Wargear: Scorpius multi-launcher",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks",
+          "scorpius-multi-launcher"
+        ]
       }
     },
     "pointTiers": [
@@ -19744,33 +21307,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-twin-lascannon",
-            "description": "Wargear: Twin lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-xiphon-missile-battery"
-            ]
-          },
-          {
-            "id": "wargear-xiphon-missile-battery",
-            "description": "Wargear: Xiphon missile battery",
-            "exclusiveWith": [
-              "wargear-twin-lascannon",
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "twin-lascannon",
+          "armoured-hull",
+          "xiphon-missile-battery"
+        ]
       }
     },
     "pointTiers": [

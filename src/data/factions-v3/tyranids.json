@@ -71,23 +71,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bio-cannon",
-            "description": "Wargear: Bio-cannon",
-            "exclusiveWith": [
-              "wargear-hierodule-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-hierodule-scything-talons",
-            "description": "Wargear: Hierodule scything talons",
-            "exclusiveWith": [
-              "wargear-bio-cannon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bio-cannon",
+          "hierodule-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -168,23 +156,11 @@
         },
         "minQuantity": 5,
         "maxQuantity": 10,
-        "availableOptions": [
-          {
-            "id": "wargear-barblauncher",
-            "description": "Wargear: Barblauncher",
-            "exclusiveWith": [
-              "wargear-chitinous-claws-and-teeth"
-            ]
-          },
-          {
-            "id": "wargear-chitinous-claws-and-teeth",
-            "description": "Wargear: Chitinous claws and teeth",
-            "exclusiveWith": [
-              "wargear-barblauncher"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "barblauncher",
+          "chitinous-claws-and-teeth"
+        ]
       }
     },
     "pointTiers": [
@@ -277,23 +253,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-chitin-barbed-limbs",
-            "description": "Wargear: Chitin-barbed limbs",
-            "exclusiveWith": [
-              "wargear-spore-mine-launcher"
-            ]
-          },
-          {
-            "id": "wargear-spore-mine-launcher",
-            "description": "Wargear: Spore mine launcher",
-            "exclusiveWith": [
-              "wargear-chitin-barbed-limbs"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "chitin-barbed-limbs",
+          "spore-mine-launcher"
+        ]
       }
     },
     "pointTiers": [
@@ -976,7 +940,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "broodlord-claws-and-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -1165,8 +1131,125 @@
         },
         "minQuantity": 1,
         "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-bio-plasma",
+            "description": "Wargear: Bio-plasma",
+            "exclusiveWith": []
+          },
+          {
+            "id": "wargear-spine-banks",
+            "description": "Wargear: Spine banks",
+            "exclusiveWith": []
+          },
+          {
+            "id": "carnifex-scything-talon-deathspitters-with-slimer-maggots",
+            "description": "Carnifex Scything Talon: Deathspitters with slimer maggots",
+            "exclusiveWith": [
+              "carnifex-scything-talon-devourers-with-brainleech-worms",
+              "carnifex-scything-talon-carnifex-crushing-claws",
+              "carnifex-scything-talon-carnifex-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-scything-talon-devourers-with-brainleech-worms",
+            "description": "Carnifex Scything Talon: Devourers with brainleech worms",
+            "exclusiveWith": [
+              "carnifex-scything-talon-deathspitters-with-slimer-maggots",
+              "carnifex-scything-talon-carnifex-crushing-claws",
+              "carnifex-scything-talon-carnifex-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-scything-talon-carnifex-crushing-claws",
+            "description": "Carnifex Scything Talon: Carnifex crushing claws",
+            "exclusiveWith": [
+              "carnifex-scything-talon-deathspitters-with-slimer-maggots",
+              "carnifex-scything-talon-devourers-with-brainleech-worms",
+              "carnifex-scything-talon-carnifex-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-scything-talon-carnifex-scything-talons",
+            "description": "Carnifex Scything Talon: Carnifex scything talons",
+            "exclusiveWith": [
+              "carnifex-scything-talon-deathspitters-with-slimer-maggots",
+              "carnifex-scything-talon-devourers-with-brainleech-worms",
+              "carnifex-scything-talon-carnifex-crushing-claws"
+            ]
+          },
+          {
+            "id": "carnifex-extra-scything-talons-deathspitters-with-slimer-maggots",
+            "description": "Carnifex Extra Scything Talons: Deathspitters with slimer maggots",
+            "exclusiveWith": [
+              "carnifex-extra-scything-talons-devourers-with-brainleech-worms",
+              "carnifex-extra-scything-talons-carnifex-crushing-claws",
+              "carnifex-extra-scything-talons-heavy-venom-cannon",
+              "carnifex-extra-scything-talons-stranglethorn-cannon",
+              "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-extra-scything-talons-devourers-with-brainleech-worms",
+            "description": "Carnifex Extra Scything Talons: Devourers with brainleech worms",
+            "exclusiveWith": [
+              "carnifex-extra-scything-talons-deathspitters-with-slimer-maggots",
+              "carnifex-extra-scything-talons-carnifex-crushing-claws",
+              "carnifex-extra-scything-talons-heavy-venom-cannon",
+              "carnifex-extra-scything-talons-stranglethorn-cannon",
+              "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-extra-scything-talons-carnifex-crushing-claws",
+            "description": "Carnifex Extra Scything Talons: Carnifex crushing claws",
+            "exclusiveWith": [
+              "carnifex-extra-scything-talons-deathspitters-with-slimer-maggots",
+              "carnifex-extra-scything-talons-devourers-with-brainleech-worms",
+              "carnifex-extra-scything-talons-heavy-venom-cannon",
+              "carnifex-extra-scything-talons-stranglethorn-cannon",
+              "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-extra-scything-talons-heavy-venom-cannon",
+            "description": "Carnifex Extra Scything Talons: Heavy venom cannon",
+            "exclusiveWith": [
+              "carnifex-extra-scything-talons-deathspitters-with-slimer-maggots",
+              "carnifex-extra-scything-talons-devourers-with-brainleech-worms",
+              "carnifex-extra-scything-talons-carnifex-crushing-claws",
+              "carnifex-extra-scything-talons-stranglethorn-cannon",
+              "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-extra-scything-talons-stranglethorn-cannon",
+            "description": "Carnifex Extra Scything Talons: Stranglethorn cannon",
+            "exclusiveWith": [
+              "carnifex-extra-scything-talons-deathspitters-with-slimer-maggots",
+              "carnifex-extra-scything-talons-devourers-with-brainleech-worms",
+              "carnifex-extra-scything-talons-carnifex-crushing-claws",
+              "carnifex-extra-scything-talons-heavy-venom-cannon",
+              "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-extra-scything-talons-carnifex-extra-scything-talons",
+            "description": "Carnifex Extra Scything Talons: Carnifex extra scything talons",
+            "exclusiveWith": [
+              "carnifex-extra-scything-talons-deathspitters-with-slimer-maggots",
+              "carnifex-extra-scything-talons-devourers-with-brainleech-worms",
+              "carnifex-extra-scything-talons-carnifex-crushing-claws",
+              "carnifex-extra-scything-talons-heavy-venom-cannon",
+              "carnifex-extra-scything-talons-stranglethorn-cannon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "chitinous-claws-and-teeth",
+          "carnifex-scything-talons",
+          "carnifex-extra-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -1348,7 +1431,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "massive-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -1437,23 +1522,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bio-plasmic-cannon",
-            "description": "Wargear: Bio-plasmic cannon",
-            "exclusiveWith": [
-              "wargear-powerful-limbs"
-            ]
-          },
-          {
-            "id": "wargear-powerful-limbs",
-            "description": "Wargear: Powerful limbs",
-            "exclusiveWith": [
-              "wargear-bio-plasmic-cannon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bio-plasmic-cannon",
+          "powerful-limbs"
+        ]
       }
     },
     "pointTiers": [
@@ -1537,23 +1610,11 @@
         },
         "minQuantity": 10,
         "maxQuantity": 20,
-        "availableOptions": [
-          {
-            "id": "wargear-blinding-venom",
-            "description": "Wargear: Blinding venom",
-            "exclusiveWith": [
-              "wargear-fleshborer"
-            ]
-          },
-          {
-            "id": "wargear-fleshborer",
-            "description": "Wargear: Fleshborer",
-            "exclusiveWith": [
-              "wargear-blinding-venom"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "blinding-venom",
+          "fleshborer"
+        ]
       }
     },
     "pointTiers": [
@@ -1634,7 +1695,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "genestealers-claws-and-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -1762,21 +1825,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-stinger-salvoes",
-            "description": "Wargear: Stinger salvoes",
+            "id": "stranglethorn-cannon-twin-stranglethorn-cannon",
+            "description": "Stranglethorn Cannon: Twin stranglethorn cannon",
             "exclusiveWith": [
-              "wargear-scything-wings"
+              "stranglethorn-cannon-twin-heavy-venom-cannon"
             ]
           },
           {
-            "id": "wargear-scything-wings",
-            "description": "Wargear: Scything wings",
+            "id": "stranglethorn-cannon-twin-heavy-venom-cannon",
+            "description": "Stranglethorn Cannon: Twin heavy venom cannon",
             "exclusiveWith": [
-              "wargear-stinger-salvoes"
+              "stranglethorn-cannon-twin-stranglethorn-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "stinger-salvoes",
+          "scything-wings",
+          "twin-stranglethorn-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -1868,23 +1935,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-dire-bio-cannon",
-            "description": "Wargear: Dire bio-cannon",
-            "exclusiveWith": [
-              "wargear-gargantuan-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-gargantuan-scything-talons",
-            "description": "Wargear: Gargantuan scything talons",
-            "exclusiveWith": [
-              "wargear-dire-bio-cannon"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "dire-bio-cannon",
+          "gargantuan-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -1986,33 +2041,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-ravenous-maw",
-            "description": "Wargear: Ravenous maw",
-            "exclusiveWith": [
-              "wargear-grasping-tongue",
-              "wargear-shovelling-claws"
-            ]
-          },
-          {
-            "id": "wargear-grasping-tongue",
-            "description": "Wargear: Grasping tongue",
-            "exclusiveWith": [
-              "wargear-ravenous-maw",
-              "wargear-shovelling-claws"
-            ]
-          },
-          {
-            "id": "wargear-shovelling-claws",
-            "description": "Wargear: Shovelling claws",
-            "exclusiveWith": [
-              "wargear-ravenous-maw",
-              "wargear-grasping-tongue"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "ravenous-maw",
+          "grasping-tongue",
+          "shovelling-claws"
+        ]
       }
     },
     "pointTiers": [
@@ -2136,45 +2170,13 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bio-plasma-torrent",
-            "description": "Wargear: Bio-plasma torrent",
-            "exclusiveWith": [
-              "wargear-dire-bio-cannon",
-              "wargear-lashwhip-pods",
-              "wargear-titanic-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-dire-bio-cannon",
-            "description": "Wargear: Dire bio-cannon",
-            "exclusiveWith": [
-              "wargear-bio-plasma-torrent",
-              "wargear-lashwhip-pods",
-              "wargear-titanic-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-lashwhip-pods",
-            "description": "Wargear: Lashwhip pods",
-            "exclusiveWith": [
-              "wargear-bio-plasma-torrent",
-              "wargear-dire-bio-cannon",
-              "wargear-titanic-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-titanic-scything-talons",
-            "description": "Wargear: Titanic scything talons",
-            "exclusiveWith": [
-              "wargear-bio-plasma-torrent",
-              "wargear-dire-bio-cannon",
-              "wargear-lashwhip-pods"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bio-plasma-torrent",
+          "dire-bio-cannon",
+          "lashwhip-pods",
+          "titanic-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -2307,59 +2309,14 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-scything-wings",
-            "description": "Wargear: Scything wings",
-            "exclusiveWith": [
-              "wargear-stinger-salvoes",
-              "wargear-drool-cannon",
-              "wargear-tentaclids",
-              "wargear-thorax-spur"
-            ]
-          },
-          {
-            "id": "wargear-stinger-salvoes",
-            "description": "Wargear: Stinger salvoes",
-            "exclusiveWith": [
-              "wargear-scything-wings",
-              "wargear-drool-cannon",
-              "wargear-tentaclids",
-              "wargear-thorax-spur"
-            ]
-          },
-          {
-            "id": "wargear-drool-cannon",
-            "description": "Wargear: Drool cannon",
-            "exclusiveWith": [
-              "wargear-scything-wings",
-              "wargear-stinger-salvoes",
-              "wargear-tentaclids",
-              "wargear-thorax-spur"
-            ]
-          },
-          {
-            "id": "wargear-tentaclids",
-            "description": "Wargear: Tentaclids",
-            "exclusiveWith": [
-              "wargear-scything-wings",
-              "wargear-stinger-salvoes",
-              "wargear-drool-cannon",
-              "wargear-thorax-spur"
-            ]
-          },
-          {
-            "id": "wargear-thorax-spur",
-            "description": "Wargear: Thorax spur",
-            "exclusiveWith": [
-              "wargear-scything-wings",
-              "wargear-stinger-salvoes",
-              "wargear-drool-cannon",
-              "wargear-tentaclids"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "scything-wings",
+          "stinger-salvoes",
+          "drool-cannon",
+          "tentaclids",
+          "thorax-spur"
+        ]
       }
     },
     "pointTiers": [
@@ -2456,7 +2413,8 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
-          "chitinous-claws-and-teeth"
+          "chitinous-claws-and-teeth",
+          "shockcannon"
         ]
       },
       "hive-guard-w-impaler-cannon": {
@@ -2475,7 +2433,8 @@
         "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
-          "chitinous-claws-and-teeth"
+          "chitinous-claws-and-teeth",
+          "impaler-cannon"
         ]
       }
     },
@@ -3195,8 +3154,72 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
+            "description": "Monstrous Bonesword and Lash Whip: Monstrous bonesword and lash whip",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
+              "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
+              "monstrous-bonesword-and-lash-whip-monstrous-scything-talons"
+            ]
+          },
+          {
+            "id": "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
+            "description": "Monstrous Bonesword and Lash Whip: Heavy venom cannon",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
+              "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
+              "monstrous-bonesword-and-lash-whip-monstrous-scything-talons"
+            ]
+          },
+          {
+            "id": "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
+            "description": "Monstrous Bonesword and Lash Whip: Stranglethorn cannon",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
+              "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
+              "monstrous-bonesword-and-lash-whip-monstrous-scything-talons"
+            ]
+          },
+          {
+            "id": "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
+            "description": "Monstrous Bonesword and Lash Whip: Monstrous scything talons",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
+              "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
+              "monstrous-bonesword-and-lash-whip-stranglethorn-cannon"
+            ]
+          },
+          {
+            "id": "monstrous-scything-talons-monstrous-scything-talons",
+            "description": "Monstrous Scything Talons: Monstrous scything talons",
+            "exclusiveWith": [
+              "monstrous-scything-talons-stranglethorn-cannon",
+              "monstrous-scything-talons-heavy-venom-cannon"
+            ]
+          },
+          {
+            "id": "monstrous-scything-talons-stranglethorn-cannon",
+            "description": "Monstrous Scything Talons: Stranglethorn cannon",
+            "exclusiveWith": [
+              "monstrous-scything-talons-monstrous-scything-talons",
+              "monstrous-scything-talons-heavy-venom-cannon"
+            ]
+          },
+          {
+            "id": "monstrous-scything-talons-heavy-venom-cannon",
+            "description": "Monstrous Scything Talons: Heavy venom cannon",
+            "exclusiveWith": [
+              "monstrous-scything-talons-monstrous-scything-talons",
+              "monstrous-scything-talons-stranglethorn-cannon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "monstrous-bonesword-and-lash-whip",
+          "monstrous-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -3263,7 +3286,9 @@
         "minQuantity": 10,
         "maxQuantity": 20,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hormagaunt-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -3664,7 +3689,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "prime-claws-and-talons"
+        ]
       },
       "ravener": {
         "id": "ravener",
@@ -3701,7 +3728,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "ravener-heavy-claws-and-talons"
+          "ravener-heavy-claws-and-talons",
+          "venom-bolt"
         ]
       }
     },
@@ -3793,7 +3821,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "lictor-claws-and-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -5022,7 +5052,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "grasping-tail"
+        ]
       }
     },
     "pointTiers": [
@@ -5131,23 +5163,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-psychic-overload",
-            "description": "Wargear: Psychic overload",
-            "exclusiveWith": [
-              "wargear-massive-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-massive-scything-talons",
-            "description": "Wargear: Massive scything talons",
-            "exclusiveWith": [
-              "wargear-psychic-overload"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "psychic-overload",
+          "massive-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -5237,23 +5257,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-distendible-jaw",
-            "description": "Wargear: Distendible jaw",
-            "exclusiveWith": [
-              "wargear-mawloc-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-mawloc-scything-talons",
-            "description": "Wargear: Mawloc scything talons",
-            "exclusiveWith": [
-              "wargear-distendible-jaw"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "distendible-jaw",
+          "mawloc-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -5576,7 +5584,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "piercing-claws-and-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -6258,23 +6268,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-psychic-scream",
-            "description": "Wargear: Psychic scream",
-            "exclusiveWith": [
-              "wargear-neurotyrant-claws-and-lashes"
-            ]
-          },
-          {
-            "id": "wargear-neurotyrant-claws-and-lashes",
-            "description": "Wargear: Neurotyrant claws and lashes",
-            "exclusiveWith": [
-              "wargear-psychic-scream"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "psychic-scream",
+          "neurotyrant-claws-and-lashes"
+        ]
       }
     },
     "pointTiers": [
@@ -6939,23 +6937,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-monstrous-scything-talons",
-            "description": "Wargear: Monstrous scything talons",
-            "exclusiveWith": [
-              "wargear-toxinjecter-harpoon"
-            ]
-          },
-          {
-            "id": "wargear-toxinjecter-harpoon",
-            "description": "Wargear: Toxinjecter harpoon",
-            "exclusiveWith": [
-              "wargear-monstrous-scything-talons"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "monstrous-scything-talons",
+          "toxinjecter-harpoon"
+        ]
       }
     },
     "pointTiers": [
@@ -7096,33 +7082,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-monstrous-rending-claws",
-            "description": "Wargear: Monstrous rending claws",
-            "exclusiveWith": [
-              "wargear-monstrous-scything-talons",
-              "wargear-psychic-tendril"
-            ]
-          },
-          {
-            "id": "wargear-monstrous-scything-talons",
-            "description": "Wargear: Monstrous scything talons",
-            "exclusiveWith": [
-              "wargear-monstrous-rending-claws",
-              "wargear-psychic-tendril"
-            ]
-          },
-          {
-            "id": "wargear-psychic-tendril",
-            "description": "Wargear: Psychic tendril",
-            "exclusiveWith": [
-              "wargear-monstrous-rending-claws",
-              "wargear-monstrous-scything-talons"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "monstrous-rending-claws",
+          "monstrous-scything-talons",
+          "psychic-tendril"
+        ]
       }
     },
     "pointTiers": [
@@ -7213,7 +7178,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "old-one-eyes-claws-and-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -7895,23 +7862,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-barbed-ovipositor",
-            "description": "Wargear: Barbed ovipositor",
-            "exclusiveWith": [
-              "wargear-clawed-limbs"
-            ]
-          },
-          {
-            "id": "wargear-clawed-limbs",
-            "description": "Wargear: Clawed limbs",
-            "exclusiveWith": [
-              "wargear-barbed-ovipositor"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "barbed-ovipositor",
+          "clawed-limbs"
+        ]
       }
     },
     "pointTiers": [
@@ -8571,23 +8526,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-psychoclastic-torrent",
-            "description": "Wargear: Psychoclastic torrent",
-            "exclusiveWith": [
-              "wargear-talons-and-betentacled-maw"
-            ]
-          },
-          {
-            "id": "wargear-talons-and-betentacled-maw",
-            "description": "Wargear: Talons and betentacled maw",
-            "exclusiveWith": [
-              "wargear-psychoclastic-torrent"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "psychoclastic-torrent",
+          "talons-and-betentacled-maw"
+        ]
       }
     },
     "pointTiers": [
@@ -8674,7 +8617,8 @@
         "maxQuantity": 3,
         "availableOptions": [],
         "equippedWargear": [
-          "chitin-barbed-limbs"
+          "chitin-barbed-limbs",
+          "flamespurt"
         ]
       }
     },
@@ -8748,7 +8692,9 @@
         "minQuantity": 5,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "ravener-claws-and-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -9017,23 +8963,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bio-plasmic-scream",
-            "description": "Wargear: Bio-plasmic scream",
-            "exclusiveWith": [
-              "wargear-screamer-killer-talons"
-            ]
-          },
-          {
-            "id": "wargear-screamer-killer-talons",
-            "description": "Wargear: Screamer-killer talons",
-            "exclusiveWith": [
-              "wargear-bio-plasmic-scream"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bio-plasmic-scream",
+          "screamer-killer-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -9116,23 +9050,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bio-acid-spray",
-            "description": "Wargear: Bio-acid spray",
-            "exclusiveWith": [
-              "wargear-hierodule-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-hierodule-scything-talons",
-            "description": "Wargear: Hierodule scything talons",
-            "exclusiveWith": [
-              "wargear-bio-acid-spray"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bio-acid-spray",
+          "hierodule-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -9215,7 +9137,9 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "claws-and-teeth"
+        ]
       },
       "sky-slasher-swarm-w-spinemaws": {
         "id": "sky-slasher-swarm-w-spinemaws",
@@ -9232,7 +9156,10 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "claws-and-teeth",
+          "spinemaws"
+        ]
       }
     },
     "pointTiers": [
@@ -9451,23 +9378,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-flensing-whips",
-            "description": "Wargear: Flensing whips",
-            "exclusiveWith": [
-              "wargear-sporocyst-bio-weapon"
-            ]
-          },
-          {
-            "id": "wargear-sporocyst-bio-weapon",
-            "description": "Wargear: Sporocyst bio-weapon",
-            "exclusiveWith": [
-              "wargear-flensing-whips"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "flensing-whips",
+          "sporocyst-bio-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -9666,7 +9581,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "chitinous-claws-and-teeth"
+          "chitinous-claws-and-teeth",
+          "shardlauncher"
         ]
       },
       "termagant-w-spike-rifle": {
@@ -9685,7 +9601,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "chitinous-claws-and-teeth"
+          "chitinous-claws-and-teeth",
+          "spike-rifle"
         ]
       },
       "termagant-w-strangleweb": {
@@ -9704,7 +9621,8 @@
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
-          "chitinous-claws-and-teeth"
+          "chitinous-claws-and-teeth",
+          "strangleweb"
         ]
       }
     },
@@ -10416,8 +10334,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "massive-scything-talons-massive-scything-talons",
+            "description": "Massive Scything Talons: Massive scything talons",
+            "exclusiveWith": [
+              "massive-scything-talons-massive-crushing-claws"
+            ]
+          },
+          {
+            "id": "massive-scything-talons-massive-crushing-claws",
+            "description": "Massive Scything Talons: Massive crushing claws",
+            "exclusiveWith": [
+              "massive-scything-talons-massive-scything-talons"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "stinger-salvoes",
+          "massive-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -10511,23 +10447,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-gaping-maw",
-            "description": "Wargear: Gaping maw",
-            "exclusiveWith": [
-              "wargear-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-scything-talons",
-            "description": "Wargear: Scything talons",
-            "exclusiveWith": [
-              "wargear-gaping-maw"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "gaping-maw",
+          "scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -10637,23 +10561,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bone-sabres",
-            "description": "Wargear: Bone Sabres",
-            "exclusiveWith": [
-              "wargear-synaptic-pulse"
-            ]
-          },
-          {
-            "id": "wargear-synaptic-pulse",
-            "description": "Wargear: Synaptic Pulse",
-            "exclusiveWith": [
-              "wargear-bone-sabres"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bone-sabres",
+          "synaptic-pulse"
+        ]
       }
     },
     "pointTiers": [
@@ -10734,7 +10646,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "massive-toxic-lashes"
+        ]
       }
     },
     "pointTiers": [
@@ -11403,23 +11317,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bio-electric-pulse",
-            "description": "Wargear: Bio-electric pulse",
-            "exclusiveWith": [
-              "wargear-trygon-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-trygon-scything-talons",
-            "description": "Wargear: Trygon scything talons",
-            "exclusiveWith": [
-              "wargear-bio-electric-pulse"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bio-electric-pulse",
+          "trygon-scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -12108,33 +12010,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-rending-claw",
-            "description": "Wargear: Rending claw",
-            "exclusiveWith": [
-              "wargear-lash-whip",
-              "wargear-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-lash-whip",
-            "description": "Wargear: Lash whip",
-            "exclusiveWith": [
-              "wargear-rending-claw",
-              "wargear-scything-talons"
-            ]
-          },
-          {
-            "id": "wargear-scything-talons",
-            "description": "Wargear: Scything talons",
-            "exclusiveWith": [
-              "wargear-rending-claw",
-              "wargear-lash-whip"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "rending-claw",
+          "lash-whip",
+          "scything-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -12602,23 +12483,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-flensing-whips",
-            "description": "Wargear: Flensing Whips",
-            "exclusiveWith": [
-              "wargear-tyrannocyte-bio-weapons"
-            ]
-          },
-          {
-            "id": "wargear-tyrannocyte-bio-weapons",
-            "description": "Wargear: Tyrannocyte Bio-weapons",
-            "exclusiveWith": [
-              "wargear-flensing-whips"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "flensing-whips",
+          "tyrannocyte-bio-weapons"
+        ]
       }
     },
     "pointTiers": [
@@ -12749,21 +12618,35 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-stinger-salvoes",
-            "description": "Wargear: Stinger salvoes",
+            "id": "fleshborer-hive-rupture-cannon",
+            "description": "Fleshborer Hive: Rupture cannon",
             "exclusiveWith": [
-              "wargear-powerful-limbs"
+              "fleshborer-hive-fleshborer-hive",
+              "fleshborer-hive-acid-spray"
             ]
           },
           {
-            "id": "wargear-powerful-limbs",
-            "description": "Wargear: Powerful limbs",
+            "id": "fleshborer-hive-fleshborer-hive",
+            "description": "Fleshborer Hive: Fleshborer hive",
             "exclusiveWith": [
-              "wargear-stinger-salvoes"
+              "fleshborer-hive-rupture-cannon",
+              "fleshborer-hive-acid-spray"
+            ]
+          },
+          {
+            "id": "fleshborer-hive-acid-spray",
+            "description": "Fleshborer Hive: Acid spray",
+            "exclusiveWith": [
+              "fleshborer-hive-rupture-cannon",
+              "fleshborer-hive-fleshborer-hive"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "stinger-salvoes",
+          "powerful-limbs",
+          "fleshborer-hive"
+        ]
       }
     },
     "pointTiers": [
@@ -12962,7 +12845,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "toxic-lashes"
+        ]
       }
     },
     "pointTiers": [
@@ -13051,7 +12936,9 @@
         "minQuantity": 3,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "leapers-talons"
+        ]
       }
     },
     "pointTiers": [
@@ -13780,8 +13667,48 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
+            "description": "Monstrous Bonesword and Lash Whip: Monstrous scything talons",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
+              "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
+            ]
+          },
+          {
+            "id": "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
+            "description": "Monstrous Bonesword and Lash Whip: Stranglethorn cannon",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
+              "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
+            ]
+          },
+          {
+            "id": "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
+            "description": "Monstrous Bonesword and Lash Whip: Heavy venom cannon",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
+              "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
+            ]
+          },
+          {
+            "id": "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
+            "description": "Monstrous Bonesword and Lash Whip: Monstrous bonesword and lash whip",
+            "exclusiveWith": [
+              "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
+              "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
+              "monstrous-bonesword-and-lash-whip-heavy-venom-cannon"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "tyrant-talons",
+          "monstrous-bonesword-and-lash-whip"
+        ]
       }
     },
     "pointTiers": [
@@ -14449,7 +14376,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "prime-talons"
+        ]
       }
     },
     "pointTiers": [

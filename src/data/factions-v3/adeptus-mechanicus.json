@@ -87,21 +87,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "replace-command-uplink-chaff-launcher",
+            "description": "Replace command uplink: Chaff Launcher",
             "exclusiveWith": [
-              "wargear-cognis-heavy-stubber-array"
+              "replace-command-uplink-command-uplink"
             ]
           },
           {
-            "id": "wargear-cognis-heavy-stubber-array",
-            "description": "Wargear: Cognis heavy stubber array",
+            "id": "replace-command-uplink-command-uplink",
+            "description": "Replace command uplink: Command Uplink",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "replace-command-uplink-chaff-launcher"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber-array",
+          "command-uplink"
+        ]
       }
     },
     "pointTiers": [
@@ -229,43 +233,27 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "replace-command-uplink-chaff-launcher",
+            "description": "Replace command uplink: Chaff Launcher",
             "exclusiveWith": [
-              "wargear-cognis-heavy-stubber",
-              "wargear-heavy-phosphor-blaster",
-              "wargear-twin-cognis-lascannon"
+              "replace-command-uplink-command-uplink"
             ]
           },
           {
-            "id": "wargear-cognis-heavy-stubber",
-            "description": "Wargear: Cognis heavy stubber",
+            "id": "replace-command-uplink-command-uplink",
+            "description": "Replace command uplink: Command Uplink",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-heavy-phosphor-blaster",
-              "wargear-twin-cognis-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-heavy-phosphor-blaster",
-            "description": "Wargear: Heavy phosphor blaster",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-cognis-heavy-stubber",
-              "wargear-twin-cognis-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-cognis-lascannon",
-            "description": "Wargear: Twin cognis lascannon",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-cognis-heavy-stubber",
-              "wargear-heavy-phosphor-blaster"
+              "replace-command-uplink-chaff-launcher"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber",
+          "heavy-phosphor-blaster",
+          "twin-cognis-lascannon",
+          "command-uplink"
+        ]
       }
     },
     "pointTiers": [
@@ -369,21 +357,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "replace-command-uplink-chaff-launcher",
+            "description": "Replace command uplink: Chaff Launcher",
             "exclusiveWith": [
-              "wargear-cognis-heavy-stubber-array"
+              "replace-command-uplink-command-uplink"
             ]
           },
           {
-            "id": "wargear-cognis-heavy-stubber-array",
-            "description": "Wargear: Cognis heavy stubber array",
+            "id": "replace-command-uplink-command-uplink",
+            "description": "Replace command uplink: Command Uplink",
             "exclusiveWith": [
-              "wargear-armoured-hull"
+              "replace-command-uplink-chaff-launcher"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber-array",
+          "command-uplink"
+        ]
       }
     },
     "pointTiers": [
@@ -510,7 +502,12 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arc-scourge",
+          "cawls-omnissian-axe",
+          "mechadendrite-hive",
+          "solar-atomiser"
+        ]
       }
     },
     "pointTiers": [
@@ -1161,7 +1158,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "electrostatic-gauntlets"
+        ]
       }
     },
     "pointTiers": [
@@ -1545,23 +1544,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-power-fist"
-            ]
-          },
-          {
-            "id": "wargear-power-fist",
-            "description": "Wargear: Power fist",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "mechanicus-pistol",
+          "power-fist"
+        ]
       }
     },
     "pointTiers": [
@@ -1638,7 +1625,9 @@
         "minQuantity": 5,
         "maxQuantity": 10,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "electroleech-stave"
+        ]
       }
     },
     "pointTiers": [
@@ -2631,23 +2620,11 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-ironstrider-feet",
-            "description": "Wargear: Ironstrider feet",
-            "exclusiveWith": [
-              "wargear-twin-cognis-autocannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-cognis-autocannon",
-            "description": "Wargear: Twin cognis autocannon",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "ironstrider-feet",
+          "twin-cognis-autocannon"
+        ]
       },
       "ironstrider-ballistarius-twin-cognis-lascannon": {
         "id": "ironstrider-ballistarius-twin-cognis-lascannon",
@@ -2663,23 +2640,11 @@
         },
         "minQuantity": 0,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-ironstrider-feet",
-            "description": "Wargear: Ironstrider feet",
-            "exclusiveWith": [
-              "wargear-twin-cognis-lascannon"
-            ]
-          },
-          {
-            "id": "wargear-twin-cognis-lascannon",
-            "description": "Wargear: Twin cognis lascannon",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "ironstrider-feet",
+          "twin-cognis-lascannon"
+        ]
       }
     },
     "pointTiers": [
@@ -2855,8 +2820,50 @@
         },
         "minQuantity": 2,
         "maxQuantity": 4,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "arm-weapons-twin-kastelan-phosphor-blaster-and-ccw",
+            "description": "Arm weapons: Twin Kastelan phosphor blaster and CCW",
+            "exclusiveWith": [
+              "arm-weapons-twin-kastelan-fist",
+              "arm-weapons-kastelan-phosphor-blaster-kastelan-fist"
+            ]
+          },
+          {
+            "id": "arm-weapons-twin-kastelan-fist",
+            "description": "Arm weapons: Twin Kastelan fist",
+            "exclusiveWith": [
+              "arm-weapons-twin-kastelan-phosphor-blaster-and-ccw",
+              "arm-weapons-kastelan-phosphor-blaster-kastelan-fist"
+            ]
+          },
+          {
+            "id": "arm-weapons-kastelan-phosphor-blaster-kastelan-fist",
+            "description": "Arm weapons: Kastelan phosphor blaster & Kastelan fist",
+            "exclusiveWith": [
+              "arm-weapons-twin-kastelan-phosphor-blaster-and-ccw",
+              "arm-weapons-twin-kastelan-fist"
+            ]
+          },
+          {
+            "id": "shoulder-mount-incendine-combustor",
+            "description": "Shoulder mount: Incendine combustor",
+            "exclusiveWith": [
+              "shoulder-mount-heavy-phosphor-blaster"
+            ]
+          },
+          {
+            "id": "shoulder-mount-heavy-phosphor-blaster",
+            "description": "Shoulder mount: Heavy phosphor blaster",
+            "exclusiveWith": [
+              "shoulder-mount-incendine-combustor"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "twin-kastelan-fist",
+          "incendine-combustor"
+        ]
       }
     },
     "pointTiers": [
@@ -2977,7 +2984,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arc-claw",
+          "heavy-arc-rifle"
+        ]
       },
       "kataphron-breacher-heavy-arc-rifle-hydraulic-claw": {
         "id": "kataphron-breacher-heavy-arc-rifle-hydraulic-claw",
@@ -2994,7 +3004,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hydraulic-claw",
+          "heavy-arc-rifle"
+        ]
       },
       "kataphron-breacher-torsion-cannon-arc-claw": {
         "id": "kataphron-breacher-torsion-cannon-arc-claw",
@@ -3011,7 +3024,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arc-claw",
+          "torsion-cannon"
+        ]
       },
       "kataphron-breacher-torsion-cannon-hydraulic-claw": {
         "id": "kataphron-breacher-torsion-cannon-hydraulic-claw",
@@ -3028,7 +3044,10 @@
         "minQuantity": 0,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "hydraulic-claw",
+          "torsion-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -3180,7 +3199,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-grav-cannon",
+          "cognis-flamer",
+          "close-combat-weapon"
+        ]
       },
       "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": {
         "id": "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster",
@@ -3197,7 +3220,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "heavy-grav-cannon",
+          "phosphor-blaster",
+          "close-combat-weapon"
+        ]
       },
       "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": {
         "id": "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster",
@@ -3214,7 +3241,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "phosphor-blaster",
+          "close-combat-weapon",
+          "kataphron-plasma-culverin"
+        ]
       },
       "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer": {
         "id": "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer",
@@ -3231,7 +3262,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "cognis-flamer",
+          "kataphron-plasma-culverin"
+        ]
       }
     },
     "pointTiers": [
@@ -4009,29 +4044,54 @@
           {
             "id": "wargear-broad-spectrum-data-tether",
             "description": "Wargear: Broad spectrum data-tether",
-            "exclusiveWith": [
-              "wargear-cognis-heavy-stubber",
-              "wargear-dunecrawler-legs"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-cognis-heavy-stubber",
             "description": "Wargear: Cognis heavy stubber",
+            "exclusiveWith": []
+          },
+          {
+            "id": "replace-eradication-beamer-eradication-beamer",
+            "description": "Replace eradication beamer: Eradication beamer",
             "exclusiveWith": [
-              "wargear-broad-spectrum-data-tether",
-              "wargear-dunecrawler-legs"
+              "replace-eradication-beamer-daedalus-missile-launcher-icarus-array",
+              "replace-eradication-beamer-neutron-laser-cognis-heavy-stubber",
+              "replace-eradication-beamer-twin-onager-heavy-phosphor-blaster"
             ]
           },
           {
-            "id": "wargear-dunecrawler-legs",
-            "description": "Wargear: Dunecrawler legs",
+            "id": "replace-eradication-beamer-daedalus-missile-launcher-icarus-array",
+            "description": "Replace eradication beamer: Daedalus missile launcher & Icarus array",
             "exclusiveWith": [
-              "wargear-broad-spectrum-data-tether",
-              "wargear-cognis-heavy-stubber"
+              "replace-eradication-beamer-eradication-beamer",
+              "replace-eradication-beamer-neutron-laser-cognis-heavy-stubber",
+              "replace-eradication-beamer-twin-onager-heavy-phosphor-blaster"
+            ]
+          },
+          {
+            "id": "replace-eradication-beamer-neutron-laser-cognis-heavy-stubber",
+            "description": "Replace eradication beamer: Neutron laser & Cognis heavy stubber",
+            "exclusiveWith": [
+              "replace-eradication-beamer-eradication-beamer",
+              "replace-eradication-beamer-daedalus-missile-launcher-icarus-array",
+              "replace-eradication-beamer-twin-onager-heavy-phosphor-blaster"
+            ]
+          },
+          {
+            "id": "replace-eradication-beamer-twin-onager-heavy-phosphor-blaster",
+            "description": "Replace eradication beamer: Twin Onager heavy phosphor blaster",
+            "exclusiveWith": [
+              "replace-eradication-beamer-eradication-beamer",
+              "replace-eradication-beamer-daedalus-missile-launcher-icarus-array",
+              "replace-eradication-beamer-neutron-laser-cognis-heavy-stubber"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "dunecrawler-legs",
+          "eradication-beamer"
+        ]
       }
     },
     "pointTiers": [
@@ -4146,7 +4206,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flechette-blaster",
+          "taser-goad"
+        ]
       },
       "pteraxii-skystalkers": {
         "id": "pteraxii-skystalkers",
@@ -4163,7 +4226,10 @@
         "minQuantity": 4,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "flechette-carbine"
+        ]
       }
     },
     "pointTiers": [
@@ -4288,7 +4354,11 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flechette-blaster",
+          "taser-goad",
+          "pteraxii-talons"
+        ]
       },
       "pteraxii-sterylizors": {
         "id": "pteraxii-sterylizors",
@@ -4305,7 +4375,10 @@
         "minQuantity": 4,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "pteraxii-talons",
+          "phosphor-torch"
+        ]
       }
     },
     "pointTiers": [
@@ -4460,7 +4533,9 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arc-lance"
+        ]
       },
       "secutarii-hoplite-w-data-tether": {
         "id": "secutarii-hoplite-w-data-tether",
@@ -4477,7 +4552,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arc-lance"
+        ]
       },
       "secutarii-hoplite-w-omnispex": {
         "id": "secutarii-hoplite-w-omnispex",
@@ -4494,7 +4571,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "arc-lance"
+        ]
       }
     },
     "pointTiers": [
@@ -4660,6 +4739,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "galvanic-caster"
         ]
       },
@@ -4678,7 +4758,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "galvanic-caster",
+          "close-combat-weapon"
+        ]
       },
       "secutarii-peltast-w-data-tether": {
         "id": "secutarii-peltast-w-data-tether",
@@ -4695,7 +4778,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "galvanic-caster",
+          "close-combat-weapon"
+        ]
       },
       "secutarii-peltast-w-omnispex": {
         "id": "secutarii-peltast-w-omnispex",
@@ -4712,7 +4798,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "galvanic-caster",
+          "close-combat-weapon"
+        ]
       }
     },
     "pointTiers": [
@@ -4833,7 +4922,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "mechanicus-pistol"
+          "mechanicus-pistol",
+          "galvanic-carbine",
+          "cavalry-sabre-clawed-limbs"
         ]
       },
       "serberys-raider": {
@@ -4851,7 +4942,10 @@
         "minQuantity": 1,
         "maxQuantity": 5,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cavalry-sabre-clawed-limbs",
+          "galvanic-carbine"
+        ]
       },
       "serberys-raider-w-data-tether": {
         "id": "serberys-raider-w-data-tether",
@@ -4868,7 +4962,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "cavalry-sabre-clawed-limbs",
+          "galvanic-carbine"
+        ]
       }
     },
     "pointTiers": [
@@ -5026,7 +5123,10 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "mechanicus-pistol"
+          "mechanicus-pistol",
+          "sulphur-breath",
+          "cavalry-arc-maul",
+          "clawed-limbs"
         ]
       },
       "serberys-sulphurhound-twin-phosphor-pistols": {
@@ -5044,7 +5144,11 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "sulphur-breath",
+          "clawed-limbs",
+          "phosphor-pistol"
+        ]
       },
       "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol": {
         "id": "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol",
@@ -5061,7 +5165,12 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "sulphur-breath",
+          "phosphor-blast-carbine",
+          "phosphor-pistol",
+          "clawed-limbs"
+        ]
       }
     },
     "pointTiers": [
@@ -5238,7 +5347,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mechanicus-pistol",
+          "dataspikes"
+        ]
       },
       "gun-servitor-w-heavy-arc-rifle": {
         "id": "gun-servitor-w-heavy-arc-rifle",
@@ -5255,7 +5367,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servo-claw",
+          "heavy-arc-rifle"
+        ]
       },
       "gun-servitor-w-heavy-bolter": {
         "id": "gun-servitor-w-heavy-bolter",
@@ -5272,7 +5387,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servo-claw",
+          "heavy-bolter"
+        ]
       },
       "combat-servitor-w-incendine-igniter": {
         "id": "combat-servitor-w-incendine-igniter",
@@ -5289,7 +5407,10 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servo-claw",
+          "incendine-igniter"
+        ]
       },
       "combat-servitor-w-meltagun": {
         "id": "combat-servitor-w-meltagun",
@@ -5306,7 +5427,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servo-claw",
+          "meltagun"
+        ]
       },
       "combat-servitor-w-phophor-blaster": {
         "id": "combat-servitor-w-phophor-blaster",
@@ -5323,7 +5447,10 @@
         "minQuantity": 2,
         "maxQuantity": 6,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servo-claw",
+          "phosphor-blaster"
+        ]
       }
     },
     "pointTiers": [
@@ -5476,7 +5603,9 @@
         "minQuantity": 2,
         "maxQuantity": 4,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servitors-servo-arm"
+        ]
       },
       "servitor-with-heavy-bolter": {
         "id": "servitor-with-heavy-bolter",
@@ -5493,7 +5622,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servitors-tools",
+          "heavy-bolter"
+        ]
       },
       "servitor-with-multi-melta": {
         "id": "servitor-with-multi-melta",
@@ -5510,7 +5642,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servitors-tools",
+          "multi-melta"
+        ]
       },
       "servitor-with-plasma-cannon": {
         "id": "servitor-with-plasma-cannon",
@@ -5527,7 +5662,10 @@
         "minQuantity": 0,
         "maxQuantity": 2,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "servitors-tools",
+          "plasma-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -5651,7 +5789,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "power-weapon",
+          "stubcarbine"
+        ]
       },
       "sicarian-infiltrator-taser-goad-flechette-blaster": {
         "id": "sicarian-infiltrator-taser-goad-flechette-blaster",
@@ -5668,7 +5809,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "flechette-blaster",
+          "taser-goad"
+        ]
       },
       "sicarian-infiltrator-princeps-power-weapon-stub-carbine": {
         "id": "sicarian-infiltrator-princeps-power-weapon-stub-carbine",
@@ -5685,7 +5829,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "power-weapon",
+          "stubcarbine"
+        ]
       },
       "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": {
         "id": "sicarian-infiltrator-princeps-taser-goad-flechette-blaster",
@@ -5702,7 +5849,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "taser-goad",
+          "flechette-blaster"
+        ]
       }
     },
     "pointTiers": [
@@ -5814,7 +5964,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "transonic-razor-chordclaw"
+        ]
       },
       "sicarian-ruststalker-transonic-blades": {
         "id": "sicarian-ruststalker-transonic-blades",
@@ -5831,7 +5983,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "transonic-blades"
+        ]
       },
       "sicarian-ruststalker-princeps-transonic-blades-chordclaw": {
         "id": "sicarian-ruststalker-princeps-transonic-blades-chordclaw",
@@ -5848,7 +6002,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "transonic-blades-chordclaw"
+        ]
       },
       "sicarian-ruststalker-princeps-transonic-razor-chordclaw": {
         "id": "sicarian-ruststalker-princeps-transonic-razor-chordclaw",
@@ -5865,7 +6021,9 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "transonic-razor-chordclaw"
+        ]
       }
     },
     "pointTiers": [
@@ -6250,23 +6408,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-control-stave"
-            ]
-          },
-          {
-            "id": "wargear-control-stave",
-            "description": "Wargear: Control stave",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "mechanicus-pistol",
+          "control-stave"
+        ]
       }
     },
     "pointTiers": [
@@ -6461,6 +6607,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "galvanic-rifle"
         ]
       },
@@ -6479,7 +6626,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "transuranic-arquebus"
+        ]
       },
       "skitarii-ranger-w-arc-rifle": {
         "id": "skitarii-ranger-w-arc-rifle",
@@ -6496,7 +6646,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "arc-rifle"
+        ]
       },
       "skitarii-ranger-w-plasma-caliver": {
         "id": "skitarii-ranger-w-plasma-caliver",
@@ -6513,7 +6666,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "plasma-caliver"
+        ]
       },
       "skitarii-ranger-w-galvanic-rifle": {
         "id": "skitarii-ranger-w-galvanic-rifle",
@@ -6530,7 +6686,10 @@
         "minQuantity": 5,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "galvanic-rifle"
+        ]
       },
       "skitarii-ranger-w-data-tether": {
         "id": "skitarii-ranger-w-data-tether",
@@ -6547,7 +6706,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "galvanic-rifle"
+        ]
       },
       "skitarii-ranger-w-omnispex": {
         "id": "skitarii-ranger-w-omnispex",
@@ -6564,7 +6726,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "galvanic-rifle"
+        ]
       }
     },
     "pointTiers": [
@@ -6763,6 +6928,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "radium-carbine"
         ]
       },
@@ -6781,7 +6947,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "transuranic-arquebus"
+        ]
       },
       "skitarii-vanguard-w-arc-rifle": {
         "id": "skitarii-vanguard-w-arc-rifle",
@@ -6798,7 +6967,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "arc-rifle"
+        ]
       },
       "skitarii-vanguard-w-plasma-caliver": {
         "id": "skitarii-vanguard-w-plasma-caliver",
@@ -6815,7 +6987,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "plasma-caliver"
+        ]
       },
       "skitarii-vanguard-w-radium-carbine": {
         "id": "skitarii-vanguard-w-radium-carbine",
@@ -6832,7 +7007,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "radium-carbine"
+        ]
       },
       "skitarii-vanguard-w-data-tether": {
         "id": "skitarii-vanguard-w-data-tether",
@@ -6849,7 +7027,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "radium-carbine"
+        ]
       },
       "skitarii-vanguard-w-omnispex": {
         "id": "skitarii-vanguard-w-omnispex",
@@ -6866,7 +7047,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "radium-carbine"
+        ]
       }
     },
     "pointTiers": [
@@ -7008,31 +7192,26 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
+            "id": "equipped-with-belleros-energy-cannon",
+            "description": "equipped with: Belleros energy cannon",
             "exclusiveWith": [
-              "wargear-cognis-heavy-stubber",
-              "wargear-disruptor-missile-launcher"
+              "equipped-with-ferrumite-cannon"
             ]
           },
           {
-            "id": "wargear-cognis-heavy-stubber",
-            "description": "Wargear: Cognis heavy stubber",
+            "id": "equipped-with-ferrumite-cannon",
+            "description": "equipped with: Ferrumite cannon",
             "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-disruptor-missile-launcher"
-            ]
-          },
-          {
-            "id": "wargear-disruptor-missile-launcher",
-            "description": "Wargear: Disruptor missile launcher",
-            "exclusiveWith": [
-              "wargear-armoured-hull",
-              "wargear-cognis-heavy-stubber"
+              "equipped-with-belleros-energy-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber",
+          "disruptor-missile-launcher",
+          "belleros-energy-cannon"
+        ]
       }
     },
     "pointTiers": [
@@ -7126,23 +7305,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-armoured-hull",
-            "description": "Wargear: Armoured hull",
-            "exclusiveWith": [
-              "wargear-cognis-heavy-stubber-array"
-            ]
-          },
-          {
-            "id": "wargear-cognis-heavy-stubber-array",
-            "description": "Wargear: Cognis heavy stubber array",
-            "exclusiveWith": [
-              "wargear-armoured-hull"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "armoured-hull",
+          "cognis-heavy-stubber-array"
+        ]
       }
     },
     "pointTiers": [
@@ -7255,33 +7422,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-ironstrider-feet",
-            "description": "Wargear: Ironstrider feet",
-            "exclusiveWith": [
-              "wargear-phosphor-serpenta",
-              "wargear-radium-jezzail"
-            ]
-          },
-          {
-            "id": "wargear-phosphor-serpenta",
-            "description": "Wargear: Phosphor serpenta",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet",
-              "wargear-radium-jezzail"
-            ]
-          },
-          {
-            "id": "wargear-radium-jezzail",
-            "description": "Wargear: Radium jezzail",
-            "exclusiveWith": [
-              "wargear-ironstrider-feet",
-              "wargear-phosphor-serpenta"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "ironstrider-feet",
+          "phosphor-serpenta",
+          "radium-jezzail"
+        ]
       }
     },
     "pointTiers": [
@@ -7394,23 +7540,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 3,
-        "availableOptions": [
-          {
-            "id": "wargear-phosphor-serpenta",
-            "description": "Wargear: Phosphor serpenta",
-            "exclusiveWith": [
-              "wargear-taser-lance"
-            ]
-          },
-          {
-            "id": "wargear-taser-lance",
-            "description": "Wargear: Taser lance",
-            "exclusiveWith": [
-              "wargear-phosphor-serpenta"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "phosphor-serpenta",
+          "taser-lance"
+        ]
       }
     },
     "pointTiers": [
@@ -7847,21 +7981,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
+            "id": "replace-radium-jezzail-radium-jezzail",
+            "description": "Replace Radium Jezzail: Radium Jezzail",
             "exclusiveWith": [
-              "wargear-sydonian-feet"
+              "replace-radium-jezzail-skatros-transuranic-arquebus"
             ]
           },
           {
-            "id": "wargear-sydonian-feet",
-            "description": "Wargear: Sydonian Feet",
+            "id": "replace-radium-jezzail-skatros-transuranic-arquebus",
+            "description": "Replace Radium Jezzail: Skatros transuranic arquebus",
             "exclusiveWith": [
-              "wargear-mechanicus-pistol"
+              "replace-radium-jezzail-radium-jezzail"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "mechanicus-pistol",
+          "sydonian-feet",
+          "radium-jezzail"
+        ]
       }
     },
     "pointTiers": [
@@ -8295,8 +8433,41 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-macrostubber-macrostubber",
+            "description": "Replace macrostubber: Macrostubber",
+            "exclusiveWith": [
+              "replace-macrostubber-phosphor-serpenta"
+            ]
+          },
+          {
+            "id": "replace-macrostubber-phosphor-serpenta",
+            "description": "Replace macrostubber: Phosphor serpenta",
+            "exclusiveWith": [
+              "replace-macrostubber-macrostubber"
+            ]
+          },
+          {
+            "id": "replace-volkite-blaster-eradication-ray",
+            "description": "Replace volkite blaster: Eradication ray",
+            "exclusiveWith": [
+              "replace-volkite-blaster-volkite-blaster"
+            ]
+          },
+          {
+            "id": "replace-volkite-blaster-volkite-blaster",
+            "description": "Replace volkite blaster: Volkite blaster",
+            "exclusiveWith": [
+              "replace-volkite-blaster-eradication-ray"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "omnissian-axe",
+          "macrostubber",
+          "volkite-blaster"
+        ]
       }
     },
     "pointTiers": [
@@ -8696,33 +8867,12 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-servo-arm",
-              "wargear-omnissian-axe"
-            ]
-          },
-          {
-            "id": "wargear-servo-arm",
-            "description": "Wargear: Servo arm",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol",
-              "wargear-omnissian-axe"
-            ]
-          },
-          {
-            "id": "wargear-omnissian-axe",
-            "description": "Wargear: Omnissian axe",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol",
-              "wargear-servo-arm"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "mechanicus-pistol",
+          "servo-arm",
+          "omnissian-axe"
+        ]
       }
     },
     "pointTiers": [
@@ -9117,8 +9267,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-magnarail-lance-magnarail-lance",
+            "description": "Replace magnarail lance: Magnarail lance",
+            "exclusiveWith": [
+              "replace-magnarail-lance-transonic-cannon"
+            ]
+          },
+          {
+            "id": "replace-magnarail-lance-transonic-cannon",
+            "description": "Replace magnarail lance: Transonic cannon",
+            "exclusiveWith": [
+              "replace-magnarail-lance-magnarail-lance"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "omnissian-staff",
+          "magnarail-lance"
+        ]
       }
     },
     "pointTiers": [
@@ -9503,23 +9671,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-servo-arc-claw"
-            ]
-          },
-          {
-            "id": "wargear-servo-arc-claw",
-            "description": "Wargear: Servo-arc claw",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "mechanicus-pistol",
+          "servo-arc-claw"
+        ]
       }
     },
     "pointTiers": [
@@ -9658,21 +9814,35 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-termite-drill",
-            "description": "Wargear: Termite drill",
+            "id": "equipped-with-combi-bolters",
+            "description": "equipped with: Combi bolters",
             "exclusiveWith": [
-              "wargear-termite-melta-cutter"
+              "equipped-with-heavy-flamers",
+              "equipped-with-twin-volkite-chargers"
             ]
           },
           {
-            "id": "wargear-termite-melta-cutter",
-            "description": "Wargear: Termite melta cutter",
+            "id": "equipped-with-heavy-flamers",
+            "description": "equipped with: Heavy flamers",
             "exclusiveWith": [
-              "wargear-termite-drill"
+              "equipped-with-combi-bolters",
+              "equipped-with-twin-volkite-chargers"
+            ]
+          },
+          {
+            "id": "equipped-with-twin-volkite-chargers",
+            "description": "equipped with: Twin volkite chargers",
+            "exclusiveWith": [
+              "equipped-with-combi-bolters",
+              "equipped-with-heavy-flamers"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "termite-drill",
+          "termite-melta-cutter",
+          "combi-bolters"
+        ]
       }
     },
     "pointTiers": [
@@ -9804,7 +9974,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "rod-of-the-war-forge",
+          "jericho-class-conversion-resonator"
+        ]
       }
     },
     "pointTiers": [

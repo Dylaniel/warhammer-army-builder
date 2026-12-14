@@ -728,15 +728,125 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
   return entries;
 };
 
+const hasWeaponProfile = (index: SourceIndex, node: XmlNode): boolean =>
+  profilesOf(node, RANGED_PROFILE, index).length > 0 || profilesOf(node, MELEE_PROFILE, index).length > 0;
+
+/**
+ * The selectionEntryGroups that carry a model's wargear choices: the model's own
+ * groups, plus any groups nested inside them. BSData often wraps the real swap
+ * groups in a single container group called "Wargear" (Dreadnought, Big Mek,
+ * Catacomb Command Barge), so reading only the direct children misses them.
+ * A group-type entryLink directly on the model is followed only when every
+ * entry of its target is a weapon (the shared "Replace Pistol" group); other
+ * shared groups are libraries (Enhancements, Crusade) that are not wargear.
+ */
+const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): XmlNode[] => {
+  const out: XmlNode[] = [];
+  const seenIds = new Set<string>();
+  const push = (group: XmlNode): boolean => {
+    const id = attr(group, 'id');
+    if (id !== undefined) {
+      if (seenIds.has(id)) return false;
+      seenIds.add(id);
+    }
+    out.push(group);
+    return true;
+  };
+  const visit = (node: XmlNode): void => {
+    const groups = listOf(node, 'selectionEntryGroups', 'selectionEntryGroup');
+    for (let i = 0; i < groups.length; i += 1) {
+      const groupName = attr(groups[i], 'name');
+      if (groupName !== undefined && META_SUBTREES.indexOf(groupName) !== -1) continue;
+      if (push(groups[i])) visit(groups[i]);
+    }
+  };
+  visit(modelNode);
+  // A model may also link straight to a shared selection group (Death Company
+  // Marine w/ Eviscerator links "Replace Pistol"). Only links on the model itself
+  // whose entries are weapons count: the other shared groups are libraries
+  // (Enhancements, Warlord Traits, Crusade) that are not wargear.
+  const links = listOf(modelNode, 'entryLinks', 'entryLink');
+  for (let i = 0; i < links.length; i += 1) {
+    if (attr(links[i], 'type') !== 'selectionEntryGroup') continue;
+    const linkName = attr(links[i], 'name');
+    if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
+    const target = resolve(index, attr(links[i], 'targetId'));
+    if (target === undefined) continue;
+    const entries = containerEntriesOf(target);
+    let weapons = 0;
+    for (let e = 0; e < entries.length; e += 1) {
+      const entryTarget = resolve(index, attr(entries[e], 'targetId')) || entries[e];
+      if (hasWeaponProfile(index, entryTarget)) weapons += 1;
+    }
+    if (entries.length === 0 || weapons !== entries.length) continue;
+    if (push(target)) visit(target);
+  }
+  return out;
+};
+
+/**
+ * A group with no selection cap of its own is not a pick-one choice, whether or
+ * not it nests other groups: each direct entry is judged on its own limits (see
+ * classifyContainerEntry). Only a group with its own max keeps mutual exclusivity.
+ */
+const isPerEntryGroup = (group: XmlNode): boolean => selectionBounds(group).max === undefined;
+
+/** Direct links and inline entries of a container group. */
+const containerEntriesOf = (group: XmlNode): XmlNode[] =>
+  listOf(group, 'entryLinks', 'entryLink').concat(listOf(group, 'selectionEntries', 'selectionEntry'));
+
+/**
+ * What a direct entry of a container group ("Wargear") is. Container entries are
+ * not alternatives to each other, so each is judged on its own limits. BSData
+ * often puts min/max on the linked target rather than on the link, so the link's
+ * own limits win and the target's fill in whatever the link leaves unset.
+ *  - 'equipped': required (min >= 1), or carrying a weapon profile with no limits
+ *    at all (Havoc launcher, Armoured tracks, Armoured hull): part of the default
+ *    loadout. The profile may come from the entry, its link target or an infoLink.
+ *  - 'option': capped by a max and not required (Storm bolter 0-1), or a linked
+ *    group such as "Drones (0-2)": an optional addition.
+ *  - 'skip': unconstrained gear with no weapon profile (a rules-only upgrade),
+ *    which is neither a choice nor a weapon, so it is left out, not invented.
+ */
+const classifyContainerEntry = (index: SourceIndex, node: XmlNode): 'equipped' | 'option' | 'skip' => {
+  const targetId = attr(node, 'targetId');
+  const target = targetId === undefined ? node : resolve(index, targetId);
+  if (target === undefined) return 'skip';
+  if (attr(node, 'type') === 'selectionEntryGroup') return 'option';
+  const own = selectionBounds(node);
+  const inherited: Bounds = target === node ? {} : selectionBounds(target);
+  const min = own.min !== undefined ? own.min : inherited.min;
+  const max = own.max !== undefined ? own.max : inherited.max;
+  if (min !== undefined && min > 0) return 'equipped';
+  if (max !== undefined) return 'option';
+  return hasWeaponProfile(index, target) ? 'equipped' : 'skip';
+};
+
 const buildWargearOptions = (index: SourceIndex, modelNode: XmlNode, diagnostics: RunDiagnostics): WargearOption[] => {
   const options: WargearOption[] = [];
   const used = new Set<string>();
-  const groups = listOf(modelNode, 'selectionEntryGroups', 'selectionEntryGroup');
+  const groups = wargearGroupsOf(index, modelNode);
 
   for (let g = 0; g < groups.length; g += 1) {
     const group = groups[g];
     const groupName = attr(group, 'name') || 'Options';
-    if (META_SUBTREES.indexOf(groupName) !== -1) continue;
+    if (isPerEntryGroup(group)) {
+      // Entries of a group with no cap of its own are not alternatives to one another (see
+      // classifyContainerEntry): only the optional ones become options, with
+      // nothing excluded.
+      const entries = containerEntriesOf(group);
+      for (let i = 0; i < entries.length; i += 1) {
+        const name = attr(entries[i], 'name');
+        if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
+        if (classifyContainerEntry(index, entries[i]) !== 'option') continue;
+        options.push({
+          id: uniqueId(slug(groupName + '-' + name), used),
+          description: groupName + ': ' + name,
+          exclusiveWith: [],
+        });
+      }
+      continue;
+    }
 
     const choiceNames: string[] = [];
     const links = listOf(group, 'entryLinks', 'entryLink');
@@ -769,24 +879,76 @@ const buildWargearOptions = (index: SourceIndex, modelNode: XmlNode, diagnostics
 /** Weapons the source marks as always-present on this model (min == max == 1 links). */
 const buildEquippedWargear = (index: SourceIndex, modelNode: XmlNode): string[] => {
   const out: string[] = [];
-  const links = listOf(modelNode, 'entryLinks', 'entryLink');
-  for (let i = 0; i < links.length; i += 1) {
-    const link = links[i];
-    const name = attr(link, 'name');
-    if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
-    const bounds = selectionBounds(link);
-    if (bounds.min === undefined || bounds.min < 1) continue;
-    const target = resolve(index, attr(link, 'targetId'));
-    if (target === undefined) continue;
+  const add = (name: string): void => {
     if (out.indexOf(slug(name)) === -1) out.push(slug(name));
-  }
-  const groups = listOf(modelNode, 'selectionEntryGroups', 'selectionEntryGroup');
+  };
+  const addMandatoryLinks = (holder: XmlNode): void => {
+    const links = listOf(holder, 'entryLinks', 'entryLink');
+    for (let i = 0; i < links.length; i += 1) {
+      const link = links[i];
+      const name = attr(link, 'name');
+      if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
+      // A linked selection group is a choice, not an item (see wargearGroupsOf).
+      if (attr(link, 'type') === 'selectionEntryGroup') continue;
+      const target = resolve(index, attr(link, 'targetId'));
+      if (target === undefined) continue;
+      // Link bounds win; the shared target's fill in what the link leaves unset.
+      const own = selectionBounds(link);
+      const min = own.min !== undefined ? own.min : selectionBounds(target).min;
+      if (min === undefined || min < 1) continue;
+      add(name);
+    }
+  };
+  /** Inline entries that must be taken at least once and carry a weapon profile. */
+  const addMandatoryWeapons = (holder: XmlNode): void => {
+    const entries = listOf(holder, 'selectionEntries', 'selectionEntry');
+    for (let i = 0; i < entries.length; i += 1) {
+      const name = attr(entries[i], 'name');
+      if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
+      const bounds = selectionBounds(entries[i]);
+      if (bounds.min === undefined || bounds.min < 1) continue;
+      if (hasWeaponProfile(index, entries[i])) add(name);
+    }
+  };
+  /**
+   * Weapon links with no constraints at all on a model entry: BSData's way of
+   * saying "this model variant carries it" (Canoptek Wraith w/ claws and beamer).
+   * Optional extras always have a max, so they are not matched.
+   */
+  const addUnconstrainedWeaponLinks = (holder: XmlNode): void => {
+    const links = listOf(holder, 'entryLinks', 'entryLink');
+    for (let i = 0; i < links.length; i += 1) {
+      const name = attr(links[i], 'name');
+      if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
+      const bounds = selectionBounds(links[i]);
+      if (bounds.min !== undefined || bounds.max !== undefined) continue;
+      if (listOf(links[i], 'constraints', 'constraint').length > 0) continue;
+      const target = resolve(index, attr(links[i], 'targetId'));
+      if (target !== undefined && hasWeaponProfile(index, target)) add(name);
+    }
+  };
+  addMandatoryLinks(modelNode);
+  addMandatoryWeapons(modelNode);
+  if (attr(modelNode, 'type') === 'model') addUnconstrainedWeaponLinks(modelNode);
+  const groups = wargearGroupsOf(index, modelNode);
   for (let g = 0; g < groups.length; g += 1) {
+    if (isPerEntryGroup(groups[g])) {
+      const entries = containerEntriesOf(groups[g]);
+      for (let i = 0; i < entries.length; i += 1) {
+        const name = attr(entries[i], 'name');
+        if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
+        if (classifyContainerEntry(index, entries[i]) === 'equipped') add(name);
+      }
+    } else {
+      // A group with its own max is a pick-one choice: only its links that are
+      // required outright count as loadout.
+      addMandatoryLinks(groups[g]);
+    }
     const defaultId = attr(groups[g], 'defaultSelectionEntryId');
     if (defaultId === undefined) continue;
     const target = resolve(index, defaultId);
     const name = target === undefined ? undefined : attr(target, 'name');
-    if (name !== undefined && out.indexOf(slug(name)) === -1) out.push(slug(name));
+    if (name !== undefined) add(name);
   }
   return out;
 };

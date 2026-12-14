@@ -369,23 +369,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-mechanicus-pistol",
-            "description": "Wargear: Mechanicus pistol",
-            "exclusiveWith": [
-              "wargear-control-stave"
-            ]
-          },
-          {
-            "id": "wargear-control-stave",
-            "description": "Wargear: Control stave",
-            "exclusiveWith": [
-              "wargear-mechanicus-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "mechanicus-pistol",
+          "control-stave"
+        ]
       }
     },
     "pointTiers": [
@@ -580,6 +568,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "galvanic-rifle"
         ]
       },
@@ -598,7 +587,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "transuranic-arquebus"
+        ]
       },
       "skitarii-ranger-w-arc-rifle": {
         "id": "skitarii-ranger-w-arc-rifle",
@@ -615,7 +607,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "arc-rifle"
+        ]
       },
       "skitarii-ranger-w-plasma-caliver": {
         "id": "skitarii-ranger-w-plasma-caliver",
@@ -632,7 +627,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "plasma-caliver"
+        ]
       },
       "skitarii-ranger-w-galvanic-rifle": {
         "id": "skitarii-ranger-w-galvanic-rifle",
@@ -649,7 +647,10 @@
         "minQuantity": 5,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "galvanic-rifle"
+        ]
       },
       "skitarii-ranger-w-data-tether": {
         "id": "skitarii-ranger-w-data-tether",
@@ -666,7 +667,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "galvanic-rifle"
+        ]
       },
       "skitarii-ranger-w-omnispex": {
         "id": "skitarii-ranger-w-omnispex",
@@ -683,7 +687,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "galvanic-rifle"
+        ]
       }
     },
     "pointTiers": [
@@ -882,6 +889,7 @@
           }
         ],
         "equippedWargear": [
+          "close-combat-weapon",
           "radium-carbine"
         ]
       },
@@ -900,7 +908,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "transuranic-arquebus"
+        ]
       },
       "skitarii-vanguard-w-arc-rifle": {
         "id": "skitarii-vanguard-w-arc-rifle",
@@ -917,7 +928,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "arc-rifle"
+        ]
       },
       "skitarii-vanguard-w-plasma-caliver": {
         "id": "skitarii-vanguard-w-plasma-caliver",
@@ -934,7 +948,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "plasma-caliver"
+        ]
       },
       "skitarii-vanguard-w-radium-carbine": {
         "id": "skitarii-vanguard-w-radium-carbine",
@@ -951,7 +968,10 @@
         "minQuantity": 0,
         "maxQuantity": 9,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "radium-carbine"
+        ]
       },
       "skitarii-vanguard-w-data-tether": {
         "id": "skitarii-vanguard-w-data-tether",
@@ -968,7 +988,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "radium-carbine"
+        ]
       },
       "skitarii-vanguard-w-omnispex": {
         "id": "skitarii-vanguard-w-omnispex",
@@ -985,7 +1008,10 @@
         "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "close-combat-weapon",
+          "radium-carbine"
+        ]
       }
     },
     "pointTiers": [
@@ -1425,8 +1451,41 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-macrostubber-macrostubber",
+            "description": "Replace macrostubber: Macrostubber",
+            "exclusiveWith": [
+              "replace-macrostubber-phosphor-serpenta"
+            ]
+          },
+          {
+            "id": "replace-macrostubber-phosphor-serpenta",
+            "description": "Replace macrostubber: Phosphor serpenta",
+            "exclusiveWith": [
+              "replace-macrostubber-macrostubber"
+            ]
+          },
+          {
+            "id": "replace-volkite-blaster-eradication-ray",
+            "description": "Replace volkite blaster: Eradication ray",
+            "exclusiveWith": [
+              "replace-volkite-blaster-volkite-blaster"
+            ]
+          },
+          {
+            "id": "replace-volkite-blaster-volkite-blaster",
+            "description": "Replace volkite blaster: Volkite blaster",
+            "exclusiveWith": [
+              "replace-volkite-blaster-eradication-ray"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "omnissian-axe",
+          "macrostubber",
+          "volkite-blaster"
+        ]
       }
     },
     "pointTiers": [
@@ -1821,8 +1880,26 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "replace-magnarail-lance-magnarail-lance",
+            "description": "Replace magnarail lance: Magnarail lance",
+            "exclusiveWith": [
+              "replace-magnarail-lance-transonic-cannon"
+            ]
+          },
+          {
+            "id": "replace-magnarail-lance-transonic-cannon",
+            "description": "Replace magnarail lance: Transonic cannon",
+            "exclusiveWith": [
+              "replace-magnarail-lance-magnarail-lance"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "omnissian-staff",
+          "magnarail-lance"
+        ]
       }
     },
     "pointTiers": [

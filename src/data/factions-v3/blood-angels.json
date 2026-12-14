@@ -73,7 +73,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "the-executioners-axe"
+        ]
       }
     },
     "pointTiers": [
@@ -275,31 +277,47 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-armoured-tracks",
-            "description": "Wargear: Armoured Tracks",
-            "exclusiveWith": [
-              "wargear-hunter-killer-missile",
-              "wargear-storm-bolter"
-            ]
-          },
-          {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-storm-bolter"
-            ]
+            "exclusiveWith": []
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
+            "exclusiveWith": []
+          },
+          {
+            "id": "sponson-weapons-2-heavy-flamers",
+            "description": "Sponson Weapons: 2 Heavy Flamers",
             "exclusiveWith": [
-              "wargear-armoured-tracks",
-              "wargear-hunter-killer-missile"
+              "sponson-weapons-2-heavy-bolters"
+            ]
+          },
+          {
+            "id": "sponson-weapons-2-heavy-bolters",
+            "description": "Sponson Weapons: 2 Heavy Bolters",
+            "exclusiveWith": [
+              "sponson-weapons-2-heavy-flamers"
+            ]
+          },
+          {
+            "id": "turret-weapon-baal-flamestorm-cannon",
+            "description": "Turret Weapon: Baal Flamestorm Cannon",
+            "exclusiveWith": [
+              "turret-weapon-twin-assault-cannon"
+            ]
+          },
+          {
+            "id": "turret-weapon-twin-assault-cannon",
+            "description": "Turret Weapon: Twin Assault Cannon",
+            "exclusiveWith": [
+              "turret-weapon-baal-flamestorm-cannon"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "armoured-tracks"
+        ]
       }
     },
     "pointTiers": [
@@ -1815,8 +1833,50 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-power-fist",
+            "description": "Melee: Power fist",
+            "exclusiveWith": [
+              "melee-relic-weapon",
+              "melee-master-crafted-chainsword"
+            ]
+          },
+          {
+            "id": "melee-relic-weapon",
+            "description": "Melee: Relic Weapon",
+            "exclusiveWith": [
+              "melee-power-fist",
+              "melee-master-crafted-chainsword"
+            ]
+          },
+          {
+            "id": "melee-master-crafted-chainsword",
+            "description": "Melee: Master-crafted Chainsword",
+            "exclusiveWith": [
+              "melee-power-fist",
+              "melee-relic-weapon"
+            ]
+          },
+          {
+            "id": "pistol-inferno-pistol",
+            "description": "Pistol: Inferno pistol",
+            "exclusiveWith": [
+              "pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "pistol-heavy-bolt-pistol",
+            "description": "Pistol: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "pistol-inferno-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "master-crafted-chainsword",
+          "heavy-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -1908,7 +1968,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "heavens-teeth"
         ]
       }
     },
@@ -2023,7 +2084,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "blood-song",
+          "dead-mans-hand"
         ]
       }
     },
@@ -2177,7 +2240,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "plasma-pistol"
+          "plasma-pistol",
+          "fury-of-the-ancients",
+          "vitarus"
         ]
       }
     },
@@ -2279,7 +2344,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "perdition",
+          "the-axe-mortalis"
+        ]
       }
     },
     "pointTiers": [
@@ -3797,8 +3865,50 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-power-fist",
+            "description": "Melee: Power fist",
+            "exclusiveWith": [
+              "melee-relic-weapon",
+              "melee-master-crafted-chainsword"
+            ]
+          },
+          {
+            "id": "melee-relic-weapon",
+            "description": "Melee: Relic Weapon",
+            "exclusiveWith": [
+              "melee-power-fist",
+              "melee-master-crafted-chainsword"
+            ]
+          },
+          {
+            "id": "melee-master-crafted-chainsword",
+            "description": "Melee: Master-crafted Chainsword",
+            "exclusiveWith": [
+              "melee-power-fist",
+              "melee-relic-weapon"
+            ]
+          },
+          {
+            "id": "pistol-inferno-pistol",
+            "description": "Pistol: Inferno pistol",
+            "exclusiveWith": [
+              "pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "pistol-heavy-bolt-pistol",
+            "description": "Pistol: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "pistol-inferno-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "master-crafted-chainsword",
+          "heavy-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -5349,8 +5459,60 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-power-fist",
+            "description": "Melee: Power fist",
+            "exclusiveWith": [
+              "melee-relic-weapon",
+              "melee-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "melee-relic-weapon",
+            "description": "Melee: Relic Weapon",
+            "exclusiveWith": [
+              "melee-power-fist",
+              "melee-astartes-chainsword"
+            ]
+          },
+          {
+            "id": "melee-astartes-chainsword",
+            "description": "Melee: Astartes Chainsword",
+            "exclusiveWith": [
+              "melee-power-fist",
+              "melee-relic-weapon"
+            ]
+          },
+          {
+            "id": "pistol-hand-flamer",
+            "description": "Pistol: Hand flamer",
+            "exclusiveWith": [
+              "pistol-plasma-pistol",
+              "pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "pistol-plasma-pistol",
+            "description": "Pistol: Plasma pistol",
+            "exclusiveWith": [
+              "pistol-hand-flamer",
+              "pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "pistol-heavy-bolt-pistol",
+            "description": "Pistol: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "pistol-hand-flamer",
+              "pistol-plasma-pistol"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "astartes-chainsword",
+          "heavy-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -5518,8 +5680,41 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "melee-weapon-option-blood-fists-blood-fist-bolt-rifles",
+            "description": "Melee Weapon Option: Blood Fists & Blood Fist Bolt Rifles",
+            "exclusiveWith": [
+              "melee-weapon-option-blood-talons"
+            ]
+          },
+          {
+            "id": "melee-weapon-option-blood-talons",
+            "description": "Melee Weapon Option: Blood Talons",
+            "exclusiveWith": [
+              "melee-weapon-option-blood-fists-blood-fist-bolt-rifles"
+            ]
+          },
+          {
+            "id": "ranged-weapon-option-twin-heavy-bolter",
+            "description": "Ranged Weapon Option: Twin heavy bolter",
+            "exclusiveWith": [
+              "ranged-weapon-option-twin-multi-melta"
+            ]
+          },
+          {
+            "id": "ranged-weapon-option-twin-multi-melta",
+            "description": "Ranged Weapon Option: Twin multi-melta",
+            "exclusiveWith": [
+              "ranged-weapon-option-twin-heavy-bolter"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "twin-icarus-ironhail-heavy-stubber",
+          "brutalis-fists-brutalis-bolt-rifles",
+          "twin-heavy-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -5659,8 +5854,60 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "wargear-smoke-launchers",
+            "description": "Wargear: Smoke Launchers",
+            "exclusiveWith": []
+          },
+          {
+            "id": "melee-weapon-blood-talons",
+            "description": "Melee Weapon: Blood Talons",
+            "exclusiveWith": [
+              "melee-weapon-twin-furioso-fists"
+            ]
+          },
+          {
+            "id": "melee-weapon-twin-furioso-fists",
+            "description": "Melee Weapon: Twin Furioso Fists",
+            "exclusiveWith": [
+              "melee-weapon-blood-talons"
+            ]
+          },
+          {
+            "id": "weapon-option-1-heavy-flamer",
+            "description": "Weapon Option 1: Heavy Flamer",
+            "exclusiveWith": [
+              "weapon-option-1-storm-bolter"
+            ]
+          },
+          {
+            "id": "weapon-option-1-storm-bolter",
+            "description": "Weapon Option 1: Storm Bolter",
+            "exclusiveWith": [
+              "weapon-option-1-heavy-flamer"
+            ]
+          },
+          {
+            "id": "weapon-option-2-meltagun",
+            "description": "Weapon Option 2: Meltagun",
+            "exclusiveWith": [
+              "weapon-option-2-heavy-flamer"
+            ]
+          },
+          {
+            "id": "weapon-option-2-heavy-flamer",
+            "description": "Weapon Option 2: Heavy Flamer",
+            "exclusiveWith": [
+              "weapon-option-2-meltagun"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "twin-furioso-fists",
+          "storm-bolter",
+          "meltagun"
+        ]
       }
     },
     "pointTiers": [
@@ -5969,6 +6216,20 @@
             "exclusiveWith": [
               "pistol-option-bolt-pistol"
             ]
+          },
+          {
+            "id": "special-pistol-hand-flamer",
+            "description": "Special Pistol: Hand flamer",
+            "exclusiveWith": [
+              "special-pistol-plasma-pistol"
+            ]
+          },
+          {
+            "id": "special-pistol-plasma-pistol",
+            "description": "Special Pistol: Plasma pistol",
+            "exclusiveWith": [
+              "special-pistol-hand-flamer"
+            ]
           }
         ],
         "equippedWargear": [
@@ -6221,9 +6482,47 @@
         },
         "minQuantity": 0,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "replace-pistol-hand-flamer",
+            "description": "Replace Pistol: Hand flamer",
+            "exclusiveWith": [
+              "replace-pistol-inferno-pistol",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-pistol-inferno-pistol",
+            "description": "Replace Pistol: Inferno Pistol",
+            "exclusiveWith": [
+              "replace-pistol-hand-flamer",
+              "replace-pistol-plasma-pistol",
+              "replace-pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-pistol-plasma-pistol",
+            "description": "Replace Pistol: Plasma pistol",
+            "exclusiveWith": [
+              "replace-pistol-hand-flamer",
+              "replace-pistol-inferno-pistol",
+              "replace-pistol-heavy-bolt-pistol"
+            ]
+          },
+          {
+            "id": "replace-pistol-heavy-bolt-pistol",
+            "description": "Replace Pistol: Heavy Bolt Pistol",
+            "exclusiveWith": [
+              "replace-pistol-hand-flamer",
+              "replace-pistol-inferno-pistol",
+              "replace-pistol-plasma-pistol"
+            ]
+          }
+        ],
         "equippedWargear": [
-          "eviscerator"
+          "eviscerator",
+          "heavy-bolt-pistol"
         ]
       },
       "death-company-marine": {
@@ -7705,7 +8004,37 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
+        "availableOptions": [
+          {
+            "id": "wargear-magna-grapple",
+            "description": "Wargear: Magna-grapple",
+            "exclusiveWith": []
+          },
+          {
+            "id": "weapon-options-heavy-frag-cannon-and-furioso-fist",
+            "description": "Weapon Options: Heavy Frag Cannon and Furioso Fist",
+            "exclusiveWith": [
+              "weapon-options-blood-talons-and-meltagun",
+              "weapon-options-twin-furioso-fists-and-meltagun"
+            ]
+          },
+          {
+            "id": "weapon-options-blood-talons-and-meltagun",
+            "description": "Weapon Options: Blood Talons and Meltagun",
+            "exclusiveWith": [
+              "weapon-options-heavy-frag-cannon-and-furioso-fist",
+              "weapon-options-twin-furioso-fists-and-meltagun"
+            ]
+          },
+          {
+            "id": "weapon-options-twin-furioso-fists-and-meltagun",
+            "description": "Weapon Options: Twin Furioso Fists and Meltagun",
+            "exclusiveWith": [
+              "weapon-options-heavy-frag-cannon-and-furioso-fist",
+              "weapon-options-blood-talons-and-meltagun"
+            ]
+          }
+        ],
         "equippedWargear": []
       }
     },
@@ -7802,7 +8131,8 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "blood-reaver"
         ]
       }
     },
@@ -7906,7 +8236,10 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "the-blood-crozius",
+          "absolver-bolt-pistol"
+        ]
       }
     },
     "pointTiers": [
@@ -8070,31 +8403,36 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-blood-lance",
-            "description": "Wargear: Blood Lance",
+            "id": "weapon-option-storm-bolter",
+            "description": "Weapon Option: Storm bolter",
             "exclusiveWith": [
-              "wargear-furioso-fist",
-              "wargear-furioso-force-halberd"
+              "weapon-option-heavy-flamer",
+              "weapon-option-meltagun"
             ]
           },
           {
-            "id": "wargear-furioso-fist",
-            "description": "Wargear: Furioso Fist",
+            "id": "weapon-option-heavy-flamer",
+            "description": "Weapon Option: Heavy Flamer",
             "exclusiveWith": [
-              "wargear-blood-lance",
-              "wargear-furioso-force-halberd"
+              "weapon-option-storm-bolter",
+              "weapon-option-meltagun"
             ]
           },
           {
-            "id": "wargear-furioso-force-halberd",
-            "description": "Wargear: Furioso Force Halberd",
+            "id": "weapon-option-meltagun",
+            "description": "Weapon Option: Meltagun",
             "exclusiveWith": [
-              "wargear-blood-lance",
-              "wargear-furioso-fist"
+              "weapon-option-storm-bolter",
+              "weapon-option-heavy-flamer"
             ]
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [
+          "blood-lance",
+          "furioso-fist",
+          "furioso-force-halberd",
+          "storm-bolter"
+        ]
       }
     },
     "pointTiers": [
@@ -9734,23 +10072,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-absolvor-bolt-pistol",
-            "description": "Wargear: Absolvor bolt pistol",
-            "exclusiveWith": [
-              "wargear-astartes-chainsword"
-            ]
-          },
-          {
-            "id": "wargear-astartes-chainsword",
-            "description": "Wargear: Astartes Chainsword",
-            "exclusiveWith": [
-              "wargear-absolvor-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "absolvor-bolt-pistol",
+          "astartes-chainsword"
+        ]
       }
     },
     "pointTiers": [
@@ -11391,8 +11717,151 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": []
+        "availableOptions": [
+          {
+            "id": "pistol-options-boltgun",
+            "description": "Pistol Options: Boltgun",
+            "exclusiveWith": [
+              "pistol-options-bolt-pistol",
+              "pistol-options-hand-flamer",
+              "pistol-options-inferno-pistol",
+              "pistol-options-grav-pistol",
+              "pistol-options-plasma-pistol",
+              "pistol-options-combi-weapon",
+              "pistol-options-storm-bolter"
+            ]
+          },
+          {
+            "id": "pistol-options-bolt-pistol",
+            "description": "Pistol Options: Bolt pistol",
+            "exclusiveWith": [
+              "pistol-options-boltgun",
+              "pistol-options-hand-flamer",
+              "pistol-options-inferno-pistol",
+              "pistol-options-grav-pistol",
+              "pistol-options-plasma-pistol",
+              "pistol-options-combi-weapon",
+              "pistol-options-storm-bolter"
+            ]
+          },
+          {
+            "id": "pistol-options-hand-flamer",
+            "description": "Pistol Options: Hand flamer",
+            "exclusiveWith": [
+              "pistol-options-boltgun",
+              "pistol-options-bolt-pistol",
+              "pistol-options-inferno-pistol",
+              "pistol-options-grav-pistol",
+              "pistol-options-plasma-pistol",
+              "pistol-options-combi-weapon",
+              "pistol-options-storm-bolter"
+            ]
+          },
+          {
+            "id": "pistol-options-inferno-pistol",
+            "description": "Pistol Options: Inferno Pistol",
+            "exclusiveWith": [
+              "pistol-options-boltgun",
+              "pistol-options-bolt-pistol",
+              "pistol-options-hand-flamer",
+              "pistol-options-grav-pistol",
+              "pistol-options-plasma-pistol",
+              "pistol-options-combi-weapon",
+              "pistol-options-storm-bolter"
+            ]
+          },
+          {
+            "id": "pistol-options-grav-pistol",
+            "description": "Pistol Options: Grav-pistol",
+            "exclusiveWith": [
+              "pistol-options-boltgun",
+              "pistol-options-bolt-pistol",
+              "pistol-options-hand-flamer",
+              "pistol-options-inferno-pistol",
+              "pistol-options-plasma-pistol",
+              "pistol-options-combi-weapon",
+              "pistol-options-storm-bolter"
+            ]
+          },
+          {
+            "id": "pistol-options-plasma-pistol",
+            "description": "Pistol Options: Plasma pistol",
+            "exclusiveWith": [
+              "pistol-options-boltgun",
+              "pistol-options-bolt-pistol",
+              "pistol-options-hand-flamer",
+              "pistol-options-inferno-pistol",
+              "pistol-options-grav-pistol",
+              "pistol-options-combi-weapon",
+              "pistol-options-storm-bolter"
+            ]
+          },
+          {
+            "id": "pistol-options-combi-weapon",
+            "description": "Pistol Options: Combi-weapon",
+            "exclusiveWith": [
+              "pistol-options-boltgun",
+              "pistol-options-bolt-pistol",
+              "pistol-options-hand-flamer",
+              "pistol-options-inferno-pistol",
+              "pistol-options-grav-pistol",
+              "pistol-options-plasma-pistol",
+              "pistol-options-storm-bolter"
+            ]
+          },
+          {
+            "id": "pistol-options-storm-bolter",
+            "description": "Pistol Options: Storm bolter",
+            "exclusiveWith": [
+              "pistol-options-boltgun",
+              "pistol-options-bolt-pistol",
+              "pistol-options-hand-flamer",
+              "pistol-options-inferno-pistol",
+              "pistol-options-grav-pistol",
+              "pistol-options-plasma-pistol",
+              "pistol-options-combi-weapon"
+            ]
+          },
+          {
+            "id": "chainsword-options-astartes-chainsword",
+            "description": "Chainsword Options: Astartes Chainsword",
+            "exclusiveWith": [
+              "chainsword-options-power-weapon",
+              "chainsword-options-thunder-hammer",
+              "chainsword-options-power-fist"
+            ]
+          },
+          {
+            "id": "chainsword-options-power-weapon",
+            "description": "Chainsword Options: Power weapon",
+            "exclusiveWith": [
+              "chainsword-options-astartes-chainsword",
+              "chainsword-options-thunder-hammer",
+              "chainsword-options-power-fist"
+            ]
+          },
+          {
+            "id": "chainsword-options-thunder-hammer",
+            "description": "Chainsword Options: Thunder Hammer",
+            "exclusiveWith": [
+              "chainsword-options-astartes-chainsword",
+              "chainsword-options-power-weapon",
+              "chainsword-options-power-fist"
+            ]
+          },
+          {
+            "id": "chainsword-options-power-fist",
+            "description": "Chainsword Options: Power Fist",
+            "exclusiveWith": [
+              "chainsword-options-astartes-chainsword",
+              "chainsword-options-power-weapon",
+              "chainsword-options-thunder-hammer"
+            ]
+          }
+        ],
+        "equippedWargear": [
+          "twin-boltgun"
+        ]
       }
     },
     "pointTiers": [
@@ -12865,23 +13334,11 @@
         },
         "minQuantity": 1,
         "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-bolt-pistol",
-            "description": "Wargear: Bolt pistol",
-            "exclusiveWith": [
-              "wargear-astartes-chainsword"
-            ]
-          },
-          {
-            "id": "wargear-astartes-chainsword",
-            "description": "Wargear: Astartes Chainsword",
-            "exclusiveWith": [
-              "wargear-bolt-pistol"
-            ]
-          }
-        ],
-        "equippedWargear": []
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "astartes-chainsword"
+        ]
       }
     },
     "pointTiers": [
@@ -12970,7 +13427,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [
+          "encarmine-broadsword"
+        ]
       }
     },
     "pointTiers": [
@@ -13088,7 +13547,9 @@
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
-          "bolt-pistol"
+          "bolt-pistol",
+          "blood-song",
+          "dead-mans-hand"
         ]
       }
     },
