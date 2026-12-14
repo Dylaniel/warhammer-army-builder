@@ -5,6 +5,7 @@ interface ModelGroupCounterProps {
   group: ModelGroup;
   current: number;
   atUnitCeiling: boolean;
+  atUnitFloor: boolean;
   onChange: (delta: number) => void;
 }
 
@@ -14,15 +15,17 @@ interface ModelGroupCounterProps {
  * `pointTiers` (see `getUnitModelCeiling`) — `atUnitCeiling` disables
  * further increments on every group once the unit's total model count has
  * reached that ceiling, regardless of any individual group's own
- * `maxQuantity` headroom.
+ * `maxQuantity` headroom. Likewise `atUnitFloor` disables decrements once the
+ * unit is at its minimum size (see `getUnitMinModels`), so a unit never has 0 models.
  */
 export default function ModelGroupCounter({
   group,
   current,
   atUnitCeiling,
+  atUnitFloor,
   onChange,
 }: ModelGroupCounterProps) {
-  const canDecrease = current > group.minQuantity;
+  const canDecrease = current > group.minQuantity && !atUnitFloor;
   const canIncrease = current < group.maxQuantity && !atUnitCeiling;
 
   return (

@@ -1,8 +1,11 @@
 import React from 'react';
 import { ModelGroup, Unit } from '../types/army';
 import {
+  applyLegacyProfileDelta,
+  applyModelGroupDelta,
   calculateUnitPoints,
   getSafeUnitPoints,
+  getUnitMinModels,
   getUnitModelCeiling,
   normalizeModelGroupComposition,
 } from '../utils/unitUtils';
@@ -43,6 +46,8 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
     : 0;
   const atUnitCeiling = modelCeiling !== undefined && currentTotalModels >= modelCeiling;
 
+  const atUnitFloor = modelGroups ? currentTotalModels <= getUnitMinModels(unit) : false;
+
   // Legacy fallback composition, keyed by Profile name (pre Task 6.4 data).
   const legacyComposition = unit.composition || {};
   if (!modelGroups && Object.keys(legacyComposition).length === 0 && unit.profiles) {
@@ -52,33 +57,13 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   }
 
   const handleModelGroupChange = (group: ModelGroup, delta: number) => {
-    // Derive `current` from the latest committed unit (prevUnit), not the
-    // `modelGroupComposition` closed over from this render's `unit` prop —
-    // otherwise clicks that land before a render round-trip read stale data
-    // and get silently dropped.
+    // Derive from the latest committed unit (prevUnit), not this render's
+    // `unit` prop, so clicks that land before a re-render aren't dropped.
     onUpdate((prevUnit) => {
-      const prevComposition = normalizeModelGroupComposition(prevUnit, prevUnit.composition);
-      const current = prevComposition[group.id] ?? group.minQuantity;
-      let next = Math.max(group.minQuantity, Math.min(group.maxQuantity, current + delta));
-
-      if (next > current) {
-        // Defect 3 fix: never let an increment push the unit's TOTAL model
-        // count above its `pointTiers`-derived ceiling, even though this
-        // group's own `maxQuantity` would otherwise allow it (see
-        // `getUnitModelCeiling` for why per-group maxima alone aren't a
-        // reliable cap).
-        const ceiling = getUnitModelCeiling(prevUnit);
-        if (ceiling !== undefined) {
-          const totalOtherGroups = Object.entries(prevComposition).reduce(
-            (sum, [id, count]) => (id === group.id ? sum : sum + count),
-            0
-          );
-          next = Math.min(next, Math.max(current, ceiling - totalOtherGroups));
-        }
-      }
-
-      const newComposition = { ...prevComposition, [group.id]: next };
-      const updatedUnit: Unit = { ...prevUnit, composition: newComposition };
+      const updatedUnit: Unit = {
+        ...prevUnit,
+        composition: applyModelGroupDelta(prevUnit, group, delta),
+      };
       updatedUnit.totalPoints = calculateUnitPoints(updatedUnit, updatedUnit.selectedOptions);
       return updatedUnit;
     });
@@ -91,12 +76,10 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
     max: number
   ) => {
     onUpdate((prevUnit) => {
-      const prevLegacyComposition = prevUnit.composition || {};
-      const current = prevLegacyComposition[profileName] || min;
-      const next = Math.max(min, Math.min(max, current + delta));
-
-      const newComposition = { ...prevLegacyComposition, [profileName]: next };
-      const updatedUnit: Unit = { ...prevUnit, composition: newComposition };
+      const updatedUnit: Unit = {
+        ...prevUnit,
+        composition: applyLegacyProfileDelta(prevUnit, profileName, delta, min, max),
+      };
       updatedUnit.totalPoints = calculateUnitPoints(updatedUnit, updatedUnit.selectedOptions);
       return updatedUnit;
     });
@@ -139,6 +122,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
           modelGroupComposition={modelGroupComposition}
           legacyComposition={legacyComposition}
           atUnitCeiling={atUnitCeiling}
+          atUnitFloor={atUnitFloor}
           onModelGroupChange={handleModelGroupChange}
           onCompositionChange={handleCompositionChange}
           onLegacyQuantityChange={handleLegacyQuantityChange}
