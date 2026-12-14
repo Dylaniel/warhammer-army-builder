@@ -9,8 +9,29 @@ export interface LoadedArmies {
   armies: Army[];
   /** True when the stored value could not be used as a list at all (not an array or bad JSON). */
   unreadable: boolean;
+  /**
+   * Number of stored items that were dropped or replaced with defaults while reading a
+   * readable list (information lost if the trimmed list is saved over the stored text).
+   * Lossless clean-ups (legacy chapter migration, re-id'd duplicate unit ids) don't count.
+   */
+  lossy: number;
   warnings: string[];
 }
+
+interface ReadContext {
+  warnings: string[];
+  lossy: number;
+}
+
+/** Records a lossy change: one warning plus one count. */
+const noteLoss = (ctx: ReadContext, message: string, count = 1): void => {
+  ctx.warnings.push(message);
+  ctx.lossy += count;
+};
+
+/** Same rule as unit points elsewhere (`toFinitePoints` in unitUtils): finite and >= 0. */
+const isValidPoints = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -18,49 +39,55 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 const isUnitLike = (value: unknown): value is Unit =>
   isRecord(value) && typeof value.id === 'string' && typeof value.name === 'string';
 
-const readUnits = (value: unknown, label: string, warnings: string[]): Unit[] => {
-  if (!Array.isArray(value)) return [];
+const readUnits = (value: unknown, label: string, ctx: ReadContext): Unit[] => {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) {
+    noteLoss(ctx, `${label}: a unit category was not a list and was replaced with an empty one.`);
+    return [];
+  }
   const units = value.filter(isUnitLike);
   if (units.length !== value.length) {
-    warnings.push(`${label}: dropped ${value.length - units.length} malformed unit(s).`);
+    const dropped = value.length - units.length;
+    noteLoss(ctx, `${label}: dropped ${dropped} malformed unit(s).`, dropped);
   }
   return units;
 };
 
 /** Builds a clean army from a stored entry, or null if it has no usable shape. */
-const sanitizeArmy = (entry: unknown, index: number, warnings: string[]): Army | null => {
+const sanitizeArmy = (entry: unknown, index: number, ctx: ReadContext): Army | null => {
   if (!isRecord(entry) || typeof entry.armyName !== 'string' || typeof entry.faction !== 'string') {
-    warnings.push(`Stored army #${index + 1} is malformed and was dropped.`);
+    noteLoss(ctx, `Stored army #${index + 1} is malformed and was dropped.`);
     return null;
   }
   const label = `Army "${entry.armyName}"`;
   // Start from the stored record so unknown fields survive, then apply the checked ones.
   const extra: Record<string, unknown> = { ...entry };
   delete extra.subFaction;
-  if (typeof entry.points !== 'number' || !Number.isFinite(entry.points)) {
-    warnings.push(`${label}: points missing or invalid; defaulted to 0.`);
+  if (!isValidPoints(entry.points)) {
+    noteLoss(ctx, `${label}: points missing or invalid; defaulted to 0.`);
   }
   const base: Army = {
     ...extra,
     armyName: entry.armyName,
     faction: entry.faction,
     detachment: typeof entry.detachment === 'string' ? entry.detachment : '',
-    points: typeof entry.points === 'number' && Number.isFinite(entry.points) ? entry.points : 0,
-    characters: readUnits(entry.characters, label, warnings),
-    battleline: readUnits(entry.battleline, label, warnings),
-    dedicatedTransports: readUnits(entry.dedicatedTransports, label, warnings),
-    otherDatasheets: readUnits(entry.otherDatasheets, label, warnings),
-    alliedUnits: readUnits(entry.alliedUnits, label, warnings),
+    points: isValidPoints(entry.points) ? entry.points : 0,
+    characters: readUnits(entry.characters, label, ctx),
+    battleline: readUnits(entry.battleline, label, ctx),
+    dedicatedTransports: readUnits(entry.dedicatedTransports, label, ctx),
+    otherDatasheets: readUnits(entry.otherDatasheets, label, ctx),
+    alliedUnits: readUnits(entry.alliedUnits, label, ctx),
   };
   if (typeof entry.subFaction === 'string') base.subFaction = entry.subFaction;
-  else if (entry.subFaction !== undefined) warnings.push(`${label}: invalid subFaction dropped.`);
+  else if (entry.subFaction !== undefined) noteLoss(ctx, `${label}: invalid subFaction dropped.`);
 
   // Chapters used to be top-level factions: migrate to Space Marines + sub-faction.
   const migrated = migrateLegacyArmy(base);
   const { subFaction, ...rest } = migrated;
   let army: Army = migrated;
   if (subFaction !== undefined && !isSubFactionOf(migrated.faction, subFaction)) {
-    warnings.push(
+    noteLoss(
+      ctx,
       `${label}: "${subFaction}" is not a sub-faction of ${migrated.faction}; dropped.`
     );
     army = rest;
@@ -70,23 +97,28 @@ const sanitizeArmy = (entry: unknown, index: number, warnings: string[]): Army |
 
 /** Pure: turns the raw stored string into a safe army list. Never throws. */
 export const parseStoredArmies = (raw: string | null): LoadedArmies => {
-  if (raw === null || raw === '') return { armies: [], unreadable: false, warnings: [] };
+  if (raw === null || raw === '') return { armies: [], unreadable: false, lossy: 0, warnings: [] };
   let parsed: unknown;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    return { armies: [], unreadable: true, warnings: ['Stored armies are not valid JSON.'] };
+    return {
+      armies: [],
+      unreadable: true,
+      lossy: 0,
+      warnings: ['Stored armies are not valid JSON.'],
+    };
   }
   if (!Array.isArray(parsed)) {
-    return { armies: [], unreadable: true, warnings: ['Stored armies are not a list.'] };
+    return { armies: [], unreadable: true, lossy: 0, warnings: ['Stored armies are not a list.'] };
   }
-  const warnings: string[] = [];
+  const ctx: ReadContext = { warnings: [], lossy: 0 };
   const armies: Army[] = [];
   parsed.forEach((entry, index) => {
-    const army = sanitizeArmy(entry, index, warnings);
+    const army = sanitizeArmy(entry, index, ctx);
     if (army !== null) armies.push(army);
   });
-  return { armies, unreadable: false, warnings };
+  return { armies, unreadable: false, lossy: ctx.lossy, warnings: ctx.warnings };
 };
 
 export interface LoadOutcome {
@@ -136,24 +168,31 @@ export const loadArmiesFromStorage = (storage: Storage): LoadOutcome => {
   }
   const result = parseStoredArmies(source);
   result.warnings.forEach((warning) => console.warn(warning));
-  if (!result.unreadable || source === null) {
+  if ((!result.unreadable && result.lossy === 0) || source === null) {
     return { armies: result.armies, notice: null, saveBlocked: false };
   }
+  // Partly readable: the usable entries are kept, the rest would vanish on the next save.
+  const partial = !result.unreadable;
   try {
     const key = findBackupKey(storage, source) ?? newBackupKey(storage);
     if (storage.getItem(key) !== source) storage.setItem(key, source);
-    console.error(`Stored armies were unreadable; backed up to "${key}".`);
+    console.error(
+      `Stored armies were ${partial ? 'partly ' : ''}unreadable; backed up to "${key}".`
+    );
     return {
-      armies: [],
-      notice: `Your stored armies could not be read. A copy was kept under "${key}" in this browser's local storage.`,
+      armies: result.armies,
+      notice: partial
+        ? `Some of your saved armies or units could not be read and were set aside. A copy of everything that was stored was kept under "${key}" in this browser's local storage.`
+        : `Your stored armies could not be read. A copy was kept under "${key}" in this browser's local storage.`,
       saveBlocked: false,
     };
   } catch (error) {
     console.error('Could not back up unreadable stored armies:', error);
     return {
       armies: [],
-      notice:
-        'Your stored armies could not be read and could not be backed up. They were left untouched, and nothing will be saved until you reload the page.',
+      notice: partial
+        ? 'Some of your saved armies or units could not be read, and a backup could not be made. Your stored armies were left untouched, and nothing will be saved until you reload the page.'
+        : 'Your stored armies could not be read and could not be backed up. They were left untouched, and nothing will be saved until you reload the page.',
       saveBlocked: true,
     };
   }
