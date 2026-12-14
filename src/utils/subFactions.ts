@@ -93,4 +93,6 @@ export const changeSubFaction = (value: FactionFormValue, subFaction: string): F
 
 /** Display label: "Space Marines — Blood Angels" when a sub-faction is set. */
 export const formatFactionLabel = (army: Pick<Army, 'faction' | 'subFaction'>): string =>
-  army.subFaction ? `${army.faction} — ${army.subFaction}` : army.faction;
+  army.subFaction && isSubFactionOf(army.faction, army.subFaction)
+    ? `${army.faction} — ${army.subFaction}`
+    : army.faction;
