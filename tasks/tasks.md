@@ -96,9 +96,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Two open tabs overwrite each other: each tab saves its own in-memory list, so a stale tab's next change brings back an army the other tab deleted (6.14 QA; never handled, not a regression). Listen for the `storage` event, or at least reload the list from storage before writing.
   - Unverified: with two armies of the same name, the tester reported that editing the second card renamed the first stored army. By the code that shouldn't happen (edit is identity-based since `c0ae5e0`); confirm or rule out at runtime. The detail view still keys on `viewingArmyIndex`, but the tester couldn't reach a failure through the UI.
 
-- [ ] **6.17 Army import/export via files** *(owner decided 2026-12-13)*
-  - Add "Download JSON" next to Export JSON (a `.json` file named after the army) and a file picker next to the paste box in the New Army modal's import. Both reuse `src/utils/armyIO.ts` (`serializeArmy`, `parseAndValidateArmyJson`) so validation, the size cap and warnings stay identical to copy and paste. Wait for 6.11a, which also edits `NewArmyModal.tsx`.
-
 ---
 
 ## Phase 7 — Process & Infrastructure
