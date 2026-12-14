@@ -1008,7 +1008,16 @@ const buildWargear = (
   for (let g = 0; g < refs.length; g += 1) {
     const group = refs[g].node;
     const groupName = attr(group, 'name') || 'Options';
-    if (isPerEntryGroup(refs[g])) {
+    // A group that nests other groups and has one direct entry, with a cap above 1, is a
+    // container whose min/max span the nested groups (Wolf Guard Pack Leader "Loadout":
+    // 2/2 over Ranged, Pistols and Melee, with a lone Storm shield link), not a counter
+    // for that entry. The entry is judged on its own limits, like the entries of a group
+    // with no cap. With a cap of 1 (Wracks "Weapon Options": the default torturer's
+    // tools or one of the nested groups) it stays a skipped single choice.
+    const ownMax = refs[g].bounds.max;
+    const nestsGroups = listOf(group, 'selectionEntryGroups', 'selectionEntryGroup').length > 0;
+    const isContainerOfOne = nestsGroups && ownMax !== undefined && ownMax > 1 && containerEntriesOf(group).length < 2;
+    if (isPerEntryGroup(refs[g]) || isContainerOfOne) {
       // Entries of a group with no cap of its own are not alternatives to one another (see
       // classifyContainerEntry): only the optional ones become options, with
       // nothing excluded.
@@ -1082,7 +1091,7 @@ const buildWargear = (
       const option: WargearOption = {
         id: ids[i],
         description: groupName + ': ' + choices[i].name,
-        exclusiveWith: max > 1 ? [] : ids.filter((_, j) => j !== i),
+        exclusiveWith: max !== 1 ? [] : ids.filter((_, j) => j !== i),
         name: choices[i].name,
         groupId: choiceGroup.id,
       };
@@ -1663,6 +1672,17 @@ const validateUnit = (unit: Unit, errors: string[]): void => {
         }
         const choiceGroups = g.wargearGroups || [];
         for (let w = 0; w < choiceGroups.length; w += 1) {
+          // A group's min must be reachable: its options' caps (own max, else the group's) must sum to it.
+          const cg = choiceGroups[w];
+          if (cg.min > 0 && cg.max !== null) {
+            let capSum = 0;
+            for (let o = 0; o < g.availableOptions.length; o += 1) {
+              if (g.availableOptions[o].groupId !== cg.id) continue;
+              const own = g.availableOptions[o].max;
+              capSum += own !== undefined ? own : cg.max;
+            }
+            if (cg.min > capSum) errors.push(where + 'group ' + cg.id + ' min ' + String(cg.min) + ' exceeds option caps ' + String(capSum));
+          }
           for (let d = 0; d < choiceGroups[w].defaultOptionIds.length; d += 1) {
             if (!optionIds.has(choiceGroups[w].defaultOptionIds[d])) {
               errors.push(where + 'group ' + choiceGroups[w].id + ' default is not an option');

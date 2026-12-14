@@ -95,7 +95,7 @@ export interface WargearChoiceGroup {
   id: string; // unique within the ModelGroup
   name: string; // BSData group name, or the item's name for a one-option group
   min: number; // selections required per model (0 if none)
-  max: number | null; // selections allowed per model; null = no cap
+  max: number | null; // selections allowed per model; null = no cap; 0 = not selectable unless a BSData modifier enables it (the parser does not evaluate modifiers)
   defaultOptionIds: string[]; // options selected by default; [] when BSData names no valid default
   replaces?: string[]; // equippedWargear ids this group's default item stands in for
   perModels?: number; // when set, `max` applies once per this many models in the unit
