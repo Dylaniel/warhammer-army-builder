@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, Dispatch, SetStateAction } from 'react';
+import { formatFactionLabel } from '../utils/subFactions';
 import NewArmyModal from './NewArmyModal';
 import { Army, Unit } from '../types/army';
 import ArmyDetailTab from './ArmyDetailTab';
@@ -47,7 +48,7 @@ function ArmyCard({
             {currentPoints} / {army.points} pts
           </span>
         </div>
-        <div className="text-sm mb-1 text-gray-300">Faction: {army.faction}</div>
+        <div className="text-sm mb-1 text-gray-300">Faction: {formatFactionLabel(army)}</div>
         <div className="text-sm mb-1 text-gray-300">Detachment: {army.detachment}</div>
         <div className="flex justify-between items-center mt-4">
           <button

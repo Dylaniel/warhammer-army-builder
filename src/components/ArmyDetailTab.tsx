@@ -8,6 +8,7 @@ import {
 } from '../utils/unitUtils';
 import { getCategoryRoles, getUnitsForCategory } from '../utils/armyCategories';
 import { useFactionUnits } from '../hooks/useFactionUnits';
+import { unitMatchesArmy } from '../utils/subFactions';
 import EditArmyModal from './EditArmyModal';
 import UnitDetailTab from './UnitDetailTab';
 import BattleModeTab from './BattleModeTab';
@@ -36,7 +37,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
   // displayed unit is derived below from the latest `army` prop on every
   // render, so it can never go stale after an update.
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
-  const { units: allUnits, loading } = useFactionUnits(army.faction);
+  const { units: allUnits, loading } = useFactionUnits(army.faction, army.subFaction);
 
   const allArmyUnits = [
     ...(army.characters || []),
@@ -58,7 +59,9 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
     let filteredUnits = categoryRoles
       ? allUnits.filter((unit: Unit) => categoryRoles.includes(unit.role))
       : allUnits;
-    filteredUnits = filteredUnits.filter((unit: Unit) => unit.faction === army.faction);
+    filteredUnits = filteredUnits.filter((unit: Unit) =>
+      unitMatchesArmy(unit.faction, army.faction, army.subFaction)
+    );
     return filteredUnits;
   };
 

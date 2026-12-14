@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Unit } from '../types/army';
 import genericUnits from '../data/units.json';
 import { getFactionDataSlug } from '../utils/unitUtils';
+import { getRosterName } from '../utils/subFactions';
 import { composeChapterRoster, getChapterOverlay } from '../utils/chapterRoster';
 
 interface UseFactionUnitsResult {
@@ -13,8 +14,12 @@ interface UseFactionUnitsResult {
 /** Faction JSON is generated to match `Unit`; the imported literal types are too wide to check structurally. */
 const toUnits = (data: unknown): Unit[] => data as Unit[];
 
-export function useFactionUnits(faction: string): UseFactionUnitsResult {
+export function useFactionUnits(armyFaction: string, subFaction?: string): UseFactionUnitsResult {
+  // A valid sub-faction (a chapter) loads its composed roster; otherwise the faction's own.
+  const faction: string = getRosterName(armyFaction, subFaction);
   const [units, setUnits] = useState<Unit[]>([]);
+  // Which roster `units` belongs to, so a changed faction/sub-faction never shows the old one.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<Error | null>(null);
 
@@ -25,6 +30,7 @@ export function useFactionUnits(faction: string): UseFactionUnitsResult {
       if (!faction) {
         if (isMounted) {
           setUnits(genericUnits as Unit[]);
+          setLoadedFor(faction);
           setLoading(false);
         }
         return;
@@ -68,6 +74,7 @@ export function useFactionUnits(faction: string): UseFactionUnitsResult {
         if (isMounted) {
           // Merge specific faction units with the generic units
           setUnits([...factionUnits, ...(genericUnits as Unit[])]);
+          setLoadedFor(faction);
           setLoading(false);
         }
       } catch (err) {
@@ -75,6 +82,7 @@ export function useFactionUnits(faction: string): UseFactionUnitsResult {
         if (isMounted) {
           setError(err instanceof Error ? err : new Error('Failed to load faction units'));
           setUnits(genericUnits as Unit[]); // Fallback to just generics
+          setLoadedFor(faction);
           setLoading(false);
         }
       }
@@ -87,5 +95,6 @@ export function useFactionUnits(faction: string): UseFactionUnitsResult {
     };
   }, [faction]);
 
-  return { units, loading, error };
+  const isCurrent: boolean = loadedFor === faction;
+  return { units: isCurrent ? units : [], loading: loading || !isCurrent, error };
 }

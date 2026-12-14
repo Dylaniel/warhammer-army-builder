@@ -7,6 +7,7 @@ import OpenForgeTab from './OpenForgeTab';
 import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
 import { Army } from '../types/army';
+import { migrateLegacyArmy } from '../utils/subFactions';
 import { useTheme } from './ThemeContext';
 
 type TabType = 'reference' | 'openForge' | 'profile';
@@ -28,7 +29,9 @@ export default function OpenForgeApp() {
       const stored = localStorage.getItem('armies');
       if (stored) {
         try {
-          setArmies(JSON.parse(stored));
+          // Chapters used to be top-level factions: migrate them to Space Marines + sub-faction.
+          const parsed: Army[] = JSON.parse(stored);
+          setArmies(Array.isArray(parsed) ? parsed.map(migrateLegacyArmy) : parsed);
         } catch {
           localStorage.removeItem('armies');
         }
