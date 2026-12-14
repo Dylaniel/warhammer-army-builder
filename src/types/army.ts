@@ -83,6 +83,7 @@ export interface WargearOption {
   name?: string; // Display name of the item chosen, e.g. "Combi-weapon" (always set on generated options)
   groupId?: string; // id of the WargearChoiceGroup (in the same ModelGroup.wargearGroups) this option belongs to
   max?: number; // Cap on this one option when tighter than its group's (only set inside pick-N groups)
+  unitMax?: number; // BSData's plain `max` with scope="unit" (or the unit's own id): most copies of this option across the whole unit, whatever the per-model group max. Modifiers that raise it at runtime (e.g. at 6+ models) are not evaluated, so treat it as the base value. Absent when BSData sets none. Roster-, model- and other-entry-scoped caps are not expressed (see src/data/README.md)
 }
 
 /**
@@ -96,8 +97,8 @@ export interface WargearChoiceGroup {
   name: string; // BSData group name, or the item's name for a one-option group
   min: number; // selections required per model (0 if none)
   max: number | null; // selections allowed per model; null = no cap; 0 = not selectable unless a BSData modifier enables it (the parser does not evaluate modifiers)
-  defaultOptionIds: string[]; // options selected by default; [] when BSData names no valid default
-  replaces?: string[]; // equippedWargear ids this group's default item stands in for
+  defaultOptionIds: string[]; // options selected by default, one copy each: BSData's default entry and any entry with `defaultAmount` >= 1; [] when BSData names no valid default (a dangling or foreign id, or "none")
+  replaces?: string[]; // equippedWargear ids this group's default option(s) stand in for; set whenever the group has a known default, including a group with one option (a counter)
   perModels?: number; // when set, `max` applies once per this many models in the unit
 }
 

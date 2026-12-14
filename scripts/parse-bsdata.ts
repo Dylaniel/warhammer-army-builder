@@ -273,6 +273,18 @@ interface RunDiagnostics {
   unusableDefaults: string[];
   /** Defaults whose id sits outside the group but whose name matches exactly one choice. */
   defaultsMatchedByName: number;
+  /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
+  defaultAmountOptions: { total: number; above1: string[]; list: string[] };
+  /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
+  defaultConflicts: string[];
+  /** Groups whose default counts add up to more than the group's max. */
+  defaultsOverMax: string[];
+  /** Constraints on emitted options/groups whose scope is not parent/self, by "scope/type/kind". */
+  scopedConstraints: Map<string, number>;
+  /** Options that received a unitMax. */
+  unitMaxOptions: number;
+  /** Options that carry choice groups of their own (not emitted), with the count of such groups. */
+  nestedChoiceOptions: string[];
 }
 
 const newDiagnostics = (): RunDiagnostics => ({
@@ -291,6 +303,12 @@ const newDiagnostics = (): RunDiagnostics => ({
   perModelsSkipped: [],
   unusableDefaults: [],
   defaultsMatchedByName: 0,
+  defaultAmountOptions: { total: 0, above1: [], list: [] },
+  defaultConflicts: [],
+  defaultsOverMax: [],
+  scopedConstraints: new Map<string, number>(),
+  unitMaxOptions: 0,
+  nestedChoiceOptions: [],
 });
 
 /* ------------------------------------------------------------------ */
@@ -784,15 +802,32 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
     out.push({ node: group, bounds });
     return true;
   };
-  const visit = (node: XmlNode): void => {
+  // `bounds` is the limits of `node` when it is a group; undefined for the model itself.
+  const visit = (node: XmlNode, bounds: Bounds | undefined): void => {
     const groups = listOf(node, 'selectionEntryGroups', 'selectionEntryGroup');
     for (let i = 0; i < groups.length; i += 1) {
       const groupName = attr(groups[i], 'name');
       if (groupName !== undefined && META_SUBTREES.indexOf(groupName) !== -1) continue;
-      if (push(groups[i], selectionBounds(groups[i]))) visit(groups[i]);
+      const own = selectionBounds(groups[i]);
+      if (push(groups[i], own)) visit(groups[i], own);
+    }
+    // A group whose entries are not alternatives to each other (a container: see
+    // entriesAreIndependent) may link to another group ("Wargear Options", the Falcon's
+    // "Heavy Weapons", "Drones (0-2)"). That linked group is a real slot or a wrapper of
+    // slots, not an item: it is followed here instead of being emitted as an option.
+    if (bounds === undefined || !entriesAreIndependent(node, bounds)) return;
+    const entries = containerEntriesOf(node);
+    for (let i = 0; i < entries.length; i += 1) {
+      if (attr(entries[i], 'type') !== 'selectionEntryGroup') continue;
+      const linkName = attr(entries[i], 'name');
+      if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
+      const target = resolve(index, attr(entries[i], 'targetId'));
+      if (target === undefined) continue;
+      const merged = mergeBounds(selectionBounds(entries[i]), selectionBounds(target));
+      if (push(target, merged)) visit(target, merged);
     }
   };
-  visit(modelNode);
+  visit(modelNode, undefined);
   // A model may also link straight to a shared selection group (Death Company
   // Marine w/ Eviscerator links "Replace Pistol"). Only links on the model itself
   // whose entries are weapons count: the other shared groups are libraries
@@ -811,7 +846,8 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
       if (hasWeaponProfile(index, entryTarget)) weapons += 1;
     }
     if (entries.length === 0 || weapons !== entries.length) continue;
-    if (push(target, mergeBounds(selectionBounds(links[i]), selectionBounds(target)))) visit(target);
+    const merged = mergeBounds(selectionBounds(links[i]), selectionBounds(target));
+    if (push(target, merged)) visit(target, merged);
   }
   return out;
 };
@@ -822,6 +858,18 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
  * classifyContainerEntry). Only a group with its own max keeps mutual exclusivity.
  */
 const isPerEntryGroup = (ref: WargearGroupRef): boolean => ref.bounds.max === undefined;
+
+/**
+ * True when a group's direct entries are judged one by one rather than as alternatives:
+ * a group with no cap, or a container whose cap above 1 spans nested groups while it has
+ * a single direct entry (Wolf Guard Pack Leader "Loadout"). With a cap of 1 (Wracks
+ * "Weapon Options") the group stays a single choice.
+ */
+const entriesAreIndependent = (group: XmlNode, bounds: Bounds): boolean => {
+  if (bounds.max === undefined) return true;
+  const nests = listOf(group, 'selectionEntryGroups', 'selectionEntryGroup').length > 0;
+  return nests && bounds.max > 1 && containerEntriesOf(group).length < 2;
+};
 
 /** Direct links and inline entries of a container group. */
 const containerEntriesOf = (group: XmlNode): XmlNode[] =>
@@ -842,16 +890,17 @@ const entryBoundsOf = (index: SourceIndex, entry: XmlNode): Bounds => {
  *  - 'equipped': required (min >= 1), or carrying a weapon profile with no limits
  *    at all (Havoc launcher, Armoured tracks, Armoured hull): part of the default
  *    loadout. The profile may come from the entry, its link target or an infoLink.
- *  - 'option': capped by a max and not required (Storm bolter 0-1), or a linked
- *    group such as "Drones (0-2)": an optional addition.
+ * - 'option': capped by a max and not required (Storm bolter 0-1): an optional addition.
  *  - 'skip': unconstrained gear with no weapon profile (a rules-only upgrade),
- *    which is neither a choice nor a weapon, so it is left out, not invented.
+ *    which is neither a choice nor a weapon, so it is left out, not invented. A linked
+ *    group is also skipped here: it is followed as a group of its own.
  */
 const classifyContainerEntry = (index: SourceIndex, node: XmlNode): 'equipped' | 'option' | 'skip' => {
   const targetId = attr(node, 'targetId');
   const target = targetId === undefined ? node : resolve(index, targetId);
   if (target === undefined) return 'skip';
-  if (attr(node, 'type') === 'selectionEntryGroup') return 'option';
+  // A linked group is followed by wargearGroupsOf (a slot or a wrapper), never an item.
+  if (attr(node, 'type') === 'selectionEntryGroup') return 'skip';
   const own = selectionBounds(node);
   const inherited: Bounds = target === node ? {} : selectionBounds(target);
   const min = own.min !== undefined ? own.min : inherited.min;
@@ -943,6 +992,102 @@ const entryNodesOf = (index: SourceIndex, entry: XmlNode): XmlNode[] => {
   return target === undefined ? [entry] : [entry, target];
 };
 
+/**
+ * BSData's `defaultAmount` on an entry or entryLink: how many copies are selected
+ * when the parent is. The link's own value wins over its target's. A comma list
+ * ("1,1") belongs to model entries, not options; the first number is used.
+ */
+const defaultAmountOf = (index: SourceIndex, entry: XmlNode): number | undefined => {
+  const nodes = entryNodesOf(index, entry);
+  for (let i = 0; i < nodes.length; i += 1) {
+    const raw = attr(nodes[i], 'defaultAmount');
+    if (raw === undefined) continue;
+    const first = toNumber(raw.split(',')[0]);
+    if (first !== undefined && first >= 0) return first;
+  }
+  return undefined;
+};
+
+/**
+ * A plain `max` on selections scoped to the unit (scope="unit"), read from the entry
+ * (a link's own value wins over its target's), or naming this unit's datasheet by id.
+ * Modifiers that raise it at runtime are not evaluated. Every other scope that is not
+ * parent/self is only counted in the run report.
+ */
+const unitMaxOf = (
+  index: SourceIndex,
+  entry: XmlNode,
+  diagnostics: RunDiagnostics,
+  kind: string,
+  unitId: string | undefined
+): number | undefined => {
+  let found: number | undefined;
+  const nodes = entryNodesOf(index, entry);
+  for (let n = 0; n < nodes.length; n += 1) {
+    const constraints = listOf(nodes[n], 'constraints', 'constraint');
+    for (let i = 0; i < constraints.length; i += 1) {
+      if (attr(constraints[i], 'field') !== 'selections') continue;
+      const scope = attr(constraints[i], 'scope') || '?';
+      if (scope === 'parent' || scope === 'self') continue;
+      const type = attr(constraints[i], 'type') || '?';
+      // A scope naming this unit's own datasheet by id means the same as scope="unit".
+      const thisUnit = scope === 'unit' || (unitId !== undefined && scope === unitId);
+      const scopeLabel = thisUnit ? 'unit' : /^[0-9a-f]{3,4}-/.test(scope) ? 'other-entry-id' : scope;
+      const key = kind + '/' + scopeLabel + '/' + type;
+      diagnostics.scopedConstraints.set(key, (diagnostics.scopedConstraints.get(key) || 0) + 1);
+      if (kind === 'option' && thisUnit && type === 'max' && found === undefined) {
+        const value = toNumber(attr(constraints[i], 'value'));
+        if (value !== undefined && value > 0) found = value;
+      }
+    }
+    // Only the first node that carries one wins (the link before its target).
+    if (found !== undefined) break;
+  }
+  if (found !== undefined) diagnostics.unitMaxOptions += 1;
+  return found;
+};
+
+/**
+ * Choice groups nested inside an option's own entry (Captain with Jump Pack: the
+ * "Melee and Pistol" bundle holds its own Pistol and Melee groups). Counts inline
+ * groups and linked groups that offer entries; META groups and link-only libraries
+ * (Weapon Upgrades) do not count.
+ */
+const nestedChoiceGroupNames = (index: SourceIndex, entry: XmlNode): string[] => {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  const visitEntry = (node: XmlNode, depth: number): void => {
+    if (depth > 4) return;
+    const consider = (group: XmlNode, label: string): void => {
+      if (META_SUBTREES.indexOf(label) !== -1) return;
+      const gid = attr(group, 'id') || label;
+      if (seen.has(gid)) return;
+      const links = listOf(group, 'entryLinks', 'entryLink');
+      const offers =
+        links.some((l) => attr(l, 'type') !== 'selectionEntryGroup') ||
+        listOf(group, 'selectionEntries', 'selectionEntry').length > 0 ||
+        listOf(group, 'selectionEntryGroups', 'selectionEntryGroup').length > 0;
+      if (!offers) return;
+      seen.add(gid);
+      names.push(label);
+    };
+    const inline = listOf(node, 'selectionEntryGroups', 'selectionEntryGroup');
+    for (let i = 0; i < inline.length; i += 1) consider(inline[i], attr(inline[i], 'name') || '?');
+    const links = listOf(node, 'entryLinks', 'entryLink');
+    for (let i = 0; i < links.length; i += 1) {
+      const target = resolve(index, attr(links[i], 'targetId'));
+      if (target === undefined) continue;
+      if (attr(links[i], 'type') === 'selectionEntryGroup') consider(target, attr(links[i], 'name') || '?');
+      else visitEntry(links[i], depth + 1);
+    }
+    const subEntries = listOf(node, 'selectionEntries', 'selectionEntry');
+    for (let i = 0; i < subEntries.length; i += 1) visitEntry(subEntries[i], depth + 1);
+  };
+  const nodes = entryNodesOf(index, entry);
+  for (let i = 0; i < nodes.length; i += 1) visitEntry(nodes[i], 0);
+  return names;
+};
+
 /** What the wargear builder produces for one model entry. */
 interface WargearBuild {
   options: WargearOption[];
@@ -971,13 +1116,26 @@ const buildWargear = (
   index: SourceIndex,
   modelNode: XmlNode,
   diagnostics: RunDiagnostics,
-  context: string
+  context: string,
+  unitId: string | undefined
 ): WargearBuild => {
   const options: WargearOption[] = [];
   const groups: WargearChoiceGroup[] = [];
   const usedOptionIds = new Set<string>();
   const usedGroupIds = new Set<string>();
   const refs = wargearGroupsOf(index, modelNode);
+  /** Names of options that defaultAmount selects by default, per ref: they join the loadout. */
+  /** The nested-choice note for an option, or '' when it has none. */
+  const nestedNote = (entry: XmlNode, label: string): string => {
+    const nested = nestedChoiceGroupNames(index, entry);
+    return nested.length > 0 ? context + ' / ' + label + ' -> ' + nested.join(', ') : '';
+  };
+  const amountDefaults = new Map<number, string[]>();
+  const noteAmountDefault = (g: number, name: string): void => {
+    const list = amountDefaults.get(g) || [];
+    list.push(name);
+    amountDefaults.set(g, list);
+  };
 
   const equipped: string[] = [];
   const names: Record<string, string> = {};
@@ -1014,10 +1172,7 @@ const buildWargear = (
     // for that entry. The entry is judged on its own limits, like the entries of a group
     // with no cap. With a cap of 1 (Wracks "Weapon Options": the default torturer's
     // tools or one of the nested groups) it stays a skipped single choice.
-    const ownMax = refs[g].bounds.max;
-    const nestsGroups = listOf(group, 'selectionEntryGroups', 'selectionEntryGroup').length > 0;
-    const isContainerOfOne = nestsGroups && ownMax !== undefined && ownMax > 1 && containerEntriesOf(group).length < 2;
-    if (isPerEntryGroup(refs[g]) || isContainerOfOne) {
+    if (entriesAreIndependent(group, refs[g].bounds)) {
       // Entries of a group with no cap of its own are not alternatives to one another (see
       // classifyContainerEntry): only the optional ones become options, with
       // nothing excluded.
@@ -1036,14 +1191,32 @@ const buildWargear = (
           defaultOptionIds: [],
         };
         applyPerModels(choiceGroup, perModelsOf(entryNodesOf(index, entries[i])), groupName + ' / ' + name);
-        groups.push(choiceGroup);
-        options.push({
+        const addition: WargearOption = {
           id: optionId,
           description: groupName + ': ' + name,
           exclusiveWith: [],
           name,
           groupId: choiceGroup.id,
-        });
+        };
+        const additionNested = nestedNote(entries[i], groupName + ' / ' + name);
+        if (additionNested !== '') diagnostics.nestedChoiceOptions.push(additionNested);
+        const additionUnitMax = unitMaxOf(index, entries[i], diagnostics, 'option', unitId);
+        if (additionUnitMax !== undefined) addition.unitMax = additionUnitMax;
+        // BSData's defaultAmount: an addition that is on by default is part of the loadout.
+        const additionDefault = defaultAmountOf(index, entries[i]);
+        if (additionDefault !== undefined && additionDefault > (choiceGroup.max === null ? additionDefault : choiceGroup.max)) {
+          diagnostics.defaultsOverMax.push(context + ' / ' + groupName + ' / ' + name + ' (' + String(additionDefault) + ' > ' + String(choiceGroup.max) + ', ignored)');
+        } else if (additionDefault !== undefined && additionDefault >= 1) {
+          choiceGroup.defaultOptionIds.push(optionId);
+          choiceGroup.replaces = [slug(name)];
+          noteAmountDefault(g, name);
+          diagnostics.defaultAmountOptions.total += 1;
+          const label = context + ' / ' + groupName + ' / ' + name + ' x' + String(additionDefault);
+          diagnostics.defaultAmountOptions.list.push(label);
+          if (additionDefault > 1) diagnostics.defaultAmountOptions.above1.push(label);
+        }
+        groups.push(choiceGroup);
+        options.push(addition);
       }
       continue;
     }
@@ -1053,6 +1226,9 @@ const buildWargear = (
       /** BSData ids a `defaultSelectionEntryId` may point at: the entry's own and its link target's. */
       refIds: string[];
       bounds: Bounds;
+      defaultAmount?: number;
+      unitMax?: number;
+      nested: string;
     }
     const choices: Choice[] = [];
     const links = listOf(group, 'entryLinks', 'entryLink');
@@ -1062,15 +1238,30 @@ const buildWargear = (
       const target = resolve(index, attr(links[i], 'targetId'));
       if (target === undefined) diagnostics.unresolvedEntryLinks += 1;
       const refIds = [attr(links[i], 'id'), attr(links[i], 'targetId')].filter((v): v is string => v !== undefined);
-      choices.push({ name: linkName, refIds, bounds: entryBoundsOf(index, links[i]) });
+      choices.push({
+        nested: nestedNote(links[i], groupName + ' / ' + linkName),
+        name: linkName,
+        refIds,
+        bounds: entryBoundsOf(index, links[i]),
+        defaultAmount: defaultAmountOf(index, links[i]),
+        unitMax: unitMaxOf(index, links[i], diagnostics, 'option', unitId),
+      });
     }
     const inline = listOf(group, 'selectionEntries', 'selectionEntry');
     for (let i = 0; i < inline.length; i += 1) {
       const inlineName = attr(inline[i], 'name');
       if (inlineName === undefined) continue;
       const inlineId = attr(inline[i], 'id');
-      choices.push({ name: inlineName, refIds: inlineId === undefined ? [] : [inlineId], bounds: selectionBounds(inline[i]) });
+      choices.push({
+        nested: nestedNote(inline[i], groupName + ' / ' + inlineName),
+        name: inlineName,
+        refIds: inlineId === undefined ? [] : [inlineId],
+        bounds: selectionBounds(inline[i]),
+        defaultAmount: defaultAmountOf(index, inline[i]),
+        unitMax: unitMaxOf(index, inline[i], diagnostics, 'option', unitId),
+      });
     }
+    unitMaxOf(index, group, diagnostics, 'group', unitId);
     const groupMin = refs[g].bounds.min;
     const min = groupMin !== undefined && groupMin > 0 ? groupMin : 0;
     const groupMax = refs[g].bounds.max;
@@ -1097,9 +1288,43 @@ const buildWargear = (
       };
       const ownMax = choices[i].bounds.max;
       if (max > 1 && ownMax !== undefined && ownMax < max) option.max = ownMax;
+      if (choices[i].unitMax !== undefined) option.unitMax = choices[i].unitMax;
       options.push(option);
       if (defaultId !== undefined && choices[i].refIds.indexOf(defaultId) !== -1) {
         choiceGroup.defaultOptionIds.push(ids[i]);
+      }
+    }
+    // BSData's defaultAmount: choices that are selected by default. Only used when the
+    // amounts fit the group's max: a pick-one group whose every entry says "1" (TX42 Piranha
+    // [Legends]) is a BSData inconsistency, and its id default stays the only default.
+    const amountNames: string[] = [];
+    const counts: Record<string, number> = {};
+    let amountTotal = 0;
+    for (let i = 0; i < choices.length; i += 1) {
+      const amount = choices[i].defaultAmount;
+      if (amount === undefined || amount < 1) continue;
+      amountNames.push(choices[i].name);
+      counts[ids[i]] = amount;
+      amountTotal += amount;
+    }
+    if (amountTotal > max) {
+      diagnostics.defaultsOverMax.push(context + ' / ' + groupName + ' (' + String(amountTotal) + ' > ' + String(max) + ', ignored)');
+      amountNames.length = 0;
+    }
+    if (amountNames.length > 0) {
+      const idDefaults = choiceGroup.defaultOptionIds.slice();
+      for (let i = 0; i < choices.length; i += 1) {
+        const amount = choices[i].defaultAmount;
+        if (amount === undefined || amount < 1) continue;
+        noteAmountDefault(g, choices[i].name);
+        const label = context + ' / ' + groupName + ' / ' + choices[i].name + ' x' + String(amount);
+        diagnostics.defaultAmountOptions.total += 1;
+        diagnostics.defaultAmountOptions.list.push(label);
+        if (amount > 1) diagnostics.defaultAmountOptions.above1.push(label);
+        if (choiceGroup.defaultOptionIds.indexOf(ids[i]) === -1) choiceGroup.defaultOptionIds.push(ids[i]);
+      }
+      if (idDefaults.length > 0 && idDefaults.some((d) => counts[d] === undefined)) {
+        diagnostics.defaultConflicts.push(context + ' / ' + groupName);
       }
     }
     if (defaultId !== undefined) {
@@ -1117,13 +1342,27 @@ const buildWargear = (
       }
       if (choiceGroup.defaultOptionIds.length === 0) {
         // Dangling (resolves to nothing) or pointing at an unrelated entry: no default is guessed.
-        diagnostics.unusableDefaults.push(context + ' / ' + groupName + (defaultName === undefined ? ' (dangling)' : ' (foreign: ' + defaultName + ')'));
-      } else if (defaultName !== undefined && choices.length > 1) {
-        choiceGroup.replaces = [slug(defaultName)];
+        // "none" is BSData's own spelling of "nothing selected by default": not a fault.
+        if (defaultId !== 'none') {
+          diagnostics.unusableDefaults.push(context + ' / ' + groupName + (defaultName === undefined ? ' (dangling)' : ' (foreign: ' + defaultName + ')'));
+        }
       }
+    }
+    // The equipped items this group's default stands in for, also in a group with a single
+    // choice (Dakkajet's counter): the id default's resolved name, plus defaultAmount choices.
+    if (choiceGroup.defaultOptionIds.length > 0) {
+      const replaced: string[] = [];
+      if (defaultId !== undefined) {
+        const defaultName = defaultEntryName(index, group);
+        const idHit = choiceGroup.defaultOptionIds.some((d) => counts[d] === undefined) || amountNames.length === 0;
+        if (defaultName !== undefined && idHit) replaced.push(slug(defaultName));
+      }
+      for (let i = 0; i < amountNames.length; i += 1) if (replaced.indexOf(slug(amountNames[i])) === -1) replaced.push(slug(amountNames[i]));
+      if (replaced.length > 0) choiceGroup.replaces = replaced;
     }
     applyPerModels(choiceGroup, perModelsOf([group]), groupName);
     groups.push(choiceGroup);
+    for (let i = 0; i < choices.length; i += 1) if (choices[i].nested !== '') diagnostics.nestedChoiceOptions.push(choices[i].nested);
   }
 
   // --- default loadout ---------------------------------------------------
@@ -1190,6 +1429,8 @@ const buildWargear = (
     }
     const defaultName = defaultEntryName(index, refs[g].node);
     if (defaultName !== undefined) add(defaultName);
+    const byAmount = amountDefaults.get(g);
+    if (byAmount !== undefined) for (let i = 0; i < byAmount.length; i += 1) add(byAmount[i]);
   }
 
   // Per-N limits on entries that are part of the loadout rather than options have
@@ -1389,7 +1630,7 @@ const buildUnit = (
     // sitting alongside a larger group in the same unit. Otherwise 'follower'.
     const category: ModelGroup['category'] =
       bareGroups.length > 1 && max === 1 && maxGroupSize > 1 ? 'leader' : 'follower';
-    const wargear = buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName);
+    const wargear = buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'));
     const group: ModelGroup = {
       id,
       name: groupName,
@@ -1605,6 +1846,40 @@ const isValidStats = (value: unknown): boolean => {
   );
 };
 
+/**
+ * Names of selectionEntryGroups that nest other groups ("Wargear Options", "Wargear"):
+ * wrappers of slots, never items. No emitted option may carry one of these names (the
+ * fake "Wargear Options" option of the first 6.9a cut). Groups are not checked: real
+ * slots share names such as "Weapon 2" with wrappers elsewhere. Set before validating,
+ * from the BSData sources; undefined skips the check.
+ */
+let WRAPPER_GROUP_NAMES: Set<string> | undefined;
+
+const collectWrapperNames = (index: SourceIndex): Set<string> => {
+  const names = new Set<string>();
+  const walk = (node: unknown): void => {
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
+    if (!isNode(node)) return;
+    const keys = Object.keys(node);
+    for (let i = 0; i < keys.length; i += 1) {
+      if (keys[i].indexOf('@_') === 0) continue;
+      if (keys[i] === 'selectionEntryGroup') {
+        const groups = asArray(node[keys[i]]);
+        for (let g = 0; g < groups.length; g += 1) {
+          const name = attr(groups[g], 'name');
+          if (name !== undefined && listOf(groups[g], 'selectionEntryGroups', 'selectionEntryGroup').length > 0) names.add(name);
+        }
+      }
+      walk(node[keys[i]]);
+    }
+  };
+  index.catalogues.forEach((c) => walk(c.root));
+  return names;
+};
+
 const validateUnit = (unit: Unit, errors: string[]): void => {
   const where = unit.faction + ' / ' + unit.name + ': ';
   if (typeof unit.id !== 'string' || unit.id === '') errors.push(where + 'missing id');
@@ -1662,10 +1937,23 @@ const validateUnit = (unit: Unit, errors: string[]): void => {
       if (!Array.isArray(g.equippedWargear)) errors.push(where + 'modelGroup ' + g.id + ' wargear not array');
       if (Array.isArray(g.availableOptions) && Array.isArray(g.equippedWargear)) {
         const groupIds = new Set<string>((g.wargearGroups || []).map((w) => w.id));
+        if (groupIds.size !== (g.wargearGroups || []).length) errors.push(where + 'modelGroup ' + g.id + ' has duplicate wargear group ids');
         const optionIds = new Set<string>(g.availableOptions.map((o) => o.id));
+        if (optionIds.size !== g.availableOptions.length) errors.push(where + 'modelGroup ' + g.id + ' has duplicate option ids');
+        const wrappers = WRAPPER_GROUP_NAMES;
         for (let o = 0; o < g.availableOptions.length; o += 1) {
           const option = g.availableOptions[o];
           if (option.name === undefined || option.name === '') errors.push(where + 'option ' + option.id + ' has no name');
+          if (wrappers !== undefined && option.name !== undefined && wrappers.has(option.name)) {
+            errors.push(where + 'option ' + option.id + ' is named like a wrapper group (' + option.name + ')');
+          }
+          const excl = option.exclusiveWith || [];
+          for (let x = 0; x < excl.length; x += 1) {
+            if (!optionIds.has(excl[x])) errors.push(where + 'option ' + option.id + ' exclusiveWith dangling ' + excl[x]);
+          }
+          if (option.unitMax !== undefined && !(Number.isInteger(option.unitMax) && option.unitMax > 0)) {
+            errors.push(where + 'option ' + option.id + ' has invalid unitMax');
+          }
           if (option.groupId === undefined || !groupIds.has(option.groupId)) {
             errors.push(where + 'option ' + option.id + ' has unresolved groupId');
           }
@@ -1683,10 +1971,14 @@ const validateUnit = (unit: Unit, errors: string[]): void => {
             }
             if (cg.min > capSum) errors.push(where + 'group ' + cg.id + ' min ' + String(cg.min) + ' exceeds option caps ' + String(capSum));
           }
-          for (let d = 0; d < choiceGroups[w].defaultOptionIds.length; d += 1) {
-            if (!optionIds.has(choiceGroups[w].defaultOptionIds[d])) {
-              errors.push(where + 'group ' + choiceGroups[w].id + ' default is not an option');
-            }
+          for (let d = 0; d < cg.defaultOptionIds.length; d += 1) {
+            const hit = g.availableOptions.filter((o) => o.id === cg.defaultOptionIds[d]);
+            if (hit.length === 0) errors.push(where + 'group ' + cg.id + ' default is not an option');
+            else if (hit[0].groupId !== cg.id) errors.push(where + 'group ' + cg.id + ' default belongs to another group');
+          }
+          const replaced = cg.replaces || [];
+          for (let r = 0; r < replaced.length; r += 1) {
+            if (g.equippedWargear.indexOf(replaced[r]) === -1) errors.push(where + 'group ' + cg.id + ' replaces ' + replaced[r] + ' which is not equipped');
           }
         }
         for (let e = 0; e < g.equippedWargear.length; e += 1) {
@@ -1859,6 +2151,12 @@ const runValidateOnly = (): void => {
     console.error('No staging output at ' + OUT_DIR + '. Run without --validate first.');
     process.exitCode = 1;
     return;
+  }
+  if (fs.existsSync(RAW_DIR)) {
+    console.log('Reading BSData for the wrapper-name check...');
+    WRAPPER_GROUP_NAMES = collectWrapperNames(loadSources());
+  } else {
+    console.log('raw-data/ not found: wrapper-name check skipped.');
   }
   const files = fs.readdirSync(OUT_DIR).filter((f) => f.endsWith('.json'));
   const reports: FactionReport[] = [];
@@ -2041,6 +2339,7 @@ const run = (): void => {
       index.ptsTypeId
   );
 
+  WRAPPER_GROUP_NAMES = collectWrapperNames(index);
   const diagnostics = newDiagnostics();
   const reports: FactionReport[] = [];
   const missingCatalogues: string[] = [];
@@ -2110,6 +2409,17 @@ const run = (): void => {
   console.log('  per-N limits not emitted   : ' + String(diagnostics.perModelsSkipped.length));
   for (let i = 0; i < diagnostics.perModelsSkipped.length; i += 1) console.log('    - ' + diagnostics.perModelsSkipped[i]);
   console.log('  defaults matched by name   : ' + String(diagnostics.defaultsMatchedByName));
+  console.log('  defaultAmount options      : ' + String(diagnostics.defaultAmountOptions.total) + ' (above 1: ' + String(diagnostics.defaultAmountOptions.above1.length) + ')');
+  for (let i = 0; i < diagnostics.defaultAmountOptions.above1.length; i += 1) console.log('    - above 1: ' + diagnostics.defaultAmountOptions.above1[i]);
+  console.log('  defaultAmount vs id default conflicts: ' + String(diagnostics.defaultConflicts.length));
+  for (let i = 0; i < diagnostics.defaultConflicts.length; i += 1) console.log('    - ' + diagnostics.defaultConflicts[i]);
+  console.log('  default counts over group max: ' + String(diagnostics.defaultsOverMax.length));
+  for (let i = 0; i < diagnostics.defaultsOverMax.length; i += 1) console.log('    - ' + diagnostics.defaultsOverMax[i]);
+  console.log('  options with unitMax       : ' + String(diagnostics.unitMaxOptions));
+  console.log('  scoped constraints on emitted options/groups (not parent/self), by kind/scope/type:');
+  Array.from(diagnostics.scopedConstraints.keys()).sort().forEach((k) => console.log('    ' + k + ' = ' + String(diagnostics.scopedConstraints.get(k))));
+  console.log('  options holding nested choice groups (not exposed): ' + String(diagnostics.nestedChoiceOptions.length));
+  for (let i = 0; i < diagnostics.nestedChoiceOptions.length; i += 1) console.log('    - ' + diagnostics.nestedChoiceOptions[i]);
   console.log('  groups with unusable default: ' + String(diagnostics.unusableDefaults.length));
   for (let i = 0; i < diagnostics.unusableDefaults.length; i += 1) console.log('    - ' + diagnostics.unusableDefaults[i]);
 
