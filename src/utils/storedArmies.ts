@@ -3,7 +3,7 @@ import { ensureUniqueUnitIds } from './armyUnitIds';
 import { isSubFactionOf, migrateLegacyArmy } from './subFactions';
 
 export const ARMIES_KEY = 'armies';
-export const ARMIES_BACKUP_KEY = 'armies-unreadable-backup';
+export const ARMIES_BACKUP_PREFIX = 'armies-unreadable-backup';
 
 export interface LoadedArmies {
   armies: Army[];
@@ -34,7 +34,14 @@ const sanitizeArmy = (entry: unknown, index: number, warnings: string[]): Army |
     return null;
   }
   const label = `Army "${entry.armyName}"`;
+  // Start from the stored record so unknown fields survive, then apply the checked ones.
+  const extra: Record<string, unknown> = { ...entry };
+  delete extra.subFaction;
+  if (typeof entry.points !== 'number' || !Number.isFinite(entry.points)) {
+    warnings.push(`${label}: points missing or invalid; defaulted to 0.`);
+  }
   const base: Army = {
+    ...extra,
     armyName: entry.armyName,
     faction: entry.faction,
     detachment: typeof entry.detachment === 'string' ? entry.detachment : '',
@@ -82,29 +89,74 @@ export const parseStoredArmies = (raw: string | null): LoadedArmies => {
   return { armies, unreadable: false, warnings };
 };
 
+export interface LoadOutcome {
+  armies: Army[];
+  /** Visible message for the user (backup made, or backup failed), or null. */
+  notice: string | null;
+  /** True when unreadable data could not be backed up: the caller must not save over it. */
+  saveBlocked: boolean;
+}
+
+/** Finds an existing backup key holding exactly this text, or null. */
+const findBackupKey = (storage: Storage, text: string): string | null => {
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (key !== null && key.startsWith(ARMIES_BACKUP_PREFIX) && storage.getItem(key) === text) {
+      return key;
+    }
+  }
+  return null;
+};
+
+/** Picks a backup key that does not exist yet (timestamped, with a suffix on collision). */
+const newBackupKey = (storage: Storage): string => {
+  const base = `${ARMIES_BACKUP_PREFIX}-${new Date().toISOString()}`;
+  let key = base;
+  for (let n = 2; storage.getItem(key) !== null; n++) key = `${base}-${n}`;
+  return key;
+};
+
 /**
- * Loads armies from a Storage. An unreadable value is copied to a backup key and logged
- * before an empty list is returned, so it is never silently destroyed.
+ * Loads armies from a Storage, always from its current contents. An unreadable value
+ * is copied to a NEW backup key (existing backups are never overwritten; an identical
+ * backup is reused). If the backup cannot be written, `saveBlocked` is set so the
+ * caller leaves the stored value untouched.
  */
-export const loadArmiesFromStorage = (storage: Storage, raw?: string | null): Army[] => {
+export const loadArmiesFromStorage = (storage: Storage): LoadOutcome => {
   let source: string | null;
   try {
-    source = raw !== undefined ? raw : storage.getItem(ARMIES_KEY);
+    source = storage.getItem(ARMIES_KEY);
   } catch (error) {
     console.error('Could not read armies from localStorage:', error);
-    return [];
+    return {
+      armies: [],
+      notice: 'Your stored armies could not be read. Nothing will be saved until you reload.',
+      saveBlocked: true,
+    };
   }
   const result = parseStoredArmies(source);
-  if (result.unreadable && source !== null) {
-    try {
-      storage.setItem(ARMIES_BACKUP_KEY, source);
-    } catch (error) {
-      console.error('Could not back up unreadable stored armies:', error);
-    }
-    console.error(`Stored armies were unreadable; backed up to "${ARMIES_BACKUP_KEY}".`);
-  }
   result.warnings.forEach((warning) => console.warn(warning));
-  return result.armies;
+  if (!result.unreadable || source === null) {
+    return { armies: result.armies, notice: null, saveBlocked: false };
+  }
+  try {
+    const key = findBackupKey(storage, source) ?? newBackupKey(storage);
+    if (storage.getItem(key) !== source) storage.setItem(key, source);
+    console.error(`Stored armies were unreadable; backed up to "${key}".`);
+    return {
+      armies: [],
+      notice: `Your stored armies could not be read. A copy was kept under "${key}" in this browser's local storage.`,
+      saveBlocked: false,
+    };
+  } catch (error) {
+    console.error('Could not back up unreadable stored armies:', error);
+    return {
+      armies: [],
+      notice:
+        'Your stored armies could not be read and could not be backed up. They were left untouched, and nothing will be saved until you reload the page.',
+      saveBlocked: true,
+    };
+  }
 };
 
 /**
