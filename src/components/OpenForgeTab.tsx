@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, Dispatch, SetStateAction } from 'react';
+import { useState, Dispatch, SetStateAction } from 'react';
+import { useArmyViewState } from '../hooks/useArmyViewState';
 import { formatFactionLabel } from '../utils/subFactions';
 import NewArmyModal from './NewArmyModal';
 import { Army, Unit } from '../types/army';
@@ -12,6 +13,8 @@ import { calculateArmyPoints } from '../utils/unitUtils';
 interface OpenForgeTabProps {
   armies: Army[];
   setArmies: Dispatch<SetStateAction<Army[]>>;
+  /** Changes only when another tab replaced the stored list. */
+  replaceToken: number;
 }
 
 function ArmyCard({
@@ -81,25 +84,17 @@ function ArmyCard({
   );
 }
 
-export default function OpenForgeTab({ armies, setArmies }: OpenForgeTabProps) {
+export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenForgeTabProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [viewingArmyIndex, setViewingArmyIndex] = useState<number | null>(null);
-  // Track the army being edited by object identity, not list position, so a
-  // list change while the modal is open can't retarget it to another army.
-  const [editingArmy, setEditingArmy] = useState<Army | null>(null);
-  const [editNotice, setEditNotice] = useState<string | null>(null);
+  const {
+    viewingArmyIndex,
+    setViewingArmyIndex,
+    editingArmy,
+    setEditingArmy,
+    notice: editNotice,
+    setNotice: setEditNotice,
+  } = useArmyViewState(armies, replaceToken);
   const MAX_ARMIES = 10;
-
-  // If the army being edited is no longer in the list (e.g. another tab changed the
-  // stored list), close the modal and say so rather than losing typing silently.
-  useEffect(() => {
-    if (editingArmy !== null && !armies.includes(editingArmy)) {
-      setEditingArmy(null);
-      setEditNotice(
-        'The army you were editing was changed elsewhere, so the edit was closed and not saved.'
-      );
-    }
-  }, [armies, editingArmy]);
 
   const handleCreateArmy = (formData: {
     armyName: string;

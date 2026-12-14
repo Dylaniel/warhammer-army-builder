@@ -8,7 +8,12 @@ import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
 import { Army } from '../types/army';
 import DismissibleNotice from './DismissibleNotice';
-import { ARMIES_KEY, loadArmiesFromStorage, saveArmiesToStorage } from '../utils/storedArmies';
+import {
+  ARMIES_KEY,
+  LoadOutcome,
+  loadArmiesFromStorage,
+  saveArmiesToStorage,
+} from '../utils/storedArmies';
 import { useTheme } from './ThemeContext';
 
 type TabType = 'reference' | 'openForge' | 'profile';
@@ -24,43 +29,59 @@ export default function OpenForgeApp() {
   // effect runs in the same commit.
   const [isLoaded, setIsLoaded] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [loadNotice, setLoadNotice] = useState<string | null>(null);
+  const [saveBlocked, setSaveBlocked] = useState(false);
+  const [replaceToken, setReplaceToken] = useState(0);
+
+  const applyLoaded = (outcome: LoadOutcome) => {
+    setArmies(outcome.armies);
+    setLoadNotice(outcome.notice);
+    setSaveBlocked(outcome.saveBlocked);
+  };
 
   // Load armies from localStorage on mount, through the safe-load path.
   useEffect(() => {
-    if (typeof window !== 'undefined') setArmies(loadArmiesFromStorage(localStorage));
+    if (typeof window !== 'undefined') applyLoaded(loadArmiesFromStorage(localStorage));
     setIsLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Another tab changed the stored list: reload through the same safe-load path.
-  // The `storage` event never fires in the tab that wrote, and the save below skips
-  // writes that match storage, so this cannot loop.
+  // Another tab changed the stored list. Ignore the event payload and re-read CURRENT
+  // storage through the safe-load path, so state always matches what storage holds now
+  // (a rapid v1 then v2 write can never leave this tab applying stale v1). Loop-free:
+  // `storage` events never fire in the writing tab, and the save below writes nothing
+  // when its JSON already equals storage. Loading normalises at most once (the result is
+  // stable under a second load), so at worst one extra write/reload settles it.
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.storageArea !== localStorage) return;
       if (event.key !== null && event.key !== ARMIES_KEY) return;
-      setArmies(loadArmiesFromStorage(localStorage, event.key === null ? null : event.newValue));
+      applyLoaded(loadArmiesFromStorage(localStorage));
+      setReplaceToken((n) => n + 1);
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Save armies whenever they change. A failure (e.g. QuotaExceededError) is shown to
-  // the user and never crashes the tree; the user can keep working in memory.
+  // the user and never crashes the tree; the user can keep working in memory. Never
+  // saves while unreadable stored data could not be backed up.
   useEffect(() => {
-    if (!isLoaded || typeof window === 'undefined') return;
+    if (!isLoaded || saveBlocked || typeof window === 'undefined') return;
     setSaveError(saveArmiesToStorage(localStorage, armies));
-  }, [armies, isLoaded]);
+  }, [armies, isLoaded, saveBlocked]);
 
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'reference':
         return <ReferenceTab />;
       case 'openForge':
-        return <OpenForgeTab armies={armies} setArmies={setArmies} />;
+        return <OpenForgeTab armies={armies} setArmies={setArmies} replaceToken={replaceToken} />;
       case 'profile':
         return <ProfileTab armies={armies} setArmies={setArmies} />;
       default:
-        return <OpenForgeTab armies={armies} setArmies={setArmies} />;
+        return <OpenForgeTab armies={armies} setArmies={setArmies} replaceToken={replaceToken} />;
     }
   };
 
@@ -113,6 +134,9 @@ export default function OpenForgeApp() {
           <main className="no-scrollbar overflow-y-auto absolute inset-0 h-full w-full z-[1]">
             {saveError !== null && (
               <DismissibleNotice message={saveError} onDismiss={() => setSaveError(null)} />
+            )}
+            {loadNotice !== null && (
+              <DismissibleNotice message={loadNotice} onDismiss={() => setLoadNotice(null)} />
             )}
             {renderActiveTab()}
           </main>
