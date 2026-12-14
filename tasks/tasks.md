@@ -21,6 +21,9 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Tier round-up is intended.** Any total within each model group's min/max is buildable; a total that isn't a priced squad size pays the next tier up. Never hard-constrain compositions to legal tier sizes. *(2026-08-05, from 6.6)*
 - **`Max Point Tester` stays.** The 200,000-point fixture in `src/data/units.json` is kept deliberately so the over-points warning stays testable. Before any public launch, gate it behind a dev-only flag rather than deleting it. *(the earlier removal was reverted in `b1f60c8`)*
 - **Wargear uses counters.** One counter per wargear option per model group; checkboxes only where the group is a single model (e.g. a Sergeant), matching the official app. *(from 6.9)*
+- **Sub-factions.** A faction that belongs to a larger one is its sub-faction, not a separate faction: Ultramarines and the other chapters are sub-factions of Space Marines. Army creation asks for the faction, then the sub-faction if that faction has any, then the detachment. *(2026-12-13, from 6.11)*
+- **A unit can never have 0 models.** Every unit has a minimum size under the rules, so the composition counters must never take a unit below it. Tier round-up still applies above the minimum. *(2026-12-13, from 6.15)*
+- **Import/export includes files.** Add JSON file download and upload alongside copy and paste. *(2026-12-13, from 6.7)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -48,10 +51,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
-- **Army import/export:** decide whether to add file download/upload alongside copy and paste (6.7 shipped copy and paste only).
 - **Connect Vercel** when ready to deploy.
-- **Space Marine chapters (6.11):** add Ultramarines, Imperial Fists, Iron Hands, Raven Guard, Salamanders and White Scars (and Emperor's Children) as separate factions, or ask for a Chapter inside a Space Marines army? The orchestrator recommends separate factions: it reuses 6.12's composed rosters and the existing faction filter.
-- **Zero-model pricing (6.15):** should a unit whose counters are all set to 0 still cost its cheapest tier, or 0 pts (or be blocked)?
 
 ---
 
@@ -82,16 +82,13 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - **DECIDED (2026-08-05): use counters, not per-model checklists.** Owner confirmed after reviewing Sternguard Veteran Squad, which has genuinely complex options ("Any number of models can each have their Sternguard bolt rifle replaced with 1 combi-weapon"; "For every 5 models in this unit, 1 Sternguard bolt rifle can be replaced with one of the following"). A counter per option scales to those "any number" / "1 per 5 models" rules and stays compact; a checklist repeated per model would not. Keep checkboxes only where the group is a single model (the Sergeant), matching the official app.
   - Note the earlier Infernus Squad screenshots were a unit with **no** real options — its three entries are simply its full fixed loadout. Sternguard is the correct reference for what the UI must handle.
 
-- [ ] **6.11 Space Marine Chapter selection (and sub-faction gating generally)**
-  - Owner request: the army builder never asks which **Chapter** a Space Marines army belongs to, but Chapter gates which named characters are legal (Roboute Guilliman / Marneus Calgar for Ultramarines, Lion El'Jonson for Dark Angels, etc.).
-  - **Verified against BSData — chapters are ADDITIVE overlays, not separate rosters.** Base `Imperium - Space Marines.cat` has 129 units; each chapter catalogue adds only its own named characters on top: Ultramarines 16, Space Wolves 49, Blood Angels 27, Black Templars 20, Dark Angels 19, Deathwatch 16, Imperial Fists 3 (Lysander, Tor Garadon, Pedro Kantor), Iron Hands 2, Raven Guard 2, Salamanders 2, White Scars 2.
-  - Six chapters have **no representation at all** in `SUPPORTED_FACTIONS` today: Ultramarines, Imperial Fists, Iron Hands, Raven Guard, Salamanders, White Scars.
-  - **Answering the owner's question about other factions:** Thousand Sons is already correct — it is its own full codex catalogue (`Chaos - Thousand Sons.cat`, 68 shipped units), not a sub-faction of Chaos Space Marines, so it needs no gating. Death Guard and World Eaters likewise. The only genuine sub-faction/overlay structure found is Space Marine chapters. (Aeldari has `Craftworlds`/`Drukhari`/`Ynnari` catalogues, but an ad-hoc extraction returned 0 units for all three because they resolve via `entryLink`s — **unverified, do not treat as assessed**. Shipped Aeldari 100 / Drukhari 48 look healthy.)
-  - `Chaos - Emperor's Children.cat` (26 units) exists in BSData but is **missing entirely** from `SUPPORTED_FACTIONS`.
-  - Since 6.12, chapter rosters are composed at load time (`src/utils/chapterRoster.ts` + `src/data/chapterOverlays.json`), so adding a chapter as a faction only needs its parser overlay entry, its own-units file and a `SUPPORTED_FACTIONS` entry. **Needs the owner's choice** of separate factions versus a Chapter dropdown (Waiting on the owner).
+- [ ] **6.11 Sub-factions: Space Marine chapters** *(owner decided 2026-12-13: chapters are sub-factions of Space Marines; see Decisions)*
+  - **6.11a (app):** remove Black Templars, Blood Angels, Dark Angels, Deathwatch and Space Wolves from the top-level faction list and offer them as sub-factions of Space Marines. New and Edit Army ask faction, then sub-faction (with a "none" choice for a plain Space Marines army), then detachment; a chapter army may pick Space Marines detachments plus its chapter's own. The roster for a chapter army is 6.12's composed roster. Armies saved or exported with a chapter as their faction must keep working (read them as Space Marines plus that sub-faction).
+  - **6.11b (data, after 6.8 merges):** add the six chapters with no data yet (Ultramarines 16 own units, Imperial Fists 3, Iron Hands 2, Raven Guard 2, Salamanders 2, White Scars 2) as Space Marines sub-factions, with parser overlays and own-unit files. Add Emperor's Children (26 units in BSData) as its own top-level faction: its catalogue is a standalone codex like Death Guard, not an overlay on Chaos Space Marines. Check whether Ynnari (which imports the Aeldari library) should be an Aeldari sub-faction.
+  - Background: chapters in BSData are additive overlays on `Imperium - Space Marines.cat` (base 129 units in BSData; 158 in our data including Legends). Thousand Sons, Death Guard and World Eaters are full codexes, so they stay top-level factions.
 
 - [ ] **6.15 Small fixes bundle** *(minor; what remains after the 6.4b/6.15 merge, 2026-12-13)*
-  - **Needs the owner:** a unit zeroed to 0 models still costs its cheapest tier (Waiting on the owner).
+  - **Minimum unit size (owner decision, 2026-12-13):** a unit must never reach 0 models. Today 60 units whose model groups all have a minimum of 0 can be clicked down to 0 (and then still cost their cheapest tier). The counters, and composition normalising on load and import, must keep every unit at or above its minimum size (the smallest model total among its point tiers).
   - **Duplicate unit ids:** React's "two children with the same key" warnings come from units with duplicate `id`s in saved or imported data (rows are keyed on `unit.id` in `CategorySection` and `ArmyUnitRow`; 7.4 and 6.4b QA). Normal add and duplicate actions always make unique ids, so re-id duplicates on import and on load.
   - **Points edge cases left by the 6.15 fix:** the legacy `pointsTiers` branch of `calculateUnitPoints` still sums raw `composition` values from stored data (a `{A:5.5, B:2}` composition prices at the 10-model tier); clamp it like the model-group path. Import drops a single bad count inside a point tier's `composition`, which leaves that tier unmatchable (an Intercessor Squad then prices 160 at 5 models after a click); drop or reject the whole tier instead. A stored `totalPoints` isn't recalculated until the next +/- click, so a stale price survives load. The legacy display path has no upper bound (`1e9` renders as `1000000000x Sergeant`).
   - **Army detail UI:** in `ArmyUnitRow`, clicking the invisible overlay that closes the ⋮ menu also opens the unit detail view (no `stopPropagation`; pre-existing). Duplicating the Warlord gives two units marked HQ; check whether the copy should drop `isWarlord`.
@@ -102,6 +99,9 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Stored `armies` that parse but aren't an array crash the app on load (6.14 QA): `{}` and `5` throw `armies is not iterable`, `null` throws at `OpenForgeTab.tsx:203`, and `"x"` renders a blank card. Validate the parsed value is an array in `OpenForgeApp`'s load effect (and drop malformed entries), as import already does.
   - Two open tabs overwrite each other: each tab saves its own in-memory list, so a stale tab's next change brings back an army the other tab deleted (6.14 QA; never handled, not a regression). Listen for the `storage` event, or at least reload the list from storage before writing.
   - Unverified: with two armies of the same name, the tester reported that editing the second card renamed the first stored army. By the code that shouldn't happen (edit is identity-based since `c0ae5e0`); confirm or rule out at runtime. The detail view still keys on `viewingArmyIndex`, but the tester couldn't reach a failure through the UI.
+
+- [ ] **6.17 Army import/export via files** *(owner decided 2026-12-13)*
+  - Add "Download JSON" next to Export JSON (a `.json` file named after the army) and a file picker next to the paste box in the New Army modal's import. Both reuse `src/utils/armyIO.ts` (`serializeArmy`, `parseAndValidateArmyJson`) so validation, the size cap and warnings stay identical to copy and paste. Wait for 6.11a, which also edits `NewArmyModal.tsx`.
 
 ---
 
