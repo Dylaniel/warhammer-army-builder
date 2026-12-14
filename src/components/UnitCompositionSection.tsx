@@ -9,6 +9,7 @@ interface UnitCompositionSectionProps {
   modelGroupComposition: Record<string, number>;
   legacyComposition: Record<string, number>;
   atUnitCeiling: boolean;
+  atUnitFloor: boolean;
   onModelGroupChange: (group: ModelGroup, delta: number) => void;
   onCompositionChange: (profileName: string, delta: number, min: number, max: number) => void;
   onLegacyQuantityChange: (delta: number) => void;
@@ -20,6 +21,7 @@ export default function UnitCompositionSection({
   modelGroupComposition,
   legacyComposition,
   atUnitCeiling,
+  atUnitFloor,
   onModelGroupChange,
   onCompositionChange,
   onLegacyQuantityChange,
@@ -45,6 +47,7 @@ export default function UnitCompositionSection({
                   group={group}
                   current={modelGroupComposition[group.id] ?? group.minQuantity}
                   atUnitCeiling={atUnitCeiling}
+                  atUnitFloor={atUnitFloor}
                   onChange={(delta) => onModelGroupChange(group, delta)}
                 />
               ))}

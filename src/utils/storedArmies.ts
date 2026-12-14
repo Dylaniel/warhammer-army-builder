@@ -1,5 +1,6 @@
 import { Army, Unit } from '../types/army';
 import { ensureUniqueUnitIds } from './armyUnitIds';
+import { normalizeStoredUnit } from './unitNormalize';
 import { isSubFactionOf, migrateLegacyArmy } from './subFactions';
 
 export const ARMIES_KEY = 'armies';
@@ -17,6 +18,14 @@ export interface LoadedArmies {
   lossy: number;
   warnings: string[];
 }
+
+const UNIT_CATEGORIES = [
+  'characters',
+  'battleline',
+  'dedicatedTransports',
+  'otherDatasheets',
+  'alliedUnits',
+] as const;
 
 interface ReadContext {
   warnings: string[];
@@ -51,6 +60,30 @@ const readUnits = (value: unknown, label: string, ctx: ReadContext): Unit[] => {
     noteLoss(ctx, `${label}: dropped ${dropped} malformed unit(s).`, dropped);
   }
   return units;
+};
+
+/**
+ * Raises under-size units to their minimum and recalculates stale prices.
+ * Nothing is lost (like the legacy migration), so this logs a warning but
+ * does not count as lossy and triggers no backup or notice.
+ */
+const normalizeArmyUnits = (army: Army, label: string): Army => {
+  let recomposed = 0;
+  let repriced = 0;
+  const fixed: Partial<Army> = {};
+  for (const category of UNIT_CATEGORIES) {
+    fixed[category] = army[category].map((unit) => {
+      const result = normalizeStoredUnit(unit);
+      if (result.recomposed) recomposed += 1;
+      if (result.repriced) repriced += 1;
+      return result.unit;
+    });
+  }
+  if (recomposed > 0) {
+    console.warn(`${label}: raised or tidied the model counts of ${recomposed} unit(s).`);
+  }
+  if (repriced > 0) console.warn(`${label}: recalculated the points of ${repriced} unit(s).`);
+  return recomposed + repriced > 0 ? { ...army, ...fixed } : army;
 };
 
 /** Builds a clean army from a stored entry, or null if it has no usable shape. */
@@ -92,7 +125,7 @@ const sanitizeArmy = (entry: unknown, index: number, ctx: ReadContext): Army | n
     );
     army = rest;
   }
-  return ensureUniqueUnitIds(army);
+  return normalizeArmyUnits(ensureUniqueUnitIds(army), label);
 };
 
 /** Pure: turns the raw stored string into a safe army list. Never throws. */

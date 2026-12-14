@@ -1,4 +1,4 @@
-import { Army, Unit, UnitOption, UnitStats } from '../types/army';
+import { Army, ModelGroup, Unit, UnitOption, UnitPointTier, UnitStats } from '../types/army';
 
 /**
  * Official supported factions for dropdowns and lazy loading
@@ -58,6 +58,87 @@ const compositionsMatch = (a: Record<string, number>, b: Record<string, number>)
   return normA.every(([key, count], idx) => normB[idx][0] === key && normB[idx][1] === count);
 };
 
+const sumCounts = (counts: Record<string, number>): number =>
+  Object.values(counts).reduce((sum, count) => sum + count, 0);
+
+/** True for a map of finite, non-negative counts (a usable tier composition). */
+const isCountMap = (value: unknown): value is Record<string, number> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.values(value).every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
+
+/**
+ * The tier with the fewest total models (ties: the cheapest). Tiers with a
+ * malformed composition or no models at all are ignored, so corrupt stored
+ * data can never produce a 0-model minimum.
+ */
+const getSmallestTier = (unit: Unit): UnitPointTier | undefined => {
+  const tiers = Array.isArray(unit.pointTiers) ? unit.pointTiers : [];
+  let best: UnitPointTier | undefined;
+  let bestTotal = Infinity;
+  for (const tier of tiers) {
+    if (!tier || !isCountMap(tier.composition)) continue;
+    const total = sumCounts(tier.composition);
+    if (total <= 0) continue;
+    const cheaper = total === bestTotal && best !== undefined && tier.points < best.points;
+    if (total < bestTotal || cheaper) {
+      best = tier;
+      bestTotal = total;
+    }
+  }
+  return best;
+};
+
+/**
+ * The fewest models a unit may ever have: the smallest model total among its
+ * point tiers (a datasheet always has a minimum size, so a unit is never at
+ * 0 models). Units without usable tiers fall back to the sum of their model
+ * groups' minimums, and never below 1.
+ */
+export const getUnitMinModels = (unit: Unit): number => {
+  const tier = getSmallestTier(unit);
+  if (tier) return sumCounts(tier.composition);
+  const groups = unit.modelGroups ? Object.values(unit.modelGroups) : [];
+  return Math.max(
+    1,
+    groups.reduce((sum, g) => sum + g.minQuantity, 0)
+  );
+};
+
+/**
+ * Raises `composition` (already clamped per group) in place until its total
+ * reaches the unit minimum. Models are added to the groups of the smallest
+ * tier, in that tier's order, each only up to its tier count and only as many
+ * as are missing, so a unit that is already large enough is never touched.
+ * If tier counts exceed a group's own maximum, or there is no tier, any group
+ * with headroom is raised instead.
+ */
+const raiseToUnitMinimum = (
+  unit: Unit,
+  groups: Record<string, ModelGroup>,
+  composition: Record<string, number>
+): void => {
+  const min = getUnitMinModels(unit);
+  let total = sumCounts(composition);
+  if (total >= min) return;
+  const raise = (groupId: string, target: number): void => {
+    const group = groups[groupId];
+    if (!group || total >= min) return;
+    const goal = Math.min(group.maxQuantity, Math.floor(target));
+    const add = Math.min(goal - composition[groupId], min - total);
+    if (add > 0) {
+      composition[groupId] += add;
+      total += add;
+    }
+  };
+  const tier = getSmallestTier(unit);
+  if (tier) {
+    for (const [groupId, count] of Object.entries(tier.composition)) raise(groupId, count);
+  }
+  for (const groupId of Object.keys(groups)) raise(groupId, Infinity);
+};
+
 /**
  * Normalize a (possibly stale or legacy) composition map against a unit's
  * current `modelGroups`. Armies persisted in localStorage before Task 6.4
@@ -74,52 +155,23 @@ export const normalizeModelGroupComposition = (
   const groups = unit.modelGroups;
   if (!groups) return {};
 
-  // Summing every group's `minQuantity` doesn't always produce a legal (or
-  // sensible) default composition. Two related shapes both break it:
-  //   - All-interchangeable-followers units (e.g. Necron Warriors: two
-  //     weapon-loadout groups that each independently allow
-  //     `minQuantity: 0`) sum to an all-zero composition, even though the
-  //     unit always fields 10+ models per its cheapest `pointTiers` entry.
-  //   - Mandatory-leader units (e.g. Orks Boyz: a 1-model Boss Nob leader
-  //     with `minQuantity: 1`, plus follower groups that all allow
-  //     `minQuantity: 0`) sum to just the leader — a single model — while
-  //     `resolveModelGroupPoints` still rounds that up to the cheapest
-  //     tier's price (a full 10-model squad). The unit then shows 1 model
-  //     on the card but is billed for the whole squad.
-  // Both are instances of the same underlying problem: the min-derived
-  // total undercounts what the cheapest tier actually requires. So rather
-  // than special-casing "every group's minimum is 0", fall back to the
-  // cheapest defined tier's composition as the default whenever the
-  // min-derived total is fewer models than the cheapest tier needs. This
-  // only affects filling in *missing* keys (a group absent from
-  // `composition`), never a key the caller explicitly set to 0, and never
-  // fires for units (like Intercessor Squad: Sergeant 1 + Intercessor 4 =
-  // 5, exactly the 5-model tier) whose min-derived default already meets
-  // the cheapest tier's model count.
-  const cheapestTier =
-    unit.pointTiers && unit.pointTiers.length > 0
-      ? [...unit.pointTiers].sort((a, b) => a.points - b.points)[0]
-      : undefined;
-  const minDerivedTotal = Object.values(groups).reduce((sum, g) => sum + g.minQuantity, 0);
-  const cheapestTierTotal = cheapestTier
-    ? Object.values(cheapestTier.composition).reduce((sum, count) => sum + count, 0)
-    : undefined;
-  const cheapestTierComposition =
-    cheapestTier && cheapestTierTotal !== undefined && minDerivedTotal < cheapestTierTotal
-      ? cheapestTier.composition
-      : undefined;
-
   const normalized: Record<string, number> = {};
   for (const groupId of Object.keys(groups)) {
     const group = groups[groupId];
     const raw = composition ? composition[groupId] : undefined;
-    const defaultValue = cheapestTierComposition?.[groupId] ?? group.minQuantity;
     // Counts are whole models: floor fractional values, then clamp into the
     // group's [minQuantity, maxQuantity] (which also rejects negatives and
-    // absurdly large values such as 1e9).
-    const value = typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : defaultValue;
+    // absurdly large values such as 1e9). A missing or non-numeric count
+    // starts at the group's own minimum.
+    const value =
+      typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : group.minQuantity;
     normalized[groupId] = Math.max(group.minQuantity, Math.min(group.maxQuantity, value));
   }
+  // Many units have groups that each allow 0 (Necron Warriors' two loadout
+  // groups, or a mandatory Boss Nob plus all-optional followers), so the
+  // per-group minimums can sum to 0 or to far fewer models than the unit's
+  // smallest tier. The unit minimum comes from the tiers, never below it.
+  raiseToUnitMinimum(unit, groups, normalized);
   return normalized;
 };
 
@@ -191,6 +243,58 @@ export const getUnitModelCeiling = (unit: Unit): number | undefined => {
 };
 
 /**
+ * The composition after one +/- click on a model group's counter. Starts from
+ * the unit's normalised composition and keeps the new count inside the
+ * group's own [min, max], the unit-wide ceiling (increments) and the unit
+ * minimum (decrements), so no click can take a unit below its smallest tier.
+ */
+export const applyModelGroupDelta = (
+  unit: Unit,
+  group: ModelGroup,
+  delta: number
+): Record<string, number> => {
+  const prev = normalizeModelGroupComposition(unit, unit.composition);
+  const current = prev[group.id] ?? group.minQuantity;
+  const total = sumCounts(prev);
+  let next = Math.max(group.minQuantity, Math.min(group.maxQuantity, current + delta));
+
+  if (next < current) {
+    // Never go below the unit minimum (e.g. a unit whose groups all allow 0).
+    next = Math.max(next, current - Math.max(0, total - getUnitMinModels(unit)));
+  } else if (next > current) {
+    // Never let an increment push the TOTAL above the `pointTiers` ceiling,
+    // even when this group's own `maxQuantity` would allow it.
+    const ceiling = getUnitModelCeiling(unit);
+    if (ceiling !== undefined) {
+      next = Math.min(next, Math.max(current, ceiling - (total - current)));
+    }
+  }
+  return { ...prev, [group.id]: next };
+};
+
+/**
+ * The legacy (profile-name keyed) composition after one +/- click, clamped to
+ * the profile's [min, max] and never leaving the whole unit with 0 models.
+ */
+export const applyLegacyProfileDelta = (
+  unit: Unit,
+  profileName: string,
+  delta: number,
+  min: number,
+  max: number
+): Record<string, number> => {
+  const prev = unit.composition ?? {};
+  const current = prev[profileName] ?? min;
+  const next = Math.max(min, Math.min(max, current + delta));
+  const composition = { ...prev, [profileName]: next };
+  const total = (unit.profiles ?? []).reduce(
+    (sum, p) => sum + (composition[p.name] ?? p.minQuantity),
+    0
+  );
+  return total < 1 && next < current ? prev : composition;
+};
+
+/**
  * Resolve a representative statline for display purposes (e.g. the
  * unit-picker preview stat block). Prefers the first `leader` model group,
  * then the first defined model group, then falls back to legacy
@@ -226,6 +330,32 @@ export const getUnitPickerPrice = (unit: Unit): number => {
 };
 
 /**
+ * Most models a single legacy composition entry may show or price when its
+ * profile gives no maximum (stops `1e9` rendering as a billion models).
+ */
+const MAX_LEGACY_MODEL_COUNT = 1000;
+
+/**
+ * The legacy (keyed by profile name) composition with every count made safe:
+ * non-finite or non-numeric counts become 0, fractions are floored, and each
+ * count is clamped into [0, profile maxQuantity] (or the legacy cap when no
+ * profile matches). Used by both the legacy display and the legacy points path.
+ */
+const sanitizeLegacyComposition = (unit: Unit): Record<string, number> => {
+  const sanitized: Record<string, number> = {};
+  for (const [name, raw] of Object.entries(unit.composition ?? {})) {
+    const profile = unit.profiles?.find((p) => p.name === name);
+    const max =
+      profile && Number.isFinite(profile.maxQuantity)
+        ? profile.maxQuantity
+        : MAX_LEGACY_MODEL_COUNT;
+    const count = typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : 0;
+    sanitized[name] = Math.max(0, Math.min(max, count));
+  }
+  return sanitized;
+};
+
+/**
  * Build a human-readable "1x Sergeant, 4x Marine" summary of a unit's
  * current composition, resolving each key against `modelGroups` (falling
  * back to legacy `composition`/`quantity` for unmigrated data).
@@ -254,14 +384,10 @@ export const describeUnitComposition = (unit: Unit): string => {
   }
 
   // Legacy fallback: keys are display names. A corrupted `composition`
-  // (negative, fractional, null or non-numeric counts) must never leak into
-  // the UI, so keep only finite counts, floored, that are still positive.
+  // (negative, fractional, huge, null or non-numeric counts) must never leak
+  // into the UI, so only the sanitised, still-positive counts are shown.
   if (unit.composition && Object.keys(unit.composition).length > 0) {
-    const legacyParts = Object.entries(unit.composition)
-      .map(([name, count]): [string, number] => [
-        name,
-        typeof count === 'number' && Number.isFinite(count) ? Math.floor(count) : 0,
-      ])
+    const legacyParts = Object.entries(sanitizeLegacyComposition(unit))
       .filter(([, count]) => count > 0)
       .map(([name, count]) => `${count}x ${name}`);
     if (legacyParts.length > 0) return legacyParts.join(', ');
@@ -289,7 +415,7 @@ export const calculateUnitPoints = (unit: Unit, selectedOptionIds: string[] = []
     // Legacy 10th edition tiered point costing based on total models in the unit.
     let totalModels = 0;
     if (unit.composition && Object.keys(unit.composition).length > 0) {
-      totalModels = Object.values(unit.composition).reduce((a, b) => a + b, 0);
+      totalModels = sumCounts(sanitizeLegacyComposition(unit));
     } else if (unit.quantity) {
       totalModels = unit.quantity;
     } else if (unit.profiles) {
