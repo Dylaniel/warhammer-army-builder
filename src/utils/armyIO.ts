@@ -13,6 +13,7 @@ import {
   Weapon,
 } from '../types/army';
 import { generateArmyUnitId, SUPPORTED_FACTIONS } from './unitUtils';
+import { isSubFactionOf, resolveFactionSelection } from './subFactions';
 
 /**
  * Task 6.7 — Army Import / Export via JSON.
@@ -577,9 +578,25 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
       return unit;
     });
 
+  // Legacy exports have a chapter as `faction`: migrate it to Space Marines + sub-faction.
+  const resolved = resolveFactionSelection(faction, undefined);
+  const rawSubFaction: unknown = parsed.subFaction;
+  const warnings: string[] = [];
+  let subFaction: string | undefined = resolved.subFaction;
+  if (subFaction === undefined && rawSubFaction !== undefined && rawSubFaction !== null) {
+    if (isString(rawSubFaction) && isSubFactionOf(resolved.faction, rawSubFaction)) {
+      subFaction = rawSubFaction;
+    } else {
+      warnings.push(
+        `"subFaction" isn't a known sub-faction of ${resolved.faction}, so it was dropped. The army was imported without one.`
+      );
+    }
+  }
+
   const army: Army = {
     armyName,
-    faction,
+    faction: resolved.faction,
+    ...(subFaction === undefined ? {} : { subFaction }),
     detachment,
     points,
     characters: sanitizeUnitList(unitsByField.characters),
@@ -589,9 +606,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     alliedUnits: sanitizeUnitList(unitsByField.alliedUnits),
   };
 
-  const warnings: string[] = [];
-
-  if (!SUPPORTED_FACTIONS.includes(faction)) {
+  if (!SUPPORTED_FACTIONS.includes(resolved.faction)) {
     warnings.push(
       `"${faction}" isn't a recognized faction. The army was imported anyway, but the unit picker and other faction-aware features may not work correctly for it.`
     );

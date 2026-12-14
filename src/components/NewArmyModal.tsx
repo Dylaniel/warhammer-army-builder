@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 import { Unit } from '../types/army';
-import { SUPPORTED_FACTIONS } from '../utils/unitUtils';
-import { FACTION_DETACHMENTS } from '../data/detachments';
+import FactionSelects from './FactionSelects';
 import { parseAndValidateArmyJson } from '../utils/armyIO';
 
 interface NewArmyModalProps {
@@ -12,6 +11,7 @@ interface NewArmyModalProps {
   onSubmit: (formData: {
     armyName: string;
     faction: string;
+    subFaction?: string;
     detachment: string;
     points: number;
     characters: Unit[];
@@ -26,6 +26,7 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
   const [formData, setFormData] = useState({
     armyName: '',
     faction: '',
+    subFaction: undefined as string | undefined,
     detachment: '',
     points: 2000,
   });
@@ -43,7 +44,7 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
       otherDatasheets: [],
       alliedUnits: [],
     });
-    setFormData({ armyName: '', faction: '', detachment: '', points: 2000 });
+    setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '', points: 2000 });
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,22 +69,6 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
     }
   };
 
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    if (name === 'faction') {
-      setFormData((prev) => ({
-        ...prev,
-        faction: value,
-        detachment: '',
-      }));
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        [name]: value,
-      }));
-    }
-  };
-
   // Parses/validates the pasted JSON via armyIO (all validation logic lives
   // there, not here) and, on success, reconstructs the army through the
   // same `onSubmit` path as manual creation. Wrapped in try/catch as a
@@ -99,7 +84,7 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
       }
       setImportError(null);
       if (result.warning) {
-        // Faction not in SUPPORTED_FACTIONS: per Task 6.7 this warns but
+        // Unrecognized faction: per Task 6.7 this warns but
         // never blocks the import. window.alert guarantees the user sees
         // it even though this modal closes immediately after onSubmit.
         window.alert(result.warning);
@@ -138,58 +123,16 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
             required
           />
         </div>
-        <div className="flex items-center mb-2">
-          <label
-            className="w-32 text-sm font-medium mr-2 dark:text-gray-300 text-gray-700"
-            htmlFor="faction"
-          >
-            {'Faction'}
-          </label>
-          <select
-            id="faction"
-            name="faction"
-            value={formData.faction}
-            onChange={handleSelectChange}
-            className="flex-1 px-3 py-2 rounded bg-gray-700 dark:bg-gray-700 bg-gray-100 focus:outline-none focus:ring text-white dark:text-white text-gray-900"
-            required
-          >
-            <option value="" disabled>
-              Select a Faction...
-            </option>
-            {SUPPORTED_FACTIONS.map((faction) => (
-              <option key={faction} value={faction}>
-                {faction}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex items-center mb-2">
-          <label
-            className="w-32 text-sm font-medium mr-2 dark:text-gray-300 text-gray-700"
-            htmlFor="detachment"
-          >
-            {'Detachment'}
-          </label>
-          <select
-            id="detachment"
-            name="detachment"
-            value={formData.detachment}
-            onChange={handleSelectChange}
-            className="flex-1 px-3 py-2 rounded bg-gray-700 dark:bg-gray-700 bg-gray-100 focus:outline-none focus:ring text-white dark:text-white text-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
-            required
-            disabled={!formData.faction}
-          >
-            <option value="" disabled>
-              Select a Detachment...
-            </option>
-            {formData.faction &&
-              FACTION_DETACHMENTS[formData.faction]?.map((det) => (
-                <option key={det} value={det}>
-                  {det}
-                </option>
-              ))}
-          </select>
-        </div>
+        <FactionSelects
+          value={{
+            faction: formData.faction,
+            subFaction: formData.subFaction,
+            detachment: formData.detachment,
+          }}
+          onChange={(next) =>
+            setFormData((prev) => ({ ...prev, ...next, subFaction: next.subFaction }))
+          }
+        />
         <div className="flex items-center mb-2">
           <label
             className="w-32 text-sm font-medium mr-2 dark:text-gray-300 text-gray-700"

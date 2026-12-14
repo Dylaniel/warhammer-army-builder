@@ -10,6 +10,7 @@ export interface DetachmentBonus {
 export interface Army {
   armyName: string;
   faction: string;
+  subFaction?: string; // e.g. 'Blood Angels' under 'Space Marines'
   detachment: string;
   points: number;
   characters: Unit[]; // HQ units

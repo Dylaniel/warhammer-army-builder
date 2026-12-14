@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Army } from '../types/army';
-import { SUPPORTED_FACTIONS } from '../utils/unitUtils';
+import FactionSelects from './FactionSelects';
 
 interface EditArmyModalProps {
   isOpen: boolean;
@@ -15,6 +15,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
   const [formData, setFormData] = useState({
     armyName: army.armyName,
     faction: army.faction,
+    subFaction: army.subFaction,
     detachment: army.detachment,
     points: army.points,
   });
@@ -23,6 +24,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     setFormData({
       armyName: army.armyName,
       faction: army.faction,
+      subFaction: army.subFaction,
       detachment: army.detachment,
       points: army.points,
     });
@@ -53,14 +55,6 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     }
   };
 
-  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
-
   if (!isOpen) return null;
 
   return (
@@ -88,45 +82,16 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
               required
             />
           </div>
-          <div className="flex items-center mb-2">
-            <label
-              className="w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300"
-              htmlFor="faction"
-            >
-              Faction
-            </label>
-            <select
-              id="faction"
-              name="faction"
-              value={formData.faction}
-              onChange={handleSelectChange}
-              className="flex-1 px-3 py-2 rounded bg-gray-100 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white"
-              required
-            >
-              {SUPPORTED_FACTIONS.map((faction) => (
-                <option key={faction} value={faction}>
-                  {faction}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="flex items-center mb-2">
-            <label
-              className="w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300"
-              htmlFor="detachment"
-            >
-              Detachment
-            </label>
-            <input
-              id="detachment"
-              name="detachment"
-              type="text"
-              value={formData.detachment}
-              onChange={handleInputChange}
-              className="flex-1 px-3 py-2 rounded bg-gray-100 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white"
-              required
-            />
-          </div>
+          <FactionSelects
+            value={{
+              faction: formData.faction,
+              subFaction: formData.subFaction,
+              detachment: formData.detachment,
+            }}
+            onChange={(next) =>
+              setFormData((prev) => ({ ...prev, ...next, subFaction: next.subFaction }))
+            }
+          />
           <div className="flex items-center mb-2">
             <label
               className="w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300"

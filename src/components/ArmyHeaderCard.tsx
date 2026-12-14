@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatFactionLabel } from '../utils/subFactions';
 import { Army } from '../types/army';
 import ExportArmyControl from './ExportArmyControl';
 
@@ -25,7 +26,7 @@ export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
           </button>
         </div>
       </div>
-      <div className="text-sm mb-1 text-gray-300">Faction: {army.faction}</div>
+      <div className="text-sm mb-1 text-gray-300">Faction: {formatFactionLabel(army)}</div>
       <div className="text-sm mb-1 text-gray-300">Detachment: {army.detachment}</div>
     </div>
   );
