@@ -52,6 +52,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
 - **Connect Vercel** when ready to deploy.
+- **6.19 decisions** (design in `tasks/designs/6.19-stored-army-references.md`, section 8): should exported files stay self-contained (full datasheets) or become references; should saved prices follow data updates or stay frozen at add time; how the old-format copy kept after a lossy migration is cleaned up; whether to add a test runner (Vitest). 6.19a–c don't wait on these; 6.19d–f do.
 
 ---
 
@@ -85,7 +86,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Background: chapters in BSData are additive overlays on `Imperium - Space Marines.cat` (base 129 units in BSData; 158 in our data including Legends). Thousand Sons, Death Guard and World Eaters are full codexes, so they stay top-level factions.
 
 - [ ] **6.18 Army list polish** *(minor; follow-ups from 6.16 review and QA)*
-  - **Stable army ids:** the army detail view still tracks the army by list position. 6.16 closes it (and any open Edit modal) whenever another tab writes, so no edit can land on the wrong army, but that also closes them when another tab changed some other army. Give each army a stable id (assigned on load, kept on save and export) and track the detail view and Edit modal by id; then only close them when their own army changes.
+  - **Stable army ids** *(moved to 6.19b)*: the army detail view still tracks the army by list position. 6.16 closes it (and any open Edit modal) whenever another tab writes, so no edit can land on the wrong army, but that also closes them when another tab changed some other army. Give each army a stable id (assigned on load, kept on save and export) and track the detail view and Edit modal by id; then only close them when their own army changes.
   - `OpenForgeApp.tsx` has two `eslint-disable-next-line react-hooks/exhaustive-deps` comments (the load and storage-listener effects). They hide no bug today; refactor them away (`useCallback` or a ref).
   - Notices never expire: a stale "changed elsewhere" notice stays until dismissed.
   - Two app tabs loading the same unreadable value can each make an identical backup (a check-then-create race; harmless clutter). Backup keys are never pruned, and there's no way in the app to restore or delete one.
@@ -97,7 +98,9 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 - [ ] **6.19 Saved armies store a full copy of every unit** *(MAJOR, pre-existing; found by 6.9a QA)*
   - Each unit added to an army is stored in `localStorage['armies']` as a full copy of its datasheet, with every model group, weapon, ability and option. Space Marines units average about 7 KB and many characters are 55–65 KB, so ten average random 2000-point Space Marines armies measured about 3.45 million characters (an estimate from 300 seeded random armies; the 95th percentile was 5.6 million), around or over the usual 5 MB per-site storage limit. Since 6.16 a failed save shows a notice instead of failing silently, but the armies still can't be saved.
-  - Store a reference instead (faction, unit id, the unit's own state: composition, wargear selections, warlord, enhancement), and rebuild the full unit from the faction data when an army loads. Needs a migration for saved armies and for import/export (`armyIO.ts`), and must keep units whose datasheet no longer exists. Measure real sizes in a browser first. Plan it before 6.9b, which adds wargear selections to the stored unit.
+  - Store a reference instead (faction, unit id, the unit's own state: composition, wargear selections, warlord, enhancement), and rebuild the full unit from the faction data when an army loads. Needs a migration for saved armies and for import/export (`armyIO.ts`), and must keep units whose datasheet no longer exists. Plan it before 6.9b, which adds wargear selections to the stored unit. (The Claude desktop browser pane allowed over 20 million characters, so its quota isn't representative; measure in a stock browser.)
+  - **Design (2026-12-13):** `tasks/designs/6.19-stored-army-references.md`. Keep full units in memory and convert at the storage boundary: save `{instanceId, datasheetId, roster, name, totalPoints, composition, selectedOptions, quantity?, isWarlord?}` per unit under a new `armies-v2` key with a `schemaVersion` envelope, rebuild units from faction data on load (a cached `loadRoster` extracted from `useFactionUnits`), keep a unit whose datasheet is gone as a stub, and leave the old `armies` key untouched as the rollback copy and as 6.16's backup when the migration loses information. About 300 K characters per Space Marines army becomes about 4 K. Folds in 6.18's stable army ids.
+  - **Phases** (each ships alone, in order): **6.19a** extract `rosterLoader.ts`; `createArmyUnit` records `datasheetId` and `roster` (additive). **6.19b** stable army ids; view, edit and delete by id (high, persistence). **6.19c** pure stored-shape, hydration and sanitiser modules, not wired. **6.19d** wire `armies-v2`, async load and migration (high). **6.19e** import and export (high). **6.19f** delete-all clears the legacy key; docs. 6.19d–f wait on the owner decisions above. 6.9b then adds wargear selections to the stored unit and bumps `schemaVersion`.
 
 ---
 
