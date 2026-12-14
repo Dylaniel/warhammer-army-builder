@@ -72556,44 +72556,28 @@
           {
             "id": "fist-weapons-heavy-flamer",
             "description": "Fist weapons: Heavy flamer",
-            "exclusiveWith": [
-              "fist-weapons-combi-bolter",
-              "fist-weapons-plasma-blaster",
-              "fist-weapons-graviton-blaster"
-            ],
+            "exclusiveWith": [],
             "name": "Heavy flamer",
             "groupId": "fist-weapons"
           },
           {
             "id": "fist-weapons-combi-bolter",
             "description": "Fist weapons: Combi-bolter",
-            "exclusiveWith": [
-              "fist-weapons-heavy-flamer",
-              "fist-weapons-plasma-blaster",
-              "fist-weapons-graviton-blaster"
-            ],
+            "exclusiveWith": [],
             "name": "Combi-bolter",
             "groupId": "fist-weapons"
           },
           {
             "id": "fist-weapons-plasma-blaster",
             "description": "Fist weapons: Plasma blaster",
-            "exclusiveWith": [
-              "fist-weapons-heavy-flamer",
-              "fist-weapons-combi-bolter",
-              "fist-weapons-graviton-blaster"
-            ],
+            "exclusiveWith": [],
             "name": "Plasma blaster",
             "groupId": "fist-weapons"
           },
           {
             "id": "fist-weapons-graviton-blaster",
             "description": "Fist weapons: Graviton blaster",
-            "exclusiveWith": [
-              "fist-weapons-heavy-flamer",
-              "fist-weapons-combi-bolter",
-              "fist-weapons-plasma-blaster"
-            ],
+            "exclusiveWith": [],
             "name": "Graviton blaster",
             "groupId": "fist-weapons"
           }

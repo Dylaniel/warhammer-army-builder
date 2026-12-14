@@ -13649,8 +13649,7 @@
             "description": "Loadout: Storm shield",
             "exclusiveWith": [],
             "name": "Storm shield",
-            "groupId": "loadout",
-            "max": 1
+            "groupId": "loadout-storm-shield"
           },
           {
             "id": "pistols-bolt-pistol",
@@ -13747,10 +13746,10 @@
         ],
         "wargearGroups": [
           {
-            "id": "loadout",
-            "name": "Loadout",
-            "min": 2,
-            "max": 2,
+            "id": "loadout-storm-shield",
+            "name": "Storm shield",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           },
           {
@@ -13997,8 +13996,7 @@
             "description": "Wargear: Storm shield",
             "exclusiveWith": [],
             "name": "Storm shield",
-            "groupId": "wargear",
-            "max": 1
+            "groupId": "wargear-storm-shield"
           },
           {
             "id": "heavy-weapons-assault-cannon",
@@ -14115,10 +14113,10 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear",
-            "name": "Wargear",
-            "min": 2,
-            "max": 2,
+            "id": "wargear-storm-shield",
+            "name": "Storm shield",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           },
           {
@@ -14371,8 +14369,7 @@
             "description": "Loadout: Storm shield",
             "exclusiveWith": [],
             "name": "Storm shield",
-            "groupId": "loadout",
-            "max": 1
+            "groupId": "loadout-storm-shield"
           },
           {
             "id": "pistols-bolt-pistol",
@@ -14470,10 +14467,10 @@
         ],
         "wargearGroups": [
           {
-            "id": "loadout",
-            "name": "Loadout",
-            "min": 2,
-            "max": 2,
+            "id": "loadout-storm-shield",
+            "name": "Storm shield",
+            "min": 0,
+            "max": 1,
             "defaultOptionIds": []
           },
           {
