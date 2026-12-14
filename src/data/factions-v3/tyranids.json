@@ -75,7 +75,11 @@
         "equippedWargear": [
           "bio-cannon",
           "hierodule-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "bio-cannon": "Bio-cannon",
+          "hierodule-scything-talons": "Hierodule scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -160,7 +164,11 @@
         "equippedWargear": [
           "barblauncher",
           "chitinous-claws-and-teeth"
-        ]
+        ],
+        "wargearNames": {
+          "barblauncher": "Barblauncher",
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth"
+        }
       }
     },
     "pointTiers": [
@@ -257,7 +265,11 @@
         "equippedWargear": [
           "chitin-barbed-limbs",
           "spore-mine-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "chitin-barbed-limbs": "Chitin-barbed limbs",
+          "spore-mine-launcher": "Spore mine launcher"
+        }
       }
     },
     "pointTiers": [
@@ -942,7 +954,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "broodlord-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "broodlord-claws-and-talons": "Broodlord Claws and Talons"
+        }
       }
     },
     "pointTiers": [
@@ -1135,12 +1150,16 @@
           {
             "id": "wargear-bio-plasma",
             "description": "Wargear: Bio-plasma",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Bio-plasma",
+            "groupId": "wargear-bio-plasma"
           },
           {
             "id": "wargear-spine-banks",
             "description": "Wargear: Spine banks",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Spine banks",
+            "groupId": "wargear-spine-banks"
           },
           {
             "id": "carnifex-scything-talon-deathspitters-with-slimer-maggots",
@@ -1149,7 +1168,9 @@
               "carnifex-scything-talon-devourers-with-brainleech-worms",
               "carnifex-scything-talon-carnifex-crushing-claws",
               "carnifex-scything-talon-carnifex-scything-talons"
-            ]
+            ],
+            "name": "Deathspitters with slimer maggots",
+            "groupId": "carnifex-scything-talon"
           },
           {
             "id": "carnifex-scything-talon-devourers-with-brainleech-worms",
@@ -1158,7 +1179,9 @@
               "carnifex-scything-talon-deathspitters-with-slimer-maggots",
               "carnifex-scything-talon-carnifex-crushing-claws",
               "carnifex-scything-talon-carnifex-scything-talons"
-            ]
+            ],
+            "name": "Devourers with brainleech worms",
+            "groupId": "carnifex-scything-talon"
           },
           {
             "id": "carnifex-scything-talon-carnifex-crushing-claws",
@@ -1167,7 +1190,9 @@
               "carnifex-scything-talon-deathspitters-with-slimer-maggots",
               "carnifex-scything-talon-devourers-with-brainleech-worms",
               "carnifex-scything-talon-carnifex-scything-talons"
-            ]
+            ],
+            "name": "Carnifex crushing claws",
+            "groupId": "carnifex-scything-talon"
           },
           {
             "id": "carnifex-scything-talon-carnifex-scything-talons",
@@ -1176,7 +1201,9 @@
               "carnifex-scything-talon-deathspitters-with-slimer-maggots",
               "carnifex-scything-talon-devourers-with-brainleech-worms",
               "carnifex-scything-talon-carnifex-crushing-claws"
-            ]
+            ],
+            "name": "Carnifex scything talons",
+            "groupId": "carnifex-scything-talon"
           },
           {
             "id": "carnifex-extra-scything-talons-deathspitters-with-slimer-maggots",
@@ -1187,7 +1214,9 @@
               "carnifex-extra-scything-talons-heavy-venom-cannon",
               "carnifex-extra-scything-talons-stranglethorn-cannon",
               "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
-            ]
+            ],
+            "name": "Deathspitters with slimer maggots",
+            "groupId": "carnifex-extra-scything-talons"
           },
           {
             "id": "carnifex-extra-scything-talons-devourers-with-brainleech-worms",
@@ -1198,7 +1227,9 @@
               "carnifex-extra-scything-talons-heavy-venom-cannon",
               "carnifex-extra-scything-talons-stranglethorn-cannon",
               "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
-            ]
+            ],
+            "name": "Devourers with brainleech worms",
+            "groupId": "carnifex-extra-scything-talons"
           },
           {
             "id": "carnifex-extra-scything-talons-carnifex-crushing-claws",
@@ -1209,7 +1240,9 @@
               "carnifex-extra-scything-talons-heavy-venom-cannon",
               "carnifex-extra-scything-talons-stranglethorn-cannon",
               "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
-            ]
+            ],
+            "name": "Carnifex crushing claws",
+            "groupId": "carnifex-extra-scything-talons"
           },
           {
             "id": "carnifex-extra-scything-talons-heavy-venom-cannon",
@@ -1220,7 +1253,9 @@
               "carnifex-extra-scything-talons-carnifex-crushing-claws",
               "carnifex-extra-scything-talons-stranglethorn-cannon",
               "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
-            ]
+            ],
+            "name": "Heavy venom cannon",
+            "groupId": "carnifex-extra-scything-talons"
           },
           {
             "id": "carnifex-extra-scything-talons-stranglethorn-cannon",
@@ -1231,7 +1266,9 @@
               "carnifex-extra-scything-talons-carnifex-crushing-claws",
               "carnifex-extra-scything-talons-heavy-venom-cannon",
               "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
-            ]
+            ],
+            "name": "Stranglethorn cannon",
+            "groupId": "carnifex-extra-scything-talons"
           },
           {
             "id": "carnifex-extra-scything-talons-carnifex-extra-scything-talons",
@@ -1242,14 +1279,61 @@
               "carnifex-extra-scything-talons-carnifex-crushing-claws",
               "carnifex-extra-scything-talons-heavy-venom-cannon",
               "carnifex-extra-scything-talons-stranglethorn-cannon"
-            ]
+            ],
+            "name": "Carnifex extra scything talons",
+            "groupId": "carnifex-extra-scything-talons"
           }
         ],
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "carnifex-scything-talons",
           "carnifex-extra-scything-talons"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-bio-plasma",
+            "name": "Bio-plasma",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "wargear-spine-banks",
+            "name": "Spine banks",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "carnifex-scything-talon",
+            "name": "Carnifex Scything Talon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "carnifex-scything-talon-carnifex-scything-talons"
+            ],
+            "replaces": [
+              "carnifex-scything-talons"
+            ]
+          },
+          {
+            "id": "carnifex-extra-scything-talons",
+            "name": "Carnifex Extra Scything Talons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "carnifex-extra-scything-talons-carnifex-extra-scything-talons"
+            ],
+            "replaces": [
+              "carnifex-extra-scything-talons"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "carnifex-scything-talons": "Carnifex scything talons",
+          "carnifex-extra-scything-talons": "Carnifex extra scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -1354,7 +1438,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "lictor-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "lictor-claws-and-talons": "Lictor claws and talons"
+        }
       }
     },
     "pointTiers": [
@@ -1433,7 +1520,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "massive-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "massive-scything-talons": "Massive scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -1526,7 +1616,11 @@
         "equippedWargear": [
           "bio-plasmic-cannon",
           "powerful-limbs"
-        ]
+        ],
+        "wargearNames": {
+          "bio-plasmic-cannon": "Bio-plasmic cannon",
+          "powerful-limbs": "Powerful limbs"
+        }
       }
     },
     "pointTiers": [
@@ -1614,7 +1708,11 @@
         "equippedWargear": [
           "blinding-venom",
           "fleshborer"
-        ]
+        ],
+        "wargearNames": {
+          "blinding-venom": "Blinding venom",
+          "fleshborer": "Fleshborer"
+        }
       }
     },
     "pointTiers": [
@@ -1697,7 +1795,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "genestealers-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "genestealers-claws-and-talons": "Genestealers claws and talons"
+        }
       }
     },
     "pointTiers": [
@@ -1829,21 +1930,44 @@
             "description": "Stranglethorn Cannon: Twin stranglethorn cannon",
             "exclusiveWith": [
               "stranglethorn-cannon-twin-heavy-venom-cannon"
-            ]
+            ],
+            "name": "Twin stranglethorn cannon",
+            "groupId": "stranglethorn-cannon"
           },
           {
             "id": "stranglethorn-cannon-twin-heavy-venom-cannon",
             "description": "Stranglethorn Cannon: Twin heavy venom cannon",
             "exclusiveWith": [
               "stranglethorn-cannon-twin-stranglethorn-cannon"
-            ]
+            ],
+            "name": "Twin heavy venom cannon",
+            "groupId": "stranglethorn-cannon"
           }
         ],
         "equippedWargear": [
           "stinger-salvoes",
           "scything-wings",
           "twin-stranglethorn-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "stranglethorn-cannon",
+            "name": "Stranglethorn Cannon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "stranglethorn-cannon-twin-stranglethorn-cannon"
+            ],
+            "replaces": [
+              "twin-stranglethorn-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "stinger-salvoes": "Stinger salvoes",
+          "scything-wings": "Scything wings",
+          "twin-stranglethorn-cannon": "Twin stranglethorn cannon"
+        }
       }
     },
     "pointTiers": [
@@ -1939,7 +2063,11 @@
         "equippedWargear": [
           "dire-bio-cannon",
           "gargantuan-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "dire-bio-cannon": "Dire bio-cannon",
+          "gargantuan-scything-talons": "Gargantuan scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -2046,7 +2174,12 @@
           "ravenous-maw",
           "grasping-tongue",
           "shovelling-claws"
-        ]
+        ],
+        "wargearNames": {
+          "ravenous-maw": "Ravenous maw",
+          "grasping-tongue": "Grasping tongue",
+          "shovelling-claws": "Shovelling claws"
+        }
       }
     },
     "pointTiers": [
@@ -2176,7 +2309,13 @@
           "dire-bio-cannon",
           "lashwhip-pods",
           "titanic-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "bio-plasma-torrent": "Bio-plasma torrent",
+          "dire-bio-cannon": "Dire bio-cannon",
+          "lashwhip-pods": "Lashwhip pods",
+          "titanic-scything-talons": "Titanic scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -2316,7 +2455,14 @@
           "drool-cannon",
           "tentaclids",
           "thorax-spur"
-        ]
+        ],
+        "wargearNames": {
+          "scything-wings": "Scything wings",
+          "stinger-salvoes": "Stinger salvoes",
+          "drool-cannon": "Drool cannon",
+          "tentaclids": "Tentaclids",
+          "thorax-spur": "Thorax spur"
+        }
       }
     },
     "pointTiers": [
@@ -2415,7 +2561,11 @@
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "shockcannon"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "shockcannon": "Shockcannon"
+        }
       },
       "hive-guard-w-impaler-cannon": {
         "id": "hive-guard-w-impaler-cannon",
@@ -2435,7 +2585,11 @@
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "impaler-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "impaler-cannon": "Impaler cannon"
+        }
       }
     },
     "pointTiers": [
@@ -3162,7 +3316,9 @@
               "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
               "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
               "monstrous-bonesword-and-lash-whip-monstrous-scything-talons"
-            ]
+            ],
+            "name": "Monstrous bonesword and lash whip",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           },
           {
             "id": "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
@@ -3171,7 +3327,9 @@
               "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
               "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
               "monstrous-bonesword-and-lash-whip-monstrous-scything-talons"
-            ]
+            ],
+            "name": "Heavy venom cannon",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           },
           {
             "id": "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
@@ -3180,7 +3338,9 @@
               "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
               "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
               "monstrous-bonesword-and-lash-whip-monstrous-scything-talons"
-            ]
+            ],
+            "name": "Stranglethorn cannon",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           },
           {
             "id": "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
@@ -3189,7 +3349,9 @@
               "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
               "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
               "monstrous-bonesword-and-lash-whip-stranglethorn-cannon"
-            ]
+            ],
+            "name": "Monstrous scything talons",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           },
           {
             "id": "monstrous-scything-talons-monstrous-scything-talons",
@@ -3197,7 +3359,9 @@
             "exclusiveWith": [
               "monstrous-scything-talons-stranglethorn-cannon",
               "monstrous-scything-talons-heavy-venom-cannon"
-            ]
+            ],
+            "name": "Monstrous scything talons",
+            "groupId": "monstrous-scything-talons"
           },
           {
             "id": "monstrous-scything-talons-stranglethorn-cannon",
@@ -3205,7 +3369,9 @@
             "exclusiveWith": [
               "monstrous-scything-talons-monstrous-scything-talons",
               "monstrous-scything-talons-heavy-venom-cannon"
-            ]
+            ],
+            "name": "Stranglethorn cannon",
+            "groupId": "monstrous-scything-talons"
           },
           {
             "id": "monstrous-scything-talons-heavy-venom-cannon",
@@ -3213,13 +3379,45 @@
             "exclusiveWith": [
               "monstrous-scything-talons-monstrous-scything-talons",
               "monstrous-scything-talons-stranglethorn-cannon"
-            ]
+            ],
+            "name": "Heavy venom cannon",
+            "groupId": "monstrous-scything-talons"
           }
         ],
         "equippedWargear": [
           "monstrous-bonesword-and-lash-whip",
           "monstrous-scything-talons"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "monstrous-bonesword-and-lash-whip",
+            "name": "Monstrous Bonesword and Lash Whip",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
+            ],
+            "replaces": [
+              "monstrous-bonesword-and-lash-whip"
+            ]
+          },
+          {
+            "id": "monstrous-scything-talons",
+            "name": "Monstrous Scything Talons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "monstrous-scything-talons-monstrous-scything-talons"
+            ],
+            "replaces": [
+              "monstrous-scything-talons"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "monstrous-bonesword-and-lash-whip": "Monstrous bonesword and lash whip",
+          "monstrous-scything-talons": "Monstrous scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -3288,7 +3486,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "hormagaunt-talons"
-        ]
+        ],
+        "wargearNames": {
+          "hormagaunt-talons": "Hormagaunt talons"
+        }
       }
     },
     "pointTiers": [
@@ -3691,7 +3892,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "prime-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "prime-claws-and-talons": "Prime claws and talons"
+        }
       },
       "ravener": {
         "id": "ravener",
@@ -3710,7 +3914,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "ravener-heavy-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "ravener-heavy-claws-and-talons": "Ravener heavy claws and talons"
+        }
       },
       "ravener-w-venom-bolt": {
         "id": "ravener-w-venom-bolt",
@@ -3730,7 +3937,11 @@
         "equippedWargear": [
           "ravener-heavy-claws-and-talons",
           "venom-bolt"
-        ]
+        ],
+        "wargearNames": {
+          "ravener-heavy-claws-and-talons": "Ravener heavy claws and talons",
+          "venom-bolt": "Venom bolt"
+        }
       }
     },
     "pointTiers": [
@@ -3823,7 +4034,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "lictor-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "lictor-claws-and-talons": "Lictor claws and talons"
+        }
       }
     },
     "pointTiers": [
@@ -5054,7 +5268,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "grasping-tail"
-        ]
+        ],
+        "wargearNames": {
+          "grasping-tail": "Grasping tail"
+        }
       }
     },
     "pointTiers": [
@@ -5167,7 +5384,11 @@
         "equippedWargear": [
           "psychic-overload",
           "massive-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "psychic-overload": "Psychic overload",
+          "massive-scything-talons": "Massive scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -5261,7 +5482,11 @@
         "equippedWargear": [
           "distendible-jaw",
           "mawloc-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "distendible-jaw": "Distendible jaw",
+          "mawloc-scything-talons": "Mawloc scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -5460,7 +5685,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "chitinous-claws-and-teeth"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth"
+        }
       },
       "neurogaunt": {
         "id": "neurogaunt",
@@ -5479,7 +5707,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "chitinous-claws-and-teeth"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth"
+        }
       }
     },
     "pointTiers": [
@@ -5586,7 +5817,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "piercing-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "piercing-claws-and-talons": "Piercing claws and talons"
+        }
       }
     },
     "pointTiers": [
@@ -6272,7 +6506,11 @@
         "equippedWargear": [
           "psychic-scream",
           "neurotyrant-claws-and-lashes"
-        ]
+        ],
+        "wargearNames": {
+          "psychic-scream": "Psychic scream",
+          "neurotyrant-claws-and-lashes": "Neurotyrant claws and lashes"
+        }
       }
     },
     "pointTiers": [
@@ -6941,7 +7179,11 @@
         "equippedWargear": [
           "monstrous-scything-talons",
           "toxinjecter-harpoon"
-        ]
+        ],
+        "wargearNames": {
+          "monstrous-scything-talons": "Monstrous scything talons",
+          "toxinjecter-harpoon": "Toxinjecter harpoon"
+        }
       }
     },
     "pointTiers": [
@@ -7087,7 +7329,12 @@
           "monstrous-rending-claws",
           "monstrous-scything-talons",
           "psychic-tendril"
-        ]
+        ],
+        "wargearNames": {
+          "monstrous-rending-claws": "Monstrous rending claws",
+          "monstrous-scything-talons": "Monstrous scything talons",
+          "psychic-tendril": "Psychic tendril"
+        }
       }
     },
     "pointTiers": [
@@ -7180,7 +7427,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "old-one-eyes-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "old-one-eyes-claws-and-talons": "Old One Eye’s claws and talons"
+        }
       }
     },
     "pointTiers": [
@@ -7866,7 +8116,11 @@
         "equippedWargear": [
           "barbed-ovipositor",
           "clawed-limbs"
-        ]
+        ],
+        "wargearNames": {
+          "barbed-ovipositor": "Barbed ovipositor",
+          "clawed-limbs": "Clawed limbs"
+        }
       }
     },
     "pointTiers": [
@@ -8530,7 +8784,11 @@
         "equippedWargear": [
           "psychoclastic-torrent",
           "talons-and-betentacled-maw"
-        ]
+        ],
+        "wargearNames": {
+          "psychoclastic-torrent": "Psychoclastic torrent",
+          "talons-and-betentacled-maw": "Talons and betentacled maw"
+        }
       }
     },
     "pointTiers": [
@@ -8619,7 +8877,11 @@
         "equippedWargear": [
           "chitin-barbed-limbs",
           "flamespurt"
-        ]
+        ],
+        "wargearNames": {
+          "chitin-barbed-limbs": "Chitin-barbed limbs",
+          "flamespurt": "Flamespurt"
+        }
       }
     },
     "pointTiers": [
@@ -8694,7 +8956,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "ravener-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "ravener-claws-and-talons": "Ravener claws and talons"
+        }
       }
     },
     "pointTiers": [
@@ -8783,7 +9048,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "chitinous-claws-and-teeth"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth"
+        }
       }
     },
     "pointTiers": [
@@ -8878,7 +9146,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "chitinous-claws-and-teeth"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth"
+        }
       }
     },
     "pointTiers": [
@@ -8967,7 +9238,11 @@
         "equippedWargear": [
           "bio-plasmic-scream",
           "screamer-killer-talons"
-        ]
+        ],
+        "wargearNames": {
+          "bio-plasmic-scream": "Bio-plasmic scream",
+          "screamer-killer-talons": "Screamer-killer talons"
+        }
       }
     },
     "pointTiers": [
@@ -9054,7 +9329,11 @@
         "equippedWargear": [
           "bio-acid-spray",
           "hierodule-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "bio-acid-spray": "Bio-acid spray",
+          "hierodule-scything-talons": "Hierodule scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -9139,7 +9418,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "claws-and-teeth"
-        ]
+        ],
+        "wargearNames": {
+          "claws-and-teeth": "Claws and teeth"
+        }
       },
       "sky-slasher-swarm-w-spinemaws": {
         "id": "sky-slasher-swarm-w-spinemaws",
@@ -9159,7 +9441,11 @@
         "equippedWargear": [
           "claws-and-teeth",
           "spinemaws"
-        ]
+        ],
+        "wargearNames": {
+          "claws-and-teeth": "Claws and teeth",
+          "spinemaws": "Spinemaws"
+        }
       }
     },
     "pointTiers": [
@@ -9382,7 +9668,11 @@
         "equippedWargear": [
           "flensing-whips",
           "sporocyst-bio-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "flensing-whips": "Flensing whips",
+          "sporocyst-bio-weapon": "Sporocyst bio-weapon"
+        }
       }
     },
     "pointTiers": [
@@ -9541,7 +9831,9 @@
             "exclusiveWith": [
               "weapons-termagant-spinefist",
               "weapons-termagant-devourer"
-            ]
+            ],
+            "name": "Fleshborer",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-termagant-spinefist",
@@ -9549,7 +9841,9 @@
             "exclusiveWith": [
               "weapons-fleshborer",
               "weapons-termagant-devourer"
-            ]
+            ],
+            "name": "Termagant spinefist",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-termagant-devourer",
@@ -9557,13 +9851,33 @@
             "exclusiveWith": [
               "weapons-fleshborer",
               "weapons-termagant-spinefist"
-            ]
+            ],
+            "name": "Termagant devourer",
+            "groupId": "weapons"
           }
         ],
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "fleshborer"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapons",
+            "name": "Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapons-fleshborer"
+            ],
+            "replaces": [
+              "fleshborer"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "fleshborer": "Fleshborer"
+        }
       },
       "termagant-w-shardlauncher": {
         "id": "termagant-w-shardlauncher",
@@ -9583,7 +9897,11 @@
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "shardlauncher"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "shardlauncher": "Shardlauncher"
+        }
       },
       "termagant-w-spike-rifle": {
         "id": "termagant-w-spike-rifle",
@@ -9603,7 +9921,11 @@
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "spike-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "spike-rifle": "Spike rifle"
+        }
       },
       "termagant-w-strangleweb": {
         "id": "termagant-w-strangleweb",
@@ -9623,7 +9945,11 @@
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "strangleweb"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "strangleweb": "Strangleweb"
+        }
       }
     },
     "pointTiers": [
@@ -10340,20 +10666,42 @@
             "description": "Massive Scything Talons: Massive scything talons",
             "exclusiveWith": [
               "massive-scything-talons-massive-crushing-claws"
-            ]
+            ],
+            "name": "Massive scything talons",
+            "groupId": "massive-scything-talons"
           },
           {
             "id": "massive-scything-talons-massive-crushing-claws",
             "description": "Massive Scything Talons: Massive crushing claws",
             "exclusiveWith": [
               "massive-scything-talons-massive-scything-talons"
-            ]
+            ],
+            "name": "Massive crushing claws",
+            "groupId": "massive-scything-talons"
           }
         ],
         "equippedWargear": [
           "stinger-salvoes",
           "massive-scything-talons"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "massive-scything-talons",
+            "name": "Massive Scything Talons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "massive-scything-talons-massive-scything-talons"
+            ],
+            "replaces": [
+              "massive-scything-talons"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "stinger-salvoes": "Stinger salvoes",
+          "massive-scything-talons": "Massive scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -10451,7 +10799,11 @@
         "equippedWargear": [
           "gaping-maw",
           "scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "gaping-maw": "Gaping maw",
+          "scything-talons": "Scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -10565,7 +10917,11 @@
         "equippedWargear": [
           "bone-sabres",
           "synaptic-pulse"
-        ]
+        ],
+        "wargearNames": {
+          "bone-sabres": "Bone Sabres",
+          "synaptic-pulse": "Synaptic Pulse"
+        }
       }
     },
     "pointTiers": [
@@ -10648,7 +11004,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "massive-toxic-lashes"
-        ]
+        ],
+        "wargearNames": {
+          "massive-toxic-lashes": "Massive toxic lashes"
+        }
       }
     },
     "pointTiers": [
@@ -11321,7 +11680,11 @@
         "equippedWargear": [
           "bio-electric-pulse",
           "trygon-scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "bio-electric-pulse": "Bio-electric pulse",
+          "trygon-scything-talons": "Trygon scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -12015,7 +12378,12 @@
           "rending-claw",
           "lash-whip",
           "scything-talons"
-        ]
+        ],
+        "wargearNames": {
+          "rending-claw": "Rending claw",
+          "lash-whip": "Lash whip",
+          "scything-talons": "Scything talons"
+        }
       }
     },
     "pointTiers": [
@@ -12094,7 +12462,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "tyranid-warrior-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "tyranid-warrior-claws-and-talons": "Tyranid Warrior claws and talons"
+        }
       },
       "tyranid-warrior": {
         "id": "tyranid-warrior",
@@ -12113,7 +12484,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "tyranid-warrior-claws-and-talons"
-        ]
+        ],
+        "wargearNames": {
+          "tyranid-warrior-claws-and-talons": "Tyranid Warrior claws and talons"
+        }
       }
     },
     "pointTiers": [
@@ -12272,7 +12646,9 @@
               "wargear-venom-cannon",
               "wargear-barbed-strangler",
               "wargear-devourer"
-            ]
+            ],
+            "name": "Deathspitter",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-spinefists",
@@ -12282,7 +12658,9 @@
               "wargear-venom-cannon",
               "wargear-barbed-strangler",
               "wargear-devourer"
-            ]
+            ],
+            "name": "Spinefists",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-venom-cannon",
@@ -12292,7 +12670,9 @@
               "wargear-spinefists",
               "wargear-barbed-strangler",
               "wargear-devourer"
-            ]
+            ],
+            "name": "Venom cannon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-barbed-strangler",
@@ -12302,7 +12682,9 @@
               "wargear-spinefists",
               "wargear-venom-cannon",
               "wargear-devourer"
-            ]
+            ],
+            "name": "Barbed strangler",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-devourer",
@@ -12312,13 +12694,33 @@
               "wargear-spinefists",
               "wargear-venom-cannon",
               "wargear-barbed-strangler"
-            ]
+            ],
+            "name": "Devourer",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "tyranid-warrior-claws-and-talons",
           "devourer"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-devourer"
+            ],
+            "replaces": [
+              "devourer"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "tyranid-warrior-claws-and-talons": "Tyranid Warrior claws and talons",
+          "devourer": "Devourer"
+        }
       },
       "tyranid-warrior": {
         "id": "tyranid-warrior",
@@ -12343,7 +12745,9 @@
               "wargear-venom-cannon",
               "wargear-devourer",
               "wargear-barbed-strangler"
-            ]
+            ],
+            "name": "Deathspitter",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-spinefists",
@@ -12353,7 +12757,9 @@
               "wargear-venom-cannon",
               "wargear-devourer",
               "wargear-barbed-strangler"
-            ]
+            ],
+            "name": "Spinefists",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-venom-cannon",
@@ -12363,7 +12769,9 @@
               "wargear-spinefists",
               "wargear-devourer",
               "wargear-barbed-strangler"
-            ]
+            ],
+            "name": "Venom cannon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-devourer",
@@ -12373,7 +12781,9 @@
               "wargear-spinefists",
               "wargear-venom-cannon",
               "wargear-barbed-strangler"
-            ]
+            ],
+            "name": "Devourer",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-barbed-strangler",
@@ -12383,13 +12793,33 @@
               "wargear-spinefists",
               "wargear-venom-cannon",
               "wargear-devourer"
-            ]
+            ],
+            "name": "Barbed strangler",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "tyranid-warrior-claws-and-talons",
           "devourer"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-devourer"
+            ],
+            "replaces": [
+              "devourer"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "tyranid-warrior-claws-and-talons": "Tyranid Warrior claws and talons",
+          "devourer": "Devourer"
+        }
       }
     },
     "pointTiers": [
@@ -12487,7 +12917,11 @@
         "equippedWargear": [
           "flensing-whips",
           "tyrannocyte-bio-weapons"
-        ]
+        ],
+        "wargearNames": {
+          "flensing-whips": "Flensing Whips",
+          "tyrannocyte-bio-weapons": "Tyrannocyte Bio-weapons"
+        }
       }
     },
     "pointTiers": [
@@ -12623,7 +13057,9 @@
             "exclusiveWith": [
               "fleshborer-hive-fleshborer-hive",
               "fleshborer-hive-acid-spray"
-            ]
+            ],
+            "name": "Rupture cannon",
+            "groupId": "fleshborer-hive"
           },
           {
             "id": "fleshborer-hive-fleshborer-hive",
@@ -12631,7 +13067,9 @@
             "exclusiveWith": [
               "fleshborer-hive-rupture-cannon",
               "fleshborer-hive-acid-spray"
-            ]
+            ],
+            "name": "Fleshborer hive",
+            "groupId": "fleshborer-hive"
           },
           {
             "id": "fleshborer-hive-acid-spray",
@@ -12639,14 +13077,35 @@
             "exclusiveWith": [
               "fleshborer-hive-rupture-cannon",
               "fleshborer-hive-fleshborer-hive"
-            ]
+            ],
+            "name": "Acid spray",
+            "groupId": "fleshborer-hive"
           }
         ],
         "equippedWargear": [
           "stinger-salvoes",
           "powerful-limbs",
           "fleshborer-hive"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "fleshborer-hive",
+            "name": "Fleshborer Hive",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "fleshborer-hive-fleshborer-hive"
+            ],
+            "replaces": [
+              "fleshborer-hive"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "stinger-salvoes": "Stinger salvoes",
+          "powerful-limbs": "Powerful limbs",
+          "fleshborer-hive": "Fleshborer hive"
+        }
       }
     },
     "pointTiers": [
@@ -12745,7 +13204,9 @@
             "exclusiveWith": [
               "wargear-bone-cleaver-lash-whip-and-rending-claws",
               "wargear-crushing-claws-and-rending-claws"
-            ]
+            ],
+            "name": "Scything talons and rending claws",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-bone-cleaver-lash-whip-and-rending-claws",
@@ -12753,7 +13214,9 @@
             "exclusiveWith": [
               "wargear-scything-talons-and-rending-claws",
               "wargear-crushing-claws-and-rending-claws"
-            ]
+            ],
+            "name": "Bone cleaver, lash whip and rending claws",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-crushing-claws-and-rending-claws",
@@ -12761,12 +13224,31 @@
             "exclusiveWith": [
               "wargear-scything-talons-and-rending-claws",
               "wargear-bone-cleaver-lash-whip-and-rending-claws"
-            ]
+            ],
+            "name": "Crushing claws and rending claws",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "scything-talons-and-rending-claws"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-scything-talons-and-rending-claws"
+            ],
+            "replaces": [
+              "scything-talons-and-rending-claws"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "scything-talons-and-rending-claws": "Scything talons and rending claws"
+        }
       }
     },
     "pointTiers": [
@@ -12847,7 +13329,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "toxic-lashes"
-        ]
+        ],
+        "wargearNames": {
+          "toxic-lashes": "Toxic lashes"
+        }
       }
     },
     "pointTiers": [
@@ -12938,7 +13423,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "leapers-talons"
-        ]
+        ],
+        "wargearNames": {
+          "leapers-talons": "Leaper's talons"
+        }
       }
     },
     "pointTiers": [
@@ -13675,7 +14163,9 @@
               "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
               "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
               "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
-            ]
+            ],
+            "name": "Monstrous scything talons",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           },
           {
             "id": "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
@@ -13684,7 +14174,9 @@
               "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
               "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
               "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
-            ]
+            ],
+            "name": "Stranglethorn cannon",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           },
           {
             "id": "monstrous-bonesword-and-lash-whip-heavy-venom-cannon",
@@ -13693,7 +14185,9 @@
               "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
               "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
               "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
-            ]
+            ],
+            "name": "Heavy venom cannon",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           },
           {
             "id": "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip",
@@ -13702,13 +14196,33 @@
               "monstrous-bonesword-and-lash-whip-monstrous-scything-talons",
               "monstrous-bonesword-and-lash-whip-stranglethorn-cannon",
               "monstrous-bonesword-and-lash-whip-heavy-venom-cannon"
-            ]
+            ],
+            "name": "Monstrous bonesword and lash whip",
+            "groupId": "monstrous-bonesword-and-lash-whip"
           }
         ],
         "equippedWargear": [
           "tyrant-talons",
           "monstrous-bonesword-and-lash-whip"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "monstrous-bonesword-and-lash-whip",
+            "name": "Monstrous Bonesword and Lash Whip",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "monstrous-bonesword-and-lash-whip-monstrous-bonesword-and-lash-whip"
+            ],
+            "replaces": [
+              "monstrous-bonesword-and-lash-whip"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "tyrant-talons": "Tyrant talons",
+          "monstrous-bonesword-and-lash-whip": "Monstrous bonesword and lash whip"
+        }
       }
     },
     "pointTiers": [
@@ -14378,7 +14892,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "prime-talons"
-        ]
+        ],
+        "wargearNames": {
+          "prime-talons": "Prime talons"
+        }
       }
     },
     "pointTiers": [
@@ -14490,7 +15007,11 @@
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "warp-blast"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "warp-blast": "Warp blast"
+        }
       },
       "zoanthrope": {
         "id": "zoanthrope",
@@ -14510,7 +15031,11 @@
         "equippedWargear": [
           "chitinous-claws-and-teeth",
           "warp-blast"
-        ]
+        ],
+        "wargearNames": {
+          "chitinous-claws-and-teeth": "Chitinous claws and teeth",
+          "warp-blast": "Warp blast"
+        }
       }
     },
     "pointTiers": [

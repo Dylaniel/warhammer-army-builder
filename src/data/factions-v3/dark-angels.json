@@ -95,7 +95,11 @@
         "equippedWargear": [
           "heavy-bolt-pistol",
           "crozius-arcanum-and-power-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "heavy-bolt-pistol": "Heavy Bolt Pistol",
+          "crozius-arcanum-and-power-weapon": "Crozius Arcanum and Power Weapon"
+        }
       }
     },
     "pointTiers": [
@@ -199,7 +203,11 @@
         "equippedWargear": [
           "lions-wrath",
           "the-sword-of-secrets"
-        ]
+        ],
+        "wargearNames": {
+          "lions-wrath": "Lion's Wrath",
+          "the-sword-of-secrets": "The Sword of Secrets"
+        }
       }
     },
     "pointTiers": [
@@ -302,7 +310,11 @@
         "equippedWargear": [
           "master-crafted-storm-bolter",
           "the-sword-of-silence"
-        ]
+        ],
+        "wargearNames": {
+          "master-crafted-storm-bolter": "Master-crafted storm bolter",
+          "the-sword-of-silence": "The Sword of Silence"
+        }
       }
     },
     "pointTiers": [
@@ -565,7 +577,11 @@
         "equippedWargear": [
           "power-fist",
           "storm-bolter"
-        ]
+        ],
+        "wargearNames": {
+          "power-fist": "Power Fist",
+          "storm-bolter": "Storm Bolter"
+        }
       },
       "deathwing-apothecary": {
         "id": "deathwing-apothecary",
@@ -585,7 +601,11 @@
         "equippedWargear": [
           "storm-bolter",
           "chainfist"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "chainfist": "Chainfist"
+        }
       },
       "deathwing-champion": {
         "id": "deathwing-champion",
@@ -604,7 +624,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "halberd-of-caliban"
-        ]
+        ],
+        "wargearNames": {
+          "halberd-of-caliban": "Halberd of Caliban"
+        }
       },
       "deathwing-command-terminator": {
         "id": "deathwing-command-terminator",
@@ -624,7 +647,11 @@
         "equippedWargear": [
           "storm-bolter",
           "power-fist"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "power-fist": "Power Fist"
+        }
       },
       "deathwing-terminator-w-chainfist": {
         "id": "deathwing-terminator-w-chainfist",
@@ -644,7 +671,11 @@
         "equippedWargear": [
           "storm-bolter",
           "chainfist"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "chainfist": "Chainfist"
+        }
       },
       "deathwing-terminator-w-heavy-weapon": {
         "id": "deathwing-terminator-w-heavy-weapon",
@@ -669,7 +700,9 @@
               "ranged-weapon-plasma-cannon",
               "ranged-weapon-storm-bolter",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Assault cannon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-heavy-flamer",
@@ -679,7 +712,9 @@
               "ranged-weapon-plasma-cannon",
               "ranged-weapon-storm-bolter",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Heavy Flamer",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-plasma-cannon",
@@ -689,7 +724,9 @@
               "ranged-weapon-heavy-flamer",
               "ranged-weapon-storm-bolter",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Plasma cannon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-storm-bolter",
@@ -699,7 +736,9 @@
               "ranged-weapon-heavy-flamer",
               "ranged-weapon-plasma-cannon",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Storm Bolter",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-cyclone-missile-launcher-storm-bolter",
@@ -709,26 +748,56 @@
               "ranged-weapon-heavy-flamer",
               "ranged-weapon-plasma-cannon",
               "ranged-weapon-storm-bolter"
-            ]
+            ],
+            "name": "Cyclone Missile Launcher & Storm Bolter",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "melee-weapon-power-fist",
             "description": "Melee Weapon: Power Fist",
             "exclusiveWith": [
               "melee-weapon-chainfist"
-            ]
+            ],
+            "name": "Power Fist",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-chainfist",
             "description": "Melee Weapon: Chainfist",
             "exclusiveWith": [
               "melee-weapon-power-fist"
-            ]
+            ],
+            "name": "Chainfist",
+            "groupId": "melee-weapon"
           }
         ],
         "equippedWargear": [
           "power-fist"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-power-fist"
+            ],
+            "replaces": [
+              "power-fist"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "power-fist": "Power Fist"
+        }
       },
       "deathwing-command-terminator-w-power-weapon": {
         "id": "deathwing-command-terminator-w-power-weapon",
@@ -748,7 +817,11 @@
         "equippedWargear": [
           "storm-bolter",
           "power-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "power-weapon": "Power Weapon"
+        }
       },
       "deathwing-command-terminator-w-twin-claws": {
         "id": "deathwing-command-terminator-w-twin-claws",
@@ -767,7 +840,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "twin-lightning-claws"
-        ]
+        ],
+        "wargearNames": {
+          "twin-lightning-claws": "Twin Lightning Claws"
+        }
       },
       "deathwing-command-terminator-w-hammer-shield": {
         "id": "deathwing-command-terminator-w-hammer-shield",
@@ -786,7 +862,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "thunder-hammer"
-        ]
+        ],
+        "wargearNames": {
+          "thunder-hammer": "Thunder Hammer"
+        }
       }
     },
     "pointTiers": [
@@ -944,19 +1023,40 @@
             "description": "Unit Weapon Options: Mace of absolution",
             "exclusiveWith": [
               "unit-weapon-options-power-weapon"
-            ]
+            ],
+            "name": "Mace of absolution",
+            "groupId": "unit-weapon-options"
           },
           {
             "id": "unit-weapon-options-power-weapon",
             "description": "Unit Weapon Options: Power Weapon",
             "exclusiveWith": [
               "unit-weapon-options-mace-of-absolution"
-            ]
+            ],
+            "name": "Power Weapon",
+            "groupId": "unit-weapon-options"
           }
         ],
         "equippedWargear": [
           "mace-of-absolution"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "unit-weapon-options",
+            "name": "Unit Weapon Options",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "unit-weapon-options-mace-of-absolution"
+            ],
+            "replaces": [
+              "mace-of-absolution"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "mace-of-absolution": "Mace of absolution"
+        }
       },
       "knight-master": {
         "id": "knight-master",
@@ -978,19 +1078,40 @@
             "description": "Master Weapon Option: Great Weapon of the Unforgiven",
             "exclusiveWith": [
               "master-weapon-option-relic-weapon"
-            ]
+            ],
+            "name": "Great Weapon of the Unforgiven",
+            "groupId": "master-weapon-option"
           },
           {
             "id": "master-weapon-option-relic-weapon",
             "description": "Master Weapon Option: Relic Weapon",
             "exclusiveWith": [
               "master-weapon-option-great-weapon-of-the-unforgiven"
-            ]
+            ],
+            "name": "Relic Weapon",
+            "groupId": "master-weapon-option"
           }
         ],
         "equippedWargear": [
           "great-weapon-of-the-unforgiven"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "master-weapon-option",
+            "name": "Master Weapon Option",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "master-weapon-option-great-weapon-of-the-unforgiven"
+            ],
+            "replaces": [
+              "great-weapon-of-the-unforgiven"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "great-weapon-of-the-unforgiven": "Great Weapon of the Unforgiven"
+        }
       }
     },
     "pointTiers": [
@@ -2546,111 +2667,88 @@
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm Bolter",
-            "exclusiveWith": [
-              "wargear-master-crafted-power-weapon",
-              "wargear-chainfist",
-              "wargear-mace-of-absolution",
-              "wargear-power-fist",
-              "wargear-thunder-hammer",
-              "wargear-storm-shield",
-              "wargear-twin-lightning-claws"
-            ]
+            "exclusiveWith": [],
+            "name": "Storm Bolter",
+            "groupId": "wargear",
+            "max": 1
           },
           {
             "id": "wargear-master-crafted-power-weapon",
             "description": "Wargear: Master-crafted Power Weapon",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-chainfist",
-              "wargear-mace-of-absolution",
-              "wargear-power-fist",
-              "wargear-thunder-hammer",
-              "wargear-storm-shield",
-              "wargear-twin-lightning-claws"
-            ]
+            "exclusiveWith": [],
+            "name": "Master-crafted Power Weapon",
+            "groupId": "wargear",
+            "max": 1
           },
           {
             "id": "wargear-chainfist",
             "description": "Wargear: Chainfist",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-master-crafted-power-weapon",
-              "wargear-mace-of-absolution",
-              "wargear-power-fist",
-              "wargear-thunder-hammer",
-              "wargear-storm-shield",
-              "wargear-twin-lightning-claws"
-            ]
+            "exclusiveWith": [],
+            "name": "Chainfist",
+            "groupId": "wargear",
+            "max": 1
           },
           {
             "id": "wargear-mace-of-absolution",
             "description": "Wargear: Mace of Absolution",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-master-crafted-power-weapon",
-              "wargear-chainfist",
-              "wargear-power-fist",
-              "wargear-thunder-hammer",
-              "wargear-storm-shield",
-              "wargear-twin-lightning-claws"
-            ]
+            "exclusiveWith": [],
+            "name": "Mace of Absolution",
+            "groupId": "wargear",
+            "max": 1
           },
           {
             "id": "wargear-power-fist",
             "description": "Wargear: Power Fist",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-master-crafted-power-weapon",
-              "wargear-chainfist",
-              "wargear-mace-of-absolution",
-              "wargear-thunder-hammer",
-              "wargear-storm-shield",
-              "wargear-twin-lightning-claws"
-            ]
+            "exclusiveWith": [],
+            "name": "Power Fist",
+            "groupId": "wargear",
+            "max": 1
           },
           {
             "id": "wargear-thunder-hammer",
             "description": "Wargear: Thunder Hammer",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-master-crafted-power-weapon",
-              "wargear-chainfist",
-              "wargear-mace-of-absolution",
-              "wargear-power-fist",
-              "wargear-storm-shield",
-              "wargear-twin-lightning-claws"
-            ]
+            "exclusiveWith": [],
+            "name": "Thunder Hammer",
+            "groupId": "wargear",
+            "max": 1
           },
           {
             "id": "wargear-storm-shield",
             "description": "Wargear: Storm Shield",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-master-crafted-power-weapon",
-              "wargear-chainfist",
-              "wargear-mace-of-absolution",
-              "wargear-power-fist",
-              "wargear-thunder-hammer",
-              "wargear-twin-lightning-claws"
-            ]
+            "exclusiveWith": [],
+            "name": "Storm Shield",
+            "groupId": "wargear",
+            "max": 1
           },
           {
             "id": "wargear-twin-lightning-claws",
             "description": "Wargear: Twin Lightning Claws",
-            "exclusiveWith": [
-              "wargear-storm-bolter",
-              "wargear-master-crafted-power-weapon",
-              "wargear-chainfist",
-              "wargear-mace-of-absolution",
-              "wargear-power-fist",
-              "wargear-thunder-hammer",
-              "wargear-storm-shield"
-            ]
+            "exclusiveWith": [],
+            "name": "Twin Lightning Claws",
+            "groupId": "wargear",
+            "max": 1
           }
         ],
         "equippedWargear": [
           "storm-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 2,
+            "defaultOptionIds": [
+              "wargear-storm-bolter"
+            ],
+            "replaces": [
+              "storm-bolter"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter"
+        }
       }
     },
     "pointTiers": [
@@ -2863,7 +2961,11 @@
         "equippedWargear": [
           "storm-bolter",
           "power-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "power-weapon": "Power Weapon"
+        }
       },
       "deathwing-terminator": {
         "id": "deathwing-terminator",
@@ -2883,7 +2985,11 @@
         "equippedWargear": [
           "storm-bolter",
           "power-fist"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "power-fist": "Power Fist"
+        }
       },
       "deathwing-terminator-w-chainfist": {
         "id": "deathwing-terminator-w-chainfist",
@@ -2903,7 +3009,11 @@
         "equippedWargear": [
           "storm-bolter",
           "chainfist"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "chainfist": "Chainfist"
+        }
       },
       "deathwing-terminator-w-heavy-weapon": {
         "id": "deathwing-terminator-w-heavy-weapon",
@@ -2928,7 +3038,9 @@
               "ranged-weapon-heavy-flamer",
               "ranged-weapon-storm-bolter",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Plasma cannon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-assault-cannon",
@@ -2938,7 +3050,9 @@
               "ranged-weapon-heavy-flamer",
               "ranged-weapon-storm-bolter",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Assault cannon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-heavy-flamer",
@@ -2948,7 +3062,9 @@
               "ranged-weapon-assault-cannon",
               "ranged-weapon-storm-bolter",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Heavy Flamer",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-storm-bolter",
@@ -2958,7 +3074,9 @@
               "ranged-weapon-assault-cannon",
               "ranged-weapon-heavy-flamer",
               "ranged-weapon-cyclone-missile-launcher-storm-bolter"
-            ]
+            ],
+            "name": "Storm Bolter",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-cyclone-missile-launcher-storm-bolter",
@@ -2968,26 +3086,56 @@
               "ranged-weapon-assault-cannon",
               "ranged-weapon-heavy-flamer",
               "ranged-weapon-storm-bolter"
-            ]
+            ],
+            "name": "Cyclone Missile Launcher & Storm Bolter",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "melee-weapon-power-fist",
             "description": "Melee Weapon: Power Fist",
             "exclusiveWith": [
               "melee-weapon-chainfist"
-            ]
+            ],
+            "name": "Power Fist",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-chainfist",
             "description": "Melee Weapon: Chainfist",
             "exclusiveWith": [
               "melee-weapon-power-fist"
-            ]
+            ],
+            "name": "Chainfist",
+            "groupId": "melee-weapon"
           }
         ],
         "equippedWargear": [
           "power-fist"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-power-fist"
+            ],
+            "replaces": [
+              "power-fist"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "power-fist": "Power Fist"
+        }
       }
     },
     "pointTiers": [
@@ -3138,7 +3286,12 @@
           "the-deliverer",
           "mind-wipe",
           "traitors-bane"
-        ]
+        ],
+        "wargearNames": {
+          "the-deliverer": "The Deliverer",
+          "mind-wipe": "Mind Wipe",
+          "traitors-bane": "Traitor's Bane"
+        }
       }
     },
     "pointTiers": [
@@ -3246,7 +3399,11 @@
         "equippedWargear": [
           "heavy-bolt-pistol",
           "calibanite-greatsword"
-        ]
+        ],
+        "wargearNames": {
+          "heavy-bolt-pistol": "Heavy Bolt Pistol",
+          "calibanite-greatsword": "Calibanite Greatsword"
+        }
       }
     },
     "pointTiers": [
@@ -3391,21 +3548,44 @@
             "description": "Main Weapon: Assault cannon",
             "exclusiveWith": [
               "main-weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Assault cannon",
+            "groupId": "main-weapon"
           },
           {
             "id": "main-weapon-heavy-bolter",
             "description": "Main Weapon: Heavy bolter",
             "exclusiveWith": [
               "main-weapon-assault-cannon"
-            ]
+            ],
+            "name": "Heavy bolter",
+            "groupId": "main-weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "plasma-storm-battery",
           "heavy-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "main-weapon",
+            "name": "Main Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "main-weapon-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "plasma-storm-battery": "Plasma storm battery",
+          "heavy-bolter": "Heavy bolter"
+        }
       }
     },
     "pointTiers": [
@@ -3503,7 +3683,11 @@
         "equippedWargear": [
           "bolt-pistol",
           "enmitys-edge"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "enmitys-edge": "Enmity’s Edge"
+        }
       }
     },
     "pointTiers": [
@@ -3638,7 +3822,12 @@
           "warlord",
           "arma-luminis",
           "fealty"
-        ]
+        ],
+        "wargearNames": {
+          "warlord": "Warlord",
+          "arma-luminis": "Arma Luminis",
+          "fealty": "Fealty"
+        }
       }
     },
     "pointTiers": [
@@ -3781,14 +3970,18 @@
             "description": "Main Weapon: Avenger mega bolter",
             "exclusiveWith": [
               "main-weapon-nephilim-lascannons"
-            ]
+            ],
+            "name": "Avenger mega bolter",
+            "groupId": "main-weapon"
           },
           {
             "id": "main-weapon-nephilim-lascannons",
             "description": "Main Weapon: Nephilim lascannons",
             "exclusiveWith": [
               "main-weapon-avenger-mega-bolter"
-            ]
+            ],
+            "name": "Nephilim lascannons",
+            "groupId": "main-weapon"
           }
         ],
         "equippedWargear": [
@@ -3796,7 +3989,27 @@
           "blacksword-missiles",
           "twin-heavy-bolter",
           "avenger-mega-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "main-weapon",
+            "name": "Main Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "main-weapon-avenger-mega-bolter"
+            ],
+            "replaces": [
+              "avenger-mega-bolter"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "armoured-hull": "Armoured hull",
+          "blacksword-missiles": "Blacksword missiles",
+          "twin-heavy-bolter": "Twin heavy bolter",
+          "avenger-mega-bolter": "Avenger mega bolter"
+        }
       }
     },
     "pointTiers": [
@@ -3946,7 +4159,12 @@
           "bolt-pistol",
           "black-knight-combat-weapon",
           "plasma-talon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt Pistol",
+          "black-knight-combat-weapon": "Black Knight combat weapon",
+          "plasma-talon": "Plasma talon"
+        }
       },
       "ravenwing-black-knight": {
         "id": "ravenwing-black-knight",
@@ -3967,7 +4185,12 @@
           "plasma-talon",
           "bolt-pistol",
           "black-knight-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "plasma-talon": "Plasma talon",
+          "bolt-pistol": "Bolt Pistol",
+          "black-knight-combat-weapon": "Black Knight combat weapon"
+        }
       },
       "ravenwing-black-knight-w-grenade-launcher": {
         "id": "ravenwing-black-knight-w-grenade-launcher",
@@ -3988,7 +4211,12 @@
           "astartes-grenade-launcher",
           "black-knight-combat-weapon",
           "bolt-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "astartes-grenade-launcher": "Astartes grenade launcher",
+          "black-knight-combat-weapon": "Black Knight combat weapon",
+          "bolt-pistol": "Bolt Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -4950,21 +5178,44 @@
             "description": "Plasma Talon Replacement: Astartes grenade launcher",
             "exclusiveWith": [
               "plasma-talon-replacement-plasma-talon"
-            ]
+            ],
+            "name": "Astartes grenade launcher",
+            "groupId": "plasma-talon-replacement"
           },
           {
             "id": "plasma-talon-replacement-plasma-talon",
             "description": "Plasma Talon Replacement: Plasma talon",
             "exclusiveWith": [
               "plasma-talon-replacement-astartes-grenade-launcher"
-            ]
+            ],
+            "name": "Plasma talon",
+            "groupId": "plasma-talon-replacement"
           }
         ],
         "equippedWargear": [
           "black-knight-combat-weapon",
           "bolt-pistol",
           "plasma-talon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "plasma-talon-replacement",
+            "name": "Plasma Talon Replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "plasma-talon-replacement-plasma-talon"
+            ],
+            "replaces": [
+              "plasma-talon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "black-knight-combat-weapon": "Black Knight combat weapon",
+          "bolt-pistol": "Bolt Pistol",
+          "plasma-talon": "Plasma talon"
+        }
       },
       "ravenwing-apothecary": {
         "id": "ravenwing-apothecary",
@@ -4986,21 +5237,44 @@
             "description": "Plasma Talon Replacement: Astartes grenade launcher",
             "exclusiveWith": [
               "plasma-talon-replacement-plasma-talon"
-            ]
+            ],
+            "name": "Astartes grenade launcher",
+            "groupId": "plasma-talon-replacement"
           },
           {
             "id": "plasma-talon-replacement-plasma-talon",
             "description": "Plasma Talon Replacement: Plasma talon",
             "exclusiveWith": [
               "plasma-talon-replacement-astartes-grenade-launcher"
-            ]
+            ],
+            "name": "Plasma talon",
+            "groupId": "plasma-talon-replacement"
           }
         ],
         "equippedWargear": [
           "black-knight-combat-weapon",
           "bolt-pistol",
           "plasma-talon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "plasma-talon-replacement",
+            "name": "Plasma Talon Replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "plasma-talon-replacement-plasma-talon"
+            ],
+            "replaces": [
+              "plasma-talon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "black-knight-combat-weapon": "Black Knight combat weapon",
+          "bolt-pistol": "Bolt Pistol",
+          "plasma-talon": "Plasma talon"
+        }
       },
       "ravenwing-champion": {
         "id": "ravenwing-champion",
@@ -5022,21 +5296,44 @@
             "description": "Plasma Talon: Astartes grenade launcher",
             "exclusiveWith": [
               "plasma-talon-plasma-talon"
-            ]
+            ],
+            "name": "Astartes grenade launcher",
+            "groupId": "plasma-talon"
           },
           {
             "id": "plasma-talon-plasma-talon",
             "description": "Plasma Talon: Plasma talon",
             "exclusiveWith": [
               "plasma-talon-astartes-grenade-launcher"
-            ]
+            ],
+            "name": "Plasma talon",
+            "groupId": "plasma-talon"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "master-crafted-power-weapon",
           "plasma-talon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "plasma-talon",
+            "name": "Plasma Talon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "plasma-talon-plasma-talon"
+            ],
+            "replaces": [
+              "plasma-talon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt Pistol",
+          "master-crafted-power-weapon": "Master-crafted power weapon",
+          "plasma-talon": "Plasma talon"
+        }
       }
     },
     "pointTiers": [
@@ -5155,7 +5452,12 @@
           "armoured-hull",
           "hurricane-bolter",
           "rift-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "armoured-hull": "Armoured Hull",
+          "hurricane-bolter": "Hurricane bolter",
+          "rift-cannon": "Rift cannon"
+        }
       }
     },
     "pointTiers": [
@@ -5263,20 +5565,42 @@
             "description": "Main Weapon: Assault cannon",
             "exclusiveWith": [
               "main-weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Assault cannon",
+            "groupId": "main-weapon"
           },
           {
             "id": "main-weapon-heavy-bolter",
             "description": "Main Weapon: Heavy bolter",
             "exclusiveWith": [
               "main-weapon-assault-cannon"
-            ]
+            ],
+            "name": "Heavy bolter",
+            "groupId": "main-weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "heavy-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "main-weapon",
+            "name": "Main Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "main-weapon-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "heavy-bolter": "Heavy bolter"
+        }
       }
     },
     "pointTiers": [
@@ -6774,7 +7098,12 @@
           "twin-heavy-bolter",
           "power-weapon",
           "twin-assault-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "twin-heavy-bolter": "Twin Heavy Bolter",
+          "power-weapon": "Power Weapon",
+          "twin-assault-cannon": "Twin Assault Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -6907,7 +7236,13 @@
           "master-crafted-plasma-cannon",
           "twin-storm-bolter",
           "the-raven-sword"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt Pistol",
+          "master-crafted-plasma-cannon": "Master-crafted plasma cannon",
+          "twin-storm-bolter": "Twin storm bolter",
+          "the-raven-sword": "The Raven Sword"
+        }
       }
     },
     "pointTiers": [

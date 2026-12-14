@@ -322,7 +322,11 @@
         "equippedWargear": [
           "plasma-pistol",
           "power-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "plasma-pistol": "Plasma pistol",
+          "power-weapon": "Power weapon"
+        }
       },
       "deathwatch-veteran-w-stalker-bolt-rifle": {
         "id": "deathwatch-veteran-w-stalker-bolt-rifle",
@@ -344,21 +348,44 @@
             "description": "Exchange rifle: Plasma incinerator",
             "exclusiveWith": [
               "exchange-rifle-stalker-bolt-rifle"
-            ]
+            ],
+            "name": "Plasma incinerator",
+            "groupId": "exchange-rifle"
           },
           {
             "id": "exchange-rifle-stalker-bolt-rifle",
             "description": "Exchange rifle: Stalker bolt rifle",
             "exclusiveWith": [
               "exchange-rifle-plasma-incinerator"
-            ]
+            ],
+            "name": "Stalker bolt rifle",
+            "groupId": "exchange-rifle"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "close-combat-weapon",
           "stalker-bolt-rifle"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "exchange-rifle",
+            "name": "Exchange rifle",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "exchange-rifle-stalker-bolt-rifle"
+            ],
+            "replaces": [
+              "stalker-bolt-rifle"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "stalker-bolt-rifle": "Stalker bolt rifle"
+        }
       },
       "deathwatch-veteran-w-heavy-thunder-hammer": {
         "id": "deathwatch-veteran-w-heavy-thunder-hammer",
@@ -380,20 +407,42 @@
             "description": "Exchange hammer: Power weapon and Astartes shield",
             "exclusiveWith": [
               "exchange-hammer-heavy-thunder-hammer"
-            ]
+            ],
+            "name": "Power weapon and Astartes shield",
+            "groupId": "exchange-hammer"
           },
           {
             "id": "exchange-hammer-heavy-thunder-hammer",
             "description": "Exchange hammer: Heavy thunder hammer",
             "exclusiveWith": [
               "exchange-hammer-power-weapon-and-astartes-shield"
-            ]
+            ],
+            "name": "Heavy thunder hammer",
+            "groupId": "exchange-hammer"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "heavy-thunder-hammer"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "exchange-hammer",
+            "name": "Exchange hammer",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "exchange-hammer-heavy-thunder-hammer"
+            ],
+            "replaces": [
+              "heavy-thunder-hammer"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "heavy-thunder-hammer": "Heavy thunder hammer"
+        }
       },
       "deathwatch-veteran-w-carbine": {
         "id": "deathwatch-veteran-w-carbine",
@@ -415,21 +464,44 @@
             "description": "Exchange carbine: Deathwatch marksman bolt carbine",
             "exclusiveWith": [
               "exchange-carbine-combat-knife"
-            ]
+            ],
+            "name": "Deathwatch marksman bolt carbine",
+            "groupId": "exchange-carbine"
           },
           {
             "id": "exchange-carbine-combat-knife",
             "description": "Exchange carbine: Combat knife",
             "exclusiveWith": [
               "exchange-carbine-deathwatch-marksman-bolt-carbine"
-            ]
+            ],
+            "name": "Combat knife",
+            "groupId": "exchange-carbine"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "special-issue-bolt-pistol",
           "deathwatch-marksman-bolt-carbine"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "exchange-carbine",
+            "name": "Exchange carbine",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "exchange-carbine-deathwatch-marksman-bolt-carbine"
+            ],
+            "replaces": [
+              "deathwatch-marksman-bolt-carbine"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "special-issue-bolt-pistol": "Special-issue bolt pistol",
+          "deathwatch-marksman-bolt-carbine": "Deathwatch marksman bolt carbine"
+        }
       },
       "gravis-veteran-w-infernus-heavy-bolter": {
         "id": "gravis-veteran-w-infernus-heavy-bolter",
@@ -452,7 +524,9 @@
             "exclusiveWith": [
               "weapon-hellstorm-bolt-rifle-and-grenade-launcher",
               "weapon-infernus-heavy-bolter"
-            ]
+            ],
+            "name": "Frag cannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-hellstorm-bolt-rifle-and-grenade-launcher",
@@ -460,7 +534,9 @@
             "exclusiveWith": [
               "weapon-frag-cannon",
               "weapon-infernus-heavy-bolter"
-            ]
+            ],
+            "name": "Hellstorm bolt rifle and grenade launcher",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-infernus-heavy-bolter",
@@ -468,13 +544,28 @@
             "exclusiveWith": [
               "weapon-frag-cannon",
               "weapon-hellstorm-bolt-rifle-and-grenade-launcher"
-            ]
+            ],
+            "name": "Infernus heavy bolter",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -608,7 +699,11 @@
         "equippedWargear": [
           "neural-shredder",
           "phase-sword-and-poison-blades"
-        ]
+        ],
+        "wargearNames": {
+          "neural-shredder": "Neural shredder",
+          "phase-sword-and-poison-blades": "Phase sword and poison blades"
+        }
       }
     },
     "pointTiers": [
@@ -772,56 +867,115 @@
           {
             "id": "wargear-hurricane-bolter",
             "description": "Wargear: Hurricane bolter",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Hurricane bolter",
+            "groupId": "wargear-hurricane-bolter"
           },
           {
             "id": "centreline-weapon-twin-assault-cannon",
             "description": "Centreline weapon: Twin assault cannon",
             "exclusiveWith": [
               "centreline-weapon-twin-lascannon"
-            ]
+            ],
+            "name": "Twin assault cannon",
+            "groupId": "centreline-weapon"
           },
           {
             "id": "centreline-weapon-twin-lascannon",
             "description": "Centreline weapon: Twin lascannon",
             "exclusiveWith": [
               "centreline-weapon-twin-assault-cannon"
-            ]
+            ],
+            "name": "Twin lascannon",
+            "groupId": "centreline-weapon"
           },
           {
             "id": "missile-choice-2-blackstar-rocket-launchers",
             "description": "Missile choice: 2 Blackstar rocket launchers",
             "exclusiveWith": [
               "missile-choice-2-stormstrike-missile-launchers"
-            ]
+            ],
+            "name": "2 Blackstar rocket launchers",
+            "groupId": "missile-choice"
           },
           {
             "id": "missile-choice-2-stormstrike-missile-launchers",
             "description": "Missile choice: 2 Stormstrike missile launchers",
             "exclusiveWith": [
               "missile-choice-2-blackstar-rocket-launchers"
-            ]
+            ],
+            "name": "2 Stormstrike missile launchers",
+            "groupId": "missile-choice"
           },
           {
             "id": "wargear-auspex-array",
             "description": "Wargear: Auspex array",
             "exclusiveWith": [
               "wargear-infernum-halo-launcher"
-            ]
+            ],
+            "name": "Auspex array",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-infernum-halo-launcher",
             "description": "Wargear: Infernum halo-launcher",
             "exclusiveWith": [
               "wargear-auspex-array"
-            ]
+            ],
+            "name": "Infernum halo-launcher",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "armoured-hull",
           "twin-assault-cannon",
           "2-blackstar-rocket-launchers"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-hurricane-bolter",
+            "name": "Hurricane bolter",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "centreline-weapon",
+            "name": "Centreline weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "centreline-weapon-twin-assault-cannon"
+            ],
+            "replaces": [
+              "twin-assault-cannon"
+            ]
+          },
+          {
+            "id": "missile-choice",
+            "name": "Missile choice",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "missile-choice-2-blackstar-rocket-launchers"
+            ],
+            "replaces": [
+              "2-blackstar-rocket-launchers"
+            ]
+          },
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "armoured-hull": "Armoured hull",
+          "twin-assault-cannon": "Twin assault cannon",
+          "2-blackstar-rocket-launchers": "2 Blackstar rocket launchers"
+        }
       }
     },
     "pointTiers": [
@@ -950,7 +1104,11 @@
         "equippedWargear": [
           "life-draining-touch",
           "animus-speculum"
-        ]
+        ],
+        "wargearNames": {
+          "life-draining-touch": "Life-draining touch",
+          "animus-speculum": "Animus speculum"
+        }
       }
     },
     "pointTiers": [
@@ -1045,7 +1203,11 @@
         "equippedWargear": [
           "unholy-gaze",
           "warp-grasp"
-        ]
+        ],
+        "wargearNames": {
+          "unholy-gaze": "Unholy gaze",
+          "warp-grasp": "Warp grasp"
+        }
       }
     },
     "pointTiers": [
@@ -1273,7 +1435,9 @@
               "weapon-plasma-pistol-and-power-weapon",
               "weapon-bolt-pistol-and-astartes-chainsword",
               "weapon-plasma-pistol-and-astartes-chainsword"
-            ]
+            ],
+            "name": "Boltgun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-bolt-pistol-and-power-weapon",
@@ -1283,7 +1447,9 @@
               "weapon-plasma-pistol-and-power-weapon",
               "weapon-bolt-pistol-and-astartes-chainsword",
               "weapon-plasma-pistol-and-astartes-chainsword"
-            ]
+            ],
+            "name": "Bolt pistol and power weapon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-plasma-pistol-and-power-weapon",
@@ -1293,7 +1459,9 @@
               "weapon-bolt-pistol-and-power-weapon",
               "weapon-bolt-pistol-and-astartes-chainsword",
               "weapon-plasma-pistol-and-astartes-chainsword"
-            ]
+            ],
+            "name": "Plasma pistol and power weapon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-bolt-pistol-and-astartes-chainsword",
@@ -1303,7 +1471,9 @@
               "weapon-bolt-pistol-and-power-weapon",
               "weapon-plasma-pistol-and-power-weapon",
               "weapon-plasma-pistol-and-astartes-chainsword"
-            ]
+            ],
+            "name": "Bolt pistol and astartes chainsword",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-plasma-pistol-and-astartes-chainsword",
@@ -1313,13 +1483,33 @@
               "weapon-bolt-pistol-and-power-weapon",
               "weapon-plasma-pistol-and-power-weapon",
               "weapon-bolt-pistol-and-astartes-chainsword"
-            ]
+            ],
+            "name": "Plasma pistol and astartes chainsword",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "boltgun"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-boltgun"
+            ],
+            "replaces": [
+              "boltgun"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "boltgun": "Boltgun"
+        }
       },
       "legionnaire-w-boltgun": {
         "id": "legionnaire-w-boltgun",
@@ -1339,7 +1529,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "boltgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "boltgun": "Boltgun"
+        }
       },
       "legionnaire-w-heavy-weapon": {
         "id": "legionnaire-w-heavy-weapon",
@@ -1361,19 +1555,35 @@
             "description": "Weapon: Multi-melta",
             "exclusiveWith": [
               "weapon-heavy-flamer"
-            ]
+            ],
+            "name": "Multi-melta",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-heavy-flamer",
             "description": "Weapon: Heavy flamer",
             "exclusiveWith": [
               "weapon-multi-melta"
-            ]
+            ],
+            "name": "Heavy flamer",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "legionnaire-w-special-weapon": {
         "id": "legionnaire-w-special-weapon",
@@ -1396,7 +1606,9 @@
             "exclusiveWith": [
               "weapon-plasma-gun",
               "weapon-flamer"
-            ]
+            ],
+            "name": "Meltagun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-plasma-gun",
@@ -1404,7 +1616,9 @@
             "exclusiveWith": [
               "weapon-meltagun",
               "weapon-flamer"
-            ]
+            ],
+            "name": "Plasma gun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-flamer",
@@ -1412,12 +1626,26 @@
             "exclusiveWith": [
               "weapon-meltagun",
               "weapon-plasma-gun"
-            ]
+            ],
+            "name": "Flamer",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -2293,7 +2521,11 @@
         "equippedWargear": [
           "boltgun",
           "power-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "boltgun": "Boltgun",
+          "power-weapon": "Power weapon"
+        }
       },
       "veteran-w-deathwatch-thunder-hammer": {
         "id": "veteran-w-deathwatch-thunder-hammer",
@@ -2312,7 +2544,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "deathwatch-thunder-hammer"
-        ]
+        ],
+        "wargearNames": {
+          "deathwatch-thunder-hammer": "Deathwatch thunder hammer"
+        }
       },
       "veteran-w-frag-cannon-and-ccw": {
         "id": "veteran-w-frag-cannon-and-ccw",
@@ -2332,7 +2567,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "frag-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "frag-cannon": "Frag cannon"
+        }
       },
       "veteran-w-infernus-heavy-bolter-and-ccw": {
         "id": "veteran-w-infernus-heavy-bolter-and-ccw",
@@ -2352,7 +2591,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "infernus-heavy-bolter"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "infernus-heavy-bolter": "Infernus heavy bolter"
+        }
       },
       "veteran-w-astartes-shield-and-boltgun": {
         "id": "veteran-w-astartes-shield-and-boltgun",
@@ -2372,7 +2615,11 @@
         "equippedWargear": [
           "boltgun",
           "astartes-shield"
-        ]
+        ],
+        "wargearNames": {
+          "boltgun": "Boltgun",
+          "astartes-shield": "Astartes shield"
+        }
       },
       "veteran-w-astartes-shield-and-power-weapon": {
         "id": "veteran-w-astartes-shield-and-power-weapon",
@@ -2392,7 +2639,11 @@
         "equippedWargear": [
           "power-weapon",
           "astartes-shield"
-        ]
+        ],
+        "wargearNames": {
+          "power-weapon": "Power weapon",
+          "astartes-shield": "Astartes shield"
+        }
       },
       "veteran-w-stalker-pattern-boltgun-and-ccw": {
         "id": "veteran-w-stalker-pattern-boltgun-and-ccw",
@@ -2412,7 +2663,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "stalker-pattern-boltgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "stalker-pattern-boltgun": "Stalker-pattern boltgun"
+        }
       },
       "veteran-w-deathwatch-shotgun-and-ccw": {
         "id": "veteran-w-deathwatch-shotgun-and-ccw",
@@ -2432,7 +2687,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "deathwatch-shotgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "deathwatch-shotgun": "Deathwatch shotgun"
+        }
       },
       "veteran-w-black-shield-blades": {
         "id": "veteran-w-black-shield-blades",
@@ -2451,7 +2710,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "black-shield-blades"
-        ]
+        ],
+        "wargearNames": {
+          "black-shield-blades": "Black Shield blades"
+        }
       },
       "watch-sergeant": {
         "id": "watch-sergeant",
@@ -2478,7 +2740,9 @@
               "wargear-frag-cannon-and-close-combat-weapon",
               "wargear-infernus-heavy-bolter-and-close-combat-weapon",
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
-            ]
+            ],
+            "name": "Black Shield blades",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-deathwatch-thunder-hammer",
@@ -2490,7 +2754,9 @@
               "wargear-frag-cannon-and-close-combat-weapon",
               "wargear-infernus-heavy-bolter-and-close-combat-weapon",
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
-            ]
+            ],
+            "name": "Deathwatch thunder hammer",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-boltgun-and-power-weapon",
@@ -2502,7 +2768,9 @@
               "wargear-frag-cannon-and-close-combat-weapon",
               "wargear-infernus-heavy-bolter-and-close-combat-weapon",
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
-            ]
+            ],
+            "name": "Boltgun and power weapon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-deathwatch-shotgun-and-close-combat-weapon",
@@ -2514,7 +2782,9 @@
               "wargear-frag-cannon-and-close-combat-weapon",
               "wargear-infernus-heavy-bolter-and-close-combat-weapon",
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
-            ]
+            ],
+            "name": "Deathwatch shotgun and close combat weapon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-frag-cannon-and-close-combat-weapon",
@@ -2526,7 +2796,9 @@
               "wargear-deathwatch-shotgun-and-close-combat-weapon",
               "wargear-infernus-heavy-bolter-and-close-combat-weapon",
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
-            ]
+            ],
+            "name": "Frag cannon and close combat weapon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-infernus-heavy-bolter-and-close-combat-weapon",
@@ -2538,7 +2810,9 @@
               "wargear-deathwatch-shotgun-and-close-combat-weapon",
               "wargear-frag-cannon-and-close-combat-weapon",
               "wargear-stalker-pattern-boltgun-and-close-combat-weapon"
-            ]
+            ],
+            "name": "Infernus heavy bolter and close combat weapon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-stalker-pattern-boltgun-and-close-combat-weapon",
@@ -2550,12 +2824,31 @@
               "wargear-deathwatch-shotgun-and-close-combat-weapon",
               "wargear-frag-cannon-and-close-combat-weapon",
               "wargear-infernus-heavy-bolter-and-close-combat-weapon"
-            ]
+            ],
+            "name": "Stalker-pattern boltgun and close combat weapon",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "boltgun-and-power-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-boltgun-and-power-weapon"
+            ],
+            "replaces": [
+              "boltgun-and-power-weapon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "boltgun-and-power-weapon": "Boltgun and power weapon"
+        }
       }
     },
     "pointTiers": [
@@ -2819,7 +3112,9 @@
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-thunder-hammer-storm-shield",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Power fist & storm bolter",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-storm-bolter-power-weapon",
@@ -2829,7 +3124,9 @@
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-thunder-hammer-storm-shield",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Storm bolter & power weapon",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-twin-lightning-claws",
@@ -2839,7 +3136,9 @@
               "terminator-weapons-storm-bolter-power-weapon",
               "terminator-weapons-thunder-hammer-storm-shield",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Twin lightning claws",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-thunder-hammer-storm-shield",
@@ -2849,7 +3148,9 @@
               "terminator-weapons-storm-bolter-power-weapon",
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Thunder hammer & storm shield",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-storm-bolter-chainfist",
@@ -2859,12 +3160,26 @@
               "terminator-weapons-storm-bolter-power-weapon",
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-thunder-hammer-storm-shield"
-            ]
+            ],
+            "name": "Storm bolter & chainfist",
+            "groupId": "terminator-weapons"
           }
         ],
         "equippedWargear": [
           "power-fist-storm-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "terminator-weapons",
+            "name": "Terminator Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "power-fist-storm-bolter": "Power Fist & Storm Bolter"
+        }
       },
       "deathwatch-terminator": {
         "id": "deathwatch-terminator",
@@ -3675,7 +3990,11 @@
         "equippedWargear": [
           "executioner-pistol",
           "power-sword-and-neuro-gauntlet"
-        ]
+        ],
+        "wargearNames": {
+          "executioner-pistol": "Executioner pistol",
+          "power-sword-and-neuro-gauntlet": "Power sword and neuro gauntlet"
+        }
       }
     },
     "pointTiers": [
@@ -3880,7 +4199,12 @@
           "close-combat-weapon",
           "arbites-combat-shotgun",
           "arbites-shotpistol"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-combat-shotgun": "Arbites combat shotgun",
+          "arbites-shotpistol": "Arbites shotpistol"
+        }
       },
       "cyber-mastiff": {
         "id": "cyber-mastiff",
@@ -3899,7 +4223,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "mechanical-bite"
-        ]
+        ],
+        "wargearNames": {
+          "mechanical-bite": "Mechanical bite"
+        }
       },
       "exaction-vigilant-w-medi-kit": {
         "id": "exaction-vigilant-w-medi-kit",
@@ -3920,7 +4247,12 @@
           "arbites-combat-shotgun",
           "close-combat-weapon",
           "arbites-shotpistol"
-        ]
+        ],
+        "wargearNames": {
+          "arbites-combat-shotgun": "Arbites combat shotgun",
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol"
+        }
       },
       "exaction-vigilant-w-excruciator-maul": {
         "id": "exaction-vigilant-w-excruciator-maul",
@@ -3942,7 +4274,13 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "excruciator-maul"
-        ]
+        ],
+        "wargearNames": {
+          "arbites-combat-shotgun": "Arbites combat shotgun",
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "excruciator-maul": "Excruciator maul"
+        }
       },
       "exaction-vigilant-w-soulguilt-scanner": {
         "id": "exaction-vigilant-w-soulguilt-scanner",
@@ -3963,7 +4301,12 @@
           "arbites-combat-shotgun",
           "close-combat-weapon",
           "arbites-shotpistol"
-        ]
+        ],
+        "wargearNames": {
+          "arbites-combat-shotgun": "Arbites combat shotgun",
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol"
+        }
       },
       "exaction-vigilant-w-shotgun": {
         "id": "exaction-vigilant-w-shotgun",
@@ -3984,7 +4327,12 @@
           "arbites-combat-shotgun",
           "close-combat-weapon",
           "arbites-shotpistol"
-        ]
+        ],
+        "wargearNames": {
+          "arbites-combat-shotgun": "Arbites combat shotgun",
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol"
+        }
       },
       "exaction-vigilant-w-grenade-launcher": {
         "id": "exaction-vigilant-w-grenade-launcher",
@@ -4005,7 +4353,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "arbites-grenade-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "arbites-grenade-launcher": "Arbites grenade launcher"
+        }
       },
       "exaction-vigilant-w-executioner-shotgun": {
         "id": "exaction-vigilant-w-executioner-shotgun",
@@ -4026,7 +4379,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "executioner-shotgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "executioner-shotgun": "Executioner shotgun"
+        }
       },
       "exaction-vigilant-w-heavy-stubber": {
         "id": "exaction-vigilant-w-heavy-stubber",
@@ -4047,7 +4405,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "heavy-stubber"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "heavy-stubber": "Heavy stubber"
+        }
       },
       "exaction-vigilant-w-webber": {
         "id": "exaction-vigilant-w-webber",
@@ -4068,7 +4431,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "webber"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "webber": "Webber"
+        }
       }
     },
     "pointTiers": [
@@ -4328,7 +4696,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "bolt-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "bolt-rifle": "Bolt Rifle"
+        }
       },
       "kill-team-intercessor-w-special-weapon": {
         "id": "kill-team-intercessor-w-special-weapon",
@@ -4353,7 +4726,9 @@
               "weapon-option-astartes-chainsword",
               "weapon-option-hand-flamer",
               "weapon-option-bolt-rifle"
-            ]
+            ],
+            "name": "Plasma pistol",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-long-vigil-melee-weapon",
@@ -4363,7 +4738,9 @@
               "weapon-option-astartes-chainsword",
               "weapon-option-hand-flamer",
               "weapon-option-bolt-rifle"
-            ]
+            ],
+            "name": "Long Vigil melee weapon",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-astartes-chainsword",
@@ -4373,7 +4750,9 @@
               "weapon-option-long-vigil-melee-weapon",
               "weapon-option-hand-flamer",
               "weapon-option-bolt-rifle"
-            ]
+            ],
+            "name": "Astartes chainsword",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-hand-flamer",
@@ -4383,7 +4762,9 @@
               "weapon-option-long-vigil-melee-weapon",
               "weapon-option-astartes-chainsword",
               "weapon-option-bolt-rifle"
-            ]
+            ],
+            "name": "Hand Flamer",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-bolt-rifle",
@@ -4393,13 +4774,28 @@
               "weapon-option-long-vigil-melee-weapon",
               "weapon-option-astartes-chainsword",
               "weapon-option-hand-flamer"
-            ]
+            ],
+            "name": "Bolt Rifle",
+            "groupId": "weapon-option"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "bolt-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-option",
+            "name": "Weapon Option",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "bolt-pistol": "Bolt pistol"
+        }
       },
       "kill-team-intercessor-w-melee-option": {
         "id": "kill-team-intercessor-w-melee-option",
@@ -4422,7 +4818,9 @@
             "exclusiveWith": [
               "melee-option-astartes-chainsword",
               "melee-option-long-vigil-melee-weapon"
-            ]
+            ],
+            "name": "Close combat weapon",
+            "groupId": "melee-option"
           },
           {
             "id": "melee-option-astartes-chainsword",
@@ -4430,7 +4828,9 @@
             "exclusiveWith": [
               "melee-option-close-combat-weapon",
               "melee-option-long-vigil-melee-weapon"
-            ]
+            ],
+            "name": "Astartes chainsword",
+            "groupId": "melee-option"
           },
           {
             "id": "melee-option-long-vigil-melee-weapon",
@@ -4438,13 +4838,28 @@
             "exclusiveWith": [
               "melee-option-close-combat-weapon",
               "melee-option-astartes-chainsword"
-            ]
+            ],
+            "name": "Long Vigil melee weapon",
+            "groupId": "melee-option"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "bolt-rifle"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-option",
+            "name": "Melee Option",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "bolt-rifle": "Bolt Rifle"
+        }
       },
       "kill-team-intercessor-w-lv-ranged-weapon": {
         "id": "kill-team-intercessor-w-lv-ranged-weapon",
@@ -4465,7 +4880,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "long-vigil-ranged-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "long-vigil-ranged-weapon": "Long Vigil ranged weapon"
+        }
       },
       "kill-team-intercessor-w-heavy-bolt-pistol": {
         "id": "kill-team-intercessor-w-heavy-bolt-pistol",
@@ -4485,7 +4905,11 @@
         "equippedWargear": [
           "astartes-chainsword",
           "heavy-bolt-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "astartes-chainsword": "Astartes chainsword",
+          "heavy-bolt-pistol": "Heavy bolt pistol"
+        }
       },
       "kill-team-outrider": {
         "id": "kill-team-outrider",
@@ -4506,7 +4930,12 @@
           "astartes-chainsword",
           "twin-bolt-rifle",
           "bolt-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "astartes-chainsword": "Astartes chainsword",
+          "twin-bolt-rifle": "Twin Bolt Rifle",
+          "bolt-pistol": "Bolt pistol"
+        }
       },
       "kill-team-intercessor-w-plasma-pistol-and-incinerator": {
         "id": "kill-team-intercessor-w-plasma-pistol-and-incinerator",
@@ -4527,7 +4956,12 @@
           "close-combat-weapon",
           "plasma-pistol",
           "plasma-incinerator"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "plasma-pistol": "Plasma pistol",
+          "plasma-incinerator": "Plasma incinerator"
+        }
       },
       "kill-team-intercessor-w-bolt-pistol-and-incinerator": {
         "id": "kill-team-intercessor-w-bolt-pistol-and-incinerator",
@@ -4548,7 +4982,12 @@
           "close-combat-weapon",
           "bolt-pistol",
           "plasma-incinerator"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "bolt-pistol": "Bolt pistol",
+          "plasma-incinerator": "Plasma incinerator"
+        }
       }
     },
     "pointTiers": [
@@ -4717,7 +5156,11 @@
         "equippedWargear": [
           "storm-bolter",
           "nemesis-force-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm bolter",
+          "nemesis-force-weapon": "Nemesis force weapon"
+        }
       },
       "terminator": {
         "id": "terminator",
@@ -4737,7 +5180,11 @@
         "equippedWargear": [
           "storm-bolter",
           "nemesis-force-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm bolter",
+          "nemesis-force-weapon": "Nemesis force weapon"
+        }
       },
       "terminator-w-heavy-weapon": {
         "id": "terminator-w-heavy-weapon",
@@ -4760,7 +5207,9 @@
             "exclusiveWith": [
               "weapon-psilencer",
               "weapon-psycannon"
-            ]
+            ],
+            "name": "Incinerator",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-psilencer",
@@ -4768,7 +5217,9 @@
             "exclusiveWith": [
               "weapon-incinerator",
               "weapon-psycannon"
-            ]
+            ],
+            "name": "Psilencer",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-psycannon",
@@ -4776,12 +5227,26 @@
             "exclusiveWith": [
               "weapon-incinerator",
               "weapon-psilencer"
-            ]
+            ],
+            "name": "Psycannon",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "nemesis-force-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "nemesis-force-weapon": "Nemesis force weapon"
+        }
       },
       "terminator-w-narthecium": {
         "id": "terminator-w-narthecium",
@@ -4800,7 +5265,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "nemesis-force-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "nemesis-force-weapon": "Nemesis force weapon"
+        }
       }
     },
     "pointTiers": [
@@ -5050,7 +5518,9 @@
             "exclusiveWith": [
               "weapons-autopistol-and-chainsword",
               "weapons-bolt-pistol-and-power-weapon"
-            ]
+            ],
+            "name": "Navis shotgun",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-autopistol-and-chainsword",
@@ -5058,7 +5528,9 @@
             "exclusiveWith": [
               "weapons-navis-shotgun",
               "weapons-bolt-pistol-and-power-weapon"
-            ]
+            ],
+            "name": "Autopistol and chainsword",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-bolt-pistol-and-power-weapon",
@@ -5066,13 +5538,33 @@
             "exclusiveWith": [
               "weapons-navis-shotgun",
               "weapons-autopistol-and-chainsword"
-            ]
+            ],
+            "name": "Bolt pistol and power weapon",
+            "groupId": "weapons"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "navis-shotgun"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapons",
+            "name": "Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapons-navis-shotgun"
+            ],
+            "replaces": [
+              "navis-shotgun"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "navis-shotgun": "Navis shotgun"
+        }
       },
       "navis-armsman-w-heavy-shotgun": {
         "id": "navis-armsman-w-heavy-shotgun",
@@ -5092,7 +5584,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "navis-heavy-shotgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "navis-heavy-shotgun": "Navis heavy shotgun"
+        }
       },
       "navis-armsman-w-special-weapon": {
         "id": "navis-armsman-w-special-weapon",
@@ -5115,7 +5611,9 @@
             "exclusiveWith": [
               "weapon-navis-las-volley",
               "weapon-plasma-gun"
-            ]
+            ],
+            "name": "Meltagun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-navis-las-volley",
@@ -5123,7 +5621,9 @@
             "exclusiveWith": [
               "weapon-meltagun",
               "weapon-plasma-gun"
-            ]
+            ],
+            "name": "Navis las-volley",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-plasma-gun",
@@ -5131,13 +5631,33 @@
             "exclusiveWith": [
               "weapon-meltagun",
               "weapon-navis-las-volley"
-            ]
+            ],
+            "name": "Plasma gun",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "navis-las-volley"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-navis-las-volley"
+            ],
+            "replaces": [
+              "navis-las-volley"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "navis-las-volley": "Navis las-volley"
+        }
       },
       "navis-armsman-w-power-weapon": {
         "id": "navis-armsman-w-power-weapon",
@@ -5158,7 +5678,12 @@
           "close-combat-weapon",
           "autopistol",
           "power-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "autopistol": "Autopistol",
+          "power-weapon": "Power weapon"
+        }
       },
       "navis-armsman": {
         "id": "navis-armsman",
@@ -5178,7 +5703,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "navis-shotgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "navis-shotgun": "Navis shotgun"
+        }
       },
       "navis-armsman-w-chainfist": {
         "id": "navis-armsman-w-chainfist",
@@ -5199,7 +5728,12 @@
           "close-combat-weapon",
           "autopistol",
           "chainfist"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "autopistol": "Autopistol",
+          "chainfist": "Chainfist"
+        }
       }
     },
     "pointTiers": [
@@ -5310,13 +5844,28 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-hunter-killer-missile"
           }
         ],
         "equippedWargear": [
           "armoured-tracks",
           "storm-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-hunter-killer-missile",
+            "name": "Hunter-killer missile",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "armoured-tracks": "Armoured tracks",
+          "storm-bolter": "Storm bolter"
+        }
       }
     },
     "pointTiers": [
@@ -5577,7 +6126,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "heavy-bolt-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "heavy-bolt-rifle": "Heavy bolt rifle"
+        }
       },
       "kill-team-heavy-intercessor-w-heavy-bolter": {
         "id": "kill-team-heavy-intercessor-w-heavy-bolter",
@@ -5598,7 +6152,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "heavy-bolter"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "heavy-bolter": "Heavy Bolter"
+        }
       },
       "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets": {
         "id": "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets",
@@ -5618,7 +6177,11 @@
         "equippedWargear": [
           "flamestorm-gauntlets",
           "power-fists"
-        ]
+        ],
+        "wargearNames": {
+          "flamestorm-gauntlets": "Flamestorm gauntlets",
+          "power-fists": "Power fists"
+        }
       },
       "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets": {
         "id": "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets",
@@ -5639,7 +6202,12 @@
           "auto-boltstorm-gauntlets",
           "power-fists",
           "fragstorm-grenade-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "auto-boltstorm-gauntlets": "Auto boltstorm gauntlets",
+          "power-fists": "Power fists",
+          "fragstorm-grenade-launcher": "Fragstorm grenade launcher"
+        }
       },
       "kill-team-heavy-intercessor-w-melta-rifle": {
         "id": "kill-team-heavy-intercessor-w-melta-rifle",
@@ -5660,7 +6228,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "melta-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "melta-rifle": "Melta rifle"
+        }
       },
       "kill-team-heavy-intercessor-w-multi-melta": {
         "id": "kill-team-heavy-intercessor-w-multi-melta",
@@ -5681,7 +6254,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "multi-melta"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "multi-melta": "Multi-melta"
+        }
       },
       "kill-team-heavy-intercessor-w-jump-pack-assault-bolters": {
         "id": "kill-team-heavy-intercessor-w-jump-pack-assault-bolters",
@@ -5701,7 +6279,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "assault-bolters"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "assault-bolters": "Assault bolters"
+        }
       },
       "kill-team-heavy-intercessor-w-jump-pack-plasma-exterminators": {
         "id": "kill-team-heavy-intercessor-w-jump-pack-plasma-exterminators",
@@ -5721,7 +6303,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "plasma-exterminators"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "plasma-exterminators": "Plasma exterminators"
+        }
       }
     },
     "pointTiers": [
@@ -6037,49 +6623,104 @@
             "description": "Melee weapon: Inquisitorial melee weapon",
             "exclusiveWith": [
               "melee-weapon-force-weapon"
-            ]
+            ],
+            "name": "Inquisitorial melee weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-force-weapon",
             "description": "Melee weapon: Force weapon",
             "exclusiveWith": [
               "melee-weapon-inquisitorial-melee-weapon"
-            ]
+            ],
+            "name": "Force weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "ranged-weapon-bolt-pistol",
             "description": "Ranged weapon: Bolt pistol",
             "exclusiveWith": [
               "ranged-weapon-combi-weapon"
-            ]
+            ],
+            "name": "Bolt pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-combi-weapon",
             "description": "Ranged weapon: Combi-weapon",
             "exclusiveWith": [
               "ranged-weapon-bolt-pistol"
-            ]
+            ],
+            "name": "Combi-weapon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "wargear-blessed-wardings",
             "description": "Wargear: Blessed wardings",
             "exclusiveWith": [
               "wargear-psychic-gifts"
-            ]
+            ],
+            "name": "Blessed wardings",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-psychic-gifts",
             "description": "Wargear: Psychic gifts",
             "exclusiveWith": [
               "wargear-blessed-wardings"
-            ]
+            ],
+            "name": "Psychic gifts",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "inquisitorial-melee-weapon",
           "bolt-pistol",
           "blessed-wardings"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-weapon",
+            "name": "Melee weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-inquisitorial-melee-weapon"
+            ],
+            "replaces": [
+              "inquisitorial-melee-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-bolt-pistol"
+            ],
+            "replaces": [
+              "bolt-pistol"
+            ]
+          },
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-blessed-wardings"
+            ],
+            "replaces": [
+              "blessed-wardings"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "inquisitorial-melee-weapon": "Inquisitorial melee weapon",
+          "bolt-pistol": "Bolt pistol",
+          "blessed-wardings": "Blessed wardings"
+        }
       }
     },
     "pointTiers": [
@@ -6203,7 +6844,12 @@
           "bolt-pistol",
           "psychic-blast",
           "nemesis-daemon-hammer"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "psychic-blast": "Psychic Blast",
+          "nemesis-daemon-hammer": "Nemesis daemon hammer"
+        }
       }
     },
     "pointTiers": [
@@ -6321,7 +6967,12 @@
           "dirgesinger",
           "psychic-tempest",
           "power-fist"
-        ]
+        ],
+        "wargearNames": {
+          "dirgesinger": "Dirgesinger",
+          "psychic-tempest": "Psychic Tempest",
+          "power-fist": "Power fist"
+        }
       }
     },
     "pointTiers": [
@@ -6443,7 +7094,12 @@
           "artificer-bolt-pistol",
           "mind-assault",
           "runestaff-and-barbarisater"
-        ]
+        ],
+        "wargearNames": {
+          "artificer-bolt-pistol": "Artificer bolt pistol",
+          "mind-assault": "Mind Assault",
+          "runestaff-and-barbarisater": "Runestaff and Barbarisater"
+        }
       }
     },
     "pointTiers": [
@@ -6564,7 +7220,12 @@
           "castigation",
           "condemnor-stake",
           "master-crafted-power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "castigation": "Castigation",
+          "condemnor-stake": "Condemnor stake",
+          "master-crafted-power-sword": "Master-crafted power sword"
+        }
       }
     },
     "pointTiers": [
@@ -6876,21 +7537,27 @@
           {
             "id": "wargear-psychic-shock-wave",
             "description": "Wargear: Psychic shock wave",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Psychic shock wave",
+            "groupId": "wargear-psychic-shock-wave"
           },
           {
             "id": "melee-weapon-inquisitorial-melee-weapon",
             "description": "Melee weapon: Inquisitorial melee weapon",
             "exclusiveWith": [
               "melee-weapon-force-weapon"
-            ]
+            ],
+            "name": "Inquisitorial melee weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-force-weapon",
             "description": "Melee weapon: Force weapon",
             "exclusiveWith": [
               "melee-weapon-inquisitorial-melee-weapon"
-            ]
+            ],
+            "name": "Force weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "ranged-weapon-storm-bolter",
@@ -6898,7 +7565,9 @@
             "exclusiveWith": [
               "ranged-weapon-combi-weapon",
               "ranged-weapon-psycannon"
-            ]
+            ],
+            "name": "Storm bolter",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-combi-weapon",
@@ -6906,7 +7575,9 @@
             "exclusiveWith": [
               "ranged-weapon-storm-bolter",
               "ranged-weapon-psycannon"
-            ]
+            ],
+            "name": "Combi-weapon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-psycannon",
@@ -6914,28 +7585,84 @@
             "exclusiveWith": [
               "ranged-weapon-storm-bolter",
               "ranged-weapon-combi-weapon"
-            ]
+            ],
+            "name": "Psycannon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "wargear-psychic-gifts",
             "description": "Wargear: Psychic gifts",
             "exclusiveWith": [
               "wargear-blessed-wardings"
-            ]
+            ],
+            "name": "Psychic gifts",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-blessed-wardings",
             "description": "Wargear: Blessed wardings",
             "exclusiveWith": [
               "wargear-psychic-gifts"
-            ]
+            ],
+            "name": "Blessed wardings",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "inquisitorial-melee-weapon",
           "storm-bolter",
           "blessed-wardings"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-psychic-shock-wave",
+            "name": "Psychic shock wave",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "melee-weapon",
+            "name": "Melee weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-inquisitorial-melee-weapon"
+            ],
+            "replaces": [
+              "inquisitorial-melee-weapon"
+            ]
+          },
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-storm-bolter"
+            ],
+            "replaces": [
+              "storm-bolter"
+            ]
+          },
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-blessed-wardings"
+            ],
+            "replaces": [
+              "blessed-wardings"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "inquisitorial-melee-weapon": "Inquisitorial melee weapon",
+          "storm-bolter": "Storm bolter",
+          "blessed-wardings": "Blessed wardings"
+        }
       }
     },
     "pointTiers": [
@@ -7031,7 +7758,11 @@
         "equippedWargear": [
           "master-crafted-multi-melta",
           "master-crafted-power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "master-crafted-multi-melta": "Master-crafted multi-melta",
+          "master-crafted-power-sword": "Master-crafted power sword"
+        }
       }
     },
     "pointTiers": [
@@ -7163,7 +7894,13 @@
           "stubcarbine",
           "butcher-blade",
           "garralisks-claws-and-teeth"
-        ]
+        ],
+        "wargearNames": {
+          "jindarii-tox-cycler": "Jindarii tox-cycler",
+          "stubcarbine": "Stubcarbine",
+          "butcher-blade": "Butcher blade",
+          "garralisks-claws-and-teeth": "Garralisk's claws and teeth"
+        }
       }
     },
     "pointTiers": [
@@ -7284,7 +8021,11 @@
         "equippedWargear": [
           "inferno-pistol",
           "power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "inferno-pistol": "Inferno pistol",
+          "power-sword": "Power sword"
+        }
       },
       "stentor-i-52": {
         "id": "stentor-i-52",
@@ -7303,7 +8044,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "hydraulic-vox-ram"
-        ]
+        ],
+        "wargearNames": {
+          "hydraulic-vox-ram": "Hydraulic vox-ram"
+        }
       }
     },
     "pointTiers": [
@@ -7511,7 +8255,11 @@
         "equippedWargear": [
           "agent-melee-weapon",
           "agent-firearm"
-        ]
+        ],
+        "wargearNames": {
+          "agent-melee-weapon": "Agent melee weapon",
+          "agent-firearm": "Agent firearm"
+        }
       },
       "agent-w-plasma-pistol": {
         "id": "agent-w-plasma-pistol",
@@ -7532,7 +8280,12 @@
           "agent-melee-weapon",
           "agent-firearm",
           "plasma-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "agent-melee-weapon": "Agent melee weapon",
+          "agent-firearm": "Agent firearm",
+          "plasma-pistol": "Plasma pistol"
+        }
       },
       "agent-w-eviscerator": {
         "id": "agent-w-eviscerator",
@@ -7553,7 +8306,12 @@
           "agent-melee-weapon",
           "agent-firearm",
           "eviscerator"
-        ]
+        ],
+        "wargearNames": {
+          "agent-melee-weapon": "Agent melee weapon",
+          "agent-firearm": "Agent firearm",
+          "eviscerator": "Eviscerator"
+        }
       },
       "agent-w-mystic-stave": {
         "id": "agent-w-mystic-stave",
@@ -7574,7 +8332,12 @@
           "agent-melee-weapon",
           "agent-firearm",
           "mystic-stave"
-        ]
+        ],
+        "wargearNames": {
+          "agent-melee-weapon": "Agent melee weapon",
+          "agent-firearm": "Agent firearm",
+          "mystic-stave": "Mystic stave"
+        }
       },
       "servitor-w-heavy-bolter": {
         "id": "servitor-w-heavy-bolter",
@@ -7594,7 +8357,11 @@
         "equippedWargear": [
           "agent-melee-weapon",
           "heavy-bolter"
-        ]
+        ],
+        "wargearNames": {
+          "agent-melee-weapon": "Agent melee weapon",
+          "heavy-bolter": "Heavy bolter"
+        }
       },
       "servitor-w-multi-melta": {
         "id": "servitor-w-multi-melta",
@@ -7614,7 +8381,11 @@
         "equippedWargear": [
           "agent-melee-weapon",
           "multi-melta"
-        ]
+        ],
+        "wargearNames": {
+          "agent-melee-weapon": "Agent melee weapon",
+          "multi-melta": "Multi-melta"
+        }
       },
       "servitor-w-plasma-cannon": {
         "id": "servitor-w-plasma-cannon",
@@ -7634,7 +8405,11 @@
         "equippedWargear": [
           "agent-melee-weapon",
           "plasma-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "agent-melee-weapon": "Agent melee weapon",
+          "plasma-cannon": "Plasma cannon"
+        }
       }
     },
     "pointTiers": [
@@ -7826,35 +8601,45 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-hunter-killer-missile"
           },
           {
             "id": "hull-weapon-heavy-bolter",
             "description": "Hull weapon: Heavy bolter",
             "exclusiveWith": [
               "hull-weapon-heavy-flamer"
-            ]
+            ],
+            "name": "Heavy bolter",
+            "groupId": "hull-weapon"
           },
           {
             "id": "hull-weapon-heavy-flamer",
             "description": "Hull weapon: Heavy flamer",
             "exclusiveWith": [
               "hull-weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Heavy flamer",
+            "groupId": "hull-weapon"
           },
           {
             "id": "pintle-weapon-storm-bolter",
             "description": "Pintle weapon: Storm bolter",
             "exclusiveWith": [
               "pintle-weapon-heavy-stubber"
-            ]
+            ],
+            "name": "Storm bolter",
+            "groupId": "pintle-weapon"
           },
           {
             "id": "pintle-weapon-heavy-stubber",
             "description": "Pintle weapon: Heavy stubber",
             "exclusiveWith": [
               "pintle-weapon-storm-bolter"
-            ]
+            ],
+            "name": "Heavy stubber",
+            "groupId": "pintle-weapon"
           },
           {
             "id": "turret-weapon-heavy-bolter",
@@ -7862,7 +8647,9 @@
             "exclusiveWith": [
               "turret-weapon-heavy-flamer",
               "turret-weapon-multi-laser"
-            ]
+            ],
+            "name": "Heavy bolter",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-heavy-flamer",
@@ -7870,7 +8657,9 @@
             "exclusiveWith": [
               "turret-weapon-heavy-bolter",
               "turret-weapon-multi-laser"
-            ]
+            ],
+            "name": "Heavy flamer",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-multi-laser",
@@ -7878,7 +8667,9 @@
             "exclusiveWith": [
               "turret-weapon-heavy-bolter",
               "turret-weapon-heavy-flamer"
-            ]
+            ],
+            "name": "Multi-laser",
+            "groupId": "turret-weapon"
           }
         ],
         "equippedWargear": [
@@ -7886,7 +8677,53 @@
           "lasgun-array",
           "heavy-bolter",
           "multi-laser"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-hunter-killer-missile",
+            "name": "Hunter-killer missile",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "hull-weapon",
+            "name": "Hull weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "hull-weapon-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
+          },
+          {
+            "id": "pintle-weapon",
+            "name": "Pintle weapon",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "turret-weapon",
+            "name": "Turret weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "turret-weapon-multi-laser"
+            ],
+            "replaces": [
+              "multi-laser"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "armoured-tracks": "Armoured tracks",
+          "lasgun-array": "Lasgun array",
+          "heavy-bolter": "Heavy bolter",
+          "multi-laser": "Multi-laser"
+        }
       }
     },
     "pointTiers": [
@@ -7989,7 +8826,11 @@
         "equippedWargear": [
           "heirloom-pistol",
           "monomolecular-rapier"
-        ]
+        ],
+        "wargearNames": {
+          "heirloom-pistol": "Heirloom pistol",
+          "monomolecular-rapier": "Monomolecular rapier"
+        }
       }
     },
     "pointTiers": [
@@ -8241,7 +9082,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "jokaero-weapons"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "jokaero-weapons": "Jokaero weapons"
+        }
       }
     },
     "pointTiers": [
@@ -8489,7 +9334,11 @@
         "equippedWargear": [
           "bolt-pistol",
           "artificer-crozius"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "artificer-crozius": "Artificer crozius"
+        }
       },
       "vael-donatus": {
         "id": "vael-donatus",
@@ -8510,7 +9359,12 @@
           "bolt-pistol",
           "boltgun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "boltgun": "Boltgun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "zameon-gydrael": {
         "id": "zameon-gydrael",
@@ -8530,7 +9384,11 @@
         "equippedWargear": [
           "long-vigil-ranged-weapon",
           "long-vigil-melee-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
+          "long-vigil-melee-weapon": "Long Vigil melee weapon"
+        }
       },
       "rodricus-grytt": {
         "id": "rodricus-grytt",
@@ -8551,7 +9409,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "frag-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "frag-cannon": "Frag cannon"
+        }
       },
       "antor-delassio": {
         "id": "antor-delassio",
@@ -8571,7 +9434,11 @@
         "equippedWargear": [
           "long-vigil-ranged-weapon",
           "long-vigil-melee-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
+          "long-vigil-melee-weapon": "Long Vigil melee weapon"
+        }
       },
       "edryc-setorax": {
         "id": "edryc-setorax",
@@ -8590,7 +9457,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "twin-lightning-claws"
-        ]
+        ],
+        "wargearNames": {
+          "twin-lightning-claws": "Twin lightning claws"
+        }
       },
       "jensus-natorian": {
         "id": "jensus-natorian",
@@ -8611,7 +9481,12 @@
           "bolt-pistol",
           "psychic-cleanse",
           "force-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "psychic-cleanse": "Psychic Cleanse",
+          "force-weapon": "Force weapon"
+        }
       },
       "drenn-redblade": {
         "id": "drenn-redblade",
@@ -8631,7 +9506,11 @@
         "equippedWargear": [
           "boltgun",
           "long-vigil-melee-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "boltgun": "Boltgun",
+          "long-vigil-melee-weapon": "Long Vigil melee weapon"
+        }
       },
       "garran-branatar": {
         "id": "garran-branatar",
@@ -8652,7 +9531,12 @@
           "long-vigil-ranged-weapon",
           "heavy-flamer",
           "power-fist"
-        ]
+        ],
+        "wargearNames": {
+          "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
+          "heavy-flamer": "Heavy flamer",
+          "power-fist": "Power fist"
+        }
       },
       "ennox-sorrlock": {
         "id": "ennox-sorrlock",
@@ -8672,7 +9556,11 @@
         "equippedWargear": [
           "long-vigil-ranged-weapon",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "jetek-suberei": {
         "id": "jetek-suberei",
@@ -8692,7 +9580,11 @@
         "equippedWargear": [
           "long-vigil-melee-weapon",
           "deathwatch-twin-boltgun"
-        ]
+        ],
+        "wargearNames": {
+          "long-vigil-melee-weapon": "Long Vigil melee weapon",
+          "deathwatch-twin-boltgun": "Deathwatch twin boltgun"
+        }
       }
     },
     "pointTiers": [
@@ -9597,19 +10489,40 @@
             "description": "Wargear: Holy Pistol and Power Weapon",
             "exclusiveWith": [
               "wargear-zealots-vindictor"
-            ]
+            ],
+            "name": "Holy Pistol and Power Weapon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-zealots-vindictor",
             "description": "Wargear: Zealot's vindictor",
             "exclusiveWith": [
               "wargear-holy-pistol-and-power-weapon"
-            ]
+            ],
+            "name": "Zealot's vindictor",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "zealots-vindictor"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-zealots-vindictor"
+            ],
+            "replaces": [
+              "zealots-vindictor"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "zealots-vindictor": "Zealot's vindictor"
+        }
       }
     },
     "pointTiers": [
@@ -9852,7 +10765,11 @@
         "equippedWargear": [
           "laspistol",
           "force-orb-cane"
-        ]
+        ],
+        "wargearNames": {
+          "laspistol": "Laspistol",
+          "force-orb-cane": "Force-orb cane"
+        }
       }
     },
     "pointTiers": [
@@ -9952,7 +10869,11 @@
         "equippedWargear": [
           "negotiator-pistols",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "negotiator-pistols": "Negotiator pistols",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -10328,20 +11249,37 @@
             "description": "Additional Equipment: Bolt pistol",
             "exclusiveWith": [
               "additional-equipment-long-vigil-melee-weapon"
-            ]
+            ],
+            "name": "Bolt pistol",
+            "groupId": "additional-equipment"
           },
           {
             "id": "additional-equipment-long-vigil-melee-weapon",
             "description": "Additional Equipment: Long Vigil melee weapon",
             "exclusiveWith": [
               "additional-equipment-bolt-pistol"
-            ]
+            ],
+            "name": "Long Vigil melee weapon",
+            "groupId": "additional-equipment"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "twin-boltgun"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "additional-equipment",
+            "name": "Additional Equipment",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "twin-boltgun": "Twin boltgun"
+        }
       },
       "kill-team-terminator": {
         "id": "kill-team-terminator",
@@ -10366,7 +11304,9 @@
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-thunder-hammer-storm-shield",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Power fist & storm bolter",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-storm-bolter-power-weapon",
@@ -10376,7 +11316,9 @@
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-thunder-hammer-storm-shield",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Storm bolter & power weapon",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-twin-lightning-claws",
@@ -10386,7 +11328,9 @@
               "terminator-weapons-storm-bolter-power-weapon",
               "terminator-weapons-thunder-hammer-storm-shield",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Twin lightning claws",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-thunder-hammer-storm-shield",
@@ -10396,7 +11340,9 @@
               "terminator-weapons-storm-bolter-power-weapon",
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Thunder hammer & storm shield",
+            "groupId": "terminator-weapons"
           },
           {
             "id": "terminator-weapons-storm-bolter-chainfist",
@@ -10406,12 +11352,26 @@
               "terminator-weapons-storm-bolter-power-weapon",
               "terminator-weapons-twin-lightning-claws",
               "terminator-weapons-thunder-hammer-storm-shield"
-            ]
+            ],
+            "name": "Storm bolter & chainfist",
+            "groupId": "terminator-weapons"
           }
         ],
         "equippedWargear": [
           "power-fist-storm-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "terminator-weapons",
+            "name": "Terminator Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "power-fist-storm-bolter": "Power Fist & Storm Bolter"
+        }
       },
       "kill-team-terminator-w-heavy-weapon": {
         "id": "kill-team-terminator-w-heavy-weapon",
@@ -10443,7 +11403,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Assault cannon & power fist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-heavy-flamer-power-fist",
@@ -10460,7 +11422,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Heavy flamer & power fist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-plasma-cannon-power-fist",
@@ -10477,7 +11441,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Plasma cannon & power fist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-fist",
@@ -10494,7 +11460,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Cyclone missile launcher, storm bolter & power fist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-assault-cannon-chainfist",
@@ -10511,7 +11479,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Assault cannon & chainfist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-assault-cannon-power-weapon",
@@ -10528,7 +11498,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Assault cannon & power weapon",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-heavy-flamer-chainfist",
@@ -10545,7 +11517,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Heavy flamer & chainfist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-heavy-flamer-power-weapon",
@@ -10562,7 +11536,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Heavy flamer & power weapon",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-plasma-cannon-power-weapon",
@@ -10579,7 +11555,9 @@
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Plasma cannon & power weapon",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-plasma-cannon-chainfist",
@@ -10596,7 +11574,9 @@
               "terminator-heavy-weapons-plasma-cannon-power-weapon",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Plasma cannon & chainfist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist",
@@ -10613,7 +11593,9 @@
               "terminator-heavy-weapons-plasma-cannon-power-weapon",
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon"
-            ]
+            ],
+            "name": "Cyclone missile launcher, storm bolter & chainfist",
+            "groupId": "terminator-heavy-weapons"
           },
           {
             "id": "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-power-weapon",
@@ -10630,12 +11612,26 @@
               "terminator-heavy-weapons-plasma-cannon-power-weapon",
               "terminator-heavy-weapons-plasma-cannon-chainfist",
               "terminator-heavy-weapons-cyclone-missile-launcher-storm-bolter-chainfist"
-            ]
+            ],
+            "name": "Cyclone missile launcher, storm bolter & power weapon",
+            "groupId": "terminator-heavy-weapons"
           }
         ],
         "equippedWargear": [
           "assault-cannon-power-fist"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "terminator-heavy-weapons",
+            "name": "Terminator Heavy Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "assault-cannon-power-fist": "Assault Cannon & Power fist"
+        }
       },
       "kill-team-veteran-w-jump-pack": {
         "id": "kill-team-veteran-w-jump-pack",
@@ -10655,7 +11651,11 @@
         "equippedWargear": [
           "long-vigil-melee-weapon",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "long-vigil-melee-weapon": "Long Vigil melee weapon",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "kill-team-veteran": {
         "id": "kill-team-veteran",
@@ -10679,7 +11679,9 @@
               "veteran-weapons-long-vigil-ranged-weapon-close-combat-weapon",
               "veteran-weapons-astartes-shield-boltgun-close-combat-weapon",
               "veteran-weapons-astartes-shield-long-vigil-melee-weapon"
-            ]
+            ],
+            "name": "Boltgun & Long Vigil melee weapon",
+            "groupId": "veteran-weapons"
           },
           {
             "id": "veteran-weapons-long-vigil-ranged-weapon-close-combat-weapon",
@@ -10688,7 +11690,9 @@
               "veteran-weapons-boltgun-long-vigil-melee-weapon",
               "veteran-weapons-astartes-shield-boltgun-close-combat-weapon",
               "veteran-weapons-astartes-shield-long-vigil-melee-weapon"
-            ]
+            ],
+            "name": "Long Vigil ranged weapon & close combat weapon",
+            "groupId": "veteran-weapons"
           },
           {
             "id": "veteran-weapons-astartes-shield-boltgun-close-combat-weapon",
@@ -10697,7 +11701,9 @@
               "veteran-weapons-boltgun-long-vigil-melee-weapon",
               "veteran-weapons-long-vigil-ranged-weapon-close-combat-weapon",
               "veteran-weapons-astartes-shield-long-vigil-melee-weapon"
-            ]
+            ],
+            "name": "Astartes shield, Boltgun & close combat weapon",
+            "groupId": "veteran-weapons"
           },
           {
             "id": "veteran-weapons-astartes-shield-long-vigil-melee-weapon",
@@ -10706,12 +11712,31 @@
               "veteran-weapons-boltgun-long-vigil-melee-weapon",
               "veteran-weapons-long-vigil-ranged-weapon-close-combat-weapon",
               "veteran-weapons-astartes-shield-boltgun-close-combat-weapon"
-            ]
+            ],
+            "name": "Astartes shield & Long Vigil melee weapon",
+            "groupId": "veteran-weapons"
           }
         ],
         "equippedWargear": [
           "boltgun-long-vigil-melee-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "veteran-weapons",
+            "name": "Veteran Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "veteran-weapons-boltgun-long-vigil-melee-weapon"
+            ],
+            "replaces": [
+              "boltgun-long-vigil-melee-weapon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "boltgun-long-vigil-melee-weapon": "Boltgun & Long Vigil melee weapon"
+        }
       },
       "kill-team-veteran-w-deathwatch-thunder-hammer": {
         "id": "kill-team-veteran-w-deathwatch-thunder-hammer",
@@ -10730,7 +11755,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "deathwatch-thunder-hammer"
-        ]
+        ],
+        "wargearNames": {
+          "deathwatch-thunder-hammer": "Deathwatch thunder hammer"
+        }
       },
       "kill-team-veteran-w-heavy-weapon": {
         "id": "kill-team-veteran-w-heavy-weapon",
@@ -10752,17 +11780,30 @@
             "description": "Veteran Heavy Weapons: Frag cannon & close combat weapon",
             "exclusiveWith": [
               "veteran-heavy-weapons-infernus-heavy-bolter-close-combat-weapon"
-            ]
+            ],
+            "name": "Frag cannon & close combat weapon",
+            "groupId": "veteran-heavy-weapons"
           },
           {
             "id": "veteran-heavy-weapons-infernus-heavy-bolter-close-combat-weapon",
             "description": "Veteran Heavy Weapons: Infernus heavy bolter & close combat weapon",
             "exclusiveWith": [
               "veteran-heavy-weapons-frag-cannon-close-combat-weapon"
-            ]
+            ],
+            "name": "Infernus heavy bolter & close combat weapon",
+            "groupId": "veteran-heavy-weapons"
           }
         ],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "wargearGroups": [
+          {
+            "id": "veteran-heavy-weapons",
+            "name": "Veteran Heavy Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -11093,7 +12134,11 @@
         "equippedWargear": [
           "monomolecular-cane-rapier",
           "household-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "monomolecular-cane-rapier": "Monomolecular cane-rapier",
+          "household-pistol": "Household pistol"
+        }
       },
       "death-cult-assassin": {
         "id": "death-cult-assassin",
@@ -11113,7 +12158,11 @@
         "equippedWargear": [
           "dartmask",
           "death-cult-power-blade"
-        ]
+        ],
+        "wargearNames": {
+          "dartmask": "Dartmask",
+          "death-cult-power-blade": "Death Cult power blade"
+        }
       },
       "lectro-maester": {
         "id": "lectro-maester",
@@ -11133,7 +12182,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "voltaic-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "voltaic-pistol": "Voltaic pistol"
+        }
       },
       "rejuvenant-adept": {
         "id": "rejuvenant-adept",
@@ -11153,7 +12206,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "laspistol"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "laspistol": "Laspistol"
+        }
       }
     },
     "pointTiers": [
@@ -11377,7 +12434,11 @@
         "equippedWargear": [
           "holy-fire",
           "burning-hands"
-        ]
+        ],
+        "wargearNames": {
+          "holy-fire": "Holy fire",
+          "burning-hands": "Burning hands"
+        }
       },
       "salvationist": {
         "id": "salvationist",
@@ -11396,7 +12457,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "death-cult-assassin": {
         "id": "death-cult-assassin",
@@ -11415,7 +12479,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "death-cult-blades"
-        ]
+        ],
+        "wargearNames": {
+          "death-cult-blades": "Death Cult blades"
+        }
       },
       "missionary-w-plasma-gun": {
         "id": "missionary-w-plasma-gun",
@@ -11437,20 +12504,42 @@
             "description": "Weapon: Meltagun",
             "exclusiveWith": [
               "weapon-plasma-gun"
-            ]
+            ],
+            "name": "Meltagun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-plasma-gun",
             "description": "Weapon: Plasma gun",
             "exclusiveWith": [
               "weapon-meltagun"
-            ]
+            ],
+            "name": "Plasma gun",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "sanctifier-melee-weapon",
           "plasma-gun"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-plasma-gun"
+            ],
+            "replaces": [
+              "plasma-gun"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "sanctifier-melee-weapon": "Sanctifier melee weapon",
+          "plasma-gun": "Plasma gun"
+        }
       },
       "missionary-w-flamer": {
         "id": "missionary-w-flamer",
@@ -11470,7 +12559,11 @@
         "equippedWargear": [
           "sanctifier-melee-weapon",
           "ministorum-flamer"
-        ]
+        ],
+        "wargearNames": {
+          "sanctifier-melee-weapon": "Sanctifier melee weapon",
+          "ministorum-flamer": "Ministorum flamer"
+        }
       },
       "sanctifier-w-hand-flamer": {
         "id": "sanctifier-w-hand-flamer",
@@ -11490,7 +12583,11 @@
         "equippedWargear": [
           "sanctifier-melee-weapon",
           "ministorum-hand-flamer"
-        ]
+        ],
+        "wargearNames": {
+          "sanctifier-melee-weapon": "Sanctifier melee weapon",
+          "ministorum-hand-flamer": "Ministorum hand flamer"
+        }
       },
       "sanctifier-w-two-hand-flamers": {
         "id": "sanctifier-w-two-hand-flamers",
@@ -11510,7 +12607,11 @@
         "equippedWargear": [
           "ministorum-hand-flamer",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "ministorum-hand-flamer": "Ministorum hand flamer",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "sanctifier-w-simulacrum-imperialis": {
         "id": "sanctifier-w-simulacrum-imperialis",
@@ -11530,7 +12631,11 @@
         "equippedWargear": [
           "ministorum-hand-flamer",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "ministorum-hand-flamer": "Ministorum hand flamer",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -11687,7 +12792,9 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-hunter-killer-missile"
           },
           {
             "id": "turret-weapon-immolation-flamers",
@@ -11695,7 +12802,9 @@
             "exclusiveWith": [
               "turret-weapon-twin-heavy-bolter",
               "turret-weapon-twin-multi-melta"
-            ]
+            ],
+            "name": "Immolation flamers",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-twin-heavy-bolter",
@@ -11703,7 +12812,9 @@
             "exclusiveWith": [
               "turret-weapon-immolation-flamers",
               "turret-weapon-twin-multi-melta"
-            ]
+            ],
+            "name": "Twin heavy bolter",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-twin-multi-melta",
@@ -11711,14 +12822,37 @@
             "exclusiveWith": [
               "turret-weapon-immolation-flamers",
               "turret-weapon-twin-heavy-bolter"
-            ]
+            ],
+            "name": "Twin multi-melta",
+            "groupId": "turret-weapon"
           }
         ],
         "equippedWargear": [
           "armoured-tracks",
           "heavy-bolter",
           "immolation-flamers"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-hunter-killer-missile",
+            "name": "Hunter-killer missile",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "turret-weapon",
+            "name": "Turret weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "armoured-tracks": "Armoured tracks",
+          "heavy-bolter": "Heavy bolter",
+          "immolation-flamers": "Immolation Flamers"
+        }
       }
     },
     "pointTiers": [
@@ -12028,14 +13162,18 @@
             "description": "Melee Weapon: Chainsword",
             "exclusiveWith": [
               "melee-weapon-power-weapon"
-            ]
+            ],
+            "name": "Chainsword",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-power-weapon",
             "description": "Melee Weapon: Power weapon",
             "exclusiveWith": [
               "melee-weapon-chainsword"
-            ]
+            ],
+            "name": "Power weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "ranged-weapon-bolt-pistol",
@@ -12047,7 +13185,9 @@
               "ranged-weapon-inferno-pistol",
               "ranged-weapon-plasma-pistol",
               "ranged-weapon-boltgun"
-            ]
+            ],
+            "name": "Bolt pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-condemnor-boltgun",
@@ -12059,7 +13199,9 @@
               "ranged-weapon-inferno-pistol",
               "ranged-weapon-plasma-pistol",
               "ranged-weapon-boltgun"
-            ]
+            ],
+            "name": "Condemnor boltgun",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-combi-weapon",
@@ -12071,7 +13213,9 @@
               "ranged-weapon-inferno-pistol",
               "ranged-weapon-plasma-pistol",
               "ranged-weapon-boltgun"
-            ]
+            ],
+            "name": "Combi-weapon",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-ministorum-hand-flamer",
@@ -12083,7 +13227,9 @@
               "ranged-weapon-inferno-pistol",
               "ranged-weapon-plasma-pistol",
               "ranged-weapon-boltgun"
-            ]
+            ],
+            "name": "Ministorum hand flamer",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-inferno-pistol",
@@ -12095,7 +13241,9 @@
               "ranged-weapon-ministorum-hand-flamer",
               "ranged-weapon-plasma-pistol",
               "ranged-weapon-boltgun"
-            ]
+            ],
+            "name": "Inferno pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-plasma-pistol",
@@ -12107,7 +13255,9 @@
               "ranged-weapon-ministorum-hand-flamer",
               "ranged-weapon-inferno-pistol",
               "ranged-weapon-boltgun"
-            ]
+            ],
+            "name": "Plasma pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-boltgun",
@@ -12119,7 +13269,9 @@
               "ranged-weapon-ministorum-hand-flamer",
               "ranged-weapon-inferno-pistol",
               "ranged-weapon-plasma-pistol"
-            ]
+            ],
+            "name": "Boltgun",
+            "groupId": "ranged-weapon"
           }
         ],
         "equippedWargear": [
@@ -12127,7 +13279,39 @@
           "close-combat-weapon",
           "chainsword",
           "boltgun"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-chainsword"
+            ],
+            "replaces": [
+              "chainsword"
+            ]
+          },
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-boltgun"
+            ],
+            "replaces": [
+              "boltgun"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "chainsword": "Chainsword",
+          "boltgun": "Boltgun"
+        }
       },
       "battle-sister": {
         "id": "battle-sister",
@@ -12148,7 +13332,12 @@
           "bolt-pistol",
           "boltgun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "boltgun": "Boltgun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "battle-sister-w-simulacrum-imperialis": {
         "id": "battle-sister-w-simulacrum-imperialis",
@@ -12169,7 +13358,12 @@
           "bolt-pistol",
           "boltgun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "boltgun": "Boltgun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "battle-sister-w-special-or-heavy-weapon": {
         "id": "battle-sister-w-special-or-heavy-weapon",
@@ -12195,7 +13389,9 @@
               "weapon-multi-melta",
               "weapon-ministorum-heavy-flamer",
               "weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Artificer-crafted storm bolter",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-meltagun",
@@ -12206,7 +13402,9 @@
               "weapon-multi-melta",
               "weapon-ministorum-heavy-flamer",
               "weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Meltagun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-ministorum-flamer",
@@ -12217,7 +13415,9 @@
               "weapon-multi-melta",
               "weapon-ministorum-heavy-flamer",
               "weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Ministorum flamer",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-multi-melta",
@@ -12228,7 +13428,9 @@
               "weapon-ministorum-flamer",
               "weapon-ministorum-heavy-flamer",
               "weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Multi-melta",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-ministorum-heavy-flamer",
@@ -12239,7 +13441,9 @@
               "weapon-ministorum-flamer",
               "weapon-multi-melta",
               "weapon-heavy-bolter"
-            ]
+            ],
+            "name": "Ministorum heavy flamer",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-heavy-bolter",
@@ -12250,13 +13454,28 @@
               "weapon-ministorum-flamer",
               "weapon-multi-melta",
               "weapon-ministorum-heavy-flamer"
-            ]
+            ],
+            "name": "Heavy bolter",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "battle-sister-w-special-weapon": {
         "id": "battle-sister-w-special-weapon",
@@ -12279,7 +13498,9 @@
             "exclusiveWith": [
               "weapon-meltagun",
               "weapon-ministorum-flamer"
-            ]
+            ],
+            "name": "Artificer-crafted storm bolter",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-meltagun",
@@ -12287,7 +13508,9 @@
             "exclusiveWith": [
               "weapon-artificer-crafted-storm-bolter",
               "weapon-ministorum-flamer"
-            ]
+            ],
+            "name": "Meltagun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-ministorum-flamer",
@@ -12295,13 +13518,28 @@
             "exclusiveWith": [
               "weapon-artificer-crafted-storm-bolter",
               "weapon-meltagun"
-            ]
+            ],
+            "name": "Ministorum flamer",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -12540,21 +13778,39 @@
             "description": "Equipment: Helix Gauntlet",
             "exclusiveWith": [
               "equipment-infiltrator-comms-array"
-            ]
+            ],
+            "name": "Helix Gauntlet",
+            "groupId": "equipment"
           },
           {
             "id": "equipment-infiltrator-comms-array",
             "description": "Equipment: Infiltrator Comms Array",
             "exclusiveWith": [
               "equipment-helix-gauntlet"
-            ]
+            ],
+            "name": "Infiltrator Comms Array",
+            "groupId": "equipment"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "close-combat-weapon",
           "marksman-bolt-carbine"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "equipment",
+            "name": "Equipment",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "marksman-bolt-carbine": "Marksman bolt carbine"
+        }
       },
       "kill-team-infiltrator-w-jump-pack": {
         "id": "kill-team-infiltrator-w-jump-pack",
@@ -12575,7 +13831,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "accelerator-autocannon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "accelerator-autocannon": "Accelerator autocannon"
+        }
       },
       "kill-team-infiltrator-w-occulus-bolt-carbine": {
         "id": "kill-team-infiltrator-w-occulus-bolt-carbine",
@@ -12596,7 +13857,12 @@
           "bolt-pistol",
           "occulus-bolt-carbine",
           "paired-combat-blades"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "occulus-bolt-carbine": "Occulus bolt carbine",
+          "paired-combat-blades": "Paired combat blades"
+        }
       },
       "kill-team-infiltrator-w-combat-knife": {
         "id": "kill-team-infiltrator-w-combat-knife",
@@ -12618,20 +13884,42 @@
             "description": "Combat knife replacement: Combat knife",
             "exclusiveWith": [
               "combat-knife-replacement-bolt-carbine-ccw"
-            ]
+            ],
+            "name": "Combat knife",
+            "groupId": "combat-knife-replacement"
           },
           {
             "id": "combat-knife-replacement-bolt-carbine-ccw",
             "description": "Combat knife replacement: Bolt carbine & CCW",
             "exclusiveWith": [
               "combat-knife-replacement-combat-knife"
-            ]
+            ],
+            "name": "Bolt carbine & CCW",
+            "groupId": "combat-knife-replacement"
           }
         ],
         "equippedWargear": [
           "special-issue-bolt-pistol",
           "combat-knife"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "combat-knife-replacement",
+            "name": "Combat knife replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "combat-knife-replacement-combat-knife"
+            ],
+            "replaces": [
+              "combat-knife"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "special-issue-bolt-pistol": "Special-issue bolt pistol",
+          "combat-knife": "Combat knife"
+        }
       },
       "kill-team-infiltrator-w-bolt-sniper-rifle": {
         "id": "kill-team-infiltrator-w-bolt-sniper-rifle",
@@ -12654,7 +13942,9 @@
             "exclusiveWith": [
               "ranged-weapon-choice-las-fusil",
               "ranged-weapon-choice-bolt-carbine"
-            ]
+            ],
+            "name": "Bolt sniper rifle",
+            "groupId": "ranged-weapon-choice"
           },
           {
             "id": "ranged-weapon-choice-las-fusil",
@@ -12662,7 +13952,9 @@
             "exclusiveWith": [
               "ranged-weapon-choice-bolt-sniper-rifle",
               "ranged-weapon-choice-bolt-carbine"
-            ]
+            ],
+            "name": "Las fusil",
+            "groupId": "ranged-weapon-choice"
           },
           {
             "id": "ranged-weapon-choice-bolt-carbine",
@@ -12670,14 +13962,35 @@
             "exclusiveWith": [
               "ranged-weapon-choice-bolt-sniper-rifle",
               "ranged-weapon-choice-las-fusil"
-            ]
+            ],
+            "name": "Bolt carbine",
+            "groupId": "ranged-weapon-choice"
           }
         ],
         "equippedWargear": [
           "bolt-pistol",
           "close-combat-weapon",
           "bolt-sniper-rifle"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "ranged-weapon-choice",
+            "name": "Ranged Weapon Choice",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-choice-bolt-sniper-rifle"
+            ],
+            "replaces": [
+              "bolt-sniper-rifle"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "bolt-sniper-rifle": "Bolt sniper rifle"
+        }
       }
     },
     "pointTiers": [
@@ -12795,7 +14108,11 @@
         "equippedWargear": [
           "arbites-shotpistol",
           "shock-maul"
-        ]
+        ],
+        "wargearNames": {
+          "arbites-shotpistol": "Arbites shotpistol",
+          "shock-maul": "Shock maul"
+        }
       },
       "subductor": {
         "id": "subductor",
@@ -12815,7 +14132,11 @@
         "equippedWargear": [
           "arbites-shotpistol",
           "shock-maul"
-        ]
+        ],
+        "wargearNames": {
+          "arbites-shotpistol": "Arbites shotpistol",
+          "shock-maul": "Shock maul"
+        }
       },
       "cyber-mastiff": {
         "id": "cyber-mastiff",
@@ -12834,7 +14155,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "mechanical-bite"
-        ]
+        ],
+        "wargearNames": {
+          "mechanical-bite": "Mechanical bite"
+        }
       }
     },
     "pointTiers": [
@@ -12928,7 +14252,11 @@
         "equippedWargear": [
           "mk-1-assault-weapon",
           "power-claw"
-        ]
+        ],
+        "wargearNames": {
+          "mk-1-assault-weapon": "Mk 1 assault weapon",
+          "power-claw": "Power claw"
+        }
       }
     },
     "pointTiers": [
@@ -13072,7 +14400,9 @@
               "additional-equipment-long-vigil-melee-weapon",
               "additional-equipment-xenophase-blade",
               "additional-equipment-astartes-shield"
-            ]
+            ],
+            "name": "Long Vigil ranged weapon",
+            "groupId": "additional-equipment"
           },
           {
             "id": "additional-equipment-long-vigil-melee-weapon",
@@ -13081,7 +14411,9 @@
               "additional-equipment-long-vigil-ranged-weapon",
               "additional-equipment-xenophase-blade",
               "additional-equipment-astartes-shield"
-            ]
+            ],
+            "name": "Long Vigil melee weapon",
+            "groupId": "additional-equipment"
           },
           {
             "id": "additional-equipment-xenophase-blade",
@@ -13090,7 +14422,9 @@
               "additional-equipment-long-vigil-ranged-weapon",
               "additional-equipment-long-vigil-melee-weapon",
               "additional-equipment-astartes-shield"
-            ]
+            ],
+            "name": "Xenophase blade",
+            "groupId": "additional-equipment"
           },
           {
             "id": "additional-equipment-astartes-shield",
@@ -13099,14 +14433,30 @@
               "additional-equipment-long-vigil-ranged-weapon",
               "additional-equipment-long-vigil-melee-weapon",
               "additional-equipment-xenophase-blade"
-            ]
+            ],
+            "name": "Astartes Shield",
+            "groupId": "additional-equipment"
           }
         ],
         "equippedWargear": [
           "twin-boltgun",
           "bolt-pistol",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "additional-equipment",
+            "name": "Additional Equipment",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "twin-boltgun": "Twin boltgun",
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "veteran-biker": {
         "id": "veteran-biker",
@@ -13127,7 +14477,12 @@
           "bolt-pistol",
           "close-combat-weapon",
           "twin-boltgun"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "twin-boltgun": "Twin boltgun"
+        }
       }
     },
     "pointTiers": [
@@ -13320,7 +14675,12 @@
           "close-combat-weapon",
           "arbites-combat-shotgun",
           "arbites-shotpistol"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-combat-shotgun": "Arbites combat shotgun",
+          "arbites-shotpistol": "Arbites shotpistol"
+        }
       },
       "cyber-mastiff": {
         "id": "cyber-mastiff",
@@ -13339,7 +14699,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "mechanical-bite"
-        ]
+        ],
+        "wargearNames": {
+          "mechanical-bite": "Mechanical bite"
+        }
       },
       "vigilant-w-shotgun": {
         "id": "vigilant-w-shotgun",
@@ -13360,7 +14723,12 @@
           "arbites-combat-shotgun",
           "close-combat-weapon",
           "arbites-shotpistol"
-        ]
+        ],
+        "wargearNames": {
+          "arbites-combat-shotgun": "Arbites combat shotgun",
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol"
+        }
       },
       "vigilant-w-grenade-launcher": {
         "id": "vigilant-w-grenade-launcher",
@@ -13381,7 +14749,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "arbites-grenade-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "arbites-grenade-launcher": "Arbites grenade launcher"
+        }
       },
       "vigilant-w-executioner-shotgun": {
         "id": "vigilant-w-executioner-shotgun",
@@ -13402,7 +14775,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "executioner-shotgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "executioner-shotgun": "Executioner shotgun"
+        }
       },
       "vigilant-w-heavy-stubber": {
         "id": "vigilant-w-heavy-stubber",
@@ -13423,7 +14801,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "heavy-stubber"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "heavy-stubber": "Heavy stubber"
+        }
       },
       "vigilant-w-webber": {
         "id": "vigilant-w-webber",
@@ -13444,7 +14827,12 @@
           "close-combat-weapon",
           "arbites-shotpistol",
           "webber"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arbites-shotpistol": "Arbites shotpistol",
+          "webber": "Webber"
+        }
       }
     },
     "pointTiers": [
@@ -13589,7 +14977,12 @@
           "exitus-pistol",
           "exitus-rifle",
           "vindicare-combat-knife"
-        ]
+        ],
+        "wargearNames": {
+          "exitus-pistol": "Exitus pistol",
+          "exitus-rifle": "Exitus rifle",
+          "vindicare-combat-knife": "Vindicare combat knife"
+        }
       }
     },
     "pointTiers": [
@@ -13733,7 +15126,12 @@
           "laspistol",
           "close-combat-weapon",
           "artificer-shotgun"
-        ]
+        ],
+        "wargearNames": {
+          "laspistol": "Laspistol",
+          "close-combat-weapon": "Close combat weapon",
+          "artificer-shotgun": "Artificer shotgun"
+        }
       },
       "canid": {
         "id": "canid",
@@ -13752,7 +15150,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "vicious-bite"
-        ]
+        ],
+        "wargearNames": {
+          "vicious-bite": "Vicious bite"
+        }
       },
       "voidsman": {
         "id": "voidsman",
@@ -13773,7 +15174,12 @@
           "laspistol",
           "close-combat-weapon",
           "lasgun"
-        ]
+        ],
+        "wargearNames": {
+          "laspistol": "Laspistol",
+          "close-combat-weapon": "Close combat weapon",
+          "lasgun": "Lasgun"
+        }
       },
       "voidsman-w-rotor-cannon": {
         "id": "voidsman-w-rotor-cannon",
@@ -13794,7 +15200,12 @@
           "close-combat-weapon",
           "laspistol",
           "voidsman-rotor-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "laspistol": "Laspistol",
+          "voidsman-rotor-cannon": "Voidsman rotor cannon"
+        }
       }
     },
     "pointTiers": [
@@ -13895,7 +15306,11 @@
         "equippedWargear": [
           "hellfire-extremis",
           "master-crafted-power-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "hellfire-extremis": "Hellfire Extremis",
+          "master-crafted-power-weapon": "Master-crafted power weapon"
+        }
       }
     },
     "pointTiers": [
@@ -13972,7 +15387,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "vigil-spear"
-        ]
+        ],
+        "wargearNames": {
+          "vigil-spear": "Vigil spear"
+        }
       }
     },
     "pointTiers": [

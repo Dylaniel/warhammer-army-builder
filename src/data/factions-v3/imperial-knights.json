@@ -373,7 +373,11 @@
         "equippedWargear": [
           "mechanicus-pistol",
           "control-stave"
-        ]
+        ],
+        "wargearNames": {
+          "mechanicus-pistol": "Mechanicus pistol",
+          "control-stave": "Control stave"
+        }
       }
     },
     "pointTiers": [
@@ -557,20 +561,42 @@
             "description": "Ranged weapon: Mechanicus pistol",
             "exclusiveWith": [
               "ranged-weapon-galvanic-rifle"
-            ]
+            ],
+            "name": "Mechanicus pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-galvanic-rifle",
             "description": "Ranged weapon: Galvanic rifle",
             "exclusiveWith": [
               "ranged-weapon-mechanicus-pistol"
-            ]
+            ],
+            "name": "Galvanic rifle",
+            "groupId": "ranged-weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "galvanic-rifle"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-galvanic-rifle"
+            ],
+            "replaces": [
+              "galvanic-rifle"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "galvanic-rifle": "Galvanic rifle"
+        }
       },
       "skitarii-ranger-w-transuranic-arquebus": {
         "id": "skitarii-ranger-w-transuranic-arquebus",
@@ -590,7 +616,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "transuranic-arquebus"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "transuranic-arquebus": "Transuranic arquebus"
+        }
       },
       "skitarii-ranger-w-arc-rifle": {
         "id": "skitarii-ranger-w-arc-rifle",
@@ -610,7 +640,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "arc-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arc-rifle": "Arc rifle"
+        }
       },
       "skitarii-ranger-w-plasma-caliver": {
         "id": "skitarii-ranger-w-plasma-caliver",
@@ -630,7 +664,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "plasma-caliver"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "plasma-caliver": "Plasma caliver"
+        }
       },
       "skitarii-ranger-w-galvanic-rifle": {
         "id": "skitarii-ranger-w-galvanic-rifle",
@@ -650,7 +688,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "galvanic-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "galvanic-rifle": "Galvanic rifle"
+        }
       },
       "skitarii-ranger-w-data-tether": {
         "id": "skitarii-ranger-w-data-tether",
@@ -670,7 +712,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "galvanic-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "galvanic-rifle": "Galvanic rifle"
+        }
       },
       "skitarii-ranger-w-omnispex": {
         "id": "skitarii-ranger-w-omnispex",
@@ -690,7 +736,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "galvanic-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "galvanic-rifle": "Galvanic rifle"
+        }
       }
     },
     "pointTiers": [
@@ -878,20 +928,42 @@
             "description": "Ranged weapon: Mechanicus pistol",
             "exclusiveWith": [
               "ranged-weapon-radium-carbine"
-            ]
+            ],
+            "name": "Mechanicus pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-radium-carbine",
             "description": "Ranged weapon: Radium carbine",
             "exclusiveWith": [
               "ranged-weapon-mechanicus-pistol"
-            ]
+            ],
+            "name": "Radium carbine",
+            "groupId": "ranged-weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "radium-carbine"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-radium-carbine"
+            ],
+            "replaces": [
+              "radium-carbine"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "radium-carbine": "Radium carbine"
+        }
       },
       "skitarii-vanguard-w-transuranic-arquebus": {
         "id": "skitarii-vanguard-w-transuranic-arquebus",
@@ -911,7 +983,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "transuranic-arquebus"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "transuranic-arquebus": "Transuranic arquebus"
+        }
       },
       "skitarii-vanguard-w-arc-rifle": {
         "id": "skitarii-vanguard-w-arc-rifle",
@@ -931,7 +1007,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "arc-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "arc-rifle": "Arc rifle"
+        }
       },
       "skitarii-vanguard-w-plasma-caliver": {
         "id": "skitarii-vanguard-w-plasma-caliver",
@@ -951,7 +1031,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "plasma-caliver"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "plasma-caliver": "Plasma caliver"
+        }
       },
       "skitarii-vanguard-w-radium-carbine": {
         "id": "skitarii-vanguard-w-radium-carbine",
@@ -971,7 +1055,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "radium-carbine"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "radium-carbine": "Radium carbine"
+        }
       },
       "skitarii-vanguard-w-data-tether": {
         "id": "skitarii-vanguard-w-data-tether",
@@ -991,7 +1079,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "radium-carbine"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "radium-carbine": "Radium carbine"
+        }
       },
       "skitarii-vanguard-w-omnispex": {
         "id": "skitarii-vanguard-w-omnispex",
@@ -1011,7 +1103,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "radium-carbine"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "radium-carbine": "Radium carbine"
+        }
       }
     },
     "pointTiers": [
@@ -1457,35 +1553,74 @@
             "description": "Replace macrostubber: Macrostubber",
             "exclusiveWith": [
               "replace-macrostubber-phosphor-serpenta"
-            ]
+            ],
+            "name": "Macrostubber",
+            "groupId": "replace-macrostubber"
           },
           {
             "id": "replace-macrostubber-phosphor-serpenta",
             "description": "Replace macrostubber: Phosphor serpenta",
             "exclusiveWith": [
               "replace-macrostubber-macrostubber"
-            ]
+            ],
+            "name": "Phosphor serpenta",
+            "groupId": "replace-macrostubber"
           },
           {
             "id": "replace-volkite-blaster-eradication-ray",
             "description": "Replace volkite blaster: Eradication ray",
             "exclusiveWith": [
               "replace-volkite-blaster-volkite-blaster"
-            ]
+            ],
+            "name": "Eradication ray",
+            "groupId": "replace-volkite-blaster"
           },
           {
             "id": "replace-volkite-blaster-volkite-blaster",
             "description": "Replace volkite blaster: Volkite blaster",
             "exclusiveWith": [
               "replace-volkite-blaster-eradication-ray"
-            ]
+            ],
+            "name": "Volkite blaster",
+            "groupId": "replace-volkite-blaster"
           }
         ],
         "equippedWargear": [
           "omnissian-axe",
           "macrostubber",
           "volkite-blaster"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "replace-macrostubber",
+            "name": "Replace macrostubber",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "replace-macrostubber-macrostubber"
+            ],
+            "replaces": [
+              "macrostubber"
+            ]
+          },
+          {
+            "id": "replace-volkite-blaster",
+            "name": "Replace volkite blaster",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "replace-volkite-blaster-volkite-blaster"
+            ],
+            "replaces": [
+              "volkite-blaster"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "omnissian-axe": "Omnissian axe",
+          "macrostubber": "Macrostubber",
+          "volkite-blaster": "Volkite blaster"
+        }
       }
     },
     "pointTiers": [
@@ -1886,20 +2021,42 @@
             "description": "Replace magnarail lance: Magnarail lance",
             "exclusiveWith": [
               "replace-magnarail-lance-transonic-cannon"
-            ]
+            ],
+            "name": "Magnarail lance",
+            "groupId": "replace-magnarail-lance"
           },
           {
             "id": "replace-magnarail-lance-transonic-cannon",
             "description": "Replace magnarail lance: Transonic cannon",
             "exclusiveWith": [
               "replace-magnarail-lance-magnarail-lance"
-            ]
+            ],
+            "name": "Transonic cannon",
+            "groupId": "replace-magnarail-lance"
           }
         ],
         "equippedWargear": [
           "omnissian-staff",
           "magnarail-lance"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "replace-magnarail-lance",
+            "name": "Replace magnarail lance",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "replace-magnarail-lance-magnarail-lance"
+            ],
+            "replaces": [
+              "magnarail-lance"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "omnissian-staff": "Omnissian staff",
+          "magnarail-lance": "Magnarail lance"
+        }
       }
     },
     "pointTiers": [

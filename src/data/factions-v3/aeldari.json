@@ -92,7 +92,11 @@
         "equippedWargear": [
           "power-blade",
           "ranger-long-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "power-blade": "Power blade",
+          "ranger-long-rifle": "Ranger long rifle"
+        }
       }
     },
     "pointTiers": [
@@ -191,7 +195,11 @@
         "equippedWargear": [
           "the-bloody-twins",
           "the-sword-of-asur"
-        ]
+        ],
+        "wargearNames": {
+          "the-bloody-twins": "The Bloody Twins",
+          "the-sword-of-asur": "The Sword of Asur"
+        }
       }
     },
     "pointTiers": [
@@ -1043,7 +1051,9 @@
             "exclusiveWith": [
               "melee-weapon-banshee-blade",
               "melee-weapon-star-glaive"
-            ]
+            ],
+            "name": "Scorpion Chainsword",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-banshee-blade",
@@ -1051,7 +1061,9 @@
             "exclusiveWith": [
               "melee-weapon-scorpion-chainsword",
               "melee-weapon-star-glaive"
-            ]
+            ],
+            "name": "Banshee Blade",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-star-glaive",
@@ -1059,7 +1071,9 @@
             "exclusiveWith": [
               "melee-weapon-scorpion-chainsword",
               "melee-weapon-banshee-blade"
-            ]
+            ],
+            "name": "Star Glaive",
+            "groupId": "melee-weapon"
           },
           {
             "id": "ranged-weapon-shuriken-pistol",
@@ -1069,7 +1083,9 @@
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-gun",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Shuriken Pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-reaper-launcher",
@@ -1079,7 +1095,9 @@
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-gun",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Reaper Launcher",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-death-spinner",
@@ -1089,7 +1107,9 @@
               "ranged-weapon-reaper-launcher",
               "ranged-weapon-dragon-fusion-gun",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Death Spinner",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-dragon-fusion-gun",
@@ -1099,7 +1119,9 @@
               "ranged-weapon-reaper-launcher",
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Dragon Fusion Gun",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-dragon-fusion-pistol",
@@ -1109,13 +1131,45 @@
               "ranged-weapon-reaper-launcher",
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-gun"
-            ]
+            ],
+            "name": "Dragon Fusion Pistol",
+            "groupId": "ranged-weapon"
           }
         ],
         "equippedWargear": [
           "star-glaive",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-star-glaive"
+            ],
+            "replaces": [
+              "star-glaive"
+            ]
+          },
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "star-glaive": "Star Glaive",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -1901,7 +1955,9 @@
             "exclusiveWith": [
               "weapon-dragon-fusion-gun",
               "weapon-banshee-blade"
-            ]
+            ],
+            "name": "Laser Lance",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-dragon-fusion-gun",
@@ -1909,7 +1965,9 @@
             "exclusiveWith": [
               "weapon-laser-lance",
               "weapon-banshee-blade"
-            ]
+            ],
+            "name": "Dragon Fusion Gun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-banshee-blade",
@@ -1917,14 +1975,35 @@
             "exclusiveWith": [
               "weapon-laser-lance",
               "weapon-dragon-fusion-gun"
-            ]
+            ],
+            "name": "Banshee Blade",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "twin-shuriken-catapult",
           "laser-lance"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-laser-lance"
+            ],
+            "replaces": [
+              "laser-lance"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult",
+          "laser-lance": "Laser Lance"
+        }
       }
     },
     "pointTiers": [
@@ -2776,7 +2855,9 @@
             "exclusiveWith": [
               "melee-weapon-banshee-blade",
               "melee-weapon-star-glaive"
-            ]
+            ],
+            "name": "Scorpion Chainsword",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-banshee-blade",
@@ -2784,7 +2865,9 @@
             "exclusiveWith": [
               "melee-weapon-scorpion-chainsword",
               "melee-weapon-star-glaive"
-            ]
+            ],
+            "name": "Banshee Blade",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-star-glaive",
@@ -2792,7 +2875,9 @@
             "exclusiveWith": [
               "melee-weapon-scorpion-chainsword",
               "melee-weapon-banshee-blade"
-            ]
+            ],
+            "name": "Star Glaive",
+            "groupId": "melee-weapon"
           },
           {
             "id": "ranged-weapon-shuriken-pistol",
@@ -2802,7 +2887,9 @@
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-gun",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Shuriken Pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-reaper-launcher",
@@ -2812,7 +2899,9 @@
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-gun",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Reaper Launcher",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-death-spinner",
@@ -2822,7 +2911,9 @@
               "ranged-weapon-reaper-launcher",
               "ranged-weapon-dragon-fusion-gun",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Death Spinner",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-dragon-fusion-gun",
@@ -2832,7 +2923,9 @@
               "ranged-weapon-reaper-launcher",
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-pistol"
-            ]
+            ],
+            "name": "Dragon Fusion Gun",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-dragon-fusion-pistol",
@@ -2842,13 +2935,45 @@
               "ranged-weapon-reaper-launcher",
               "ranged-weapon-death-spinner",
               "ranged-weapon-dragon-fusion-gun"
-            ]
+            ],
+            "name": "Dragon Fusion Pistol",
+            "groupId": "ranged-weapon"
           }
         ],
         "equippedWargear": [
           "star-glaive",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-star-glaive"
+            ],
+            "replaces": [
+              "star-glaive"
+            ]
+          },
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "star-glaive": "Star Glaive",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -2959,7 +3084,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "the-wailing-doom"
-        ]
+        ],
+        "wargearNames": {
+          "the-wailing-doom": "The Wailing Doom"
+        }
       }
     },
     "pointTiers": [
@@ -3062,7 +3190,11 @@
         "equippedWargear": [
           "fury-of-the-tempest",
           "the-shining-blade"
-        ]
+        ],
+        "wargearNames": {
+          "fury-of-the-tempest": "Fury of the Tempest",
+          "the-shining-blade": "The Shining Blade"
+        }
       }
     },
     "pointTiers": [
@@ -3794,7 +3926,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "psytronome-shaper"
-        ]
+        ],
+        "wargearNames": {
+          "psytronome-shaper": "Psytronome Shaper"
+        }
       }
     },
     "pointTiers": [
@@ -3967,13 +4102,28 @@
           {
             "id": "wargear-heavy-weapons-legends",
             "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Heavy Weapons [Legends]",
+            "groupId": "wargear-heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
           "d-impaler",
           "wraithbone-hull"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-heavy-weapons-legends",
+            "name": "Heavy Weapons [Legends]",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "d-impaler": "D-Impaler",
+          "wraithbone-hull": "Wraithbone hull"
+        }
       }
     },
     "pointTiers": [
@@ -4805,7 +4955,9 @@
               "replace-twin-shuriken-catapult-dark-lance",
               "replace-twin-shuriken-catapult-dissonance-cannon",
               "replace-twin-shuriken-catapult-splinter-cannon"
-            ]
+            ],
+            "name": "Twin shuriken catapult",
+            "groupId": "replace-twin-shuriken-catapult"
           },
           {
             "id": "replace-twin-shuriken-catapult-shuriken-cannon",
@@ -4815,7 +4967,9 @@
               "replace-twin-shuriken-catapult-dark-lance",
               "replace-twin-shuriken-catapult-dissonance-cannon",
               "replace-twin-shuriken-catapult-splinter-cannon"
-            ]
+            ],
+            "name": "Shuriken cannon",
+            "groupId": "replace-twin-shuriken-catapult"
           },
           {
             "id": "replace-twin-shuriken-catapult-dark-lance",
@@ -4825,7 +4979,9 @@
               "replace-twin-shuriken-catapult-shuriken-cannon",
               "replace-twin-shuriken-catapult-dissonance-cannon",
               "replace-twin-shuriken-catapult-splinter-cannon"
-            ]
+            ],
+            "name": "Dark lance",
+            "groupId": "replace-twin-shuriken-catapult"
           },
           {
             "id": "replace-twin-shuriken-catapult-dissonance-cannon",
@@ -4835,7 +4991,9 @@
               "replace-twin-shuriken-catapult-shuriken-cannon",
               "replace-twin-shuriken-catapult-dark-lance",
               "replace-twin-shuriken-catapult-splinter-cannon"
-            ]
+            ],
+            "name": "Dissonance cannon",
+            "groupId": "replace-twin-shuriken-catapult"
           },
           {
             "id": "replace-twin-shuriken-catapult-splinter-cannon",
@@ -4845,14 +5003,35 @@
               "replace-twin-shuriken-catapult-shuriken-cannon",
               "replace-twin-shuriken-catapult-dark-lance",
               "replace-twin-shuriken-catapult-dissonance-cannon"
-            ]
+            ],
+            "name": "Splinter cannon",
+            "groupId": "replace-twin-shuriken-catapult"
           }
         ],
         "equippedWargear": [
           "brace-of-pistols",
           "close-combat-weapon",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "replace-twin-shuriken-catapult",
+            "name": "Replace twin shuriken catapult",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "replace-twin-shuriken-catapult-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon",
+          "twin-shuriken-catapult": "Twin shuriken catapult"
+        }
       }
     },
     "pointTiers": [
@@ -5765,7 +5944,12 @@
           "brace-of-pistols",
           "close-combat-weapon",
           "corsair-firearm"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon",
+          "corsair-firearm": "Corsair firearm"
+        }
       },
       "reaver-w-sparglaive": {
         "id": "reaver-w-sparglaive",
@@ -5785,7 +5969,11 @@
         "equippedWargear": [
           "brace-of-pistols",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-dark-lance": {
         "id": "reaver-w-dark-lance",
@@ -5806,7 +5994,12 @@
           "brace-of-pistols",
           "dark-lance",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "dark-lance": "Dark lance",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-blaster": {
         "id": "reaver-w-blaster",
@@ -5827,7 +6020,12 @@
           "brace-of-pistols",
           "blaster",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "blaster": "Blaster",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-flamer": {
         "id": "reaver-w-flamer",
@@ -5848,7 +6046,12 @@
           "brace-of-pistols",
           "flamer",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "flamer": "Flamer",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-fusion-gun": {
         "id": "reaver-w-fusion-gun",
@@ -5869,7 +6072,12 @@
           "brace-of-pistols",
           "fusion-gun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "fusion-gun": "Fusion gun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-shredder": {
         "id": "reaver-w-shredder",
@@ -5890,7 +6098,12 @@
           "brace-of-pistols",
           "shredder",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "shredder": "Shredder",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-shuriken-cannon": {
         "id": "reaver-w-shuriken-cannon",
@@ -5911,7 +6124,12 @@
           "brace-of-pistols",
           "shuriken-cannon",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "shuriken-cannon": "Shuriken cannon",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-splinter-cannon": {
         "id": "reaver-w-splinter-cannon",
@@ -5932,7 +6150,12 @@
           "brace-of-pistols",
           "splinter-cannon",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "splinter-cannon": "Splinter cannon",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "reaver-w-aeldari-missile-launcher": {
         "id": "reaver-w-aeldari-missile-launcher",
@@ -5953,7 +6176,12 @@
           "brace-of-pistols",
           "aeldari-missile-launcher",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "aeldari-missile-launcher": "Aeldari missile launcher",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -6904,7 +7132,12 @@
           "brace-of-pistols",
           "close-combat-weapon",
           "corsair-firearm"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon",
+          "corsair-firearm": "Corsair firearm"
+        }
       },
       "skyreaver-w-shardcarbine": {
         "id": "skyreaver-w-shardcarbine",
@@ -6924,7 +7157,11 @@
         "equippedWargear": [
           "brace-of-pistols",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-shuriken-catapult": {
         "id": "skyreaver-w-shuriken-catapult",
@@ -6944,7 +7181,11 @@
         "equippedWargear": [
           "brace-of-pistols",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-sparglaive": {
         "id": "skyreaver-w-sparglaive",
@@ -6964,7 +7205,11 @@
         "equippedWargear": [
           "brace-of-pistols",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-dark-lance": {
         "id": "skyreaver-w-dark-lance",
@@ -6985,7 +7230,12 @@
           "brace-of-pistols",
           "dark-lance",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "dark-lance": "Dark lance",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-blaster": {
         "id": "skyreaver-w-blaster",
@@ -7006,7 +7256,12 @@
           "brace-of-pistols",
           "blaster",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "blaster": "Blaster",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-flamer": {
         "id": "skyreaver-w-flamer",
@@ -7027,7 +7282,12 @@
           "brace-of-pistols",
           "flamer",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "flamer": "Flamer",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-fusion-gun": {
         "id": "skyreaver-w-fusion-gun",
@@ -7048,7 +7308,12 @@
           "brace-of-pistols",
           "fusion-gun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "fusion-gun": "Fusion gun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-shredder": {
         "id": "skyreaver-w-shredder",
@@ -7069,7 +7334,12 @@
           "brace-of-pistols",
           "shredder",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "shredder": "Shredder",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-shuriken-cannon": {
         "id": "skyreaver-w-shuriken-cannon",
@@ -7090,7 +7360,12 @@
           "brace-of-pistols",
           "shuriken-cannon",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "shuriken-cannon": "Shuriken cannon",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-splinter-cannon": {
         "id": "skyreaver-w-splinter-cannon",
@@ -7111,7 +7386,12 @@
           "brace-of-pistols",
           "splinter-cannon",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "splinter-cannon": "Splinter cannon",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "skyreaver-w-aeldari-missile-launcher": {
         "id": "skyreaver-w-aeldari-missile-launcher",
@@ -7132,7 +7412,12 @@
           "brace-of-pistols",
           "aeldari-missile-launcher",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "aeldari-missile-launcher": "Aeldari missile launcher",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -8019,7 +8304,9 @@
             "exclusiveWith": [
               "weapon-shuriken-pistol",
               "weapon-blast-pistol"
-            ]
+            ],
+            "name": "Neuro disruptor",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-shuriken-pistol",
@@ -8027,7 +8314,9 @@
             "exclusiveWith": [
               "weapon-neuro-disruptor",
               "weapon-blast-pistol"
-            ]
+            ],
+            "name": "Shuriken pistol",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-blast-pistol",
@@ -8035,13 +8324,33 @@
             "exclusiveWith": [
               "weapon-neuro-disruptor",
               "weapon-shuriken-pistol"
-            ]
+            ],
+            "name": "Blast Pistol",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "corsair-blade",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "corsair-blade": "Corsair Blade",
+          "shuriken-pistol": "Shuriken pistol"
+        }
       },
       "skyreaver-w-pistol-and-blade": {
         "id": "skyreaver-w-pistol-and-blade",
@@ -8061,7 +8370,11 @@
         "equippedWargear": [
           "shuriken-pistol",
           "corsair-blade"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "corsair-blade": "Corsair Blade"
+        }
       },
       "skyreaver-w-blaster": {
         "id": "skyreaver-w-blaster",
@@ -8081,7 +8394,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "corsair-blaster"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "corsair-blaster": "Corsair blaster"
+        }
       },
       "skyreaver-w-flamer": {
         "id": "skyreaver-w-flamer",
@@ -8101,7 +8418,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "flamer"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "flamer": "Flamer"
+        }
       },
       "skyreaver-w-fusion-gun": {
         "id": "skyreaver-w-fusion-gun",
@@ -8121,7 +8442,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "fusion-gun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "fusion-gun": "Fusion gun"
+        }
       },
       "skyreaver-w-shredder": {
         "id": "skyreaver-w-shredder",
@@ -8141,7 +8466,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "shredder"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shredder": "Shredder"
+        }
       }
     },
     "pointTiers": [
@@ -8994,19 +9323,35 @@
             "description": "Weapon: Shuriken cannon",
             "exclusiveWith": [
               "weapon-wraithcannon"
-            ]
+            ],
+            "name": "Shuriken cannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-wraithcannon",
             "description": "Weapon: Wraithcannon",
             "exclusiveWith": [
               "weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Wraithcannon",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon"
+        }
       },
       "voidreaver-with-shuriken-rifle": {
         "id": "voidreaver-with-shuriken-rifle",
@@ -9026,7 +9371,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "shuriken-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-rifle": "Shuriken rifle"
+        }
       },
       "voidreaver-with-sword-and-pistol": {
         "id": "voidreaver-with-sword-and-pistol",
@@ -9047,7 +9396,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "power-sword": "Power sword"
+        }
       },
       "voidreaver-with-blaster": {
         "id": "voidreaver-with-blaster",
@@ -9068,7 +9422,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "blaster"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "blaster": "Blaster"
+        }
       },
       "voidreaver-with-shredder": {
         "id": "voidreaver-with-shredder",
@@ -9089,7 +9448,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "shredder"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "shredder": "Shredder"
+        }
       },
       "voidreaver-felarch": {
         "id": "voidreaver-felarch",
@@ -9112,7 +9476,9 @@
             "exclusiveWith": [
               "weapon-shuriken-rifle",
               "weapon-shuriken-pistol"
-            ]
+            ],
+            "name": "Neuro disruptor",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-shuriken-rifle",
@@ -9120,7 +9486,9 @@
             "exclusiveWith": [
               "weapon-neuro-disruptor",
               "weapon-shuriken-pistol"
-            ]
+            ],
+            "name": "Shuriken rifle",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-shuriken-pistol",
@@ -9128,14 +9496,35 @@
             "exclusiveWith": [
               "weapon-neuro-disruptor",
               "weapon-shuriken-rifle"
-            ]
+            ],
+            "name": "Shuriken pistol",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "power-sword",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "power-sword": "Power sword",
+          "shuriken-pistol": "Shuriken pistol"
+        }
       }
     },
     "pointTiers": [
@@ -10066,7 +10455,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "paired-hekatarii-blades"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "paired-hekatarii-blades": "Paired Hekatarii blades"
+        }
       },
       "soul-weaver": {
         "id": "soul-weaver",
@@ -10087,7 +10481,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "power-sword": "Power sword"
+        }
       },
       "way-seeker": {
         "id": "way-seeker",
@@ -10109,7 +10508,13 @@
           "shuriken-pistol",
           "executioner",
           "witch-staff"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "executioner": "Executioner",
+          "witch-staff": "Witch staff"
+        }
       },
       "voidscarred-w-pistol-and-sword": {
         "id": "voidscarred-w-pistol-and-sword",
@@ -10130,7 +10535,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "power-sword": "Power sword"
+        }
       },
       "voidscarred-w-rifle": {
         "id": "voidscarred-w-rifle",
@@ -10150,7 +10560,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "shuriken-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-rifle": "Shuriken rifle"
+        }
       },
       "voidscarred-with-faolch": {
         "id": "voidscarred-with-faolch",
@@ -10171,7 +10585,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "power-sword": "Power sword"
+        }
       },
       "voidscarred-with-fusion-pistol": {
         "id": "voidscarred-with-fusion-pistol",
@@ -10192,7 +10611,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "fusion-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "fusion-pistol": "Fusion pistol"
+        }
       },
       "voidscarred-with-heavy-weapon": {
         "id": "voidscarred-with-heavy-weapon",
@@ -10214,19 +10638,35 @@
             "description": "Weapon: Shuriken cannon",
             "exclusiveWith": [
               "weapon-wraithcannon"
-            ]
+            ],
+            "name": "Shuriken cannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-wraithcannon",
             "description": "Weapon: Wraithcannon",
             "exclusiveWith": [
               "weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Wraithcannon",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon"
+        }
       },
       "voidscarred-with-ranger-long-rifle": {
         "id": "voidscarred-with-ranger-long-rifle",
@@ -10246,7 +10686,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "long-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "long-rifle": "Long rifle"
+        }
       },
       "voidscarred-with-special-weapon": {
         "id": "voidscarred-with-special-weapon",
@@ -10268,19 +10712,35 @@
             "description": "Weapon: Corsair shredder",
             "exclusiveWith": [
               "weapon-corsair-blaster"
-            ]
+            ],
+            "name": "Corsair shredder",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-corsair-blaster",
             "description": "Weapon: Corsair blaster",
             "exclusiveWith": [
               "weapon-corsair-shredder"
-            ]
+            ],
+            "name": "Corsair blaster",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon"
+        }
       },
       "voidscarred-felarch": {
         "id": "voidscarred-felarch",
@@ -10303,7 +10763,9 @@
             "exclusiveWith": [
               "weapon-shuriken-pistol",
               "weapon-shuriken-rifle"
-            ]
+            ],
+            "name": "Neuro disruptor",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-shuriken-pistol",
@@ -10311,7 +10773,9 @@
             "exclusiveWith": [
               "weapon-neuro-disruptor",
               "weapon-shuriken-rifle"
-            ]
+            ],
+            "name": "Shuriken pistol",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-shuriken-rifle",
@@ -10319,14 +10783,35 @@
             "exclusiveWith": [
               "weapon-neuro-disruptor",
               "weapon-shuriken-pistol"
-            ]
+            ],
+            "name": "Shuriken rifle",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "power-sword",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "power-sword": "Power sword",
+          "shuriken-pistol": "Shuriken pistol"
+        }
       }
     },
     "pointTiers": [
@@ -11638,21 +12123,44 @@
             "description": "Weapon Option: 2 Starcannons",
             "exclusiveWith": [
               "weapon-option-2-bright-lances"
-            ]
+            ],
+            "name": "2 Starcannons",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-2-bright-lances",
             "description": "Weapon Option: 2 Bright Lances",
             "exclusiveWith": [
               "weapon-option-2-starcannons"
-            ]
+            ],
+            "name": "2 Bright Lances",
+            "groupId": "weapon-option"
           }
         ],
         "equippedWargear": [
           "pulse-laser",
           "wraithbone-hull",
           "2-starcannons"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-option",
+            "name": "Weapon Option",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-option-2-starcannons"
+            ],
+            "replaces": [
+              "2-starcannons"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "pulse-laser": "Pulse Laser",
+          "wraithbone-hull": "Wraithbone Hull",
+          "2-starcannons": "2 Starcannons"
+        }
       }
     },
     "pointTiers": [
@@ -11757,7 +12265,12 @@
           "close-combat-weapon",
           "shuriken-catapult",
           "d-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-catapult": "Shuriken Catapult",
+          "d-cannon": "D-cannon"
+        }
       }
     },
     "pointTiers": [
@@ -11922,7 +12435,11 @@
         "equippedWargear": [
           "reaper-launcher",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "reaper-launcher": "Reaper Launcher",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "dark-reaper-exarch": {
         "id": "dark-reaper-exarch",
@@ -11946,7 +12463,9 @@
               "weapon-tempest-launcher",
               "weapon-missile-launcher",
               "weapon-reaper-launcher"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-tempest-launcher",
@@ -11955,7 +12474,9 @@
               "weapon-shuriken-cannon",
               "weapon-missile-launcher",
               "weapon-reaper-launcher"
-            ]
+            ],
+            "name": "Tempest Launcher",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-missile-launcher",
@@ -11964,7 +12485,9 @@
               "weapon-shuriken-cannon",
               "weapon-tempest-launcher",
               "weapon-reaper-launcher"
-            ]
+            ],
+            "name": "Missile Launcher",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-reaper-launcher",
@@ -11973,13 +12496,33 @@
               "weapon-shuriken-cannon",
               "weapon-tempest-launcher",
               "weapon-missile-launcher"
-            ]
+            ],
+            "name": "Reaper Launcher",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "reaper-launcher"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-reaper-launcher"
+            ],
+            "replaces": [
+              "reaper-launcher"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "reaper-launcher": "Reaper Launcher"
+        }
       }
     },
     "pointTiers": [
@@ -12738,7 +13281,11 @@
         "equippedWargear": [
           "jesters-blade",
           "shrieker-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "jesters-blade": "Jester's Blade",
+          "shrieker-cannon": "Shrieker Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -12869,7 +13416,11 @@
         "equippedWargear": [
           "avenger-shuriken-catapult",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "avenger-shuriken-catapult": "Avenger Shuriken Catapult",
+          "close-combat-weapon": "Close Combat Weapon"
+        }
       },
       "dire-avenger-exarch": {
         "id": "dire-avenger-exarch",
@@ -12895,7 +13446,9 @@
               "weapon-s-two-avenger-shuriken-catapults",
               "weapon-s-diresword-and-shimmershield",
               "weapon-s-power-glaive-and-shimmershield"
-            ]
+            ],
+            "name": "Avenger Shuriken Catapult",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-diresword-and-shuriken-pistol",
@@ -12906,7 +13459,9 @@
               "weapon-s-two-avenger-shuriken-catapults",
               "weapon-s-diresword-and-shimmershield",
               "weapon-s-power-glaive-and-shimmershield"
-            ]
+            ],
+            "name": "Diresword and Shuriken Pistol",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-power-glaive-and-shuriken-pistol",
@@ -12917,7 +13472,9 @@
               "weapon-s-two-avenger-shuriken-catapults",
               "weapon-s-diresword-and-shimmershield",
               "weapon-s-power-glaive-and-shimmershield"
-            ]
+            ],
+            "name": "Power Glaive and Shuriken Pistol",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-two-avenger-shuriken-catapults",
@@ -12928,7 +13485,9 @@
               "weapon-s-power-glaive-and-shuriken-pistol",
               "weapon-s-diresword-and-shimmershield",
               "weapon-s-power-glaive-and-shimmershield"
-            ]
+            ],
+            "name": "Two Avenger Shuriken Catapults",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-diresword-and-shimmershield",
@@ -12939,7 +13498,9 @@
               "weapon-s-power-glaive-and-shuriken-pistol",
               "weapon-s-two-avenger-shuriken-catapults",
               "weapon-s-power-glaive-and-shimmershield"
-            ]
+            ],
+            "name": "Diresword and Shimmershield",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-power-glaive-and-shimmershield",
@@ -12950,13 +13511,33 @@
               "weapon-s-power-glaive-and-shuriken-pistol",
               "weapon-s-two-avenger-shuriken-catapults",
               "weapon-s-diresword-and-shimmershield"
-            ]
+            ],
+            "name": "Power Glaive and Shimmershield",
+            "groupId": "weapon-s"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "avenger-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-s",
+            "name": "Weapon(s)",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-s-avenger-shuriken-catapult"
+            ],
+            "replaces": [
+              "avenger-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "avenger-shuriken-catapult": "Avenger Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -13081,7 +13662,12 @@
           "shuriken-pistol",
           "staff-of-ulthamar-and-witchblade",
           "mind-war"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "staff-of-ulthamar-and-witchblade": "Staff of Ulthamar and witchblade",
+          "mind-war": "Mind War"
+        }
       }
     },
     "pointTiers": [
@@ -13268,28 +13854,60 @@
           {
             "id": "wargear-heavy-weapons",
             "description": "Wargear: Heavy Weapons",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Heavy Weapons",
+            "groupId": "wargear-heavy-weapons"
           },
           {
             "id": "hull-weapon-twin-shuriken-catapult",
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
               "hull-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Shuriken Catapult",
+            "groupId": "hull-weapon"
           },
           {
             "id": "hull-weapon-shuriken-cannon",
             "description": "Hull weapon: Shuriken Cannon",
             "exclusiveWith": [
               "hull-weapon-twin-shuriken-catapult"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "hull-weapon"
           }
         ],
         "equippedWargear": [
           "pulse-laser",
           "wraithbone-hull",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-heavy-weapons",
+            "name": "Heavy Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "hull-weapon",
+            "name": "Hull weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "hull-weapon-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "pulse-laser": "Pulse Laser",
+          "wraithbone-hull": "Wraithbone hull",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -14066,21 +14684,44 @@
             "description": "Weapon: Witchblade",
             "exclusiveWith": [
               "weapon-singing-spear"
-            ]
+            ],
+            "name": "Witchblade",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-singing-spear",
             "description": "Weapon: Singing Spear",
             "exclusiveWith": [
               "weapon-witchblade"
-            ]
+            ],
+            "name": "Singing Spear",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "eldritch-storm",
           "shuriken-pistol",
           "witchblade"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-witchblade"
+            ],
+            "replaces": [
+              "witchblade"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "eldritch-storm": "Eldritch Storm",
+          "shuriken-pistol": "Shuriken Pistol",
+          "witchblade": "Witchblade"
+        }
       }
     },
     "pointTiers": [
@@ -14872,14 +15513,18 @@
             "description": "Weapon: Witchblade",
             "exclusiveWith": [
               "weapon-singing-spear"
-            ]
+            ],
+            "name": "Witchblade",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-singing-spear",
             "description": "Weapon: Singing Spear",
             "exclusiveWith": [
               "weapon-witchblade"
-            ]
+            ],
+            "name": "Singing Spear",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
@@ -14887,7 +15532,27 @@
           "shuriken-pistol",
           "twin-shuriken-catapult",
           "witchblade"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-witchblade"
+            ],
+            "replaces": [
+              "witchblade"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "eldritch-storm": "Eldritch Storm",
+          "shuriken-pistol": "Shuriken Pistol",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult",
+          "witchblade": "Witchblade"
+        }
       }
     },
     "pointTiers": [
@@ -15053,7 +15718,11 @@
         "equippedWargear": [
           "dragon-fusion-gun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "dragon-fusion-gun": "Dragon Fusion Gun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "fire-dragon-exarch": {
         "id": "fire-dragon-exarch",
@@ -15077,7 +15746,9 @@
               "weapon-dragons-breath-flamer",
               "weapon-firepike",
               "weapon-dragon-fusion-pistol-dragon-axe"
-            ]
+            ],
+            "name": "Exarch's Dragon Fusion Gun",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-dragons-breath-flamer",
@@ -15086,7 +15757,9 @@
               "weapon-exarchs-dragon-fusion-gun",
               "weapon-firepike",
               "weapon-dragon-fusion-pistol-dragon-axe"
-            ]
+            ],
+            "name": "Dragon's Breath Flamer",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-firepike",
@@ -15095,7 +15768,9 @@
               "weapon-exarchs-dragon-fusion-gun",
               "weapon-dragons-breath-flamer",
               "weapon-dragon-fusion-pistol-dragon-axe"
-            ]
+            ],
+            "name": "Firepike",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-dragon-fusion-pistol-dragon-axe",
@@ -15104,13 +15779,33 @@
               "weapon-exarchs-dragon-fusion-gun",
               "weapon-dragons-breath-flamer",
               "weapon-firepike"
-            ]
+            ],
+            "name": "Dragon Fusion Pistol & Dragon Axe",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "exarchs-dragon-fusion-gun"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-exarchs-dragon-fusion-gun"
+            ],
+            "replaces": [
+              "exarchs-dragon-fusion-gun"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "exarchs-dragon-fusion-gun": "Exarch's Dragon Fusion Gun"
+        }
       }
     },
     "pointTiers": [
@@ -15255,21 +15950,44 @@
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
               "hull-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Shuriken Catapult",
+            "groupId": "hull-weapon"
           },
           {
             "id": "hull-weapon-shuriken-cannon",
             "description": "Hull weapon: Shuriken Cannon",
             "exclusiveWith": [
               "hull-weapon-twin-shuriken-catapult"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "hull-weapon"
           }
         ],
         "equippedWargear": [
           "prism-cannon",
           "wraithbone-hull",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "hull-weapon",
+            "name": "Hull weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "hull-weapon-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "prism-cannon": "Prism Cannon",
+          "wraithbone-hull": "Wraithbone hull",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -15392,21 +16110,44 @@
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
               "hull-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Shuriken Catapult",
+            "groupId": "hull-weapon"
           },
           {
             "id": "hull-weapon-shuriken-cannon",
             "description": "Hull weapon: Shuriken Cannon",
             "exclusiveWith": [
               "hull-weapon-twin-shuriken-catapult"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "hull-weapon"
           }
         ],
         "equippedWargear": [
           "firestorm-scatter-laser",
           "wraithbone-hull",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "hull-weapon",
+            "name": "Hull weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "hull-weapon-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "firestorm-scatter-laser": "Firestorm Scatter Laser",
+          "wraithbone-hull": "Wraithbone hull",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -15519,7 +16260,11 @@
         "equippedWargear": [
           "searsong",
           "the-fire-axe"
-        ]
+        ],
+        "wargearNames": {
+          "searsong": "Searsong",
+          "the-fire-axe": "The Fire Axe"
+        }
       }
     },
     "pointTiers": [
@@ -16215,7 +16960,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "shuriken-catapult"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-catapult": "Shuriken Catapult"
+        }
       },
       "heavy-weapon-platform": {
         "id": "heavy-weapon-platform",
@@ -16240,7 +16989,9 @@
               "heavy-weapons-bright-lance",
               "heavy-weapons-scatter-laser",
               "heavy-weapons-starcannon"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-missile-launcher",
@@ -16250,7 +17001,9 @@
               "heavy-weapons-bright-lance",
               "heavy-weapons-scatter-laser",
               "heavy-weapons-starcannon"
-            ]
+            ],
+            "name": "Missile Launcher",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-bright-lance",
@@ -16260,7 +17013,9 @@
               "heavy-weapons-missile-launcher",
               "heavy-weapons-scatter-laser",
               "heavy-weapons-starcannon"
-            ]
+            ],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-scatter-laser",
@@ -16270,7 +17025,9 @@
               "heavy-weapons-missile-launcher",
               "heavy-weapons-bright-lance",
               "heavy-weapons-starcannon"
-            ]
+            ],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-starcannon",
@@ -16280,13 +17037,33 @@
               "heavy-weapons-missile-launcher",
               "heavy-weapons-bright-lance",
               "heavy-weapons-scatter-laser"
-            ]
+            ],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "shuriken-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "heavy-weapons",
+            "name": "Heavy Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "heavy-weapons-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-cannon": "Shuriken Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -16374,7 +17151,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "heavy-d-scythe"
-        ]
+        ],
+        "wargearNames": {
+          "heavy-d-scythe": "Heavy D-Scythe"
+        }
       }
     },
     "pointTiers": [
@@ -16536,73 +17316,66 @@
           {
             "id": "wargear-aeldari-missile-launcher",
             "description": "Wargear: Aeldari Missile Launcher",
-            "exclusiveWith": [
-              "wargear-bright-lance",
-              "wargear-scatter-laser",
-              "wargear-shuriken-cannon",
-              "wargear-starcannon",
-              "wargear-hornet-pulse-laser"
-            ]
+            "exclusiveWith": [],
+            "name": "Aeldari Missile Launcher",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-bright-lance",
             "description": "Wargear: Bright Lance",
-            "exclusiveWith": [
-              "wargear-aeldari-missile-launcher",
-              "wargear-scatter-laser",
-              "wargear-shuriken-cannon",
-              "wargear-starcannon",
-              "wargear-hornet-pulse-laser"
-            ]
+            "exclusiveWith": [],
+            "name": "Bright Lance",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-scatter-laser",
             "description": "Wargear: Scatter Laser",
-            "exclusiveWith": [
-              "wargear-aeldari-missile-launcher",
-              "wargear-bright-lance",
-              "wargear-shuriken-cannon",
-              "wargear-starcannon",
-              "wargear-hornet-pulse-laser"
-            ]
+            "exclusiveWith": [],
+            "name": "Scatter Laser",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-shuriken-cannon",
             "description": "Wargear: Shuriken Cannon",
-            "exclusiveWith": [
-              "wargear-aeldari-missile-launcher",
-              "wargear-bright-lance",
-              "wargear-scatter-laser",
-              "wargear-starcannon",
-              "wargear-hornet-pulse-laser"
-            ]
+            "exclusiveWith": [],
+            "name": "Shuriken Cannon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-starcannon",
             "description": "Wargear: Starcannon",
-            "exclusiveWith": [
-              "wargear-aeldari-missile-launcher",
-              "wargear-bright-lance",
-              "wargear-scatter-laser",
-              "wargear-shuriken-cannon",
-              "wargear-hornet-pulse-laser"
-            ]
+            "exclusiveWith": [],
+            "name": "Starcannon",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-hornet-pulse-laser",
             "description": "Wargear: Hornet Pulse Laser",
-            "exclusiveWith": [
-              "wargear-aeldari-missile-launcher",
-              "wargear-bright-lance",
-              "wargear-scatter-laser",
-              "wargear-shuriken-cannon",
-              "wargear-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Hornet Pulse Laser",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "hornet-pulse-laser"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 2,
+            "max": 2,
+            "defaultOptionIds": [
+              "wargear-hornet-pulse-laser"
+            ],
+            "replaces": [
+              "hornet-pulse-laser"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "hornet-pulse-laser": "Hornet Pulse Laser"
+        }
       }
     },
     "pointTiers": [
@@ -16744,7 +17517,11 @@
         "equippedWargear": [
           "banshee-blade",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "banshee-blade": "Banshee Blade",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       },
       "howling-banshee-exarch": {
         "id": "howling-banshee-exarch",
@@ -16768,7 +17545,9 @@
               "weapons-executioner-and-shuriken-pistol",
               "weapons-triskele-and-shuriken-pistol",
               "weapons-mirrorswords"
-            ]
+            ],
+            "name": "Banshee Blade and Shuriken Pistol",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-executioner-and-shuriken-pistol",
@@ -16777,7 +17556,9 @@
               "weapons-banshee-blade-and-shuriken-pistol",
               "weapons-triskele-and-shuriken-pistol",
               "weapons-mirrorswords"
-            ]
+            ],
+            "name": "Executioner and Shuriken Pistol",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-triskele-and-shuriken-pistol",
@@ -16786,7 +17567,9 @@
               "weapons-banshee-blade-and-shuriken-pistol",
               "weapons-executioner-and-shuriken-pistol",
               "weapons-mirrorswords"
-            ]
+            ],
+            "name": "Triskele and Shuriken Pistol",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-mirrorswords",
@@ -16795,12 +17578,31 @@
               "weapons-banshee-blade-and-shuriken-pistol",
               "weapons-executioner-and-shuriken-pistol",
               "weapons-triskele-and-shuriken-pistol"
-            ]
+            ],
+            "name": "Mirrorswords",
+            "groupId": "weapons"
           }
         ],
         "equippedWargear": [
           "banshee-blade-and-shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapons",
+            "name": "Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapons-banshee-blade-and-shuriken-pistol"
+            ],
+            "replaces": [
+              "banshee-blade-and-shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "banshee-blade-and-shuriken-pistol": "Banshee Blade and Shuriken Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -16930,7 +17732,12 @@
           "shuriken-pistol",
           "voidbringer",
           "aeldari-power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "voidbringer": "Voidbringer",
+          "aeldari-power-sword": "Aeldari power sword"
+        }
       }
     },
     "pointTiers": [
@@ -17019,7 +17826,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "spear-of-starlight"
-        ]
+        ],
+        "wargearNames": {
+          "spear-of-starlight": "Spear of Starlight"
+        }
       }
     },
     "pointTiers": [
@@ -17121,7 +17931,11 @@
         "equippedWargear": [
           "silent-death",
           "the-blade-of-destruction"
-        ]
+        ],
+        "wargearNames": {
+          "silent-death": "Silent Death",
+          "the-blade-of-destruction": "The Blade of Destruction"
+        }
       }
     },
     "pointTiers": [
@@ -17228,7 +18042,11 @@
         "equippedWargear": [
           "arhras-bane",
           "isirmathil"
-        ]
+        ],
+        "wargearNames": {
+          "arhras-bane": "Arhra's Bane",
+          "isirmathil": "Isirmathil"
+        }
       }
     },
     "pointTiers": [
@@ -17980,7 +18798,11 @@
         "equippedWargear": [
           "dread-of-the-deep-void",
           "waystave"
-        ]
+        ],
+        "wargearNames": {
+          "dread-of-the-deep-void": "Dread of the Deep Void",
+          "waystave": "Waystave"
+        }
       }
     },
     "pointTiers": [
@@ -18099,7 +18921,12 @@
           "brood-twain",
           "spiders-fangs",
           "weaverender"
-        ]
+        ],
+        "wargearNames": {
+          "brood-twain": "Brood Twain",
+          "spiders-fangs": "Spider's Fangs",
+          "weaverender": "Weaverender"
+        }
       }
     },
     "pointTiers": [
@@ -18271,13 +19098,28 @@
           {
             "id": "wargear-heavy-weapons-legends",
             "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Heavy Weapons [Legends]",
+            "groupId": "wargear-heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
           "lynx-pulsar",
           "wraithbone-hull"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-heavy-weapons-legends",
+            "name": "Heavy Weapons [Legends]",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "lynx-pulsar": "Lynx Pulsar",
+          "wraithbone-hull": "Wraithbone hull"
+        }
       }
     },
     "pointTiers": [
@@ -18361,7 +19203,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "maugetar"
-        ]
+        ],
+        "wargearNames": {
+          "maugetar": "Maugetar"
+        }
       }
     },
     "pointTiers": [
@@ -18486,21 +19331,44 @@
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
               "hull-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Shuriken Catapult",
+            "groupId": "hull-weapon"
           },
           {
             "id": "hull-weapon-shuriken-cannon",
             "description": "Hull weapon: Shuriken Cannon",
             "exclusiveWith": [
               "hull-weapon-twin-shuriken-catapult"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "hull-weapon"
           }
         ],
         "equippedWargear": [
           "doomweaver",
           "wraithbone-hull",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "hull-weapon",
+            "name": "Hull weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "hull-weapon-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "doomweaver": "Doomweaver",
+          "wraithbone-hull": "Wraithbone hull",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -18608,7 +19476,12 @@
           "twin-bright-lance",
           "twin-shuriken-cannon",
           "wraithbone-hull"
-        ]
+        ],
+        "wargearNames": {
+          "twin-bright-lance": "Twin Bright Lance",
+          "twin-shuriken-cannon": "Twin Shuriken Cannon",
+          "wraithbone-hull": "Wraithbone hull"
+        }
       }
     },
     "pointTiers": [
@@ -18790,7 +19663,9 @@
               "d-bombard-replacement-2-phantom-starcannons-1-wraith-glaive",
               "d-bombard-replacement-2-pulse-lasers-1-wraith-glaive",
               "d-bombard-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "D-bombard",
+            "groupId": "d-bombard-replacement"
           },
           {
             "id": "d-bombard-replacement-1-phantom-pulsar",
@@ -18800,7 +19675,9 @@
               "d-bombard-replacement-2-phantom-starcannons-1-wraith-glaive",
               "d-bombard-replacement-2-pulse-lasers-1-wraith-glaive",
               "d-bombard-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "1 Phantom pulsar",
+            "groupId": "d-bombard-replacement"
           },
           {
             "id": "d-bombard-replacement-2-phantom-starcannons-1-wraith-glaive",
@@ -18810,7 +19687,9 @@
               "d-bombard-replacement-1-phantom-pulsar",
               "d-bombard-replacement-2-pulse-lasers-1-wraith-glaive",
               "d-bombard-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "2 Phantom starcannons & 1 wraith glaive",
+            "groupId": "d-bombard-replacement"
           },
           {
             "id": "d-bombard-replacement-2-pulse-lasers-1-wraith-glaive",
@@ -18820,7 +19699,9 @@
               "d-bombard-replacement-1-phantom-pulsar",
               "d-bombard-replacement-2-phantom-starcannons-1-wraith-glaive",
               "d-bombard-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "2 pulse lasers & 1 wraith glaive",
+            "groupId": "d-bombard-replacement"
           },
           {
             "id": "d-bombard-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive",
@@ -18830,7 +19711,9 @@
               "d-bombard-replacement-1-phantom-pulsar",
               "d-bombard-replacement-2-phantom-starcannons-1-wraith-glaive",
               "d-bombard-replacement-2-pulse-lasers-1-wraith-glaive"
-            ]
+            ],
+            "name": "1 Phantom starcannon, 1 pulse laser & 1 wraith glaive",
+            "groupId": "d-bombard-replacement"
           },
           {
             "id": "phantom-pulsar-replacement-d-bombard",
@@ -18840,7 +19723,9 @@
               "phantom-pulsar-replacement-2-phantom-starcannons-1-wraith-glaive",
               "phantom-pulsar-replacement-2-pulse-lasers-1-wraith-glaive",
               "phantom-pulsar-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "D-bombard",
+            "groupId": "phantom-pulsar-replacement"
           },
           {
             "id": "phantom-pulsar-replacement-phantom-pulsar",
@@ -18850,7 +19735,9 @@
               "phantom-pulsar-replacement-2-phantom-starcannons-1-wraith-glaive",
               "phantom-pulsar-replacement-2-pulse-lasers-1-wraith-glaive",
               "phantom-pulsar-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "Phantom pulsar",
+            "groupId": "phantom-pulsar-replacement"
           },
           {
             "id": "phantom-pulsar-replacement-2-phantom-starcannons-1-wraith-glaive",
@@ -18860,7 +19747,9 @@
               "phantom-pulsar-replacement-phantom-pulsar",
               "phantom-pulsar-replacement-2-pulse-lasers-1-wraith-glaive",
               "phantom-pulsar-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "2 Phantom starcannons & 1 wraith glaive",
+            "groupId": "phantom-pulsar-replacement"
           },
           {
             "id": "phantom-pulsar-replacement-2-pulse-lasers-1-wraith-glaive",
@@ -18870,7 +19759,9 @@
               "phantom-pulsar-replacement-phantom-pulsar",
               "phantom-pulsar-replacement-2-phantom-starcannons-1-wraith-glaive",
               "phantom-pulsar-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive"
-            ]
+            ],
+            "name": "2 pulse lasers & 1 wraith glaive",
+            "groupId": "phantom-pulsar-replacement"
           },
           {
             "id": "phantom-pulsar-replacement-1-phantom-starcannon-1-pulse-laser-1-wraith-glaive",
@@ -18880,21 +19771,27 @@
               "phantom-pulsar-replacement-phantom-pulsar",
               "phantom-pulsar-replacement-2-phantom-starcannons-1-wraith-glaive",
               "phantom-pulsar-replacement-2-pulse-lasers-1-wraith-glaive"
-            ]
+            ],
+            "name": "1 Phantom starcannon, 1 pulse laser & 1 wraith glaive",
+            "groupId": "phantom-pulsar-replacement"
           },
           {
             "id": "phantom-starcannon-replacement-pulse-laser",
             "description": "Phantom starcannon replacement: Pulse laser",
             "exclusiveWith": [
               "phantom-starcannon-replacement-phantom-starcannon"
-            ]
+            ],
+            "name": "Pulse laser",
+            "groupId": "phantom-starcannon-replacement"
           },
           {
             "id": "phantom-starcannon-replacement-phantom-starcannon",
             "description": "Phantom starcannon replacement: Phantom starcannon",
             "exclusiveWith": [
               "phantom-starcannon-replacement-pulse-laser"
-            ]
+            ],
+            "name": "Phantom starcannon",
+            "groupId": "phantom-starcannon-replacement"
           }
         ],
         "equippedWargear": [
@@ -18903,7 +19800,52 @@
           "d-bombard",
           "phantom-pulsar",
           "phantom-starcannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "d-bombard-replacement",
+            "name": "D-bombard Replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "d-bombard-replacement-d-bombard"
+            ],
+            "replaces": [
+              "d-bombard"
+            ]
+          },
+          {
+            "id": "phantom-pulsar-replacement",
+            "name": "Phantom pulsar Replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "phantom-pulsar-replacement-phantom-pulsar"
+            ],
+            "replaces": [
+              "phantom-pulsar"
+            ]
+          },
+          {
+            "id": "phantom-starcannon-replacement",
+            "name": "Phantom starcannon replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "phantom-starcannon-replacement-phantom-starcannon"
+            ],
+            "replaces": [
+              "phantom-starcannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "phantom-feet": "Phantom feet",
+          "voidstorm-missile-launcher": "Voidstorm missile launcher",
+          "d-bombard": "D-bombard",
+          "phantom-pulsar": "Phantom pulsar",
+          "phantom-starcannon": "Phantom starcannon"
+        }
       }
     },
     "pointTiers": [
@@ -19024,7 +19966,13 @@
           "phoenix-pulse-laser",
           "twin-shuriken-cannon",
           "wraithbone-hull"
-        ]
+        ],
+        "wargearNames": {
+          "phoenix-missile-array": "Phoenix missile array",
+          "phoenix-pulse-laser": "Phoenix pulse laser",
+          "twin-shuriken-cannon": "Twin shuriken cannon",
+          "wraithbone-hull": "Wraithbone hull"
+        }
       }
     },
     "pointTiers": [
@@ -19788,7 +20736,12 @@
           "the-eye-of-wrath",
           "the-spear-of-twilight",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "the-eye-of-wrath": "The Eye of Wrath",
+          "the-spear-of-twilight": "The Spear of Twilight",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -19884,7 +20837,11 @@
         "equippedWargear": [
           "the-eye-of-wrath",
           "the-spear-of-twilight"
-        ]
+        ],
+        "wargearNames": {
+          "the-eye-of-wrath": "The Eye of Wrath",
+          "the-spear-of-twilight": "The Spear of Twilight"
+        }
       }
     },
     "pointTiers": [
@@ -19997,7 +20954,12 @@
           "close-combat-weapon",
           "shuriken-pistol",
           "long-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "long-rifle": "Long rifle"
+        }
       }
     },
     "pointTiers": [
@@ -20139,28 +21101,36 @@
             "description": "Left Arm: Sonic Lance",
             "exclusiveWith": [
               "left-arm-revenant-pulsar"
-            ]
+            ],
+            "name": "Sonic Lance",
+            "groupId": "left-arm"
           },
           {
             "id": "left-arm-revenant-pulsar",
             "description": "Left Arm: Revenant Pulsar",
             "exclusiveWith": [
               "left-arm-sonic-lance"
-            ]
+            ],
+            "name": "Revenant Pulsar",
+            "groupId": "left-arm"
           },
           {
             "id": "right-arm-sonic-lance",
             "description": "Right Arm: Sonic Lance",
             "exclusiveWith": [
               "right-arm-revenant-pulsar"
-            ]
+            ],
+            "name": "Sonic Lance",
+            "groupId": "right-arm"
           },
           {
             "id": "right-arm-revenant-pulsar",
             "description": "Right Arm: Revenant Pulsar",
             "exclusiveWith": [
               "right-arm-sonic-lance"
-            ]
+            ],
+            "name": "Revenant Pulsar",
+            "groupId": "right-arm"
           }
         ],
         "equippedWargear": [
@@ -20168,7 +21138,39 @@
           "revenant-feet",
           "revenant-pulsar",
           "sonic-lance"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "left-arm",
+            "name": "Left Arm",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "left-arm-revenant-pulsar"
+            ],
+            "replaces": [
+              "revenant-pulsar"
+            ]
+          },
+          {
+            "id": "right-arm",
+            "name": "Right Arm",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "right-arm-sonic-lance"
+            ],
+            "replaces": [
+              "sonic-lance"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "cloudburst-missile-launcher": "Cloudburst missile launcher",
+          "revenant-feet": "Revenant feet",
+          "revenant-pulsar": "Revenant Pulsar",
+          "sonic-lance": "Sonic Lance"
+        }
       }
     },
     "pointTiers": [
@@ -20340,13 +21342,28 @@
           {
             "id": "wargear-heavy-weapons-legends",
             "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Heavy Weapons [Legends]",
+            "groupId": "wargear-heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
           "twin-scorpion-pulsar",
           "wraithbone-hull"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-heavy-weapons-legends",
+            "name": "Heavy Weapons [Legends]",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "twin-scorpion-pulsar": "Twin Scorpion Pulsar",
+          "wraithbone-hull": "Wraithbone hull"
+        }
       }
     },
     "pointTiers": [
@@ -20454,7 +21471,11 @@
         "equippedWargear": [
           "prism-rifle",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "prism-rifle": "Prism Rifle",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "shadow-spectre": {
         "id": "shadow-spectre",
@@ -20474,7 +21495,11 @@
         "equippedWargear": [
           "prism-rifle",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "prism-rifle": "Prism Rifle",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -20579,7 +21604,12 @@
           "close-combat-weapon",
           "shuriken-catapult",
           "shadow-weaver"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-catapult": "Shuriken Catapult",
+          "shadow-weaver": "Shadow weaver"
+        }
       }
     },
     "pointTiers": [
@@ -21357,20 +22387,42 @@
             "description": "Pistol Choice: Shuriken Pistol",
             "exclusiveWith": [
               "pistol-choice-neuro-disruptor"
-            ]
+            ],
+            "name": "Shuriken Pistol",
+            "groupId": "pistol-choice"
           },
           {
             "id": "pistol-choice-neuro-disruptor",
             "description": "Pistol Choice: Neuro Disruptor",
             "exclusiveWith": [
               "pistol-choice-shuriken-pistol"
-            ]
+            ],
+            "name": "Neuro Disruptor",
+            "groupId": "pistol-choice"
           }
         ],
         "equippedWargear": [
           "miststave",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "pistol-choice",
+            "name": "Pistol Choice",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "pistol-choice-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "miststave": "Miststave",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -21505,7 +22557,11 @@
         "equippedWargear": [
           "twin-shuriken-catapult",
           "laser-lance"
-        ]
+        ],
+        "wargearNames": {
+          "twin-shuriken-catapult": "Twin Shuriken Catapult",
+          "laser-lance": "Laser Lance"
+        }
       },
       "shining-spear-exarch": {
         "id": "shining-spear-exarch",
@@ -21528,7 +22584,9 @@
             "exclusiveWith": [
               "weapon-choice-paragon-sabre",
               "weapon-choice-star-lance"
-            ]
+            ],
+            "name": "Laser Lance",
+            "groupId": "weapon-choice"
           },
           {
             "id": "weapon-choice-paragon-sabre",
@@ -21536,7 +22594,9 @@
             "exclusiveWith": [
               "weapon-choice-laser-lance",
               "weapon-choice-star-lance"
-            ]
+            ],
+            "name": "Paragon Sabre",
+            "groupId": "weapon-choice"
           },
           {
             "id": "weapon-choice-star-lance",
@@ -21544,27 +22604,63 @@
             "exclusiveWith": [
               "weapon-choice-laser-lance",
               "weapon-choice-paragon-sabre"
-            ]
+            ],
+            "name": "Star Lance",
+            "groupId": "weapon-choice"
           },
           {
             "id": "bike-weapon-twin-shuriken-catapult",
             "description": "Bike Weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
               "bike-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Shuriken Catapult",
+            "groupId": "bike-weapon"
           },
           {
             "id": "bike-weapon-shuriken-cannon",
             "description": "Bike Weapon: Shuriken Cannon",
             "exclusiveWith": [
               "bike-weapon-twin-shuriken-catapult"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "bike-weapon"
           }
         ],
         "equippedWargear": [
           "laser-lance",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-choice",
+            "name": "Weapon Choice",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-choice-laser-lance"
+            ],
+            "replaces": [
+              "laser-lance"
+            ]
+          },
+          {
+            "id": "bike-weapon",
+            "name": "Bike Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "bike-weapon-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "laser-lance": "Laser Lance",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -21699,7 +22795,13 @@
           "shuriken-pistol",
           "long-rifle",
           "scatter-laser"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol",
+          "long-rifle": "Long rifle",
+          "scatter-laser": "Scatter Laser"
+        }
       }
     },
     "pointTiers": [
@@ -21880,7 +22982,9 @@
             "exclusiveWith": [
               "left-arm-deathshroud-cannon",
               "left-arm-inferno-lance"
-            ]
+            ],
+            "name": "Scattershield",
+            "groupId": "left-arm"
           },
           {
             "id": "left-arm-deathshroud-cannon",
@@ -21888,7 +22992,9 @@
             "exclusiveWith": [
               "left-arm-scattershield",
               "left-arm-inferno-lance"
-            ]
+            ],
+            "name": "Deathshroud Cannon",
+            "groupId": "left-arm"
           },
           {
             "id": "left-arm-inferno-lance",
@@ -21896,52 +23002,93 @@
             "exclusiveWith": [
               "left-arm-scattershield",
               "left-arm-deathshroud-cannon"
-            ]
+            ],
+            "name": "Inferno Lance",
+            "groupId": "left-arm"
           },
           {
             "id": "right-arm-inferno-lance",
             "description": "Right Arm: Inferno Lance",
             "exclusiveWith": [
               "right-arm-deathshroud-cannon"
-            ]
+            ],
+            "name": "Inferno Lance",
+            "groupId": "right-arm"
           },
           {
             "id": "right-arm-deathshroud-cannon",
             "description": "Right Arm: Deathshroud Cannon",
             "exclusiveWith": [
               "right-arm-inferno-lance"
-            ]
+            ],
+            "name": "Deathshroud Cannon",
+            "groupId": "right-arm"
           },
           {
             "id": "secondary-weapons-scatter-laser",
             "description": "Secondary Weapons: Scatter Laser",
-            "exclusiveWith": [
-              "secondary-weapons-shuriken-cannon",
-              "secondary-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Scatter Laser",
+            "groupId": "secondary-weapons"
           },
           {
             "id": "secondary-weapons-shuriken-cannon",
             "description": "Secondary Weapons: Shuriken Cannon",
-            "exclusiveWith": [
-              "secondary-weapons-scatter-laser",
-              "secondary-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Shuriken Cannon",
+            "groupId": "secondary-weapons"
           },
           {
             "id": "secondary-weapons-starcannon",
             "description": "Secondary Weapons: Starcannon",
-            "exclusiveWith": [
-              "secondary-weapons-scatter-laser",
-              "secondary-weapons-shuriken-cannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Starcannon",
+            "groupId": "secondary-weapons"
           }
         ],
         "equippedWargear": [
           "titanic-feet",
           "scattershield",
           "inferno-lance"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "left-arm",
+            "name": "Left Arm",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "left-arm-scattershield"
+            ],
+            "replaces": [
+              "scattershield"
+            ]
+          },
+          {
+            "id": "right-arm",
+            "name": "Right Arm",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "right-arm-inferno-lance"
+            ],
+            "replaces": [
+              "inferno-lance"
+            ]
+          },
+          {
+            "id": "secondary-weapons",
+            "name": "Secondary Weapons",
+            "min": 0,
+            "max": 2,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "titanic-feet": "Titanic feet",
+          "scattershield": "Scattershield",
+          "inferno-lance": "Inferno Lance"
+        }
       }
     },
     "pointTiers": [
@@ -22604,35 +23751,74 @@
             "description": "Bike Weapon: Shuriken Cannon",
             "exclusiveWith": [
               "bike-weapon-skyweaver-haywire-cannon"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "bike-weapon"
           },
           {
             "id": "bike-weapon-skyweaver-haywire-cannon",
             "description": "Bike Weapon: Skyweaver Haywire Cannon",
             "exclusiveWith": [
               "bike-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Skyweaver Haywire Cannon",
+            "groupId": "bike-weapon"
           },
           {
             "id": "rider-weapon-star-bolas",
             "description": "Rider Weapon: Star Bolas",
             "exclusiveWith": [
               "rider-weapon-zephyrglaive"
-            ]
+            ],
+            "name": "Star Bolas",
+            "groupId": "rider-weapon"
           },
           {
             "id": "rider-weapon-zephyrglaive",
             "description": "Rider Weapon: Zephyrglaive",
             "exclusiveWith": [
               "rider-weapon-star-bolas"
-            ]
+            ],
+            "name": "Zephyrglaive",
+            "groupId": "rider-weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "shuriken-cannon",
           "star-bolas"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "bike-weapon",
+            "name": "Bike Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "bike-weapon-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
+          },
+          {
+            "id": "rider-weapon",
+            "name": "Rider Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "rider-weapon-star-bolas"
+            ],
+            "replaces": [
+              "star-bolas"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-cannon": "Shuriken Cannon",
+          "star-bolas": "Star Bolas"
+        }
       }
     },
     "pointTiers": [
@@ -22737,7 +23923,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "solitaire-weapons"
-        ]
+        ],
+        "wargearNames": {
+          "solitaire-weapons": "Solitaire Weapons"
+        }
       }
     },
     "pointTiers": [
@@ -23486,7 +24675,11 @@
         "equippedWargear": [
           "shuriken-pistol",
           "witch-staff"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "witch-staff": "Witch Staff"
+        }
       }
     },
     "pointTiers": [
@@ -24231,7 +25424,12 @@
           "wraithbone-hull",
           "disintegrator-cannon",
           "starfang-grenade-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "wraithbone-hull": "Wraithbone hull",
+          "disintegrator-cannon": "Disintegrator Cannon",
+          "starfang-grenade-launcher": "Starfang Grenade Launcher"
+        }
       }
     },
     "pointTiers": [
@@ -24337,7 +25535,11 @@
         "equippedWargear": [
           "shuriken-cannon",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-cannon": "Shuriken Cannon",
+          "close-combat-weapon": "Close Combat Weapon"
+        }
       }
     },
     "pointTiers": [
@@ -24471,7 +25673,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon"
+        }
       },
       "storm-guardian": {
         "id": "storm-guardian",
@@ -24491,7 +25696,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       },
       "storm-guardian-with-flamer": {
         "id": "storm-guardian-with-flamer",
@@ -24511,7 +25720,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "flamer"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "flamer": "Flamer"
+        }
       },
       "storm-guardian-with-fusion-gun": {
         "id": "storm-guardian-with-fusion-gun",
@@ -24531,7 +25744,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "fusion-gun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "fusion-gun": "Fusion gun"
+        }
       },
       "storm-guardian-with-power-sword": {
         "id": "storm-guardian-with-power-sword",
@@ -24551,7 +25768,11 @@
         "equippedWargear": [
           "shuriken-pistol",
           "power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "power-sword": "Power sword"
+        }
       },
       "storm-guardian-with-flamer-power-sword": {
         "id": "storm-guardian-with-flamer-power-sword",
@@ -24571,7 +25792,11 @@
         "equippedWargear": [
           "flamer",
           "power-sword"
-        ]
+        ],
+        "wargearNames": {
+          "flamer": "Flamer",
+          "power-sword": "Power sword"
+        }
       },
       "storm-guardian-with-fusion-gun-power-sword": {
         "id": "storm-guardian-with-fusion-gun-power-sword",
@@ -24591,7 +25816,11 @@
         "equippedWargear": [
           "power-sword",
           "fusion-gun"
-        ]
+        ],
+        "wargearNames": {
+          "power-sword": "Power sword",
+          "fusion-gun": "Fusion gun"
+        }
       }
     },
     "pointTiers": [
@@ -24746,7 +25975,11 @@
         "equippedWargear": [
           "scorpion-chainsword",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearNames": {
+          "scorpion-chainsword": "Scorpion chainsword",
+          "shuriken-pistol": "Shuriken pistol"
+        }
       },
       "striking-scorpion-exarch": {
         "id": "striking-scorpion-exarch",
@@ -24769,7 +26002,9 @@
             "exclusiveWith": [
               "weapons-shuriken-pistol-scorpion-chainsword-scorpions-claw",
               "weapons-biting-blade-shuriken-pistol"
-            ]
+            ],
+            "name": "Chainsabres",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-shuriken-pistol-scorpion-chainsword-scorpions-claw",
@@ -24777,7 +26012,9 @@
             "exclusiveWith": [
               "weapons-chainsabres",
               "weapons-biting-blade-shuriken-pistol"
-            ]
+            ],
+            "name": "Shuriken Pistol, Scorpion Chainsword & Scorpion's claw",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-biting-blade-shuriken-pistol",
@@ -24785,12 +26022,31 @@
             "exclusiveWith": [
               "weapons-chainsabres",
               "weapons-shuriken-pistol-scorpion-chainsword-scorpions-claw"
-            ]
+            ],
+            "name": "Biting blade & Shuriken Pistol",
+            "groupId": "weapons"
           }
         ],
         "equippedWargear": [
           "shuriken-pistol-scorpion-chainsword-scorpions-claw"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapons",
+            "name": "Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapons-shuriken-pistol-scorpion-chainsword-scorpions-claw"
+            ],
+            "replaces": [
+              "shuriken-pistol-scorpion-chainsword-scorpions-claw"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "shuriken-pistol-scorpion-chainsword-scorpions-claw": "Shuriken Pistol, Scorpion Chainsword & Scorpion's claw"
+        }
       }
     },
     "pointTiers": [
@@ -24966,7 +26222,11 @@
         "equippedWargear": [
           "lasblaster",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "lasblaster": "Lasblaster",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "swooping-hawk-exarch": {
         "id": "swooping-hawk-exarch",
@@ -24990,7 +26250,9 @@
               "weapon-hawks-talon",
               "weapon-scatter-laser",
               "weapon-sunpistol-power-sword"
-            ]
+            ],
+            "name": "Exarch's Lasblaster",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-hawks-talon",
@@ -24999,7 +26261,9 @@
               "weapon-exarchs-lasblaster",
               "weapon-scatter-laser",
               "weapon-sunpistol-power-sword"
-            ]
+            ],
+            "name": "Hawk's Talon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-scatter-laser",
@@ -25008,7 +26272,9 @@
               "weapon-exarchs-lasblaster",
               "weapon-hawks-talon",
               "weapon-sunpistol-power-sword"
-            ]
+            ],
+            "name": "Scatter Laser",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-sunpistol-power-sword",
@@ -25017,13 +26283,33 @@
               "weapon-exarchs-lasblaster",
               "weapon-hawks-talon",
               "weapon-scatter-laser"
-            ]
+            ],
+            "name": "Sunpistol & Power Sword",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "hawks-talon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-hawks-talon"
+            ],
+            "replaces": [
+              "hawks-talon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "hawks-talon": "Hawk's Talon"
+        }
       }
     },
     "pointTiers": [
@@ -25152,7 +26438,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "asu-var"
-        ]
+        ],
+        "wargearNames": {
+          "asu-var": "Asu-var"
+        }
       }
     },
     "pointTiers": [
@@ -25273,7 +26562,11 @@
         "equippedWargear": [
           "vilith-zhar",
           "swirling-soul-energy"
-        ]
+        ],
+        "wargearNames": {
+          "vilith-zhar": "Vilith-zhar",
+          "swirling-soul-energy": "Swirling soul energy"
+        }
       }
     },
     "pointTiers": [
@@ -25428,7 +26721,11 @@
         "equippedWargear": [
           "shuriken-pistol",
           "harlequins-blade"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "harlequins-blade": "Harlequin's Blade"
+        }
       },
       "player-with-harlequins-special-weapon": {
         "id": "player-with-harlequins-special-weapon",
@@ -25448,7 +26745,11 @@
         "equippedWargear": [
           "shuriken-pistol",
           "harlequins-special-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "harlequins-special-weapon": "Harlequin's Special Weapon"
+        }
       },
       "player-with-fusion-pistol": {
         "id": "player-with-fusion-pistol",
@@ -25470,20 +26771,42 @@
             "description": "Weapon: Harlequin's Blade",
             "exclusiveWith": [
               "weapon-harlequins-special-weapon"
-            ]
+            ],
+            "name": "Harlequin's Blade",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-harlequins-special-weapon",
             "description": "Weapon: Harlequin's Special Weapon",
             "exclusiveWith": [
               "weapon-harlequins-blade"
-            ]
+            ],
+            "name": "Harlequin's Special Weapon",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "fusion-pistol",
           "harlequins-blade"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-harlequins-blade"
+            ],
+            "replaces": [
+              "harlequins-blade"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "fusion-pistol": "Fusion Pistol",
+          "harlequins-blade": "Harlequin's Blade"
+        }
       },
       "player-with-neuro-disruptor": {
         "id": "player-with-neuro-disruptor",
@@ -25505,20 +26828,42 @@
             "description": "Weapon: Harlequin's Blade",
             "exclusiveWith": [
               "weapon-harlequins-special-weapon"
-            ]
+            ],
+            "name": "Harlequin's Blade",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-harlequins-special-weapon",
             "description": "Weapon: Harlequin's Special Weapon",
             "exclusiveWith": [
               "weapon-harlequins-blade"
-            ]
+            ],
+            "name": "Harlequin's Special Weapon",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "neuro-disruptor",
           "harlequins-blade"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-harlequins-blade"
+            ],
+            "replaces": [
+              "harlequins-blade"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "neuro-disruptor": "Neuro Disruptor",
+          "harlequins-blade": "Harlequin's Blade"
+        }
       },
       "lead-player": {
         "id": "lead-player",
@@ -25541,7 +26886,9 @@
             "exclusiveWith": [
               "melee-weapon-harlequins-special-weapon",
               "melee-weapon-power-sword"
-            ]
+            ],
+            "name": "Harlequin's Blade",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-harlequins-special-weapon",
@@ -25549,7 +26896,9 @@
             "exclusiveWith": [
               "melee-weapon-harlequins-blade",
               "melee-weapon-power-sword"
-            ]
+            ],
+            "name": "Harlequin's Special Weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-power-sword",
@@ -25557,7 +26906,9 @@
             "exclusiveWith": [
               "melee-weapon-harlequins-blade",
               "melee-weapon-harlequins-special-weapon"
-            ]
+            ],
+            "name": "Power sword",
+            "groupId": "melee-weapon"
           },
           {
             "id": "pistol-fusion-pistol",
@@ -25565,7 +26916,9 @@
             "exclusiveWith": [
               "pistol-neuro-disruptor",
               "pistol-shuriken-pistol"
-            ]
+            ],
+            "name": "Fusion Pistol",
+            "groupId": "pistol"
           },
           {
             "id": "pistol-neuro-disruptor",
@@ -25573,7 +26926,9 @@
             "exclusiveWith": [
               "pistol-fusion-pistol",
               "pistol-shuriken-pistol"
-            ]
+            ],
+            "name": "Neuro Disruptor",
+            "groupId": "pistol"
           },
           {
             "id": "pistol-shuriken-pistol",
@@ -25581,13 +26936,45 @@
             "exclusiveWith": [
               "pistol-fusion-pistol",
               "pistol-neuro-disruptor"
-            ]
+            ],
+            "name": "Shuriken Pistol",
+            "groupId": "pistol"
           }
         ],
         "equippedWargear": [
           "harlequins-blade",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-harlequins-blade"
+            ],
+            "replaces": [
+              "harlequins-blade"
+            ]
+          },
+          {
+            "id": "pistol",
+            "name": "Pistol",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "pistol-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "harlequins-blade": "Harlequin's Blade",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -26395,14 +27782,18 @@
             "description": "Melee Weapon: Harlequin's Special Weapon",
             "exclusiveWith": [
               "melee-weapon-troupe-masters-blade"
-            ]
+            ],
+            "name": "Harlequin's Special Weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-troupe-masters-blade",
             "description": "Melee Weapon: Troupe Master's Blade",
             "exclusiveWith": [
               "melee-weapon-harlequins-special-weapon"
-            ]
+            ],
+            "name": "Troupe Master's Blade",
+            "groupId": "melee-weapon"
           },
           {
             "id": "pistol-shuriken-pistol",
@@ -26410,7 +27801,9 @@
             "exclusiveWith": [
               "pistol-fusion-pistol",
               "pistol-neuro-disruptor"
-            ]
+            ],
+            "name": "Shuriken Pistol",
+            "groupId": "pistol"
           },
           {
             "id": "pistol-fusion-pistol",
@@ -26418,7 +27811,9 @@
             "exclusiveWith": [
               "pistol-shuriken-pistol",
               "pistol-neuro-disruptor"
-            ]
+            ],
+            "name": "Fusion Pistol",
+            "groupId": "pistol"
           },
           {
             "id": "pistol-neuro-disruptor",
@@ -26426,13 +27821,45 @@
             "exclusiveWith": [
               "pistol-shuriken-pistol",
               "pistol-fusion-pistol"
-            ]
+            ],
+            "name": "Neuro Disruptor",
+            "groupId": "pistol"
           }
         ],
         "equippedWargear": [
           "harlequins-special-weapon",
           "shuriken-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-harlequins-special-weapon"
+            ],
+            "replaces": [
+              "harlequins-special-weapon"
+            ]
+          },
+          {
+            "id": "pistol",
+            "name": "Pistol",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "pistol-shuriken-pistol"
+            ],
+            "replaces": [
+              "shuriken-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "harlequins-special-weapon": "Harlequin's Special Weapon",
+          "shuriken-pistol": "Shuriken Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -26560,7 +27987,13 @@
           "twin-pulse-laser",
           "twin-vampire-pulsar",
           "wraithbone-hull"
-        ]
+        ],
+        "wargearNames": {
+          "scatter-laser": "Scatter Laser",
+          "twin-pulse-laser": "Twin Pulse Laser",
+          "twin-vampire-pulsar": "Twin Vampire Pulsar",
+          "wraithbone-hull": "Wraithbone hull"
+        }
       }
     },
     "pointTiers": [
@@ -26677,7 +28110,12 @@
           "scatter-laser",
           "twin-pulse-laser",
           "wraithbone-hull"
-        ]
+        ],
+        "wargearNames": {
+          "scatter-laser": "Scatter Laser",
+          "twin-pulse-laser": "Twin Pulse Laser",
+          "wraithbone-hull": "Wraithbone hull"
+        }
       }
     },
     "pointTiers": [
@@ -26778,7 +28216,12 @@
           "close-combat-weapon",
           "shuriken-catapult",
           "vibro-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-catapult": "Shuriken Catapult",
+          "vibro-cannon": "Vibro Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -26921,21 +28364,44 @@
             "description": "Weapon: Prismatic Cannon",
             "exclusiveWith": [
               "weapon-voidweaver-haywire-cannon"
-            ]
+            ],
+            "name": "Prismatic Cannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-voidweaver-haywire-cannon",
             "description": "Weapon: Voidweaver Haywire Cannon",
             "exclusiveWith": [
               "weapon-prismatic-cannon"
-            ]
+            ],
+            "name": "Voidweaver Haywire Cannon",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "shuriken-cannon",
           "close-combat-weapon",
           "voidweaver-haywire-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-voidweaver-haywire-cannon"
+            ],
+            "replaces": [
+              "voidweaver-haywire-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "shuriken-cannon": "Shuriken Cannon",
+          "close-combat-weapon": "Close Combat Weapon",
+          "voidweaver-haywire-cannon": "Voidweaver Haywire Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -27086,7 +28552,9 @@
             "exclusiveWith": [
               "bright-lance-replacement-scatter-laser",
               "bright-lance-replacement-starcannon"
-            ]
+            ],
+            "name": "Bright Lance",
+            "groupId": "bright-lance-replacement"
           },
           {
             "id": "bright-lance-replacement-scatter-laser",
@@ -27094,7 +28562,9 @@
             "exclusiveWith": [
               "bright-lance-replacement-bright-lance",
               "bright-lance-replacement-starcannon"
-            ]
+            ],
+            "name": "Scatter Laser",
+            "groupId": "bright-lance-replacement"
           },
           {
             "id": "bright-lance-replacement-starcannon",
@@ -27102,28 +28572,65 @@
             "exclusiveWith": [
               "bright-lance-replacement-bright-lance",
               "bright-lance-replacement-scatter-laser"
-            ]
+            ],
+            "name": "Starcannon",
+            "groupId": "bright-lance-replacement"
           },
           {
             "id": "shuriken-cannon-replacement-shuriken-cannon",
             "description": "Shuriken Cannon Replacement: Shuriken Cannon",
             "exclusiveWith": [
               "shuriken-cannon-replacement-missile-launcher"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "shuriken-cannon-replacement"
           },
           {
             "id": "shuriken-cannon-replacement-missile-launcher",
             "description": "Shuriken Cannon Replacement: Missile Launcher",
             "exclusiveWith": [
               "shuriken-cannon-replacement-shuriken-cannon"
-            ]
+            ],
+            "name": "Missile Launcher",
+            "groupId": "shuriken-cannon-replacement"
           }
         ],
         "equippedWargear": [
           "wraithbone-hull",
           "bright-lance",
           "shuriken-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "bright-lance-replacement",
+            "name": "Bright Lance Replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "bright-lance-replacement-bright-lance"
+            ],
+            "replaces": [
+              "bright-lance"
+            ]
+          },
+          {
+            "id": "shuriken-cannon-replacement",
+            "name": "Shuriken Cannon Replacement",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "shuriken-cannon-replacement-shuriken-cannon"
+            ],
+            "replaces": [
+              "shuriken-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "wraithbone-hull": "Wraithbone hull",
+          "bright-lance": "Bright Lance",
+          "shuriken-cannon": "Shuriken Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -27285,12 +28792,26 @@
           {
             "id": "wargear-heavy-weapons",
             "description": "Wargear: Heavy Weapons",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Heavy Weapons",
+            "groupId": "wargear-heavy-weapons"
           }
         ],
         "equippedWargear": [
           "war-walker-feet"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-heavy-weapons",
+            "name": "Heavy Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "war-walker-feet": "War Walker feet"
+        }
       }
     },
     "pointTiers": [
@@ -28072,21 +29593,44 @@
             "description": "Weapon: Witchblade",
             "exclusiveWith": [
               "weapon-singing-spear"
-            ]
+            ],
+            "name": "Witchblade",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-singing-spear",
             "description": "Weapon: Singing Spear",
             "exclusiveWith": [
               "weapon-witchblade"
-            ]
+            ],
+            "name": "Singing Spear",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "destructor",
           "shuriken-pistol",
           "witchblade"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-witchblade"
+            ],
+            "replaces": [
+              "witchblade"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "destructor": "Destructor",
+          "shuriken-pistol": "Shuriken Pistol",
+          "witchblade": "Witchblade"
+        }
       }
     },
     "pointTiers": [
@@ -28216,7 +29760,12 @@
           "shuriken-pistol",
           "destructor",
           "witchblade"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "destructor": "Destructor",
+          "witchblade": "Witchblade"
+        }
       },
       "warlock-with-singing-spear": {
         "id": "warlock-with-singing-spear",
@@ -28237,7 +29786,12 @@
           "shuriken-pistol",
           "destructor",
           "singing-spear"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "destructor": "Destructor",
+          "singing-spear": "Singing Spear"
+        }
       }
     },
     "pointTiers": [
@@ -28384,7 +29938,13 @@
           "destructor",
           "twin-shuriken-catapult",
           "witchblade"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "destructor": "Destructor",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult",
+          "witchblade": "Witchblade"
+        }
       },
       "warlock-skyrunner-with-singing-spear": {
         "id": "warlock-skyrunner-with-singing-spear",
@@ -28406,7 +29966,13 @@
           "twin-shuriken-catapult",
           "destructor",
           "singing-spear"
-        ]
+        ],
+        "wargearNames": {
+          "shuriken-pistol": "Shuriken Pistol",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult",
+          "destructor": "Destructor",
+          "singing-spear": "Singing Spear"
+        }
       }
     },
     "pointTiers": [
@@ -28552,21 +30118,44 @@
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
               "hull-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Shuriken Catapult",
+            "groupId": "hull-weapon"
           },
           {
             "id": "hull-weapon-shuriken-cannon",
             "description": "Hull weapon: Shuriken Cannon",
             "exclusiveWith": [
               "hull-weapon-twin-shuriken-catapult"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "hull-weapon"
           }
         ],
         "equippedWargear": [
           "d-flail",
           "wraithbone-hull",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "hull-weapon",
+            "name": "Hull weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "hull-weapon-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "d-flail": "D-Flail",
+          "wraithbone-hull": "Wraithbone hull",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -28735,7 +30324,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "death-spinner"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "death-spinner": "Death spinner"
+        }
       },
       "warp-spider-exarch": {
         "id": "warp-spider-exarch",
@@ -28759,7 +30352,9 @@
               "weapon-s-1-spinneret-rifle-1-death-weavers",
               "weapon-s-1-powerblades-1-death-weavers",
               "weapon-s-1-powerblade-array"
-            ]
+            ],
+            "name": "Exarch's death spinner",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-1-spinneret-rifle-1-death-weavers",
@@ -28768,7 +30363,9 @@
               "weapon-s-exarchs-death-spinner",
               "weapon-s-1-powerblades-1-death-weavers",
               "weapon-s-1-powerblade-array"
-            ]
+            ],
+            "name": "1 Spinneret rifle & 1 Death weavers",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-1-powerblades-1-death-weavers",
@@ -28777,7 +30374,9 @@
               "weapon-s-exarchs-death-spinner",
               "weapon-s-1-spinneret-rifle-1-death-weavers",
               "weapon-s-1-powerblade-array"
-            ]
+            ],
+            "name": "1 Powerblades & 1 Death Weavers",
+            "groupId": "weapon-s"
           },
           {
             "id": "weapon-s-1-powerblade-array",
@@ -28786,13 +30385,33 @@
               "weapon-s-exarchs-death-spinner",
               "weapon-s-1-spinneret-rifle-1-death-weavers",
               "weapon-s-1-powerblades-1-death-weavers"
-            ]
+            ],
+            "name": "1 Powerblade array",
+            "groupId": "weapon-s"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "exarchs-death-spinner"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-s",
+            "name": "Weapon(s)",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-s-exarchs-death-spinner"
+            ],
+            "replaces": [
+              "exarchs-death-spinner"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "exarchs-death-spinner": "Exarch's death spinner"
+        }
       }
     },
     "pointTiers": [
@@ -28954,12 +30573,26 @@
           {
             "id": "wargear-heavy-weapons-legends",
             "description": "Wargear: Heavy Weapons [Legends]",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Heavy Weapons [Legends]",
+            "groupId": "wargear-heavy-weapons-legends"
           }
         ],
         "equippedWargear": [
           "wasp-feet"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-heavy-weapons-legends",
+            "name": "Heavy Weapons [Legends]",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "wasp-feet": "Wasp feet"
+        }
       }
     },
     "pointTiers": [
@@ -29159,14 +30792,18 @@
             "description": "Hull weapon: Twin Shuriken Catapult",
             "exclusiveWith": [
               "hull-weapon-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Shuriken Catapult",
+            "groupId": "hull-weapon"
           },
           {
             "id": "hull-weapon-shuriken-cannon",
             "description": "Hull weapon: Shuriken Cannon",
             "exclusiveWith": [
               "hull-weapon-twin-shuriken-catapult"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "hull-weapon"
           },
           {
             "id": "turret-weapon-twin-aeldari-missile-launcher",
@@ -29176,7 +30813,9 @@
               "turret-weapon-twin-scatter-laser",
               "turret-weapon-twin-shuriken-cannon",
               "turret-weapon-twin-starcannon"
-            ]
+            ],
+            "name": "Twin Aeldari Missile Launcher",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-twin-bright-lance",
@@ -29186,7 +30825,9 @@
               "turret-weapon-twin-scatter-laser",
               "turret-weapon-twin-shuriken-cannon",
               "turret-weapon-twin-starcannon"
-            ]
+            ],
+            "name": "Twin Bright Lance",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-twin-scatter-laser",
@@ -29196,7 +30837,9 @@
               "turret-weapon-twin-bright-lance",
               "turret-weapon-twin-shuriken-cannon",
               "turret-weapon-twin-starcannon"
-            ]
+            ],
+            "name": "Twin Scatter Laser",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-twin-shuriken-cannon",
@@ -29206,7 +30849,9 @@
               "turret-weapon-twin-bright-lance",
               "turret-weapon-twin-scatter-laser",
               "turret-weapon-twin-starcannon"
-            ]
+            ],
+            "name": "Twin Shuriken Cannon",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-twin-starcannon",
@@ -29216,14 +30861,47 @@
               "turret-weapon-twin-bright-lance",
               "turret-weapon-twin-scatter-laser",
               "turret-weapon-twin-shuriken-cannon"
-            ]
+            ],
+            "name": "Twin Starcannon",
+            "groupId": "turret-weapon"
           }
         ],
         "equippedWargear": [
           "wraithbone-hull",
           "twin-shuriken-catapult",
           "twin-shuriken-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "hull-weapon",
+            "name": "Hull weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "hull-weapon-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          },
+          {
+            "id": "turret-weapon",
+            "name": "Turret Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "turret-weapon-twin-shuriken-cannon"
+            ],
+            "replaces": [
+              "twin-shuriken-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "wraithbone-hull": "Wraithbone Hull",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult",
+          "twin-shuriken-cannon": "Twin Shuriken Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -29410,7 +31088,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "twin-shuriken-catapult"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "twin-shuriken-catapult": "Twin Shuriken Catapult"
+        }
       },
       "windrider-with-scatter-laser": {
         "id": "windrider-with-scatter-laser",
@@ -29430,7 +31112,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "scatter-laser"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "scatter-laser": "Scatter Laser"
+        }
       },
       "windrider-with-shuriken-cannon": {
         "id": "windrider-with-shuriken-cannon",
@@ -29450,7 +31136,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "shuriken-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shuriken-cannon": "Shuriken Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -29540,19 +31230,40 @@
             "description": "Weapon: Ghostswords",
             "exclusiveWith": [
               "weapon-ghostaxe-and-forceshield"
-            ]
+            ],
+            "name": "Ghostswords",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-ghostaxe-and-forceshield",
             "description": "Weapon: Ghostaxe and Forceshield",
             "exclusiveWith": [
               "weapon-ghostswords"
-            ]
+            ],
+            "name": "Ghostaxe and Forceshield",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "ghostswords"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-ghostswords"
+            ],
+            "replaces": [
+              "ghostswords"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "ghostswords": "Ghostswords"
+        }
       }
     },
     "pointTiers": [
@@ -29649,20 +31360,42 @@
             "description": "Weapon: Wraithcannon",
             "exclusiveWith": [
               "weapon-d-scythe"
-            ]
+            ],
+            "name": "Wraithcannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-d-scythe",
             "description": "Weapon: D-Scythe",
             "exclusiveWith": [
               "weapon-wraithcannon"
-            ]
+            ],
+            "name": "D-Scythe",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "wraithcannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-wraithcannon"
+            ],
+            "replaces": [
+              "wraithcannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "wraithcannon": "Wraithcannon"
+        }
       }
     },
     "pointTiers": [
@@ -29818,59 +31551,102 @@
             "description": "Left Arm: Scattershield",
             "exclusiveWith": [
               "left-arm-heavy-wraithcannon"
-            ]
+            ],
+            "name": "Scattershield",
+            "groupId": "left-arm"
           },
           {
             "id": "left-arm-heavy-wraithcannon",
             "description": "Left Arm: Heavy Wraithcannon",
             "exclusiveWith": [
               "left-arm-scattershield"
-            ]
+            ],
+            "name": "Heavy Wraithcannon",
+            "groupId": "left-arm"
           },
           {
             "id": "right-arm-suncannon",
             "description": "Right Arm: Suncannon",
             "exclusiveWith": [
               "right-arm-heavy-wraithcannon"
-            ]
+            ],
+            "name": "Suncannon",
+            "groupId": "right-arm"
           },
           {
             "id": "right-arm-heavy-wraithcannon",
             "description": "Right Arm: Heavy Wraithcannon",
             "exclusiveWith": [
               "right-arm-suncannon"
-            ]
+            ],
+            "name": "Heavy Wraithcannon",
+            "groupId": "right-arm"
           },
           {
             "id": "secondary-weapons-scatter-laser",
             "description": "Secondary Weapons: Scatter Laser",
-            "exclusiveWith": [
-              "secondary-weapons-shuriken-cannon",
-              "secondary-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Scatter Laser",
+            "groupId": "secondary-weapons"
           },
           {
             "id": "secondary-weapons-shuriken-cannon",
             "description": "Secondary Weapons: Shuriken Cannon",
-            "exclusiveWith": [
-              "secondary-weapons-scatter-laser",
-              "secondary-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Shuriken Cannon",
+            "groupId": "secondary-weapons"
           },
           {
             "id": "secondary-weapons-starcannon",
             "description": "Secondary Weapons: Starcannon",
-            "exclusiveWith": [
-              "secondary-weapons-scatter-laser",
-              "secondary-weapons-shuriken-cannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Starcannon",
+            "groupId": "secondary-weapons"
           }
         ],
         "equippedWargear": [
           "titanic-feet",
           "scattershield",
           "suncannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "left-arm",
+            "name": "Left Arm",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "left-arm-scattershield"
+            ],
+            "replaces": [
+              "scattershield"
+            ]
+          },
+          {
+            "id": "right-arm",
+            "name": "Right Arm",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "right-arm-suncannon"
+            ],
+            "replaces": [
+              "suncannon"
+            ]
+          },
+          {
+            "id": "secondary-weapons",
+            "name": "Secondary Weapons",
+            "min": 0,
+            "max": 2,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "titanic-feet": "Titanic feet",
+          "scattershield": "Scattershield",
+          "suncannon": "Suncannon"
+        }
       }
     },
     "pointTiers": [
@@ -30020,44 +31796,70 @@
             "description": "Left Arm: Scattershield",
             "exclusiveWith": [
               "left-arm-heavy-wraithcannon"
-            ]
+            ],
+            "name": "Scattershield",
+            "groupId": "left-arm"
           },
           {
             "id": "left-arm-heavy-wraithcannon",
             "description": "Left Arm: Heavy Wraithcannon",
             "exclusiveWith": [
               "left-arm-scattershield"
-            ]
+            ],
+            "name": "Heavy Wraithcannon",
+            "groupId": "left-arm"
           },
           {
             "id": "secondary-weapons-scatter-laser",
             "description": "Secondary Weapons: Scatter Laser",
-            "exclusiveWith": [
-              "secondary-weapons-shuriken-cannon",
-              "secondary-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Scatter Laser",
+            "groupId": "secondary-weapons"
           },
           {
             "id": "secondary-weapons-shuriken-cannon",
             "description": "Secondary Weapons: Shuriken Cannon",
-            "exclusiveWith": [
-              "secondary-weapons-scatter-laser",
-              "secondary-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Shuriken Cannon",
+            "groupId": "secondary-weapons"
           },
           {
             "id": "secondary-weapons-starcannon",
             "description": "Secondary Weapons: Starcannon",
-            "exclusiveWith": [
-              "secondary-weapons-scatter-laser",
-              "secondary-weapons-shuriken-cannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Starcannon",
+            "groupId": "secondary-weapons"
           }
         ],
         "equippedWargear": [
           "titanic-ghostglaive",
           "scattershield"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "left-arm",
+            "name": "Left Arm",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "left-arm-scattershield"
+            ],
+            "replaces": [
+              "scattershield"
+            ]
+          },
+          {
+            "id": "secondary-weapons",
+            "name": "Secondary Weapons",
+            "min": 0,
+            "max": 2,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "titanic-ghostglaive": "Titanic Ghostglaive",
+          "scattershield": "Scattershield"
+        }
       }
     },
     "pointTiers": [
@@ -30262,77 +32064,96 @@
           {
             "id": "wargear-ghostglaive",
             "description": "Wargear: Ghostglaive",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Ghostglaive",
+            "groupId": "wargear-ghostglaive"
           },
           {
             "id": "arm-weapons-shuriken-catapult",
             "description": "Arm Weapons: Shuriken Catapult",
-            "exclusiveWith": [
-              "arm-weapons-flamer"
-            ]
+            "exclusiveWith": [],
+            "name": "Shuriken Catapult",
+            "groupId": "arm-weapons"
           },
           {
             "id": "arm-weapons-flamer",
             "description": "Arm Weapons: Flamer",
-            "exclusiveWith": [
-              "arm-weapons-shuriken-catapult"
-            ]
+            "exclusiveWith": [],
+            "name": "Flamer",
+            "groupId": "arm-weapons"
           },
           {
             "id": "heavy-weapons-aeldari-missile-launcher",
             "description": "Heavy Weapons: Aeldari Missile Launcher",
-            "exclusiveWith": [
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-scatter-laser",
-              "heavy-weapons-shuriken-cannon",
-              "heavy-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Aeldari Missile Launcher",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-bright-lance",
             "description": "Heavy Weapons: Bright Lance",
-            "exclusiveWith": [
-              "heavy-weapons-aeldari-missile-launcher",
-              "heavy-weapons-scatter-laser",
-              "heavy-weapons-shuriken-cannon",
-              "heavy-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Bright Lance",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-scatter-laser",
             "description": "Heavy Weapons: Scatter Laser",
-            "exclusiveWith": [
-              "heavy-weapons-aeldari-missile-launcher",
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-shuriken-cannon",
-              "heavy-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Scatter Laser",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-shuriken-cannon",
             "description": "Heavy Weapons: Shuriken Cannon",
-            "exclusiveWith": [
-              "heavy-weapons-aeldari-missile-launcher",
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-scatter-laser",
-              "heavy-weapons-starcannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Shuriken Cannon",
+            "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-starcannon",
             "description": "Heavy Weapons: Starcannon",
-            "exclusiveWith": [
-              "heavy-weapons-aeldari-missile-launcher",
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-scatter-laser",
-              "heavy-weapons-shuriken-cannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Starcannon",
+            "groupId": "heavy-weapons"
           }
         ],
         "equippedWargear": [
           "wraithbone-fists",
           "shuriken-catapult"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-ghostglaive",
+            "name": "Ghostglaive",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "arm-weapons",
+            "name": "Arm Weapons",
+            "min": 2,
+            "max": 2,
+            "defaultOptionIds": [
+              "arm-weapons-shuriken-catapult"
+            ],
+            "replaces": [
+              "shuriken-catapult"
+            ]
+          },
+          {
+            "id": "heavy-weapons",
+            "name": "Heavy Weapons",
+            "min": 0,
+            "max": 2,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "wraithbone-fists": "Wraithbone Fists",
+          "shuriken-catapult": "Shuriken Catapult"
+        }
       }
     },
     "pointTiers": [
@@ -30539,7 +32360,9 @@
               "weapon-option-shuriken-cannon",
               "weapon-option-starcannon",
               "weapon-option-wraithseer-d-cannon"
-            ]
+            ],
+            "name": "Aeldari Missile Launcher",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-bright-lance",
@@ -30550,7 +32373,9 @@
               "weapon-option-shuriken-cannon",
               "weapon-option-starcannon",
               "weapon-option-wraithseer-d-cannon"
-            ]
+            ],
+            "name": "Bright Lance",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-scatter-laser",
@@ -30561,7 +32386,9 @@
               "weapon-option-shuriken-cannon",
               "weapon-option-starcannon",
               "weapon-option-wraithseer-d-cannon"
-            ]
+            ],
+            "name": "Scatter Laser",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-shuriken-cannon",
@@ -30572,7 +32399,9 @@
               "weapon-option-scatter-laser",
               "weapon-option-starcannon",
               "weapon-option-wraithseer-d-cannon"
-            ]
+            ],
+            "name": "Shuriken Cannon",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-starcannon",
@@ -30583,7 +32412,9 @@
               "weapon-option-scatter-laser",
               "weapon-option-shuriken-cannon",
               "weapon-option-wraithseer-d-cannon"
-            ]
+            ],
+            "name": "Starcannon",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-wraithseer-d-cannon",
@@ -30594,14 +32425,35 @@
               "weapon-option-scatter-laser",
               "weapon-option-shuriken-cannon",
               "weapon-option-starcannon"
-            ]
+            ],
+            "name": "Wraithseer D-Cannon",
+            "groupId": "weapon-option"
           }
         ],
         "equippedWargear": [
           "destructor",
           "ghostspear",
           "wraithseer-d-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-option",
+            "name": "Weapon Option",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-option-wraithseer-d-cannon"
+            ],
+            "replaces": [
+              "wraithseer-d-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "destructor": "Destructor",
+          "ghostspear": "Ghostspear",
+          "wraithseer-d-cannon": "Wraithseer D-Cannon"
+        }
       }
     },
     "pointTiers": [
@@ -31366,21 +33218,44 @@
             "description": "Pistol Choice: Splinter Pistol",
             "exclusiveWith": [
               "pistol-choice-blast-pistol"
-            ]
+            ],
+            "name": "Splinter Pistol",
+            "groupId": "pistol-choice"
           },
           {
             "id": "pistol-choice-blast-pistol",
             "description": "Pistol Choice: Blast Pistol",
             "exclusiveWith": [
               "pistol-choice-splinter-pistol"
-            ]
+            ],
+            "name": "Blast Pistol",
+            "groupId": "pistol-choice"
           }
         ],
         "equippedWargear": [
           "huskblade",
           "shadow-field",
           "splinter-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "pistol-choice",
+            "name": "Pistol Choice",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "pistol-choice-splinter-pistol"
+            ],
+            "replaces": [
+              "splinter-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "huskblade": "Huskblade",
+          "shadow-field": "Shadow Field",
+          "splinter-pistol": "Splinter Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -31483,7 +33358,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "klaive"
-        ]
+        ],
+        "wargearNames": {
+          "klaive": "Klaive"
+        }
       },
       "klaivex": {
         "id": "klaivex",
@@ -31505,19 +33383,40 @@
             "description": "Wargear: Demiklaives",
             "exclusiveWith": [
               "wargear-klaive"
-            ]
+            ],
+            "name": "Demiklaives",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-klaive",
             "description": "Wargear: Klaive",
             "exclusiveWith": [
               "wargear-demiklaives"
-            ]
+            ],
+            "name": "Klaive",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "klaive"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-klaive"
+            ],
+            "replaces": [
+              "klaive"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "klaive": "Klaive"
+        }
       }
     },
     "pointTiers": [
@@ -31724,7 +33623,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "shredder"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "shredder": "Shredder"
+        }
       },
       "kabalite-warrior": {
         "id": "kabalite-warrior",
@@ -31744,7 +33647,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "splinter-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "splinter-rifle": "Splinter rifle"
+        }
       },
       "kabalite-warrior-with-blaster": {
         "id": "kabalite-warrior-with-blaster",
@@ -31764,7 +33671,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "blaster"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "blaster": "Blaster"
+        }
       },
       "kabalite-warrior-with-splinter-cannon": {
         "id": "kabalite-warrior-with-splinter-cannon",
@@ -31784,7 +33695,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "splinter-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "splinter-cannon": "Splinter cannon"
+        }
       },
       "kabalite-warrior-with-dark-lance": {
         "id": "kabalite-warrior-with-dark-lance",
@@ -31804,7 +33719,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "dark-lance"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "dark-lance": "Dark lance"
+        }
       },
       "sybarite": {
         "id": "sybarite",
@@ -31827,7 +33746,9 @@
             "exclusiveWith": [
               "ranged-weapon-splinter-pistol",
               "ranged-weapon-splinter-rifle"
-            ]
+            ],
+            "name": "Blast Pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-splinter-pistol",
@@ -31835,7 +33756,9 @@
             "exclusiveWith": [
               "ranged-weapon-blast-pistol",
               "ranged-weapon-splinter-rifle"
-            ]
+            ],
+            "name": "Splinter Pistol",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-splinter-rifle",
@@ -31843,27 +33766,63 @@
             "exclusiveWith": [
               "ranged-weapon-blast-pistol",
               "ranged-weapon-splinter-pistol"
-            ]
+            ],
+            "name": "Splinter Rifle",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "melee-weapon-close-combat-weapon",
             "description": "Melee Weapon: Close Combat Weapon",
             "exclusiveWith": [
               "melee-weapon-sybarite-weapon"
-            ]
+            ],
+            "name": "Close Combat Weapon",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-sybarite-weapon",
             "description": "Melee Weapon: Sybarite Weapon",
             "exclusiveWith": [
               "melee-weapon-close-combat-weapon"
-            ]
+            ],
+            "name": "Sybarite Weapon",
+            "groupId": "melee-weapon"
           }
         ],
         "equippedWargear": [
           "splinter-rifle",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-splinter-rifle"
+            ],
+            "replaces": [
+              "splinter-rifle"
+            ]
+          },
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-close-combat-weapon"
+            ],
+            "replaces": [
+              "close-combat-weapon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "splinter-rifle": "Splinter Rifle",
+          "close-combat-weapon": "Close Combat Weapon"
+        }
       }
     },
     "pointTiers": [
@@ -31984,20 +33943,42 @@
             "description": "Weapon Option: Disintegrator Cannon",
             "exclusiveWith": [
               "weapon-option-dark-lance"
-            ]
+            ],
+            "name": "Disintegrator Cannon",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-dark-lance",
             "description": "Weapon Option: Dark Lance",
             "exclusiveWith": [
               "weapon-option-disintegrator-cannon"
-            ]
+            ],
+            "name": "Dark Lance",
+            "groupId": "weapon-option"
           }
         ],
         "equippedWargear": [
           "bladevanes",
           "dark-lance"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-option",
+            "name": "Weapon Option",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-option-dark-lance"
+            ],
+            "replaces": [
+              "dark-lance"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "bladevanes": "Bladevanes",
+          "dark-lance": "Dark Lance"
+        }
       }
     },
     "pointTiers": [
@@ -32150,7 +34131,12 @@
           "splinter-rifle",
           "splinter-pistol",
           "bladevanes"
-        ]
+        ],
+        "wargearNames": {
+          "splinter-rifle": "Splinter Rifle",
+          "splinter-pistol": "Splinter Pistol",
+          "bladevanes": "Bladevanes"
+        }
       },
       "reaver-with-blaster": {
         "id": "reaver-with-blaster",
@@ -32171,7 +34157,12 @@
           "blaster",
           "splinter-pistol",
           "bladevanes"
-        ]
+        ],
+        "wargearNames": {
+          "blaster": "Blaster",
+          "splinter-pistol": "Splinter Pistol",
+          "bladevanes": "Bladevanes"
+        }
       },
       "reaver-with-heat-lance": {
         "id": "reaver-with-heat-lance",
@@ -32192,7 +34183,12 @@
           "splinter-pistol",
           "heat-lance",
           "bladevanes"
-        ]
+        ],
+        "wargearNames": {
+          "splinter-pistol": "Splinter Pistol",
+          "heat-lance": "Heat Lance",
+          "bladevanes": "Bladevanes"
+        }
       },
       "arena-champion": {
         "id": "arena-champion",
@@ -32215,7 +34211,9 @@
             "exclusiveWith": [
               "bike-weapon-blaster",
               "bike-weapon-heat-lance"
-            ]
+            ],
+            "name": "Splinter Rifle",
+            "groupId": "bike-weapon"
           },
           {
             "id": "bike-weapon-blaster",
@@ -32223,7 +34221,9 @@
             "exclusiveWith": [
               "bike-weapon-splinter-rifle",
               "bike-weapon-heat-lance"
-            ]
+            ],
+            "name": "Blaster",
+            "groupId": "bike-weapon"
           },
           {
             "id": "bike-weapon-heat-lance",
@@ -32231,14 +34231,35 @@
             "exclusiveWith": [
               "bike-weapon-splinter-rifle",
               "bike-weapon-blaster"
-            ]
+            ],
+            "name": "Heat Lance",
+            "groupId": "bike-weapon"
           }
         ],
         "equippedWargear": [
           "splinter-pistol",
           "bladevanes",
           "splinter-rifle"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "bike-weapon",
+            "name": "Bike Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "bike-weapon-splinter-rifle"
+            ],
+            "replaces": [
+              "splinter-rifle"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "splinter-pistol": "Splinter Pistol",
+          "bladevanes": "Bladevanes",
+          "splinter-rifle": "Splinter Rifle"
+        }
       }
     },
     "pointTiers": [
@@ -33015,20 +35036,42 @@
             "description": "Pistol Choice: Splinter Pistol",
             "exclusiveWith": [
               "pistol-choice-blast-pistol"
-            ]
+            ],
+            "name": "Splinter Pistol",
+            "groupId": "pistol-choice"
           },
           {
             "id": "pistol-choice-blast-pistol",
             "description": "Pistol Choice: Blast Pistol",
             "exclusiveWith": [
               "pistol-choice-splinter-pistol"
-            ]
+            ],
+            "name": "Blast Pistol",
+            "groupId": "pistol-choice"
           }
         ],
         "equippedWargear": [
           "succubus-weapons",
           "splinter-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "pistol-choice",
+            "name": "Pistol Choice",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": [
+              "pistol-choice-splinter-pistol"
+            ],
+            "replaces": [
+              "splinter-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "succubus-weapons": "Succubus weapons",
+          "splinter-pistol": "Splinter Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -33156,21 +35199,44 @@
             "description": "Weapon Option: Splinter Cannon",
             "exclusiveWith": [
               "weapon-option-twin-splinter-rifle"
-            ]
+            ],
+            "name": "Splinter Cannon",
+            "groupId": "weapon-option"
           },
           {
             "id": "weapon-option-twin-splinter-rifle",
             "description": "Weapon Option: Twin Splinter Rifle",
             "exclusiveWith": [
               "weapon-option-splinter-cannon"
-            ]
+            ],
+            "name": "Twin Splinter Rifle",
+            "groupId": "weapon-option"
           }
         ],
         "equippedWargear": [
           "bladevanes",
           "splinter-cannon",
           "twin-splinter-rifle"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon-option",
+            "name": "Weapon Option",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-option-twin-splinter-rifle"
+            ],
+            "replaces": [
+              "twin-splinter-rifle"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "bladevanes": "Bladevanes",
+          "splinter-cannon": "Splinter Cannon",
+          "twin-splinter-rifle": "Twin Splinter Rifle"
+        }
       }
     },
     "pointTiers": [
@@ -33278,7 +35344,11 @@
         "equippedWargear": [
           "splinter-pistol",
           "hekatarii-blade"
-        ]
+        ],
+        "wargearNames": {
+          "splinter-pistol": "Splinter Pistol",
+          "hekatarii-blade": "Hekatarii Blade"
+        }
       },
       "hekatrix": {
         "id": "hekatrix",
@@ -33300,20 +35370,42 @@
             "description": "Pistol Choice: Splinter Pistol",
             "exclusiveWith": [
               "pistol-choice-blast-pistol"
-            ]
+            ],
+            "name": "Splinter Pistol",
+            "groupId": "pistol-choice"
           },
           {
             "id": "pistol-choice-blast-pistol",
             "description": "Pistol Choice: Blast Pistol",
             "exclusiveWith": [
               "pistol-choice-splinter-pistol"
-            ]
+            ],
+            "name": "Blast Pistol",
+            "groupId": "pistol-choice"
           }
         ],
         "equippedWargear": [
           "hekatarii-blade",
           "splinter-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "pistol-choice",
+            "name": "Pistol Choice",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": [
+              "pistol-choice-splinter-pistol"
+            ],
+            "replaces": [
+              "splinter-pistol"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "hekatarii-blade": "Hekatarii Blade",
+          "splinter-pistol": "Splinter Pistol"
+        }
       }
     },
     "pointTiers": [
@@ -33422,7 +35514,11 @@
         "equippedWargear": [
           "kha-vir",
           "storm-of-whispers"
-        ]
+        ],
+        "wargearNames": {
+          "kha-vir": "Kha-vir",
+          "storm-of-whispers": "Storm of Whispers"
+        }
       }
     },
     "pointTiers": [
