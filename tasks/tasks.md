@@ -59,12 +59,13 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Order of work (owner-approved 2026-12-15)
 
-~~7.11~~ and ~~7.8~~ (done 2026-12-15) → 6.20 and 6.21 → 6.19a–f → 6.9b. 6.11b, 6.18 and 7.10 fit in alongside. From 7.11 on, each task's brief includes its tests.
+~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 and 7.10 fit in alongside (batch 2: 6.19a and 7.10). From 7.11 on, each task's brief includes its tests.
 
 ## Waiting on the owner
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
 - **Connect Vercel** when ready to deploy.
+- **Space Wolves "Wolf Guard Headtakers" twice** (from 6.11b, 2026-12-15): BSData has two separate datasheets, identical in our data apart from the id; the root link to the second carries the comment "Crusade variant". Both are kept for now. Keep both (recommended: it matches BSData), or have the parser skip root links commented "Crusade variant" (it may hide other Crusade-only entries, so it needs a check across all factions first).
 
 ---
 
@@ -86,10 +87,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - **DECIDED (2026-08-05): use counters, not per-model checklists.** Owner confirmed after reviewing Sternguard Veteran Squad, which has genuinely complex options ("Any number of models can each have their Sternguard bolt rifle replaced with 1 combi-weapon"; "For every 5 models in this unit, 1 Sternguard bolt rifle can be replaced with one of the following"). A counter per option scales to those "any number" / "1 per 5 models" rules and stays compact; a checklist repeated per model would not. Keep checkboxes only where the group is a single model (the Sergeant), matching the official app.
   - Note the earlier Infernus Squad screenshots were a unit with **no** real options — its three entries are simply its full fixed loadout. Sternguard is the correct reference for what the UI must handle.
   - **From 6.9a QA (read before designing):** choose the widget per wargear group, not per model count: 80 single-model groups are "pick N" choices (Wraithknight secondary weapons 0–2, Telemon arms 2–2) that need a counter even though the model group is one model; only 9 have every option capped at 1. Sternguard's real choices are mostly *model-group quantities* (Bolt Rifle vs Combi-weapon veterans, 0–9 each, plus a 0–1 Special Weapon veteran), so the "counter per option" the owner chose maps onto those model-group counts; nothing in the data ties them to the 5–10 unit size except `pointTiers`, so the UI must keep the total. The data doesn't express BSData modifiers: the second Special Weapon veteran at 10 models, the sergeant losing the melee option once a combi-weapon is chosen. Wargear selections must be stored per unit, which makes 6.19 more pressing.
-
-- [/] **6.11b Sub-factions: the remaining chapters and Emperor's Children** *(6.11a merged 2026-12-13; batch 1, on `task-6.11b-sub-factions`, briefed 2026-12-15)*
-  - Add the six chapters with no data yet (Ultramarines 16 own units, Imperial Fists 3, Iron Hands 2, Raven Guard 2, Salamanders 2, White Scars 2) as Space Marines sub-factions, with parser overlays and own-unit files. Add Emperor's Children (26 units in BSData) as its own top-level faction: its catalogue is a standalone codex like Death Guard, not an overlay on Chaos Space Marines. Ynnari: not added (2026-12-15): its BSData catalogue declares itself obsolete, "New Ynnari lists should be built using the Aeldari catalogue". Also: `composeChapterRoster` stamps only base units, so chapter units rely on their own JSON `faction` matching the chapter name (true today, unenforced); stamp them too, and fix the stale filter comment in `src/utils/chapterRoster.ts`. Move `space-wolves.json`'s duplicate `Wolf Guard Headtakers` (from 6.15) here, since it is chapter data.
-  - Background: chapters in BSData are additive overlays on `Imperium - Space Marines.cat` (base 129 units in BSData; 158 in our data including Legends). Thousand Sons, Death Guard and World Eaters are full codexes, so they stay top-level factions.
 
 - [ ] **6.18 Army list polish** *(minor; follow-ups from 6.16 review and QA)*
   - **Stable army ids** *(moved to 6.19b)*: the army detail view still tracks the army by list position. 6.16 closes it (and any open Edit modal) whenever another tab writes, so no edit can land on the wrong army, but that also closes them when another tab changed some other army. Give each army a stable id (assigned on load, kept on save and export) and track the detail view and Edit modal by id; then only close them when their own army changes.

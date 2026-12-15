@@ -43,7 +43,7 @@ Diff: `git diff main...<branch>` (<N> files, +<a>/-<b>)
 Declared scope: <files>
 Scope note: <what the change is meant to do and not do; risk areas to probe; owner decisions it implements>
 <For data or parser changes: read `.claude/skills/data-audit/SKILL.md` and use its scripts.>
-<Suggested exhaustive checks, e.g. run a read-only tsx script over all 1597 units comparing against `main`.>
+<Suggested exhaustive checks, e.g. run a read-only tsx script over all 1653 units comparing against `main`.>
 CI on the tip: <status>.
 ```
 
