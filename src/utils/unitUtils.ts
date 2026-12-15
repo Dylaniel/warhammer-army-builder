@@ -482,7 +482,9 @@ export const generateArmyUnitId = (baseUnitId: string): string => {
 };
 
 /**
- * Create an army unit from a base unit with selected options
+ * Create an army unit from a base unit with selected options. `id` becomes a fresh instance id;
+ * `datasheetId` keeps the catalogue id and `roster` the roster name (`unit.faction`, which
+ * `composeChapterRoster` stamps with the chapter name), so storage can find the datasheet again.
  */
 export const createArmyUnit = (
   unit: Unit,
@@ -502,6 +504,8 @@ export const createArmyUnit = (
   return {
     ...unitWithComposition,
     id: generateArmyUnitId(unit.id), // Generate unique ID
+    datasheetId: unit.id,
+    roster: unit.faction,
     selectedOptions: selectedOptionIds,
     totalPoints,
     quantity,
