@@ -19,7 +19,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 ### Product decisions
 
 - **Tier round-up is intended.** Any total within each model group's min/max is buildable; a total that isn't a priced squad size pays the next tier up. Never hard-constrain compositions to legal tier sizes. *(2026-08-05, from 6.6)*
-- **`Max Point Tester` stays.** The 200,000-point fixture in `src/data/units.json` is kept deliberately so the over-points warning stays testable. Before any public launch, gate it behind a dev-only flag rather than deleting it. *(the earlier removal was reverted in `b1f60c8`)*
+- **`Max Point Tester` stays.** The fixture in `src/data/units.json` is kept deliberately so the over-points warning stays testable. 6.21 lowers it from 200,000 to 2,500 points so it fits the army cap and still trips the warning on a 2,000-point list. Before any public launch, gate it behind a dev-only flag rather than deleting it. *(the earlier removal was reverted in `b1f60c8`; new size 2026-12-14)*
 - **Wargear uses counters.** One counter per wargear option per model group; checkboxes only where the group is a single model (e.g. a Sergeant), matching the official app. *(from 6.9)*
 - **Sub-factions.** A faction that belongs to a larger one is its sub-faction, not a separate faction: Ultramarines and the other chapters are sub-factions of Space Marines. Army creation asks for the faction, then the sub-faction if that faction has any, then the detachment. *(2026-12-13, from 6.11)*
 - **A unit can never have 0 models.** Every unit has a minimum size under the rules, so the composition counters must never take a unit below it. Tier round-up still applies above the minimum. *(2026-12-13, from 6.15)*
@@ -27,7 +27,9 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Saved armies and exported files hold only the army's own choices.** Save the army's details, then per unit: which datasheet, its model counts, its selected options with their counts, and wargear choices as counts. Never save datasheet content (stats, rules text, points tables): it comes from the app's data on load. An exported file exists to recreate the army exactly, whether to keep it, move it to another device or share it, so export, import and export again must lose nothing. *(2026-12-14, from 6.19; the owner's rule settles the export format as references)*
 - **Armies follow the data.** When unit data changes, a saved army shows the current points and stats. A chosen option that no longer exists (e.g. a wargear option) resets to the default. *(2026-12-14, from 6.19)*
 - **Importing always creates a new army**, even when the same file is imported twice. *(2026-12-14, from 6.19)*
-- **A save that would overflow browser storage is refused with a warning**, instead of failing after the fact. *(2026-12-14; details in 6.20)*
+- **A save that would overflow browser storage is refused with a warning**, instead of failing after the fact. Any early warning must rest on a conservative estimate and say so, showing current use and the expected limit. *(2026-12-14; details in 6.20)*
+- **4,000 points is the absolute ceiling for any army.** It's 1,000 above the largest army size under the rules (3,000), so it should never be met in play, and it bounds storage. The army's own points limit stays a warning; the ceiling is the one hard limit. *(2026-12-14; task 6.21)*
+- **A stored unit is identified by its datasheet id and keeps its name.** The id, the name in a fixed form such as `intercessor-squad`, is the key: names alone aren't unique (Space Wolves has two datasheets called "Wolf Guard Headtakers"). The name stays as the readable label, and to re-find a unit if a parser change alters its id. Prices are never stored; they come from the data. *(2026-12-14, from 6.19)*
 - **Unit tests use Vitest.** *(2026-12-14, from 6.19; task 7.11)*
 
 ### Intentional Out-of-Scope Decisions
@@ -36,7 +38,7 @@ The following items appeared in earlier planning but have been **deliberately sc
 
 | Item | Rationale |
 |---|---|
-| Hard points enforcement (blocking) | App warns but never blocks. Homebrew flexibility is a core project value. |
+| Hard points enforcement (blocking) | App warns but never blocks when an army goes over its own points limit. Homebrew flexibility is a core project value. The one exception is the 4,000-point absolute ceiling (Decisions, 2026-12-14). |
 | Faction filter UI in unit picker | Faction is set at army creation and filters automatically. A separate UI adds complexity for no standard-play gain. Revisit if a homebrew/Allied category is added. |
 | Category name overhaul | `Characters / Battleline / Dedicated Transports / Other Datasheets / Allied Units` deliberately matches the official GW app's terminology. |
 | Multi-resolution / responsive layout | The 390×844 phone shell is the primary design target. Desktop works even if imperfect. Not a current priority. |
@@ -58,8 +60,6 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
 - **Connect Vercel** when ready to deploy.
-- **6.19 details** (most answered 2026-12-14; see Decisions): what happens to the old-format copy after conversion, and whether a stored unit may keep its name and price as a fallback for a datasheet that disappears. 6.19a–c don't wait on these; 6.19d–f do.
-- **The 4,000-point army cap** (6.21): how it fits the "warn, never block" decision on points and the 200,000-point `Max Point Tester` fixture.
 
 ---
 
@@ -111,10 +111,14 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 - [ ] **6.20 Refuse a save that would overflow browser storage** *(persistence: review and QA; independent of 6.19)*
   - Today a save that hits the storage limit fails after the fact. `saveArmiesToStorage` returns an error, a notice says so, and the change stays on screen, unsaved, until a reload loses it. The owner wants the user warned and the save prevented (2026-12-14).
-  - Proposed, to confirm with the owner: the change that would overflow is undone, so the screen matches what's saved, and a warning says to export or delete an army to free space. Optionally warn early, once storage use passes about 80% of the usual 5M-character limit.
+  - Agreed with the owner: browsers don't report the room left, so try the save. If the browser refuses it, undo the change that caused it, so the screen matches what's saved, and warn that it wasn't saved and that exporting or deleting an army frees space.
+  - An early warning only if it rests on a conservative estimate. It must say it's an estimate, show current use (characters across all of this site's storage keys) and the expected limit, e.g. "about 4.1M of an estimated 5M characters". Pick the estimate from browsers' documented localStorage limits and say which one in the code.
   - Matters most before 6.19, while armies store full datasheets (ten large Space Marines armies reach the limit). It stays as a safety net after.
-- [ ] **6.21 4,000-point cap on any army** *(waiting on the owner; see "Waiting on the owner")*
-  - Owner, 2026-12-14: a typical army goes up to 3,000 points, and 4,000 is the hard cap for any army. Open: whether the cap applies to the army's points limit, its units' total, or both; how it fits the "warn, never block" decision; what becomes of the 200,000-point test fixture; and what happens to an existing or imported army over the cap.
+- [ ] **6.21 4,000-point ceiling on any army** *(owner decision 2026-12-14; touches points and import, so review and QA)*
+  - An army's points limit can't be set above 4,000, in the new army form, the edit form or an import.
+  - Adding a unit, or raising a unit's model count, that would take the army's total past 4,000 is refused with a message. Up to 4,000, the existing over-limit warning is unchanged.
+  - A saved army already over either bound loads untouched (saved data is never cut), but can't grow until it's back under. An import over either bound is refused with a clear message.
+  - The `Max Point Tester` fixture drops from 200,000 to 2,500 points (Decisions).
 
 ---
 
