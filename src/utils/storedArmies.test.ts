@@ -44,15 +44,26 @@ const army = (extra: Record<string, unknown> = {}): Record<string, unknown> => (
   ...extra,
 });
 
-/** Small in-memory Storage. `failSet` makes setItem throw (quota). */
+/** One write to the fake storage, in the order it happened. `key` is null for `clear`. */
+interface WriteRecord {
+  op: 'setItem' | 'removeItem' | 'clear';
+  key: string | null;
+}
+
+/**
+ * Small in-memory Storage. `failSet` makes setItem throw (quota). Every write, including
+ * removeItem and clear, is recorded in `writes` in order; `setItemCalls` lists setItem keys only.
+ */
 class FakeStorage implements Storage {
   private data = new Map<string, string>();
   setItemCalls: string[] = [];
+  writes: WriteRecord[] = [];
   failSet: ((key: string) => boolean) | null = null;
   get length(): number {
     return this.data.size;
   }
   clear(): void {
+    this.writes.push({ op: 'clear', key: null });
     this.data.clear();
   }
   getItem(key: string): string | null {
@@ -62,9 +73,11 @@ class FakeStorage implements Storage {
     return Array.from(this.data.keys())[index] ?? null;
   }
   removeItem(key: string): void {
+    this.writes.push({ op: 'removeItem', key });
     this.data.delete(key);
   }
   setItem(key: string, value: string): void {
+    this.writes.push({ op: 'setItem', key });
     this.setItemCalls.push(key);
     if (this.failSet?.(key)) throw new Error('QuotaExceededError');
     this.data.set(key, value);
@@ -80,6 +93,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('parseStoredArmies', () => {
@@ -149,10 +163,21 @@ describe('parseStoredArmies', () => {
     expect(result.lossy).toBe(1);
   });
 
+  it('treats a raw 1e999 points value as non-finite, not as null', () => {
+    // Written as raw text: a JS literal 1e999 would be stored as null by JSON.stringify.
+    const raw =
+      '[{"armyName":"A","faction":"Orks","detachment":"","points":1e999,' +
+      '"characters":[],"battleline":[],"dedicatedTransports":[],"otherDatasheets":[],"alliedUnits":[]}]';
+    const result = parseStoredArmies(raw);
+    expect(result.armies[0].points).toBe(0);
+    expect(result.lossy).toBe(1);
+  });
+
   it('leaves every returned army with finite points >= 0 and the required shape', () => {
-    const badPoints: unknown[] = [-100, 'abc', null, 'NaN', {}, [], true, undefined, 1e999];
+    // JSON.stringify turns NaN, Infinity and undefined into null, so `null` covers them.
+    // The raw 1e999 case is in its own test above.
+    const badPoints: unknown[] = [-100, 'abc', null, 'NaN', {}, [], true];
     const stored = badPoints.map((points, i) => army({ armyName: `A${i}`, points }));
-    // JSON.stringify turns NaN/Infinity into null, which is also covered by `null` above.
     const result = parseStoredArmies(JSON.stringify(stored));
     expect(result.armies).toHaveLength(badPoints.length);
     for (const a of result.armies) {
@@ -185,6 +210,9 @@ describe('parseStoredArmies', () => {
     const ids = [...result.armies[0].characters, ...result.armies[0].battleline].map((u) => u.id);
     expect(ids).toHaveLength(3);
     expect(new Set(ids).size).toBe(3);
+    // Units are checked in category order (characters first), so the first unit keeps its id.
+    expect(result.armies[0].characters[0].id).toBe('dup');
+    expect(result.armies[0].battleline[0].id).not.toBe('dup');
     expect(result.lossy).toBe(0);
   });
 
@@ -229,6 +257,7 @@ describe('loadArmiesFromStorage', () => {
   it('backs up an unreadable value to a new backup key before anything can overwrite it', () => {
     const storage = newStorage();
     storage.setItem(ARMIES_KEY, '{broken');
+    storage.writes.length = 0;
     const outcome = loadArmiesFromStorage(storage);
     expect(outcome.armies).toEqual([]);
     expect(outcome.saveBlocked).toBe(false);
@@ -239,6 +268,28 @@ describe('loadArmiesFromStorage', () => {
     expect(backupKeys).toHaveLength(1);
     expect(storage.getItem(backupKeys[0])).toBe('{broken');
     expect(storage.getItem(ARMIES_KEY)).toBe('{broken');
+
+    // Write order: the load's only write is the backup, and nothing writes ARMIES_KEY yet.
+    expect(storage.writes).toEqual([{ op: 'setItem', key: backupKeys[0] }]);
+    // A save after the load (what the app's save effect does) writes ARMIES_KEY, but only after the backup.
+    saveArmiesToStorage(storage, outcome.armies);
+    const backupIndex = storage.writes.findIndex((w) => w.key === backupKeys[0]);
+    const armiesIndex = storage.writes.findIndex((w) => w.key === ARMIES_KEY);
+    expect(backupIndex).toBe(0);
+    expect(armiesIndex).toBeGreaterThan(backupIndex);
+  });
+
+  it('never overwrites an existing backup, adding a suffix when the timestamp key is taken', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+    const base = `${ARMIES_BACKUP_PREFIX}-2026-01-01T00:00:00.000Z`;
+    const storage = newStorage();
+    storage.setItem(base, 'older backup text');
+    storage.setItem(ARMIES_KEY, '{new broken');
+    const outcome = loadArmiesFromStorage(storage);
+    expect(outcome.saveBlocked).toBe(false);
+    expect(storage.getItem(base)).toBe('older backup text');
+    expect(storage.getItem(`${base}-2`)).toBe('{new broken');
   });
 
   it('reuses an identical backup instead of writing a new one', () => {
@@ -288,9 +339,10 @@ describe('loadArmiesFromStorage', () => {
     const storage = newStorage();
     storage.setItem('theme', 'dark');
     storage.setItem(ARMIES_KEY, '{broken');
-    storage.setItemCalls.length = 0;
+    storage.writes.length = 0;
     loadArmiesFromStorage(storage);
-    expect(storage.setItemCalls).not.toContain('theme');
+    // No write of any kind (set, remove or clear) may target the theme key, or clear everything.
+    expect(storage.writes.filter((w) => w.key === 'theme' || w.op === 'clear')).toEqual([]);
     expect(storage.getItem('theme')).toBe('dark');
   });
 });
@@ -323,20 +375,18 @@ describe('saveArmiesToStorage', () => {
   it('returns an error string, and does not throw, when setItem throws (quota)', () => {
     const storage = newStorage();
     storage.failSet = () => true;
-    let result: string | null = null;
-    expect(() => {
-      result = saveArmiesToStorage(storage, armies);
-    }).not.toThrow();
+    const result = saveArmiesToStorage(storage, armies);
     expect(typeof result).toBe('string');
-    expect((result as unknown as string).length).toBeGreaterThan(0);
+    expect(result).not.toBe('');
   });
 
   it('never touches the theme key', () => {
     const storage = newStorage();
     storage.setItem('theme', 'light');
-    storage.setItemCalls.length = 0;
+    storage.writes.length = 0;
     saveArmiesToStorage(storage, armies);
-    expect(storage.setItemCalls).not.toContain('theme');
+    // No write of any kind (set, remove or clear) may target the theme key, or clear everything.
+    expect(storage.writes.filter((w) => w.key === 'theme' || w.op === 'clear')).toEqual([]);
     expect(storage.getItem('theme')).toBe('light');
   });
 });

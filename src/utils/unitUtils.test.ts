@@ -112,6 +112,9 @@ describe('resolveModelGroupPoints', () => {
     expect(price(6)).toBe(160); // 7 models
     expect(price(9)).toBe(160); // 10 models
   });
+
+  // Confirmed: resolveModelGroupPoints and applyModelGroupDelta also throw TypeError on a null tier composition.
+  it.todo('resolveModelGroupPoints does not throw for a tier whose composition is null');
 });
 
 describe('calculateUnitPoints', () => {
@@ -265,9 +268,6 @@ describe('normalizeModelGroupComposition', () => {
     expect(() => normalizeModelGroupComposition(unit, { boss: 1, grunt: 5 })).not.toThrow();
   });
 });
-
-// Confirmed: resolveModelGroupPoints and applyModelGroupDelta also throw TypeError on a null tier composition.
-it.todo('resolveModelGroupPoints does not throw for a tier whose composition is null');
 
 describe('applyModelGroupDelta', () => {
   it.todo('does not throw for a tier whose composition is null');
