@@ -19,7 +19,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 ### Product decisions
 
 - **Tier round-up is intended.** Any total within each model group's min/max is buildable; a total that isn't a priced squad size pays the next tier up. Never hard-constrain compositions to legal tier sizes. *(2026-08-05, from 6.6)*
-- **`Max Point Tester` stays.** The fixture in `src/data/units.json` is kept deliberately so the over-points warning stays testable. 6.21 lowers it from 200,000 to 2,500 points so it fits the army cap and still trips the warning on a 2,000-point list. Before any public launch, gate it behind a dev-only flag rather than deleting it. *(the earlier removal was reverted in `b1f60c8`; new size 2026-12-14)*
+- **`Max Point Tester` stays.** The fixture in `src/data/units.json` is kept deliberately so the over-points warning stays testable. 6.21 lowered it from 200,000 to 2,500 points (merged 2026-12-15) so it fits the army cap and still trips the warning on a 2,000-point list. Before any public launch, gate it behind a dev-only flag rather than deleting it. *(the earlier removal was reverted in `b1f60c8`; new size 2026-12-14)*
 - **Wargear uses counters.** One counter per wargear option per model group; checkboxes only where the group is a single model (e.g. a Sergeant), matching the official app. *(from 6.9)*
 - **Sub-factions.** A faction that belongs to a larger one is its sub-faction, not a separate faction: Ultramarines and the other chapters are sub-factions of Space Marines. Army creation asks for the faction, then the sub-faction if that faction has any, then the detachment. *(2026-12-13, from 6.11)*
 - **A unit can never have 0 models.** Every unit has a minimum size under the rules, so the composition counters must never take a unit below it. Tier round-up still applies above the minimum. *(2026-12-13, from 6.15)*
@@ -113,12 +113,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Agreed with the owner: browsers don't report the room left, so try the save. If the browser refuses it, undo the change that caused it, so the screen matches what's saved, and warn that it wasn't saved and that exporting or deleting an army frees space.
   - An early warning only if it rests on a conservative estimate. It must say it's an estimate, show current use (characters across all of this site's storage keys) and the expected limit, e.g. "about 4.1M of an estimated 5M characters". Pick the estimate from browsers' documented localStorage limits and say which one in the code.
   - Matters most before 6.19, while armies store full datasheets (ten large Space Marines armies reach the limit). It stays as a safety net after.
-- [/] **6.21 4,000-point ceiling on any army** *(owner decision 2026-12-14; review and QA; batch 1, on `task-6.21-points-ceiling`, briefed 2026-12-15)*
-  - An army's points limit can't be set above 4,000, in the new army form, the edit form or an import.
-  - Adding a unit, or raising a unit's model count, that would take the army's total past 4,000 is refused with a message. Up to 4,000, the existing over-limit warning is unchanged.
-  - A saved army already over either bound loads untouched (saved data is never cut), but can't grow until it's back under. An import over either bound is refused with a clear message.
-  - The `Max Point Tester` fixture drops from 200,000 to 2,500 points (Decisions).
-
 ---
 
 ## Phase 7 — Process & Infrastructure
@@ -144,6 +138,8 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Import accepts an army `points` of 0 or below with only a warning, while storage load defaults a negative value to 0 (with a backup and notice on the next load). Import should apply the same rule as load.
   - Import keeps a negative unit `basePoints` (`sanitizeUnit` in `armyIO.ts` checks only `isFiniteNumber`; found by the 7.11b test review, probe: `-50` stays `-50`). Display is safe (`getSafeUnitPoints` falls back to 0), but a unit without tiers prices negative. Apply the `>= 0` rule of `toFinitePoints`, and check what load does with the same value (`normalizeStoredUnit` doesn't touch `basePoints`). Ship a test in `armyIO.test.ts`. While there, make two rejection tests check the error message, not only `ok === false`: "rejects wrong-typed top-level fields" and "rejects a non-finite army points value" (7.11b re-review, low).
   - **Confirmed by 7.11:** a unit whose `pointTiers` has a tier with `composition: null` throws `TypeError` in `getUnitModelCeiling`, `resolveModelGroupPoints` (unguarded `Object.values(tier.composition)`) and `applyModelGroupDelta`; `normalizeModelGroupComposition` doesn't (`getSmallestTier` skips bad tiers). Reachable by hand-editing stored data (load keeps such units; see 6.18). Guard them, and turn the three `it.todo` entries in `src/utils/unitUtils.test.ts` into real tests.
+  - **From 6.21 review and QA (2026-12-15):** the `unitUtils.ts` comment (~527) still says "no upper bound: the `Max Point Tester` fixture is 200,000 points"; the ceiling banner (`ceilingError` in `ArmyDetailTab`) isn't cleared by `handleDeleteUnit` or `handleMakeWarlord`, so it can describe a change that no longer applies. (A burst of clicks in one tick is refused without a banner; no breach, leave it.)
+  - **Unverified, check before briefing:** `OpenForgeApp.tsx` reads the `localStorage` global outside any `try`; a browser that blocks storage (all cookies blocked) throws on that access, which would crash startup.
   - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` stacks conflicting colour classes. Fix only where it's a small change.
 ---
 

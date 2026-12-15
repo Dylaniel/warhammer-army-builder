@@ -1,0 +1,133 @@
+import { describe, it, expect } from 'vitest';
+import type { Army, Unit } from '../types/army';
+import {
+  ARMY_POINTS_CEILING,
+  getArmyTotalPoints,
+  getCeilingGrowthError,
+  getPointsLimitError,
+  keepWithinCeiling,
+  wouldExceedCeiling,
+} from './armyLimits';
+
+const unit = (id: string, totalPoints: number): Unit => ({
+  id,
+  name: id,
+  faction: 'Orks',
+  role: 'TROOPS',
+  basePoints: totalPoints,
+  stats: {
+    movement: 6,
+    toughness: 4,
+    save: '3+',
+    wounds: 2,
+    leadership: '6+',
+    objectiveControl: 2,
+  },
+  options: [],
+  weapons: [],
+  abilities: [],
+  totalPoints,
+});
+
+const army = (...points: number[]): Army => ({
+  armyName: 'Test',
+  faction: 'Orks',
+  detachment: 'War Horde',
+  points: 2000,
+  characters: [],
+  battleline: points.map((p, i) => unit(`u${i}`, p)),
+  dedicatedTransports: [],
+  otherDatasheets: [],
+  alliedUnits: [],
+});
+
+describe('ARMY_POINTS_CEILING', () => {
+  it('is 4,000', () => {
+    expect(ARMY_POINTS_CEILING).toBe(4000);
+  });
+});
+
+describe('getPointsLimitError', () => {
+  it('accepts whole numbers from 1 to 4,000', () => {
+    for (const points of [1, 2000, 3999, 4000]) expect(getPointsLimitError(points)).toBeNull();
+  });
+
+  it('refuses 4,001 and above, naming the limit', () => {
+    for (const points of [4001, 10000, Number.MAX_SAFE_INTEGER]) {
+      expect(getPointsLimitError(points)).toBe('Points limit must be at most 4,000.');
+    }
+  });
+
+  it('refuses 0, negatives, fractions and non-finite values', () => {
+    for (const points of [0, -1, 1.5, 3999.5, NaN, Infinity, -Infinity]) {
+      expect(getPointsLimitError(points)).toBe('Points must be a whole number of at least 1.');
+    }
+  });
+});
+
+describe('wouldExceedCeiling', () => {
+  it('allows growth up to exactly 4,000', () => {
+    expect(wouldExceedCeiling(3900, 3999)).toBe(false);
+    expect(wouldExceedCeiling(3900, 4000)).toBe(false);
+  });
+
+  it('refuses growth to 4,001', () => {
+    expect(wouldExceedCeiling(3900, 4001)).toBe(true);
+  });
+
+  it('lets an army over the ceiling shrink or stay the same', () => {
+    expect(wouldExceedCeiling(4500, 4400)).toBe(false);
+    expect(wouldExceedCeiling(4500, 4500)).toBe(false);
+    expect(wouldExceedCeiling(4500, 4000)).toBe(false);
+  });
+
+  it('refuses an army over the ceiling growing, even by 1', () => {
+    expect(wouldExceedCeiling(4500, 4501)).toBe(true);
+    expect(wouldExceedCeiling(4500, 5000)).toBe(true);
+  });
+
+  it('allows any change well under the ceiling', () => {
+    expect(wouldExceedCeiling(0, 100)).toBe(false);
+    expect(wouldExceedCeiling(2500, 1000)).toBe(false);
+  });
+});
+
+describe('getCeilingGrowthError', () => {
+  it('is null when allowed and names the 4,000 limit and the new total when refused', () => {
+    expect(getCeilingGrowthError(3900, 4000)).toBeNull();
+    const message = getCeilingGrowthError(3900, 4001);
+    expect(message).toContain('4,001');
+    expect(message).toContain('4,000');
+  });
+});
+
+describe('getArmyTotalPoints', () => {
+  it('sums every category and treats bad prices as free', () => {
+    const a = army(100, 200);
+    a.characters = [unit('c', 50)];
+    a.alliedUnits = [unit('a', 25), { ...unit('bad', 0), totalPoints: NaN, basePoints: NaN }];
+    expect(getArmyTotalPoints(a)).toBe(375);
+  });
+});
+
+describe('keepWithinCeiling', () => {
+  it('returns the next army when it stays within the ceiling, including exactly 4,000', () => {
+    const prev = army(3900);
+    const next = army(3900, 100);
+    expect(keepWithinCeiling(prev, next)).toBe(next);
+  });
+
+  it('returns the previous army, unchanged, when the next one grows past the ceiling', () => {
+    const prev = army(3900);
+    const next = army(3900, 101);
+    expect(keepWithinCeiling(prev, next)).toBe(prev);
+  });
+
+  it('lets an army already at 4,500 shrink or stay the same but not grow', () => {
+    const prev = army(4500);
+    expect(keepWithinCeiling(prev, army(4400))).not.toBe(prev);
+    const same = army(4500);
+    expect(keepWithinCeiling(prev, same)).toBe(same);
+    expect(keepWithinCeiling(prev, army(4500, 1))).toBe(prev);
+  });
+});

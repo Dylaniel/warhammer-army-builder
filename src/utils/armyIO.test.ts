@@ -181,10 +181,10 @@ describe('parseAndValidateArmyJson: valid armies', () => {
     if (result.ok) expect(result.warning).toContain('points');
   });
 
-  it('warns, without failing, for points of 0, a fraction, or beyond MAX_SAFE_INTEGER', () => {
-    // Checked against the guard in armyIO.ts: 0 fails `points < 1`, 1.5 is not an integer,
-    // and MAX_SAFE_INTEGER + 1 is above the safe-integer bound.
-    for (const points of [0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+  it('warns, without failing, for points of 0 or a fraction', () => {
+    // Checked against the guard in armyIO.ts: 0 fails `points < 1`, 1.5 is not an integer.
+    // Values above the safe-integer bound are now refused outright (task 6.21; see the ceiling tests).
+    for (const points of [0, 1.5]) {
       const result = importArmy(makeArmy({ points }));
       expect(result.ok).toBe(true);
       if (result.ok) expect(result.warning).toContain(`"points" (${points})`);
@@ -338,5 +338,62 @@ describe('parseAndValidateArmyJson: hostile input', () => {
       expect(unit.abilities).toEqual(['Feel No Pain']);
       expect(result.warning).toContain('malformed');
     }
+  });
+});
+
+describe('parseAndValidateArmyJson: the 4,000-point ceiling (task 6.21)', () => {
+  // Each full squad is 160 points, so 25 of them are exactly 4,000.
+  const fullSquads = (count: number, extra: Partial<Unit> = {}): Unit[] =>
+    Array.from({ length: count }, (_, i) =>
+      squad(`squad-${i}`, { composition: { boss: 1, grunt: 9 }, totalPoints: 160, ...extra })
+    );
+
+  it('imports a points limit of exactly 4,000', () => {
+    const army = expectOk(importArmy(makeArmy({ points: 4000 })));
+    expect(army.points).toBe(4000);
+  });
+
+  it('refuses a points limit of 4,001 with a message naming the limit', () => {
+    const result = importArmy(makeArmy({ points: 4001 }));
+    expectRejected(result, '"points" (4,001)');
+    expectRejected(result, '4,000-point limit');
+  });
+
+  it('refuses a very large or fractional points limit above 4,000', () => {
+    for (const points of [200000, 4000.5, Number.MAX_SAFE_INTEGER + 1]) {
+      expectRejected(importArmy(makeArmy({ points })), '4,000-point limit');
+    }
+  });
+
+  it('imports units that total exactly 4,000 points', () => {
+    const army = expectOk(importArmy(makeArmy({ points: 4000, battleline: fullSquads(25) })));
+    expect(allUnits(army)).toHaveLength(25);
+  });
+
+  it('refuses units that total more than 4,000 points, naming the total', () => {
+    const result = importArmy(makeArmy({ points: 2000, battleline: fullSquads(26) }));
+    expectRejected(result, 'total 4,160 points');
+    expectRejected(result, '4,000-point limit');
+  });
+
+  it('measures the total after repricing, not from the stored totalPoints', () => {
+    // Stored price says 1 point, but the composition (full squad) prices at 160.
+    const result = importArmy(makeArmy({ battleline: fullSquads(26, { totalPoints: 1 }) }));
+    expectRejected(result, 'total 4,160 points');
+    // And the other way: stored price says 9,999 but the composition prices at 80.
+    const cheap = fullSquads(26, { composition: { boss: 1, grunt: 4 }, totalPoints: 9999 });
+    expect(importArmy(makeArmy({ battleline: cheap })).ok).toBe(true);
+  });
+
+  it('counts units across every category', () => {
+    const [a, b, c] = [fullSquads(9), fullSquads(9), fullSquads(9)];
+    const result = importArmy(
+      makeArmy({
+        characters: a.map((u, i) => ({ ...u, id: `c-${i}` })),
+        battleline: b.map((u, i) => ({ ...u, id: `b-${i}` })),
+        alliedUnits: c.map((u, i) => ({ ...u, id: `a-${i}` })),
+      })
+    );
+    expectRejected(result, 'total 4,320 points');
   });
 });
