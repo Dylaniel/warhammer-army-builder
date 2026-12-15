@@ -5,12 +5,12 @@
  * and emits 10th-edition-shaped JSON that conforms to the Task 6.4 schema in
  * `src/types/army.ts` (`Unit` / `ModelGroup` / `UnitPointTier`).
  *
- * Output goes to `src/data/factions-v3/` — a STAGING directory. This script never
- * writes to `src/data/factions-v2/`, which is the dataset the app currently runs on.
+ * Output goes to `src/data/factions-v3/`, the live dataset the app runs on. This script
+ * never writes to `src/data/factions-v2/` or `src/data/factions/`, which are history.
  *
  * Usage:
  *   npm run parse:bsdata              parse + write + validate
- *   npm run parse:bsdata -- --validate   validate the existing staging output only
+ *   npm run parse:bsdata -- --validate   validate the existing factions-v3 output only
  *
  * Honest scope notes (see also the report emitted at the end of a run):
  *  - `entryLink` targets are resolved through a single global id index built from

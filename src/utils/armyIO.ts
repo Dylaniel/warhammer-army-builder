@@ -35,7 +35,8 @@ import { isSubFactionOf, resolveFactionSelection } from './subFactions';
 // A hard cap on the size of pasted import text, applied before `JSON.parse`
 // runs. This is defence in depth against a single oversized field (e.g. a
 // multi-megabyte `armyName`) blowing past `localStorage`'s quota once saved
-// — see the QuotaExceededError guard in `OpenForgeApp.tsx`. 2MB is far more
+// — a refused save is handled in `saveArmiesToStorage` and undone by `runSave`
+// (`saveOutcome.ts`). 2MB is far more
 // than any legitimate exported army (a few KB) will ever need.
 export const MAX_IMPORT_JSON_LENGTH = 2_000_000;
 
