@@ -135,7 +135,8 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
     - `map <files>`: which docs cover each changed file (folder README, rules, docs naming it or its exports);
     - `sizes`: docs over their size target.
   - A shell prototype of `refs` from the 2026-12-14 audit worked but was noisy on relative paths.
-- [ ] **7.10 Code comments and small gaps found by the doc audit** *(Low tier; touches `src/` and `scripts/`, so review)*
+- [ ] **7.10 Code comments and small gaps found by the doc audit** *(Low tier; touches `src/` and `scripts/`, so review; batch 2, after 6.21 and 6.11b merge)*
+  - **Verified 2026-12-15** by the orchestrator against `main`: every item below holds. `ArmyCard` (`OpenForgeTab.tsx` ~24) has `bg-gray-800 dark:bg-gray-800 bg-gray-100`; no conflicting colour classes were found in the modals, so that part is unconfirmed. Re-check the `armyIO.ts` comment and import points items after 6.20 and 6.21 merge, since both touch those areas.
   - Stale comments:
     - `scripts/parse-bsdata.ts` header still calls `factions-v3/` a staging folder that the app doesn't use;
     - the `armyIO.ts` header points to a QuotaExceededError guard in `OpenForgeApp.tsx` that now lives in `saveArmiesToStorage`;
@@ -143,7 +144,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Import accepts an army `points` of 0 or below with only a warning, while storage load defaults a negative value to 0 (with a backup and notice on the next load). Import should apply the same rule as load.
   - Import keeps a negative unit `basePoints` (`sanitizeUnit` in `armyIO.ts` checks only `isFiniteNumber`; found by the 7.11b test review, probe: `-50` stays `-50`). Display is safe (`getSafeUnitPoints` falls back to 0), but a unit without tiers prices negative. Apply the `>= 0` rule of `toFinitePoints`, and check what load does with the same value (`normalizeStoredUnit` doesn't touch `basePoints`). Ship a test in `armyIO.test.ts`. While there, make two rejection tests check the error message, not only `ok === false`: "rejects wrong-typed top-level fields" and "rejects a non-finite army points value" (7.11b re-review, low).
   - **Confirmed by 7.11:** a unit whose `pointTiers` has a tier with `composition: null` throws `TypeError` in `getUnitModelCeiling`, `resolveModelGroupPoints` (unguarded `Object.values(tier.composition)`) and `applyModelGroupDelta`; `normalizeModelGroupComposition` doesn't (`getSmallestTier` skips bad tiers). Reachable by hand-editing stored data (load keeps such units; see 6.18). Guard them, and turn the three `it.todo` entries in `src/utils/unitUtils.test.ts` into real tests.
-  - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` and some modal class lists stack conflicting colour classes. Fix only where it's a small change.
+  - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` stacks conflicting colour classes. Fix only where it's a small change.
 ---
 
 ## Parking Lot
