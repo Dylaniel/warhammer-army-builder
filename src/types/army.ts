@@ -166,6 +166,14 @@ interface Unit {
    */
   composition?: Record<string, number>; // Dictionary mapping Profile name -> current active quantity
   isWarlord?: boolean; // Indicates if this unit is the army's Warlord (for army units)
+  /**
+   * Army units only (task 6.19a): the catalogue datasheet id this unit was created from. `id`
+   * is replaced by a fresh instance id when a unit joins an army, so this keeps the original.
+   * Absent on armies saved or imported before 6.19a.
+   */
+  datasheetId?: string;
+  /** Army units only (task 6.19a): the roster the datasheet came from (the `faction` the loader stamped on it). */
+  roster?: string;
 
   // --- Task 6.4 schema: per-model-group composition ---
   modelGroups?: Record<string, ModelGroup>; // Distinct model types making up this unit, keyed by ModelGroup id
