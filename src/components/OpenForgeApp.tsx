@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Header from './Header';
 import ReferenceTab from './ReferenceTab';
 import OpenForgeTab from './OpenForgeTab';
@@ -8,12 +8,8 @@ import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
 import { Army } from '../types/army';
 import DismissibleNotice from './DismissibleNotice';
-import {
-  ARMIES_KEY,
-  LoadOutcome,
-  loadArmiesFromStorage,
-  saveArmiesToStorage,
-} from '../utils/storedArmies';
+import { ARMIES_KEY, LoadOutcome, loadArmiesFromStorage } from '../utils/storedArmies';
+import { SaveTracker, runSave, trackerAfterLoad } from '../utils/saveOutcome';
 import { useTheme } from './ThemeContext';
 
 type TabType = 'reference' | 'openForge' | 'profile';
@@ -29,11 +25,16 @@ export default function OpenForgeApp() {
   // effect runs in the same commit.
   const [isLoaded, setIsLoaded] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [usageNotice, setUsageNotice] = useState<string | null>(null);
+  const dismissedUsage = useRef<string | null>(null);
+  // What storage holds as far as this tab knows, used to undo a save the browser refuses.
+  const tracker = useRef<SaveTracker>(trackerAfterLoad([]));
   const [loadNotice, setLoadNotice] = useState<string | null>(null);
   const [saveBlocked, setSaveBlocked] = useState(false);
   const [replaceToken, setReplaceToken] = useState(0);
 
   const applyLoaded = (outcome: LoadOutcome) => {
+    tracker.current = trackerAfterLoad(outcome.armies);
     setArmies(outcome.armies);
     setLoadNotice(outcome.notice);
     setSaveBlocked(outcome.saveBlocked);
@@ -64,12 +65,22 @@ export default function OpenForgeApp() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Save armies whenever they change. A failure (e.g. QuotaExceededError) is shown to
-  // the user and never crashes the tree; the user can keep working in memory. Never
-  // saves while unreadable stored data could not be backed up.
+  // Save armies whenever they change (`runSave` decides the outcome). If the browser refuses
+  // the write (storage full or blocked), the change is undone so the screen matches what is
+  // saved, and the user is warned. Never saves while unreadable stored data could not be
+  // backed up. The effect re-runs after a revert and then writes nothing (see `runSave`).
   useEffect(() => {
     if (!isLoaded || saveBlocked || typeof window === 'undefined') return;
-    setSaveError(saveArmiesToStorage(localStorage, armies));
+    const step = runSave(localStorage, armies, tracker.current);
+    tracker.current = step.tracker;
+    if (step.kind === 'reverted') {
+      setSaveError(step.message);
+      setArmies(step.armies);
+    } else if (step.kind === 'saved') {
+      setSaveError(null);
+      if (step.usageNotice === null) dismissedUsage.current = null;
+      setUsageNotice(step.usageNotice === dismissedUsage.current ? null : step.usageNotice);
+    }
   }, [armies, isLoaded, saveBlocked]);
 
   const renderActiveTab = () => {
@@ -134,6 +145,15 @@ export default function OpenForgeApp() {
           <main className="no-scrollbar overflow-y-auto absolute inset-0 h-full w-full z-[1]">
             {saveError !== null && (
               <DismissibleNotice message={saveError} onDismiss={() => setSaveError(null)} />
+            )}
+            {usageNotice !== null && (
+              <DismissibleNotice
+                message={usageNotice}
+                onDismiss={() => {
+                  dismissedUsage.current = usageNotice;
+                  setUsageNotice(null);
+                }}
+              />
             )}
             {loadNotice !== null && (
               <DismissibleNotice message={loadNotice} onDismiss={() => setLoadNotice(null)} />

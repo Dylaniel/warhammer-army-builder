@@ -7,6 +7,7 @@ import {
   parseStoredArmies,
   saveArmiesToStorage,
 } from './storedArmies';
+import { FakeStorage } from './fakeStorage';
 
 const stats = {
   movement: 6,
@@ -43,47 +44,6 @@ const army = (extra: Record<string, unknown> = {}): Record<string, unknown> => (
   alliedUnits: [],
   ...extra,
 });
-
-/** One write to the fake storage, in the order it happened. `key` is null for `clear`. */
-interface WriteRecord {
-  op: 'setItem' | 'removeItem' | 'clear';
-  key: string | null;
-}
-
-/**
- * Small in-memory Storage. `failSet` makes setItem throw (quota). Every write, including
- * removeItem and clear, is recorded in `writes` in order; `setItemCalls` lists setItem keys only.
- */
-class FakeStorage implements Storage {
-  private data = new Map<string, string>();
-  setItemCalls: string[] = [];
-  writes: WriteRecord[] = [];
-  failSet: ((key: string) => boolean) | null = null;
-  get length(): number {
-    return this.data.size;
-  }
-  clear(): void {
-    this.writes.push({ op: 'clear', key: null });
-    this.data.clear();
-  }
-  getItem(key: string): string | null {
-    return this.data.has(key) ? (this.data.get(key) as string) : null;
-  }
-  key(index: number): string | null {
-    return Array.from(this.data.keys())[index] ?? null;
-  }
-  removeItem(key: string): void {
-    this.writes.push({ op: 'removeItem', key });
-    this.data.delete(key);
-  }
-  setItem(key: string, value: string): void {
-    this.writes.push({ op: 'setItem', key });
-    this.setItemCalls.push(key);
-    if (this.failSet?.(key)) throw new Error('QuotaExceededError');
-    this.data.set(key, value);
-  }
-  [name: string]: unknown;
-}
 
 const newStorage = (): FakeStorage => new FakeStorage();
 
@@ -378,6 +338,18 @@ describe('saveArmiesToStorage', () => {
     const result = saveArmiesToStorage(storage, armies);
     expect(typeof result).toBe('string');
     expect(result).not.toBe('');
+  });
+
+  it('keeps the stored value, and writes nothing else, when the browser refuses the save', () => {
+    const storage = newStorage();
+    saveArmiesToStorage(storage, armies);
+    const before = storage.getItem(ARMIES_KEY);
+    storage.writes.length = 0;
+    storage.quota = (before as string).length + ARMIES_KEY.length; // exactly full
+    const bigger = [{ ...armies[0], armyName: 'Renamed to something longer' }];
+    expect(typeof saveArmiesToStorage(storage, bigger)).toBe('string');
+    expect(storage.getItem(ARMIES_KEY)).toBe(before);
+    expect(storage.writes).toEqual([{ op: 'setItem', key: ARMIES_KEY }]);
   });
 
   it('never touches the theme key', () => {
