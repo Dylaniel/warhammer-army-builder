@@ -35,12 +35,12 @@ Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.
 | `scripts/` | Data pipeline scripts |
 | `tasks/` | `tasks.md` (open work and decisions) and `TASKS_ARCHIVE.md` (completed work) |
 | `.agents/` | `AGENTS.md` (engineering rules for every agent), `ORCHESTRATOR.md` (the orchestrator's role and policy), `RUNBOOK.md` (running and testing the app), `TABLETOP_RULES.md` (10th edition domain rules) |
-| `.claude/` | Claude Code configuration: agent roles (`agents/`), procedures as skills (`skills/`), and rules that load when matching files are opened (`rules/`) |
+| `.claude/` | Agent roles (`agents/`), procedures as skills (`skills/`), and rules for the files listed in each one's `paths:` (`rules/`). Claude Code reads these natively; `.agents/skills/` holds discovery stubs for Codex and Antigravity |
 | `docs/archive/` | Superseded planning documents, kept for history |
 
 ## Working on this repo
 
-AI agents start with `CLAUDE.md`, which says which guide applies to them. Contributors should read `.agents/AGENTS.md` before changing anything, the `README.md` of each folder they change, and `tasks/tasks.md` for what is in flight. A folder's `CLAUDE.md` only imports its README, so agents get it automatically.
+AI agents start with `AGENTS.md` (Claude Code reaches it through `CLAUDE.md`), which says which guide applies to them. Contributors should read `.agents/AGENTS.md` before changing anything, the `README.md` of each folder they change, and `tasks/tasks.md` for what is in flight. A folder's `CLAUDE.md` only imports its README, so agents get it automatically.
 
 ## Licence
 

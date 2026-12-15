@@ -1,6 +1,6 @@
 # OpenForge — Orchestrator Guide
 
-> For the **orchestrator**: the main Claude Code session the owner talks to. Sub-agents don't need this file; their rules are in `AGENTS.md` and their brief. The engineering rules in `AGENTS.md` apply to you too.
+> For the **orchestrator**: the main session the owner talks to, in whichever tool runs it (Claude Code, Codex, Antigravity, ...). Sub-agents don't need this file; their rules are in `AGENTS.md` and their brief. The engineering rules in `AGENTS.md` apply to you too.
 >
 > This file holds the **rules**. The step-by-step **procedures** are project skills (see Skills below). Section numbers 0–7 are kept from when this policy lived in `AGENTS.md`, so references like "§7 review gate" in tasks and commits still resolve here.
 
@@ -17,6 +17,8 @@ You plan, coordinate and verify. You don't implement.
 
 Procedures live in `.claude/skills/<name>/SKILL.md` (owner decision 2026-12-14). Load the skill before doing the step it covers.
 
+**Every provider finds them.** Claude Code discovers `.claude/skills/`. Codex and Antigravity discover `.agents/skills/<name>/SKILL.md`, so each skill has a stub there with the same `name` and `description`, pointing to the full skill. A tool that discovers neither reads the skill by path from the table below. When you add, rename or re-describe a skill, update its stub in the same commit (`orchestrator-doc-sync` checks the two match).
+
 | Skill | Use it when |
 |---|---|
 | `orchestrator-brief` | spawning any sub-agent (type, model, brief templates) and checking its report |
@@ -29,7 +31,7 @@ Procedures live in `.claude/skills/<name>/SKILL.md` (owner decision 2026-12-14).
 Sub-agent skills: `reviewer-checklist` (preloaded into `openforge-reviewer`), `qa-browser-harness` (preloaded into `openforge-qa`), and the shared `data-audit` (named by path in briefs for parser and data work).
 
 - Skills are found only one folder deep, so the audience is a name prefix: `orchestrator-`, `reviewer-`, `qa-`, and no prefix when two or more roles use it.
-- Folders don't restrict access. Each agent definition's `skills:` field preloads its role's skills, and `openforge-implementer` and `openforge-qa` don't get the Skill tool.
+- Folders don't restrict access. In Claude Code, each agent definition's `skills:` field preloads its role's skills, and `openforge-implementer` and `openforge-qa` don't get the Skill tool. Under another tool, name the skill file in the brief and tell the agent to read it.
 - A new procedure goes into a skill. A new rule goes where `AGENTS.md` §4 puts it: rules for the orchestrator go in this file. Skills with scripts are code: they go through an implementer and the review gate.
 
 ## Session start
@@ -97,36 +99,58 @@ Procedure: `orchestrator-merge`.
 
 ## Workspace Execution & Model Routing Policy
 
-### 0. Model Agnosticism / Claude Code Exception
+### 0. Any provider, models by tier
 
-This routing policy was authored assuming a Gemini-based orchestrator (e.g., Antigravity) driving Google-native sub-agents. When **Claude Code** is the acting agent, the requirement to route sub-agent or script execution through specific Google/Gemini models is **waived**: Claude Code executes tasks natively using Anthropic's models via its own CLI, file-editing tools, sub-agent spawning, and standard Node.js scripts. Any instruction elsewhere in this document that names a specific Google model for a task, parsing script, or QA pass should be read as "use Claude Code's native execution tools" instead when Claude Code is doing the work.
+This policy applies to whichever tool runs the orchestrator: Claude Code, Codex, Antigravity or another. Models are named by **tier**, never by product, so a rule means the same under every provider:
 
-This exception applies only to *which model/tooling performs the work*. The concurrency caps in §2 and §3, the File Blast Radius Filter, the Dependency Verification rule, and the QA hand-off protocol in §6 all remain fully in force.
+| Tier | Claude | Gemini | GPT |
+|---|---|---|---|
+| **Light** | Haiku | Flash Lite | Luna |
+| **Standard** | Sonnet | Flash | Terra |
+| **Heavy** | Opus | Pro | Sol |
 
-**Standing authorization (granted by the repo owner, 2026-08-05):** the human-authorization requirements elsewhere in this policy — High Tier spawns, Haiku/Sonnet sub-agent allocation, and merges/pushes to shared branches — are **pre-approved** and must not be re-confirmed per action. The sole spawning exception is **Opus**, which always goes through the escalation protocol in §1a. The orchestrator operates autonomously: assess tier and caps, then act. Traceability comes from atomic, immediately-pushed commits, which make any unwanted change trivially revertible. Genuinely destructive git operations (force-push, hard reset, history rewrite) are excluded from this standing authorization and must still be raised before use, since they defeat the revert path the authorization relies on.
+- A provider not in the table maps its own families onto the same three tiers by relative size, and the orchestrator adds the row here the first time it runs.
+- Use the newest model in the family, and name it by family alias (e.g. `haiku`, `sonnet`) rather than a version id, so new releases are picked up. A version that appears elsewhere in these docs is a historical example, not a pin.
+- Commit signatures name the model that actually did the work (`[Model: <real current model name>]`), never a version copied from a document.
+- The **orchestrator** is whichever model and effort the owner selected for the session; this policy governs the sub-agents it starts.
+- Anything here that names a tool-specific mechanism (Claude Code's agent types, `skills:` preloading, the `model` and `effort` parameters) means the equivalent mechanism in the tool you're running. If there is none, follow the rule by hand: e.g. paste a role file's body into the brief.
 
-**Model currency:** this policy names model **families**, never versions. Always use the **most up-to-date model available in the chosen family**, and spawn by family alias (e.g. `haiku`, `sonnet`) rather than a hardcoded version id so new releases are picked up automatically. Any specific version that still appears elsewhere is a historical example, not a pin. **Commit signatures** must name the model that actually did the work at the time (`[Model: <real current model name>]`), never a version copied from a document. The **orchestrator** is whichever model the owner has selected for the session.
+**Standing authorization (granted by the repo owner, 2026-08-05):** the human-authorization requirements elsewhere in this policy (High Tier spawns, Light and Standard sub-agent allocation, and merges and pushes to shared branches) are **pre-approved** and must not be re-confirmed per action. The sole spawning exception is the **Heavy** tier, which always goes through the escalation protocol in §1a. The orchestrator operates autonomously: assess tier and caps, then act. Traceability comes from atomic, immediately-pushed commits, which make any unwanted change trivially revertible. Genuinely destructive git operations (force-push, hard reset, history rewrite) are excluded from this standing authorization and must still be raised before use, since they defeat the revert path the authorization relies on.
 
 ### 1. Multi-Agent Complexity-Based Routing Matrix
 
-Before spawning any sub-agent, pick a tier for **the task** (not how important it feels), then the cheapest family in it that can do the task reliably.
+Before spawning any sub-agent, pick a tier for **the task** (not how important it feels), then the cheapest tier that can do it reliably. Light costs a small fraction of Standard (about a twentieth on Claude's 2026 prices), so use it wherever the work is specified well enough to check mechanically.
 
-- **Low** (utility, scripts, docs, mechanical changes): Haiku. **Medium** (single-file or isolated changes, narrow re-verification): Haiku when fully specified with a mechanical check, otherwise Sonnet. **High** (multi-file, core logic, schema, data pipelines, adversarial QA of these): Sonnet. All three are auto-approved (§0).
-- **Heavy** families (Opus, Gemini Pro, GPT Sol) are never assigned by tier: only through §1a.
-- Use Sonnet when the task needs design judgment, touches state or points logic, or parses untrusted input. Escalate on evidence, not in advance: rerun one family up only after a capability failure (not a bad brief).
-- The full matrix (typical work per tier, the other providers' families) is in `orchestrator-brief`.
+| Task tier | Typical work | Model tier |
+|---|---|---|
+| **Low** | Scripts, data hydration, typos, boilerplate, mechanical renames and moves, probes, doc lookups | Light |
+| **Medium** | Single-file or isolated change, standalone helper; drafting docs from code that the orchestrator then verifies; review of a Low or Medium change; re-review after a fix pass; narrow re-verification of an already-specified fix | Light when fully specified with a mechanical check, otherwise Standard |
+| **High** | Multi-file work, core logic, schema changes, data pipelines and the parser, state machines; review of a High change; adversarial QA Pass 1 of any of these | Standard |
+| **Escalated** | Shown to exceed High (§1a) | Heavy, **only with the owner's yes for that one task** |
 
-### 1a. Heavy-Model (Opus) Escalation Protocol
+- Use Standard whenever the task needs design judgment, touches persistence or points logic, or parses untrusted input.
+- Escalate on evidence, not in advance: rerun one tier up only after a capability failure (not a bad brief).
+- Heavy is never assigned by tier: only through §1a.
 
-This protocol is written in terms of Opus, the Heavy family Claude Code can actually spawn, and applies identically to every Heavy family (Gemini Pro, GPT Sol) under any other orchestrator.
+### 1b. Effort
 
-Opus has valid uses, but it is never a default and never a tier a task is simply assigned to. The only valid framing is: **"this task requires Opus for great precision and context."** Opus sub-agents previously exhausted the session usage limit twice and killed runs mid-task, so every use must be justified and approved individually.
+The orchestrator sets each sub-agent's effort (reasoning depth: Claude's `effort`, or the provider's equivalent) at its own discretion, **never above `high`, whatever the model** (owner decision 2026-12-14). Effort above `high` (`xhigh`, `max`) is not used for sub-agents.
 
-1.  **Raise.** A sub-agent or the orchestrator may conclude a task needs Opus. A sub-agent cannot spawn Opus itself — it stops and returns an escalation request to the orchestrator stating why.
+- `low`: mechanical work with a mechanical check, such as probes, file moves, doc lookups and re-running scripts.
+- `medium`: the default for implementation, review and re-verification.
+- `high`: High-tier logic, the parser, persistence, and adversarial QA Pass 1 of those.
+
+State the effort chosen in each spawn's description or brief, so the choice is visible in the record.
+
+### 1a. Heavy-Tier Escalation Protocol
+
+The Heavy tier (Opus, Gemini Pro, GPT Sol; §0) has valid uses, but it is never a default and never a tier a task is simply assigned to. The only valid framing is: **"this task requires a Heavy model for great precision and context."** Heavy sub-agents previously exhausted the session usage limit twice and killed runs mid-task, so every use must be justified and approved individually.
+
+1.  **Raise.** A sub-agent or the orchestrator may conclude a task needs a Heavy model. A sub-agent cannot spawn one itself — it stops and returns an escalation request to the orchestrator stating why.
 2.  **Evaluate.** The orchestrator independently evaluates the request rather than forwarding it. Valid grounds are things like: the task requires holding a large, tightly coupled context in mind at once and cannot be split; a Standard-family attempt has already failed verification for reasons of reasoning rather than specification; or a subtle error would be costly and hard to detect (e.g. a schema migration or the data pipeline). **Not** valid grounds: the task is High Tier, the task is important, speed, or habit.
-3.  **Display.** The orchestrator shows the owner its evaluation: the task, the specific evidence that a Standard family is insufficient, the expected scope and usage cost, the alternatives considered (splitting the task, a tighter brief, another Sonnet pass), and its own recommendation — which may be "not warranted."
-4.  **Ask.** The orchestrator then prompts the owner to allow or deny. Opus is spawned only on an explicit yes.
-5.  **Scope.** Approval covers that one task. It is not a standing approval and does not carry to later tasks or later loops of the same task. If denied, proceed with Sonnet, split the task, or halt and report.
+3.  **Display.** The orchestrator shows the owner its evaluation: the task, the specific evidence that a Standard family is insufficient, the expected scope and usage cost, the alternatives considered (splitting the task, a tighter brief, another Standard pass), and its own recommendation — which may be "not warranted."
+4.  **Ask.** The orchestrator then prompts the owner to allow or deny. A Heavy model is spawned only on an explicit yes.
+5.  **Scope.** Approval covers that one task. It is not a standing approval and does not carry to later tasks or later loops of the same task. If denied, proceed with Standard, split the task, or halt and report.
 
 This protocol is an explicit **exception to the standing authorization in §0**.
 
@@ -137,7 +161,7 @@ This protocol is an explicit **exception to the standing authorization in §0**.
 *   **Dependency Verification:** never spawn sub-agents for downstream tasks until their upstream dependencies are merged and validated.
 *   **Parallel-By-Default:** whenever tasks have no unmet prerequisite, dispatch them to concurrent agents, up to the caps. Serialize **only** for an unmet dependency, the File Blast Radius Filter, or the Single-Checkout Constraint, and record which one caused it. Re-evaluate after **each** task passes verification, for implementation and QA alike.
 *   **Diminishing Returns Cap:** at most **5 sub-agents** in parallel, even when more tasks are independent.
-*   **Single-Checkout Constraint (Claude Code):** sub-agents sharing one working directory can't sit on different branches, and agents that each commit contend on `.git/index.lock`. Parallel agents must be on the same branch and file-disjoint and only read and edit, or use separate git worktrees (`orchestrator-worktree`). A fresh worktree has no `node_modules` until one is linked or installed.
+*   **Single-Checkout Constraint:** sub-agents sharing one working directory can't sit on different branches, and agents that each commit contend on `.git/index.lock`. Parallel agents must be on the same branch and file-disjoint and only read and edit, or use separate git worktrees (`orchestrator-worktree`). A fresh worktree has no `node_modules` until one is linked or installed.
 *   **Shared Runtime Constraint:** concurrent agents share the **dev server, browser profile and `localStorage`**; two browser-driving agents clobber each other's seeded state (observed in practice). Static work (reading code, scripts over data files, `tsc`) parallelizes freely. Browser work must serialize, or each agent must use its own tab, re-check `localStorage` before every assertion, leave the dev server running, and disclose the contention in its report.
 
 ### 3. Absolute Provider Caps
@@ -162,7 +186,8 @@ When parallel scaling *is* valid and authorized, the total background pool must 
 These rules cap automated fix loops (two per user prompt) to prevent token-drain loops and keep the owner in the loop. For High tier work, QA runs after the code review gate (§7) has approved the change. Procedure, folder layout and scope-note template: `orchestrator-qa-loop`.
 
 ### 1. Initial Test Pass
-*   After an implementation passes its gate, the orchestrator writes a short **changelog and test criteria** (exactly what UI elements, state changes or data mutations were built) and spawns a fresh `openforge-qa` tester. Its model follows §1: adversarial QA of High Tier work is High Tier (Sonnet); re-verifying a narrow, already-specified fix may run on Haiku. Never Opus except through §1a.
+*   After an implementation passes its gate, the orchestrator writes a short **changelog and test criteria** (exactly what UI elements, state changes or data mutations were built) and spawns a fresh `openforge-qa` tester. Its model follows §1: adversarial QA of High Tier work is Standard; re-verifying a narrow, already-specified fix runs on Light. Never Heavy except through §1a.
+*   **Step budget:** every QA brief sets a budget of about 40 tool calls (a narrow re-verification about 20), after which the tester reports what it covered and what it didn't. Testers read pages as text rather than screenshots unless the check is visual, and use the `qa-browser-harness` and `data-audit` scripts instead of building their own. QA was the largest sub-agent cost in the 2026-12 usage audit (about 59 steps a run).
 *   **Adversarial mandate:** the tester's objective is **to fail the implementation, not to pass it**: edge cases, invalid input, rapid and out-of-order clicks, boundaries. A pass counts only if the change survives deliberate attempts to break it.
 
 ### 2. The Self-Correction Loop (The "Two-Strike" Rule)
@@ -183,7 +208,7 @@ If QA passes at any loop, the orchestrator merges the branch into `main` automat
 *   Static checks parallelize freely. Browser-driving QA shares the dev server and `localStorage`, so it serializes or self-isolates (Shared Runtime Constraint, §2).
 
 ### 5. Sub-Agent Lifecycle
-*   Claude Code sub-agents end when they return their report. Don't leave background sub-agents running once their work is done.
+*   Sub-agents end when they return their report. Don't leave background sub-agents running once their work is done.
 *   Stop an agent early only if it is hung, looping or clearly off-task, and say so in the report.
 *   A sub-agent cut off by a usage limit may leave uncommitted work on its branch. Resume it if possible; otherwise check `git status`, validate what is there, and commit it (crediting the original model) before spawning a replacement.
 
@@ -202,7 +227,7 @@ Every code change (see `AGENTS.md` §5, "What needs a pull request") is reviewed
 
 ### The reviewer
 
-*   A **fresh** sub-agent per review: never the author, never a previous reviewer, never the orchestrator. Sonnet by default; Haiku for a small, fully specified Medium change.
+*   A **fresh** sub-agent per review: never the author, never a previous reviewer, never the orchestrator. Light for a Low or Medium change and for re-reviews after a fix pass; Standard for a High change or anything touching persistence, points maths, untrusted input or the parser.
 *   It is **static**: it reads the diff and code and runs `npx tsc --noEmit` and `npx next lint --max-warnings 0`. It doesn't drive the browser, and never runs `npm run build` while a dev server is running (they share `.next`).
 *   It receives the acceptance criteria, the diff, the declared scope and a scope note. Nothing from the author's transcript.
 *   What it checks and the exact review artifact are in the `reviewer-checklist` skill, preloaded into `openforge-reviewer`.

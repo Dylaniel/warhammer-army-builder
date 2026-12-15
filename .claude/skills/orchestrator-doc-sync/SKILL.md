@@ -64,6 +64,7 @@ Delegate the legwork to a read-only agent (`general-purpose`, Sonnet; or Haiku f
 1. **Inventory.** Every tracked doc (`git ls-files '*.md'`), and every code folder with its file count and line count (`git ls-files src scripts | xargs wc -l`).
 2. **Gaps.** A code folder with several files or a few hundred lines and no README, or no `CLAUDE.md` importing one. A cross-folder rule that is written only in code comments or the archive.
 3. **Loading.**
+   - Every `.claude/skills/<name>/SKILL.md` has a stub in `.agents/skills/<name>/SKILL.md` with the same `name` and `description`, and no stub is left for a removed skill.
    - Each folder `CLAUDE.md` imports a README that exists.
    - Each rule's `paths:` patterns each match at least one file (`git ls-files ':(glob)<pattern>'`).
    - Files a rule's text names are in its `paths:`.

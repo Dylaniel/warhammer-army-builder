@@ -10,7 +10,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 - **Sub-agents** (started by the orchestrator with a task brief, usually as an `openforge-*` agent type): this file, your brief, and `.agents/RUNBOOK.md` if you run the app. The sub-agent rules below apply to you.
 - **The orchestrator** (the main session the owner talks to): this file plus `.agents/ORCHESTRATOR.md`.
-- **Everyone, automatically:** the first time you read or edit a file in a folder that has a `CLAUDE.md`, that folder's `README.md` is added to your context. The first time you read or edit a file that a rule in `.claude/rules/` lists, that rule is added too. Follow them as you follow this file. They only load through the Read, Edit and Write tools (or `cat`/`head` on one file): if you only saw a file in `git diff` or a search, read it before judging it.
+- **Everyone, automatically:** the first time you read or edit a file in a folder that has a `CLAUDE.md`, that folder's `README.md` is added to your context. The first time you read or edit a file that a rule in `.claude/rules/` lists, that rule is added too. Follow them as you follow this file. In Claude Code they only load through the Read, Edit and Write tools (or `cat`/`head` on one file): if you only saw a file in `git diff` or a search, read it before judging it. **Under any other tool** nothing loads by itself: read the `README.md` of each folder you change, and every `.claude/rules/` file whose `paths:` frontmatter lists a file you change.
 
 ### Sub-agent rules
 
@@ -18,7 +18,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 - Stay inside the scope your brief declares. If the task needs files outside it, stop and report rather than expanding.
 - Don't edit `tasks/`, `.agents/`, `CLAUDE.md` or `.claude/` unless your brief says to, and don't spawn other agents.
 - **Keep the area docs true.** If your change makes something in the `README.md` of a folder you changed untrue (a file map, an invariant, a coupling), fix that README in the same branch. If a rule in `.claude/rules/` or this file is now wrong, don't edit it: name it and say what changed in your report.
-- If you believe the task needs a heavier model (Opus), stop and say why; the orchestrator decides (ORCHESTRATOR.md §1a).
+- If you believe the task needs a heavier model (the Heavy tier: Opus, Gemini Pro, GPT Sol), stop and say why; the orchestrator decides (ORCHESTRATOR.md §1a).
 - Report honestly: what you changed, the evidence, check results verbatim, and what you could not verify. Never claim a result you didn't observe.
 
 ---
@@ -73,7 +73,7 @@ Put each kind of knowledge in one place, as close to the code it describes as it
 | Rules for every agent in every area: sub-agent conduct, TypeScript, git, what needs review | this file | under 200 lines |
 | How one folder's code works: file map, data flow, invariants, "change X, check Y" | that folder's `README.md`, plus a `CLAUDE.md` that imports it (`@README.md`) so it loads automatically | under ~120 lines |
 | A rule that spans folders (storage, points, import) | `.claude/rules/<topic>.md`, with `paths:` frontmatter listing every file it governs | under ~40 lines |
-| A repeatable procedure: checks, scripts, step lists | a skill, `.claude/skills/<role>-<name>/` | |
+| A repeatable procedure: checks, scripts, step lists | a skill, `.claude/skills/<role>-<name>/`, plus a discovery stub with the same name and description in `.agents/skills/<role>-<name>/SKILL.md` | |
 | 10th edition game rules | `.agents/TABLETOP_RULES.md` | |
 | Running and testing the app | `.agents/RUNBOOK.md` | |
 | Why something was done, task history, accepted leftovers | `tasks/TASKS_ARCHIVE.md`, never the area docs | |

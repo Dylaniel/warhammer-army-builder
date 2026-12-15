@@ -17,23 +17,13 @@ The rules (role, caps, Opus escalation, standing authorization) are in `.agents/
 | Adversarial runtime or data QA | `openforge-qa` | Preloads `qa-browser-harness`. Fresh per pass and per loop. See `orchestrator-qa-loop`. |
 | Read-only design or investigation | `Plan` (or `Explore` for wide searches) | Tell it where to write its output; it changes nothing in the repo. |
 
-If the `openforge-*` types aren't available in the session, use `general-purpose` and open the brief with the role text from the matching file in `.claude/agents/`.
+## 2. Pick the model and effort (ORCHESTRATOR.md §0, §1, §1b)
 
-## 2. Pick the model (routing matrix, ORCHESTRATOR.md §1)
+The tier table, the task-to-tier matrix and the effort rules are in ORCHESTRATOR.md; don't keep a copy here. In Claude Code:
+- pass `model` by family alias (`haiku`, `sonnet`), never a version id;
+- pass `effort` (`low`, `medium` or `high`; never above `high`), and put the choice in the description, e.g. "Review 6.20 (haiku, medium)".
 
-The tier describes the task, not how important it feels. Pass `model` by family alias (`haiku`, `sonnet`), never a version id.
-
-| Tier | Typical work | Anthropic family |
-|---|---|---|
-| Low | Script execution, data hydration, typos, boilerplate, docs, mechanical renames | Haiku |
-| Medium | Single-file implementation, isolated UI change, standalone helper, re-verifying a narrow, already-specified fix | Haiku if fully specified, one file, with a mechanical check; otherwise Sonnet |
-| High | Multi-file refactor, core logic, schema changes, data pipelines, state machines, adversarial QA of any of these | Sonnet |
-| Escalated | Shown to exceed High (ORCHESTRATOR.md §1a) | Opus, **only with the owner's yes for that one task** |
-
-Other providers (when a non-Claude orchestrator is driving): Light = Gemini Flash Lite / GPT Luna, Standard = Gemini Flash / GPT Terra, Heavy = Gemini Pro / GPT Sol. Heavy families are never assigned by tier.
-
-- Cheapest family that can do the task reliably. Use Sonnet when it needs design judgment, touches state or points logic, or parses untrusted input.
-- Escalate on evidence: if a lighter family fails verification for a capability reason (not a bad brief), rerun one family up.
+Under another tool, use its equivalent settings. If the role types aren't available, use a generic agent and open the brief with the role text from the matching file in `.claude/agents/`.
 
 ## 3. Write the brief
 
@@ -46,7 +36,7 @@ Every brief has these parts, in this order (templates in [templates.md](template
 5. **Constraints** beyond `AGENTS.md`: worktree, no build while the dev server runs, no new dependencies, read-only areas.
 6. **Verification:** the exact checks and the concrete evidence to report (numbers, observed text, output excerpts), including runtime steps where behaviour changed. Prefer checks over all the data to samples.
 7. **Report format:** what changed, evidence per criterion, check output verbatim, and what it could **not** verify. Ask for honesty over a clean result.
-8. **Budget:** proportionate tool calls; batch checks.
+8. **Budget:** a number of tool calls, then report what was covered and what wasn't. About 40 for QA Pass 1, 20 for a narrow re-verification or a review, and proportionate for implementation. Batch checks into one command where possible.
 
 Before sending, verify every factual claim in your own brief against the repo (file, function and line names). A brief once put `toFinitePoints` in `armyIO.ts` when it lives in `unitUtils.ts`.
 
