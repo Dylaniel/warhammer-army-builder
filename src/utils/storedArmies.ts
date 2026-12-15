@@ -242,6 +242,6 @@ export const saveArmiesToStorage = (storage: Storage, armies: Army[]): string | 
     return null;
   } catch (error) {
     console.error('Failed to save armies to localStorage:', error);
-    return 'Your armies could not be saved to this browser (storage may be full or blocked). Changes will be lost when you close the page; export your armies to keep them.';
+    return 'Your armies could not be saved to this browser (storage may be full or blocked).';
   }
 };
