@@ -20,7 +20,7 @@ The rules (which gate applies, one revision round, nothing merges over a BLOCK) 
 ## 2. Before the reviewer
 
 - Check the implementer's report yourself first (`orchestrator-brief` §5): diff stat against scope, `tsc`, lint.
-- Push the branch so CI runs on the tip (`git push -u origin <branch>`), and check it: `node .claude/skills/orchestrator-merge/scripts/of-git.mjs ci <branch>` once task 7.7c has merged, or the `curl` in `.agents/RUNBOOK.md` (CI) until then.
+- Push the branch so CI runs on the tip (`git push -u origin <branch>`), and check it: `node .claude/skills/orchestrator-merge/scripts/of-git.mjs ci <branch>` (exit 0 only when the latest run succeeded on the exact tip).
 - If `.agents/`, `tasks/` or `.claude/` changed on `main` since the branch was cut, merge `main` into the branch first, so the reviewer reads current rules.
 
 ## 3. Brief a fresh reviewer

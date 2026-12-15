@@ -47,6 +47,12 @@ Imports the target repo's own `src/utils/armyIO.ts` and `unitUtils.ts`, builds a
 
 Scans the `.cat` and `.gst` files for `selectionEntry`, `selectionEntryGroup` and `entryLink` elements whose `id` or `targetId` equals the id, or whose name contains the text (case-insensitive). Per hit: `file:line`, kind, name, id and `targetId`, then constraints (`min=1 selections@parent`), `defaultSelectionEntryId`, `defaultAmount`, modifiers, and direct children (with `[min..max]`). `--max` caps hits shown (default 20); the total is always printed. A dangling id gives `0 hit(s)` plus a note of how many elements name it as a default. About 2-3 s.
 
+## Reading the results
+
+- `integrity.mjs` switches the wargear checks off when no unit has wargear fields. If you expect them (data from 6.9a on), check its `wargear fields present: groups=… names=… unitMax=…` line: `false` there means the fields are missing, which a parser regression would also cause.
+- `import-roundtrip.ts` exits 0 when units import, even if fields were lost. Read the lost-fields list yourself: exit 0 does not mean lossless.
+- `repro-check.mjs` cleans its `data-audit-repro-*` folder in `os.tmpdir()` only on success. After a failed run, delete it by hand (or pass `--keep` to keep it on purpose for inspection).
+
 ## Measurement pitfalls
 
 - Check all the data, never a sample. A spot check of a few units has missed whole classes of problems.

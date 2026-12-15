@@ -8,14 +8,14 @@ user-invocable: false
 
 The rules (merge only after the gate, QA where required and green CI; never force-push; no asking permission to merge) are in `.agents/ORCHESTRATOR.md`. This skill is the procedure.
 
-**Scripts** (task 7.7c, in `scripts/`). Until they merge, do the steps by hand. `of-git.mjs` has these subcommands:
+**Scripts** (`scripts/of-git.mjs`). Use them instead of typing the steps; the manual steps below are the fallback and the spec. Subcommands:
 - `ci`: CI status of a branch's tip.
 - `status`: open branches, worktrees, and which branches need `main` merged in.
 - `merge`: the whole merge sequence.
 - `sync`: merge `main` into open branches.
 - `archive`: moves a task from `tasks.md` into the archive.
 
-Run `node .claude/skills/orchestrator-merge/scripts/of-git.mjs <subcommand> --help` for usage.
+Run `node .claude/skills/orchestrator-merge/scripts/of-git.mjs --help` for usage. `merge` refuses a stale local branch, deletes the remote branch only once it is contained in the pushed merge, and never runs a reset; read its summary, and act on any PROBLEM line. `sync` uses only the `[Model: …]` line of its message file.
 
 ## 1. Preconditions
 

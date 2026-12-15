@@ -8,7 +8,7 @@ user-invocable: false
 
 The rules are in `.agents/ORCHESTRATOR.md` §2 and §5: one branch per task, the single-checkout constraint, no two agents on the same files, and agents that commit get separate worktrees. This skill is the procedure.
 
-**Script** (from task 7.7c): `node .claude/skills/orchestrator-worktree/scripts/worktree.mjs add|detach|remove ...`. Run it with `--help` for usage. Until 7.7c merges, do the steps by hand.
+**Script:** `node .claude/skills/orchestrator-worktree/scripts/worktree.mjs add|detach|remove ...` (`--help` for usage). It makes the junctions with `fs.symlinkSync`, checks status stays clean, refuses dirty worktrees and the main checkout, and removes junctions before the worktree. The manual steps below are the fallback.
 
 ## Layout
 
