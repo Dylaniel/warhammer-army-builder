@@ -3,6 +3,8 @@ paths:
   - "src/utils/storedArmies.ts"
   - "src/utils/unitNormalize.ts"
   - "src/utils/armyUnitIds.ts"
+  - "src/utils/saveOutcome.ts"
+  - "src/utils/storageUsage.ts"
   - "src/utils/subFactions.ts"
   - "src/components/OpenForgeApp.tsx"
   - "src/components/OpenForgeTab.tsx"
@@ -27,5 +29,8 @@ Saved armies are the user's data. A load or save bug can destroy it. Task 6.19 w
 - **Skip identical writes.** `saveArmiesToStorage` compares the JSON with storage first. This stops cross-tab event ping-pong.
 - **Cross-tab.** The `storage` listener in `OpenForgeApp` ignores the event's value and calls `loadArmiesFromStorage(localStorage)` again, then bumps `replaceToken`. `useArmyViewState` closes the army view or edit modal with a notice, since indexes may point at other armies.
 - **Save errors reach the user.** `saveArmiesToStorage` returns a message instead of throwing (quota, blocked storage); `OpenForgeApp` shows it in a `DismissibleNotice`. Never swallow a failed save.
+- **A refused save is undone** (task 6.20). The save effect calls `runSave` (`saveOutcome.ts`), which tracks the last list that was really saved. On failure it returns `reverted` with that list and a message saying the change was undone; the effect puts it back with `setArmies`. The re-run with the reverted list is `skipped`: no write at all, so it can't loop or overwrite another tab's newer save. A load (start or cross-tab) resets the tracker (`trackerAfterLoad`). The warning clears only on a later successful save or a dismiss.
+- **Early warning.** After a successful save, `storageUsage.ts` estimates use as key plus value lengths over every key. At 80% of `ESTIMATED_STORAGE_LIMIT_CHARS` (5,000,000, a conservative estimate; browsers don't report the real limit) a dismissible notice asks the user to export or delete. Keep this logic pure and in utils.
 - **Pure load.** `parseStoredArmies` never throws and does no I/O. Keep it that way so it can be tested on hostile text.
+- **Tests** use `src/utils/fakeStorage.ts` (records writes; `failSet`, and `quota` to throw like a full browser), never the real `localStorage`.
 - **Shape changes.** A new `Unit` or `Army` field must survive `sanitizeArmy`; check `normalizeStoredUnit` and the import path (`.claude/rules/army-import.md`) too.
