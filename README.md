@@ -18,7 +18,8 @@ Then open [http://localhost:3000](http://localhost:3000). The UI is designed aro
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint with Prettier (auto-fix) |
-| `npm run parse:bsdata` | Regenerate unit data from BattleScribe catalogues (see `src/data/README.md`) |
+| `npm run parse:bsdata` | Regenerate unit data from BattleScribe catalogues (see `scripts/README.md`) |
+| `npm test` | Unit tests (Vitest) |
 
 ## Stack
 
