@@ -111,6 +111,12 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **7.2 PR enforcement on `main`** *(needs the owner: install the GitHub CLI and sign in)*
   - Protect `main`: require a pull request, require the 7.1 check (`CI / check`), block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
 
+- [/] **7.7 Agent skills** *(owner request 2026-12-14; project tasks paused until this is done)*
+  - Move the procedures in `.agents/ORCHESTRATOR.md` into skills, and add the reusable checks agents kept rebuilding. Skills live in `.claude/skills/<name>/SKILL.md` (Claude Code doesn't find skills one folder deeper), with the audience as a name prefix: `orchestrator-`, `reviewer-`, `qa-`, none when two or more roles use it. Folders don't restrict access: each agent definition preloads its role's skills with `skills:`, and agents that shouldn't load others lose the Skill tool. ORCHESTRATOR.md keeps every rule that must always hold and points to the skill for the steps.
+  - Docs only (orchestrator): `orchestrator-brief`, `orchestrator-review-gate`, `orchestrator-qa-loop`, `orchestrator-merge`, `orchestrator-worktree`, `reviewer-checklist`.
+  - With scripts (implementer, then review): **7.7a** `data-audit` (data integrity, per-unit diff, parser reproducibility, import round trip, BSData lookup); **7.7b** `qa-browser-harness` (storage snapshot and restore, seeding, file picks, download capture, storage-full stub); **7.7c** scripts for `orchestrator-merge` and `orchestrator-worktree` (CI check, branch status, merge, sync, archive, worktree setup).
+  - Done when: a fresh agent of each role sees and can load its skills, and ORCHESTRATOR.md no longer holds step-by-step procedures.
+
 ---
 
 ## Parking Lot
