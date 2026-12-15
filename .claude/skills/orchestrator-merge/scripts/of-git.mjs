@@ -18,10 +18,14 @@ const USAGE = `Usage: node of-git.mjs <subcommand> [options]   (every subcommand
       main must be merged in) and every worktree with uncommitted changes.
   merge <branch> --message-file <file> [--skip-ci "<reason>"] [--no-build] [--check-cmd "<cmd>"]...
       CI check, git merge --no-ff -F <file>, checks (default: tsc, lint, build), push, delete branch.
-      Refuses if the message's last line is not "[Model: ...]" or the tree is dirty.
+      Refuses if the message's last line is not "[Model: ...]", the tree is dirty, or local <branch>
+      differs from origin/<branch> (always checked, also with --skip-ci). The remote branch is only
+      deleted if origin/<branch> is contained in the pushed merge; otherwise a PROBLEM line is printed.
       Never runs git reset: on failure it prints the undo command.
   sync <branch>... --message-file <file>
       Merge origin/main into each branch (in its worktree, or a temporary one) and push it.
+      NOTE: only the final "[Model: ...]" line of --message-file is used; the subject is always
+      "Merge origin/main into <branch>" and any other text in the file is ignored.
   archive --id <task id> --index-row-file <f> --entry-file <f> [--dry-run]
       Move a task block out of tasks/tasks.md into tasks/TASKS_ARCHIVE.md (index row + entry).
       Never commits. --dry-run prints a unified diff and writes nothing.
@@ -32,6 +36,11 @@ const fail = (msg) => {
   throw new Fail(msg);
 };
 const out = (s = '') => process.stdout.write(s + '\n');
+function checkBranchName(name) {
+  if (!name) fail('A branch name is required');
+  if (name.startsWith('-')) fail(`Refusing: branch name ${JSON.stringify(name)} starts with "-" and would be parsed as a git option.`);
+  return name;
+}
 
 // ---------- args ----------
 function parseArgs(argv) {
@@ -92,8 +101,8 @@ function readModelLine(file) {
   const text = fs.readFileSync(file, 'utf8');
   const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
   const last = lines[lines.length - 1];
-  if (!last || !last.startsWith('[Model:')) fail(`Refusing: the last non-empty line of ${file} must start with "[Model:" (found: ${last ? JSON.stringify(last) : 'an empty file'}).`);
-  return last;
+  if (!last || !/^\[Model: .+\]$/.test(last.trim())) fail(`Refusing: the last non-empty line of ${file} must be exactly "[Model: <name>]" (found: ${last ? JSON.stringify(last) : 'an empty file'}).`);
+  return last.trim();
 }
 
 // ---------- ci ----------
@@ -105,6 +114,7 @@ function ownerRepo(repo) {
 }
 
 async function ciCheck(repo, branch, ciJson, { quiet = false } = {}) {
+  checkBranchName(branch);
   const say = quiet ? () => {} : out;
   git(repo, ['fetch', '--prune', 'origin']);
   const tipRes = git(repo, ['rev-parse', '--verify', '--quiet', `origin/${branch}`], { allowFail: true });
@@ -205,6 +215,7 @@ function runCheck(repo, cmd) {
 
 async function cmdMerge(repo, branch, opts) {
   if (!branch) fail('merge needs a branch name');
+  checkBranchName(branch);
   readModelLine(opts['message-file']);
   const messageFile = path.resolve(opts['message-file']);
   const dirty = dirtyLines(repo);
@@ -216,8 +227,8 @@ async function cmdMerge(repo, branch, opts) {
   const hasRemote = refExists(repo, `refs/remotes/origin/${branch}`);
   if (!hasLocal && !hasRemote) fail(`Branch ${branch} not found locally or on origin.`);
   const ref = hasLocal ? branch : `origin/${branch}`;
-  if (hasLocal && hasRemote && !opts['skip-ci'] && g(repo, ['rev-parse', branch]) !== g(repo, ['rev-parse', `origin/${branch}`])) {
-    fail(`Refusing: local ${branch} differs from origin/${branch}. Push the branch tip first so CI covers what you merge.`);
+  if (hasLocal && hasRemote && g(repo, ['rev-parse', branch]) !== g(repo, ['rev-parse', `origin/${branch}`])) {
+    fail(`Refusing: local ${branch} differs from origin/${branch} (behind, ahead or diverged). Push or reset it so local and remote agree before merging.`);
   }
 
   // Where does main live?
@@ -225,6 +236,7 @@ async function cmdMerge(repo, branch, opts) {
   const mainWt = wts.find((w) => w.branch === 'main');
   const here = norm(g(repo, ['rev-parse', '--show-toplevel']));
   let mode;
+  let restoreTo = null;
   if (mainWt && norm(mainWt.path) === here) {
     mode = 'in-place';
     const ahead = Number(g(repo, ['rev-list', '--count', 'origin/main..main']));
@@ -234,18 +246,36 @@ async function cmdMerge(repo, branch, opts) {
   } else {
     mode = 'detached';
     out(mainWt ? `main is checked out in another worktree (${mainWt.path}): working on a detached origin/main here and pushing HEAD:main.` : 'main is not checked out here: working on a detached origin/main and pushing HEAD:main.');
+    const sym = git(repo, ['symbolic-ref', '-q', '--short', 'HEAD'], { allowFail: true });
+    restoreTo = sym.status === 0 && sym.stdout ? sym.stdout : g(repo, ['rev-parse', 'HEAD']);
     git(repo, ['checkout', '--detach', 'origin/main']);
   }
+  // Before the merge commit exists, put the checkout back where it started on any refusal.
+  const restore = () => {
+    if (!restoreTo) return '';
+    const r = git(repo, ['checkout', restoreTo], { allowFail: true });
+    return r.status === 0 ? ` (checkout restored to ${restoreTo})` : ` (WARNING: the checkout is still detached at origin/main; return with: git checkout ${restoreTo})`;
+  };
 
   // 1. CI
   if (opts['skip-ci']) out(`CI check SKIPPED. Reason: ${opts['skip-ci']}`);
-  else if (!(await ciCheck(repo, branch, opts['ci-json']))) fail(`Refusing: CI is not green on the current tip of ${branch}.`);
+  else {
+    let ciOk = false;
+    try {
+      ciOk = await ciCheck(repo, branch, opts['ci-json']);
+    } catch (e) {
+      if (e instanceof Fail) e.message += restore();
+      else restore();
+      throw e;
+    }
+    if (!ciOk) fail(`Refusing: CI is not green on the current tip of ${branch}.${restore()}`);
+  }
 
   // 2. merge
   const m = git(repo, ['merge', '--no-ff', '-F', messageFile, ref], { allowFail: true });
   if (m.status !== 0) {
     const ab = git(repo, ['merge', '--abort'], { allowFail: true });
-    fail(`Merge of ${ref} conflicted or failed; ran git merge --abort (exit ${ab.status}). No merge commit was made.\n${tail(m.stdout + '\n' + m.stderr)}`);
+    fail(`Merge of ${ref} conflicted or failed; ran git merge --abort (exit ${ab.status}). No merge commit was made.${restore()}\n${tail(m.stdout + '\n' + m.stderr)}`);
   }
   const mergeSha = g(repo, ['rev-parse', 'HEAD']);
   out(`Merge commit created locally: ${mergeSha}`);
@@ -283,9 +313,18 @@ async function cmdMerge(repo, branch, opts) {
   const deleted = [];
   const problems = [];
   if (git(repo, ['ls-remote', '--exit-code', '--heads', 'origin', branch], { allowFail: true }).status === 0) {
-    const d = git(repo, ['push', 'origin', '--delete', branch], { allowFail: true });
-    if (d.status === 0) deleted.push(`origin/${branch}`);
-    else problems.push(`remote delete failed: ${d.stderr}`);
+    // Never lose commits: re-fetch, and only delete if the remote branch is contained in what we pushed.
+    const fe = git(repo, ['fetch', 'origin'], { allowFail: true });
+    const anc = fe.status === 0 && refExists(repo, `refs/remotes/origin/${branch}`)
+      ? git(repo, ['merge-base', '--is-ancestor', `refs/remotes/origin/${branch}`, mergeSha], { allowFail: true }).status
+      : -1;
+    if (anc === 0) {
+      const d = git(repo, ['push', 'origin', '--delete', branch], { allowFail: true });
+      if (d.status === 0) deleted.push(`origin/${branch}`);
+      else problems.push(`remote delete failed: ${d.stderr}`);
+    } else {
+      problems.push(`origin/${branch} was NOT deleted: it is not contained in the pushed merge ${mergeSha} (it has commits that were not merged, or its state could not be verified). Inspect it before deleting.`);
+    }
   }
   if (hasLocal) {
     const holder = worktrees(repo).find((w) => w.branch === branch);
@@ -322,6 +361,7 @@ async function cmdMerge(repo, branch, opts) {
 // ---------- sync ----------
 function cmdSync(repo, branches, opts) {
   if (!branches.length) fail('sync needs at least one branch');
+  branches.forEach(checkBranchName);
   const modelLine = readModelLine(opts['message-file']);
   git(repo, ['fetch', '--prune', 'origin']);
   const message = `Merge origin/main into branch\n\n${modelLine}\n`;
@@ -510,6 +550,7 @@ async function main() {
   switch (sub) {
     case 'ci': {
       if (!pos[0]) fail('ci needs a branch name');
+      checkBranchName(pos[0]);
       if (!(await ciCheck(repo, pos[0], opts['ci-json']))) process.exitCode = 1;
       break;
     }

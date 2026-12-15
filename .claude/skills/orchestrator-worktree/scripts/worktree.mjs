@@ -68,8 +68,11 @@ const isLink = (p) => {
 const LINKS = ['node_modules', 'raw-data'];
 
 function junction(link, target) {
-  const r = spawnSync('cmd', ['/c', 'mklink', '/J', link.replace(/\//g, '\\'), target.replace(/\//g, '\\')], { encoding: 'utf8' });
-  if (r.status !== 0) fail(`mklink /J failed for ${link} -> ${target}\n${(r.stdout || '') + (r.stderr || '')}`);
+  try {
+    fs.symlinkSync(path.resolve(target), path.resolve(link), 'junction');
+  } catch (e) {
+    fail(`Creating the junction ${link} -> ${target} failed: ${e.message}`);
+  }
 }
 function removeJunction(link) {
   // rmdir without /S removes only the link, never the target's contents.
@@ -80,6 +83,7 @@ function removeJunction(link) {
 function cmdAdd(pos, opts) {
   const [wtPathArg, branch] = pos;
   if (!wtPathArg || !branch) fail('add needs <path> <branch>');
+  for (const n of [branch, opts.from]) if (n && n.startsWith('-')) fail(`Refusing: ${JSON.stringify(n)} starts with "-" and would be parsed as a git option.`);
   const repoArg = path.resolve(opts.repo || process.cwd());
   const wts = worktrees(repoArg);
   const main = wts[0].path; // the first entry is always the main checkout
@@ -115,6 +119,9 @@ function cmdDetach(pos) {
   if (!pos[0]) fail('detach needs <path>');
   const wtPath = path.resolve(pos[0]);
   if (!fs.existsSync(wtPath)) fail(`${wtPath} does not exist`);
+  const wts = worktrees(wtPath);
+  if (norm(wts[0].path) === norm(wtPath)) fail('Refusing: that is the main checkout.');
+  if (!wts.some((w) => norm(w.path) === norm(wtPath))) fail(`${wtPath} is not a registered worktree.`);
   const d = dirty(wtPath);
   if (d.length) fail(`Refusing: ${wtPath} has uncommitted changes:\n${d.slice(0, 10).join('\n')}`);
   git(wtPath, ['checkout', '--detach']);
