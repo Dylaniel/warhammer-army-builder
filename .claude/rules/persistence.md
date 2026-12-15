@@ -1,0 +1,31 @@
+---
+paths:
+  - "src/utils/storedArmies.ts"
+  - "src/utils/unitNormalize.ts"
+  - "src/utils/armyUnitIds.ts"
+  - "src/utils/subFactions.ts"
+  - "src/components/OpenForgeApp.tsx"
+  - "src/components/OpenForgeTab.tsx"
+  - "src/components/ProfileTab.tsx"
+  - "src/components/ThemeContext.tsx"
+  - "src/components/DismissibleNotice.tsx"
+  - "src/hooks/useArmyViewState.ts"
+  - "src/types/army.ts"
+---
+# Saved armies: storage rules
+
+Saved armies are the user's data. A load or save bug can destroy it. Task 6.19 will change how units are stored (references, still `localStorage`); see `tasks/designs/6.19-stored-army-references.md`. These rules describe the code today.
+
+- **Keys.** Armies are `localStorage['armies']` (`ARMIES_KEY`). The `theme` key belongs to `ThemeContext` alone. Backups use keys starting `armies-unreadable-backup` (`ARMIES_BACKUP_PREFIX`).
+- **One gateway.** Read and write armies only through `loadArmiesFromStorage` and `saveArmiesToStorage`. Never call `localStorage` for armies in a component.
+- **SSR guard.** Wrap every `localStorage` use in `typeof window !== 'undefined'` inside an effect (`OpenForgeApp`, `ThemeContext`).
+- **Load before save.** The save effect in `OpenForgeApp` waits for `isLoaded`, which must stay state, not a ref (task 6.14: the initial `[]` overwrote stored data). Set it in the load effect, right after `applyLoaded`.
+- **Back up before any lossy change.** `loadArmiesFromStorage` copies the raw text to a new backup key before the trimmed list can be saved, and shows `notice`. Lossy means dropped or defaulted data (`noteLoss` in `storedArmies.ts`). Never overwrite a backup; an identical one is reused (`findBackupKey`, `newBackupKey`).
+- **Lossless repairs stay silent** (task 6.16): legacy chapter migration (`migrateLegacyArmy`), re-id'd duplicates (`ensureUniqueUnitIds`), raised counts and recalculated prices (`normalizeStoredUnit`). Do not count these with `noteLoss`; no backup, no notice.
+- **`saveBlocked`.** If the backup (or the read) fails, `loadArmiesFromStorage` returns `saveBlocked: true` and leaves storage untouched. The save effect must not write while it is set.
+- **Keep unknown fields.** `sanitizeArmy` starts from the stored record, so extra army fields survive. Units are kept whole. Do not rebuild armies from a fixed field list.
+- **Skip identical writes.** `saveArmiesToStorage` compares the JSON with storage first. This stops cross-tab event ping-pong.
+- **Cross-tab.** The `storage` listener in `OpenForgeApp` ignores the event's value and calls `loadArmiesFromStorage(localStorage)` again, then bumps `replaceToken`. `useArmyViewState` closes the army view or edit modal with a notice, since indexes may point at other armies.
+- **Save errors reach the user.** `saveArmiesToStorage` returns a message instead of throwing (quota, blocked storage); `OpenForgeApp` shows it in a `DismissibleNotice`. Never swallow a failed save.
+- **Pure load.** `parseStoredArmies` never throws and does no I/O. Keep it that way so it can be tested on hostile text.
+- **Shape changes.** A new `Unit` or `Army` field must survive `sanitizeArmy`; check `normalizeStoredUnit` and the import path (`.claude/rules/army-import.md`) too.

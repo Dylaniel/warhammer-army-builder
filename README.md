@@ -29,17 +29,18 @@ Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.
 | Path | Contents |
 |---|---|
 | `src/app/` | Next.js entry (`layout.tsx`, `page.tsx`) |
-| `src/components/` | UI: `OpenForgeApp` (shell and tabs), `OpenForgeTab` (army list), `ArmyDetailTab`, `UnitDetailTab`, `BattleModeTab`, modals, reference and profile tabs |
-| `src/hooks/`, `src/utils/`, `src/types/` | Data loading, business logic (points, composition, validation), and the shared types in `army.ts` |
+| `src/components/` | UI: `OpenForgeApp` (shell and tabs), `OpenForgeTab` (army list), `ArmyDetailTab`, `UnitDetailTab`, `BattleModeTab`, modals, reference and profile tabs. See its README |
+| `src/hooks/`, `src/utils/`, `src/types/` | Data loading, business logic (points, composition, storage, import and export), and the shared types in `army.ts`. See `src/utils/README.md` |
 | `src/data/` | Faction unit data and detachments; read its README first |
 | `scripts/` | Data pipeline scripts |
 | `tasks/` | `tasks.md` (open work and decisions) and `TASKS_ARCHIVE.md` (completed work) |
 | `.agents/` | `AGENTS.md` (engineering rules for every agent), `ORCHESTRATOR.md` (the orchestrator's role and policy), `RUNBOOK.md` (running and testing the app), `TABLETOP_RULES.md` (10th edition domain rules) |
+| `.claude/` | Claude Code configuration: agent roles (`agents/`), procedures as skills (`skills/`), and rules that load when matching files are opened (`rules/`) |
 | `docs/archive/` | Superseded planning documents, kept for history |
 
 ## Working on this repo
 
-AI agents start with `CLAUDE.md`, which says which guide applies to them. Contributors should read `.agents/AGENTS.md` before changing anything, and `tasks/tasks.md` for what is in flight.
+AI agents start with `CLAUDE.md`, which says which guide applies to them. Contributors should read `.agents/AGENTS.md` before changing anything, the `README.md` of each folder they change, and `tasks/tasks.md` for what is in flight. A folder's `CLAUDE.md` only imports its README, so agents get it automatically.
 
 ## Licence
 

@@ -60,6 +60,8 @@ If a check fails after the merge commit, the merge is local only. Fix forward th
 
 ## 3. Archive
 
+If this merge completes a full task (6.xy, 7.xy; for lettered parts, the last part), run `orchestrator-doc-sync` first. Its commit comes before the archive commit, and the archive entry gets its `Docs:` line.
+
 All of this is docs, so commit it directly to `main`.
 
 1. **Extract first.** From the task's `tasks.md` block and its gate and QA reports, pull out:

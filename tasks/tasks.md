@@ -111,6 +111,25 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **7.2 PR enforcement on `main`** *(needs the owner: install the GitHub CLI and sign in)*
   - Protect `main`: require a pull request, require the 7.1 check (`CI / check`), block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
 
+- [ ] **7.8 Parser docs next to the parser** *(docs; after 6.9a merges, because 6.9a edits `src/data/README.md`)*
+  - Split `src/data/README.md`: it keeps what the data is (files, unit shape, chapter rosters, known data issues), and a new `scripts/README.md` explains how `parse-bsdata.ts` produces it (steps, what it models and what it doesn't, how to check a run with `data-audit`). Then point `scripts/CLAUDE.md` at `@README.md` as well as the data README.
+  - Done when: both READMEs are under ~120 lines, say each fact once, and pass the doc-sync truth check.
+- [ ] **7.9 Doc-check script for `orchestrator-doc-sync`** *(low priority; code, so implementer and review)*
+  - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
+    - `refs`: backticked paths and function names in docs that no longer exist (paths relative to the repo or the doc's folder; history mentions can be allow-listed);
+    - `rules`: `paths:` patterns that match no file;
+    - `map <files>`: which docs cover each changed file (folder README, rules, docs naming it or its exports);
+    - `sizes`: docs over their size target.
+  - A shell prototype of `refs` from the 2026-12-14 audit worked but was noisy on relative paths.
+- [ ] **7.10 Code comments and small gaps found by the doc audit** *(Low tier; touches `src/` and `scripts/`, so review)*
+  - Stale comments:
+    - `scripts/parse-bsdata.ts` header still calls `factions-v3/` a staging folder that the app doesn't use;
+    - the `armyIO.ts` header points to a QuotaExceededError guard in `OpenForgeApp.tsx` that now lives in `saveArmiesToStorage`;
+    - the `resolveModelGroupPoints` comment says it takes the cheapest tier at or above the total, but equal totals keep data order.
+  - Import accepts an army `points` of 0 or below with only a warning, while storage load defaults a negative value to 0 (with a backup and notice on the next load). Import should apply the same rule as load.
+  - Unverified: a hand-edited stored unit with a malformed `pointTiers` entry (e.g. `composition: null`) may throw in the UI, since load checks tiers only for pricing. Check it, and guard it if it throws.
+  - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` and some modal class lists stack conflicting colour classes. Fix only where it's a small change.
+
 ---
 
 ## Parking Lot

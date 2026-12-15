@@ -7,11 +7,13 @@ This document serves as the domain knowledge anchor for all AI agents working on
 ### The Unit Container
 Models move and fight in **Units**. A Unit is a container for one or more Models from a single datasheet.
 - **CRITICAL ARCHITECTURE RULE:** A Unit is a container for Models. A Unit does not have a single flat statline if it contains mixed models. Instead, a Unit contains **Profiles** (e.g., Sergeant, Heavy Weapons Specialist, Standard Troop), and each Profile defines the specific characteristics (M, T, SV, W, LD, OC) for that model type.
-- Example: A "Space Marine Intercessor Squad" is the Unit. It contains 1 "Intercessor Sergeant" Profile and 4 "Intercessor" Profiles. 
+- Example: A "Space Marine Intercessor Squad" is the Unit. It contains 1 "Intercessor Sergeant" Profile and 4 "Intercessor" Profiles.
+- **In the code, a Profile is a model group:** `Unit.modelGroups` in `src/types/army.ts`, each with its own stats and `minQuantity` / `maxQuantity`. The `profiles` field on `Unit` is a deprecated legacy shape; don't build on it.
 
 ### Point Scaling (Tier-Based)
 - **CRITICAL POINT RULE:** In 10th Edition, points are **strictly tier-based by total squad size** (e.g., 5 models cost 90 pts, 10 models cost 180 pts). Points are **NEVER** calculated on a per-model basis (e.g., you cannot buy 6 models for 108 pts).
 - Wargear options are generally free and included in the tier cost.
+- **Minimum size:** a unit is never fielded below its smallest configuration, and never with 0 models (owner decision, task 6.15). The app enforces this as the smallest tier's model count.
 
 ## 2. Datasheet Anatomy
 
@@ -64,6 +66,6 @@ The game is played in Battle Rounds, each consisting of player turns. A turn is 
 
 ## Summary Mandate for AI Agents
 When defining game logic or schemas:
-1. Always map a Unit as a parent container of Profiles.
+1. Always map a Unit as a parent container of Profiles (`modelGroups` in code).
 2. Ensure point calculations strictly follow tier brackets based on the total model count (sum of all profiles).
 3. Do not invent rules; rely on verbatim text.

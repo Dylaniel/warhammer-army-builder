@@ -16,6 +16,7 @@ You never modify files, commit, push or merge.
 
 ## What to check
 
+0. **Open what changed.** Read each changed file with the Read tool (at least the changed parts), not only `git diff`. That loads its folder `README.md` and any `.claude/rules/` file that covers it, which hold the rules the change must keep. A change that makes a README in a changed folder untrue without fixing it is a low finding (AGENTS.md §0).
 1. **Acceptance criteria.** Trace each one to `file:line`. Mark it "met" only if you found the code that meets it, and say what you checked.
 2. **`AGENTS.md` rules:**
    - no `any`;

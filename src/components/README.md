@@ -1,0 +1,101 @@
+# src/components: UI rules and map
+
+Components render only. Business logic (points, validation, unit lookups, import and storage) lives in `src/utils/` (see its README).
+
+## Structure and state flow
+
+`src/app/layout.tsx` wraps the page in `ThemeProvider` (`ThemeContext.tsx`). `src/app/page.tsx` renders `OpenForgeApp`.
+
+```
+OpenForgeApp          owns armies state, load/save effects, active tab, notices
+  Header, BottomNavigation (tabs: reference | openForge | profile)
+  ReferenceTab        static rules text, no props
+  ProfileTab          theme toggle, "Clear All Armies" (calls setArmies)
+  OpenForgeTab        army list; owns the New modal flag
+    useArmyViewState  which army is viewed (index) or edited (object)
+    NewArmyModal      create + import (rendered in the list screen)
+    EditArmyModal     opened from a list card
+    ArmyDetailTab     one army (replaces the list while viewing)
+      EditArmyModal   opened from ArmyHeaderCard
+      UnitDetailTab   one unit (replaces the army screen)
+      BattleModeTab   read-only rules by phase (replaces the army screen)
+```
+
+- Army state lives only in `OpenForgeApp` (`armies`, `setArmies`). It is passed down as props. There is no army store or context.
+- `OpenForgeTab` gets `armies`, `setArmies` and `replaceToken` (bumped when another browser tab replaced the stored list). It gives `ArmyDetailTab` an `onArmyUpdate(update)` that applies a functional updater to the viewed army.
+- `ArmyDetailTab` gives `UnitDetailTab` an `onUpdate(update)`, resolved by unit id. The open unit is kept as an id and re-derived from the latest army each render, so it never goes stale.
+- Always update with functional updaters (`(prev) => next`), so several quick clicks all apply.
+- `useArmyViewState(armies, replaceToken)` returns `viewingArmyIndex`, `editingArmy`, `notice` and their setters. It closes the detail view or edit modal, with a notice, if the list changes under them.
+- Screens are swapped by early returns, not routes: list, then army, then unit or Battle Mode. `Back` buttons clear the matching state.
+- `useFactionUnits` (in `src/hooks/`) loads the faction roster for the unit picker in `ArmyDetailTab`.
+
+## Component map
+
+| Screen | Component | Renders | Rendered by |
+|---|---|---|---|
+| Shell | `OpenForgeApp` | 390x844 phone frame, grid rows, active tab, save/load notices | `app/page.tsx` |
+| Shell | `Header` | title bar | `OpenForgeApp` |
+| Shell | `BottomNavigation` | three tab buttons | `OpenForgeApp` |
+| Shell | `ThemeContext` | `ThemeProvider`, `useTheme` | `app/layout.tsx` |
+| Shell | `DismissibleNotice` | red dismissible `role="alert"` message | `OpenForgeApp`, `OpenForgeTab` |
+| Reference | `ReferenceTab` | collapsible rules cheat sheet | `OpenForgeApp` |
+| Profile | `ProfileTab` | theme switch, clear-all with confirm | `OpenForgeApp` |
+| List | `OpenForgeTab` | Create button, `ArmyCard` (unexported helper), modals | `OpenForgeApp` |
+| Modals | `NewArmyModal` | create form, import-from-JSON panel (inline card, not an overlay) | `OpenForgeTab` |
+| Modals | `EditArmyModal` | edit form in a fixed overlay | `OpenForgeTab`, `ArmyDetailTab` |
+| Modals | `FactionSelects` | faction, sub-faction, detachment selects | `NewArmyModal`, `EditArmyModal` |
+| Modals | `ImportFileControl` | `.json` file picker for the import box | `NewArmyModal` |
+| Army | `ArmyDetailTab` | the army screen, unit add/delete/duplicate/warlord handlers | `OpenForgeTab` |
+| Army | `ArmyTopBar` | Back, Battle Mode, points badge | `ArmyDetailTab` |
+| Army | `ArmyHeaderCard` | name, faction, detachment, Edit | `ArmyDetailTab` |
+| Army | `ExportArmyControl` | Export JSON (clipboard, textarea fallback) | `ArmyHeaderCard` |
+| Army | `DownloadArmyButton` | Download JSON button | `ExportArmyControl` |
+| Army | `WarlordWarningBanner` | advisory when no Warlord is set | `ArmyDetailTab` |
+| Army | `CategorySection` | one category: its units, the add button, the picker | `ArmyDetailTab` |
+| Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu | `CategorySection` |
+| Army | `AvailableUnitRow` | a pickable unit with price and Add | `CategorySection` |
+| Unit | `UnitDetailTab` | the unit screen, composition handlers | `ArmyDetailTab` |
+| Unit | `UnitStatsCard` | name, stats, weapons | `UnitDetailTab` |
+| Unit | `StatGrid` | six-stat grid | `UnitStatsCard` |
+| Unit | `UnitCompositionSection` | accordion of model counters | `UnitDetailTab` |
+| Unit | `ModelGroupCounter` | one group's [-] count [+] | `UnitCompositionSection` |
+| Unit | `UnitWargearSection` | wargear accordion (placeholder text) | `UnitDetailTab` |
+| Unit | `UnitAbilitiesSection` | abilities accordion | `UnitDetailTab` |
+| Battle | `BattleModeTab` | rules grouped by phase; also exports `useBattleModeRules` | `ArmyDetailTab` |
+
+## UI rules
+
+- **Default exports.** Use `export default function Name`. Small helpers used by one file stay unexported (`ArmyCard` in `OpenForgeTab`). Don't convert existing files. (`BattleModeTab` also has a named hook export.)
+- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-14): `ArmyDetailTab.tsx` 288, `NewArmyModal.tsx` 231, `OpenForgeTab.tsx` 212, `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 158. Don't grow them. Put new sub-components in new files.
+- **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
+- **Styling.** Tailwind utilities only. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and body theme vars).
+- **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
+- **Theme.** Use `dark:` variants (`darkMode: 'class'`; `ThemeProvider` sets `dark` or `light` on `<html>`). Call `useTheme()` only to read or toggle the theme, as `ProfileTab` does. `OpenForgeApp` and `Header` also read it to pick classes. Don't copy that.
+- **Phone shell.** The app is a fixed 390x844 frame (rows: 20px banner, 40px header, content, 64px nav). Content scrolls inside `<main>`. Design for 390px width.
+
+```tsx
+// DO: typed props, logic from utils
+import { getSafeUnitPoints } from '../utils/unitUtils';
+interface Props { unit: Unit; onSelect: () => void }
+export default function ArmyUnitRow({ unit, onSelect }: Props) { /* ... {getSafeUnitPoints(unit)} pts */ }
+
+// DON'T: any props, maths inline, a bare style object for a colour
+export default function Row({ unit }: any) { return <div style={{ color: 'red' }}>{unit.base + 5}</div>; }
+```
+
+## Patterns to reuse
+
+- **Inline errors:** `role="alert"` text under the form: `NewArmyModal` (`importError`), `EditArmyModal` (`error`), `DownloadArmyButton`.
+- **Dismissible notice:** `DismissibleNotice` with `message` and `onDismiss`. Used by `OpenForgeApp` (save and load notices) and `OpenForgeTab` (view-state notice).
+- **⋮ menu:** `ArmyUnitRow`. A button calls `e.stopPropagation()` so the row doesn't open. While open, a `fixed inset-0` overlay closes it, also with `stopPropagation()`. The open id lives in `ArmyDetailTab` (`openMenuId`), so only one menu is open.
+- **Floor and ceiling counters:** `ModelGroupCounter` disables [-] at the group min or `atUnitFloor`, and [+] at the group max or `atUnitCeiling`. `UnitDetailTab` computes the unit-wide flags.
+- **Import file picker:** `ImportFileControl` checks size, reads the file and calls `onText`, which fills the paste box (`importText`) so the user can review it. It never imports by itself.
+- **Download button:** `DownloadArmyButton` (Blob and temporary link). Shows a self-clearing `role="alert"` error on failure. `ExportArmyControl` is the clipboard path.
+- **Warlord banner:** `WarlordWarningBanner` takes a `WarlordStatus` from `getWarlordStatus(army)` and renders nothing when `ok`. Advisory (`role="status"`), never blocks.
+- **Collapsible sections:** `UnitCompositionSection`, `UnitWargearSection` and `UnitAbilitiesSection` share one accordion look.
+
+## Coupling notes
+
+- Anything that writes armies goes through `OpenForgeApp`'s `setArmies` and the storage rules: `.claude/rules/persistence.md`. Components never touch `localStorage` for armies.
+- Counters, composition and points follow `.claude/rules/points-and-unit-size.md`. Use the `unitUtils` helpers, never add your own sums.
+- Import and export UI follows `.claude/rules/army-import.md`. Parsing and validation stay in `armyIO`.

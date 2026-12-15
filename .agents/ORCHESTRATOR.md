@@ -24,12 +24,13 @@ Procedures live in `.claude/skills/<name>/SKILL.md` (owner decision 2026-12-14).
 | `orchestrator-review-gate` | a change comes back: which gate applies, briefing the reviewer, acting on the verdict |
 | `orchestrator-qa-loop` | QA Pass 1 and any fix-and-reverify loop |
 | `orchestrator-merge` | merging, archiving, syncing open branches, ending clean |
+| `orchestrator-doc-sync` | after a full task (6.xy, 7.xy) merges, before archiving it; the full doc audit at the end of each phase or when the owner asks |
 
 Sub-agent skills: `reviewer-checklist` (preloaded into `openforge-reviewer`), `qa-browser-harness` (preloaded into `openforge-qa`), and the shared `data-audit` (named by path in briefs for parser and data work).
 
 - Skills are found only one folder deep, so the audience is a name prefix: `orchestrator-`, `reviewer-`, `qa-`, and no prefix when two or more roles use it.
 - Folders don't restrict access. Each agent definition's `skills:` field preloads its role's skills, and `openforge-implementer` and `openforge-qa` don't get the Skill tool.
-- A new procedure goes into a skill; a new rule goes in this file. Skills with scripts are code: they go through an implementer and the review gate.
+- A new procedure goes into a skill. A new rule goes where `AGENTS.md` §4 puts it: rules for the orchestrator go in this file. Skills with scripts are code: they go through an implementer and the review gate.
 
 ## Session start
 
@@ -71,12 +72,13 @@ Everything else: act, then report. Record every owner decision in the same turn:
 Procedure: `orchestrator-merge`.
 
 1. The review gate passed (§7), QA where required (§6), and CI passed on the branch's pushed tip.
-2. Update `tasks/tasks.md`. If the task is verified, move it to `TASKS_ARCHIVE.md` with its merge and QA record, extracting follow-ups and decisions first.
-3. Run `git diff --cached --name-status` before every commit: an earlier `git mv` or `git rm` stays staged and will ride along with an unrelated commit.
-4. Merge with `--no-ff`, check the type-check, lint or build output, then push.
-5. Push the branch tip before deleting it, then delete it locally and on the remote.
-6. If `.agents/`, `tasks/` or `.claude/` changed, merge `main` into any other open task branch (after any QA running on it finishes, never during).
-7. Never end a session with an unclean working directory: run `git status`, then commit and push anything outstanding.
+2. Once a full task (6.xy, 7.xy) has merged, run the doc sync (`orchestrator-doc-sync`) before archiving it, so the docs covering what it changed are true and any new rule it established is written down.
+3. Update `tasks/tasks.md`. If the task is verified, move it to `TASKS_ARCHIVE.md` with its merge and QA record, extracting follow-ups and decisions first.
+4. Run `git diff --cached --name-status` before every commit: an earlier `git mv` or `git rm` stays staged and will ride along with an unrelated commit.
+5. Merge with `--no-ff`, check the type-check, lint or build output, then push.
+6. Push the branch tip before deleting it, then delete it locally and on the remote.
+7. If `.agents/`, `tasks/` or `.claude/` changed, merge `main` into any other open task branch (after any QA running on it finishes, never during).
+8. Never end a session with an unclean working directory: run `git status`, then commit and push anything outstanding.
 
 ## Git safety
 
