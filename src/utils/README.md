@@ -12,6 +12,7 @@ Business logic lives here, not in components. Components render and call these f
 | `utils/storedArmies.ts` | All reads and writes of `localStorage['armies']`, backups | `loadArmiesFromStorage`, `saveArmiesToStorage`, `parseStoredArmies`, `ARMIES_KEY` |
 | `utils/saveOutcome.ts` | Decides one run of the save effect: saved, skipped, or refused and reverted | `runSave`, `trackerAfterLoad`, `SaveTracker` |
 | `utils/storageUsage.ts` | Estimated `localStorage` use (all keys), the 5M-character limit estimate, the 80% early warning | `getStorageUsage`, `getStorageUsageNotice`, `isStorageNearLimit`, `ESTIMATED_STORAGE_LIMIT_CHARS` |
+| `utils/browserStorage.ts` | The browser's `localStorage` without a crash when it is blocked (reading it throws), and the notice for that | `getBrowserStorage`, `STORAGE_UNAVAILABLE_NOTICE` |
 | `utils/fakeStorage.ts` | Test-only in-memory `Storage` (`failSet`, `quota`, write log); not used by the app | `FakeStorage` |
 | `utils/armyIO.ts` | Export and untrusted import | `serializeArmy`, `parseAndValidateArmyJson`, `MAX_IMPORT_JSON_LENGTH` |
 | `utils/armyFileName.ts` | Safe download file name | `toArmyFileName` |
@@ -38,6 +39,7 @@ Business logic lives here, not in components. Components render and call these f
 - A load that is unreadable or lossy backs up the raw text to a new key before any save, or sets `saveBlocked` (`loadArmiesFromStorage`).
 - `saveArmiesToStorage` never throws and skips a write when the text is identical.
 - A refused save is undone: `runSave` returns the last saved or loaded list (`reverted`), storage keeps its old value, and the re-run with that list is `skipped`, so it writes nothing, keeps the warning and cannot overwrite another tab's newer data. A load resets the tracker (`trackerAfterLoad`).
+- `getBrowserStorage` never throws: it returns `null` when reading `window.localStorage` throws (blocked storage). `OpenForgeApp` then works in memory with `saveBlocked`; `ThemeContext` keeps the default theme.
 - `getStorageUsage` counts key plus value characters over every key. The limit is an estimate (`ESTIMATED_STORAGE_LIMIT_CHARS`), so any notice built on it says so.
 - Unit ids are unique within an army; the first keeps its id (`ensureUniqueUnitIds`, run by load and import).
 - No stored or imported unit is below its minimum size, and its `totalPoints` matches its composition (`normalizeStoredUnit`).
@@ -72,6 +74,6 @@ Business logic lives here, not in components. Components render and call these f
 
 ## Tests
 
-- Every change to logic here ships tests for it (`AGENTS.md` §6); review sends it back without them. Vitest, run with `npm test`. Existing: `storedArmies.test.ts`, `saveOutcome.test.ts`, `storageUsage.test.ts`, `unitUtils.test.ts`, `armyIO.test.ts`, `armyLimits.test.ts`, `armyForm.test.ts`. `fakeStorage.ts` is the shared test fake.
+- Every change to logic here ships tests for it (`AGENTS.md` §6); review sends it back without them. Vitest, run with `npm test`. Existing: `storedArmies.test.ts`, `saveOutcome.test.ts`, `storageUsage.test.ts`, `browserStorage.test.ts`, `unitUtils.test.ts`, `armyIO.test.ts`, `armyLimits.test.ts`, `armyForm.test.ts`. `fakeStorage.ts` is the shared test fake.
 - Tests sit next to the file they cover: `storedArmies.ts` -> `storedArmies.test.ts`, `hooks/useFactionUnits.ts` -> `hooks/useFactionUnits.test.ts`.
 - Test the invariants above at their boundaries: minimum size, tier round-up, non-finite and negative points, unreadable stored text, oversize or hostile import. Pass a `FakeStorage` (`fakeStorage.ts`; set `quota` or `failSet` to refuse writes) to `loadArmiesFromStorage`, `saveArmiesToStorage`, `runSave` and `getStorageUsage`, never the real `localStorage`.
