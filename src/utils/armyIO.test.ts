@@ -72,23 +72,30 @@ const allUnits = (army: Army): Unit[] => [
   ...army.alliedUnits,
 ];
 
+/** Asserts a rejected result whose error message contains `substring`. */
+const expectRejected = (
+  result: ReturnType<typeof parseAndValidateArmyJson>,
+  substring: string
+): void => {
+  expect(result.ok).toBe(false);
+  if (result.ok) throw new Error('expected a rejection');
+  expect(result.error).toContain(substring);
+};
+
 describe('parseAndValidateArmyJson: rejected input', () => {
   it('rejects empty and whitespace-only input', () => {
     for (const input of ['', '   ', '\n\t ']) {
-      const result = parseAndValidateArmyJson(input);
-      expect(result.ok).toBe(false);
+      expectRejected(parseAndValidateArmyJson(input), 'Paste an exported army JSON string');
     }
   });
 
   it('rejects invalid JSON', () => {
-    const result = parseAndValidateArmyJson('{"armyName": ');
-    expect(result.ok).toBe(false);
+    expectRejected(parseAndValidateArmyJson('{"armyName": '), 'not valid JSON');
   });
 
   it('rejects non-objects (array, primitives, null)', () => {
     for (const input of ['[]', '[{"armyName":"x"}]', '42', '"text"', 'true', 'null']) {
-      const result = parseAndValidateArmyJson(input);
-      expect(result.ok).toBe(false);
+      expectRejected(parseAndValidateArmyJson(input), 'Expected a JSON object');
     }
   });
 
@@ -103,11 +110,13 @@ describe('parseAndValidateArmyJson: rejected input', () => {
     }
   });
 
-  it('accepts text exactly at the limit as far as the size check goes', () => {
-    const atLimit = 'x'.repeat(MAX_IMPORT_JSON_LENGTH);
-    const result = parseAndValidateArmyJson(atLimit);
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).not.toContain('too large');
+  it('accepts a valid army whose text is exactly at the limit', () => {
+    // Pad armyName so the exported JSON is exactly MAX_IMPORT_JSON_LENGTH characters.
+    const pad = MAX_IMPORT_JSON_LENGTH - JSON.stringify(makeArmy()).length;
+    const atLimit = JSON.stringify(makeArmy({ armyName: `Test Army${'x'.repeat(pad)}` }));
+    expect(atLimit.length).toBe(MAX_IMPORT_JSON_LENGTH);
+    const army = expectOk(parseAndValidateArmyJson(atLimit));
+    expect(army.armyName).toHaveLength('Test Army'.length + pad);
   });
 
   it('rejects wrong-typed top-level fields', () => {
@@ -171,6 +180,22 @@ describe('parseAndValidateArmyJson: valid armies', () => {
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.warning).toContain('points');
   });
+
+  it('warns, without failing, for points of 0, a fraction, or beyond MAX_SAFE_INTEGER', () => {
+    // Checked against the guard in armyIO.ts: 0 fails `points < 1`, 1.5 is not an integer,
+    // and MAX_SAFE_INTEGER + 1 is above the safe-integer bound.
+    for (const points of [0, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const result = importArmy(makeArmy({ points }));
+      expect(result.ok).toBe(true);
+      if (result.ok) expect(result.warning).toContain(`"points" (${points})`);
+    }
+  });
+
+  it('does not warn about points for a sane whole number', () => {
+    const result = importArmy(makeArmy({ points: 2000 }));
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.warning).toBeUndefined();
+  });
 });
 
 describe('parseAndValidateArmyJson: hostile input', () => {
@@ -180,15 +205,24 @@ describe('parseAndValidateArmyJson: hostile input', () => {
       '"__proto__":{"polluted":true},' +
       '"battleline":[{"id":"u","name":"U","__proto__":{"polluted":true},' +
       '"composition":{"__proto__":3,"constructor":2},' +
-      '"modelGroups":{"__proto__":{"id":"x","minQuantity":1,"maxQuantity":1}}}]}';
+      '"modelGroups":{' +
+      '"__proto__":{"id":"x","name":"X","minQuantity":1,"maxQuantity":1},' +
+      '"constructor":{"id":"y","name":"Y","minQuantity":1,"maxQuantity":1}}}]}';
     const result = parseAndValidateArmyJson(hostile);
     expect(result.ok).toBe(true);
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
     expect((Object.prototype as Record<string, unknown>).polluted).toBeUndefined();
     if (result.ok) {
       const unit = result.army.battleline[0];
-      expect(Object.prototype.hasOwnProperty.call(unit.composition ?? {}, '__proto__')).toBe(false);
-      expect(Object.prototype.hasOwnProperty.call(unit.modelGroups ?? {}, '__proto__')).toBe(false);
+      // A naive `out[key] = value` copy would leave no own "__proto__" key either, so check the
+      // exact own keys and the prototype. The guard keeps both maps as plain objects with no
+      // "__proto__" or "constructor" key.
+      expect(unit.composition).toBeDefined();
+      expect(unit.modelGroups).toBeDefined();
+      expect(Object.keys(unit.composition as Record<string, number>)).toEqual([]);
+      expect(Object.keys(unit.modelGroups as Record<string, ModelGroup>)).toEqual([]);
+      expect(Object.getPrototypeOf(unit.composition)).toBe(Object.prototype);
+      expect(Object.getPrototypeOf(unit.modelGroups)).toBe(Object.prototype);
     }
   });
 
@@ -255,7 +289,8 @@ describe('parseAndValidateArmyJson: hostile input', () => {
     expect(army.battleline[0].totalPoints).toBe(160);
   });
 
-  it('drops malformed nested entries and still imports, with a warning', () => {
+  // The `as never` casts below build entries the Unit type forbids, on purpose, to exercise the importer's guards.
+  it('drops malformed options and weapons and still imports, with a warning', () => {
     const raw = makeArmy({
       battleline: [
         squad('n', {
@@ -269,6 +304,38 @@ describe('parseAndValidateArmyJson: hostile input', () => {
     if (result.ok) {
       expect(result.army.battleline[0].options.map((o) => o.id)).toEqual(['ok']);
       expect(result.army.battleline[0].weapons).toEqual([]);
+      expect(result.warning).toContain('malformed');
+    }
+  });
+
+  // The `as never` casts below build entries the Unit type forbids, on purpose, to exercise the importer's guards.
+  it('drops malformed modelGroups, pointTiers, composition counts and abilities, with a warning', () => {
+    const raw = makeArmy({
+      battleline: [
+        squad('m', {
+          modelGroups: {
+            boss: group('boss', 1, 1),
+            grunt: group('grunt', 4, 9),
+            junk: null,
+          } as never,
+          pointTiers: [
+            { composition: { boss: 1, grunt: 4 }, points: 80 },
+            { composition: { boss: 1, grunt: -1 }, points: 5 },
+            'junk',
+          ] as never,
+          composition: { boss: 1, grunt: 4, extra: 1.5 } as never,
+          abilities: ['Feel No Pain', 42, null, { name: 'no description' }] as never,
+        }),
+      ],
+    });
+    const result = importArmy(raw);
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const unit = result.army.battleline[0];
+      expect(Object.keys(unit.modelGroups ?? {}).sort()).toEqual(['boss', 'grunt']);
+      expect(unit.pointTiers).toEqual([{ composition: { boss: 1, grunt: 4 }, points: 80 }]);
+      expect(unit.composition).toEqual({ boss: 1, grunt: 4 });
+      expect(unit.abilities).toEqual(['Feel No Pain']);
       expect(result.warning).toContain('malformed');
     }
   });
