@@ -140,7 +140,7 @@ git commit -m "stuff"
 
 **Every change that introduces or changes logic ships tests for it, in the same branch** (owner decision 2026-12-15). Logic means pure functions in `src/utils/` and `src/hooks/`, the parser and its helpers in `scripts/`, import and storage handling, and points maths. A change without them doesn't pass review (`ORCHESTRATOR.md` §7). UI-only and docs-only changes are exempt; moving logic out of a component into `src/utils/` is not UI-only.
 
-- **Framework and command:** Vitest (task 7.11 sets it up). `npm test` runs every test once; CI runs it on every push.
+- **Framework and command:** Vitest (config `vitest.config.mts`). `npm test` runs every test once; CI runs it on every push. Details in `.agents/RUNBOOK.md`.
 - **Where:** next to the code they cover, as `<name>.test.ts` in the same folder: `src/utils/unitUtils.ts` is tested by `src/utils/unitUtils.test.ts`. Import `describe`, `it` and `expect` from `vitest`.
 - **What:** the behaviour the change adds or alters, including the edge cases it handles (boundaries such as a unit's minimum size, invalid or hostile input, empty data). A bug fix adds a test that fails without the fix.
 - **How:** fast and deterministic. No browser, network or real `localStorage`: pass a small fake `Storage` to functions that take one (`loadArmiesFromStorage`, `saveArmiesToStorage`). Build inputs in the test, or read a few real units from `src/data/factions-v3/` when the shape matters.

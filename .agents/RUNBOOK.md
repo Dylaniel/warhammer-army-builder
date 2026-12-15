@@ -23,16 +23,20 @@ How to run, check and test the app in this environment. Read it before running t
 
 The dev server, the browser profile and `localStorage` are shared. Two agents driving the browser at once will clobber each other's seeded data. If you might be running alongside another agent: open your own tab, re-check `localStorage` immediately before every assertion, and say in your report that the runtime was shared.
 
-## Type-check, lint and build
+## Type-check, lint, tests and build
 
-- For checking code, prefer `npx tsc --noEmit` and `npx next lint --max-warnings 0`.
+- For checking code, prefer `npx tsc --noEmit`, `npx next lint --max-warnings 0` and `npm test`.
+- **Tests:** `npm test` runs every Vitest test once (`vitest run`, config in `vitest.config.mts`: `src/**/*.test.ts` and `scripts/**/*.test.ts`, node environment, no globals). `npm run test:watch` reruns on change. Vitest needs Node `^22.12` or later; this machine and CI run Node 22.
+- **After changing dependencies,** prove the lockfile installs the way CI does: copy only `package.json` and `package-lock.json` into an empty scratch folder and run `npm ci --ignore-scripts --no-audit --no-fund` there. `npm install` here can pass where CI's `npm ci` fails: in 7.11 it accepted Vitest's optional peer on `@types/node` >= 22 while the project still had `^20`, and CI's `npm ci` refused it (ERESOLVE).
+- **After pulling or merging a dependency change,** run `npm ci` in that checkout before the checks, or `npm test` and `tsc` run against stale `node_modules`.
 - **Don't run `npm run build` while the dev server is running.** They share `.next`, and building corrupts it, giving spurious 500 errors and `ENOENT routes-manifest.json`. If that happens: stop the preview, delete `.next`, and restart the preview.
 - **Lint must be clean:** zero warnings and zero errors. CI fails on any warning (task 7.6).
 
 ## CI
 
-- GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `npx tsc --noEmit`, `npx next lint --max-warnings 0` and `npm run build` on Linux for every push to `main` or a `task-*` branch, and for pull requests to `main`.
-- Any lint warning fails the job, as does any error.
+- GitHub Actions (`.github/workflows/ci.yml`) runs `npm ci`, `npx tsc --noEmit`, `npx next lint --max-warnings 0`, `npm test` and `npm run build` on Linux for every push to `main` or a `task-*` branch, and for pull requests to `main`.
+- Any lint warning fails the job, as does any error or failing test.
+- The job log needs a GitHub sign-in, but step results don't: `curl -s ".../actions/runs/<run id>/jobs"` lists each step's `conclusion`, which is enough to see whether `npm ci`, a check or the build failed.
 - The repository is public, so the result of a branch's latest run can be read without signing in:
   `curl -s "https://api.github.com/repos/Dylaniel/warhammer-army-builder/actions/runs?branch=<branch>&per_page=1"` (look at `head_sha`, `status` and `conclusion`).
 
