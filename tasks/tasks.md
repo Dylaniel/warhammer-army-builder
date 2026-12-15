@@ -59,7 +59,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Order of work (owner-approved 2026-12-15)
 
-~~7.11~~ (done 2026-12-15) → 7.8 → 6.20 and 6.21 → 6.19a–f → 6.9b. 6.11b, 6.18 and 7.10 fit in alongside. From 7.11 on, each task's brief includes its tests.
+~~7.11~~ and ~~7.8~~ (done 2026-12-15) → 6.20 and 6.21 → 6.19a–f → 6.9b. 6.11b, 6.18 and 7.10 fit in alongside. From 7.11 on, each task's brief includes its tests.
 
 ## Waiting on the owner
 
@@ -128,9 +128,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **7.2 PR enforcement on `main`** *(needs the owner: install the GitHub CLI and sign in)*
   - Protect `main`: require a pull request, require the 7.1 check (`CI / check`), block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
 
-- [ ] **7.8 Parser docs next to the parser** *(docs; after 6.9a merges, because 6.9a edits `src/data/README.md`)*
-  - Split `src/data/README.md`: it keeps what the data is (files, unit shape, chapter rosters, known data issues), and a new `scripts/README.md` explains how `parse-bsdata.ts` produces it (steps, what it models and what it doesn't, how to check a run with `data-audit`, and where parser tests live, moving the tests line added to `src/data/README.md` by 7.11). Then point `scripts/CLAUDE.md` at `@README.md` as well as the data README.
-  - Done when: both READMEs are under ~120 lines, say each fact once, and pass the doc-sync truth check.
 - [ ] **7.9 Doc-check script for `orchestrator-doc-sync`** *(low priority; code, so implementer and review)*
   - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
     - `refs`: backticked paths and function names in docs that no longer exist (paths relative to the repo or the doc's folder; history mentions can be allow-listed);
