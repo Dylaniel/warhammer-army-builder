@@ -5,12 +5,14 @@ import {
   applyModelGroupDelta,
   calculateArmyPoints,
   calculateUnitPoints,
+  createArmyUnit,
   getSafeUnitPoints,
   getUnitModelCeiling,
   getUnitMinModels,
   normalizeModelGroupComposition,
   resolveModelGroupPoints,
 } from './unitUtils';
+import { composeChapterRoster } from './chapterRoster';
 
 const stats = {
   movement: 6,
@@ -399,5 +401,58 @@ describe('calculateArmyPoints', () => {
       makeUnit({ totalPoints: -10, basePoints: 5 }),
     ];
     expect(calculateArmyPoints(units)).toBe(130);
+  });
+});
+
+describe('createArmyUnit', () => {
+  const catalogueUnit = (): Unit => squad({ id: 'catalogue-squad', faction: 'Orks' });
+
+  it('records the catalogue id as datasheetId and replaces id with a fresh instance id', () => {
+    const catalogue = catalogueUnit();
+    const armyUnit = createArmyUnit(catalogue);
+    expect(armyUnit.datasheetId).toBe('catalogue-squad');
+    expect(armyUnit.id).not.toBe('catalogue-squad');
+    expect(armyUnit.id.startsWith('catalogue-squad-')).toBe(true);
+    expect(createArmyUnit(catalogue).id).not.toBe(armyUnit.id);
+  });
+
+  it('records the unit faction as the roster', () => {
+    expect(createArmyUnit(catalogueUnit()).roster).toBe('Orks');
+  });
+
+  it('gives a chapter unit from composeChapterRoster the chapter name as its roster', () => {
+    const baseUnit = makeUnit({ id: 'base-squad', faction: 'Space Marines' });
+    const [stamped] = composeChapterRoster([baseUnit], [], [], 'Blood Angels');
+    const armyUnit = createArmyUnit(stamped);
+    expect(armyUnit.roster).toBe('Blood Angels');
+    expect(armyUnit.datasheetId).toBe('base-squad');
+  });
+
+  it('keeps the datasheet and roster when the unit is copied the way duplicate does', () => {
+    const copy: Unit = { ...createArmyUnit(catalogueUnit()), id: 'another-instance' };
+    expect(copy.datasheetId).toBe('catalogue-squad');
+    expect(copy.roster).toBe('Orks');
+  });
+
+  it('leaves the rest of the unit as before: composition at the minimum, price, options, quantity', () => {
+    const catalogue = squad({ id: 'catalogue-squad', faction: 'Orks' });
+    const armyUnit = createArmyUnit(catalogue, ['opt-1'], 3);
+    expect(armyUnit.composition).toEqual({ boss: 1, grunt: 4 });
+    expect(armyUnit.totalPoints).toBe(
+      calculateUnitPoints({ ...catalogue, composition: { boss: 1, grunt: 4 } }, ['opt-1'])
+    );
+    expect(armyUnit.totalPoints).toBe(80);
+    expect(armyUnit.selectedOptions).toEqual(['opt-1']);
+    expect(armyUnit.quantity).toBe(3);
+    expect(armyUnit.name).toBe(catalogue.name);
+    expect(armyUnit.faction).toBe('Orks');
+    expect(armyUnit.modelGroups).toBe(catalogue.modelGroups);
+  });
+
+  it('does not change the catalogue unit it is given', () => {
+    const catalogue = catalogueUnit();
+    const before = JSON.stringify(catalogue);
+    createArmyUnit(catalogue, ['x'], 2);
+    expect(JSON.stringify(catalogue)).toBe(before);
   });
 });

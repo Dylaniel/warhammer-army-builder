@@ -7,6 +7,7 @@ Business logic lives here, not in components. Components render and call these f
 | File | Owns | Main exports |
 |---|---|---|
 | `utils/unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS` | `calculateUnitPoints`, `resolveModelGroupPoints`, `getUnitMinModels`, `getUnitModelCeiling`, `normalizeModelGroupComposition`, `applyModelGroupDelta`, `createArmyUnit`, `generateArmyUnitId`, `getSafeUnitPoints`, `calculateArmyPoints`, `getFactionDataSlug`, `getWarlordStatus` |
+| `utils/rosterLoader.ts` | Loads a roster (a faction's or chapter's units, composed, plus the generic units) without a hook; cached per roster and per faction file | `loadRoster`, `createRosterLoader` |
 | `utils/unitNormalize.ts` | Repairing one stored or imported unit | `normalizeStoredUnit` |
 | `utils/armyUnitIds.ts` | Unique unit ids inside one army | `ensureUniqueUnitIds` |
 | `utils/storedArmies.ts` | All reads and writes of `localStorage['armies']`, backups | `loadArmiesFromStorage`, `saveArmiesToStorage`, `parseStoredArmies`, `ARMIES_KEY` |
@@ -21,13 +22,13 @@ Business logic lives here, not in components. Components render and call these f
 | `utils/armyCategories.ts` | Category name to unit roles and army arrays | `getCategoryRoles`, `getUnitsForCategory` |
 | `utils/armyForm.ts` | Army form checks | `getArmyFormError` |
 | `utils/armyLimits.ts` | The 4,000-point army ceiling (task 6.21): points-limit check, refusing growth past it | `ARMY_POINTS_CEILING`, `getPointsLimitError`, `wouldExceedCeiling`, `getCeilingGrowthError`, `keepWithinCeiling`, `getArmyTotalPoints` |
-| `hooks/useFactionUnits.ts` | Loads a faction's units (chapter roster composed) plus the generic fixture | `useFactionUnits` |
+| `hooks/useFactionUnits.ts` | Thin wrapper over `loadRoster`; shows the generic units alone if the roster fails to load, and no units while a changed faction loads | `useFactionUnits` |
 | `hooks/useArmyViewState.ts` | Which army is open or being edited; closes both when another tab replaces the list | `useArmyViewState` |
 
 ## Data flow
 
-- Catalogue: `factions-v3/<slug>.json` -> `useFactionUnits(army.faction, army.subFaction)`. A chapter gets `composeChapterRoster` (base roster minus exclusions, stamped with the chapter name, plus its own units).
-- Adding a unit: `ArmyDetailTab` calls `createArmyUnit`. It seeds the composition at the minimum, prices it and gives it a fresh id.
+- Catalogue: `factions-v3/<slug>.json` -> `loadRoster(roster)` (`rosterLoader.ts`) -> `useFactionUnits(army.faction, army.subFaction)`. A chapter gets `composeChapterRoster` (base roster minus exclusions, stamped with the chapter name, plus its own units). `loadRoster` caches the result per roster and the file per slug (so the chapters share one `space-marines.json` load), evicts a rejected load so a retry works, and returns a new array each call (the unit objects are shared: never mutate them). It rejects when a faction file fails to load, unlike an empty roster; the hook turns that into generic units only.
+- Adding a unit: `ArmyDetailTab` calls `createArmyUnit`. It seeds the composition at the minimum, prices it and gives it a fresh `id`. It also records `datasheetId` (the catalogue id the fresh `id` replaces) and `roster` (the unit's `faction`, the chapter name for a chapter unit), so task 6.19 can store a reference. Armies saved before 6.19a lack both fields; storage keeps units whole, so new ones save as part of the unit. Import (`sanitizeUnit` in `armyIO.ts`) drops both fields until task 6.19e handles them.
 - Army state lives in `OpenForgeApp` as `Army[]` with full `Unit` copies. `OpenForgeTab`, `ArmyDetailTab` and `ProfileTab` change it through `setArmies`.
 - Storage: on mount `loadArmiesFromStorage` -> state; after load, a save effect runs `runSave` (which calls `saveArmiesToStorage`) on every change. If the browser refuses the write, the effect puts the last saved list back (`setArmies`) and warns; the re-run writes nothing. A `storage` event re-reads storage.
 - Import: text -> `parseAndValidateArmyJson` -> `NewArmyModal` -> the normal create path -> save effect. Export: `serializeArmy`.
@@ -74,6 +75,6 @@ Business logic lives here, not in components. Components render and call these f
 
 ## Tests
 
-- Every change to logic here ships tests for it (`AGENTS.md` §6); review sends it back without them. Vitest, run with `npm test`. Existing: `storedArmies.test.ts`, `saveOutcome.test.ts`, `storageUsage.test.ts`, `browserStorage.test.ts`, `unitUtils.test.ts`, `armyIO.test.ts`, `armyLimits.test.ts`, `armyForm.test.ts`. `fakeStorage.ts` is the shared test fake.
+- Every change to logic here ships tests for it (`AGENTS.md` §6); review sends it back without them. Vitest, run with `npm test`. Existing: `storedArmies.test.ts`, `saveOutcome.test.ts`, `storageUsage.test.ts`, `browserStorage.test.ts`, `unitUtils.test.ts`, `armyIO.test.ts`, `armyLimits.test.ts`, `armyForm.test.ts`, `rosterLoader.test.ts` (fake importer, plus every real roster against its faction file). `fakeStorage.ts` is the shared test fake.
 - Tests sit next to the file they cover: `storedArmies.ts` -> `storedArmies.test.ts`, `hooks/useFactionUnits.ts` -> `hooks/useFactionUnits.test.ts`.
 - Test the invariants above at their boundaries: minimum size, tier round-up, non-finite and negative points, unreadable stored text, oversize or hostile import. Pass a `FakeStorage` (`fakeStorage.ts`; set `quota` or `failSet` to refuse writes) to `loadArmiesFromStorage`, `saveArmiesToStorage`, `runSave` and `getStorageUsage`, never the real `localStorage`.
