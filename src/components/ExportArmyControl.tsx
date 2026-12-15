@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Army } from '../types/army';
 import { serializeArmy } from '../utils/armyIO';
+import DownloadArmyButton from './DownloadArmyButton';
 
 interface ExportArmyControlProps {
   army: Army;
@@ -55,6 +56,7 @@ export default function ExportArmyControl({ army }: ExportArmyControlProps) {
       >
         {status === 'copied' ? 'Copied!' : status === 'failed' ? 'Copy Failed' : 'Export JSON'}
       </button>
+      <DownloadArmyButton army={army} />
 
       {showFallback && (
         <div

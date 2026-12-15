@@ -1,0 +1,13 @@
+{
+  "asOf": "2026-12-14",
+  "note": "The 7 zero-point-tier errors `npm run parse:bsdata -- --validate` reports on main (1597 units). Compared by faction + unit + message.",
+  "errors": [
+    { "faction": "Adepta Sororitas", "unit": "Celestian Sacresant Aveline [Legends]", "message": "pointTier 0 has non-positive/NaN points" },
+    { "faction": "Chaos Space Marines", "unit": "Kravek Morne", "message": "pointTier 0 has non-positive/NaN points" },
+    { "faction": "Genestealer Cults", "unit": "Ripper Swarms (Parasite of Mortrex)", "message": "pointTier 0 has non-positive/NaN points" },
+    { "faction": "Space Marines", "unit": "Land Speeder Storm [Legends]", "message": "pointTier 0 has non-positive/NaN points" },
+    { "faction": "Tyranids", "unit": "Mucolid Spores (Sporocyst)", "message": "pointTier 0 has non-positive/NaN points" },
+    { "faction": "Tyranids", "unit": "Ripper Swarms (Parasite of Mortrex)", "message": "pointTier 0 has non-positive/NaN points" },
+    { "faction": "Tyranids", "unit": "Spore Mines (Biovore)", "message": "pointTier 0 has non-positive/NaN points" }
+  ]
+}

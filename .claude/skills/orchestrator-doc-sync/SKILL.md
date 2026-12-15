@@ -1,0 +1,92 @@
+---
+name: orchestrator-doc-sync
+description: Orchestrator only. Use after every full OpenForge task (6.xy, 7.xy) merges, before archiving it - checking the docs that cover the changed files against the code, recording new rules where they belong, and committing the fixes. Also the full doc audit at the end of each phase or when the owner asks.
+user-invocable: false
+---
+
+# Keeping the docs true (ORCHESTRATOR.md, after a merge)
+
+Docs live next to the code they describe (AGENTS.md §4). They are worth something only while they're true, so every full task ends with a doc sync. Docs-only fixes you commit to `main` yourself. A wrong code comment is code: note it as a follow-up for an implementer.
+
+| Run | When | Covers |
+|---|---|---|
+| **Doc sync** | after a full task (e.g. 6.19, 7.4) merges, before `archive`; for a task split into lettered parts (6.19a-f), once when the last part merges, over the whole task's diff | the docs that cover the files the task changed |
+| **Full audit** | end of each phase, or when the owner asks | every doc against the whole codebase and the layout |
+
+## Where knowledge goes
+
+The placement table is AGENTS.md §4; don't keep a second copy here. In short:
+- rules for every agent go in AGENTS.md;
+- one folder's workings go in its `README.md`, which its `CLAUDE.md` imports;
+- a rule that spans folders goes in `.claude/rules/<topic>.md`, with `paths:`;
+- procedures go in skills;
+- history goes in the archive.
+
+Size targets: AGENTS.md under 200 lines, a README under about 120, a rule under about 40.
+
+## Doc sync
+
+1. **The task's diff.** `BASE` is the first parent of the task's first merge commit (`git log --merges --oneline --grep "<id>"`). Then run `git diff --name-only $BASE..HEAD`. Leave out `tasks/` and the archive.
+2. **Docs covering those files.** For each changed file, collect:
+   - the `README.md` of its folder or the nearest parent (follow the folder's `CLAUDE.md` import if it points elsewhere);
+   - each `.claude/rules/*.md` whose `paths:` lists it: `grep -l "<path>" .claude/rules/*.md`;
+   - every other doc that names it or one of its exported functions: `git grep -l -e "<file name>" -e "<exportedName>" -- '*.md' ':!tasks/' ':!docs/archive/'`;
+   - skills whose scripts changed, and their `SKILL.md`.
+3. **Check each doc against the code.** For every file path, function name, count, size and status in it:
+   - Does the path exist (`git ls-files <path>`)?
+   - Does the name exist (`git grep -w <name> -- src scripts .claude`)?
+   - Does the number match (`wc -l`, a count over the data)?
+   - Does a claim like "X happens in Y" match what Y's code does now?
+
+   Read the code, not the task report.
+4. **New paths for rules.** A file the task added that a rule governs (it reads or writes storage, prices units, parses an import) goes into that rule's `paths:`. If a rule covers it and isn't listed, the rule never loads for it.
+5. **New rules the task established.** Read the task's review artifacts, QA reports, owner decisions and the archive entry you're about to write. Look for:
+   - an invariant the code now enforces;
+   - an owner decision that changes behaviour;
+   - a review or QA finding that would recur if an agent didn't know it;
+   - a new coupling ("change X, also change Y").
+
+   Write each one where AGENTS.md §4 puts it, naming the enforcing function. The task history itself goes only in the archive.
+6. **Size and duplicates.**
+   - Run `wc -l` on every doc you touched. A doc over its target gets split, or loses history that belongs in the archive.
+   - If the same fact now sits in two docs, keep it in the one closest to the code and point to it from the other.
+7. **Commit and record.**
+   - Commit with `docs: sync docs after <id>`, then push.
+   - In the archive entry, add a `Docs:` line listing the docs changed, or "no change needed".
+   - Code comments found wrong go into the entry's follow-ups.
+
+Most tasks touch one or two docs. A task that changed nothing documented takes a minute: say so in the `Docs:` line.
+
+## Full audit
+
+Delegate the legwork to a read-only agent (`general-purpose`, Sonnet; or Haiku for a small repo), and check its findings before acting. Brief it to return a findings list covering:
+
+1. **Inventory.** Every tracked doc (`git ls-files '*.md'`), and every code folder with its file count and line count (`git ls-files src scripts | xargs wc -l`).
+2. **Gaps.** A code folder with several files or a few hundred lines and no README, or no `CLAUDE.md` importing one. A cross-folder rule that is written only in code comments or the archive.
+3. **Loading.**
+   - Each folder `CLAUDE.md` imports a README that exists.
+   - Each rule's `paths:` patterns each match at least one file (`git ls-files ':(glob)<pattern>'`).
+   - Files a rule's text names are in its `paths:`.
+4. **Truth.** Step 3 of the doc sync, run over every doc except `tasks/`, `docs/archive/` and the archive.
+5. **Placement.**
+   - AGENTS.md content that concerns only one folder should move there.
+   - Folder-doc content that applies everywhere should move to AGENTS.md.
+   - Procedures written in docs should become skills, and history should move to the archive.
+6. **Duplication and size.** The same fact in two places, and docs over their size target.
+
+Then fix the docs directly, put code-comment fixes and missing code checks into `tasks/tasks.md`, and tell the owner what changed.
+
+## Checking that docs still load
+
+Run this when the harness or the layout changes. Folder `CLAUDE.md` files and path-scoped rules load only when an agent opens a matching file with Read, Edit or Write (or `cat`/`head` on one file). A reviewer that only reads `git diff` gets neither, so `reviewer-checklist` tells reviewers to open each changed file.
+
+To test:
+1. Put a unique marker string in a temporary rule file (with `paths:` naming one file) and in a temporary folder `CLAUDE.md`.
+2. Start a Haiku `openforge-reviewer` that reports, before and after reading one file from each, whether the markers reached it.
+3. Delete the markers.
+
+Verified on 2026-12-14 with a Haiku reviewer:
+- Both markers reached it as system reminders right after the matching Read.
+- In the real layout, each folder `CLAUDE.md` delivered the README its `@` import names, `../` imports included.
+- HTML comments were stripped.
+- Each rule loaded only for files in its `paths:`.

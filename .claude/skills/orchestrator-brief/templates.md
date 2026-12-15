@@ -1,0 +1,87 @@
+# Brief templates
+
+Fill the `<...>` parts; delete lines that don't apply. Keep task-specific content; the agent definitions already carry the standing rules (commit format, no merging, no pushing to `main`, honesty).
+
+## Implementer
+
+```
+You are the implementer for task <id>. Work on branch `<branch>`, checked out in the worktree `<absolute path>`; do all your work there. The main checkout (`<absolute path>`) is on `main`: don't change its branch or write files there. Commit on your branch; don't push. <If needed: Your brief explicitly allows you to edit `<path under .claude/ | tasks/ | .agents/>`.>
+
+## Task
+<What and why, in two to five sentences. Name the owner decision if there is one.>
+
+Acceptance criteria:
+1. <testable criterion>
+2. ...
+
+## Scope
+In: <files/folders>. Out: <everything else, named where tempting>.
+
+## Required reading
+`.agents/AGENTS.md`; <only what this task needs>.
+
+## Constraints
+<worktree, no build while the dev server runs, no new dependencies, data that must stay byte-identical, ...>
+
+## Verification (report exact output excerpts)
+1. <check + expected evidence>
+2. `npx tsc --noEmit` and `npx next lint --max-warnings 0` clean.
+3. `git status` clean after commit; `git diff --stat main...HEAD` touches only the scope.
+
+## Report
+What you changed and where; evidence per criterion; check output verbatim; what you couldn't verify. Honesty over a clean result. Keep tool calls proportionate and batch checks.
+```
+
+## Reviewer (see `orchestrator-review-gate`)
+
+```
+You are the reviewer for task <id>. Review branch `<branch>` (tip `<sha>`), read-only, from the worktree `<path>` (or the main checkout). Your checklist and artifact format are preloaded (`reviewer-checklist`).
+
+Acceptance criteria: <list, copied from the implementer brief>
+Diff: `git diff main...<branch>` (<N> files, +<a>/-<b>)
+Declared scope: <files>
+Scope note: <what the change is meant to do and not do; risk areas to probe; owner decisions it implements>
+<For data or parser changes: read `.claude/skills/data-audit/SKILL.md` and use its scripts.>
+<Suggested exhaustive checks, e.g. run a read-only tsx script over all 1597 units comparing against `main`.>
+CI on the tip: <status>.
+```
+
+## QA tester, Pass 1 (see `orchestrator-qa-loop`)
+
+```
+You are the QA tester for task <id>, Pass 1. The change is on branch `<branch>` at `<sha>`, checked out in <the main checkout, which serves http://localhost:3000 | worktree <path> for data-only QA>. Your browser harness is preloaded (`qa-browser-harness`). <Data-only: no browser; use `.claude/skills/data-audit/`.>
+
+Changelog and test criteria:
+- <what was built: UI elements, state changes, data mutations>
+
+Try to break it: <specific edge cases, hostile inputs, boundaries, rapid clicks, reloads, corrupted storage relevant to this change>.
+Regression sweep: <adjacent features to re-check>.
+Runtime: you are <the only agent using the browser | sharing the runtime with ...>.
+```
+
+## Fixer (review REQUEST_CHANGES or QA loop)
+
+```
+You are the fix implementer for task <id>, <review revision | QA loop N>. You did not write the original change. Work on branch `<branch>` in `<path>`; commit there; don't push.
+
+Inputs (all you get): <the review artifact | the failure list at <path>>, the diff `git diff main...<branch>`, the acceptance criteria below, and this scope note.
+Fix: <each finding/defect to address>. Out of scope: <findings deliberately deferred, with where they go>.
+Report a Fixes Changelog: per defect, what changed (file:line) and the commit hash.
+```
+
+## Re-verify tester (QA loop N)
+
+```
+You are a fresh QA tester for task <id>, loop <N> of 2. You have no memory of earlier passes, by design. Branch `<branch>` at `<sha>`.
+
+Your four artifacts, and nothing else, are in `<scratchpad>/qa-<id>-loop<N>/`:
+1-failure-list.md, 2-fixes-changelog.md, 3-diff.patch (+ 3-diff-stat.txt), 4-scope-note.md.
+Confirm independently that the diff matches the changelog, re-verify each listed defect, and look for side effects outside the stated scope. Follow the PASS/FAIL rules in the scope note.
+```
+
+## Planner (read-only design)
+
+```
+You are the planning sub-agent for task <id> in `<repo>` (on `main` at `<sha>`). Read-only: don't edit, commit or run a dev server. Write your output only to `<scratchpad path>`.
+Problem: <...>. What exists: <files>. Deliverable: <sections, length cap>. Flag what is genuinely the owner's call. Cite file:line. Be honest about uncertainty.
+```

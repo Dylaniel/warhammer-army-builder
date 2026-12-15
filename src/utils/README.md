@@ -1,0 +1,64 @@
+# `src/utils/` and `src/hooks/`
+
+Business logic lives here, not in components. Components render and call these functions. Detailed rules are in `.claude/rules/`: `persistence.md`, `points-and-unit-size.md` and `army-import.md`. They load by themselves when you open a file they cover.
+
+## Files
+
+| File | Owns | Main exports |
+|---|---|---|
+| `utils/unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS` | `calculateUnitPoints`, `resolveModelGroupPoints`, `getUnitMinModels`, `getUnitModelCeiling`, `normalizeModelGroupComposition`, `applyModelGroupDelta`, `createArmyUnit`, `generateArmyUnitId`, `getSafeUnitPoints`, `calculateArmyPoints`, `getFactionDataSlug`, `getWarlordStatus` |
+| `utils/unitNormalize.ts` | Repairing one stored or imported unit | `normalizeStoredUnit` |
+| `utils/armyUnitIds.ts` | Unique unit ids inside one army | `ensureUniqueUnitIds` |
+| `utils/storedArmies.ts` | All reads and writes of `localStorage['armies']`, backups | `loadArmiesFromStorage`, `saveArmiesToStorage`, `parseStoredArmies`, `ARMIES_KEY` |
+| `utils/armyIO.ts` | Export and untrusted import | `serializeArmy`, `parseAndValidateArmyJson`, `MAX_IMPORT_JSON_LENGTH` |
+| `utils/armyFileName.ts` | Safe download file name | `toArmyFileName` |
+| `utils/subFactions.ts` | Faction and chapter (sub-faction) rules, legacy migration | `resolveFactionSelection`, `migrateLegacyArmy`, `isSubFactionOf`, `getRosterName`, `unitMatchesArmy`, `getDetachmentOptions`, `formatFactionLabel` |
+| `utils/chapterRoster.ts` | A chapter's unit list from its base faction plus overlay | `composeChapterRoster`, `getChapterOverlay` |
+| `utils/armyCategories.ts` | Category name to unit roles and army arrays | `getCategoryRoles`, `getUnitsForCategory` |
+| `utils/armyForm.ts` | Army form checks | `getArmyFormError` |
+| `hooks/useFactionUnits.ts` | Loads a faction's units (chapter roster composed) plus the generic fixture | `useFactionUnits` |
+| `hooks/useArmyViewState.ts` | Which army is open or being edited; closes both when another tab replaces the list | `useArmyViewState` |
+
+## Data flow
+
+- Catalogue: `factions-v3/<slug>.json` -> `useFactionUnits(army.faction, army.subFaction)`. A chapter gets `composeChapterRoster` (base roster minus exclusions, stamped with the chapter name, plus its own units).
+- Adding a unit: `ArmyDetailTab` calls `createArmyUnit`. It seeds the composition at the minimum, prices it and gives it a fresh id.
+- Army state lives in `OpenForgeApp` as `Army[]` with full `Unit` copies. `OpenForgeTab`, `ArmyDetailTab` and `ProfileTab` change it through `setArmies`.
+- Storage: on mount `loadArmiesFromStorage` -> state; after load, a save effect runs `saveArmiesToStorage` on every change. A `storage` event re-reads storage.
+- Import: text -> `parseAndValidateArmyJson` -> `NewArmyModal` -> the normal create path -> save effect. Export: `serializeArmy`.
+- Task 6.19 will store unit references instead of full copies, still in `localStorage`. See `tasks/designs/6.19-stored-army-references.md`. Until then, the storage rules below describe the code.
+
+## Invariants (each is enforced in the named function)
+
+- `parseStoredArmies` never throws. Every army it returns has string `armyName` and `faction`, five unit arrays, and `points` finite and >= 0 (`sanitizeArmy`).
+- A load that is unreadable or lossy backs up the raw text to a new key before any save, or sets `saveBlocked` (`loadArmiesFromStorage`).
+- `saveArmiesToStorage` never throws and skips a write when the text is identical.
+- Unit ids are unique within an army; the first keeps its id (`ensureUniqueUnitIds`, run by load and import).
+- No stored or imported unit is below its minimum size, and its `totalPoints` matches its composition (`normalizeStoredUnit`).
+- `getUnitMinModels` is at least 1. No counter click goes below it or above `getUnitModelCeiling` (`applyModelGroupDelta`).
+- `getSafeUnitPoints` returns a finite number >= 0 for any data.
+- `parseAndValidateArmyJson` never throws and rejects text over `MAX_IMPORT_JSON_LENGTH` before `JSON.parse`.
+- `toArmyFileName` always returns a safe name ending in `.json`.
+- `useFactionUnits` returns no units while a changed faction's roster is still loading.
+
+## Before you change X, also check Y
+
+- **`Unit` shape (`types/army.ts`)**: `sanitizeUnit` in `armyIO.ts` rebuilds units field by field and drops unknown fields, so a new field vanishes on import until added there. `storedArmies.ts` keeps stored units whole (`isUnitLike`: string `id` and `name` only). Also check `normalizeStoredUnit` and the unit shape in `src/data/README.md`.
+- **`Army` shape**: `sanitizeArmy` keeps unknown fields, but `parseAndValidateArmyJson` lists army fields by hand. `EditArmyModal` and `armyForm.ts` edit army fields.
+- **The five unit categories**: the list is repeated in `storedArmies.ts` (`UNIT_CATEGORIES`), `armyUnitIds.ts` (`CATEGORIES`), `armyIO.ts` (`UNIT_ARRAY_FIELDS`) and `armyCategories.ts`. Change all four.
+- **Pricing or minimum size (`unitUtils.ts`)**: load re-prices every stored unit and import does the same, so a change reprices saved armies silently (`normalizeStoredUnit`). Callers: `createArmyUnit`, the handlers in `UnitDetailTab`, `ModelGroupCounter` (via `atUnitFloor`).
+- **Points validity**: `isValidPoints` in `storedArmies.ts` mirrors `toFinitePoints` in `unitUtils.ts`. Keep them the same.
+- **Unit ids**: `generateArmyUnitId` and `stripUniqueSuffix` define the id format that `ensureUniqueUnitIds` and duplicate-unit rely on. `handleDeleteUnit` filters by id, so a duplicate id deletes both units.
+- **Faction or chapter data**: `subFactions.ts` is used by load (`migrateLegacyArmy`), import (`resolveFactionSelection`), `useFactionUnits` (`getRosterName`) and the picker (`unitMatchesArmy`).
+- **Storage key or format**: also change the `storage` listener in `OpenForgeApp`, `useArmyViewState` and the backup key prefix. `theme` is a separate key owned by `ThemeContext`.
+- **Export format**: old files must keep importing; see `.claude/rules/army-import.md`.
+
+## Easy mistakes
+
+- Reading or writing `localStorage['armies']` anywhere except `storedArmies.ts`. Components must not call `localStorage` for armies.
+- Using `army.faction` as the roster name. A chapter army has `faction: 'Space Marines'` plus `subFaction`; use `getRosterName` or `unitMatchesArmy`.
+- Pricing per model or from `basePoints`. `basePoints` is only the fallback when a unit has no `pointTiers`.
+- Treating 0 as missing points. Some units are genuinely free; `getSafeUnitPoints` keeps 0.
+- Counting a lossless repair as a loss. Legacy chapter migration, re-id'd duplicates, raised counts and recalculated prices stay silent; only dropped or defaulted data triggers a backup.
+- Editing `factions/` or `factions-v2/` data. Only `factions-v3/` is live.
+- Mutating inputs. Army and unit objects are replaced, never edited in place: `useArmyViewState` and `OpenForgeTab` find armies by object identity, and `ensureUniqueUnitIds` returns the same army object when nothing changed.

@@ -12,7 +12,9 @@ import {
   WargearOption,
   Weapon,
 } from '../types/army';
-import { generateArmyUnitId, SUPPORTED_FACTIONS } from './unitUtils';
+import { SUPPORTED_FACTIONS } from './unitUtils';
+import { ensureUniqueUnitIds } from './armyUnitIds';
+import { normalizeStoredUnit } from './unitNormalize';
 import { isSubFactionOf, resolveFactionSelection } from './subFactions';
 
 /**
@@ -34,7 +36,7 @@ import { isSubFactionOf, resolveFactionSelection } from './subFactions';
 // multi-megabyte `armyName`) blowing past `localStorage`'s quota once saved
 // — see the QuotaExceededError guard in `OpenForgeApp.tsx`. 2MB is far more
 // than any legitimate exported army (a few KB) will ever need.
-const MAX_IMPORT_JSON_LENGTH = 2_000_000;
+export const MAX_IMPORT_JSON_LENGTH = 2_000_000;
 
 // --- Primitive guards -------------------------------------------------
 
@@ -309,21 +311,18 @@ const sanitizeModelGroups = (
   return { modelGroups, dropped };
 };
 
-const sanitizeUnitPointTier = (
-  value: unknown,
-  onDropped: (count: number) => void
-): UnitPointTier | null => {
-  if (!isPlainObject(value)) return null;
-  let composition: Record<string, number> = {};
-  if (isPlainObject(value.composition)) {
-    const { map, dropped } = sanitizeCountMap(value.composition);
-    composition = map;
-    onDropped(dropped);
-  }
-  return {
-    composition,
-    points: isFiniteNumber(value.points) ? value.points : 0,
-  };
+/**
+ * A point tier is only usable whole: any bad count, a missing composition, no
+ * models at all, or a bad price drops the entire tier (a tier with a count
+ * silently removed would describe a different, unmatchable squad).
+ */
+const sanitizeUnitPointTier = (value: unknown): UnitPointTier | null => {
+  if (!isPlainObject(value) || !isPlainObject(value.composition)) return null;
+  if (!isFiniteNumber(value.points)) return null;
+  const { map, dropped } = sanitizeCountMap(value.composition);
+  if (dropped > 0) return null;
+  if (Object.values(map).reduce((sum, count) => sum + count, 0) <= 0) return null;
+  return { composition: map, points: value.points };
 };
 
 /** Deprecated legacy `pointsTiers` entry; still read by `calculateUnitPoints` for legacy units. */
@@ -356,9 +355,8 @@ const sanitizeProfile = (value: unknown): Profile | null => {
  * Build a fully-formed `Unit` from a loosely-shaped, already-`looksLikeUnit`
  * object. Every field the `Unit` interface requires is defaulted if absent
  * or the wrong type, so a partial/legacy exported unit can never crash
- * downstream rendering. The id is always regenerated (via
- * `generateArmyUnitId`) so an imported army can never collide with ids
- * already present in the current session.
+ * downstream rendering. The id is kept as exported; duplicates within the
+ * army are re-id'd afterwards by `ensureUniqueUnitIds` (first one keeps its id).
  *
  * `modelGroups`, `pointTiers`, `options`, `weapons` and `abilities` are all
  * deeply nested, untrusted structures. Every member of every one of them is
@@ -379,7 +377,7 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
   dropped += options.dropped + weapons.dropped + abilities.dropped;
 
   const unit: Unit = {
-    id: generateArmyUnitId(String(raw.id)),
+    id: String(raw.id),
     name: String(raw.name),
     faction: isString(raw.faction) ? raw.faction : '',
     role: isUnitRole(raw.role) ? raw.role : 'HQ',
@@ -408,16 +406,12 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
   dropped += modelGroupsDropped;
 
   if (Array.isArray(raw.pointTiers)) {
-    let tierValuesDropped = 0;
     const { items: pointTiers, dropped: pointTiersDropped } = sanitizeEntries(
       raw.pointTiers,
-      (entry) =>
-        sanitizeUnitPointTier(entry, (count) => {
-          tierValuesDropped += count;
-        })
+      sanitizeUnitPointTier
     );
     unit.pointTiers = pointTiers;
-    dropped += pointTiersDropped + tierValuesDropped;
+    dropped += pointTiersDropped;
   }
 
   if (Array.isArray(raw.detachmentBonuses)) {
@@ -517,9 +511,9 @@ export const serializeArmy = (army: Army): string => JSON.stringify(army, null, 
  * The same applies to malformed nested data (bad `modelGroups`/`pointTiers`
  * members, bad `options`/`weapons`/`abilities` entries, or a `points` value
  * the manual creation form would refuse): those are dropped/kept-with-a-
- * warning rather than failing the import. All unit ids are regenerated via
- * `generateArmyUnitId` so an imported army can never collide with ids
- * already present in the current session.
+ * warning rather than failing the import. Unit ids are kept, except that a
+ * duplicate id within the army is replaced (`ensureUniqueUnitIds`). Every unit
+ * is then raised to its minimum size and re-priced (`normalizeStoredUnit`).
  */
 export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   if (!input || !input.trim()) {
@@ -539,7 +533,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   } catch {
     return {
       ok: false,
-      error: 'That text is not valid JSON. Paste an army exported from OpenForge.',
+      error: 'That text is not valid JSON. Paste or choose an army file exported from OpenForge.',
     };
   }
 
@@ -575,7 +569,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     entries.map((entry) => {
       const { unit, dropped } = sanitizeUnit(entry);
       droppedNestedEntries += dropped;
-      return unit;
+      return normalizeStoredUnit(unit).unit;
     });
 
   // Legacy exports have a chapter as `faction`: migrate it to Space Marines + sub-faction.
@@ -603,7 +597,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     }
   }
 
-  const army: Army = {
+  const army: Army = ensureUniqueUnitIds({
     armyName,
     faction: resolved.faction,
     ...(subFaction === undefined ? {} : { subFaction }),
@@ -614,7 +608,7 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     dedicatedTransports: sanitizeUnitList(unitsByField.dedicatedTransports),
     otherDatasheets: sanitizeUnitList(unitsByField.otherDatasheets),
     alliedUnits: sanitizeUnitList(unitsByField.alliedUnits),
-  };
+  });
 
   if (!SUPPORTED_FACTIONS.includes(resolved.faction)) {
     warnings.push(

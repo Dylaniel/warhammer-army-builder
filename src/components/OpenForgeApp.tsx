@@ -7,7 +7,13 @@ import OpenForgeTab from './OpenForgeTab';
 import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
 import { Army } from '../types/army';
-import { migrateLegacyArmy } from '../utils/subFactions';
+import DismissibleNotice from './DismissibleNotice';
+import {
+  ARMIES_KEY,
+  LoadOutcome,
+  loadArmiesFromStorage,
+  saveArmiesToStorage,
+} from '../utils/storedArmies';
 import { useTheme } from './ThemeContext';
 
 type TabType = 'reference' | 'openForge' | 'profile';
@@ -22,50 +28,60 @@ export default function OpenForgeApp() {
   // ref: a ref set in the load effect would already be true when the save
   // effect runs in the same commit.
   const [isLoaded, setIsLoaded] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [loadNotice, setLoadNotice] = useState<string | null>(null);
+  const [saveBlocked, setSaveBlocked] = useState(false);
+  const [replaceToken, setReplaceToken] = useState(0);
 
-  // Load armies from localStorage on mount
+  const applyLoaded = (outcome: LoadOutcome) => {
+    setArmies(outcome.armies);
+    setLoadNotice(outcome.notice);
+    setSaveBlocked(outcome.saveBlocked);
+  };
+
+  // Load armies from localStorage on mount, through the safe-load path.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('armies');
-      if (stored) {
-        try {
-          // Chapters used to be top-level factions: migrate them to Space Marines + sub-faction.
-          const parsed: Army[] = JSON.parse(stored);
-          setArmies(Array.isArray(parsed) ? parsed.map(migrateLegacyArmy) : parsed);
-        } catch {
-          localStorage.removeItem('armies');
-        }
-      }
-    }
+    if (typeof window !== 'undefined') applyLoaded(loadArmiesFromStorage(localStorage));
     setIsLoaded(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Save armies to localStorage whenever it changes. Wrapped in try/catch:
-  // `setItem` can throw (e.g. `QuotaExceededError` from an oversized import,
-  // or a browser blocking storage entirely) and an uncaught throw inside a
-  // render-triggered effect crashes the whole React tree. Persistence
-  // failing should never stop the user from continuing to work in-memory.
+  // Another tab changed the stored list. Ignore the event payload and re-read CURRENT
+  // storage through the safe-load path, so state always matches what storage holds now
+  // (a rapid v1 then v2 write can never leave this tab applying stale v1). Loop-free:
+  // `storage` events never fire in the writing tab, and the save below writes nothing
+  // when its JSON already equals storage. Loading normalises at most once (the result is
+  // stable under a second load), so at worst one extra write/reload settles it.
   useEffect(() => {
-    if (!isLoaded) return;
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem('armies', JSON.stringify(armies));
-      } catch (error) {
-        console.error('Failed to save armies to localStorage:', error);
-      }
-    }
-  }, [armies, isLoaded]);
+    const onStorage = (event: StorageEvent) => {
+      if (event.storageArea !== localStorage) return;
+      if (event.key !== null && event.key !== ARMIES_KEY) return;
+      applyLoaded(loadArmiesFromStorage(localStorage));
+      setReplaceToken((n) => n + 1);
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Save armies whenever they change. A failure (e.g. QuotaExceededError) is shown to
+  // the user and never crashes the tree; the user can keep working in memory. Never
+  // saves while unreadable stored data could not be backed up.
+  useEffect(() => {
+    if (!isLoaded || saveBlocked || typeof window === 'undefined') return;
+    setSaveError(saveArmiesToStorage(localStorage, armies));
+  }, [armies, isLoaded, saveBlocked]);
 
   const renderActiveTab = () => {
     switch (activeTab) {
       case 'reference':
         return <ReferenceTab />;
       case 'openForge':
-        return <OpenForgeTab armies={armies} setArmies={setArmies} />;
+        return <OpenForgeTab armies={armies} setArmies={setArmies} replaceToken={replaceToken} />;
       case 'profile':
         return <ProfileTab armies={armies} setArmies={setArmies} />;
       default:
-        return <OpenForgeTab armies={armies} setArmies={setArmies} />;
+        return <OpenForgeTab armies={armies} setArmies={setArmies} replaceToken={replaceToken} />;
     }
   };
 
@@ -116,6 +132,12 @@ export default function OpenForgeApp() {
           }}
         >
           <main className="no-scrollbar overflow-y-auto absolute inset-0 h-full w-full z-[1]">
+            {saveError !== null && (
+              <DismissibleNotice message={saveError} onDismiss={() => setSaveError(null)} />
+            )}
+            {loadNotice !== null && (
+              <DismissibleNotice message={loadNotice} onDismiss={() => setLoadNotice(null)} />
+            )}
             {renderActiveTab()}
           </main>
         </div>
