@@ -19,6 +19,7 @@ Business logic lives here, not in components. Components render and call these f
 | `utils/chapterRoster.ts` | A chapter's unit list from its base faction plus overlay | `composeChapterRoster`, `getChapterOverlay` |
 | `utils/armyCategories.ts` | Category name to unit roles and army arrays | `getCategoryRoles`, `getUnitsForCategory` |
 | `utils/armyForm.ts` | Army form checks | `getArmyFormError` |
+| `utils/armyLimits.ts` | The 4,000-point army ceiling (task 6.21): points-limit check, refusing growth past it | `ARMY_POINTS_CEILING`, `getPointsLimitError`, `wouldExceedCeiling`, `getCeilingGrowthError`, `keepWithinCeiling`, `getArmyTotalPoints` |
 | `hooks/useFactionUnits.ts` | Loads a faction's units (chapter roster composed) plus the generic fixture | `useFactionUnits` |
 | `hooks/useArmyViewState.ts` | Which army is open or being edited; closes both when another tab replaces the list | `useArmyViewState` |
 
@@ -42,7 +43,8 @@ Business logic lives here, not in components. Components render and call these f
 - No stored or imported unit is below its minimum size, and its `totalPoints` matches its composition (`normalizeStoredUnit`).
 - `getUnitMinModels` is at least 1. No counter click goes below it or above `getUnitModelCeiling` (`applyModelGroupDelta`).
 - `getSafeUnitPoints` returns a finite number >= 0 for any data.
-- `parseAndValidateArmyJson` never throws and rejects text over `MAX_IMPORT_JSON_LENGTH` before `JSON.parse`.
+- `parseAndValidateArmyJson` never throws and rejects text over `MAX_IMPORT_JSON_LENGTH` before `JSON.parse`. It also refuses a `points` limit above `ARMY_POINTS_CEILING` and units that total more than that after repricing.
+- No army limit above 4,000 (`getPointsLimitError`, used by `getArmyFormError` and `NewArmyModal`). An add, duplicate or model-count change that takes the total above 4,000 and above the current total is refused (`wouldExceedCeiling`, `keepWithinCeiling`); an army already over can shrink or stay, not grow. Load never changes a saved army.
 - `toArmyFileName` always returns a safe name ending in `.json`.
 - `useFactionUnits` returns no units while a changed faction's roster is still loading.
 
@@ -70,6 +72,6 @@ Business logic lives here, not in components. Components render and call these f
 
 ## Tests
 
-- Every change to logic here ships tests for it (`AGENTS.md` §6); review sends it back without them. Vitest, run with `npm test`. Existing: `storedArmies.test.ts`, `saveOutcome.test.ts`, `storageUsage.test.ts`, `unitUtils.test.ts`, `armyIO.test.ts`.
+- Every change to logic here ships tests for it (`AGENTS.md` §6); review sends it back without them. Vitest, run with `npm test`. Existing: `storedArmies.test.ts`, `saveOutcome.test.ts`, `storageUsage.test.ts`, `unitUtils.test.ts`, `armyIO.test.ts`, `armyLimits.test.ts`, `armyForm.test.ts`. `fakeStorage.ts` is the shared test fake.
 - Tests sit next to the file they cover: `storedArmies.ts` -> `storedArmies.test.ts`, `hooks/useFactionUnits.ts` -> `hooks/useFactionUnits.test.ts`.
 - Test the invariants above at their boundaries: minimum size, tier round-up, non-finite and negative points, unreadable stored text, oversize or hostile import. Pass a `FakeStorage` (`fakeStorage.ts`; set `quota` or `failSet` to refuse writes) to `loadArmiesFromStorage`, `saveArmiesToStorage`, `runSave` and `getStorageUsage`, never the real `localStorage`.
