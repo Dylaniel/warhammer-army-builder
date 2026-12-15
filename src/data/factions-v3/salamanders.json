@@ -1,0 +1,230 @@
+[
+  {
+    "id": "adrax-agatone",
+    "name": "Adrax Agatone",
+    "faction": "Salamanders",
+    "role": "HQ",
+    "basePoints": 85,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "2+",
+      "wounds": 5,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "drakkis",
+        "name": "Drakkis",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": "D6+3",
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Ignores Cover",
+          "Pistol",
+          "Torrent"
+        ]
+      },
+      {
+        "id": "malleus-noctum",
+        "name": "Malleus Noctum",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 5,
+        "strength": 10,
+        "armourPenetration": -2,
+        "damage": 3,
+        "abilities": [],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Unto the Anvil",
+        "description": "While this model is leading a unit, each time a model in that unit makes a melee attack, you can re-roll the Wound roll."
+      },
+      {
+        "name": "Lord of the Pyroclasts",
+        "description": "While an enemy unit is within Engagement Range of this model, halve the Objective Control characteristic of models in that enemy unit"
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Assault Intercessor Squad\n■ Bladeguard Veteran Squad\n■ Company Heroes\n■ Infernus Squad\n■ Intercessor Squad\n■ Sternguard Veteran Squad\n■ Tactical Squad"
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "adrax-agatone": {
+        "id": "adrax-agatone",
+        "name": "Adrax Agatone",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 5,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "drakkis",
+          "malleus-noctum"
+        ],
+        "wargearNames": {
+          "drakkis": "Drakkis",
+          "malleus-noctum": "Malleus Noctum"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "adrax-agatone": 1
+        },
+        "points": 85
+      }
+    ]
+  },
+  {
+    "id": "vulkan-hestan",
+    "name": "Vulkan He'stan",
+    "faction": "Salamanders",
+    "role": "HQ",
+    "basePoints": 100,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "2+",
+      "wounds": 5,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "gauntlet-of-the-forge",
+        "name": "Gauntlet of the Forge",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": "D6+3",
+        "strength": 6,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Ignores Cover",
+          "Pistol",
+          "Torrent"
+        ]
+      },
+      {
+        "id": "spear-of-vulkan",
+        "name": "Spear of Vulkan",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 6,
+        "strength": 6,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Devastating Wounds"
+        ],
+        "weaponSkill": 2
+      },
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Forgefather",
+        "description": "In your Shooting phase, select one enemy unit within 24\" of and visible to this model. Until the end of the phase, each time a friendly Adeptus Astartes model makes a ranged attack with a Torrent or Melta weapon that targets that enemy unit, you can re-roll the Wound roll"
+      },
+      {
+        "name": "Seeker of the Unfound",
+        "description": "The first time this model is set up on the battlefield, select one objective marker on the battlefield. While this model is within range of that objective marker, it has an Objective Control characteristic of 10, a Leadership characteristic of 5+ and the Feel No Pain 4+ ability."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Assault Intercessor Squad\n■ Company Heroes\n■ Infernus Squad\n■ Tactical Squad"
+      },
+      {
+        "name": "Inspiring Commander",
+        "description": "If you include this model in your army, until the end of the battle, non-Character models in Infernus Squad units from your army have an Objective Control characteristic of 2 while they are not Battle-shocked."
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      },
+      {
+        "name": "Feel No Pain",
+        "description": "Some models have 'Feel No Pain x+' listed in their abilities. Each time a model with this ability suffers damage and so would lose a wound (including wounds lost due to mortal wounds), roll one D6: if the result is greater than or equal to the number denoted by 'x: that wound is ignored and is not lost. If a model has more than one Feel No Pain ability, you can only use one of those abilities each time that model suffers damage and so would lose a wound."
+      }
+    ],
+    "modelGroups": {
+      "vulkan-hestan": {
+        "id": "vulkan-hestan",
+        "name": "Vulkan He'stan",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 5,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "gauntlet-of-the-forge",
+          "spear-of-vulkan"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "gauntlet-of-the-forge": "Gauntlet of the Forge",
+          "spear-of-vulkan": "Spear of Vulkan"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "vulkan-hestan": 1
+        },
+        "points": 100
+      }
+    ]
+  }
+]

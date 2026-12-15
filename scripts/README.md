@@ -20,7 +20,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
 ## Pipeline (`run`)
 
 1. **Index** (`loadSources`): every `.cat` and the `.gst` are parsed and indexed by node id. BSData ids are unique across catalogues, so `entryLink` and `infoLink` targets resolve through this one index (`resolve`) without modelling `catalogueLink`.
-2. **Catalogues** (`FACTION_CATALOGUES`): 27 catalogue files map to factions. Unmapped catalogues are listed in the report and skipped.
+2. **Catalogues** (`FACTION_CATALOGUES`): 34 catalogue files map to factions. Unmapped catalogues are listed in the report and skipped.
 3. **Datasheets** (`discoverDatasheets`): the catalogue's `unit` and `model` entries.
 4. **Units** (`buildUnit`), per datasheet:
    - stats, weapons and abilities from profiles (`statsFromProfile`, `collectWeapons`, `collectAbilities`). Ability text is verbatim. Walks stop at `META_SUBTREES` (Crusade, Weapon Modifications, Experience Points, Battle Honours);
