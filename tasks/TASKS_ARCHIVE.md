@@ -34,6 +34,7 @@
 | 7.6 Lint warnings fail CI | `fbd244c` | Review APPROVE (Haiku); CI green on the branch tip (run 49107306793); orchestrator re-ran tsc and lint with `--max-warnings 0` on the merge. |
 | 7.7 Agent skills | `936fe91` (with 7.7a `7d7c720`, 7.7b `1a27a4b`) | Docs-only skills committed directly; the three script skills each reviewed (7.7b and 7.7c REQUEST_CHANGES, fixed, re-review APPROVE; 7.7a APPROVE), CI green; wiring probed with fresh agents of each role. |
 | 7.11 Unit tests with Vitest | `9104259` | Review APPROVE (Sonnet; 3 low findings accepted; mutation checks failed a test in each of the three modules); first CI run failed at `npm ci` (Vitest's `@types/node` peer), fixed by raising `@types/node` to `^22`; QA not required; CI green on `fd20177`. |
+| 7.11b Strengthen the 7.11 tests | `4087303` | Full-read review REQUEST_CHANGES (Haiku: 4 medium, 7 low), fixed (Haiku), re-review APPROVE (Haiku; mutations on `isSafeKey`, each key guard and `newBackupKey` each failed a test; 1 low routed to 7.10); QA not required; CI green on `68d4083`. |
 
 ---
 
@@ -305,3 +306,9 @@
   - Why: 6.19 changes the stored format and needs tests first; the owner then made tests mandatory for every logic change (AGENTS.md §6, reviewer checklist, ORCHESTRATOR.md §7, brief templates).
   - Checks: the implementer and the reviewer each broke a guarantee on purpose (pricing, points clamping, import size cap) and a test failed every time. The todos record a confirmed crash on a point tier with `composition: null`, routed to 7.10. `@types/node` went from `^20` to `^22.20.8`, since `npm ci` refused Vitest's peer range although a local `npm install` had accepted it.
   - Docs: `.agents/AGENTS.md` §6, `.agents/ORCHESTRATOR.md`, `.agents/RUNBOOK.md`, both agent definitions, the brief, review-gate, reviewer-checklist and merge skills, and the `src/utils`, `src/components` and `src/data` READMEs.
+
+- [x] **7.11b Strengthen the 7.11 tests** *(review follow-up; merged 2026-12-15)*
+  - The 7.11 merge review hadn't read `storedArmies.test.ts` and `armyIO.test.ts` in full; the owner asked for that gap to be closed. A full read found tests weaker than their names: the `__proto__` test couldn't fail, "accepts text exactly at the limit" never showed acceptance, nothing tested that an existing backup is never overwritten, and the backup-first order was unobserved.
+  - Now: exact own keys and prototypes for sanitised `composition` and `modelGroups`; a valid file of exactly `MAX_IMPORT_JSON_LENGTH`; a fake-timer test that a colliding backup goes to `-2`; an ordered write log in the fake `Storage` (also recording `removeItem` and `clear`, so `theme` is checked against all writes); raw `1e999`, error messages, points 0, 1.5 and `MAX_SAFE_INTEGER + 1`, malformed `modelGroups`, `pointTiers`, `composition` and `abilities`. Test files only: 89 tests, 3 todo.
+  - Found along the way: import keeps a negative unit `basePoints` (routed to 7.10).
+  - Docs: no change needed.
