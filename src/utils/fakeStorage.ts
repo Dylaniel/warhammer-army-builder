@@ -6,7 +6,7 @@ export interface WriteRecord {
 }
 
 /**
- * Small in-memory Storage. `failSet` makes setItem throw (quota). Every write, including
+ * Small in-memory Storage. `failSet` makes setItem throw for chosen keys; `quota` makes it throw once the total would pass a size, like a real full browser. Every write, including
  * removeItem and clear, is recorded in `writes` in order; `setItemCalls` lists setItem keys only.
  */
 export class FakeStorage implements Storage {
@@ -14,6 +14,8 @@ export class FakeStorage implements Storage {
   setItemCalls: string[] = [];
   writes: WriteRecord[] = [];
   failSet: ((key: string) => boolean) | null = null;
+  /** When set, setItem throws if the characters held (keys plus values) would pass this. */
+  quota: number | null = null;
   get length(): number {
     return this.data.size;
   }
@@ -35,7 +37,17 @@ export class FakeStorage implements Storage {
     this.writes.push({ op: 'setItem', key });
     this.setItemCalls.push(key);
     if (this.failSet?.(key)) throw new Error('QuotaExceededError');
+    if (this.quota !== null && this.charsAfterSet(key, value) > this.quota) {
+      throw new Error('QuotaExceededError');
+    }
     this.data.set(key, value);
+  }
+  private charsAfterSet(key: string, value: string): number {
+    let total = key.length + value.length;
+    this.data.forEach((v, k) => {
+      if (k !== key) total += k.length + v.length;
+    });
+    return total;
   }
   [name: string]: unknown;
 }

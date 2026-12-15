@@ -340,6 +340,18 @@ describe('saveArmiesToStorage', () => {
     expect(result).not.toBe('');
   });
 
+  it('keeps the stored value, and writes nothing else, when the browser refuses the save', () => {
+    const storage = newStorage();
+    saveArmiesToStorage(storage, armies);
+    const before = storage.getItem(ARMIES_KEY);
+    storage.writes.length = 0;
+    storage.quota = (before as string).length + ARMIES_KEY.length; // exactly full
+    const bigger = [{ ...armies[0], armyName: 'Renamed to something longer' }];
+    expect(typeof saveArmiesToStorage(storage, bigger)).toBe('string');
+    expect(storage.getItem(ARMIES_KEY)).toBe(before);
+    expect(storage.writes).toEqual([{ op: 'setItem', key: ARMIES_KEY }]);
+  });
+
   it('never touches the theme key', () => {
     const storage = newStorage();
     storage.setItem('theme', 'light');
