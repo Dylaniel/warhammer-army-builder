@@ -108,7 +108,7 @@ The names below are examples as of 2026-12, not definitions. Providers rename an
 | Tier | Claude | Gemini | GPT |
 |---|---|---|---|
 | **Light** | Haiku | Flash Lite | Luna |
-| **Standard** | Sonnet | Flash | Terra |
+| **Standard** | Sonnet | Flash; Hydrogen (the current Gemini Standard model) | Terra |
 | **Heavy** | Opus | Pro; Neon (the Gemini 4 flagship) | Sol |
 
 - If a provider's lineup has changed, or it isn't in the table, map its current models onto the three tiers by relative size, and update the examples here.
