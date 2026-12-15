@@ -44,8 +44,9 @@ You never modify files, commit, push or merge.
      - duplicate ids;
      - very large counts.
    - **Data shape:** generated `src/data/factions-v3/` must match `src/data/README.md`, and the parser must stay reproducible.
-5. **Checks.** Run `npx tsc --noEmit` and `npx next lint --max-warnings 0`. Any warning is a finding. Never run `npm run build`: a dev server may be using `.next`.
-6. **CI.** Use the status your brief gives, or the `curl` in `.agents/RUNBOOK.md` (CI).
+5. **Tests** (AGENTS.md §6). Every function the change adds or alters that holds logic (in `src/utils/`, `src/hooks/`, `scripts/`, import, storage or points maths) has tests next to it, covering the changed behaviour and the edge cases the criteria name. A bug fix has a test that would fail without it. Check that the tests assert something real: a test that only runs the code, or one weakened to pass, doesn't count. **Logic without tests is a medium finding at least, so the verdict is REQUEST_CHANGES**, never APPROVE. UI-only and docs-only changes are exempt; logic moved out of a component is not UI-only.
+6. **Checks.** Run `npx tsc --noEmit`, `npx next lint --max-warnings 0` and `npm test`. Any warning or failing test is a finding. Never run `npm run build`: a dev server may be using `.next`.
+7. **CI.** Use the status your brief gives, or the `curl` in `.agents/RUNBOOK.md` (CI).
 
 ## Checking exhaustively, not by sample
 
@@ -64,7 +65,7 @@ You never modify files, commit, push or merge.
 ## Grading
 
 - **high:** wrong behaviour users will hit, data loss, a criterion not met, a security problem.
-- **medium:** a real bug in an edge case, a rule violation with consequences, missing validation at a boundary.
+- **medium:** a real bug in an edge case, a rule violation with consequences, missing validation at a boundary, logic without tests.
 - **low:** style, naming, small duplication, comment accuracy, or an edge case reachable only by hand-editing data.
 
 Verdicts:
@@ -88,7 +89,8 @@ VERDICT: APPROVE | REQUEST_CHANGES | BLOCK
 Criteria:    <criterion> — met / not met — <file:line>
 Findings:    <severity> — <file:line> — <rule or reason> — <what to change>
 Scope:       <files outside the declared scope, or "none">
-Checks:      tsc <pass/fail>, lint <pass/fail>, CI <status or "not set up">
+Tests:       <present for changed logic / missing for <function> / exempt: UI-only or docs-only>
+Checks:      tsc <pass/fail>, lint <pass/fail>, tests <pass/fail, N passed>, CI <status or "not set up">
 Not checked: <what you did not verify>
 ```
 

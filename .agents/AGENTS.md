@@ -133,3 +133,16 @@ git commit -m "stuff"
 - **The orchestrator plans and coordinates; it does not implement.** It never authors code changes or opens pull requests as part of its own work.
 - **Case-by-case exception:** the owner may tell the orchestrator in chat to make a specific small change itself instead of spawning a sub-agent. That permission covers only the change named, does not carry over to later changes, and the change still follows the routing in the table above.
 - **Until PR enforcement is set up** (task 7.2: branch protection), code changes still go through a task branch and the review gate (`ORCHESTRATOR.md` §7), and the orchestrator merges locally once the gate passes.
+
+---
+
+## 6. Tests
+
+**Every change that introduces or changes logic ships tests for it, in the same branch** (owner decision 2026-12-15). Logic means pure functions in `src/utils/` and `src/hooks/`, the parser and its helpers in `scripts/`, import and storage handling, and points maths. A change without them doesn't pass review (`ORCHESTRATOR.md` §7). UI-only and docs-only changes are exempt; moving logic out of a component into `src/utils/` is not UI-only.
+
+- **Framework and command:** Vitest (task 7.11 sets it up). `npm test` runs every test once; CI runs it on every push.
+- **Where:** next to the code they cover, as `<name>.test.ts` in the same folder: `src/utils/unitUtils.ts` is tested by `src/utils/unitUtils.test.ts`. Import `describe`, `it` and `expect` from `vitest`.
+- **What:** the behaviour the change adds or alters, including the edge cases it handles (boundaries such as a unit's minimum size, invalid or hostile input, empty data). A bug fix adds a test that fails without the fix.
+- **How:** fast and deterministic. No browser, network or real `localStorage`: pass a small fake `Storage` to functions that take one (`loadArmiesFromStorage`, `saveArmiesToStorage`). Build inputs in the test, or read a few real units from `src/data/factions-v3/` when the shape matters.
+- **Don't weaken a test to make a change pass.** If the change alters intended behaviour, update the test and say why in the commit. If writing a test exposes a bug outside your scope, don't fix it: report it with the failing input.
+- **Report** the `npm test` summary line (files and tests passed) with your other checks.

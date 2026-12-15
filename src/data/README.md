@@ -79,6 +79,8 @@ In BSData each chapter catalogue (Blood Angels, Dark Angels, Black Templars, Spa
 | `factions-v2/` | `scripts/migrate-units-to-profiles.js` (history) |
 | `factions/` | `scripts/hydrate-units.js` (history; retired and deleted, no longer in the repo) |
 
+Parser changes ship tests (`AGENTS.md` §6): unit tests for the parser's helpers sit next to them in `scripts/`, as `<name>.test.ts`, and run with `npm test`. Checks over the whole generated data stay in the `data-audit` skill.
+
 ## Known data issues
 
 - Chapter factions' own files still hold only chapter units; the core roster is composed in at load time (see "Chapter rosters"). Only `hidden` modifiers are applied: the base catalogue's other chapter-conditioned modifiers (role/category changes, wargear groups) are not.

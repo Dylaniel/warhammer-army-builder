@@ -62,3 +62,9 @@ Business logic lives here, not in components. Components render and call these f
 - Counting a lossless repair as a loss. Legacy chapter migration, re-id'd duplicates, raised counts and recalculated prices stay silent; only dropped or defaulted data triggers a backup.
 - Editing `factions/` or `factions-v2/` data. Only `factions-v3/` is live.
 - Mutating inputs. Army and unit objects are replaced, never edited in place: `useArmyViewState` and `OpenForgeTab` find armies by object identity, and `ensureUniqueUnitIds` returns the same army object when nothing changed.
+
+## Tests
+
+- Every change to logic here ships tests for it (`AGENTS.md` §6); review sends it back without them. Vitest, run with `npm test` (set up by task 7.11).
+- Tests sit next to the file they cover: `storedArmies.ts` -> `storedArmies.test.ts`, `hooks/useFactionUnits.ts` -> `hooks/useFactionUnits.test.ts`.
+- Test the invariants above at their boundaries: minimum size, tier round-up, non-finite and negative points, unreadable stored text, oversize or hostile import. Pass a fake `Storage` to `loadArmiesFromStorage` and `saveArmiesToStorage`, never the real `localStorage`.

@@ -2,6 +2,8 @@
 
 Components render only. Business logic (points, validation, unit lookups, import and storage) lives in `src/utils/` (see its README).
 
+Tests: a UI-only change needs none. Logic doesn't belong in a component; move it to `src/utils/` and test it there, next to the code (`AGENTS.md` §6).
+
 ## Structure and state flow
 
 `src/app/layout.tsx` wraps the page in `ThemeProvider` (`ThemeContext.tsx`). `src/app/page.tsx` renders `OpenForgeApp`.

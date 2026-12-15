@@ -129,7 +129,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Protect `main`: require a pull request, require the 7.1 check (`CI / check`), block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
 
 - [ ] **7.8 Parser docs next to the parser** *(docs; after 6.9a merges, because 6.9a edits `src/data/README.md`)*
-  - Split `src/data/README.md`: it keeps what the data is (files, unit shape, chapter rosters, known data issues), and a new `scripts/README.md` explains how `parse-bsdata.ts` produces it (steps, what it models and what it doesn't, how to check a run with `data-audit`). Then point `scripts/CLAUDE.md` at `@README.md` as well as the data README.
+  - Split `src/data/README.md`: it keeps what the data is (files, unit shape, chapter rosters, known data issues), and a new `scripts/README.md` explains how `parse-bsdata.ts` produces it (steps, what it models and what it doesn't, how to check a run with `data-audit`, and where parser tests live, moving the tests line added to `src/data/README.md` by 7.11). Then point `scripts/CLAUDE.md` at `@README.md` as well as the data README.
   - Done when: both READMEs are under ~120 lines, say each fact once, and pass the doc-sync truth check.
 - [ ] **7.9 Doc-check script for `orchestrator-doc-sync`** *(low priority; code, so implementer and review)*
   - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
@@ -146,10 +146,10 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Import accepts an army `points` of 0 or below with only a warning, while storage load defaults a negative value to 0 (with a backup and notice on the next load). Import should apply the same rule as load.
   - Unverified: a hand-edited stored unit with a malformed `pointTiers` entry (e.g. `composition: null`) may throw in the UI, since load checks tiers only for pricing. Check it, and guard it if it throws.
   - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` and some modal class lists stack conflicting colour classes. Fix only where it's a small change.
-- [ ] **7.11 Unit tests with Vitest** *(owner approved 2026-12-14; before 6.19c)*
+- [/] **7.11 Unit tests with Vitest** *(owner approved 2026-12-14; before 6.19c; code on `task-7.11-vitest`, briefed 2026-12-15)*
   - Add Vitest as a dev dependency, an `npm test` script, and a test step in CI. Start with tests for the existing pure functions with the most risk: stored-army parsing (`parseStoredArmies`), pricing and minimum size (`unitUtils.ts`), and import validation (`parseAndValidateArmyJson`). 6.19c then adds tests for the conversion and rebuild functions.
   - Done when: `npm test` passes locally and in CI, and tests sit next to the code they cover.
-  - **Make tests part of every later task** (owner decision 2026-12-15): AGENTS.md says every change that introduces or changes logic ships tests and how to run them; the implementer definition and brief template list the tests in acceptance criteria; the reviewer checklist returns REQUEST_CHANGES when logic arrives without tests; the review gate in ORCHESTRATOR.md checks for them; the relevant folder READMEs say where tests live.
+  - **Make tests part of every later task** (owner decision 2026-12-15): AGENTS.md says every change that introduces or changes logic ships tests and how to run them; the implementer definition and brief template list the tests in acceptance criteria; the reviewer checklist returns REQUEST_CHANGES when logic arrives without tests; the review gate in ORCHESTRATOR.md checks for them; the relevant folder READMEs say where tests live. **Done 2026-12-15** (docs on `main`: AGENTS.md §6, implementer and reviewer definitions, brief templates, reviewer checklist, ORCHESTRATOR.md §7, the review-gate and merge skills, the `src/utils`, `src/components` and `src/data` READMEs). At merge, the doc sync adds `npm test` to RUNBOOK's checks and CI lines.
 
 ---
 

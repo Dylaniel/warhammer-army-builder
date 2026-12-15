@@ -13,6 +13,7 @@ You are the implementer for task <id>. Work on branch `<branch>`, checked out in
 Acceptance criteria:
 1. <testable criterion>
 2. ...
+N. Tests (AGENTS.md §6): `<path>.test.ts` covers <the behaviours and edge cases, named>. <Or, only for UI-only or docs-only work: "No tests: UI-only, because <reason>".>
 
 ## Scope
 In: <files/folders>. Out: <everything else, named where tempting>.
@@ -25,7 +26,7 @@ In: <files/folders>. Out: <everything else, named where tempting>.
 
 ## Verification (report exact output excerpts)
 1. <check + expected evidence>
-2. `npx tsc --noEmit` and `npx next lint --max-warnings 0` clean.
+2. `npx tsc --noEmit` and `npx next lint --max-warnings 0` clean; `npm test` passes (report its summary line).
 3. `git status` clean after commit; `git diff --stat main...HEAD` touches only the scope.
 
 ## Report
@@ -37,7 +38,7 @@ What you changed and where; evidence per criterion; check output verbatim; what 
 ```
 You are the reviewer for task <id>. Review branch `<branch>` (tip `<sha>`), read-only, from the worktree `<path>` (or the main checkout). Your checklist and artifact format are preloaded (`reviewer-checklist`).
 
-Acceptance criteria: <list, copied from the implementer brief>
+Acceptance criteria: <list, copied from the implementer brief, including the tests criterion>
 Diff: `git diff main...<branch>` (<N> files, +<a>/-<b>)
 Declared scope: <files>
 Scope note: <what the change is meant to do and not do; risk areas to probe; owner decisions it implements>
@@ -65,7 +66,7 @@ Runtime: you are <the only agent using the browser | sharing the runtime with ..
 You are the fix implementer for task <id>, <review revision | QA loop N>. You did not write the original change. Work on branch `<branch>` in `<path>`; commit there; don't push.
 
 Inputs (all you get): <the review artifact | the failure list at <path>>, the diff `git diff main...<branch>`, the acceptance criteria below, and this scope note.
-Fix: <each finding/defect to address>. Out of scope: <findings deliberately deferred, with where they go>.
+Fix: <each finding/defect to address>. Each fix to logic adds or updates a test that fails without it (AGENTS.md §6); run `npm test`. Out of scope: <findings deliberately deferred, with where they go>.
 Report a Fixes Changelog: per defect, what changed (file:line) and the commit hash.
 ```
 

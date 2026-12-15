@@ -43,7 +43,7 @@ Then run these steps by hand, or use `of-git.mjs merge <branch> --message-file <
 
 1. Run `git checkout main && git pull --ff-only origin main`.
 2. Run `git merge --no-ff -F <file> <branch>`.
-3. Run `npx tsc --noEmit` and `npx next lint --max-warnings 0`. **Read the output before pushing.**
+3. Run `npx tsc --noEmit`, `npx next lint --max-warnings 0` and `npm test`. **Read the output before pushing.**
 4. Build:
    - Run `npm run build` only if no dev server is running on port 3000. They share `.next`, and building corrupts it.
    - If a dev server is running, skip the build: CI builds `main` on push.

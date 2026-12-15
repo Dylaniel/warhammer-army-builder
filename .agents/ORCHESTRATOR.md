@@ -66,6 +66,7 @@ Everything else: act, then report. Record every owner decision in the same turn:
 
 - Spawn by role type (`openforge-implementer`, also for fix passes; `openforge-reviewer`; `openforge-qa`), defined in `.claude/agents/`, and pass `model` per §1.
 - Every brief restates the role and branch, and gives acceptance criteria, scope (in and out), required reading, constraints, verification with concrete evidence, a report format that asks what could not be verified, and a budget. Procedure and templates: `orchestrator-brief`.
+- Every brief for work that introduces or changes logic names its tests in the acceptance criteria: the `.test.ts` files and the behaviours and edge cases they cover (`AGENTS.md` §6, owner decision 2026-12-15). Only UI-only and docs-only work is exempt, and the brief says why.
 - Don't take a sub-agent's summary on trust. Read the diff against the declared scope, re-run the cheap checks, and **read their output before pushing anything**: a chained build-and-push once put a broken `main` on the remote. Validate data changes over all the data, not a sample.
 - On a fix loop, reviewers and testers get the four-artifact hand-off (§6), never anything from the author's transcript.
 
@@ -77,7 +78,7 @@ Procedure: `orchestrator-merge`.
 2. Once a full task (6.xy, 7.xy) has merged, run the doc sync (`orchestrator-doc-sync`) before archiving it, so the docs covering what it changed are true and any new rule it established is written down.
 3. Update `tasks/tasks.md`. If the task is verified, move it to `TASKS_ARCHIVE.md` with its merge and QA record, extracting follow-ups and decisions first.
 4. Run `git diff --cached --name-status` before every commit: an earlier `git mv` or `git rm` stays staged and will ride along with an unrelated commit.
-5. Merge with `--no-ff`, check the type-check, lint or build output, then push.
+5. Merge with `--no-ff`, check the type-check, lint, test or build output, then push.
 6. Push the branch tip before deleting it, then delete it locally and on the remote.
 7. If `.agents/`, `tasks/` or `.claude/` changed, merge `main` into any other open task branch (after any QA running on it finishes, never during).
 8. Never end a session with an unclean working directory: run `git status`, then commit and push anything outstanding.
@@ -223,14 +224,16 @@ Every code change (see `AGENTS.md` §5, "What needs a pull request") is reviewed
 | Change | Gate |
 |---|---|
 | Docs only | None |
-| Low tier, mechanical (rename, typo, comment) | CI passes on the pushed branch, and the orchestrator checks that `tsc` and lint pass |
+| Low tier, mechanical (rename, typo, comment) | CI passes on the pushed branch, and the orchestrator checks that `tsc`, lint and `npm test` pass |
 | Medium tier, or anything touching `src/`, `src/data/`, `scripts/`, dependencies or config (including scripts under `.claude/`; agent and skill markdown without scripts counts as docs) | Review |
 | High tier, or anything touching persistence, points maths, untrusted input or data regeneration | Review, then QA (§6) |
+
+**Tests are part of every gate** (`AGENTS.md` §6, owner decision 2026-12-15). A change that introduces or changes logic must arrive with tests for it. The orchestrator checks for them before briefing the reviewer and sends the change back if they're missing; the reviewer returns REQUEST_CHANGES when logic arrives without them; nothing merges unless `npm test` passes locally and in CI. UI-only and docs-only changes are exempt.
 
 ### The reviewer
 
 *   A **fresh** sub-agent per review: never the author, never a previous reviewer, never the orchestrator. Light for a Low or Medium change and for re-reviews after a fix pass; Standard for a High change or anything touching persistence, points maths, untrusted input or the parser.
-*   It is **static**: it reads the diff and code and runs `npx tsc --noEmit` and `npx next lint --max-warnings 0`. It doesn't drive the browser, and never runs `npm run build` while a dev server is running (they share `.next`).
+*   It is **static**: it reads the diff and code and runs `npx tsc --noEmit`, `npx next lint --max-warnings 0` and `npm test`. It doesn't drive the browser, and never runs `npm run build` while a dev server is running (they share `.next`).
 *   It receives the acceptance criteria, the diff, the declared scope and a scope note. Nothing from the author's transcript.
 *   What it checks and the exact review artifact are in the `reviewer-checklist` skill, preloaded into `openforge-reviewer`.
 
