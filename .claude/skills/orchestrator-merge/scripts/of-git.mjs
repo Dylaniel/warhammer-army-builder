@@ -17,7 +17,7 @@ const USAGE = `Usage: node of-git.mjs <subcommand> [options]   (every subcommand
       git fetch; list task-* branches (worktree, ahead/behind origin/main, last commit, whether
       main must be merged in) and every worktree with uncommitted changes.
   merge <branch> --message-file <file> [--skip-ci "<reason>"] [--no-build] [--check-cmd "<cmd>"]...
-      CI check, git merge --no-ff -F <file>, checks (default: tsc, lint, build), push, delete branch.
+      CI check, git merge --no-ff -F <file>, checks (default: tsc, lint, npm test, build), push, delete branch.
       Refuses if the message's last line is not "[Model: ...]", the tree is dirty, or local <branch>
       differs from origin/<branch> (always checked, also with --skip-ci). The remote branch is only
       deleted if origin/<branch> is contained in the pushed merge; otherwise a PROBLEM line is printed.
@@ -281,7 +281,7 @@ async function cmdMerge(repo, branch, opts) {
   out(`Merge commit created locally: ${mergeSha}`);
 
   // 3. checks
-  const checks = opts['check-cmd']?.length ? [...opts['check-cmd']] : ['npx tsc --noEmit', 'npx next lint --max-warnings 0'];
+  const checks = opts['check-cmd']?.length ? [...opts['check-cmd']] : ['npx tsc --noEmit', 'npx next lint --max-warnings 0', 'npm test'];
   const buildNote = [];
   {
     if (opts['no-build']) buildNote.push('build skipped (--no-build)');
