@@ -6,6 +6,8 @@ paths:
   - "src/components/UnitCompositionSection.tsx"
   - "src/components/UnitDetailTab.tsx"
   - "src/components/ArmyDetailTab.tsx"
+  - "src/utils/armyLimits.ts"
+  - "src/utils/armyForm.ts"
   - "src/components/ArmyUnitRow.tsx"
   - "src/components/AvailableUnitRow.tsx"
   - "src/types/army.ts"
@@ -17,7 +19,8 @@ Rules source: `.agents/TABLETOP_RULES.md`. The rules below are enforced in `src/
 - **Tier-based, never per model.** Points come from `pointTiers` by total model count (`resolveModelGroupPoints`). Never multiply a per-model cost. Selected options add their `points` on top (`calculateUnitPoints`).
 - **Pricing a total.** An exact composition match wins (zero counts ignored). Otherwise the price is the tier with the smallest model total that is at least the current total, so 7 models cost the 10-model tier. Over every tier, the largest-total tier is used. Equal totals keep data order. Never price by interpolating or by the lowest tier.
 - **No tiers.** A unit without `pointTiers` costs `basePoints`. `basePoints` can disagree with the cheapest tier in some generated data, so the picker uses `getUnitPickerPrice` (cheapest tier).
-- **Free units.** 0 is a valid price. Never treat 0 as missing (`getSafeUnitPoints`, `getUnitPickerPrice`). There is no upper bound: the `Max Point Tester` fixture is 200,000 points on purpose.
+- **Free units.** 0 is a valid price. Never treat 0 as missing (`getSafeUnitPoints`, `getUnitPickerPrice`). A unit's price has no upper bound; the `Max Point Tester` fixture is 2,500 points, enough to trip the over-limit warning on a 2,000-point list.
+- **Army ceiling, owner decision (task 6.21).** No army may go above 4,000 points (`ARMY_POINTS_CEILING`, `src/utils/armyLimits.ts`). A change is refused when the new total is above 4,000 **and** above the current total, so an army already over may shrink or stay, never grow (`wouldExceedCeiling`). `ArmyDetailTab` checks in each handler and again inside each `onArmyUpdate` updater (`keepWithinCeiling`, which returns the same army object on refusal). Every new path that adds units or raises a price must do both. The army's own points limit stays a warning; the limit itself may not exceed 4,000 (`getPointsLimitError`). Saved armies over either bound load unchanged.
 - **Minimum size, owner decision (task 6.15).** The minimum is the smallest tier's total model count (`getUnitMinModels`). It is never 0 models. Without usable tiers it is the sum of group minimums, never below 1. Malformed tiers are ignored (`getSmallestTier`).
 - **Where the minimum is enforced.** `normalizeModelGroupComposition` raises a composition to it (`raiseToUnitMinimum`); `applyModelGroupDelta` stops a "-" click at it; `UnitDetailTab` computes `atUnitFloor`, and `ModelGroupCounter` disables "-". Load and import repair stored units with `normalizeStoredUnit`.
 - **Ceiling.** The most models a unit may have is the largest tier total (`getUnitModelCeiling`), not the sum of group maxima. `applyModelGroupDelta` and `atUnitCeiling` enforce it.
