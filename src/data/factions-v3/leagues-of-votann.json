@@ -367,7 +367,11 @@
         "equippedWargear": [
           "transmatter-inverter",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "transmatter-inverter": "Transmatter inverter",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -486,7 +490,11 @@
         "equippedWargear": [
           "kroml-ks-revenge",
           "warforge-gauntlets"
-        ]
+        ],
+        "wargearNames": {
+          "kroml-ks-revenge": "Kromlôk's Revenge",
+          "warforge-gauntlets": "Warforge gauntlets"
+        }
       }
     },
     "pointTiers": [
@@ -909,7 +917,11 @@
         "equippedWargear": [
           "graviton-hammer",
           "graviton-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "graviton-hammer": "Graviton hammer",
+          "graviton-rifle": "Graviton rifle"
+        }
       },
       "e-cog": {
         "id": "e-cog",
@@ -929,7 +941,11 @@
         "equippedWargear": [
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "ironkyn-assistant": {
         "id": "ironkyn-assistant",
@@ -949,7 +965,11 @@
         "equippedWargear": [
           "las-beam-cutter",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "las-beam-cutter": "Las-beam cutter",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -1072,7 +1092,9 @@
             "exclusiveWith": [
               "weapon-graviton-blast-cannon",
               "weapon-sp-conversion-beamer"
-            ]
+            ],
+            "name": "Bolt cannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-graviton-blast-cannon",
@@ -1080,7 +1102,9 @@
             "exclusiveWith": [
               "weapon-bolt-cannon",
               "weapon-sp-conversion-beamer"
-            ]
+            ],
+            "name": "Graviton blast cannon",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-sp-conversion-beamer",
@@ -1088,13 +1112,33 @@
             "exclusiveWith": [
               "weapon-bolt-cannon",
               "weapon-graviton-blast-cannon"
-            ]
+            ],
+            "name": "SP conversion beamer",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "bolt-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-bolt-cannon"
+            ],
+            "replaces": [
+              "bolt-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "bolt-cannon": "Bolt cannon"
+        }
       }
     },
     "pointTiers": [
@@ -1218,7 +1262,11 @@
         "equippedWargear": [
           "autoch-pattern-bolt-pistol",
           "bane"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "bane": "Bane"
+        }
       }
     },
     "pointTiers": [
@@ -1350,19 +1398,40 @@
             "description": "Squad weapon choice: Concussion maul",
             "exclusiveWith": [
               "squad-weapon-choice-heavy-plasma-axe"
-            ]
+            ],
+            "name": "Concussion maul",
+            "groupId": "squad-weapon-choice"
           },
           {
             "id": "squad-weapon-choice-heavy-plasma-axe",
             "description": "Squad weapon choice: Heavy plasma axe",
             "exclusiveWith": [
               "squad-weapon-choice-concussion-maul"
-            ]
+            ],
+            "name": "Heavy plasma axe",
+            "groupId": "squad-weapon-choice"
           }
         ],
         "equippedWargear": [
           "heavy-plasma-axe"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "squad-weapon-choice",
+            "name": "Squad weapon choice",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "squad-weapon-choice-heavy-plasma-axe"
+            ],
+            "replaces": [
+              "heavy-plasma-axe"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "heavy-plasma-axe": "Heavy plasma axe"
+        }
       },
       "beserk-w-twin-concussion-gauntlets": {
         "id": "beserk-w-twin-concussion-gauntlets",
@@ -1381,7 +1450,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "twin-concussion-gauntlets"
-        ]
+        ],
+        "wargearNames": {
+          "twin-concussion-gauntlets": "Twin concussion gauntlets"
+        }
       },
       "beserk-w-mole-grenade-launcher": {
         "id": "beserk-w-mole-grenade-launcher",
@@ -1403,20 +1475,42 @@
             "description": "Weapon: Concussion maul",
             "exclusiveWith": [
               "weapon-heavy-plasma-axe"
-            ]
+            ],
+            "name": "Concussion maul",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-heavy-plasma-axe",
             "description": "Weapon: Heavy plasma axe",
             "exclusiveWith": [
               "weapon-concussion-maul"
-            ]
+            ],
+            "name": "Heavy plasma axe",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "mole-grenade-launcher",
           "heavy-plasma-axe"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-heavy-plasma-axe"
+            ],
+            "replaces": [
+              "heavy-plasma-axe"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "mole-grenade-launcher": "Mole grenade launcher",
+          "heavy-plasma-axe": "Heavy plasma axe"
+        }
       }
     },
     "pointTiers": [
@@ -1552,20 +1646,37 @@
             "description": "Main weapon: Breacher ordnance",
             "exclusiveWith": [
               "main-weapon-tremor-shells"
-            ]
+            ],
+            "name": "Breacher ordnance",
+            "groupId": "main-weapon"
           },
           {
             "id": "main-weapon-tremor-shells",
             "description": "Main weapon: Tremor shells",
             "exclusiveWith": [
               "main-weapon-breacher-ordnance"
-            ]
+            ],
+            "name": "Tremor shells",
+            "groupId": "main-weapon"
           }
         ],
         "equippedWargear": [
           "plasma-picks",
           "autoch-pattern-bolt-pistol"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "main-weapon",
+            "name": "Main weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "plasma-picks": "Plasma picks",
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol"
+        }
       }
     },
     "pointTiers": [
@@ -1934,35 +2045,74 @@
             "description": "Crest: Teleport crest",
             "exclusiveWith": [
               "crest-weavefield-crest"
-            ]
+            ],
+            "name": "Teleport crest",
+            "groupId": "crest"
           },
           {
             "id": "crest-weavefield-crest",
             "description": "Crest: Weavefield crest",
             "exclusiveWith": [
               "crest-teleport-crest"
-            ]
+            ],
+            "name": "Weavefield crest",
+            "groupId": "crest"
           },
           {
             "id": "melee-weapon-mass-hammer",
             "description": "Melee weapon: Mass hammer",
             "exclusiveWith": [
               "melee-weapon-darkstar-axe"
-            ]
+            ],
+            "name": "Mass hammer",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-darkstar-axe",
             "description": "Melee weapon: Darkstar axe",
             "exclusiveWith": [
               "melee-weapon-mass-hammer"
-            ]
+            ],
+            "name": "Darkstar axe",
+            "groupId": "melee-weapon"
           }
         ],
         "equippedWargear": [
           "autoch-pattern-combi-bolter",
           "weavefield-crest",
           "mass-hammer"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "crest",
+            "name": "Crest",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "crest-weavefield-crest"
+            ],
+            "replaces": [
+              "weavefield-crest"
+            ]
+          },
+          {
+            "id": "melee-weapon",
+            "name": "Melee weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-mass-hammer"
+            ],
+            "replaces": [
+              "mass-hammer"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "autoch-pattern-combi-bolter": "Autoch-pattern combi-bolter",
+          "weavefield-crest": "Weavefield crest",
+          "mass-hammer": "Mass hammer"
+        }
       }
     },
     "pointTiers": [
@@ -2115,14 +2265,18 @@
             "description": "Ranged weapon: EtaCarn plasma gun",
             "exclusiveWith": [
               "ranged-weapon-volkanite-disintegrator"
-            ]
+            ],
+            "name": "EtaCarn plasma gun",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-volkanite-disintegrator",
             "description": "Ranged weapon: Volkanite disintegrator",
             "exclusiveWith": [
               "ranged-weapon-etacarn-plasma-gun"
-            ]
+            ],
+            "name": "Volkanite disintegrator",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "exchange-melee-weapon-for-hammer-concussion-gauntlet",
@@ -2130,7 +2284,9 @@
             "exclusiveWith": [
               "exchange-melee-weapon-for-hammer-plasma-blade-gauntlet",
               "exchange-melee-weapon-for-hammer-graviton-hammer"
-            ]
+            ],
+            "name": "Concussion gauntlet",
+            "groupId": "exchange-melee-weapon-for-hammer"
           },
           {
             "id": "exchange-melee-weapon-for-hammer-plasma-blade-gauntlet",
@@ -2138,7 +2294,9 @@
             "exclusiveWith": [
               "exchange-melee-weapon-for-hammer-concussion-gauntlet",
               "exchange-melee-weapon-for-hammer-graviton-hammer"
-            ]
+            ],
+            "name": "Plasma blade gauntlet",
+            "groupId": "exchange-melee-weapon-for-hammer"
           },
           {
             "id": "exchange-melee-weapon-for-hammer-graviton-hammer",
@@ -2146,21 +2304,27 @@
             "exclusiveWith": [
               "exchange-melee-weapon-for-hammer-concussion-gauntlet",
               "exchange-melee-weapon-for-hammer-plasma-blade-gauntlet"
-            ]
+            ],
+            "name": "Graviton hammer",
+            "groupId": "exchange-melee-weapon-for-hammer"
           },
           {
             "id": "crest-weavefield-crest",
             "description": "Crest: Weavefield crest",
             "exclusiveWith": [
               "crest-teleport-crest"
-            ]
+            ],
+            "name": "Weavefield crest",
+            "groupId": "crest"
           },
           {
             "id": "crest-teleport-crest",
             "description": "Crest: Teleport crest",
             "exclusiveWith": [
               "crest-weavefield-crest"
-            ]
+            ],
+            "name": "Teleport crest",
+            "groupId": "crest"
           }
         ],
         "equippedWargear": [
@@ -2168,7 +2332,51 @@
           "etacarn-plasma-gun",
           "concussion-gauntlet",
           "weavefield-crest"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-etacarn-plasma-gun"
+            ],
+            "replaces": [
+              "etacarn-plasma-gun"
+            ]
+          },
+          {
+            "id": "exchange-melee-weapon-for-hammer",
+            "name": "Exchange melee weapon for hammer",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": [
+              "exchange-melee-weapon-for-hammer-concussion-gauntlet"
+            ],
+            "replaces": [
+              "concussion-gauntlet"
+            ]
+          },
+          {
+            "id": "crest",
+            "name": "Crest",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "crest-weavefield-crest"
+            ],
+            "replaces": [
+              "weavefield-crest"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "exo-armour-grenade-launcher": "Exo-armour grenade launcher",
+          "etacarn-plasma-gun": "EtaCarn plasma gun",
+          "concussion-gauntlet": "Concussion gauntlet",
+          "weavefield-crest": "Weavefield crest"
+        }
       },
       "einhyr-hearthguard": {
         "id": "einhyr-hearthguard",
@@ -2190,35 +2398,74 @@
             "description": "Squad ranged weapon: EtaCarn plasma gun",
             "exclusiveWith": [
               "squad-ranged-weapon-volkanite-disintegrator"
-            ]
+            ],
+            "name": "EtaCarn plasma gun",
+            "groupId": "squad-ranged-weapon"
           },
           {
             "id": "squad-ranged-weapon-volkanite-disintegrator",
             "description": "Squad ranged weapon: Volkanite disintegrator",
             "exclusiveWith": [
               "squad-ranged-weapon-etacarn-plasma-gun"
-            ]
+            ],
+            "name": "Volkanite disintegrator",
+            "groupId": "squad-ranged-weapon"
           },
           {
             "id": "squad-melee-weapon-concussion-gauntlet",
             "description": "Squad melee weapon: Concussion gauntlet",
             "exclusiveWith": [
               "squad-melee-weapon-plasma-blade-gauntlet"
-            ]
+            ],
+            "name": "Concussion gauntlet",
+            "groupId": "squad-melee-weapon"
           },
           {
             "id": "squad-melee-weapon-plasma-blade-gauntlet",
             "description": "Squad melee weapon: Plasma blade gauntlet",
             "exclusiveWith": [
               "squad-melee-weapon-concussion-gauntlet"
-            ]
+            ],
+            "name": "Plasma blade gauntlet",
+            "groupId": "squad-melee-weapon"
           }
         ],
         "equippedWargear": [
           "exo-armour-grenade-launcher",
           "etacarn-plasma-gun",
           "concussion-gauntlet"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "squad-ranged-weapon",
+            "name": "Squad ranged weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "squad-ranged-weapon-etacarn-plasma-gun"
+            ],
+            "replaces": [
+              "etacarn-plasma-gun"
+            ]
+          },
+          {
+            "id": "squad-melee-weapon",
+            "name": "Squad melee weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "squad-melee-weapon-concussion-gauntlet"
+            ],
+            "replaces": [
+              "concussion-gauntlet"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "exo-armour-grenade-launcher": "Exo-armour grenade launcher",
+          "etacarn-plasma-gun": "EtaCarn plasma gun",
+          "concussion-gauntlet": "Concussion gauntlet"
+        }
       }
     },
     "pointTiers": [
@@ -2617,7 +2864,11 @@
         "equippedWargear": [
           "ancestral-ward-stave",
           "ancestral-wrath"
-        ]
+        ],
+        "wargearNames": {
+          "ancestral-ward-stave": "Ancestral ward stave",
+          "ancestral-wrath": "Ancestral Wrath"
+        }
       },
       "corv": {
         "id": "corv",
@@ -2637,7 +2888,11 @@
         "equippedWargear": [
           "autoch-pattern-bolter",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolter": "Autoch-pattern bolter",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -2888,7 +3143,9 @@
             "exclusiveWith": [
               "weapon-ion-blaster",
               "weapon-theyns-pistol"
-            ]
+            ],
+            "name": "Autoch-pattern bolter",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-ion-blaster",
@@ -2896,7 +3153,9 @@
             "exclusiveWith": [
               "weapon-autoch-pattern-bolter",
               "weapon-theyns-pistol"
-            ]
+            ],
+            "name": "Ion blaster",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-theyns-pistol",
@@ -2904,7 +3163,9 @@
             "exclusiveWith": [
               "weapon-autoch-pattern-bolter",
               "weapon-ion-blaster"
-            ]
+            ],
+            "name": "Theyn's pistol",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
@@ -2912,7 +3173,27 @@
           "close-combat-weapon",
           "autoch-pattern-bolt-pistol",
           "autoch-pattern-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-autoch-pattern-bolter"
+            ],
+            "replaces": [
+              "autoch-pattern-bolter"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "weavefield-crest": "Weavefield crest",
+          "close-combat-weapon": "Close combat weapon",
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "autoch-pattern-bolter": "Autoch-pattern bolter"
+        }
       },
       "hearthkyn-warrior-w-bolter": {
         "id": "hearthkyn-warrior-w-bolter",
@@ -2933,7 +3214,12 @@
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon",
           "autoch-pattern-bolter"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "autoch-pattern-bolter": "Autoch-pattern bolter"
+        }
       },
       "hearthkyn-warrior-w-ion-blaster": {
         "id": "hearthkyn-warrior-w-ion-blaster",
@@ -2954,7 +3240,12 @@
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon",
           "ion-blaster"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "ion-blaster": "Ion blaster"
+        }
       },
       "hearthkyn-warrior-w-plasma-knife": {
         "id": "hearthkyn-warrior-w-plasma-knife",
@@ -2975,7 +3266,12 @@
           "plasma-knife",
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "plasma-knife": "Plasma knife",
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "hearthkyn-warrior-w-hylas-rotary-cannon": {
         "id": "hearthkyn-warrior-w-hylas-rotary-cannon",
@@ -2996,7 +3292,12 @@
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon",
           "hylas-rotary-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "hylas-rotary-cannon": "HYLas rotary cannon"
+        }
       },
       "hearthkyn-warrior-w-hylas-auto-rifle": {
         "id": "hearthkyn-warrior-w-hylas-auto-rifle",
@@ -3017,7 +3318,12 @@
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon",
           "hylas-auto-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "hylas-auto-rifle": "HYLas auto rifle"
+        }
       },
       "hearthkyn-warrior-w-l7-missile-launcher": {
         "id": "hearthkyn-warrior-w-l7-missile-launcher",
@@ -3038,7 +3344,12 @@
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon",
           "l7-missile-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "l7-missile-launcher": "L7 missile launcher"
+        }
       },
       "hearthkyn-warrior-w-magna-rail-rifle": {
         "id": "hearthkyn-warrior-w-magna-rail-rifle",
@@ -3059,7 +3370,12 @@
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon",
           "magna-rail-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "magna-rail-rifle": "Magna-rail rifle"
+        }
       },
       "hearthkyn-warrior-w-etacarn-plasma-beamer": {
         "id": "hearthkyn-warrior-w-etacarn-plasma-beamer",
@@ -3080,7 +3396,12 @@
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon",
           "etacarn-plasma-beamer"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon",
+          "etacarn-plasma-beamer": "EtaCarn plasma beamer"
+        }
       }
     },
     "pointTiers": [
@@ -3285,7 +3606,9 @@
             "exclusiveWith": [
               "main-weapon-heavy-magna-rail-cannon",
               "main-weapon-cyclic-ion-cannon"
-            ]
+            ],
+            "name": "SP heavy conversion beamer",
+            "groupId": "main-weapon"
           },
           {
             "id": "main-weapon-heavy-magna-rail-cannon",
@@ -3293,7 +3616,9 @@
             "exclusiveWith": [
               "main-weapon-sp-heavy-conversion-beamer",
               "main-weapon-cyclic-ion-cannon"
-            ]
+            ],
+            "name": "Heavy magna-rail cannon",
+            "groupId": "main-weapon"
           },
           {
             "id": "main-weapon-cyclic-ion-cannon",
@@ -3301,35 +3626,41 @@
             "exclusiveWith": [
               "main-weapon-sp-heavy-conversion-beamer",
               "main-weapon-heavy-magna-rail-cannon"
-            ]
+            ],
+            "name": "Cyclic ion cannon",
+            "groupId": "main-weapon"
           },
           {
             "id": "sponson-weapons-twin-bolt-cannon",
             "description": "Sponson weapons: Twin bolt cannon",
-            "exclusiveWith": [
-              "sponson-weapons-twin-ion-beamer"
-            ]
+            "exclusiveWith": [],
+            "name": "Twin bolt cannon",
+            "groupId": "sponson-weapons"
           },
           {
             "id": "sponson-weapons-twin-ion-beamer",
             "description": "Sponson weapons: Twin ion beamer",
-            "exclusiveWith": [
-              "sponson-weapons-twin-bolt-cannon"
-            ]
+            "exclusiveWith": [],
+            "name": "Twin ion beamer",
+            "groupId": "sponson-weapons"
           },
           {
             "id": "wargear-pan-spectral-scanner",
             "description": "Wargear: Pan spectral scanner",
             "exclusiveWith": [
               "wargear-hekaton-warhead"
-            ]
+            ],
+            "name": "Pan spectral scanner",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-hekaton-warhead",
             "description": "Wargear: Hekaton warhead",
             "exclusiveWith": [
               "wargear-pan-spectral-scanner"
-            ]
+            ],
+            "name": "Hekaton warhead",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
@@ -3338,7 +3669,52 @@
           "cyclic-ion-cannon",
           "twin-bolt-cannon",
           "pan-spectral-scanner"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "main-weapon",
+            "name": "Main weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "main-weapon-cyclic-ion-cannon"
+            ],
+            "replaces": [
+              "cyclic-ion-cannon"
+            ]
+          },
+          {
+            "id": "sponson-weapons",
+            "name": "Sponson weapons",
+            "min": 2,
+            "max": 2,
+            "defaultOptionIds": [
+              "sponson-weapons-twin-bolt-cannon"
+            ],
+            "replaces": [
+              "twin-bolt-cannon"
+            ]
+          },
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-pan-spectral-scanner"
+            ],
+            "replaces": [
+              "pan-spectral-scanner"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "matr-autocannon": "MATR autocannon",
+          "armoured-wheels": "Armoured wheels",
+          "cyclic-ion-cannon": "Cyclic ion cannon",
+          "twin-bolt-cannon": "Twin bolt cannon",
+          "pan-spectral-scanner": "Pan spectral scanner"
+        }
       }
     },
     "pointTiers": [
@@ -3498,7 +3874,13 @@
           "bolt-shotgun",
           "magna-coil-autocannon",
           "plasma-knife"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-revolver": "Bolt revolver",
+          "bolt-shotgun": "Bolt shotgun",
+          "magna-coil-autocannon": "Magna-coil autocannon",
+          "plasma-knife": "Plasma knife"
+        }
       },
       "hernkyn-pioneer-w-comms-array": {
         "id": "hernkyn-pioneer-w-comms-array",
@@ -3520,7 +3902,13 @@
           "bolt-shotgun",
           "magna-coil-autocannon",
           "plasma-knife"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-revolver": "Bolt revolver",
+          "bolt-shotgun": "Bolt shotgun",
+          "magna-coil-autocannon": "Magna-coil autocannon",
+          "plasma-knife": "Plasma knife"
+        }
       },
       "hernkyn-pioneer-w-pan-spectral-scanner": {
         "id": "hernkyn-pioneer-w-pan-spectral-scanner",
@@ -3542,7 +3930,13 @@
           "bolt-shotgun",
           "magna-coil-autocannon",
           "plasma-knife"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-revolver": "Bolt revolver",
+          "bolt-shotgun": "Bolt shotgun",
+          "magna-coil-autocannon": "Magna-coil autocannon",
+          "plasma-knife": "Plasma knife"
+        }
       },
       "hernkyn-pioneer-w-searchlight": {
         "id": "hernkyn-pioneer-w-searchlight",
@@ -3564,7 +3958,13 @@
           "bolt-shotgun",
           "magna-coil-autocannon",
           "plasma-knife"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-revolver": "Bolt revolver",
+          "bolt-shotgun": "Bolt shotgun",
+          "magna-coil-autocannon": "Magna-coil autocannon",
+          "plasma-knife": "Plasma knife"
+        }
       },
       "hernkyn-pioneer-w-hylas-rotary-cannon": {
         "id": "hernkyn-pioneer-w-hylas-rotary-cannon",
@@ -3587,7 +3987,14 @@
           "magna-coil-autocannon",
           "plasma-knife",
           "hylas-rotary-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-revolver": "Bolt revolver",
+          "bolt-shotgun": "Bolt shotgun",
+          "magna-coil-autocannon": "Magna-coil autocannon",
+          "plasma-knife": "Plasma knife",
+          "hylas-rotary-cannon": "HYLas rotary cannon"
+        }
       },
       "hernkyn-pioneer-w-ion-beamer": {
         "id": "hernkyn-pioneer-w-ion-beamer",
@@ -3610,7 +4017,14 @@
           "magna-coil-autocannon",
           "plasma-knife",
           "ion-beamer"
-        ]
+        ],
+        "wargearNames": {
+          "bolt-revolver": "Bolt revolver",
+          "bolt-shotgun": "Bolt shotgun",
+          "magna-coil-autocannon": "Magna-coil autocannon",
+          "plasma-knife": "Plasma knife",
+          "ion-beamer": "Ion beamer"
+        }
       }
     },
     "pointTiers": [
@@ -3774,7 +4188,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "bolt-shotgun"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "bolt-shotgun": "Bolt shotgun"
+        }
       },
       "hernkyn-yaegir-w-apm-launcher": {
         "id": "hernkyn-yaegir-w-apm-launcher",
@@ -3794,7 +4212,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "apm-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "apm-launcher": "APM launcher"
+        }
       },
       "hernkyn-yaegir-w-magna-coil-rifle": {
         "id": "hernkyn-yaegir-w-magna-coil-rifle",
@@ -3814,7 +4236,11 @@
         "equippedWargear": [
           "close-combat-weapon",
           "magna-coil-rifle"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "magna-coil-rifle": "Magna-coil rifle"
+        }
       },
       "hernkyn-yaegir-w-revolver-and-knife": {
         "id": "hernkyn-yaegir-w-revolver-and-knife",
@@ -3833,7 +4259,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "yaegir-theyn": {
         "id": "yaegir-theyn",
@@ -3855,20 +4284,42 @@
             "description": "Weapon: Bolt revolver and plasma knife",
             "exclusiveWith": [
               "weapon-bolt-shotgun"
-            ]
+            ],
+            "name": "Bolt revolver and plasma knife",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-bolt-shotgun",
             "description": "Weapon: Bolt shotgun",
             "exclusiveWith": [
               "weapon-bolt-revolver-and-plasma-knife"
-            ]
+            ],
+            "name": "Bolt shotgun",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "close-combat-weapon",
           "bolt-shotgun"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-bolt-shotgun"
+            ],
+            "replaces": [
+              "bolt-shotgun"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close combat weapon",
+          "bolt-shotgun": "Bolt shotgun"
+        }
       }
     },
     "pointTiers": [
@@ -3994,20 +4445,42 @@
             "description": "Weapons: Disintegrator and knife",
             "exclusiveWith": [
               "weapons-bolter-and-sword"
-            ]
+            ],
+            "name": "Disintegrator and knife",
+            "groupId": "weapons"
           },
           {
             "id": "weapons-bolter-and-sword",
             "description": "Weapons: Bolter and sword",
             "exclusiveWith": [
               "weapons-disintegrator-and-knife"
-            ]
+            ],
+            "name": "Bolter and sword",
+            "groupId": "weapons"
           }
         ],
         "equippedWargear": [
           "preymark-crest",
           "disintegrator-and-knife"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapons",
+            "name": "Weapons",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapons-disintegrator-and-knife"
+            ],
+            "replaces": [
+              "disintegrator-and-knife"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "preymark-crest": "Preymark crest",
+          "disintegrator-and-knife": "Disintegrator and knife"
+        }
       },
       "ironkin-steeljack": {
         "id": "ironkin-steeljack",
@@ -4027,7 +4500,11 @@
         "equippedWargear": [
           "heavy-volkanite-disintegrator",
           "plasma-knife"
-        ]
+        ],
+        "wargearNames": {
+          "heavy-volkanite-disintegrator": "Heavy volkanite disintegrator",
+          "plasma-knife": "Plasma knife"
+        }
       }
     },
     "pointTiers": [
@@ -4145,21 +4622,44 @@
             "description": "Melee Weapon: Plasma sword",
             "exclusiveWith": [
               "melee-weapon-concussion-gauntlet"
-            ]
+            ],
+            "name": "Plasma sword",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-concussion-gauntlet",
             "description": "Melee Weapon: Concussion gauntlet",
             "exclusiveWith": [
               "melee-weapon-plasma-sword"
-            ]
+            ],
+            "name": "Concussion gauntlet",
+            "groupId": "melee-weapon"
           }
         ],
         "equippedWargear": [
           "preymark-crest",
           "autoch-pattern-bolter",
           "plasma-sword"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "melee-weapon",
+            "name": "Melee Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-plasma-sword"
+            ],
+            "replaces": [
+              "plasma-sword"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "preymark-crest": "Preymark crest",
+          "autoch-pattern-bolter": "Autoch-pattern bolter",
+          "plasma-sword": "Plasma sword"
+        }
       },
       "ironkin-steeljack-w-concussion-gauntlet": {
         "id": "ironkin-steeljack-w-concussion-gauntlet",
@@ -4179,7 +4679,11 @@
         "equippedWargear": [
           "autoch-pattern-bolter",
           "concussion-gauntlet"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolter": "Autoch-pattern bolter",
+          "concussion-gauntlet": "Concussion gauntlet"
+        }
       },
       "ironkin-steeljack-w-plasma-sword": {
         "id": "ironkin-steeljack-w-plasma-sword",
@@ -4199,7 +4703,11 @@
         "equippedWargear": [
           "autoch-pattern-bolter",
           "plasma-sword"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolter": "Autoch-pattern bolter",
+          "plasma-sword": "Plasma sword"
+        }
       }
     },
     "pointTiers": [
@@ -4596,49 +5104,104 @@
             "description": "Crest: Rampart crest",
             "exclusiveWith": [
               "crest-teleport-crest"
-            ]
+            ],
+            "name": "Rampart crest",
+            "groupId": "crest"
           },
           {
             "id": "crest-teleport-crest",
             "description": "Crest: Teleport crest",
             "exclusiveWith": [
               "crest-rampart-crest"
-            ]
+            ],
+            "name": "Teleport crest",
+            "groupId": "crest"
           },
           {
             "id": "melee-weapon-mass-gauntlet",
             "description": "Melee weapon: Mass gauntlet",
             "exclusiveWith": [
               "melee-weapon-forgewrought-plasma-axe"
-            ]
+            ],
+            "name": "Mass gauntlet",
+            "groupId": "melee-weapon"
           },
           {
             "id": "melee-weapon-forgewrought-plasma-axe",
             "description": "Melee weapon: Forgewrought plasma axe",
             "exclusiveWith": [
               "melee-weapon-mass-gauntlet"
-            ]
+            ],
+            "name": "Forgewrought plasma axe",
+            "groupId": "melee-weapon"
           },
           {
             "id": "ranged-weapon-autoch-pattern-combi-bolter",
             "description": "Ranged weapon: Autoch-pattern combi-bolter",
             "exclusiveWith": [
               "ranged-weapon-volkanite-disintegrator"
-            ]
+            ],
+            "name": "Autoch-pattern combi-bolter",
+            "groupId": "ranged-weapon"
           },
           {
             "id": "ranged-weapon-volkanite-disintegrator",
             "description": "Ranged weapon: Volkanite disintegrator",
             "exclusiveWith": [
               "ranged-weapon-autoch-pattern-combi-bolter"
-            ]
+            ],
+            "name": "Volkanite disintegrator",
+            "groupId": "ranged-weapon"
           }
         ],
         "equippedWargear": [
           "rampart-crest",
           "forgewrought-plasma-axe",
           "autoch-pattern-combi-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "crest",
+            "name": "Crest",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "crest-rampart-crest"
+            ],
+            "replaces": [
+              "rampart-crest"
+            ]
+          },
+          {
+            "id": "melee-weapon",
+            "name": "Melee weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "melee-weapon-forgewrought-plasma-axe"
+            ],
+            "replaces": [
+              "forgewrought-plasma-axe"
+            ]
+          },
+          {
+            "id": "ranged-weapon",
+            "name": "Ranged weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "ranged-weapon-autoch-pattern-combi-bolter"
+            ],
+            "replaces": [
+              "autoch-pattern-combi-bolter"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "rampart-crest": "Rampart crest",
+          "forgewrought-plasma-axe": "Forgewrought plasma axe",
+          "autoch-pattern-combi-bolter": "Autoch-pattern combi-bolter"
+        }
       }
     },
     "pointTiers": [
@@ -4758,14 +5321,37 @@
           {
             "id": "wargear-smoke-launcher",
             "description": "Wargear: Smoke launcher",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Smoke launcher",
+            "groupId": "wargear-smoke-launcher"
           }
         ],
         "equippedWargear": [
           "twin-magna-coil-autocannon",
           "magna-coil-autocannon",
-          "armoured-hull"
-        ]
+          "armoured-hull",
+          "smoke-launcher"
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-smoke-launcher",
+            "name": "Smoke launcher",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-smoke-launcher"
+            ],
+            "replaces": [
+              "smoke-launcher"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "twin-magna-coil-autocannon": "Twin magna-coil autocannon",
+          "magna-coil-autocannon": "Magna-coil autocannon",
+          "armoured-hull": "Armoured hull",
+          "smoke-launcher": "Smoke launcher"
+        }
       }
     },
     "pointTiers": [
@@ -4894,28 +5480,67 @@
           {
             "id": "wargear-smoke-launcher",
             "description": "Wargear: Smoke launcher",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Smoke launcher",
+            "groupId": "wargear-smoke-launcher"
           },
           {
             "id": "weapon-magna-rail-cannon",
             "description": "Weapon: Magna-rail cannon ",
             "exclusiveWith": [
               "weapon-hylas-rotary-cannon"
-            ]
+            ],
+            "name": "Magna-rail cannon ",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-hylas-rotary-cannon",
             "description": "Weapon: HYLas rotary cannon",
             "exclusiveWith": [
               "weapon-magna-rail-cannon"
-            ]
+            ],
+            "name": "HYLas rotary cannon",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "twin-magna-coil-autocannon",
           "armoured-hull",
+          "smoke-launcher",
           "magna-rail-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-smoke-launcher",
+            "name": "Smoke launcher",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-smoke-launcher"
+            ],
+            "replaces": [
+              "smoke-launcher"
+            ]
+          },
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-magna-rail-cannon"
+            ],
+            "replaces": [
+              "magna-rail-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "twin-magna-coil-autocannon": "Twin magna-coil autocannon",
+          "armoured-hull": "Armoured hull",
+          "smoke-launcher": "Smoke launcher",
+          "magna-rail-cannon": "Magna-rail cannon "
+        }
       }
     },
     "pointTiers": [
@@ -6332,7 +6957,11 @@
         "equippedWargear": [
           "autoch-pattern-bolt-pistol",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -6497,7 +7126,9 @@
             "exclusiveWith": [
               "turret-weapon-hylas-beam-cannon",
               "turret-weapon-l7-missile-launcher-and-sagitaur-missile-launcher"
-            ]
+            ],
+            "name": "MATR autocannon",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-hylas-beam-cannon",
@@ -6505,7 +7136,9 @@
             "exclusiveWith": [
               "turret-weapon-matr-autocannon",
               "turret-weapon-l7-missile-launcher-and-sagitaur-missile-launcher"
-            ]
+            ],
+            "name": "HYLas beam cannon",
+            "groupId": "turret-weapon"
           },
           {
             "id": "turret-weapon-l7-missile-launcher-and-sagitaur-missile-launcher",
@@ -6513,14 +7146,35 @@
             "exclusiveWith": [
               "turret-weapon-matr-autocannon",
               "turret-weapon-hylas-beam-cannon"
-            ]
+            ],
+            "name": "L7 missile launcher and Sagitaur missile launcher",
+            "groupId": "turret-weapon"
           }
         ],
         "equippedWargear": [
           "twin-bolt-cannon",
           "armoured-wheels",
           "hylas-beam-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "turret-weapon",
+            "name": "Turret weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "turret-weapon-hylas-beam-cannon"
+            ],
+            "replaces": [
+              "hylas-beam-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "twin-bolt-cannon": "Twin bolt cannon",
+          "armoured-wheels": "Armoured wheels",
+          "hylas-beam-cannon": "HYLas beam cannon"
+        }
       }
     },
     "pointTiers": [
@@ -7154,7 +7808,12 @@
           "rampart-crest",
           "volkanite-disintegrator",
           "blade-of-the-ancestors"
-        ]
+        ],
+        "wargearNames": {
+          "rampart-crest": "Rampart crest",
+          "volkanite-disintegrator": "Volkanite disintegrator",
+          "blade-of-the-ancestors": "Blade of the Ancestors"
+        }
       }
     },
     "pointTiers": [

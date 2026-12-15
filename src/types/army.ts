@@ -80,6 +80,26 @@ export interface WargearOption {
   id: string;
   description: string; // e.g., "Replace bolt rifle with power fist"
   exclusiveWith?: string[]; // Prevents conflicting selections
+  name?: string; // Display name of the item chosen, e.g. "Combi-weapon" (always set on generated options)
+  groupId?: string; // id of the WargearChoiceGroup (in the same ModelGroup.wargearGroups) this option belongs to
+  max?: number; // Cap on this one option when tighter than its group's (only set inside pick-N groups)
+  unitMax?: number; // BSData's plain `max` with scope="unit" (or the unit's own id): most copies of this option across the whole unit, whatever the per-model group max. Modifiers that raise it at runtime (e.g. at 6+ models) are not evaluated, so treat it as the base value. Absent when BSData sets none. Roster-, model- and other-entry-scoped caps are not expressed (see src/data/README.md)
+}
+
+/**
+ * One BSData selection slot of a model: a pick-one / pick-N group ("Weapon 1",
+ * "Replace Pistol"), or a single optional addition (a group of exactly one
+ * option). Two slots that offer the same weapon (Chimera hull and turret) are
+ * two separate groups.
+ */
+export interface WargearChoiceGroup {
+  id: string; // unique within the ModelGroup
+  name: string; // BSData group name, or the item's name for a one-option group
+  min: number; // selections required per model (0 if none)
+  max: number | null; // selections allowed per model; null = no cap; 0 = not selectable unless a BSData modifier enables it (the parser does not evaluate modifiers)
+  defaultOptionIds: string[]; // options selected by default, one copy each: BSData's default entry and any entry with `defaultAmount` >= 1; [] when BSData names no valid default (a dangling or foreign id, or "none")
+  replaces?: string[]; // equippedWargear ids this group's default option(s) stand in for; set whenever the group has a known default, including a group with one option (a counter)
+  perModels?: number; // when set, `max` applies once per this many models in the unit
 }
 
 /**
@@ -96,6 +116,8 @@ export interface ModelGroup {
   maxQuantity: number; // e.g., 1 (for sergeant) or 9 (for base marines)
   availableOptions: WargearOption[]; // Wargear options specific to this model type; [] valid, never omit
   equippedWargear: string[]; // Selected loadout IDs for this group; [] valid, never omit
+  wargearGroups?: WargearChoiceGroup[]; // Choice slots behind availableOptions; omitted when there are none
+  wargearNames?: Record<string, string>; // equippedWargear id -> display name; omitted when nothing is equipped
 }
 
 /**

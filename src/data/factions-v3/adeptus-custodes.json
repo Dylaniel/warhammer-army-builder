@@ -107,7 +107,11 @@
         "equippedWargear": [
           "lastrum-bolt-cannon",
           "interceptor-lance"
-        ]
+        ],
+        "wargearNames": {
+          "lastrum-bolt-cannon": "Lastrum bolt cannon",
+          "interceptor-lance": "Interceptor Lance"
+        }
       },
       "agamatus-custodian-adrathic-devastator": {
         "id": "agamatus-custodian-adrathic-devastator",
@@ -127,7 +131,11 @@
         "equippedWargear": [
           "adrathic-devastator",
           "interceptor-lance"
-        ]
+        ],
+        "wargearNames": {
+          "adrathic-devastator": "Adrathic devastator",
+          "interceptor-lance": "Interceptor Lance"
+        }
       },
       "agamatus-custodian-twin-las-pulsar": {
         "id": "agamatus-custodian-twin-las-pulsar",
@@ -147,7 +155,11 @@
         "equippedWargear": [
           "twin-las-pulsar",
           "interceptor-lance"
-        ]
+        ],
+        "wargearNames": {
+          "twin-las-pulsar": "Twin las-pulsar",
+          "interceptor-lance": "Interceptor Lance"
+        }
       }
     },
     "pointTiers": [
@@ -241,7 +253,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "somnus"
-        ]
+        ],
+        "wargearNames": {
+          "somnus": "Somnus"
+        }
       }
     },
     "pointTiers": [
@@ -369,7 +384,11 @@
         "equippedWargear": [
           "balistus-grenade-launcher",
           "guardian-spear"
-        ]
+        ],
+        "wargearNames": {
+          "balistus-grenade-launcher": "Balistus grenade launcher",
+          "guardian-spear": "Guardian Spear"
+        }
       },
       "allarus-custodian-castellan-axe": {
         "id": "allarus-custodian-castellan-axe",
@@ -389,7 +408,11 @@
         "equippedWargear": [
           "balistus-grenade-launcher",
           "castellan-axe"
-        ]
+        ],
+        "wargearNames": {
+          "balistus-grenade-launcher": "Balistus grenade launcher",
+          "castellan-axe": "Castellan Axe"
+        }
       },
       "allarus-custodian-vexilla-misericordia": {
         "id": "allarus-custodian-vexilla-misericordia",
@@ -409,7 +432,11 @@
         "equippedWargear": [
           "balistus-grenade-launcher",
           "misericordia"
-        ]
+        ],
+        "wargearNames": {
+          "balistus-grenade-launcher": "Balistus grenade launcher",
+          "misericordia": "Misericordia"
+        }
       }
     },
     "pointTiers": [
@@ -541,13 +568,28 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-hunter-killer-missile"
           }
         ],
         "equippedWargear": [
           "storm-bolter",
           "armoured-tracks"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-hunter-killer-missile",
+            "name": "Hunter-killer missile",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "storm-bolter": "Storm Bolter",
+          "armoured-tracks": "Armoured tracks"
+        }
       }
     },
     "pointTiers": [
@@ -683,7 +725,11 @@
         "equippedWargear": [
           "solerite-power-gauntlet",
           "lastrum-storm-bolter"
-        ]
+        ],
+        "wargearNames": {
+          "solerite-power-gauntlet": "Solerite power gauntlet",
+          "lastrum-storm-bolter": "Lastrum storm bolter"
+        }
       },
       "aquilon-custodian-gauntlet-twin-adrathic-destructor": {
         "id": "aquilon-custodian-gauntlet-twin-adrathic-destructor",
@@ -703,7 +749,11 @@
         "equippedWargear": [
           "solerite-power-gauntlet",
           "twin-adrathic-destructor"
-        ]
+        ],
+        "wargearNames": {
+          "solerite-power-gauntlet": "Solerite power gauntlet",
+          "twin-adrathic-destructor": "Twin adrathic destructor"
+        }
       },
       "aquilon-custodian-gauntlet-infernus-firepike": {
         "id": "aquilon-custodian-gauntlet-infernus-firepike",
@@ -723,7 +773,11 @@
         "equippedWargear": [
           "solerite-power-gauntlet",
           "infernus-firepike"
-        ]
+        ],
+        "wargearNames": {
+          "solerite-power-gauntlet": "Solerite power gauntlet",
+          "infernus-firepike": "Infernus firepike"
+        }
       },
       "aquilon-custodian-talon-infernus-firepike": {
         "id": "aquilon-custodian-talon-infernus-firepike",
@@ -743,7 +797,11 @@
         "equippedWargear": [
           "infernus-firepike",
           "solerite-power-talon"
-        ]
+        ],
+        "wargearNames": {
+          "infernus-firepike": "Infernus firepike",
+          "solerite-power-talon": "Solerite power talon"
+        }
       },
       "aquilon-custodian-talon-lastrum-bolter": {
         "id": "aquilon-custodian-talon-lastrum-bolter",
@@ -763,7 +821,11 @@
         "equippedWargear": [
           "lastrum-storm-bolter",
           "solerite-power-talon"
-        ]
+        ],
+        "wargearNames": {
+          "lastrum-storm-bolter": "Lastrum storm bolter",
+          "solerite-power-talon": "Solerite power talon"
+        }
       },
       "aquilon-custodian-talon-twin-adrathic-destructor": {
         "id": "aquilon-custodian-talon-twin-adrathic-destructor",
@@ -783,7 +845,11 @@
         "equippedWargear": [
           "twin-adrathic-destructor",
           "solerite-power-talon"
-        ]
+        ],
+        "wargearNames": {
+          "twin-adrathic-destructor": "Twin adrathic destructor",
+          "solerite-power-talon": "Solerite power talon"
+        }
       }
     },
     "pointTiers": [
@@ -910,7 +976,12 @@
           "arachnus-heavy-blaze-cannon",
           "arachnus-magna-blaze-cannon",
           "armoured-hull"
-        ]
+        ],
+        "wargearNames": {
+          "arachnus-heavy-blaze-cannon": "Arachnus heavy blaze cannon",
+          "arachnus-magna-blaze-cannon": "Arachnus magna-blaze cannon",
+          "armoured-hull": "Armoured hull"
+        }
       }
     },
     "pointTiers": [
@@ -1242,7 +1313,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "vaultswords"
-        ]
+        ],
+        "wargearNames": {
+          "vaultswords": "Vaultswords"
+        }
       }
     },
     "pointTiers": [
@@ -1369,21 +1443,44 @@
             "description": "Equipped with: Twin iliastus accelerator cannon",
             "exclusiveWith": [
               "equipped-with-twin-arachnus-heavy-blaze-cannon"
-            ]
+            ],
+            "name": "Twin iliastus accelerator cannon",
+            "groupId": "equipped-with"
           },
           {
             "id": "equipped-with-twin-arachnus-heavy-blaze-cannon",
             "description": "Equipped with: Twin arachnus heavy blaze cannon",
             "exclusiveWith": [
               "equipped-with-twin-iliastus-accelerator-cannon"
-            ]
+            ],
+            "name": "Twin arachnus heavy blaze cannon",
+            "groupId": "equipped-with"
           }
         ],
         "equippedWargear": [
           "armoured-hull",
           "twin-lastrum-bolt-cannon",
           "twin-iliastus-accelerator-cannon"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "equipped-with",
+            "name": "Equipped with",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "equipped-with-twin-iliastus-accelerator-cannon"
+            ],
+            "replaces": [
+              "twin-iliastus-accelerator-cannon"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "armoured-hull": "Armoured hull",
+          "twin-lastrum-bolt-cannon": "Twin lastrum bolt cannon",
+          "twin-iliastus-accelerator-cannon": "Twin iliastus accelerator cannon"
+        }
       }
     },
     "pointTiers": [
@@ -1720,32 +1817,47 @@
           {
             "id": "equipped-with-infernus-incinerator",
             "description": "equipped with: Infernus incinerator",
-            "exclusiveWith": [
-              "equipped-with-lastrum-storm-bolter",
-              "equipped-with-twin-adrathic-destructor"
-            ]
+            "exclusiveWith": [],
+            "name": "Infernus incinerator",
+            "groupId": "equipped-with"
           },
           {
             "id": "equipped-with-lastrum-storm-bolter",
             "description": "equipped with: Lastrum storm bolter",
-            "exclusiveWith": [
-              "equipped-with-infernus-incinerator",
-              "equipped-with-twin-adrathic-destructor"
-            ]
+            "exclusiveWith": [],
+            "name": "Lastrum storm bolter",
+            "groupId": "equipped-with"
           },
           {
             "id": "equipped-with-twin-adrathic-destructor",
             "description": "equipped with: Twin adrathic destructor",
-            "exclusiveWith": [
-              "equipped-with-infernus-incinerator",
-              "equipped-with-lastrum-storm-bolter"
-            ]
+            "exclusiveWith": [],
+            "name": "Twin adrathic destructor",
+            "groupId": "equipped-with"
           }
         ],
         "equippedWargear": [
           "achillus-dreadspear",
           "lastrum-storm-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "equipped-with",
+            "name": "equipped with",
+            "min": 2,
+            "max": 2,
+            "defaultOptionIds": [
+              "equipped-with-lastrum-storm-bolter"
+            ],
+            "replaces": [
+              "lastrum-storm-bolter"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "achillus-dreadspear": "Achillus dreadspear",
+          "lastrum-storm-bolter": "Lastrum storm bolter"
+        }
       }
     },
     "pointTiers": [
@@ -2042,7 +2154,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "galatus-warblade"
-        ]
+        ],
+        "wargearNames": {
+          "galatus-warblade": "Galatus warblade"
+        }
       }
     },
     "pointTiers": [
@@ -2154,7 +2269,12 @@
           "armoured-hull",
           "twin-arachnus-blaze-cannon",
           "twin-lastrum-bolt-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "armoured-hull": "Armoured hull",
+          "twin-arachnus-blaze-cannon": "Twin arachnus blaze cannon",
+          "twin-lastrum-bolt-cannon": "Twin lastrum bolt cannon"
+        }
       }
     },
     "pointTiers": [
@@ -2272,7 +2392,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "guardian-spear"
-        ]
+        ],
+        "wargearNames": {
+          "guardian-spear": "Guardian Spear"
+        }
       },
       "custodian-guard-sentinel-blade-praesidium-shield": {
         "id": "custodian-guard-sentinel-blade-praesidium-shield",
@@ -2291,7 +2414,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "sentinel-blade"
-        ]
+        ],
+        "wargearNames": {
+          "sentinel-blade": "Sentinel blade"
+        }
       },
       "custodian-guard-vexilla-praesidium-shield-misericordia": {
         "id": "custodian-guard-vexilla-praesidium-shield-misericordia",
@@ -2310,7 +2436,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "misericordia"
-        ]
+        ],
+        "wargearNames": {
+          "misericordia": "Misericordia"
+        }
       }
     },
     "pointTiers": [
@@ -2407,7 +2536,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "adrasite-spear"
-        ]
+        ],
+        "wargearNames": {
+          "adrasite-spear": "Adrasite spear"
+        }
       },
       "custodian-guard-pyrithite-spear": {
         "id": "custodian-guard-pyrithite-spear",
@@ -2426,7 +2558,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "pyrithite-spear"
-        ]
+        ],
+        "wargearNames": {
+          "pyrithite-spear": "Pyrithite spear"
+        }
       }
     },
     "pointTiers": [
@@ -2532,7 +2667,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "guardian-spear"
-        ]
+        ],
+        "wargearNames": {
+          "guardian-spear": "Guardian Spear"
+        }
       },
       "custodian-warden-castellan-axe": {
         "id": "custodian-warden-castellan-axe",
@@ -2551,7 +2689,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "castellan-axe"
-        ]
+        ],
+        "wargearNames": {
+          "castellan-axe": "Castellan Axe"
+        }
       },
       "custodian-warden-w-vexilla": {
         "id": "custodian-warden-w-vexilla",
@@ -2573,19 +2714,40 @@
             "description": "Weapon: Guardian Spear",
             "exclusiveWith": [
               "weapon-castellan-axe"
-            ]
+            ],
+            "name": "Guardian Spear",
+            "groupId": "weapon"
           },
           {
             "id": "weapon-castellan-axe",
             "description": "Weapon: Castellan Axe",
             "exclusiveWith": [
               "weapon-guardian-spear"
-            ]
+            ],
+            "name": "Castellan Axe",
+            "groupId": "weapon"
           }
         ],
         "equippedWargear": [
           "guardian-spear"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "weapon",
+            "name": "Weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "weapon-guardian-spear"
+            ],
+            "replaces": [
+              "guardian-spear"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "guardian-spear": "Guardian Spear"
+        }
       }
     },
     "pointTiers": [
@@ -3548,7 +3710,9 @@
             "exclusiveWith": [
               "wargear-witchseeker-flamer-and-ccw",
               "wargear-master-crafted-boltgun-and-ccw"
-            ]
+            ],
+            "name": "Executioner Greatblade",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-witchseeker-flamer-and-ccw",
@@ -3556,7 +3720,9 @@
             "exclusiveWith": [
               "wargear-executioner-greatblade",
               "wargear-master-crafted-boltgun-and-ccw"
-            ]
+            ],
+            "name": "Witchseeker Flamer and CCW",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-master-crafted-boltgun-and-ccw",
@@ -3564,12 +3730,31 @@
             "exclusiveWith": [
               "wargear-executioner-greatblade",
               "wargear-witchseeker-flamer-and-ccw"
-            ]
+            ],
+            "name": "Master-crafted boltgun and CCW",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "executioner-greatblade"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-executioner-greatblade"
+            ],
+            "replaces": [
+              "executioner-greatblade"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "executioner-greatblade": "Executioner Greatblade"
+        }
       }
     },
     "pointTiers": [
@@ -3997,7 +4182,13 @@
           "armoured-hull",
           "spiculus-heavy-bolt-launcher",
           "twin-lastrum-bolt-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "arachnus-heavy-blaze-cannon": "Arachnus heavy blaze cannon",
+          "armoured-hull": "Armoured hull",
+          "spiculus-heavy-bolt-launcher": "Spiculus heavy bolt launcher",
+          "twin-lastrum-bolt-cannon": "Twin lastrum bolt cannon"
+        }
       }
     },
     "pointTiers": [
@@ -4086,7 +4277,11 @@
         "equippedWargear": [
           "armoured-hull",
           "twin-arachnus-blaze-cannon"
-        ]
+        ],
+        "wargearNames": {
+          "armoured-hull": "Armoured hull",
+          "twin-arachnus-blaze-cannon": "Twin arachnus blaze cannon"
+        }
       }
     },
     "pointTiers": [
@@ -4170,7 +4365,11 @@
         "equippedWargear": [
           "boltgun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "boltgun": "Boltgun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "prosecutor": {
         "id": "prosecutor",
@@ -4190,7 +4389,11 @@
         "equippedWargear": [
           "boltgun",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "boltgun": "Boltgun",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
@@ -4301,7 +4504,11 @@
         "equippedWargear": [
           "adrastus-bolt-caliver",
           "misericordia"
-        ]
+        ],
+        "wargearNames": {
+          "adrastus-bolt-caliver": "Adrastus bolt caliver",
+          "misericordia": "Misericordia"
+        }
       }
     },
     "pointTiers": [
@@ -4658,7 +4865,9 @@
               "wargear-sentinel-blade-praesidium-shield",
               "wargear-sentinel-blade",
               "wargear-pyrithite-spear-praesidium-shield"
-            ]
+            ],
+            "name": "Guardian Spear",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-castellan-axe",
@@ -4668,7 +4877,9 @@
               "wargear-sentinel-blade-praesidium-shield",
               "wargear-sentinel-blade",
               "wargear-pyrithite-spear-praesidium-shield"
-            ]
+            ],
+            "name": "Castellan Axe",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-sentinel-blade-praesidium-shield",
@@ -4678,7 +4889,9 @@
               "wargear-castellan-axe",
               "wargear-sentinel-blade",
               "wargear-pyrithite-spear-praesidium-shield"
-            ]
+            ],
+            "name": "Sentinel Blade & Praesidium Shield",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-sentinel-blade",
@@ -4688,7 +4901,9 @@
               "wargear-castellan-axe",
               "wargear-sentinel-blade-praesidium-shield",
               "wargear-pyrithite-spear-praesidium-shield"
-            ]
+            ],
+            "name": "Sentinel Blade",
+            "groupId": "wargear"
           },
           {
             "id": "wargear-pyrithite-spear-praesidium-shield",
@@ -4698,12 +4913,31 @@
               "wargear-castellan-axe",
               "wargear-sentinel-blade-praesidium-shield",
               "wargear-sentinel-blade"
-            ]
+            ],
+            "name": "Pyrithite Spear & Praesidium shield",
+            "groupId": "wargear"
           }
         ],
         "equippedWargear": [
           "guardian-spear"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear",
+            "name": "Wargear",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "wargear-guardian-spear"
+            ],
+            "replaces": [
+              "guardian-spear"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "guardian-spear": "Guardian Spear"
+        }
       }
     },
     "pointTiers": [
@@ -5038,20 +5272,42 @@
             "description": "equipped with: Guardian Spear",
             "exclusiveWith": [
               "equipped-with-castellan-axe"
-            ]
+            ],
+            "name": "Guardian Spear",
+            "groupId": "equipped-with"
           },
           {
             "id": "equipped-with-castellan-axe",
             "description": "equipped with: Castellan Axe",
             "exclusiveWith": [
               "equipped-with-guardian-spear"
-            ]
+            ],
+            "name": "Castellan Axe",
+            "groupId": "equipped-with"
           }
         ],
         "equippedWargear": [
           "balistus-grenade-launcher",
           "guardian-spear"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "equipped-with",
+            "name": "equipped with",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "equipped-with-guardian-spear"
+            ],
+            "replaces": [
+              "guardian-spear"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "balistus-grenade-launcher": "Balistus grenade launcher",
+          "guardian-spear": "Guardian Spear"
+        }
       }
     },
     "pointTiers": [
@@ -5383,20 +5639,42 @@
             "description": "equipped with: Vertus hurricane bolter",
             "exclusiveWith": [
               "equipped-with-salvo-launcher"
-            ]
+            ],
+            "name": "Vertus hurricane bolter",
+            "groupId": "equipped-with"
           },
           {
             "id": "equipped-with-salvo-launcher",
             "description": "equipped with: Salvo launcher",
             "exclusiveWith": [
               "equipped-with-vertus-hurricane-bolter"
-            ]
+            ],
+            "name": "Salvo launcher",
+            "groupId": "equipped-with"
           }
         ],
         "equippedWargear": [
           "interceptor-lance",
           "salvo-launcher"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "equipped-with",
+            "name": "equipped with",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "equipped-with-salvo-launcher"
+            ],
+            "replaces": [
+              "salvo-launcher"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "interceptor-lance": "Interceptor lance",
+          "salvo-launcher": "Salvo launcher"
+        }
       }
     },
     "pointTiers": [
@@ -5765,33 +6043,49 @@
           {
             "id": "wargear-options-arachnus-storm-cannon",
             "description": "Wargear Options: Arachnus storm cannon",
-            "exclusiveWith": [
-              "wargear-options-iliastus-accelerator-culverin",
-              "wargear-options-telemon-caestus-and-twin-plasma-projector"
-            ]
+            "exclusiveWith": [],
+            "name": "Arachnus storm cannon",
+            "groupId": "wargear-options"
           },
           {
             "id": "wargear-options-iliastus-accelerator-culverin",
             "description": "Wargear Options: Iliastus accelerator culverin",
-            "exclusiveWith": [
-              "wargear-options-arachnus-storm-cannon",
-              "wargear-options-telemon-caestus-and-twin-plasma-projector"
-            ]
+            "exclusiveWith": [],
+            "name": "Iliastus accelerator culverin",
+            "groupId": "wargear-options"
           },
           {
             "id": "wargear-options-telemon-caestus-and-twin-plasma-projector",
             "description": "Wargear Options: Telemon caestus and twin plasma projector",
-            "exclusiveWith": [
-              "wargear-options-arachnus-storm-cannon",
-              "wargear-options-iliastus-accelerator-culverin"
-            ]
+            "exclusiveWith": [],
+            "name": "Telemon caestus and twin plasma projector",
+            "groupId": "wargear-options"
           }
         ],
         "equippedWargear": [
           "armoured-feet",
           "spiculus-bolt-launcher",
           "iliastus-accelerator-culverin"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-options",
+            "name": "Wargear Options",
+            "min": 2,
+            "max": 2,
+            "defaultOptionIds": [
+              "wargear-options-iliastus-accelerator-culverin"
+            ],
+            "replaces": [
+              "iliastus-accelerator-culverin"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "armoured-feet": "Armoured feet",
+          "spiculus-bolt-launcher": "Spiculus bolt launcher",
+          "iliastus-accelerator-culverin": "Iliastus accelerator culverin"
+        }
       }
     },
     "pointTiers": [
@@ -5896,7 +6190,12 @@
           "warlord",
           "watchers-axe",
           "eagles-scream"
-        ]
+        ],
+        "wargearNames": {
+          "warlord": "Warlord",
+          "watchers-axe": "Watcher's Axe",
+          "eagles-scream": "Eagle's Scream"
+        }
       }
     },
     "pointTiers": [
@@ -5983,7 +6282,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "gnosis"
-        ]
+        ],
+        "wargearNames": {
+          "gnosis": "Gnosis"
+        }
       }
     },
     "pointTiers": [
@@ -6097,7 +6399,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "venatari-lance"
-        ]
+        ],
+        "wargearNames": {
+          "venatari-lance": "Venatari lance"
+        }
       },
       "venatari-custodian-kinetic-destroyer-tarsus-buckler": {
         "id": "venatari-custodian-kinetic-destroyer-tarsus-buckler",
@@ -6117,7 +6422,11 @@
         "equippedWargear": [
           "kinetic-destroyer",
           "tarsis-buckler"
-        ]
+        ],
+        "wargearNames": {
+          "kinetic-destroyer": "Kinetic destroyer",
+          "tarsis-buckler": "Tarsis buckler"
+        }
       }
     },
     "pointTiers": [
@@ -6457,21 +6766,44 @@
             "description": "equipped with: Multi-melta",
             "exclusiveWith": [
               "equipped-with-kheres-pattern-assault-cannon"
-            ]
+            ],
+            "name": "Multi-melta",
+            "groupId": "equipped-with"
           },
           {
             "id": "equipped-with-kheres-pattern-assault-cannon",
             "description": "equipped with: Kheres-pattern assault cannon",
             "exclusiveWith": [
               "equipped-with-multi-melta"
-            ]
+            ],
+            "name": "Kheres-pattern assault cannon",
+            "groupId": "equipped-with"
           }
         ],
         "equippedWargear": [
           "combi-bolter",
           "contemptor-combat-weapon",
           "multi-melta"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "equipped-with",
+            "name": "equipped with",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "equipped-with-multi-melta"
+            ],
+            "replaces": [
+              "multi-melta"
+            ]
+          }
+        ],
+        "wargearNames": {
+          "combi-bolter": "Combi-bolter",
+          "contemptor-combat-weapon": "Contemptor combat weapon",
+          "multi-melta": "Multi-melta"
+        }
       }
     },
     "pointTiers": [
@@ -6604,19 +6936,44 @@
           {
             "id": "wargear-hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Hunter-killer missile",
+            "groupId": "wargear-hunter-killer-missile"
           },
           {
             "id": "wargear-storm-bolter",
             "description": "Wargear: Storm bolter",
-            "exclusiveWith": []
+            "exclusiveWith": [],
+            "name": "Storm bolter",
+            "groupId": "wargear-storm-bolter"
           }
         ],
         "equippedWargear": [
           "armoured-tracks",
           "godhammer-lascannon",
           "twin-heavy-bolter"
-        ]
+        ],
+        "wargearGroups": [
+          {
+            "id": "wargear-hunter-killer-missile",
+            "name": "Hunter-killer missile",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          },
+          {
+            "id": "wargear-storm-bolter",
+            "name": "Storm bolter",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "armoured-tracks": "Armoured tracks",
+          "godhammer-lascannon": "Godhammer lascannon",
+          "twin-heavy-bolter": "Twin heavy bolter"
+        }
       }
     },
     "pointTiers": [
@@ -6725,7 +7082,11 @@
         "equippedWargear": [
           "interceptor-lance",
           "salvo-launcher"
-        ]
+        ],
+        "wargearNames": {
+          "interceptor-lance": "Interceptor lance",
+          "salvo-launcher": "Salvo launcher"
+        }
       },
       "vertus-praetor-hurricane-bolter": {
         "id": "vertus-praetor-hurricane-bolter",
@@ -6745,7 +7106,11 @@
         "equippedWargear": [
           "interceptor-lance",
           "vertus-hurricane-bolter"
-        ]
+        ],
+        "wargearNames": {
+          "interceptor-lance": "Interceptor lance",
+          "vertus-hurricane-bolter": "Vertus hurricane bolter"
+        }
       }
     },
     "pointTiers": [
@@ -6825,7 +7190,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "executioner-greatblade"
-        ]
+        ],
+        "wargearNames": {
+          "executioner-greatblade": "Executioner greatblade"
+        }
       },
       "vigilator": {
         "id": "vigilator",
@@ -6844,7 +7212,10 @@
         "availableOptions": [],
         "equippedWargear": [
           "executioner-greatblade"
-        ]
+        ],
+        "wargearNames": {
+          "executioner-greatblade": "Executioner greatblade"
+        }
       }
     },
     "pointTiers": [
@@ -6947,7 +7318,11 @@
         "equippedWargear": [
           "witchseeker-flamer",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "witchseeker-flamer": "Witchseeker flamer",
+          "close-combat-weapon": "Close combat weapon"
+        }
       },
       "witchseeker": {
         "id": "witchseeker",
@@ -6967,7 +7342,11 @@
         "equippedWargear": [
           "witchseeker-flamer",
           "close-combat-weapon"
-        ]
+        ],
+        "wargearNames": {
+          "witchseeker-flamer": "Witchseeker flamer",
+          "close-combat-weapon": "Close combat weapon"
+        }
       }
     },
     "pointTiers": [
