@@ -68,7 +68,6 @@ Each chapter catalogue (Blood Angels, Dark Angels, Black Templars, Space Wolves,
 ## Known data issues
 
 - Chapter files hold only chapter units (see "Chapter rosters"). Only `hidden` modifiers are applied: the base catalogue's other chapter-conditioned modifiers (role or category changes, wargear groups) are not.
-- T'au Empire's file never loads because of the apostrophe in its name: task 6.13.
 - **Wargear gaps 6.9b must handle:**
   - *No default* (`defaultOptionIds: []`) where BSData's default id dangles (its target exists nowhere in `raw-data`): Dreadnought arms; Big Mek's mega-blasta; the Sponsons of the Baneblade family (Baneblade, Banehammer, Banesword, Doomhammer, Hellhammer, Shadowsword, Stormlord, Stormsword; the Leman Russ Sponsons default is `"none"`, which is intended); the Heavy bolter default (`db5e-9e8f-e4b-6ec7`) shared by Astra Militarum vehicles such as the Wyvern, Basilisk, Deathstrike, Hydra, Manticore and Griffon; and Black Templars Sternguard Veteran Sergeant "Weapon Option" (`816a-5359-89d4-ab0d`, so its bolt rifle isn't equipped, unlike the Space Marines version).
   - *`min` > 1 and no default* (Boss Nob 2/2, Deff Dread 4/4, Deff Rolla Battle Fortress big-gunz 3/3): BSData doesn't say how the minimum is met; the UI must decide.
