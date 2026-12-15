@@ -24,6 +24,11 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Sub-factions.** A faction that belongs to a larger one is its sub-faction, not a separate faction: Ultramarines and the other chapters are sub-factions of Space Marines. Army creation asks for the faction, then the sub-faction if that faction has any, then the detachment. *(2026-12-13, from 6.11)*
 - **A unit can never have 0 models.** Every unit has a minimum size under the rules, so the composition counters must never take a unit below it. Tier round-up still applies above the minimum. *(2026-12-13, from 6.15)*
 - **Import/export includes files.** Add JSON file download and upload alongside copy and paste. *(2026-12-13, from 6.7)*
+- **Saved armies and exported files hold only the army's own choices.** Save the army's details, then per unit: which datasheet, its model counts, its selected options with their counts, and wargear choices as counts. Never save datasheet content (stats, rules text, points tables): it comes from the app's data on load. An exported file exists to recreate the army exactly, whether to keep it, move it to another device or share it, so export, import and export again must lose nothing. *(2026-12-14, from 6.19; the owner's rule settles the export format as references)*
+- **Armies follow the data.** When unit data changes, a saved army shows the current points and stats. A chosen option that no longer exists (e.g. a wargear option) resets to the default. *(2026-12-14, from 6.19)*
+- **Importing always creates a new army**, even when the same file is imported twice. *(2026-12-14, from 6.19)*
+- **A save that would overflow browser storage is refused with a warning**, instead of failing after the fact. *(2026-12-14; details in 6.20)*
+- **Unit tests use Vitest.** *(2026-12-14, from 6.19; task 7.11)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -46,13 +51,15 @@ Context that shapes decisions but isn't a task. Keep it current.
 - **Licensed under GPLv3 or later** (owner's choice, 2026-12-13; full text in `LICENSE`, notice in `README.md`). Anyone may reuse and modify the code, but anything they distribute from it must also be GPL. Because the app runs entirely in the browser, its code is distributed to every user, so the share-alike terms apply without needing the AGPL. The licence covers only the project's own code, never Games Workshop material or BSData-derived data.
 - **The app ships Games Workshop rules text and BSData-derived datasheets.** That content is Games Workshop's intellectual property. Weigh this before promoting the app publicly or monetising it.
 - **Not yet deployed.** Vercel isn't connected. The app is static, with no backend or environment variables, so it needs no special configuration when it is. Vercel's free Hobby plan is for non-commercial use only.
+- **10th edition data is final.** The game has moved to 11th edition, so 10th-edition points and stats no longer change upstream. Supporting 11th is a Parking Lot item.
 - **No accounts or server.** Armies live in each user's browser `localStorage`; moving between devices relies on 6.7's import and export.
 
 ## Waiting on the owner
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
 - **Connect Vercel** when ready to deploy.
-- **6.19 decisions** (design in `tasks/designs/6.19-stored-army-references.md`, section 8): should exported files stay self-contained (full datasheets) or become references; should saved prices follow data updates or stay frozen at add time; how the old-format copy kept after a lossy migration is cleaned up; whether to add a test runner (Vitest). 6.19a–c don't wait on these; 6.19d–f do.
+- **6.19 details** (most answered 2026-12-14; see Decisions): what happens to the old-format copy after conversion, and whether a stored unit may keep its name and price as a fallback for a datasheet that disappears. 6.19a–c don't wait on these; 6.19d–f do.
+- **The 4,000-point army cap** (6.21): how it fits the "warn, never block" decision on points and the 200,000-point `Max Point Tester` fixture.
 
 ---
 
@@ -102,6 +109,13 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - **Design (2026-12-13):** `tasks/designs/6.19-stored-army-references.md`. Keep full units in memory and convert at the storage boundary: save `{instanceId, datasheetId, roster, name, totalPoints, composition, selectedOptions, quantity?, isWarlord?}` per unit under a new `armies-v2` key with a `schemaVersion` envelope, rebuild units from faction data on load (a cached `loadRoster` extracted from `useFactionUnits`), keep a unit whose datasheet is gone as a stub, and leave the old `armies` key untouched as the rollback copy and as 6.16's backup when the migration loses information. About 300 K characters per Space Marines army becomes about 4 K. Folds in 6.18's stable army ids.
   - **Phases** (each ships alone, in order): **6.19a** extract `rosterLoader.ts`; `createArmyUnit` records `datasheetId` and `roster` (additive). **6.19b** stable army ids; view, edit and delete by id (high, persistence). **6.19c** pure stored-shape, hydration and sanitiser modules, not wired. **6.19d** wire `armies-v2`, async load and migration (high). **6.19e** import and export (high). **6.19f** delete-all clears the legacy key; docs. 6.19d–f wait on the owner decisions above. 6.9b then adds wargear selections to the stored unit and bumps `schemaVersion`.
 
+- [ ] **6.20 Refuse a save that would overflow browser storage** *(persistence: review and QA; independent of 6.19)*
+  - Today a save that hits the storage limit fails after the fact. `saveArmiesToStorage` returns an error, a notice says so, and the change stays on screen, unsaved, until a reload loses it. The owner wants the user warned and the save prevented (2026-12-14).
+  - Proposed, to confirm with the owner: the change that would overflow is undone, so the screen matches what's saved, and a warning says to export or delete an army to free space. Optionally warn early, once storage use passes about 80% of the usual 5M-character limit.
+  - Matters most before 6.19, while armies store full datasheets (ten large Space Marines armies reach the limit). It stays as a safety net after.
+- [ ] **6.21 4,000-point cap on any army** *(waiting on the owner; see "Waiting on the owner")*
+  - Owner, 2026-12-14: a typical army goes up to 3,000 points, and 4,000 is the hard cap for any army. Open: whether the cap applies to the army's points limit, its units' total, or both; how it fits the "warn, never block" decision; what becomes of the 200,000-point test fixture; and what happens to an existing or imported army over the cap.
+
 ---
 
 ## Phase 7 — Process & Infrastructure
@@ -129,6 +143,9 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Import accepts an army `points` of 0 or below with only a warning, while storage load defaults a negative value to 0 (with a backup and notice on the next load). Import should apply the same rule as load.
   - Unverified: a hand-edited stored unit with a malformed `pointTiers` entry (e.g. `composition: null`) may throw in the UI, since load checks tiers only for pricing. Check it, and guard it if it throws.
   - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` and some modal class lists stack conflicting colour classes. Fix only where it's a small change.
+- [ ] **7.11 Unit tests with Vitest** *(owner approved 2026-12-14; before 6.19c)*
+  - Add Vitest as a dev dependency, an `npm test` script, and a test step in CI. Start with tests for the existing pure functions with the most risk: stored-army parsing (`parseStoredArmies`), pricing and minimum size (`unitUtils.ts`), and import validation (`parseAndValidateArmyJson`). 6.19c then adds tests for the conversion and rebuild functions.
+  - Done when: `npm test` passes locally and in CI, tests sit next to the code they cover, and AGENTS.md and the reviewer checklist say when a change needs a test.
 
 ---
 
@@ -154,7 +171,11 @@ Ideas that came up but need more discussion before committing to. + above marks 
 - **Multiple detachments**
   - Supporting multiple detachments within a single army list.
 
+- **10th edition data check-up**
+  - Confirm our data matches the final state of 10th edition (the last points update and datasheet changes before 11th), and list what differs. The BSData `wh40k-10e` catalogues we parse may themselves lag or have stopped at some point.
+
 - **Edition Picker**
+  - With 11th edition, points and stats follow the official updates as they're published. Saved armies already follow the data (decision 2026-12-14), so an update reaches existing armies on its own.
   - Major task that would warrant being it's own phase due to complexity of overhaul and implementation.
   - Army should be designated as under a certain edition which indicates what rules the app should follow.
   - Support would start at 10th edition and future editions, the latest is 11th.
