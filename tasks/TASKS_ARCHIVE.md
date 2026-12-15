@@ -33,6 +33,7 @@
 | 7.5 Verify role wiring | docs only, 2026-12-13 | Orchestrator check plus a no-tools Haiku probe; no code, so no review or QA. |
 | 7.6 Lint warnings fail CI | `fbd244c` | Review APPROVE (Haiku); CI green on the branch tip (run 49107306793); orchestrator re-ran tsc and lint with `--max-warnings 0` on the merge. |
 | 7.7 Agent skills | `936fe91` (with 7.7a `7d7c720`, 7.7b `1a27a4b`) | Docs-only skills committed directly; the three script skills each reviewed (7.7b and 7.7c REQUEST_CHANGES, fixed, re-review APPROVE; 7.7a APPROVE), CI green; wiring probed with fresh agents of each role. |
+| 7.11 Unit tests with Vitest | `9104259` | Review APPROVE (Sonnet; 3 low findings accepted; mutation checks failed a test in each of the three modules); first CI run failed at `npm ci` (Vitest's `@types/node` peer), fixed by raising `@types/node` to `^22`; QA not required; CI green on `fd20177`. |
 
 ---
 
@@ -298,3 +299,9 @@
   - Why: QA and review agents spent 140–220K tokens a run rebuilding the same harness and data scripts, and the orchestrator retyped the merge, archive and worktree sequences by hand for every task.
   - Checks: 7.7b review caught `restore()` rewriting `theme` while reporting it unchanged; 7.7c review caught that `--skip-ci` could merge a stale local branch and then delete the remote branch with unmerged commits (now the remote is deleted only once it is contained in the pushed merge). 7.7a's review planted 12 defects (all caught) and a one-byte output change (caught). 7.7a and 7.7c were merged with `of-git.mjs merge`, and this entry was written with `of-git.mjs archive`. Probes: a fresh `openforge-qa` had the harness and no Skill tool; a fresh implementer had no Skill tool; three of four reviewers started after the definition change had the checklist (the first, started seconds after the change, didn't).
   - Accepted leftovers (low): `repro-check.mjs` leaves its temp folder after a failed run (documented in the skill); `setInput` accepts non-input elements that expose `value`; `merge` deletes the local branch with `-d` even when it keeps the remote one.
+
+- [x] **7.11 Unit tests with Vitest** *(owner decisions 2026-12-14 and 2026-12-15; merged 2026-12-15)*
+  - Vitest 5 (`vitest.config.mts`, `npm test` = `vitest run`), a CI Test step between lint and build, and `npm test` in `of-git.mjs merge`'s default checks. First tests, next to the code: `storedArmies.test.ts` (parse, load and save with a fake `Storage`, backups, quota, `theme` untouched), `unitUtils.test.ts` (tier pricing incl. a real Intercessor Squad, minimum size, ceiling, counter bounds) and `armyIO.test.ts` (rejection, size cap before parsing, round trip, hostile input): 84 tests plus 3 `it.todo`.
+  - Why: 6.19 changes the stored format and needs tests first; the owner then made tests mandatory for every logic change (AGENTS.md §6, reviewer checklist, ORCHESTRATOR.md §7, brief templates).
+  - Checks: the implementer and the reviewer each broke a guarantee on purpose (pricing, points clamping, import size cap) and a test failed every time. The todos record a confirmed crash on a point tier with `composition: null`, routed to 7.10. `@types/node` went from `^20` to `^22.20.8`, since `npm ci` refused Vitest's peer range although a local `npm install` had accepted it.
+  - Docs: `.agents/AGENTS.md` §6, `.agents/ORCHESTRATOR.md`, `.agents/RUNBOOK.md`, both agent definitions, the brief, review-gate, reviewer-checklist and merge skills, and the `src/utils`, `src/components` and `src/data` READMEs.

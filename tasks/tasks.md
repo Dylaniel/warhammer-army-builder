@@ -59,7 +59,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Order of work (owner-approved 2026-12-15)
 
-7.11 (tests first) → 7.8 → 6.20 and 6.21 → 6.19a–f → 6.9b. 6.11b, 6.18 and 7.10 fit in alongside. From 7.11 on, each task's brief includes its tests.
+~~7.11~~ (done 2026-12-15) → 7.8 → 6.20 and 6.21 → 6.19a–f → 6.9b. 6.11b, 6.18 and 7.10 fit in alongside. From 7.11 on, each task's brief includes its tests.
 
 ## Waiting on the owner
 
@@ -146,11 +146,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Import accepts an army `points` of 0 or below with only a warning, while storage load defaults a negative value to 0 (with a backup and notice on the next load). Import should apply the same rule as load.
   - **Confirmed by 7.11:** a unit whose `pointTiers` has a tier with `composition: null` throws `TypeError` in `getUnitModelCeiling`, `resolveModelGroupPoints` (unguarded `Object.values(tier.composition)`) and `applyModelGroupDelta`; `normalizeModelGroupComposition` doesn't (`getSmallestTier` skips bad tiers). Reachable by hand-editing stored data (load keeps such units; see 6.18). Guard them, and turn the three `it.todo` entries in `src/utils/unitUtils.test.ts` into real tests (one sits outside its `describe`; move it in).
   - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` and some modal class lists stack conflicting colour classes. Fix only where it's a small change.
-- [/] **7.11 Unit tests with Vitest** *(owner approved 2026-12-14; before 6.19c; code on `task-7.11-vitest`, briefed 2026-12-15)*
-  - Add Vitest as a dev dependency, an `npm test` script, and a test step in CI. Start with tests for the existing pure functions with the most risk: stored-army parsing (`parseStoredArmies`), pricing and minimum size (`unitUtils.ts`), and import validation (`parseAndValidateArmyJson`). 6.19c then adds tests for the conversion and rebuild functions.
-  - Done when: `npm test` passes locally and in CI, and tests sit next to the code they cover.
-  - **Make tests part of every later task** (owner decision 2026-12-15): AGENTS.md says every change that introduces or changes logic ships tests and how to run them; the implementer definition and brief template list the tests in acceptance criteria; the reviewer checklist returns REQUEST_CHANGES when logic arrives without tests; the review gate in ORCHESTRATOR.md checks for them; the relevant folder READMEs say where tests live. **Done 2026-12-15** (docs on `main`: AGENTS.md §6, implementer and reviewer definitions, brief templates, reviewer checklist, ORCHESTRATOR.md §7, the review-gate and merge skills, the `src/utils`, `src/components` and `src/data` READMEs). At merge, the doc sync adds `npm test` to RUNBOOK's checks and CI lines.
-
 ---
 
 ## Parking Lot
