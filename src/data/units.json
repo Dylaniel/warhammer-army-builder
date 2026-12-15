@@ -4,7 +4,7 @@
     "name": "Max Point Tester",
     "faction": "Space Marines",
     "role": "HQ",
-    "basePoints": 200000,
+    "basePoints": 2500,
     "stats": {
       "movement": 6,
       "toughness": 4,

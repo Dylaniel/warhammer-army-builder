@@ -13,6 +13,7 @@ import {
   Weapon,
 } from '../types/army';
 import { SUPPORTED_FACTIONS } from './unitUtils';
+import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 import { ensureUniqueUnitIds } from './armyUnitIds';
 import { normalizeStoredUnit } from './unitNormalize';
 import { isSubFactionOf, resolveFactionSelection } from './subFactions';
@@ -514,6 +515,10 @@ export const serializeArmy = (army: Army): string => JSON.stringify(army, null, 
  * warning rather than failing the import. Unit ids are kept, except that a
  * duplicate id within the army is replaced (`ensureUniqueUnitIds`). Every unit
  * is then raised to its minimum size and re-priced (`normalizeStoredUnit`).
+ *
+ * The one thing it refuses besides malformed structure (task 6.21): a `points`
+ * limit above `ARMY_POINTS_CEILING`, or units that total more than that after
+ * repricing.
  */
 export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   if (!input || !input.trim()) {
@@ -549,6 +554,13 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   if (!isString(faction)) return { ok: false, error: '"faction" must be a string.' };
   if (!isString(detachment)) return { ok: false, error: '"detachment" must be a string.' };
   if (!isFiniteNumber(points)) return { ok: false, error: '"points" must be a finite number.' };
+  // Task 6.21: the one hard limit. Refused here, before any unit work.
+  if (points > ARMY_POINTS_CEILING) {
+    return {
+      ok: false,
+      error: `"points" (${points.toLocaleString('en-US')}) is above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Lower it to ${ARMY_POINTS_CEILING.toLocaleString('en-US')} or less.`,
+    };
+  }
 
   const unitsByField: Record<UnitArrayField, Record<string, unknown>[]> = {
     characters: [],
@@ -609,6 +621,15 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     otherDatasheets: sanitizeUnitList(unitsByField.otherDatasheets),
     alliedUnits: sanitizeUnitList(unitsByField.alliedUnits),
   });
+
+  // Task 6.21: measured after the normal repricing above, so a stale `totalPoints` can't hide it.
+  const unitsTotal = getArmyTotalPoints(army);
+  if (unitsTotal > ARMY_POINTS_CEILING) {
+    return {
+      ok: false,
+      error: `The units in this army total ${unitsTotal.toLocaleString('en-US')} points, above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Remove some units from the file and try again.`,
+    };
+  }
 
   if (!SUPPORTED_FACTIONS.includes(resolved.faction)) {
     warnings.push(

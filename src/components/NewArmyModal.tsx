@@ -5,6 +5,7 @@ import { Unit } from '../types/army';
 import FactionSelects from './FactionSelects';
 import ImportFileControl from './ImportFileControl';
 import { parseAndValidateArmyJson } from '../utils/armyIO';
+import { getPointsLimitError } from '../utils/armyLimits';
 
 interface NewArmyModalProps {
   isOpen: boolean;
@@ -34,9 +35,13 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
+  const [pointsError, setPointsError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const problem = getPointsLimitError(formData.points);
+    setPointsError(problem);
+    if (problem !== null) return;
     onSubmit({
       ...formData,
       characters: [],
@@ -52,6 +57,7 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
     const { name, value } = e.target;
 
     if (name === 'points') {
+      setPointsError(null);
       // Only allow positive integers
       const numValue = parseInt(value);
       if (isNaN(numValue) || numValue < 1) {
@@ -154,6 +160,11 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
             required
           />
         </div>
+        {pointsError && (
+          <div role="alert" className="text-sm text-red-400 dark:text-red-400">
+            {pointsError}
+          </div>
+        )}
         <div className="flex justify-end space-x-2 mt-4">
           <button
             type="button"

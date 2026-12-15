@@ -47,7 +47,8 @@ OpenForgeApp          owns armies state, load/save effects, active tab, notices
 | Modals | `EditArmyModal` | edit form in a fixed overlay | `OpenForgeTab`, `ArmyDetailTab` |
 | Modals | `FactionSelects` | faction, sub-faction, detachment selects | `NewArmyModal`, `EditArmyModal` |
 | Modals | `ImportFileControl` | `.json` file picker for the import box | `NewArmyModal` |
-| Army | `ArmyDetailTab` | the army screen, unit add/delete/duplicate/warlord handlers | `OpenForgeTab` |
+| Army | `ArmyDetailTab` | the army screen, unit add/delete/duplicate/warlord handlers; refuses changes past the 4,000-point ceiling | `OpenForgeTab` |
+| Army | `CeilingAlert` | sticky `role="alert"` shown when a change is refused by the ceiling | `ArmyDetailTab` |
 | Army | `ArmyTopBar` | Back, Battle Mode, points badge | `ArmyDetailTab` |
 | Army | `ArmyHeaderCard` | name, faction, detachment, Edit | `ArmyDetailTab` |
 | Army | `ExportArmyControl` | Export JSON (clipboard, textarea fallback) | `ArmyHeaderCard` |
@@ -87,7 +88,7 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 
 ## Patterns to reuse
 
-- **Inline errors:** `role="alert"` text under the form: `NewArmyModal` (`importError`), `EditArmyModal` (`error`), `DownloadArmyButton`.
+- **Inline errors:** `role="alert"` text under the form: `NewArmyModal` (`importError`, `pointsError`), `EditArmyModal` (`error`), `DownloadArmyButton`. A change refused by the army points ceiling uses `CeilingAlert` (`ArmyDetailTab`, `ceilingError`); the check is `getCeilingGrowthError` in `armyLimits.ts`.
 - **Dismissible notice:** `DismissibleNotice` with `message` and `onDismiss`. Used by `OpenForgeApp` (save and load notices) and `OpenForgeTab` (view-state notice).
 - **⋮ menu:** `ArmyUnitRow`. A button calls `e.stopPropagation()` so the row doesn't open. While open, a `fixed inset-0` overlay closes it, also with `stopPropagation()`. The open id lives in `ArmyDetailTab` (`openMenuId`), so only one menu is open.
 - **Floor and ceiling counters:** `ModelGroupCounter` disables [-] at the group min or `atUnitFloor`, and [+] at the group max or `atUnitCeiling`. `UnitDetailTab` computes the unit-wide flags.
