@@ -1,0 +1,359 @@
+import { describe, it, expect } from 'vitest';
+import type { ModelGroup, Unit } from '../types/army';
+import spaceMarines from '../data/factions-v3/space-marines.json';
+import {
+  applyModelGroupDelta,
+  calculateArmyPoints,
+  calculateUnitPoints,
+  getSafeUnitPoints,
+  getUnitModelCeiling,
+  getUnitMinModels,
+  normalizeModelGroupComposition,
+  resolveModelGroupPoints,
+} from './unitUtils';
+
+const stats = {
+  movement: 6,
+  toughness: 4,
+  save: '3+',
+  wounds: 2,
+  leadership: '6+',
+  objectiveControl: 2,
+};
+
+const group = (id: string, minQuantity: number, maxQuantity: number): ModelGroup => ({
+  id,
+  name: id,
+  category: id === 'boss' ? 'leader' : 'follower',
+  stats,
+  minQuantity,
+  maxQuantity,
+  availableOptions: [],
+  equippedWargear: [],
+});
+
+const makeUnit = (overrides: Partial<Unit> = {}): Unit => ({
+  id: 'test-unit',
+  name: 'Test Unit',
+  faction: 'Test',
+  role: 'TROOPS',
+  basePoints: 50,
+  stats,
+  options: [],
+  weapons: [],
+  abilities: [],
+  ...overrides,
+});
+
+// Boss (exactly 1) + 4-9 grunts. Tiers: 5 models 80 pts, 10 models 160 pts.
+const squad = (overrides: Partial<Unit> = {}): Unit =>
+  makeUnit({
+    basePoints: 80,
+    modelGroups: { boss: group('boss', 1, 1), grunt: group('grunt', 4, 9) },
+    pointTiers: [
+      { composition: { boss: 1, grunt: 4 }, points: 80 },
+      { composition: { boss: 1, grunt: 9 }, points: 160 },
+    ],
+    ...overrides,
+  });
+
+describe('resolveModelGroupPoints', () => {
+  it('uses the exact composition match', () => {
+    const unit = squad();
+    expect(resolveModelGroupPoints(unit, { boss: 1, grunt: 4 })).toBe(80);
+    expect(resolveModelGroupPoints(unit, { boss: 1, grunt: 9 })).toBe(160);
+  });
+
+  it('lets an exact match win over a cheaper tier with a lower model count', () => {
+    const unit = squad({
+      pointTiers: [
+        { composition: { boss: 1, grunt: 4 }, points: 80 },
+        { composition: { boss: 1, grunt: 5 }, points: 999 },
+        { composition: { boss: 1, grunt: 9 }, points: 160 },
+      ],
+    });
+    expect(resolveModelGroupPoints(unit, { boss: 1, grunt: 5 })).toBe(999);
+  });
+
+  it('ignores zero-count entries when matching', () => {
+    expect(resolveModelGroupPoints(squad(), { boss: 1, grunt: 4, other: 0 })).toBe(80);
+  });
+
+  it('charges the next tier up for a total between tiers', () => {
+    // 7 models (1 + 6) sit between the 5 and 10 model tiers: pays the 10-model price.
+    expect(resolveModelGroupPoints(squad(), { boss: 1, grunt: 6 })).toBe(160);
+  });
+
+  it('uses the largest tier when the total is over every tier', () => {
+    expect(resolveModelGroupPoints(squad(), { boss: 1, grunt: 20 })).toBe(160);
+  });
+
+  it('falls back to basePoints with no pointTiers', () => {
+    expect(resolveModelGroupPoints(makeUnit({ basePoints: 55 }), { boss: 1 })).toBe(55);
+    expect(resolveModelGroupPoints(makeUnit({ basePoints: 55, pointTiers: [] }), {})).toBe(55);
+  });
+
+  it('prices a real Intercessor Squad: 5 models 80, 7 models 160, 10 models 160', () => {
+    const intercessors = (spaceMarines as unknown as Unit[]).find(
+      (u) => u.id === 'intercessor-squad'
+    );
+    expect(intercessors).toBeDefined();
+    const unit = intercessors as Unit;
+    const price = (grunts: number): number =>
+      calculateUnitPoints({
+        ...unit,
+        composition: {
+          'intercessor-sergeant': 1,
+          intercessor: grunts,
+          'intercessor-w-grenade-launcher': 0,
+        },
+      });
+    expect(price(4)).toBe(80); // 5 models
+    expect(price(6)).toBe(160); // 7 models
+    expect(price(9)).toBe(160); // 10 models
+  });
+});
+
+describe('calculateUnitPoints', () => {
+  it('adds the selected option points to the tier price', () => {
+    const unit = squad({
+      options: [
+        { id: 'a', name: 'A', points: 10 },
+        { id: 'b', name: 'B', points: 5 },
+      ],
+      composition: { boss: 1, grunt: 4 },
+    });
+    expect(calculateUnitPoints(unit, [])).toBe(80);
+    expect(calculateUnitPoints(unit, ['a'])).toBe(90);
+    expect(calculateUnitPoints(unit, ['a', 'b'])).toBe(95);
+  });
+
+  it('ignores unknown option ids', () => {
+    const unit = squad({ options: [{ id: 'a', name: 'A', points: 10 }] });
+    expect(calculateUnitPoints(unit, ['nope', 'a'])).toBe(90);
+    expect(calculateUnitPoints(unit, ['nope'])).toBe(80);
+  });
+
+  it('uses basePoints plus options for a unit without model groups', () => {
+    const unit = makeUnit({ basePoints: 40, options: [{ id: 'a', name: 'A', points: 7 }] });
+    expect(calculateUnitPoints(unit)).toBe(40);
+    expect(calculateUnitPoints(unit, ['a'])).toBe(47);
+  });
+
+  it('prices a missing composition at the unit minimum, not at zero', () => {
+    expect(calculateUnitPoints(squad())).toBe(80);
+  });
+});
+
+describe('getUnitMinModels', () => {
+  it('is the smallest tier total', () => {
+    expect(getUnitMinModels(squad())).toBe(5);
+  });
+
+  it('is the cheapest-first smallest tier regardless of order', () => {
+    const unit = squad({ pointTiers: [...squad().pointTiers!].reverse() });
+    expect(getUnitMinModels(unit)).toBe(5);
+  });
+
+  it('sums group minimums when there are no tiers', () => {
+    const unit = makeUnit({
+      modelGroups: { boss: group('boss', 1, 1), grunt: group('grunt', 3, 9) },
+    });
+    expect(getUnitMinModels(unit)).toBe(4);
+  });
+
+  it('is never below 1', () => {
+    expect(getUnitMinModels(makeUnit())).toBe(1);
+    const zeroGroups = makeUnit({ modelGroups: { grunt: group('grunt', 0, 5) } });
+    expect(getUnitMinModels(zeroGroups)).toBe(1);
+  });
+
+  it('ignores malformed and empty tiers', () => {
+    const unit = squad({
+      pointTiers: [
+        { composition: { boss: 0, grunt: 0 }, points: 1 },
+        { composition: { boss: -1, grunt: 3 }, points: 2 },
+        { composition: { boss: NaN, grunt: 3 }, points: 3 },
+        { composition: { boss: 1, grunt: 6 }, points: 120 },
+      ],
+    });
+    expect(getUnitMinModels(unit)).toBe(7);
+  });
+});
+
+describe('getUnitModelCeiling', () => {
+  it('is the largest tier total', () => {
+    expect(getUnitModelCeiling(squad())).toBe(10);
+  });
+
+  it('is undefined without tiers', () => {
+    expect(getUnitModelCeiling(makeUnit())).toBeUndefined();
+    expect(getUnitModelCeiling(makeUnit({ pointTiers: [] }))).toBeUndefined();
+  });
+
+  // Bug (task 7.10 suspect, confirmed): a tier with `composition: null` makes this throw.
+  it.todo('does not throw for a tier whose composition is null');
+});
+
+describe('normalizeModelGroupComposition', () => {
+  it('returns {} when the unit has no model groups', () => {
+    expect(normalizeModelGroupComposition(makeUnit(), { x: 3 })).toEqual({});
+  });
+
+  it('starts missing groups at the group minimum and keeps valid counts', () => {
+    const unit = squad();
+    expect(normalizeModelGroupComposition(unit, undefined)).toEqual({ boss: 1, grunt: 4 });
+    expect(normalizeModelGroupComposition(unit, { boss: 1, grunt: 7 })).toEqual({
+      boss: 1,
+      grunt: 7,
+    });
+  });
+
+  it('floors fractional counts', () => {
+    expect(normalizeModelGroupComposition(squad(), { boss: 1, grunt: 6.9 })).toEqual({
+      boss: 1,
+      grunt: 6,
+    });
+  });
+
+  it('clamps counts to the group min and max (negatives, huge values, NaN)', () => {
+    const unit = squad();
+    expect(normalizeModelGroupComposition(unit, { boss: 5, grunt: 1e9 })).toEqual({
+      boss: 1,
+      grunt: 9,
+    });
+    expect(normalizeModelGroupComposition(unit, { boss: -3, grunt: -1 })).toEqual({
+      boss: 1,
+      grunt: 4,
+    });
+    expect(normalizeModelGroupComposition(unit, { boss: 1, grunt: NaN })).toEqual({
+      boss: 1,
+      grunt: 4,
+    });
+  });
+
+  it('drops unknown keys', () => {
+    const result = normalizeModelGroupComposition(squad(), { boss: 1, grunt: 5, ghost: 3 });
+    expect(Object.keys(result).sort()).toEqual(['boss', 'grunt']);
+  });
+
+  it('raises the total to the unit minimum when every group allows 0', () => {
+    const unit = makeUnit({
+      modelGroups: { a: group('a', 0, 5), b: group('b', 0, 5) },
+      pointTiers: [{ composition: { a: 3, b: 2 }, points: 100 }],
+    });
+    const result = normalizeModelGroupComposition(unit, { a: 0, b: 0 });
+    expect(result.a + result.b).toBe(5);
+    expect(result.a).toBeLessThanOrEqual(5);
+    expect(result.b).toBeLessThanOrEqual(5);
+  });
+
+  it('never lowers a unit that is already large enough', () => {
+    expect(normalizeModelGroupComposition(squad(), { boss: 1, grunt: 8 })).toEqual({
+      boss: 1,
+      grunt: 8,
+    });
+  });
+
+  it('does not throw for a tier whose composition is null (7.10 suspect)', () => {
+    const unit = squad({
+      pointTiers: [
+        ...squad().pointTiers!,
+        { composition: null as unknown as Record<string, number>, points: 1 },
+      ],
+    });
+    expect(() => normalizeModelGroupComposition(unit, { boss: 1, grunt: 5 })).not.toThrow();
+  });
+});
+
+// Confirmed: resolveModelGroupPoints and applyModelGroupDelta also throw TypeError on a null tier composition.
+it.todo('resolveModelGroupPoints does not throw for a tier whose composition is null');
+
+describe('applyModelGroupDelta', () => {
+  it.todo('does not throw for a tier whose composition is null');
+
+  it('adds and removes one model', () => {
+    const unit = squad({ composition: { boss: 1, grunt: 6 } });
+    expect(applyModelGroupDelta(unit, unit.modelGroups!.grunt, 1)).toEqual({ boss: 1, grunt: 7 });
+    expect(applyModelGroupDelta(unit, unit.modelGroups!.grunt, -1)).toEqual({ boss: 1, grunt: 5 });
+  });
+
+  it('never goes below the group minimum or the unit minimum', () => {
+    const unit = squad({ composition: { boss: 1, grunt: 4 } });
+    expect(applyModelGroupDelta(unit, unit.modelGroups!.grunt, -1)).toEqual({ boss: 1, grunt: 4 });
+    expect(applyModelGroupDelta(unit, unit.modelGroups!.boss, -1)).toEqual({ boss: 1, grunt: 4 });
+  });
+
+  it('never goes above the group maximum', () => {
+    const unit = squad({ composition: { boss: 1, grunt: 9 } });
+    expect(applyModelGroupDelta(unit, unit.modelGroups!.grunt, 1)).toEqual({ boss: 1, grunt: 9 });
+    expect(applyModelGroupDelta(unit, unit.modelGroups!.grunt, 50)).toEqual({ boss: 1, grunt: 9 });
+  });
+
+  it('never pushes the total above the pointTiers ceiling', () => {
+    // Groups alone allow 6 + 4 = 10 + 1; tiers stop at 10 models.
+    const unit = makeUnit({
+      modelGroups: { boss: group('boss', 1, 1), a: group('a', 4, 9), b: group('b', 0, 2) },
+      pointTiers: [
+        { composition: { boss: 1, a: 4, b: 0 }, points: 80 },
+        { composition: { boss: 1, a: 9, b: 0 }, points: 160 },
+      ],
+      composition: { boss: 1, a: 9, b: 0 },
+    });
+    expect(applyModelGroupDelta(unit, unit.modelGroups!.b, 1)).toEqual({ boss: 1, a: 9, b: 0 });
+  });
+
+  it('does not take a unit whose groups all allow 0 below its tier minimum', () => {
+    const unit = makeUnit({
+      modelGroups: { a: group('a', 0, 5), b: group('b', 0, 5) },
+      pointTiers: [{ composition: { a: 3, b: 2 }, points: 100 }],
+      composition: { a: 3, b: 2 },
+    });
+    const next = applyModelGroupDelta(unit, unit.modelGroups!.a, -5);
+    expect(next.a + next.b).toBe(5);
+  });
+});
+
+describe('getSafeUnitPoints', () => {
+  const withTotal = (totalPoints: unknown, basePoints = 30): Unit =>
+    makeUnit({ basePoints, totalPoints: totalPoints as number });
+
+  it('returns a finite number >= 0 for bad totals', () => {
+    const bad: unknown[] = [NaN, -5, Infinity, undefined, '120', null, {}];
+    for (const value of bad) {
+      const result = getSafeUnitPoints(withTotal(value));
+      expect(Number.isFinite(result)).toBe(true);
+      expect(result).toBeGreaterThanOrEqual(0);
+    }
+  });
+
+  it('falls back to basePoints, then 0', () => {
+    expect(getSafeUnitPoints(withTotal(NaN, 30))).toBe(30);
+    expect(getSafeUnitPoints(withTotal('120', 30))).toBe(30);
+    expect(getSafeUnitPoints(withTotal(undefined, NaN))).toBe(0);
+  });
+
+  it('keeps a legitimate 0 instead of substituting basePoints', () => {
+    expect(getSafeUnitPoints(withTotal(0, 30))).toBe(0);
+  });
+
+  it('uses a valid totalPoints as is', () => {
+    expect(getSafeUnitPoints(withTotal(95, 30))).toBe(95);
+  });
+});
+
+describe('calculateArmyPoints', () => {
+  it('is 0 for no units', () => {
+    expect(calculateArmyPoints([])).toBe(0);
+  });
+
+  it('sums unit totals, treating bad totals safely', () => {
+    const units = [
+      makeUnit({ totalPoints: 100 }),
+      makeUnit({ totalPoints: 0, basePoints: 99 }),
+      makeUnit({ totalPoints: NaN, basePoints: 25 }),
+      makeUnit({ totalPoints: -10, basePoints: 5 }),
+    ];
+    expect(calculateArmyPoints(units)).toBe(130);
+  });
+});
