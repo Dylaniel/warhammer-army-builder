@@ -101,15 +101,17 @@ Procedure: `orchestrator-merge`.
 
 ### 0. Any provider, models by tier
 
-This policy applies to whichever tool runs the orchestrator: Claude Code, Codex, Antigravity or another. Models are named by **tier**, never by product, so a rule means the same under every provider:
+This policy applies to whichever tool runs the orchestrator: Claude Code, Codex, Antigravity or another. Models are named by **tier**, never by product, so a rule means the same under every provider. A tier is a relative size within one provider's current lineup: Light is its smallest, cheapest capable model, Standard its mid-size workhorse, Heavy its flagship.
+
+The names below are examples as of 2026-12, not definitions. Providers rename and reshuffle their lineups often (Google especially), so place each model by its size and price in the provider's own lineup, not by its name.
 
 | Tier | Claude | Gemini | GPT |
 |---|---|---|---|
 | **Light** | Haiku | Flash Lite | Luna |
 | **Standard** | Sonnet | Flash | Terra |
-| **Heavy** | Opus | Pro | Sol |
+| **Heavy** | Opus | Pro; Neon (the Gemini 4 flagship) | Sol |
 
-- A provider not in the table maps its own families onto the same three tiers by relative size, and the orchestrator adds the row here the first time it runs.
+- If a provider's lineup has changed, or it isn't in the table, map its current models onto the three tiers by relative size, and update the examples here.
 - Use the newest model in the family, and name it by family alias (e.g. `haiku`, `sonnet`) rather than a version id, so new releases are picked up. A version that appears elsewhere in these docs is a historical example, not a pin.
 - Commit signatures name the model that actually did the work (`[Model: <real current model name>]`), never a version copied from a document.
 - The **orchestrator** is whichever model and effort the owner selected for the session; this policy governs the sub-agents it starts.
@@ -144,7 +146,7 @@ State the effort chosen in each spawn's description or brief, so the choice is v
 
 ### 1a. Heavy-Tier Escalation Protocol
 
-The Heavy tier (Opus, Gemini Pro, GPT Sol; §0) has valid uses, but it is never a default and never a tier a task is simply assigned to. The only valid framing is: **"this task requires a Heavy model for great precision and context."** Heavy sub-agents previously exhausted the session usage limit twice and killed runs mid-task, so every use must be justified and approved individually.
+The Heavy tier (each provider's flagship, e.g. Opus, Gemini Neon, GPT Sol; §0) has valid uses, but it is never a default and never a tier a task is simply assigned to. The only valid framing is: **"this task requires a Heavy model for great precision and context."** Heavy sub-agents previously exhausted the session usage limit twice and killed runs mid-task, so every use must be justified and approved individually.
 
 1.  **Raise.** A sub-agent or the orchestrator may conclude a task needs a Heavy model. A sub-agent cannot spawn one itself — it stops and returns an escalation request to the orchestrator stating why.
 2.  **Evaluate.** The orchestrator independently evaluates the request rather than forwarding it. Valid grounds are things like: the task requires holding a large, tightly coupled context in mind at once and cannot be split; a Standard-family attempt has already failed verification for reasons of reasoning rather than specification; or a subtle error would be costly and hard to detect (e.g. a schema migration or the data pipeline). **Not** valid grounds: the task is High Tier, the task is important, speed, or habit.

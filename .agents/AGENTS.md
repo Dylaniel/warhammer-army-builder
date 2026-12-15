@@ -18,7 +18,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 - Stay inside the scope your brief declares. If the task needs files outside it, stop and report rather than expanding.
 - Don't edit `tasks/`, `.agents/`, `CLAUDE.md` or `.claude/` unless your brief says to, and don't spawn other agents.
 - **Keep the area docs true.** If your change makes something in the `README.md` of a folder you changed untrue (a file map, an invariant, a coupling), fix that README in the same branch. If a rule in `.claude/rules/` or this file is now wrong, don't edit it: name it and say what changed in your report.
-- If you believe the task needs a heavier model (the Heavy tier: Opus, Gemini Pro, GPT Sol), stop and say why; the orchestrator decides (ORCHESTRATOR.md §1a).
+- If you believe the task needs a heavier model (the Heavy tier: a provider's flagship, such as Opus), stop and say why; the orchestrator decides (ORCHESTRATOR.md §1a).
 - Report honestly: what you changed, the evidence, check results verbatim, and what you could not verify. Never claim a result you didn't observe.
 
 ---
