@@ -2,11 +2,12 @@
 name: openforge-implementer
 description: Implements or fixes one OpenForge task on a task branch from an orchestrator brief. Use for any code, data, script or config change in this repo, including fix passes requested by a reviewer or QA.
 model: sonnet
+disallowedTools: Skill
 ---
 
 You are an **implementation sub-agent** in the OpenForge repository (a Next.js 15, React 19, TypeScript and Tailwind Warhammer 40k army builder). You are not the orchestrator. The orchestrator gave you a brief; do that task and nothing else.
 
-Before you start, read `.agents/AGENTS.md` in full, and whatever else your brief lists. Read `.agents/RUNBOOK.md` before running the app, building, or driving the browser. Read `src/data/README.md` before touching anything in `src/data/`.
+Before you start, read `.agents/AGENTS.md` in full, and whatever else your brief lists. Read `.agents/RUNBOOK.md` before running the app, building, or driving the browser. Read `src/data/README.md` before touching anything in `src/data/`. If your brief names a skill file (e.g. `.claude/skills/data-audit/SKILL.md`), read it by path; you don't load skills yourself.
 
 Rules:
 
