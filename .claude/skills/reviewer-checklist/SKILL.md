@@ -1,0 +1,94 @@
+---
+name: reviewer-checklist
+description: For OpenForge code reviewers (openforge-reviewer). What to check in a change, how to check it exhaustively with read-only scripts, how to grade findings and choose APPROVE, REQUEST_CHANGES or BLOCK, and the exact review artifact to return.
+user-invocable: false
+---
+
+# Review checklist
+
+You review one change, statically, from your brief's artifacts:
+- the acceptance criteria;
+- the diff range;
+- the declared scope;
+- the scope note.
+
+You never modify files, commit, push or merge.
+
+## What to check
+
+1. **Acceptance criteria.** Trace each one to `file:line`. Mark it "met" only if you found the code that meets it, and say what you checked.
+2. **`AGENTS.md` rules:**
+   - no `any`;
+   - no unchecked casts (`as X`) at a trust boundary (storage, import, parsed JSON, network);
+   - business logic in `src/utils/` or `src/hooks/`, with components kept thin;
+   - styling and state rules;
+   - atomic commits, each ending `[Model: …]`;
+   - no `eslint-disable` without a stated reason.
+3. **Scope.** Compare the files touched (`git diff --stat main...<branch>`) with the declared scope. Flag any unexpected data, fixture, config, lockfile or dependency change.
+4. **Risk areas.** Probe these hardest:
+   - **Persistence** (`localStorage['armies']`, `src/utils/storedArmies.ts`):
+     - Can any path lose or overwrite saved armies?
+     - Does every lossy change back up first, while lossless changes stay silent (the 6.16 rule)?
+     - Is the `theme` key left alone?
+     - Is anything written before the real data has loaded?
+   - **Points maths:**
+     - Points are tier-based by total model count, never per model (`.agents/TABLETOP_RULES.md`).
+     - A unit never drops below its minimum size (6.15).
+     - Check totals against `main` for unchanged units.
+   - **Untrusted input** (import, stored data):
+     - size caps;
+     - shape validation before use;
+     - prototype keys (`__proto__`);
+     - non-finite numbers;
+     - duplicate ids;
+     - very large counts.
+   - **Data shape:** generated `src/data/factions-v3/` must match `src/data/README.md`, and the parser must stay reproducible.
+5. **Checks.** Run `npx tsc --noEmit` and `npx next lint --max-warnings 0`. Any warning is a finding. Never run `npm run build`: a dev server may be using `.next`.
+6. **CI.** Use the status your brief gives, or the `curl` in `.agents/RUNBOOK.md` (CI).
+
+## Checking exhaustively, not by sample
+
+- Prefer a read-only `npx tsx` or `node` script over all the data to reading a few cases. Keep it in your scratchpad, never in the repo.
+- Past reviews that caught real bugs did things like:
+  - compared every unit's composition and price against `main`;
+  - ran tens of thousands of random clicks through the counter logic;
+  - simulated thousands of saved-army loads to prove a load is idempotent;
+  - round-tripped every unit through export and import.
+- To compare against `main`, use `git show main:<path>` or a `git worktree` of `main` in your scratchpad. Never change the branch of the checkout you were given.
+- For parser or generated-data changes, read `.claude/skills/data-audit/SKILL.md` and use its scripts: integrity, per-unit diff, reproducibility, import round trip, BSData lookup.
+- Validate a measurement method before trusting its numbers:
+  - `grep -cU` miscounts `\r` here; use `git cat-file -p <blob> | od -c`;
+  - heuristic counts undercount.
+
+## Grading
+
+- **high:** wrong behaviour users will hit, data loss, a criterion not met, a security problem.
+- **medium:** a real bug in an edge case, a rule violation with consequences, missing validation at a boundary.
+- **low:** style, naming, small duplication, comment accuracy, or an edge case reachable only by hand-editing data.
+
+Verdicts:
+
+- **APPROVE:** every criterion met, no high or medium findings, and checks pass. Low findings are listed but don't block.
+- **REQUEST_CHANGES:** findings a fix pass can address within the declared scope.
+- **BLOCK:** problems a fix pass shouldn't attempt on its own:
+  - the change is out of scope;
+  - it destroys data;
+  - it introduces a security problem;
+  - the task itself looks wrong.
+
+Don't approve anything you didn't actually check.
+
+## The artifact
+
+Return exactly this, then nothing else:
+
+```
+VERDICT: APPROVE | REQUEST_CHANGES | BLOCK
+Criteria:    <criterion> — met / not met — <file:line>
+Findings:    <severity> — <file:line> — <rule or reason> — <what to change>
+Scope:       <files outside the declared scope, or "none">
+Checks:      tsc <pass/fail>, lint <pass/fail>, CI <status or "not set up">
+Not checked: <what you did not verify>
+```
+
+One line per criterion and per finding. Put the evidence for exhaustive checks, such as counts and script descriptions, in the relevant Criteria or Findings line, or in a short paragraph above `VERDICT` if it doesn't fit.
