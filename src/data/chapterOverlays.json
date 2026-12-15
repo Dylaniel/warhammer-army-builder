@@ -43,6 +43,22 @@
       "terminator-squad"
     ]
   },
+  "Imperial Fists": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Iron Hands": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Raven Guard": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Salamanders": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
   "Space Wolves": {
     "baseFaction": "Space Marines",
     "excludedBaseUnitIds": [
@@ -51,5 +67,13 @@
       "devastator-squad",
       "tactical-squad"
     ]
+  },
+  "Ultramarines": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "White Scars": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
   }
 }

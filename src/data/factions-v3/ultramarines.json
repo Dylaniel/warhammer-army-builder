@@ -1,0 +1,2129 @@
+[
+  {
+    "id": "captain-sicarius",
+    "name": "Captain Sicarius",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 85,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "2+",
+      "wounds": 5,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "artisan-plasma-pistol",
+        "name": "Artisan Plasma Pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 8,
+        "armourPenetration": -3,
+        "damage": 2,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "talassarian-tempest-blade",
+        "name": "Talassarian Tempest Blade",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 6,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Lethal Hits"
+        ],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Lead From the Front",
+        "description": "While this model is leading a unit, models in that unit have the Scouts 6\" ability and ranged weapons equipped by models in that unit have the [ASSAULT] ability."
+      },
+      {
+        "name": "Knight Champion of Macragge",
+        "description": "Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9\" of this model, if this model’s unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\"."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Assault Intercessor Squad\n■ Bladeguard Veteran Squad\n■ Company Heroes\n■ Sternguard Veteran Squad\n■ Tactical Squad"
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "captain-sicarius": {
+        "id": "captain-sicarius",
+        "name": "Captain Sicarius",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 5,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "artisan-plasma-pistol",
+          "talassarian-tempest-blade"
+        ],
+        "wargearNames": {
+          "artisan-plasma-pistol": "Artisan Plasma Pistol",
+          "talassarian-tempest-blade": "Talassarian Tempest Blade"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "captain-sicarius": 1
+        },
+        "points": 85
+      }
+    ]
+  },
+  {
+    "id": "captain-titus",
+    "name": "Captain Titus",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 90,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "3+",
+      "wounds": 6,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "master-crafted-chainsword",
+        "name": "Master-crafted Chainsword",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 8,
+        "strength": 5,
+        "armourPenetration": -1,
+        "damage": 2,
+        "abilities": [
+          "Anti-infantry 2+"
+        ],
+        "weaponSkill": 2
+      },
+      {
+        "id": "master-crafted-bolter",
+        "name": "Master-crafted Bolter",
+        "type": "Assault",
+        "range": 24,
+        "attacks": 2,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 2,
+        "abilities": [
+          "Assault",
+          "Heavy"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Press the Attack",
+        "description": "Weapons equipped by models in this model’s unit have the [SUSTAINED HITS 1] ability"
+      },
+      {
+        "name": "Honour of Ultramar",
+        "description": "If this model is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+,\ndo not remove it from play. This model can fight after the attacking unit has finished making its attacks. If one or more enemy models are destroyed as a result of those attacks, this model regains D3 lost wounds and is not destroyed; otherwise, it is removed from play."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units: \n\n\n■  Assault Intercessor Squad \n■  Bladeguard Veteran Squad \n■  Company Heroes \n■  Hellblaster Squad \n■  Infernus Squad \n■  Intercessor Squad \n■  Sternguard Veteran Squad \n■  Wardens of Ultramar"
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      },
+      {
+        "name": "Feel No Pain",
+        "description": "Some models have 'Feel No Pain x+' listed in their abilities. Each time a model with this ability suffers damage and so would lose a wound (including wounds lost due to mortal wounds), roll one D6: if the result is greater than or equal to the number denoted by 'x: that wound is ignored and is not lost. If a model has more than one Feel No Pain ability, you can only use one of those abilities each time that model suffers damage and so would lose a wound."
+      }
+    ],
+    "modelGroups": {
+      "captain-titus": {
+        "id": "captain-titus",
+        "name": "Captain Titus",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 6,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "master-crafted-chainsword",
+          "master-crafted-bolter"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "master-crafted-chainsword": "Master-crafted Chainsword",
+          "master-crafted-bolter": "Master-crafted Bolter"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "captain-titus": 1
+        },
+        "points": 90
+      }
+    ]
+  },
+  {
+    "id": "cato-sicarius",
+    "name": "Cato Sicarius",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 95,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "2+",
+      "wounds": 5,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "artisan-plasma-pistol",
+        "name": "Artisan Plasma Pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 8,
+        "armourPenetration": -3,
+        "damage": 2,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "talassarian-tempest-blade-strike",
+        "name": "➤ Talassarian Tempest Blade - Strike",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 4,
+        "strength": 6,
+        "armourPenetration": -3,
+        "damage": 3,
+        "abilities": [
+          "Devastating Wounds"
+        ],
+        "weaponSkill": 2
+      },
+      {
+        "id": "talassarian-tempest-blade-coup-de-grace",
+        "name": "➤ Talassarian Tempest Blade - Coup de Grace",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 6,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Precision"
+        ],
+        "weaponSkill": 2
+      },
+      {
+        "id": "talassarian-tempest-blade-sweep",
+        "name": "➤ Talassarian Tempest Blade - Sweep",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 9,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 1,
+        "abilities": [
+          "Sustained Hits 1"
+        ],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Knight Champion of Macragge",
+        "description": "Once per turn, when an enemy unit ends a Normal, Advance or Fall Back move within 9\" of this model’s unit, if this unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 6\"."
+      },
+      {
+        "name": "Honour or Death",
+        "description": "You can target this unit with the Heroic Intervention Stratagem for 0CP, even if you have already used\nthat Stratagem on a different unit this phase."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units: Victrix Honour Guard\n\n\nYou can attach this model to the above unit even if a Marneus Calgar unit has already been attached\nto it. If you do, and that Bodyguard unit is destroyed, the Leader units attached to it become separate\nunits, with their original Starting Strengths"
+      },
+      {
+        "name": "Invulnerable Save (4+)",
+        "description": "This model has a 4+ invulnerable save."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "cato-sicarius": {
+        "id": "cato-sicarius",
+        "name": "Cato Sicarius",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 5,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "artisan-plasma-pistol",
+          "talassarian-tempest-blade"
+        ],
+        "wargearNames": {
+          "artisan-plasma-pistol": "Artisan Plasma Pistol",
+          "talassarian-tempest-blade": "Talassarian Tempest Blade"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "cato-sicarius": 1
+        },
+        "points": 95
+      }
+    ]
+  },
+  {
+    "id": "chaplain-cassius-legends",
+    "name": "Chaplain Cassius [Legends]",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 80,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "3+",
+      "wounds": 4,
+      "leadership": "5+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "infernus",
+        "name": "Infernus",
+        "type": "Assault",
+        "range": 12,
+        "attacks": "D6",
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Anti-Infantry 4+",
+          "Devastating Wounds",
+          "Ignores Cover",
+          "Torrent"
+        ]
+      },
+      {
+        "id": "artificer-crozius",
+        "name": "Artificer Crozius",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 5,
+        "strength": 6,
+        "armourPenetration": -1,
+        "damage": 2,
+        "abilities": [],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Catechism of Death",
+        "description": "While this model is leading a unit, melee weapons equipped by models in that unit have the [DEVASTATING WOUNDS] ability."
+      },
+      {
+        "name": "Inspired Retribution",
+        "description": "While this model is leading a unit, each time a model in that unit is destroyed by a melee attack, if that model has not fought this phase, roll one D6. On a 4+, do not remove it from play; that destroyed model can fight after the attacking model’s unit has finished making its attacks, and is then removed from play."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Assault Squad\n■ Command Squad\n■ Sternguard Veteran Squad\n■ Tactical Squad\n■ Tyrannic War Veterans\n■ Vanguard Veteran Squad"
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "chaplain-cassius-legends": {
+        "id": "chaplain-cassius-legends",
+        "name": "Chaplain Cassius [Legends]",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "5+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "infernus",
+          "artificer-crozius"
+        ],
+        "wargearNames": {
+          "infernus": "Infernus",
+          "artificer-crozius": "Artificer Crozius"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "chaplain-cassius-legends": 1
+        },
+        "points": 80
+      }
+    ]
+  },
+  {
+    "id": "chief-librarian-tigurius",
+    "name": "Chief Librarian Tigurius",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 75,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "3+",
+      "wounds": 4,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "storm-of-the-emperors-wrath-witchfire",
+        "name": "➤ Storm of the Emperor’s Wrath - Witchfire",
+        "type": "Assault",
+        "range": 18,
+        "attacks": "D6",
+        "strength": 6,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Blast",
+          "Psychic"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "storm-of-the-emperors-wrath-focused-witchfire",
+        "name": "➤ Storm of the Emperor’s Wrath - Focused Witchfire",
+        "type": "Assault",
+        "range": 18,
+        "attacks": "2D6",
+        "strength": 6,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Blast",
+          "Hazardous",
+          "Psychic"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "rod-of-tigurius",
+        "name": "Rod of Tigurius",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 5,
+        "strength": 7,
+        "armourPenetration": -2,
+        "damage": "D3",
+        "abilities": [
+          "Psychic"
+        ],
+        "weaponSkill": 3
+      },
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Hood of Hellfire",
+        "description": "While this model is leading a unit, models in that unit have the Feel No Pain 4+ ability against Psychic Attacks and mortal wounds."
+      },
+      {
+        "name": "Master of Prescience (Psychic)",
+        "description": "While this model is leading a unit, each time an attack targets that unit, subtract 1 from the Hit roll. In addition, once per battle round, you can target that unit with one of the following Stratagems for 0CP: Counter-offensive; Fire Overwatch; Go to Ground;\nHeroic Intervention."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Assault Intercessor Squad\n■ Bladeguard Veteran Squad\n■ Desolation Squad\n■ Devastator Squad\n■ Intercessor Squad\n■ Sternguard Veteran Squad\n■ Tactical Squad"
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "chief-librarian-tigurius": {
+        "id": "chief-librarian-tigurius",
+        "name": "Chief Librarian Tigurius",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "storm-of-the-emperors-wrath",
+          "rod-of-tigurius"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "storm-of-the-emperors-wrath": "Storm of the Emperor’s Wrath",
+          "rod-of-tigurius": "Rod of Tigurius"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "chief-librarian-tigurius": 1
+        },
+        "points": 75
+      }
+    ]
+  },
+  {
+    "id": "lieutenant-titus",
+    "name": "Lieutenant Titus",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 70,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "3+",
+      "wounds": 5,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "astartes-chainsword",
+        "name": "Astartes Chainsword",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 8,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Anti-Infantry 2+"
+        ],
+        "weaponSkill": 2
+      },
+      {
+        "id": "heavy-bolt-pistol",
+        "name": "Heavy Bolt Pistol",
+        "type": "Pistol",
+        "range": 18,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Press the Attack",
+        "description": ": Weapons equipped by models in this model’s unit have the [SUSTAINED HITS 1] ability."
+      },
+      {
+        "name": "Honour of the Chapter",
+        "description": "If this model is destroyed by a melee attack, if it has not fought this phase, roll one D6: on a 2+, do not remove it from play. This model can fight after the attacking unit has finished making its attacks, and is then removed from play."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Assault Intercessor Squad\n■ Bladeguard Veteran Squad\n■ Hellblaster Squad\n■ Infernus Squad\n■ Intercessor Squad\n■ Sternguard Veteran Squad"
+      },
+      {
+        "name": "Feel No Pain",
+        "description": "Some models have 'Feel No Pain x+' listed in their abilities. Each time a model with this ability suffers damage and so would lose a wound (including wounds lost due to mortal wounds), roll one D6: if the result is greater than or equal to the number denoted by 'x: that wound is ignored and is not lost. If a model has more than one Feel No Pain ability, you can only use one of those abilities each time that model suffers damage and so would lose a wound."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "lieutenant-titus": {
+        "id": "lieutenant-titus",
+        "name": "Lieutenant Titus",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 5,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "heavy-bolt-pistol",
+          "astartes-chainsword"
+        ],
+        "wargearNames": {
+          "heavy-bolt-pistol": "Heavy Bolt Pistol",
+          "astartes-chainsword": "Astartes Chainsword"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "lieutenant-titus": 1
+        },
+        "points": 70
+      }
+    ]
+  },
+  {
+    "id": "marneus-calgar",
+    "name": "Marneus Calgar",
+    "faction": "Ultramarines",
+    "role": "ELITES",
+    "basePoints": 200,
+    "stats": {
+      "movement": 6,
+      "toughness": 6,
+      "save": "2+",
+      "wounds": 6,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "gauntlets-of-ultramar",
+        "name": "Gauntlets of Ultramar",
+        "type": "Pistol",
+        "range": 18,
+        "attacks": 4,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 2,
+        "abilities": [
+          "Pistol",
+          "Twin-linked"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "victrix-power-sword",
+        "name": "Victrix Power Sword",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 5,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Inspiring Leader",
+        "description": "While this model is leading a unit, that unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back."
+      },
+      {
+        "name": "Master Tactician",
+        "description": "At the start of your Command phase, if this unit’s Marneus Calgar model is your WARLORD and is on the battlefield, you gain 1CP."
+      },
+      {
+        "name": "Honour Guard of Macragge",
+        "description": "While this unit contains one or more Victrix Honour Guard models, this unit’s Marneus Calgar model has the Feel No Pain 4+ ability."
+      },
+      {
+        "name": "Leader",
+        "description": "This unit can be attached to the following units:\n\n■ Aggressor Squad\n■ Assault Intercessor Squad\n■ Bladeguard Veteran Squad\n■ Company Heroes\n■ Eradicator Squad\n■ Heavy Intercessor Squad\n■ Infernus Squad\n■ Intercessor Squad\n■ Sternguard Veteran Squad\n■ Tactical Squad"
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "marneus-calgar": {
+        "id": "marneus-calgar",
+        "name": "Marneus Calgar",
+        "category": "leader",
+        "stats": {
+          "movement": 6,
+          "toughness": 6,
+          "save": "2+",
+          "wounds": 6,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "gauntlets-of-ultramar"
+        ],
+        "wargearNames": {
+          "gauntlets-of-ultramar": "Gauntlets of Ultramar"
+        }
+      },
+      "victrix-honour-guard": {
+        "id": "victrix-honour-guard",
+        "name": "Victrix Honour Guard",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 6,
+          "save": "2+",
+          "wounds": 6,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 2,
+        "maxQuantity": 2,
+        "availableOptions": [],
+        "equippedWargear": [
+          "victrix-power-sword"
+        ],
+        "wargearNames": {
+          "victrix-power-sword": "Victrix Power Sword"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "marneus-calgar": 1,
+          "victrix-honour-guard": 2
+        },
+        "points": 200
+      }
+    ]
+  },
+  {
+    "id": "marneus-calgar-in-armour-of-antilochus",
+    "name": "Marneus Calgar in Armour of Antilochus",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 140,
+    "stats": {
+      "movement": 6,
+      "toughness": 6,
+      "save": "2+",
+      "wounds": 6,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "gauntlets-of-ultramar",
+        "name": "Gauntlets of Ultramar",
+        "type": "Pistol",
+        "range": 18,
+        "attacks": 4,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 2,
+        "abilities": [
+          "Pistol",
+          "Twin-linked"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Inspiring Leader",
+        "description": "This unit is eligible to shoot and declare a charge in a turn in which it Advanced or Fell Back."
+      },
+      {
+        "name": "Master Tactician",
+        "description": "At the start of your Command phase, if this unit’s Marneus Calgar model is your ^^**Warlord**^^ and is on the battlefield, you gain 1CP."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units: **^^Aggressor Squad, Assault Intercessor Squad, Bladeguard Veteran Squad, Company Heroes, Eradicator Squad, Heavy Intercessor Squad, Infernus Squad, Intercessor Squad, Sternguard Veteran Squad, Tactical Squad, Terminator Assault Squad, Terminator Squad, Victrix Honour Guard**^^"
+      },
+      {
+        "name": "Invulnerable Save (4+)",
+        "description": "This model has a 4+ invulnerable save."
+      },
+      {
+        "name": "Deep Strike",
+        "description": "During the Declare Battle Formations step, if every model in a unit has this ability, you can set it up in Reserves instead of setting it up on the battlefield. If you do, in the Reinforcements step of one of your Movement phases you can set up this unit anywhere on the battlefield that is more than 9\" horizontally away from all enemy models.\n\nIf a unit with the Deep Strike ability arrives from Strategic Reserves, the controlling player can choose for that unit to be set up either using the rules for Strategic Reserves or using the Deep Strike ability."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "marneus-calgar-in-armour-of-antilochus": {
+        "id": "marneus-calgar-in-armour-of-antilochus",
+        "name": "Marneus Calgar in Armour of Antilochus",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 6,
+          "save": "2+",
+          "wounds": 6,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "gauntlets-of-ultramar"
+        ],
+        "wargearNames": {
+          "gauntlets-of-ultramar": "Gauntlets of Ultramar"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "marneus-calgar-in-armour-of-antilochus": 1
+        },
+        "points": 140
+      }
+    ]
+  },
+  {
+    "id": "roboute-guilliman",
+    "name": "Roboute Guilliman",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 340,
+    "stats": {
+      "movement": 8,
+      "toughness": 9,
+      "save": "2+",
+      "wounds": 10,
+      "leadership": "5+",
+      "objectiveControl": 4
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "hand-of-dominion",
+        "name": "Hand of Dominion",
+        "type": "Rapid Fire",
+        "range": 30,
+        "attacks": 2,
+        "strength": 6,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Rapid Fire 2"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "the-emperors-sword",
+        "name": "The Emperor's Sword",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 14,
+        "strength": 8,
+        "armourPenetration": -3,
+        "damage": 2,
+        "abilities": [
+          "Devastating Wounds"
+        ],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Author of the Codex",
+        "description": "At the Start of your Command phase, select two Author of the Codex abilities (see left). Until the start of your next Command phase, this model has those abilities.’\n\nPrimarch of the XIII (Aura): While a friendly Adeptus Astartes unit is within 6\" of this model, add 1 to the Objective Control characteristic of models in that unit and you can re-roll Battle-shock and Leadership tests taken for that unit.\n\nMaster of Battle: After you have selected an enemy unit using the Oath of Moment ability, select a second enemy unit. Until the start of your next Command phase, if your Oath of Moment target is destroyed, that second enemy unit becomes your Oath of Moment target until you select a new one.\n\nSupreme Strategist: Once per battle round, you can target one friendly ADEPTUS ASTARTES unit within 12\" of this model with a Stratagem. If it does, reduce the CP cost of that use of that Stratagem by 1CP."
+      },
+      {
+        "name": "Ultramarines Bodyguard",
+        "description": "While this model is within 3\" of one or more friendly Adeptus Astartes Infantry units, this model has the Lone Operative ability"
+      },
+      {
+        "name": "Armour of Fate",
+        "description": "The first time this model is destroyed, roll one D6 at the end of the phase: on a 3+, set this model back up on the battlefield as close as possible to where it was destroyed and not within Engagement Range of any enemy models, with 6 wounds remaining."
+      },
+      {
+        "name": "Supreme Commander",
+        "description": "If this model is in your army, it must be your Warlord."
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "roboute-guilliman": {
+        "id": "roboute-guilliman",
+        "name": "Roboute Guilliman",
+        "category": "follower",
+        "stats": {
+          "movement": 8,
+          "toughness": 9,
+          "save": "2+",
+          "wounds": 10,
+          "leadership": "5+",
+          "objectiveControl": 4
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "warlord",
+          "hand-of-dominion",
+          "the-emperors-sword"
+        ],
+        "wargearNames": {
+          "warlord": "Warlord",
+          "hand-of-dominion": "Hand of Dominion",
+          "the-emperors-sword": "The Emperor's Sword"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "roboute-guilliman": 1
+        },
+        "points": 340
+      }
+    ]
+  },
+  {
+    "id": "sergeant-chronus-legends",
+    "name": "Sergeant Chronus [Legends]",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 75,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "2+",
+      "wounds": 3,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "chronus-servo-arm",
+        "name": "Chronus' Servo-Arm",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 3,
+        "strength": 8,
+        "armourPenetration": -2,
+        "damage": 3,
+        "abilities": [],
+        "weaponSkill": 3
+      },
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Tank Commander",
+        "description": "While this model is commanding a Vehicle model (see reverse):\n\n■ Ranged weapons equipped by that Vehicle model have a Ballistic Skill characteristic of 2+.\n■ Each time that Vehicle model is selected to shoot, you can re-roll one Wound roll when resolving those attacks.\n\nIf your army includes one or more of the Vehicle models listed below, Sergeant Chronus must start the battle embarked within one of those models as if it were a Transport. Sergeant Chronus can only disembark from that Vehicle if it is destroyed. While embarked in this way, Sergeant Chronus is said to be commanding that Vehicle.\n\n■ Hunter\n■ Land Raider\n■ Land Raider Crusader\n■ Land Raider Redeemer\n■ Predator Annihilator\n■ Predator Destructor\n■ Stalker\n■ Vindicator\n■ Whirlwind"
+      },
+      {
+        "name": "Chronus",
+        "description": "When this model disembarks from a Vehicle model it was commanding, it has the Lone Operative ability until the end of the battle."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "sergeant-chronus-legends": {
+        "id": "sergeant-chronus-legends",
+        "name": "Sergeant Chronus [Legends]",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 3,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "chronus-servo-arm"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "chronus-servo-arm": "Chronus' Servo-Arm"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "sergeant-chronus-legends": 1
+        },
+        "points": 75
+      }
+    ]
+  },
+  {
+    "id": "sergeant-telion-legends",
+    "name": "Sergeant Telion [Legends]",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 70,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "4+",
+      "wounds": 3,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "combat-knife",
+        "name": "Combat Knife",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 4,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [],
+        "weaponSkill": 3
+      },
+      {
+        "id": "quietus",
+        "name": "Quietus",
+        "type": "Assault",
+        "range": 36,
+        "attacks": 2,
+        "strength": 4,
+        "armourPenetration": -2,
+        "damage": 3,
+        "abilities": [
+          "Precision"
+        ],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Voice of Experience",
+        "description": "While this model is leading a unit, improve the Objective Control characteristic of models in that unit by 1 and each time a model in that unit makes an attack, add 1 to the Hit roll."
+      },
+      {
+        "name": "Guiding Hand",
+        "description": "While this model is leading a unit, each time that unit is selected to shoot or fight, select one of the following abilities to apply to weapons equipped by models in that unit until the end of the phase:\n\n\n■ [LETHAL HITS]\n■ [PRECISION]\n■ [SUSTAINED HITS 1]"
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Scout Squad\n■ Scout Sniper Squad"
+      },
+      {
+        "name": "Stealth",
+        "description": "If every model in a unit has this ability, then each time a ranged attack is made against it, subtract 1 from that attack’s Hit roll."
+      },
+      {
+        "name": "Scouts",
+        "description": "Some units have ‘Scouts x\"’ listed in their abilities. If every model in a unit has this ability, then at the start of the first battle round, before the first turn begins, it can make a Normal move of up to x\", with the exception that, while making that move, the distance moved by each model in that unit can be greater than that model's Move characteristic, as long as it is not greater than x\". \n\nDEDICATED TRANSPORT models can make use of any Scouts x\" ability listed in their abilities, or a Scouts x\" ability that a unit that starts the battle embarked within that DEDICATED TRANSPORT  model has (provided only models with this ability are embarked within that Dedicated Transport model), regardless of how that embarked unit gained this ability (e.g. listed in their abilities, conferred by an Enhancement or by an attached Character, etc.). \n\nA unit that moves using this ability must end that move more than 9\" horizontally away from all enemy models. If both players have units that can do this, the player who is taking the first turn moves their units first."
+      },
+      {
+        "name": "Infiltrators",
+        "description": "During deployment, if every model in a unit has this ability, then when you set it up, it can be set up anywhere on the battlefield that is more than 9\" horizontally away from the enemy deployment zone and all enemy models."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "sergeant-telion-legends": {
+        "id": "sergeant-telion-legends",
+        "name": "Sergeant Telion [Legends]",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "4+",
+          "wounds": 3,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "combat-knife",
+          "quietus"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "combat-knife": "Combat Knife",
+          "quietus": "Quietus"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "sergeant-telion-legends": 1
+        },
+        "points": 70
+      }
+    ]
+  },
+  {
+    "id": "tyrannic-war-veterans-legends",
+    "name": "Tyrannic War Veterans [Legends]",
+    "faction": "Ultramarines",
+    "role": "ELITES",
+    "basePoints": 85,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "3+",
+      "wounds": 2,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt Pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Anti-Tyranids 4+",
+          "Pistol"
+        ],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "boltgun",
+        "name": "Boltgun",
+        "type": "Assault",
+        "range": 24,
+        "attacks": 2,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Anti-Tyranids 4+"
+        ],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "close-combat-weapon",
+        "name": "Close Combat Weapon",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 3,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Anti-Tyranids 4+"
+        ],
+        "weaponSkill": 3
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Tyrannic War Veterans",
+        "description": "Weapons equipped by models in this unit have the [DEVASTATING WOUNDS] ability when targeting Tyranids units."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "tyrannic-war-veteran": {
+        "id": "tyrannic-war-veteran",
+        "name": "Tyrannic War Veteran",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 4,
+        "maxQuantity": 4,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "boltgun",
+          "close-combat-weapon"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt Pistol",
+          "boltgun": "Boltgun",
+          "close-combat-weapon": "Close Combat Weapon"
+        }
+      },
+      "veteran-sergeant": {
+        "id": "veteran-sergeant",
+        "name": "Veteran Sergeant",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "close-combat-weapon",
+          "boltgun",
+          "bolt-pistol"
+        ],
+        "wargearNames": {
+          "close-combat-weapon": "Close Combat Weapon",
+          "boltgun": "Boltgun",
+          "bolt-pistol": "Bolt Pistol"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "tyrannic-war-veteran": 4,
+          "veteran-sergeant": 1
+        },
+        "points": 85
+      }
+    ]
+  },
+  {
+    "id": "ultramarines-honour-guard-legends",
+    "name": "Ultramarines Honour Guard [Legends]",
+    "faction": "Ultramarines",
+    "role": "ELITES",
+    "basePoints": 155,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "2+",
+      "wounds": 2,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "boltgun",
+        "name": "Boltgun",
+        "type": "Assault",
+        "range": 24,
+        "attacks": 2,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "power-weapon",
+        "name": "Power weapon",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 3,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [],
+        "weaponSkill": 3
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Honour Guard",
+        "description": "While a Captain or Chapter Master model is leading this unit, each time an attack targets this unit, subtract 1 from the Wound roll."
+      },
+      {
+        "name": "Honour Guard of Macragge",
+        "description": "MARNEUS CALGAR can be attached to this unit. If a CAPTAIN model from your army with the Leader ability can be attached to a COMMAND SQUAD, it can be attached to this unit instead."
+      },
+      {
+        "name": "Astartes Banner",
+        "description": "While this unit contains a Company Ancient, add 1 to the Objective Control characteristic of models in this unit."
+      },
+      {
+        "name": "Honour or Death",
+        "description": "While this unit contains a Company Champion, add 1 to Advance and Charge rolls made for this unit and you can target this unit with the Heroic  Intervention Stratagem for 0CP, even if you have already used that Stratagem on a different unit this phase."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "company-ancient": {
+        "id": "company-ancient",
+        "name": "Company Ancient",
+        "category": "leader",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "boltgun",
+          "power-weapon"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "boltgun": "Boltgun",
+          "power-weapon": "Power weapon"
+        }
+      },
+      "company-champion": {
+        "id": "company-champion",
+        "name": "Company Champion",
+        "category": "leader",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "boltgun",
+          "power-weapon"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "boltgun": "Boltgun",
+          "power-weapon": "Power weapon"
+        }
+      },
+      "honour-guard": {
+        "id": "honour-guard",
+        "name": "Honour Guard",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 2,
+        "maxQuantity": 2,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "boltgun",
+          "power-weapon"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "boltgun": "Boltgun",
+          "power-weapon": "Power weapon"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "company-ancient": 1,
+          "company-champion": 1,
+          "honour-guard": 2
+        },
+        "points": 155
+      }
+    ]
+  },
+  {
+    "id": "uriel-ventris",
+    "name": "Uriel Ventris",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 95,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "3+",
+      "wounds": 5,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "invictus",
+        "name": "Invictus",
+        "type": "Assault",
+        "range": 24,
+        "attacks": 2,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 2,
+        "abilities": [],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "sword-of-idaeus",
+        "name": "Sword of Idaeus",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 6,
+        "strength": 6,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Sustained Hits 1"
+        ],
+        "weaponSkill": 2
+      },
+      {
+        "id": "bolt-pistol",
+        "name": "Bolt pistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Unorthodox Strategist [Aura]",
+        "description": "Each time your opponent targets a unit from their army with a  stratagem, if that unit is within 12\" of this model, increase the cost of that use of that Stratagem by 1CP (this is not cumulative with any other rules that would increase the CP cost of that Stratagem)."
+      },
+      {
+        "name": "Master of the Fleet",
+        "description": "During the Declare Battle Formations step, if your army includes this model, select one Phobos, Gravis, or Tacticus Adeptus Astartes Infantry unit from your army.  That unit gains the Deep Strike ability."
+      },
+      {
+        "name": "Leader",
+        "description": "This model can be attached to the following units:\n\n■ Assault Intercessor Squad\n■ Bladeguard Veteran Squad'\n■ Company Heroes\n■ Intercessor Squad\n■ Sternguard Veteran Squad\n■ Tactical Squad"
+      },
+      {
+        "name": "Invulnerable Save",
+        "description": "4+"
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "uriel-ventris": {
+        "id": "uriel-ventris",
+        "name": "Uriel Ventris",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 5,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-pistol",
+          "invictus",
+          "sword-of-idaeus"
+        ],
+        "wargearNames": {
+          "bolt-pistol": "Bolt pistol",
+          "invictus": "Invictus",
+          "sword-of-idaeus": "Sword of Idaeus"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "uriel-ventris": 1
+        },
+        "points": 95
+      }
+    ]
+  },
+  {
+    "id": "victrix-honour-guard",
+    "name": "Victrix Honour Guard",
+    "faction": "Ultramarines",
+    "role": "ELITES",
+    "basePoints": 110,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "2+",
+      "wounds": 3,
+      "leadership": "6+",
+      "objectiveControl": 2
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "master-crafted-bolt-carbine",
+        "name": "Master-crafted Bolt Carbine",
+        "type": "Assault",
+        "range": 24,
+        "attacks": 2,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 2,
+        "abilities": [],
+        "ballisticSkill": 2
+      },
+      {
+        "id": "master-crafted-power-weapon",
+        "name": "Master-crafted power weapon",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 5,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [],
+        "weaponSkill": 2
+      },
+      {
+        "id": "blades-of-honour",
+        "name": "Blades of Honour",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 6,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Precision",
+          "Twin-linked"
+        ],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Ultramarines Honour Guard",
+        "description": "While a Captain or Chapter Master model is leading this unit, each time an attack targets this unit, subtract 1 from the Wound roll"
+      },
+      {
+        "name": "Glory of Ultramar",
+        "description": "In your opponent’s Shooting phase, each time an enemy unit has shot, if any models from this unit\nwere destroyed as a result of those attacks, this unit can make a Surge move. To do so, roll one D6: models in this unit move a number of inches up to the result, but this unit must end that move as close as possible to the closest enemy unit (excluding Aircraft). When doing so, those models can be\nmoved within Engagement Range of that enemy unit. This unit cannot make a Surge move while it is Battle‑shocked or within Engagement Range of one or more enemy units, and can only make one Surge move per phase."
+      },
+      {
+        "name": "Attached Unit",
+        "description": "If a Captain or Chapter Master unit from your army can be attached to a Company Heroes unit, it can\nbe attached to this unit instead."
+      },
+      {
+        "name": "Banner of Macragge",
+        "description": "Once per battle, at the start of the Fight phase, the bearer can use this ability. If it does, until the end of the phase, add 1 to the Strength and Attacks characteristics of melee weapons equipped by models in the bearer’s unit."
+      },
+      {
+        "name": "Oath of Moment",
+        "description": "If your Army Faction is **^^Adeptus Astartes^^**, at the start of your Command phase, select one unit from your opponent’s army. Until the start of your next Command phase, that enemy unit is your Oath of Moment target. Each time a model with this ability makes an attack that targets your Oath of Moment target:\n■ You can reroll the Hit roll\n■ If you are using a Codex: Space Marines Detachment and your army does not include one or more units with the **^^Blood Angels^^**, **^^Dark Angels^^**, **^^Deathwatch^^** or **^^Space Wolves^^** keywords, add 1 to the Wound roll as well."
+      }
+    ],
+    "modelGroups": {
+      "victrix-honour-guard": {
+        "id": "victrix-honour-guard",
+        "name": "Victrix Honour Guard",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 3,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 1,
+        "maxQuantity": 6,
+        "availableOptions": [],
+        "equippedWargear": [
+          "master-crafted-power-weapon",
+          "master-crafted-bolt-carbine"
+        ],
+        "wargearNames": {
+          "master-crafted-power-weapon": "Master-crafted power weapon",
+          "master-crafted-bolt-carbine": "Master-crafted Bolt Carbine"
+        }
+      },
+      "chapter-champion": {
+        "id": "chapter-champion",
+        "name": "Chapter Champion",
+        "category": "leader",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 3,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 0,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "blades-of-honour"
+        ],
+        "wargearNames": {
+          "blades-of-honour": "Blades of Honour"
+        }
+      },
+      "chapter-ancient": {
+        "id": "chapter-ancient",
+        "name": "Chapter Ancient",
+        "category": "leader",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "2+",
+          "wounds": 3,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 0,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "master-crafted-power-weapon"
+        ],
+        "wargearNames": {
+          "master-crafted-power-weapon": "Master-crafted power weapon"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "victrix-honour-guard": 3,
+          "chapter-champion": 0,
+          "chapter-ancient": 0
+        },
+        "points": 110
+      },
+      {
+        "composition": {
+          "victrix-honour-guard": 6,
+          "chapter-champion": 0,
+          "chapter-ancient": 0
+        },
+        "points": 220
+      }
+    ]
+  },
+  {
+    "id": "wardens-of-ultramar",
+    "name": "Wardens of Ultramar",
+    "faction": "Ultramarines",
+    "role": "HQ",
+    "basePoints": 105,
+    "stats": {
+      "movement": 6,
+      "toughness": 4,
+      "save": "3+",
+      "wounds": 4,
+      "leadership": "6+",
+      "objectiveControl": 1
+    },
+    "options": [],
+    "weapons": [
+      {
+        "id": "close-combat-weapon",
+        "name": "Close combat weapon",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 4,
+        "strength": 4,
+        "armourPenetration": 0,
+        "damage": 1,
+        "abilities": [],
+        "weaponSkill": 2
+      },
+      {
+        "id": "bolt-rifle",
+        "name": "Bolt Rifle",
+        "type": "Assault",
+        "range": 24,
+        "attacks": 2,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Assault",
+          "Heavy"
+        ],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "heavy-bolt-pistol",
+        "name": "Heavy Bolt Pistol",
+        "type": "Pistol",
+        "range": 18,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "master-crafted-power-weapon",
+        "name": "Master-crafted power weapon",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 5,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [],
+        "weaponSkill": 2
+      },
+      {
+        "id": "archeotech-laspistol",
+        "name": "Archeotech Laspistol",
+        "type": "Pistol",
+        "range": 12,
+        "attacks": 1,
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Pistol"
+        ],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "power-weapon",
+        "name": "Power Weapon",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 4,
+        "strength": 4,
+        "armourPenetration": -2,
+        "damage": 1,
+        "abilities": [],
+        "weaponSkill": 2
+      },
+      {
+        "id": "astropathic-blast",
+        "name": "Astropathic Blast",
+        "type": "Assault",
+        "range": 12,
+        "attacks": "D6",
+        "strength": 4,
+        "armourPenetration": -1,
+        "damage": 1,
+        "abilities": [
+          "Blast",
+          "Psychic"
+        ],
+        "ballisticSkill": 3
+      },
+      {
+        "id": "force-stave",
+        "name": "Force Stave",
+        "type": "Melee",
+        "range": "Melee",
+        "attacks": 1,
+        "strength": 5,
+        "armourPenetration": -2,
+        "damage": 2,
+        "abilities": [
+          "Psychic"
+        ],
+        "weaponSkill": 2
+      }
+    ],
+    "abilities": [
+      {
+        "name": "Second Company Banner",
+        "description": "While this unit contains Ancient Gadriel, add 1 to the Objective Control characteristic of models in this unit. While this unit contains Ancient Gadriel and Captain Titus, improve the Leadership characteristic of models in this unit by 1 as well."
+      },
+      {
+        "name": "Strategium Command",
+        "description": "After both players have deployed their armies, if this unit is on the battlefield (or any Transport it\nis embarked within is on the battlefield), select up to three Adeptus Astartes units from your army and redeploy them. When doing so, you can set those units up in Strategic Reserves, regardless of how many units are already in Strategic Reserves."
+      },
+      {
+        "name": "Heroes of Ultramar",
+        "description": "At the start of the Declare Battle Formations step, this unit can join one of the following units. This\nunit then counts as part of that unit for the rest of the battle, and that unit’s Starting Strength is\nincreased accordingly.\n\n\n■ Assault intercessor Squad\n■ Bladeguard Veteran Squad\n■ Intercessor Squad\n■ Sternguard Veteran Squad\n\n\nThis unit cannot join an Attached unit, and only Captain Titus can join a unit this unit has joined."
+      },
+      {
+        "name": "Storm Shield",
+        "description": "The bearer has a 4+ Invulnerable save."
+      },
+      {
+        "name": "Refractor Field",
+        "description": "The bearer has a 5+ invulnerable save."
+      }
+    ],
+    "modelGroups": {
+      "ancient-gadriel": {
+        "id": "ancient-gadriel",
+        "name": "Ancient Gadriel",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "bolt-rifle",
+          "close-combat-weapon"
+        ],
+        "wargearNames": {
+          "bolt-rifle": "Bolt Rifle",
+          "close-combat-weapon": "Close Combat Weapon"
+        }
+      },
+      "veteran-sergeant-metaurus": {
+        "id": "veteran-sergeant-metaurus",
+        "name": "Veteran Sergeant Metaurus",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "heavy-bolt-pistol",
+          "master-crafted-power-weapon"
+        ],
+        "wargearNames": {
+          "heavy-bolt-pistol": "Heavy Bolt Pistol",
+          "master-crafted-power-weapon": "Master-crafted power weapon"
+        }
+      },
+      "gaius-silva": {
+        "id": "gaius-silva",
+        "name": "Gaius Silva",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "archeotech-laspistol",
+          "power-weapon"
+        ],
+        "wargearNames": {
+          "archeotech-laspistol": "Archeotech Laspistol",
+          "power-weapon": "Power Weapon"
+        }
+      },
+      "aemelia-minervas": {
+        "id": "aemelia-minervas",
+        "name": "Aemelia Minervas",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "archeotech-laspistol",
+          "power-weapon"
+        ],
+        "wargearNames": {
+          "archeotech-laspistol": "Archeotech Laspistol",
+          "power-weapon": "Power Weapon"
+        }
+      },
+      "dainal-kornelius": {
+        "id": "dainal-kornelius",
+        "name": "Dainal Kornelius",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "astropathic-blast",
+          "force-stave"
+        ],
+        "wargearNames": {
+          "astropathic-blast": "Astropathic Blast",
+          "force-stave": "Force Stave"
+        }
+      },
+      "lucia-vestha": {
+        "id": "lucia-vestha",
+        "name": "Lucia Vestha",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 4,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "archeotech-laspistol",
+          "close-combat-weapon"
+        ],
+        "wargearNames": {
+          "archeotech-laspistol": "Archeotech Laspistol",
+          "close-combat-weapon": "Close Combat Weapon"
+        }
+      }
+    },
+    "pointTiers": [
+      {
+        "composition": {
+          "ancient-gadriel": 1,
+          "veteran-sergeant-metaurus": 1,
+          "gaius-silva": 1,
+          "aemelia-minervas": 1,
+          "dainal-kornelius": 1,
+          "lucia-vestha": 1
+        },
+        "points": 105
+      }
+    ]
+  }
+]
