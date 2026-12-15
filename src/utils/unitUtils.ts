@@ -16,6 +16,7 @@ export const SUPPORTED_FACTIONS = [
   'Chaos Space Marines',
   'Death Guard',
   'Drukhari',
+  "Emperor's Children",
   'Genestealer Cults',
   'Grey Knights',
   'Imperial Knights',

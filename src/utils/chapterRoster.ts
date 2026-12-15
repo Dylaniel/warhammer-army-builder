@@ -34,10 +34,12 @@ export const getChapterOverlay = (faction: string): ChapterOverlay | undefined =
     : undefined;
 
 /**
- * Builds a chapter's roster: the base units it can take (base minus excluded, copied and
- * stamped with the chapter's faction name so the picker's `unit.faction === army.faction`
- * filter matches) followed by the chapter's own units. A chapter unit replaces a base unit
- * with the same id. Inputs are never mutated; the result has no duplicate ids.
+ * Builds a chapter's roster: the base units it can take (base minus excluded) followed by the
+ * chapter's own units. Every unit is copied and stamped with the chapter's faction name,
+ * because the picker keeps the units whose `faction` equals the army's sub-faction
+ * (`unitMatchesArmy` in `subFactions.ts`); a chapter unit's own JSON `faction` is not relied
+ * on. A chapter unit replaces a base unit with the same id. Inputs are never mutated; the
+ * result has no duplicate ids.
  */
 export const composeChapterRoster = (
   baseUnits: Unit[],
@@ -58,7 +60,7 @@ export const composeChapterRoster = (
   chapterUnits.forEach((unit: Unit) => {
     if (seen.has(unit.id)) return;
     seen.add(unit.id);
-    result.push(unit);
+    result.push({ ...unit, faction: chapterFaction });
   });
   return result;
 };
