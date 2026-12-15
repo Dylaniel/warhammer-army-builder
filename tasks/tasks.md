@@ -31,6 +31,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **4,000 points is the absolute ceiling for any army.** It's 1,000 above the largest army size under the rules (3,000), so it should never be met in play, and it bounds storage. The army's own points limit stays a warning; the ceiling is the one hard limit. *(2026-12-14; task 6.21)*
 - **A stored unit is identified by its datasheet id and keeps its name.** The id, the name in a fixed form such as `intercessor-squad`, is the key: names alone aren't unique (Space Wolves has two datasheets called "Wolf Guard Headtakers"). The name stays as the readable label, and to re-find a unit if a parser change alters its id. Prices are never stored; they come from the data. *(2026-12-14, from 6.19)*
 - **Unit tests use Vitest.** *(2026-12-14, from 6.19; task 7.11)*
+- **Every task that introduces or changes logic ships tests for it** (pure functions in `src/utils/`, parser and import logic, points maths), next to the code. A change without them doesn't pass review. UI-only and docs-only changes are exempt. *(2026-12-15; set up by 7.11)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -56,6 +57,10 @@ Context that shapes decisions but isn't a task. Keep it current.
 - **10th edition data is final.** The game has moved to 11th edition, so 10th-edition points and stats no longer change upstream. Supporting 11th is a Parking Lot item.
 - **No accounts or server.** Armies live in each user's browser `localStorage`; moving between devices relies on 6.7's import and export.
 
+## Order of work (owner-approved 2026-12-15)
+
+7.11 (tests first) → 7.8 → 6.20 and 6.21 → 6.19a–f → 6.9b. 6.11b, 6.18 and 7.10 fit in alongside. From 7.11 on, each task's brief includes its tests.
+
 ## Waiting on the owner
 
 - **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
@@ -73,14 +78,8 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 > List sharing and JSON ecosystem integration.
 
-- [ ] **6.9a Per-Model Wargear — data the UI needs** *(unblocked: 6.8 merged)*
-  - 6.8 fills `equippedWargear` (1510 units) and `availableOptions` (846 units), but the UI below can't be built on it as is. Extend `scripts/parse-bsdata.ts` with additive, optional fields and matching `src/types/army.ts` types (proposed: `WargearOption.name` / `groupId`, `ModelGroup.wargearGroups` and `wargearNames`). Import sanitizing of the new fields is part of 6.9b, which owns `armyIO.ts` for wargear selections:
-    - **Readable names:** equipped entries are bare slugs (`storm-bolter`); give each equipped item and option a display name.
-    - **What an option replaces:** option ids are `slug(group + name)` and don't join to equipped ids; record each option's selection group and the group's default, so the UI can show "replace X with Y". Key on BSData entries, not names: the same weapon name can sit in two slots of one unit (Chimera hull and turret, Titan arms, Mastodon sponsons).
-    - **Limits:** each option's max, and per-N-models scaling ("1 per 5 models"), which BSData encodes as `increment` modifiers with `repeat` on the option's or group's constraints (Sternguard is the reference).
-  - Known data gaps from 6.8 to fix here or record: pick-N groups collapse to pick-one (Boss Nob `min2/max2`, Crisis Starscythe, Dakkajet, Support Systems (1-4), Ravenwing Weapons); a group link's own `max` is lost when the parser follows it (Sororitas superiors' Power weapon and Chainsword come out non-exclusive); dangling BSData defaults leave nothing equipped (Dreadnought arms, Big Mek's mega-blasta); Brôkhyr Iron-master's three E-COG variants share one model-group id; some options swap an item for itself; Tesseract Vault lists `ctan-powers` (a rules upgrade) as equipped.
-
-- [ ] **6.9b Per-Model Wargear — UI** *(after 6.9a)*
+- [ ] **6.9b Per-Model Wargear — UI** *(6.9a merged 2026-12-15)*
+  - **Parser fixes first, from 6.9a QA** (minor, not regressions): (1) Battle Sisters Squad, model group `battle-sister-w-special-or-heavy-weapon`, group "Weapon": its options are the library-group links "Special Weapons" / "Heavy Weapons", so the real weapons are lost; group links inside a capped group are emitted as options (`classifyContainerEntry` handles only containers). (2) The default-name fallback is case-sensitive (`choices[i].name === defaultName`), so 4 groups get no default or `replaces` (listed in `src/data/README.md`). (3) Cosmetic: recovered wrapper slots keep the wrapper prefix in ids (`wargear-options-hunter-killer-missile`). Also handle the 21 groups with `min` > 1 and one default (README).
   - Also: store each unit's wargear selections in the army, and extend `src/utils/armyIO.ts` so import keeps 6.9a's new fields and the selections (until then, import drops `wargearGroups` and `wargearNames` from units).
   - Reference behaviour, from the official GW app (owner-supplied screenshots): wargear is shown **per model group**, and the widget shape follows the group's size — **checkboxes when the group is a single model** (e.g. Infernus Sergeant), **counters when it has several** (e.g. "Bolt pistol ×4" across 4 Infernus Marines). A "Default Wargear" heading separates the carried loadout from any swaps.
   - Owner's stated concern is clutter — repeating identical rows across five model groups. Mitigations to apply: render nothing for groups with no options; keep the loadout inside the existing collapsed "Wargear Options" accordion rather than expanding every group; surface swap options only where they exist.
@@ -149,7 +148,8 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` and some modal class lists stack conflicting colour classes. Fix only where it's a small change.
 - [ ] **7.11 Unit tests with Vitest** *(owner approved 2026-12-14; before 6.19c)*
   - Add Vitest as a dev dependency, an `npm test` script, and a test step in CI. Start with tests for the existing pure functions with the most risk: stored-army parsing (`parseStoredArmies`), pricing and minimum size (`unitUtils.ts`), and import validation (`parseAndValidateArmyJson`). 6.19c then adds tests for the conversion and rebuild functions.
-  - Done when: `npm test` passes locally and in CI, tests sit next to the code they cover, and AGENTS.md and the reviewer checklist say when a change needs a test.
+  - Done when: `npm test` passes locally and in CI, and tests sit next to the code they cover.
+  - **Make tests part of every later task** (owner decision 2026-12-15): AGENTS.md says every change that introduces or changes logic ships tests and how to run them; the implementer definition and brief template list the tests in acceptance criteria; the reviewer checklist returns REQUEST_CHANGES when logic arrives without tests; the review gate in ORCHESTRATOR.md checks for them; the relevant folder READMEs say where tests live.
 
 ---
 
