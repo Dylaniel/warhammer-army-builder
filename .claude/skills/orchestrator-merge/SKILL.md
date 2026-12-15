@@ -21,7 +21,7 @@ Run `node .claude/skills/orchestrator-merge/scripts/of-git.mjs <subcommand> --he
 
 - **Gate and QA.** The review gate passed (APPROVE), and QA passed where the tier requires it.
 - **CI.** CI is green on the branch's **pushed tip**. Check that the run's `head_sha` equals the tip, not an older commit.
-- **Up to date with `main`.** If `main` moved since the gate (other merges, docs), merge `main` into the branch, push, and wait for CI again.
+- **Up to date with `main`.** If `main` moved since the gate in a way that can interact with the branch (code under `src/`, `scripts/`, config or dependencies), merge `main` into the branch, push, and wait for CI again. Docs-only changes, or `.claude/` changes in folders the branch doesn't touch, don't need this round: CI on `main` checks the merged result after the push.
 - **Clean.** The main checkout is clean.
 
 ## 2. Merge
