@@ -4,8 +4,10 @@ import {
   createArmyUnit,
   calculateArmyPoints,
   generateArmyUnitId,
+  getSafeUnitPoints,
   getWarlordStatus,
 } from '../utils/unitUtils';
+import { getCeilingGrowthError, keepWithinCeiling } from '../utils/armyLimits';
 import { getCategoryRoles, getUnitsForCategory } from '../utils/armyCategories';
 import { useFactionUnits } from '../hooks/useFactionUnits';
 import { unitMatchesArmy } from '../utils/subFactions';
@@ -16,6 +18,7 @@ import ArmyHeaderCard from './ArmyHeaderCard';
 import WarlordWarningBanner from './WarlordWarningBanner';
 import CategorySection from './CategorySection';
 import ArmyTopBar from './ArmyTopBar';
+import CeilingAlert from './CeilingAlert';
 
 interface ArmyDetailTabProps {
   army: Army;
@@ -37,6 +40,8 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
   // displayed unit is derived below from the latest `army` prop on every
   // render, so it can never go stale after an update.
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
+  // Why the last add, duplicate or model-count change was refused (4,000-point ceiling).
+  const [ceilingError, setCeilingError] = useState<string | null>(null);
   const { units: allUnits, loading } = useFactionUnits(army.faction, army.subFaction);
 
   const allArmyUnits = [
@@ -53,6 +58,13 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
     ? (allArmyUnits.find((u) => u.id === selectedUnitId) ?? null)
     : null;
 
+  // True (and shows the message) when taking the army to `nextTotal` is refused.
+  const refuseIfOverCeiling = (nextTotal: number): boolean => {
+    const error = getCeilingGrowthError(currentPoints, nextTotal);
+    setCeilingError(error);
+    return error !== null;
+  };
+
   // Get available units for selection
   const getAvailableUnits = (category: string): Unit[] => {
     const categoryRoles = getCategoryRoles(category);
@@ -68,6 +80,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
   //adds unit selected to the relevant category
   const handleAddUnit = (unit: Unit, category: string): void => {
     const armyUnit = createArmyUnit(unit);
+    if (refuseIfOverCeiling(currentPoints + getSafeUnitPoints(armyUnit))) return;
 
     onArmyUpdate((prevArmy) => {
       const updatedArmy = { ...prevArmy };
@@ -88,7 +101,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
           updatedArmy.alliedUnits = [...(prevArmy.alliedUnits || []), armyUnit];
           break;
       }
-      return updatedArmy;
+      return keepWithinCeiling(prevArmy, updatedArmy);
     });
   };
 
@@ -131,6 +144,10 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
       id: generateArmyUnitId(unit.id),
       ...(unit.isWarlord ? { isWarlord: false } : {}),
     };
+    if (refuseIfOverCeiling(currentPoints + getSafeUnitPoints(unit))) {
+      setOpenMenuId(null);
+      return;
+    }
 
     onArmyUpdate((prevArmy) => {
       const updatedArmy = { ...prevArmy };
@@ -154,7 +171,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
           updatedArmy.alliedUnits = [...(prevArmy.alliedUnits || []), duplicatedUnit];
           break;
       }
-      return updatedArmy;
+      return keepWithinCeiling(prevArmy, updatedArmy);
     });
     setOpenMenuId(null);
   };
@@ -177,8 +194,12 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
   };
 
   const handleUnitUpdate = (update: (prevUnit: Unit) => Unit) => {
-    if (!selectedUnitId) return;
+    if (!selectedUnitId || !selectedUnit) return;
     const unitId = selectedUnitId;
+    const nextUnitPoints = getSafeUnitPoints(update(selectedUnit));
+    if (refuseIfOverCeiling(currentPoints - getSafeUnitPoints(selectedUnit) + nextUnitPoints)) {
+      return;
+    }
 
     onArmyUpdate((prevArmy) => {
       const updatedArmy = { ...prevArmy };
@@ -196,7 +217,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
             const newList = [...list];
             newList[index] = update(list[index]);
             updatedArmy[cat] = newList;
-            return updatedArmy;
+            return keepWithinCeiling(prevArmy, updatedArmy);
           }
         }
       }
@@ -224,11 +245,17 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
 
   if (selectedUnit) {
     return (
-      <UnitDetailTab
-        unit={selectedUnit}
-        onBack={() => setSelectedUnitId(null)}
-        onUpdate={handleUnitUpdate}
-      />
+      <>
+        <CeilingAlert message={ceilingError} />
+        <UnitDetailTab
+          unit={selectedUnit}
+          onBack={() => {
+            setCeilingError(null);
+            setSelectedUnitId(null);
+          }}
+          onUpdate={handleUnitUpdate}
+        />
+      </>
     );
   }
 
@@ -249,6 +276,8 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
         onBattleMode={() => setIsBattleModeOpen(true)}
       />
 
+      <CeilingAlert message={ceilingError} />
+
       <div className="px-4 relative z-10">
         <ArmyHeaderCard army={army} onEdit={() => setIsEditModalOpen(true)} />
 
@@ -266,7 +295,10 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
               loading={loading}
               openMenuId={openMenuId}
               onToggleCategory={() => handleToggleCategory(category)}
-              onSelectUnit={(unitId) => setSelectedUnitId(unitId)}
+              onSelectUnit={(unitId) => {
+                setCeilingError(null);
+                setSelectedUnitId(unitId);
+              }}
               onToggleMenu={(unitId) => setOpenMenuId(openMenuId === unitId ? null : unitId)}
               onCloseMenu={() => setOpenMenuId(null)}
               onDuplicate={(unit) => handleDuplicateUnit(unit, category)}
