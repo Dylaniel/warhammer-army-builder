@@ -6,6 +6,7 @@
 
   const SNAP_KEY = '__qa_snapshot';
   const ARMIES_KEY = 'armies';
+  const THEME_KEY = 'theme'; // never written, removed or compared by restore(); reported only
   const proto = Storage.prototype;
   const origSetItem = proto.setItem; // pristine reference, taken before any stub
   const origCreateObjectURL = URL.createObjectURL;
@@ -26,35 +27,52 @@
   const rawSet = (k, v) => origSetItem.call(localStorage, k, v);
 
   // ---- storage snapshot / restore -------------------------------------------------
-  // Call first. A second call keeps the earlier snapshot unless force=true.
+  // Stored as {at: epochMs, data: {key: value}}. Reads a legacy bare dump too (at: null).
+  const parseSnap = (raw) => {
+    const o = JSON.parse(raw);
+    return o && typeof o.at === 'number' && o.data && typeof o.data === 'object' ? o : { at: null, data: o };
+  };
+  // Call first. A second call keeps the earlier snapshot unless force=true,
+  // and reports its age in seconds so a snapshot left by an earlier run can be spotted.
   qa.snapshot = (force) => {
-    if (sessionStorage.getItem(SNAP_KEY) && !force) {
-      return { kept: 'existing snapshot', keys: Object.keys(JSON.parse(sessionStorage.getItem(SNAP_KEY))) };
+    const raw = sessionStorage.getItem(SNAP_KEY);
+    if (raw && !force) {
+      const s = parseSnap(raw);
+      return {
+        kept: 'existing snapshot',
+        keys: Object.keys(s.data),
+        savedAt: s.at ? new Date(s.at).toISOString() : 'unknown',
+        ageSeconds: s.at ? Math.round((Date.now() - s.at) / 1000) : null,
+      };
     }
     const d = dump();
-    sessionStorage.setItem(SNAP_KEY, JSON.stringify(d));
-    return { saved: Object.keys(d), chars: JSON.stringify(d).length };
+    const at = Date.now();
+    sessionStorage.setItem(SNAP_KEY, JSON.stringify({ at, data: d }));
+    return { saved: Object.keys(d), chars: JSON.stringify(d).length, savedAt: new Date(at).toISOString() };
   };
 
-  // Puts localStorage back exactly (theme included, as it was). Removes added keys.
+  // Puts localStorage back exactly, except theme: restore() never writes, removes or
+  // compares theme, it only reports it. byteEqual covers every other key.
   // Does not clear the snapshot, so it can be re-run; pass clear=true at the very end.
   qa.restore = (clear) => {
     const raw = sessionStorage.getItem(SNAP_KEY);
     if (!raw) return { error: 'no snapshot' };
-    const snap = JSON.parse(raw);
+    const snap = parseSnap(raw).data;
+    const themeSnap = Object.prototype.hasOwnProperty.call(snap, THEME_KEY) ? snap[THEME_KEY] : null;
+    const themeBefore = localStorage.getItem(THEME_KEY);
     const removed = [];
     Object.keys(dump()).forEach((k) => {
-      if (!(k in snap)) {
+      if (k !== THEME_KEY && !(k in snap)) {
         localStorage.removeItem(k);
         removed.push(k);
       }
     });
     Object.keys(snap).forEach((k) => {
-      if (localStorage.getItem(k) !== snap[k]) rawSet(k, snap[k]);
+      if (k !== THEME_KEY && localStorage.getItem(k) !== snap[k]) rawSet(k, snap[k]);
     });
     const now = dump();
-    const differing = Object.keys(snap).filter((k) => now[k] !== snap[k]);
-    const extra = Object.keys(now).filter((k) => !(k in snap));
+    const differing = Object.keys(snap).filter((k) => k !== THEME_KEY && now[k] !== snap[k]);
+    const extra = Object.keys(now).filter((k) => k !== THEME_KEY && !(k in snap));
     if (clear) sessionStorage.removeItem(SNAP_KEY);
     return {
       byteEqual: differing.length === 0 && extra.length === 0,
@@ -62,7 +80,7 @@
       extra,
       removed,
       keys: Object.keys(snap),
-      theme: now.theme === snap.theme ? 'unchanged' : 'CHANGED',
+      theme: themeBefore === themeSnap ? 'unchanged' : 'differs from snapshot (left as is)',
     };
   };
 
@@ -88,20 +106,26 @@
       .map((k) => ({ key: k, chars: localStorage.getItem(k).length }));
 
   // ---- DOM ------------------------------------------------------------------------
+  // Returns null on success, or an error string when el has no native value setter
+  // (null, or a non-input element).
   const setNative = (el, value) => {
-    const p = Object.getPrototypeOf(el);
-    const desc = Object.getOwnPropertyDescriptor(p, 'value');
+    const p = el && typeof el === 'object' ? Object.getPrototypeOf(el) : null;
+    const desc = p ? Object.getOwnPropertyDescriptor(p, 'value') : undefined;
+    if (!desc || !desc.set) return 'no input element';
     desc.set.call(el, value);
+    return null;
   };
   // Works for input and textarea. React only sees native-setter + events.
   qa.setInput = (el, value) => {
-    setNative(el, value);
+    const err = setNative(el, value);
+    if (err) return { error: err };
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     return el.value;
   };
   qa.setSelect = (el, value) => {
-    setNative(el, value);
+    const err = setNative(el, value);
+    if (err) return { error: err };
     el.dispatchEvent(new Event('change', { bubbles: true }));
     el.dispatchEvent(new Event('input', { bubbles: true }));
     return el.value;
@@ -118,6 +142,7 @@
   };
   // Simulates choosing a file in <input type=file>. content may be '' (empty file).
   qa.pickFile = (input, { name = 'army.json', content = '', type = 'application/json' } = {}) => {
+    if (!input || input.tagName !== 'INPUT' || input.type !== 'file') return { error: 'no input element' };
     const file = new File([content], name, { type });
     const dt = new DataTransfer();
     dt.items.add(file);
@@ -145,6 +170,7 @@
   qa.captureDownloads = () => {
     if (qa._dl) return 'already capturing';
     qa._dl = true;
+    qa.downloads.length = 0; // a new capture starts empty; releaseDownloads() keeps the list readable
     URL.createObjectURL = function (obj) {
       const url = origCreateObjectURL.call(URL, obj);
       qa._blobs.set(url, obj);
