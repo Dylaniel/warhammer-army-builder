@@ -383,7 +383,8 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
     name: String(raw.name),
     faction: isString(raw.faction) ? raw.faction : '',
     role: isUnitRole(raw.role) ? raw.role : 'HQ',
-    basePoints: isFiniteNumber(raw.basePoints) ? raw.basePoints : 0,
+    // Same `>= 0` rule as `toFinitePoints` in unitUtils.ts: a negative or non-finite price becomes 0.
+    basePoints: isFiniteNumber(raw.basePoints) && raw.basePoints >= 0 ? raw.basePoints : 0,
     stats: sanitizeStats(raw.stats),
     options: options.items,
     weapons: weapons.items,
@@ -615,7 +616,8 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     faction: resolved.faction,
     ...(subFaction === undefined ? {} : { subFaction }),
     detachment,
-    points,
+    // A negative limit imports as 0, as storage load does (`isValidPoints` in storedArmies.ts).
+    points: points < 0 ? 0 : points,
     characters: sanitizeUnitList(unitsByField.characters),
     battleline: sanitizeUnitList(unitsByField.battleline),
     dedicatedTransports: sanitizeUnitList(unitsByField.dedicatedTransports),
@@ -645,7 +647,11 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
   // form's explicit check, but nothing typed through its number input can
   // ever reach a value like `1e308`, so it's just as much "a value the
   // manual path would refuse" in practice.
-  if (!Number.isInteger(points) || points < 1 || points > Number.MAX_SAFE_INTEGER) {
+  if (points < 0) {
+    warnings.push(
+      `"points" (${points}) is negative, so the army was imported with 0 points. The manual army form would normally require a positive whole number.`
+    );
+  } else if (!Number.isInteger(points) || points < 1 || points > Number.MAX_SAFE_INTEGER) {
     warnings.push(
       `"points" (${points}) isn't a sane positive whole number, which the manual army form would normally require. The army was imported with this value anyway.`
     );
