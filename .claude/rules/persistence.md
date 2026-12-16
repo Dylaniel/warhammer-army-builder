@@ -24,7 +24,7 @@ paths:
 ---
 # Saved armies: storage rules
 
-Saved armies are the user's data. A load or save bug can destroy it. Since task 6.19d armies are stored as references (each unit's choices only) and rebuilt from faction data at load; see `tasks/designs/6.19-stored-army-references.md`. Import and export still use full copies until 6.19e.
+Saved armies are the user's data. A load or save bug can destroy it. Since task 6.19d armies are stored as references (each unit's choices only) and rebuilt from faction data at load; see `tasks/designs/6.19-stored-army-references.md`. Import and export use the same reference shape since 6.19e (`army-import.md`). A stored unit's `quantity` must be a whole number of at least 1 (`isValidQuantity`), else it is dropped and counted lossy.
 
 - **Keys.** Armies are `localStorage['armies-v2']` (`ARMIES_V2_KEY`): `{ schemaVersion: 2, armies: StoredArmy[] }`, compact JSON, references only (`instanceId`, `datasheetId`, `roster`, `name`, `composition`, `selectedOptions`, `quantity` when not 1, `isWarlord` when true). Never store a price or datasheet content. The legacy `localStorage['armies']` (`ARMIES_KEY`, full copies) is only read to migrate and is never written; it stays as a backup when a migration was lossy. The `theme` key belongs to `ThemeContext` alone. Backups use keys starting `armies-unreadable-backup` (`ARMIES_BACKUP_PREFIX`).
 - **One gateway.** Read and write armies only through `storedArmies.ts` (`loadArmiesFromStorage`, async, takes a roster loader; `saveArmiesToStorage`; `deleteLegacyArmies`; `shouldReloadForStorageEvent`; `retainedLegacyCopySize`). Never call `localStorage` for armies in a component.
