@@ -4,7 +4,7 @@ import type { ChoiceLoss } from './storedArmyHydration';
 export const MAX_LISTED_LOSSES = 3;
 
 /** "Boyz in "Waaagh": its datasheet was not found", or the army alone for an army-detail loss. */
-const describeLoss = (loss: ChoiceLoss): string =>
+export const describeLoss = (loss: ChoiceLoss): string =>
   loss.unitName === null
     ? `Army "${loss.armyName}": ${loss.reason}`
     : `${loss.unitName} in "${loss.armyName}": ${loss.reason}`;

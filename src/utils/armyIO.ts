@@ -12,15 +12,32 @@ import {
   WargearOption,
   Weapon,
 } from '../types/army';
-import { SUPPORTED_FACTIONS } from './unitUtils';
-import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
+import type { StoredArmy } from '../types/storedArmy';
+import { ARMIES_SCHEMA_VERSION } from '../types/storedArmy';
+import { SUPPORTED_FACTIONS, generateArmyUnitId } from './unitUtils';
+import { ARMY_POINTS_CEILING } from './armyLimits';
 import { generateArmyId } from './armyId';
 import { ensureUniqueUnitIds } from './armyUnitIds';
 import { normalizeStoredUnit } from './unitNormalize';
 import { isSubFactionOf, resolveFactionSelection } from './subFactions';
+import {
+  KNOWN_ARMY_FIELDS,
+  isValidQuantity,
+  newShapeContext,
+  sanitizeStoredArmy,
+} from './storedArmyShape';
+import type { ShapeContext } from './storedArmyShape';
+import { legacyArmyToStored, toStoredArmy } from './storedArmyHydration';
 
 /**
- * Task 6.7 — Army Import / Export via JSON.
+ * Task 6.7 — Army Import / Export via JSON; since task 6.19e files are references.
+ *
+ * Export is the army's own choices only (`toStoredArmy`), under a `format` and `schemaVersion`
+ * header. This file does the sync, pure part of import: it reads the text into a stored army
+ * (`StoredArmy`), either a reference file (`format: 'openforge-army'`, through the shared
+ * `sanitizeStoredArmy`) or an old full-copy file (the `sanitizeUnit` path, then
+ * `legacyArmyToStored`). Looking the datasheets up, the 4,000-point check on the real prices and
+ * the loss warnings are the async part, `importArmy` in `armyImport.ts`.
  *
  * All parsing and validation of untrusted, user-pasted JSON lives here so
  * components never touch `unknown` data directly (per AGENTS.md: components
@@ -37,8 +54,9 @@ import { isSubFactionOf, resolveFactionSelection } from './subFactions';
 // runs. This is defence in depth against a single oversized field (e.g. a
 // multi-megabyte `armyName`) blowing past `localStorage`'s quota once saved
 // — a refused save is handled in `saveArmiesToStorage` and undone by `runSave`
-// (`saveOutcome.ts`). 2MB is far more
-// than any legitimate exported army (a few KB) will ever need.
+// (`saveOutcome.ts`). A reference export is a few KB (about 4 KB for 15 units), so 2MB
+// is far more than it needs. The cap is unchanged so old full-copy exports, which were
+// up to about 1.2MB pretty-printed, keep importing.
 export const MAX_IMPORT_JSON_LENGTH = 2_000_000;
 
 // --- Primitive guards -------------------------------------------------
@@ -379,9 +397,13 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
   const abilities = sanitizeEntries(raw.abilities, sanitizeAbility);
   dropped += options.dropped + weapons.dropped + abilities.dropped;
 
+  const name: string = String(raw.name);
   const unit: Unit = {
-    id: String(raw.id),
-    name: String(raw.name),
+    // A blank id can't be stored as a reference (`instanceId` must be usable), so it gets a new one,
+    // built from the name so the name re-link can still find the datasheet. Duplicates are re-id'd
+    // by `ensureUniqueUnitIds` in the same way.
+    id: String(raw.id).trim() === '' ? generateArmyUnitId(name.trim() || 'unit') : String(raw.id),
+    name,
     faction: isString(raw.faction) ? raw.faction : '',
     role: isUnitRole(raw.role) ? raw.role : 'HQ',
     // Same `>= 0` rule as `toFinitePoints` in unitUtils.ts: a negative or non-finite price becomes 0.
@@ -396,7 +418,16 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
     unit.selectedOptions = raw.selectedOptions.filter(isString);
   }
   if (isFiniteNumber(raw.totalPoints)) unit.totalPoints = raw.totalPoints;
-  if (isFiniteNumber(raw.quantity)) unit.quantity = raw.quantity;
+  // A quantity is a whole number of at least 1 (task 6.19e); anything else is dropped (reads as 1).
+  if (raw.quantity !== undefined) {
+    if (isValidQuantity(raw.quantity)) unit.quantity = raw.quantity;
+    else dropped += 1;
+  }
+  // Task 6.19e keeps the 6.19a fields (they say which datasheet and roster the unit came from).
+  // A blank one is not an id, so it is left out and the id fallbacks in `legacyArmyToStored` apply.
+  if (isString(raw.datasheetId) && raw.datasheetId.trim() !== '')
+    unit.datasheetId = raw.datasheetId;
+  if (isString(raw.roster) && raw.roster.trim() !== '') unit.roster = raw.roster;
   if (typeof raw.isWarlord === 'boolean') unit.isWarlord = raw.isWarlord;
 
   if (isPlainObject(raw.composition)) {
@@ -482,9 +513,19 @@ const validateUnitArrayField = (
   return { ok: true, entries: value as Record<string, unknown>[] };
 };
 
-export interface ArmyImportSuccess {
+/** The `format` value of a reference export (task 6.19e). A file with no `format` is an old full copy. */
+export const ARMY_FILE_FORMAT = 'openforge-army';
+
+export interface ParsedArmySuccess {
   ok: true;
-  army: Army;
+  /** The army as a stored (reference) army, with a fresh id. Datasheets are not looked up yet. */
+  army: StoredArmy;
+  /**
+   * Old full-copy files only: the sanitized army with its full units, as the file had them (after
+   * `normalizeStoredUnit` and unique ids). `importArmy` compares it with the hydrated army to
+   * find choices that did not carry over (`compareArmyChoices`).
+   */
+  legacy?: Army;
   /** Set when the army imported successfully but with a non-blocking caveat, e.g. an unrecognized faction. */
   warning?: string;
 }
@@ -494,37 +535,117 @@ export interface ArmyImportFailure {
   error: string;
 }
 
-export type ArmyImportResult = ArmyImportSuccess | ArmyImportFailure;
+export type ParsedArmyResult = ParsedArmySuccess | ArmyImportFailure;
 
 /**
- * Serialize an `Army` to a pretty-printed JSON string for export/clipboard
- * copy. Kept trivial and centralized here so the export format is defined
- * in exactly one place (and stays symmetric with `parseAndValidateArmyJson`
- * below).
+ * Serialize an `Army` for export/clipboard copy (task 6.19e): the army's own choices as
+ * pretty-printed JSON, `format` and `schemaVersion` first, then the stored army
+ * (`toStoredArmy`). It holds no price and no datasheet content: importing looks the datasheets up
+ * again, so a file only opens in a build that has them, and its points follow that build's data.
+ * A missing-datasheet stub exports its stored record unchanged. Unknown army fields are left out
+ * (import ignores them, so exporting them would make export, import and export differ), and so
+ * is any army field named `format` or `schemaVersion`, which would clobber the header.
  */
-export const serializeArmy = (army: Army): string => JSON.stringify(army, null, 2);
+export const serializeArmy = (army: Army): string => {
+  const stored: Record<string, unknown> = { ...toStoredArmy(army) };
+  const body: Record<string, unknown> = {};
+  for (const field of Object.keys(stored)) {
+    if (KNOWN_ARMY_FIELDS.includes(field)) body[field] = stored[field];
+  }
+  return JSON.stringify(
+    { format: ARMY_FILE_FORMAT, schemaVersion: ARMIES_SCHEMA_VERSION, ...body },
+    null,
+    2
+  );
+};
+
+/** At most `max` strings joined by a space, then "and N more." when there are more. */
+const joinLimited = (messages: readonly string[], max: number): string => {
+  const listed = messages.slice(0, max).join(' ');
+  const more = messages.length - max;
+  return more > 0 ? `${listed} (and ${more} more.)` : listed;
+};
+
+/** A string cut to `max` characters for a message (an untrusted field name or value). */
+const clip = (text: string, max = 40): string =>
+  text.length > max ? `${text.slice(0, max)}…` : text;
 
 /**
- * Parse and validate a pasted JSON string as an `Army`. Never throws —
- * every failure mode (malformed JSON, wrong top-level type, wrong field
- * types, malformed unit arrays) returns `{ ok: false, error }` instead, so
- * callers can render an inline error rather than crashing the React tree.
- *
- * Per Task 6.7: an unrecognized `faction` (not in `SUPPORTED_FACTIONS`)
- * warns but never blocks the import — it is returned as `{ ok: true, warning }`.
- * The same applies to malformed nested data (bad `modelGroups`/`pointTiers`
- * members, bad `options`/`weapons`/`abilities` entries, or a `points` value
- * the manual creation form would refuse): those are dropped/kept-with-a-
- * warning rather than failing the import. The army's own `id` in the file is ignored and a new one
- * is made. Unit ids are kept, except that a
- * duplicate id within the army is replaced (`ensureUniqueUnitIds`). Every unit
- * is then raised to its minimum size and re-priced (`normalizeStoredUnit`).
- *
- * The one thing it refuses besides malformed structure (task 6.21): a `points`
- * limit above `ARMY_POINTS_CEILING`, or units that total more than that after
- * repricing.
+ * Reads a reference file (`format: 'openforge-army'`) into a stored army through the shared
+ * `sanitizeStoredArmy`. Only the known army fields are passed on, so an unknown top-level field
+ * can never reach the army; it is counted in a warning. `id` is never passed (import mints one).
  */
-export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
+const readReferenceArmy = (
+  parsed: Record<string, unknown>,
+  resolved: { faction: string; subFaction: string | undefined },
+  points: number,
+  warnings: string[]
+): StoredArmy | null => {
+  const entry: Record<string, unknown> = {};
+  for (const field of KNOWN_ARMY_FIELDS) {
+    if (field !== 'id' && Object.prototype.hasOwnProperty.call(parsed, field)) {
+      entry[field] = parsed[field];
+    }
+  }
+  entry.faction = resolved.faction;
+  entry.points = points;
+  if (resolved.subFaction === undefined) delete entry.subFaction;
+  else entry.subFaction = resolved.subFaction;
+
+  const ctx: ShapeContext = newShapeContext();
+  const army: StoredArmy | null = sanitizeStoredArmy(entry, 0, ctx);
+  if (army === null) return null;
+
+  if (ctx.warnings.length > 0) {
+    warnings.push(
+      `Some of the file was invalid and was dropped. ${joinLimited(
+        ctx.warnings.map((message) => clip(message, 160)),
+        3
+      )}`
+    );
+  }
+  const unknownFields = Object.keys(parsed).filter(
+    (field) => !KNOWN_ARMY_FIELDS.includes(field) && field !== 'format' && field !== 'schemaVersion'
+  );
+  if (unknownFields.length > 0) {
+    warnings.push(
+      `${unknownFields.length} unknown field${unknownFields.length === 1 ? '' : 's'} in the file (${unknownFields
+        .slice(0, 3)
+        .map((field) => clip(field, 30))
+        .join(
+          ', '
+        )}${unknownFields.length > 3 ? ', ...' : ''}) ${unknownFields.length === 1 ? 'was' : 'were'} ignored.`
+    );
+  }
+  return { ...army, id: generateArmyId() };
+};
+
+/**
+ * Parse and validate a pasted or loaded JSON string as a stored (reference) army. Sync, pure and
+ * never throws: every failure mode (malformed JSON, wrong top-level type, wrong field types,
+ * malformed unit arrays, a newer or unknown file format) returns `{ ok: false, error }` instead, so
+ * callers can render an inline error rather than crashing the React tree. The datasheets are not
+ * looked up here: `importArmy` (`armyImport.ts`) hydrates the result and applies the 4,000-point
+ * check on the real prices.
+ *
+ * Two formats (task 6.19e):
+ * - `format: 'openforge-army'` is a reference file. Its `schemaVersion` must be a positive whole
+ *   number; above `ARMIES_SCHEMA_VERSION` it is refused as made by a newer version. It is read by
+ *   `sanitizeStoredArmy`, the sanitizer storage uses.
+ * - No `format` is an old full-copy file. Each unit goes through `sanitizeUnit`, then
+ *   `normalizeStoredUnit` and `legacyArmyToStored`, and `legacy` keeps the full army for the
+ *   comparison. Any other `format` is refused rather than guessed at.
+ *
+ * Per Task 6.7: an unrecognized `faction` (not in `SUPPORTED_FACTIONS`) warns but never blocks the
+ * import. The same applies to malformed nested data and to a `points` value the manual creation
+ * form would refuse: those are dropped/kept-with-a-warning rather than failing the import. The
+ * army's own `id` in the file is ignored and a new one is made. In an old file, unit ids are kept
+ * except that a duplicate id within the army is replaced (`ensureUniqueUnitIds`).
+ *
+ * The one thing it refuses besides malformed structure (task 6.21): a `points` limit above
+ * `ARMY_POINTS_CEILING`. The total of the units is checked by `importArmy`, after repricing.
+ */
+export const parseAndValidateArmyJson = (input: string): ParsedArmyResult => {
   if (!input || !input.trim()) {
     return { ok: false, error: 'Paste an exported army JSON string before importing.' };
   }
@@ -553,6 +674,29 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     };
   }
 
+  const isReference: boolean = parsed.format !== undefined;
+  if (isReference) {
+    if (parsed.format !== ARMY_FILE_FORMAT) {
+      return {
+        ok: false,
+        error: `This file's "format" isn't "${ARMY_FILE_FORMAT}", so it isn't an army exported from OpenForge.`,
+      };
+    }
+    const version: unknown = parsed.schemaVersion;
+    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+      return {
+        ok: false,
+        error: '"schemaVersion" must be a positive whole number. This file may be damaged.',
+      };
+    }
+    if (version > ARMIES_SCHEMA_VERSION) {
+      return {
+        ok: false,
+        error: `This army file was made by a newer version of OpenForge (file version ${version}; this version reads up to ${ARMIES_SCHEMA_VERSION}). Update OpenForge, or export the army again from the version that made it.`,
+      };
+    }
+  }
+
   const { armyName, faction, detachment, points } = parsed;
   if (!isString(armyName)) return { ok: false, error: '"armyName" must be a string.' };
   if (!isString(faction)) return { ok: false, error: '"faction" must be a string.' };
@@ -565,28 +709,6 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
       error: `"points" (${points.toLocaleString('en-US')}) is above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Lower it to ${ARMY_POINTS_CEILING.toLocaleString('en-US')} or less.`,
     };
   }
-
-  const unitsByField: Record<UnitArrayField, Record<string, unknown>[]> = {
-    characters: [],
-    battleline: [],
-    dedicatedTransports: [],
-    otherDatasheets: [],
-    alliedUnits: [],
-  };
-
-  for (const field of UNIT_ARRAY_FIELDS) {
-    const result = validateUnitArrayField(parsed[field], field);
-    if (!result.ok) return { ok: false, error: result.error };
-    unitsByField[field] = result.entries;
-  }
-
-  let droppedNestedEntries = 0;
-  const sanitizeUnitList = (entries: Record<string, unknown>[]): Unit[] =>
-    entries.map((entry) => {
-      const { unit, dropped } = sanitizeUnit(entry);
-      droppedNestedEntries += dropped;
-      return normalizeStoredUnit(unit).unit;
-    });
 
   // Legacy exports have a chapter as `faction`: migrate it to Space Marines + sub-faction.
   const resolved = resolveFactionSelection(faction, undefined);
@@ -613,35 +735,70 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     }
   }
 
-  // The file's `id` is never read: importing always makes a new army (task 6.19b). The result
-  // carries a fresh id so it is a complete `Army`; the create path stamps its own as well.
-  const army: Army = ensureUniqueUnitIds({
-    id: generateArmyId(),
-    armyName,
-    faction: resolved.faction,
-    ...(subFaction === undefined ? {} : { subFaction }),
-    detachment,
-    // A negative limit imports as 0, as storage load does (`isValidPoints` in storedArmies.ts).
-    points: points < 0 ? 0 : points,
-    characters: sanitizeUnitList(unitsByField.characters),
-    battleline: sanitizeUnitList(unitsByField.battleline),
-    dedicatedTransports: sanitizeUnitList(unitsByField.dedicatedTransports),
-    otherDatasheets: sanitizeUnitList(unitsByField.otherDatasheets),
-    alliedUnits: sanitizeUnitList(unitsByField.alliedUnits),
-  });
+  // A negative limit imports as 0, as storage load does (`isValidPoints` in storedArmies.ts).
+  const importedPoints: number = points < 0 ? 0 : points;
 
-  // Task 6.21: measured after the normal repricing above, so a stale `totalPoints` can't hide it.
-  const unitsTotal = getArmyTotalPoints(army);
-  if (unitsTotal > ARMY_POINTS_CEILING) {
-    return {
-      ok: false,
-      error: `The units in this army total ${unitsTotal.toLocaleString('en-US')} points, above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Remove some units from the file and try again.`,
+  // The file's `id` is never read: importing always makes a new army (task 6.19b). Both branches
+  // give the result a fresh id; the create path stamps its own as well.
+  let army: StoredArmy;
+  let legacy: Army | undefined;
+  if (isReference) {
+    const read = readReferenceArmy(
+      parsed,
+      { faction: resolved.faction, subFaction },
+      importedPoints,
+      warnings
+    );
+    if (read === null) return { ok: false, error: 'That file does not describe an army.' };
+    army = read;
+  } else {
+    const unitsByField: Record<UnitArrayField, Record<string, unknown>[]> = {
+      characters: [],
+      battleline: [],
+      dedicatedTransports: [],
+      otherDatasheets: [],
+      alliedUnits: [],
     };
+
+    for (const field of UNIT_ARRAY_FIELDS) {
+      const result = validateUnitArrayField(parsed[field], field);
+      if (!result.ok) return { ok: false, error: result.error };
+      unitsByField[field] = result.entries;
+    }
+
+    let droppedNestedEntries = 0;
+    const sanitizeUnitList = (entries: Record<string, unknown>[]): Unit[] =>
+      entries.map((entry) => {
+        const { unit, dropped } = sanitizeUnit(entry);
+        droppedNestedEntries += dropped;
+        return normalizeStoredUnit(unit).unit;
+      });
+
+    legacy = ensureUniqueUnitIds({
+      id: generateArmyId(),
+      armyName,
+      faction: resolved.faction,
+      ...(subFaction === undefined ? {} : { subFaction }),
+      detachment,
+      points: importedPoints,
+      characters: sanitizeUnitList(unitsByField.characters),
+      battleline: sanitizeUnitList(unitsByField.battleline),
+      dedicatedTransports: sanitizeUnitList(unitsByField.dedicatedTransports),
+      otherDatasheets: sanitizeUnitList(unitsByField.otherDatasheets),
+      alliedUnits: sanitizeUnitList(unitsByField.alliedUnits),
+    });
+    army = legacyArmyToStored(legacy);
+
+    if (droppedNestedEntries > 0) {
+      warnings.push(
+        `${droppedNestedEntries} malformed nested value${droppedNestedEntries === 1 ? '' : 's'} (inside a unit's modelGroups, pointTiers, composition counts, quantity, options, weapons, or abilities) ${droppedNestedEntries === 1 ? 'was' : 'were'} invalid and ${droppedNestedEntries === 1 ? 'has' : 'have'} been dropped. The rest of the army imported normally.`
+      );
+    }
   }
 
   if (!SUPPORTED_FACTIONS.includes(resolved.faction)) {
     warnings.push(
-      `"${faction}" isn't a recognized faction. The army was imported anyway, but the unit picker and other faction-aware features may not work correctly for it.`
+      `"${clip(faction, 80)}" isn't a recognized faction. The army was imported anyway, but the unit picker and other faction-aware features may not work correctly for it.`
     );
   }
 
@@ -662,11 +819,10 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     );
   }
 
-  if (droppedNestedEntries > 0) {
-    warnings.push(
-      `${droppedNestedEntries} malformed nested value${droppedNestedEntries === 1 ? '' : 's'} (inside a unit's modelGroups, pointTiers, composition counts, options, weapons, or abilities) ${droppedNestedEntries === 1 ? 'was' : 'were'} invalid and ${droppedNestedEntries === 1 ? 'has' : 'have'} been dropped. The rest of the army imported normally.`
-    );
-  }
-
-  return { ok: true, army, warning: warnings.length > 0 ? warnings.join(' ') : undefined };
+  return {
+    ok: true,
+    army,
+    ...(legacy === undefined ? {} : { legacy }),
+    warning: warnings.length > 0 ? warnings.join(' ') : undefined,
+  };
 };
