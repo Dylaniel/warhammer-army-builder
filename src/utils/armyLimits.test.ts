@@ -30,6 +30,7 @@ const unit = (id: string, totalPoints: number): Unit => ({
 });
 
 const army = (...points: number[]): Army => ({
+  id: 'army-1',
   armyName: 'Test',
   faction: 'Orks',
   detachment: 'War Horde',

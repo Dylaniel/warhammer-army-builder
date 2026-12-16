@@ -5,6 +5,7 @@ import { ARMIES_KEY } from './storedArmies';
 import { runSave, trackerAfterLoad, type SaveStep } from './saveOutcome';
 
 const army = (armyName: string, pad = 0): Army => ({
+  id: `id-${armyName}`,
   armyName,
   faction: 'Orks',
   detachment: 'War Horde',

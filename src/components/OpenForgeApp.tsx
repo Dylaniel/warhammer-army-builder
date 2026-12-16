@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Header from './Header';
 import ReferenceTab from './ReferenceTab';
 import OpenForgeTab from './OpenForgeTab';
@@ -34,12 +34,14 @@ export default function OpenForgeApp() {
   const [saveBlocked, setSaveBlocked] = useState(false);
   const [replaceToken, setReplaceToken] = useState(0);
 
-  const applyLoaded = (outcome: LoadOutcome) => {
+  // Stable (only a ref and state setters inside), so the effects below can list it as their
+  // one dependency and still run once.
+  const applyLoaded = useCallback((outcome: LoadOutcome) => {
     tracker.current = trackerAfterLoad(outcome.armies);
     setArmies(outcome.armies);
     setLoadNotice(outcome.notice);
     setSaveBlocked(outcome.saveBlocked);
-  };
+  }, []);
 
   // Load armies from localStorage on mount, through the safe-load path. If the browser blocks
   // storage (reading it throws), treat it as unreadable: work in memory and never save.
@@ -53,8 +55,7 @@ export default function OpenForgeApp() {
       );
     }
     setIsLoaded(true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [applyLoaded]);
 
   // Another tab changed the stored list. Ignore the event payload and re-read CURRENT
   // storage through the safe-load path, so state always matches what storage holds now
@@ -73,8 +74,7 @@ export default function OpenForgeApp() {
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [applyLoaded]);
 
   // Save armies whenever they change (`runSave` decides the outcome). If the browser refuses
   // the write (storage full or blocked), the change is undone so the screen matches what is

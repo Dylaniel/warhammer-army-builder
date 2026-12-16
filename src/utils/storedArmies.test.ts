@@ -192,6 +192,107 @@ describe('parseStoredArmies', () => {
   });
 });
 
+describe('army ids (task 6.19b)', () => {
+  const idsOf = (stored: unknown[]): string[] =>
+    parseStoredArmies(JSON.stringify(stored)).armies.map((a) => a.id);
+
+  it('gives armies without an id legacy-<index>', () => {
+    expect(
+      idsOf([army({ armyName: 'A' }), army({ armyName: 'B' }), army({ armyName: 'C' })])
+    ).toEqual(['legacy-0', 'legacy-1', 'legacy-2']);
+  });
+
+  it('keeps a valid id exactly, including odd but non-blank text', () => {
+    const odd = ' spaced id ';
+    expect(idsOf([army({ id: 'uuid-1' }), army({ id: odd }), army({})])).toEqual([
+      'uuid-1',
+      odd,
+      'legacy-2',
+    ]);
+  });
+
+  it('repairs a non-string, empty or blank id', () => {
+    const stored = [
+      army({ id: 5 }),
+      army({ id: '' }),
+      army({ id: '   ' }),
+      army({ id: null }),
+      army({ id: { a: 1 } }),
+    ];
+    expect(idsOf(stored)).toEqual(['legacy-0', 'legacy-1', 'legacy-2', 'legacy-3', 'legacy-4']);
+  });
+
+  it('gives a later duplicate id a legacy id; the first keeps it', () => {
+    expect(idsOf([army({ id: 'dup' }), army({ id: 'dup' }), army({ id: 'dup' })])).toEqual([
+      'dup',
+      'legacy-1',
+      'legacy-2',
+    ]);
+  });
+
+  it('never repairs into an id another army keeps, and stays unique', () => {
+    // #0 has none and would take legacy-0, but #1 validly owns legacy-0; #2 then collides with #1.
+    const ids = idsOf([army({}), army({ id: 'legacy-0' }), army({ id: 'legacy-0' })]);
+    expect(ids).toEqual(['legacy-0-2', 'legacy-0', 'legacy-2']);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('uses the stored position, so a dropped army leaves its index unused', () => {
+    expect(idsOf([army({ armyName: 'A' }), 'junk', army({ armyName: 'C' })])).toEqual([
+      'legacy-0',
+      'legacy-2',
+    ]);
+  });
+
+  it('a dropped army does not claim its id', () => {
+    const stored = [{ id: 'x', armyName: 5, faction: 'Orks' }, army({ id: 'x' })];
+    expect(idsOf(stored)).toEqual(['x']);
+  });
+
+  it('two loads of the same text give the same ids', () => {
+    const raw = JSON.stringify([army({}), army({ id: 'a' }), army({ id: 'a' }), army({ id: '' })]);
+    const first = parseStoredArmies(raw).armies.map((a) => a.id);
+    const second = parseStoredArmies(raw).armies.map((a) => a.id);
+    expect(first).toEqual(second);
+    expect(new Set(first).size).toBe(first.length);
+  });
+
+  it('repairs ids silently: not lossy, no backup, no notice, no write by the load', () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_KEY, JSON.stringify([army({}), army({ id: 'a' }), army({ id: 'a' })]));
+    storage.setItemCalls.length = 0;
+    const result = parseStoredArmies(storage.getItem(ARMIES_KEY));
+    expect(result.lossy).toBe(0);
+    const outcome = loadArmiesFromStorage(storage);
+    expect(outcome.notice).toBeNull();
+    expect(outcome.saveBlocked).toBe(false);
+    expect(storage.setItemCalls).toEqual([]);
+    expect(outcome.armies.map((a) => a.id)).toEqual(['legacy-0', 'a', 'legacy-2']);
+  });
+
+  it('keeps unknown army fields next to the id', () => {
+    const [loaded] = parseStoredArmies(JSON.stringify([army({ notes: 'keep me' })])).armies;
+    expect(loaded.id).toBe('legacy-0');
+    expect((loaded as unknown as Record<string, unknown>).notes).toBe('keep me');
+  });
+
+  it('saves the repaired ids, and a round trip through save and load keeps them', () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_KEY, JSON.stringify([army({}), army({ id: 'keep-me' })]));
+    const loaded = loadArmiesFromStorage(storage).armies;
+    expect(saveArmiesToStorage(storage, loaded)).toBeNull();
+    expect(
+      JSON.parse(storage.getItem(ARMIES_KEY) as string).map((a: { id: string }) => a.id)
+    ).toEqual(['legacy-0', 'keep-me']);
+    const again = loadArmiesFromStorage(storage).armies;
+    expect(again.map((a) => a.id)).toEqual(['legacy-0', 'keep-me']);
+    // Saving what was loaded writes nothing more: storage already holds these ids.
+    storage.setItemCalls.length = 0;
+    saveArmiesToStorage(storage, again);
+    expect(storage.setItemCalls).toEqual([]);
+  });
+});
+
 describe('loadArmiesFromStorage', () => {
   it('returns no armies and no notice for empty storage', () => {
     const storage = newStorage();

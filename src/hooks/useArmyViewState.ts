@@ -1,41 +1,50 @@
 import { useEffect, useRef, useState } from 'react';
 import { Army } from '../types/army';
+import { decideArmyView } from './armyViewDecision';
+
+const VIEW_CHANGED =
+  'The army you were viewing was changed in another tab, so the view was closed.';
+const VIEW_GONE = 'The army you were viewing was removed, so the view was closed.';
+const EDIT_CHANGED =
+  'The army you were editing was changed elsewhere, so the edit was closed and not saved.';
+const EDIT_GONE = 'The army you were editing was removed, so the edit was closed and not saved.';
 
 /**
- * Holds which army is being viewed (by list index) or edited (by object identity) and
- * closes them, with a visible notice, when the list is replaced from another tab.
- * `replaceToken` changes only on an external replace, never on a same-tab save.
+ * Holds which army is being viewed or edited, both by army id, and closes one of them, with a
+ * visible notice, only when its own army changed or is gone (`decideArmyView`).
+ * `replaceToken` changes only on an external replace (another tab wrote), never on a same-tab
+ * save, so a same-tab edit never closes either. After a replace an unrelated army changing, or
+ * the same record reloaded as new objects, keeps both open.
  */
 export function useArmyViewState(armies: Army[], replaceToken: number) {
-  const [viewingArmyIndex, setViewingArmyIndex] = useState<number | null>(null);
-  const [editingArmy, setEditingArmy] = useState<Army | null>(null);
+  const [viewingArmyId, setViewingArmyId] = useState<string | null>(null);
+  const [editingArmyId, setEditingArmyId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const lastToken = useRef(replaceToken);
+  // The list as of the previous run of the effect: the "before" of a replace.
+  const lastArmies = useRef(armies);
 
-  // Indexes can point at a different army after an external replace: drop the detail view.
   useEffect(() => {
-    if (lastToken.current === replaceToken) return;
+    const before = lastArmies.current;
+    lastArmies.current = armies;
+    const replaced = lastToken.current !== replaceToken;
     lastToken.current = replaceToken;
-    if (viewingArmyIndex !== null) {
-      setViewingArmyIndex(null);
-      setNotice('The armies were changed in another tab, so the army view was closed.');
+
+    if (viewingArmyId !== null) {
+      const verdict = decideArmyView(viewingArmyId, before, armies, replaced);
+      if (verdict !== 'keep') {
+        setViewingArmyId(null);
+        setNotice(verdict === 'gone' ? VIEW_GONE : VIEW_CHANGED);
+      }
     }
-  }, [replaceToken, viewingArmyIndex]);
-
-  // A stale index must not survive after the view falls back to the list.
-  useEffect(() => {
-    if (viewingArmyIndex !== null && !armies[viewingArmyIndex]) setViewingArmyIndex(null);
-  }, [armies, viewingArmyIndex]);
-
-  // If the army being edited is gone, close the modal and say so.
-  useEffect(() => {
-    if (editingArmy !== null && !armies.includes(editingArmy)) {
-      setEditingArmy(null);
-      setNotice(
-        'The army you were editing was changed elsewhere, so the edit was closed and not saved.'
-      );
+    if (editingArmyId !== null) {
+      const verdict = decideArmyView(editingArmyId, before, armies, replaced);
+      if (verdict !== 'keep') {
+        setEditingArmyId(null);
+        setNotice(verdict === 'gone' ? EDIT_GONE : EDIT_CHANGED);
+      }
     }
-  }, [armies, editingArmy]);
+  }, [armies, replaceToken, viewingArmyId, editingArmyId]);
 
-  return { viewingArmyIndex, setViewingArmyIndex, editingArmy, setEditingArmy, notice, setNotice };
+  return { viewingArmyId, setViewingArmyId, editingArmyId, setEditingArmyId, notice, setNotice };
 }

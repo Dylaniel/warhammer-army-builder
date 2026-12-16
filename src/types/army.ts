@@ -8,6 +8,7 @@ export interface DetachmentBonus {
 }
 
 export interface Army {
+  id: string; // stable, unique within the list; set on create, import and load (see `armyId.ts`)
   armyName: string;
   faction: string;
   subFaction?: string; // e.g. 'Blood Angels' under 'Space Marines'
