@@ -115,8 +115,23 @@ describe('resolveModelGroupPoints', () => {
     expect(price(9)).toBe(160); // 10 models
   });
 
-  // Confirmed: resolveModelGroupPoints and applyModelGroupDelta also throw TypeError on a null tier composition.
-  it.todo('resolveModelGroupPoints does not throw for a tier whose composition is null');
+  it('skips a tier whose composition is null and prices as if it were absent', () => {
+    const nullTier = { composition: null as unknown as Record<string, number>, points: 1 };
+    // Null tier first and last: neither the exact-match nor the round-up path may touch it.
+    const unit = squad({ pointTiers: [nullTier, ...squad().pointTiers!, nullTier] });
+    expect(() => resolveModelGroupPoints(unit, { boss: 1, grunt: 4 })).not.toThrow();
+    expect(resolveModelGroupPoints(unit, { boss: 1, grunt: 4 })).toBe(80); // exact match
+    expect(resolveModelGroupPoints(unit, { boss: 1, grunt: 6 })).toBe(160); // rounds up
+    expect(resolveModelGroupPoints(unit, { boss: 1, grunt: 20 })).toBe(160); // over every tier
+  });
+
+  it('falls back to basePoints when every tier is malformed', () => {
+    const unit = squad({
+      basePoints: 55,
+      pointTiers: [{ composition: null as unknown as Record<string, number>, points: 1 }],
+    });
+    expect(resolveModelGroupPoints(unit, { boss: 1, grunt: 4 })).toBe(55);
+  });
 });
 
 describe('calculateUnitPoints', () => {
@@ -196,8 +211,23 @@ describe('getUnitModelCeiling', () => {
     expect(getUnitModelCeiling(makeUnit({ pointTiers: [] }))).toBeUndefined();
   });
 
-  // Bug (task 7.10 suspect, confirmed): a tier with `composition: null` makes this throw.
-  it.todo('does not throw for a tier whose composition is null');
+  it('does not throw for a tier whose composition is null, and ignores that tier', () => {
+    const unit = squad({
+      pointTiers: [
+        { composition: null as unknown as Record<string, number>, points: 1 },
+        ...squad().pointTiers!,
+      ],
+    });
+    expect(() => getUnitModelCeiling(unit)).not.toThrow();
+    expect(getUnitModelCeiling(unit)).toBe(10);
+  });
+
+  it('is undefined when every tier is malformed', () => {
+    const unit = squad({
+      pointTiers: [{ composition: null as unknown as Record<string, number>, points: 1 }],
+    });
+    expect(getUnitModelCeiling(unit)).toBeUndefined();
+  });
 });
 
 describe('normalizeModelGroupComposition', () => {
@@ -272,7 +302,21 @@ describe('normalizeModelGroupComposition', () => {
 });
 
 describe('applyModelGroupDelta', () => {
-  it.todo('does not throw for a tier whose composition is null');
+  it('does not throw for a tier whose composition is null, and still enforces the ceiling', () => {
+    const unit = squad({
+      composition: { boss: 1, grunt: 8 },
+      pointTiers: [
+        ...squad().pointTiers!,
+        { composition: null as unknown as Record<string, number>, points: 1 },
+      ],
+    });
+    const grunt = unit.modelGroups!.grunt;
+    expect(() => applyModelGroupDelta(unit, grunt, 1)).not.toThrow();
+    expect(applyModelGroupDelta(unit, grunt, 1)).toEqual({ boss: 1, grunt: 9 });
+    // Already at the 10-model ceiling from the valid tiers: no further growth.
+    const full = { ...unit, composition: { boss: 1, grunt: 9 } };
+    expect(applyModelGroupDelta(full, grunt, 1)).toEqual({ boss: 1, grunt: 9 });
+  });
 
   it('adds and removes one model', () => {
     const unit = squad({ composition: { boss: 1, grunt: 6 } });

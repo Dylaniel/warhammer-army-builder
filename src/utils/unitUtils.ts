@@ -70,6 +70,17 @@ const isCountMap = (value: unknown): value is Record<string, number> =>
   Object.values(value).every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
 
 /**
+ * The unit's tiers that have a usable composition, in data order. A tier
+ * whose composition is null, not an object or holds a bad count is skipped,
+ * as `getSmallestTier` skips it: load keeps such units, so hand-edited
+ * storage must not crash pricing.
+ */
+const getUsableTiers = (unit: Unit): UnitPointTier[] =>
+  (Array.isArray(unit.pointTiers) ? unit.pointTiers : []).filter(
+    (tier) => !!tier && isCountMap(tier.composition)
+  );
+
+/**
  * The tier with the fewest total models (ties: the cheapest). Tiers with a
  * malformed composition or no models at all are ignored, so corrupt stored
  * data can never produce a 0-model minimum.
@@ -185,28 +196,28 @@ export const normalizeModelGroupComposition = (
  * exact match exists, falls back to resolving by total model count: per
  * TABLETOP_RULES.md, 10th-edition points are strictly tier-based on total
  * squad size and are NEVER computed per-model, so this rounds UP to the
- * cheapest tier whose total model count is >= the current total, rather
- * than interpolating or defaulting to the lowest tier (which would
- * undercharge, e.g. a 7-model Intercessor Squad silently priced at the
- * 5-model tier). Only falls back to the highest tier if the composition's
- * total exceeds every defined tier's total.
+ * tier with the smallest model total that is at or above the current total
+ * (equal totals keep data order), rather than interpolating or defaulting
+ * to the lowest tier (which would undercharge, e.g. a 7-model Intercessor
+ * Squad silently priced at the 5-model tier). Only falls back to the
+ * largest-total tier if the composition's total exceeds every defined
+ * tier's total. Malformed tiers (no composition object) are skipped.
  */
 export const resolveModelGroupPoints = (
   unit: Unit,
   composition: Record<string, number>
 ): number => {
-  if (!unit.pointTiers || unit.pointTiers.length === 0) {
+  const tiers = getUsableTiers(unit);
+  if (tiers.length === 0) {
     return unit.basePoints;
   }
 
-  const exactMatch = unit.pointTiers.find((tier) =>
-    compositionsMatch(tier.composition, composition)
-  );
+  const exactMatch = tiers.find((tier) => compositionsMatch(tier.composition, composition));
   if (exactMatch) return exactMatch.points;
 
   const totalModels = Object.values(composition).reduce((sum, count) => sum + count, 0);
 
-  const tiersByModelCount = unit.pointTiers
+  const tiersByModelCount = tiers
     .map((tier) => ({
       tier,
       totalModels: Object.values(tier.composition).reduce((sum, count) => sum + count, 0),
@@ -235,9 +246,10 @@ export const resolveModelGroupPoints = (
  * unaffected.
  */
 export const getUnitModelCeiling = (unit: Unit): number | undefined => {
-  if (!unit.pointTiers || unit.pointTiers.length === 0) return undefined;
+  const tiers = getUsableTiers(unit);
+  if (tiers.length === 0) return undefined;
 
-  return unit.pointTiers.reduce((max, tier) => {
+  return tiers.reduce((max, tier) => {
     const tierTotal = Object.values(tier.composition).reduce((sum, count) => sum + count, 0);
     return Math.max(max, tierTotal);
   }, 0);
@@ -528,8 +540,10 @@ export const validateUnitOptions = (unit: Unit, selectedOptionIds: string[]): bo
  * `Infinity`, a negative number, `null`, `undefined`, etc.) so callers can
  * safely fall back instead of silently string-concatenating, propagating
  * `NaN`/`Infinity`, or letting a negative total reduce the army's points.
- * 0 is valid (genuinely free units). There is deliberately no upper bound:
- * the `Max Point Tester` fixture is 200,000 points on purpose.
+ * 0 is valid (genuinely free units). A unit's price deliberately has no upper
+ * bound (the `Max Point Tester` fixture is 2,500 points on purpose). The 4,000
+ * point ceiling applies to a whole army, not to one unit's price: see
+ * `armyLimits.ts`.
  */
 const toFinitePoints = (value: unknown): number | undefined =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;

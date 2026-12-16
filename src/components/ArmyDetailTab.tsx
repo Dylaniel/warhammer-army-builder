@@ -106,6 +106,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
   };
 
   const handleDeleteUnit = (unitId: string, category: string) => {
+    setCeilingError(null);
     onArmyUpdate((prevArmy) => {
       const updatedArmy = { ...prevArmy };
       switch (category) {
@@ -179,6 +180,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
   const handleMakeWarlord = (unitId: string, category: string) => {
     if (category !== 'Characters') return; // Only characters can be warlord
 
+    setCeilingError(null);
     onArmyUpdate((prevArmy) => {
       const updatedArmy = { ...prevArmy };
       if (updatedArmy.characters) {

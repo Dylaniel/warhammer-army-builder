@@ -10,6 +10,7 @@ import { Army } from '../types/army';
 import DismissibleNotice from './DismissibleNotice';
 import { ARMIES_KEY, LoadOutcome, loadArmiesFromStorage } from '../utils/storedArmies';
 import { SaveTracker, runSave, trackerAfterLoad } from '../utils/saveOutcome';
+import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
 import { useTheme } from './ThemeContext';
 
 type TabType = 'reference' | 'openForge' | 'profile';
@@ -40,9 +41,17 @@ export default function OpenForgeApp() {
     setSaveBlocked(outcome.saveBlocked);
   };
 
-  // Load armies from localStorage on mount, through the safe-load path.
+  // Load armies from localStorage on mount, through the safe-load path. If the browser blocks
+  // storage (reading it throws), treat it as unreadable: work in memory and never save.
   useEffect(() => {
-    if (typeof window !== 'undefined') applyLoaded(loadArmiesFromStorage(localStorage));
+    if (typeof window !== 'undefined') {
+      const storage = getBrowserStorage(window);
+      applyLoaded(
+        storage === null
+          ? { armies: [], notice: STORAGE_UNAVAILABLE_NOTICE, saveBlocked: true }
+          : loadArmiesFromStorage(storage)
+      );
+    }
     setIsLoaded(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -54,10 +63,12 @@ export default function OpenForgeApp() {
   // when its JSON already equals storage. Loading normalises at most once (the result is
   // stable under a second load), so at worst one extra write/reload settles it.
   useEffect(() => {
+    const storage = getBrowserStorage(window);
+    if (storage === null) return;
     const onStorage = (event: StorageEvent) => {
-      if (event.storageArea !== localStorage) return;
+      if (event.storageArea !== storage) return;
       if (event.key !== null && event.key !== ARMIES_KEY) return;
-      applyLoaded(loadArmiesFromStorage(localStorage));
+      applyLoaded(loadArmiesFromStorage(storage));
       setReplaceToken((n) => n + 1);
     };
     window.addEventListener('storage', onStorage);
@@ -71,7 +82,9 @@ export default function OpenForgeApp() {
   // backed up. The effect re-runs after a revert and then writes nothing (see `runSave`).
   useEffect(() => {
     if (!isLoaded || saveBlocked || typeof window === 'undefined') return;
-    const step = runSave(localStorage, armies, tracker.current);
+    const storage = getBrowserStorage(window);
+    if (storage === null) return;
+    const step = runSave(storage, armies, tracker.current);
     tracker.current = step.tracker;
     if (step.kind === 'reverted') {
       setSaveError(step.message);

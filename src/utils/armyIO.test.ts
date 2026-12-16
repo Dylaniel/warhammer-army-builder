@@ -121,16 +121,19 @@ describe('parseAndValidateArmyJson: rejected input', () => {
 
   it('rejects wrong-typed top-level fields', () => {
     const base = makeArmy();
-    const bad: Record<string, unknown>[] = [
-      { ...base, armyName: 5 },
-      { ...base, faction: null },
-      { ...base, detachment: 1 },
-      { ...base, points: 'a lot' },
-      { ...base, points: null },
-      { ...base, battleline: 'nope' },
-      { ...base, battleline: [{ id: 1, name: 'x' }] },
+    const bad: [Record<string, unknown>, string][] = [
+      [{ ...base, armyName: 5 }, '"armyName" must be a string.'],
+      [{ ...base, faction: null }, '"faction" must be a string.'],
+      [{ ...base, detachment: 1 }, '"detachment" must be a string.'],
+      [{ ...base, points: 'a lot' }, '"points" must be a finite number.'],
+      [{ ...base, points: null }, '"points" must be a finite number.'],
+      [{ ...base, battleline: 'nope' }, '"battleline" must be an array of units.'],
+      [
+        { ...base, battleline: [{ id: 1, name: 'x' }] },
+        `"battleline" contains an entry that isn't a valid unit`,
+      ],
     ];
-    for (const army of bad) expect(importArmy(army).ok).toBe(false);
+    for (const [army, message] of bad) expectRejected(importArmy(army), message);
   });
 
   it('never throws, whatever the input', () => {
@@ -191,6 +194,26 @@ describe('parseAndValidateArmyJson: valid armies', () => {
     }
   });
 
+  it('imports a negative army points value as 0, and says so', () => {
+    for (const points of [-1, -2000, -0.5]) {
+      const result = importArmy(makeArmy({ points }));
+      expect(result.ok).toBe(true);
+      if (result.ok) {
+        expect(result.army.points).toBe(0);
+        expect(result.warning).toContain(`"points" (${points})`);
+        expect(result.warning).toContain('imported with 0 points');
+      }
+    }
+  });
+
+  it('keeps 0 as 0 with the existing warning, and a fraction as it is', () => {
+    const zero = importArmy(makeArmy({ points: 0 }));
+    const fraction = importArmy(makeArmy({ points: 1.5 }));
+    expect(expectOk(zero).points).toBe(0);
+    expect(expectOk(fraction).points).toBe(1.5);
+    if (zero.ok) expect(zero.warning).not.toContain('negative');
+  });
+
   it('does not warn about points for a sane whole number', () => {
     const result = importArmy(makeArmy({ points: 2000 }));
     expect(result.ok).toBe(true);
@@ -246,9 +269,30 @@ describe('parseAndValidateArmyJson: hostile input', () => {
     }
   });
 
+  it('turns a negative or non-finite unit basePoints into 0', () => {
+    // 1e999 parses to Infinity. These units have no tiers, so basePoints is their price.
+    const raw =
+      '{"armyName":"A","faction":"Orks","detachment":"","points":1000,"battleline":[' +
+      '{"id":"neg","name":"N","basePoints":-50},' +
+      '{"id":"inf","name":"I","basePoints":1e999},' +
+      '{"id":"str","name":"S","basePoints":"x"},' +
+      '{"id":"zero","name":"Z","basePoints":0},' +
+      '{"id":"ok","name":"K","basePoints":65}]}';
+    const army = expectOk(parseAndValidateArmyJson(raw));
+    const byId = (id: string): Unit => army.battleline.find((u) => u.id === id) as Unit;
+    expect(byId('neg').basePoints).toBe(0);
+    expect(byId('inf').basePoints).toBe(0);
+    expect(byId('str').basePoints).toBe(0);
+    expect(byId('zero').basePoints).toBe(0);
+    expect(byId('ok').basePoints).toBe(65);
+    // The price follows: nothing prices negative.
+    expect(byId('neg').totalPoints).toBe(0);
+    expect(byId('ok').totalPoints).toBe(65);
+  });
+
   it('rejects a non-finite army points value', () => {
     const raw = '{"armyName":"A","faction":"Orks","detachment":"","points":1e999}';
-    expect(parseAndValidateArmyJson(raw).ok).toBe(false);
+    expectRejected(parseAndValidateArmyJson(raw), '"points" must be a finite number.');
   });
 
   it('gives duplicate unit ids unique ids', () => {

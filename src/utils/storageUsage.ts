@@ -2,13 +2,12 @@
  * Estimating how full this site's `localStorage` is. Browsers do not report the room
  * left, so everything here is an estimate and says so to the user.
  *
- * The limit: the Web Storage specification recommends about 5 MB per origin, and the
- * major engines follow it. Chromium and Firefox cap an origin's `localStorage` at roughly
- * 5 MiB of UTF-16 text, which is about 5.2 million characters (Chromium counts key plus
- * value). Safari has been reported to allow the same or, on some older versions, less. The
- * constant is 5,000,000 characters, a little under those documented figures, so the early
- * warning errs on the side of showing early. It is a warning threshold only: the real
- * protection is that a refused save is undone (`runSave`).
+ * The limit: the Web Storage specification suggests about 5 MB per origin, and common
+ * browsers allow roughly 5 million characters (counted as key plus value characters). It
+ * varies by browser and version and is not reported, so treat it as an estimate. The
+ * constant is 5,000,000 characters, at the low end of that, so the early warning errs on
+ * the side of showing early. It is a warning threshold only: the real protection is that
+ * a refused save is undone (`runSave`).
  */
 export const ESTIMATED_STORAGE_LIMIT_CHARS = 5_000_000;
 

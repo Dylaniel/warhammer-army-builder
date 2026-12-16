@@ -73,7 +73,7 @@ OpenForgeApp          owns armies state, load/save effects, active tab, notices
 - **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
 - **Styling.** Tailwind utilities only. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and body theme vars).
 - **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
-- **Theme.** Use `dark:` variants (`darkMode: 'class'`; `ThemeProvider` sets `dark` or `light` on `<html>`). Call `useTheme()` only to read or toggle the theme, as `ProfileTab` does. `OpenForgeApp` and `Header` also read it to pick classes. Don't copy that.
+- **Theme.** Use `dark:` variants (`darkMode: 'class'`; `ThemeProvider` sets `dark` or `light` on `<html>`). Call `useTheme()` only to read or toggle the theme, as `ProfileTab` does. `OpenForgeApp` and `Header` also read it to pick classes. Don't copy that. `Header` stays on the ternary on purpose: the `dark` class reaches `<html>` in an effect, after the first paint, so `dark:` variants would show a light header for a moment on a dark start (the shell's ternary is dark from the first render).
 - **Phone shell.** The app is a fixed 390x844 frame (rows: 20px banner, 40px header, content, 64px nav). Content scrolls inside `<main>`. Design for 390px width.
 
 ```tsx
