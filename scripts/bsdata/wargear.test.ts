@@ -179,8 +179,8 @@ describe('buildWargear: a default matched by name', () => {
     expect(result.groups[0].replaces).toEqual(['twin-heavy-bolter']);
   });
 
-  it('gives no default when two choices match once case is ignored', () => {
-    const { result, diagnostics } = build(withDefault('Bolter', ['BOLTER', 'bolter', 'Plasma gun']), 'm');
+  it('gives no default when a second choice matches once case is ignored', () => {
+    const { result, diagnostics } = build(withDefault('Bolter', ['Bolter', 'BOLTER', 'Plasma gun']), 'm');
     expect(result.groups[0].defaultOptionIds).toEqual([]);
     expect(result.groups[0].replaces).toBeUndefined();
     expect(diagnostics.defaultsMatchedByName).toBe(0);
