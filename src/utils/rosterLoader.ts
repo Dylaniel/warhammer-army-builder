@@ -1,6 +1,7 @@
 import type { Unit } from '../types/army';
 import genericUnitsJson from '../data/units.json';
-import { getFactionDataSlug } from './unitUtils';
+import { SUPPORTED_FACTIONS, getFactionDataSlug } from './unitUtils';
+import { getParentFaction } from './subFactions';
 import { composeChapterRoster, getChapterOverlay } from './chapterRoster';
 
 /** Loads one faction file (a module or its parsed JSON) by file slug, e.g. `t-au-empire`. */
@@ -99,5 +100,22 @@ export const createRosterLoader = (
 
 const defaultLoader: RosterLoader = createRosterLoader(importFactionFile);
 
-/** Loads a roster with the real faction files, cached for the life of the page. */
-export const loadRoster = (roster: string): Promise<Unit[]> => defaultLoader.loadRoster(roster);
+/**
+ * True for a roster name the app knows: a supported faction or a chapter (sub-faction), matched
+ * exactly. A stored unit's `roster` and a legacy file's `faction` are untrusted text, and the
+ * roster name decides which faction file is imported (`getFactionDataSlug`), so only these names
+ * may reach the loader (task 6.19e).
+ */
+export const isKnownRoster = (name: unknown): name is string =>
+  typeof name === 'string' &&
+  (SUPPORTED_FACTIONS.includes(name) || getParentFaction(name) !== undefined);
+
+/**
+ * Loads a roster with the real faction files, cached for the life of the page. Rejects for a
+ * name that is not a known roster, before anything is imported; the empty name still gives the
+ * generic units alone.
+ */
+export const loadRoster = (roster: string): Promise<Unit[]> =>
+  roster === '' || isKnownRoster(roster)
+    ? defaultLoader.loadRoster(roster)
+    : Promise.reject(new Error('Unknown roster.'));

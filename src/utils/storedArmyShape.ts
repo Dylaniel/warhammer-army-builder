@@ -5,7 +5,7 @@ import { isSubFactionOf } from './subFactions';
 
 /**
  * The one sanitizer for the stored (reference) army format, shared by storage (`armies-v2`)
- * and import (task 6.19b design section 3b). Pure: never throws, no I/O. Not wired yet (6.19d/e).
+ * and import (task 6.19 design section 3b). Pure: never throws, no I/O.
  *
  * Rules, mirroring `readUnits`/`sanitizeArmy` in `storedArmies.ts`:
  * - A malformed stored unit is dropped and counted as lossy; a unit category that is not a list
@@ -41,6 +41,15 @@ const isValidPoints = (value: unknown): value is number =>
 const isUsableId = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
 
+/**
+ * A unit's `quantity` (the legacy single counter) is a whole number of at least 1 (task 6.19e,
+ * from the 6.19c review). Anything else (0, negative, fractional, non-finite, not a number) is
+ * not a count of anything and is dropped, so the unit defaults to 1. The safe-integer bound keeps
+ * an absurd `1e300` out as well.
+ */
+export const isValidQuantity = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 1;
+
 /** The fields a stored unit may have; anything else is unknown. */
 const STORED_UNIT_FIELDS: readonly string[] = [
   'instanceId',
@@ -71,9 +80,9 @@ export const KNOWN_ARMY_FIELDS: readonly string[] = [
  * blank one into a guess, so a stub keeping it could not give its stored record back byte for byte.
  *
  * Optional fields are checked and canonicalised: `composition` keeps its finite non-negative
- * counts, `selectedOptions` its strings, `quantity` only when finite and not 1, `isWarlord`
- * only when true. A bad optional field is dropped and counted as lossy; `quantity: 1` and
- * `isWarlord: false` are the same as absent and change nothing.
+ * counts, `selectedOptions` its strings, `quantity` only when a whole number above 1
+ * (`isValidQuantity`), `isWarlord` only when true. A bad optional field is dropped and counted as
+ * lossy; `quantity: 1` and `isWarlord: false` are the same as absent and change nothing.
  *
  * Unknown fields (decision, task 6.19c): dropped, and counted as lossy once per unit. Storage
  * rebuilds every unit from the in-memory `Unit` on save (`toStoredUnit`), which has no place
@@ -142,7 +151,7 @@ export const sanitizeStoredUnit = (value: unknown, ctx: ShapeContext): StoredUni
   }
 
   if (value.quantity !== undefined) {
-    if (typeof value.quantity !== 'number' || !Number.isFinite(value.quantity)) {
+    if (!isValidQuantity(value.quantity)) {
       noteLoss(ctx, `${label}: invalid quantity dropped.`);
     } else if (value.quantity !== 1) {
       unit.quantity = value.quantity;

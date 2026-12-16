@@ -216,6 +216,10 @@ describe('toStoredUnit and toStoredArmy', () => {
     const plain: StoredUnit = toStoredUnit({ ...base, quantity: 1, isWarlord: false });
     expect('quantity' in plain).toBe(false);
     expect('isWarlord' in plain).toBe(false);
+    // A quantity the stored-unit sanitizer would drop (task 6.19e) is never stored either.
+    for (const bad of [0, -2, 2.5, Number.NaN, Infinity, 1e300]) {
+      expect('quantity' in toStoredUnit({ ...base, quantity: bad }), String(bad)).toBe(false);
+    }
     const undef: StoredUnit = toStoredUnit({ ...base, quantity: undefined, isWarlord: undefined });
     expect('quantity' in undef).toBe(false);
   });

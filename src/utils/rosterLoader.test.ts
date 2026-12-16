@@ -3,7 +3,7 @@ import type { Unit } from '../types/army';
 import genericUnitsJson from '../data/units.json';
 import { SUB_FACTIONS } from '../data/subFactions';
 import { composeChapterRoster, getChapterOverlay } from './chapterRoster';
-import { createRosterLoader, loadRoster, type FileImporter } from './rosterLoader';
+import { createRosterLoader, isKnownRoster, loadRoster, type FileImporter } from './rosterLoader';
 import { SUPPORTED_FACTIONS, getFactionDataSlug } from './unitUtils';
 
 const genericUnits: Unit[] = genericUnitsJson as unknown as Unit[];
@@ -200,5 +200,55 @@ describe('loadRoster with the real faction files', () => {
     }
     console.log(`loadRoster real-data check: ${checked} rosters compared, all matched`);
     expect(checked).toBe(rosters.length);
+  });
+});
+
+describe('isKnownRoster and the guard on loadRoster (task 6.19e)', () => {
+  const hostile: string[] = [
+    '../../package',
+    '../../../etc/passwd',
+    '..\\..\\package',
+    'constructor',
+    '__proto__',
+    'prototype',
+    'toString',
+    'orks',
+    'ORKS',
+    ' Orks',
+    'Orks ',
+    'Orks\u0000',
+    'Orks/../Necrons',
+    'blood-angels',
+    'space-marines',
+    'units',
+    'Nonexistent Faction',
+  ];
+
+  it('knows every supported faction and chapter, matched exactly', () => {
+    for (const name of [...SUPPORTED_FACTIONS, ...Object.values(SUB_FACTIONS).flat()]) {
+      expect(isKnownRoster(name), name).toBe(true);
+    }
+  });
+
+  it('refuses everything else, including non-strings and the empty name', () => {
+    for (const name of [...hostile, '']) expect(isKnownRoster(name), name).toBe(false);
+    for (const value of [undefined, null, 5, {}, [], ['Orks'], true]) {
+      expect(isKnownRoster(value)).toBe(false);
+    }
+  });
+
+  it('loadRoster rejects an unknown name before importing anything', async () => {
+    for (const name of hostile) {
+      // An import of a missing file would say "Cannot find module"; this is the guard's own error.
+      await expect(loadRoster(name), name).rejects.toThrow('Unknown roster.');
+    }
+  });
+
+  it('loadRoster still loads a known roster, and the empty name still gives the generic units', async () => {
+    expect((await loadRoster('Orks')).length).toBeGreaterThan(genericUnits.length);
+    expect((await loadRoster('Blood Angels')).some((unit) => unit.faction === 'Blood Angels')).toBe(
+      true
+    );
+    expect((await loadRoster('')).map((unit) => unit.id)).toEqual(genericUnits.map((u) => u.id));
   });
 });
