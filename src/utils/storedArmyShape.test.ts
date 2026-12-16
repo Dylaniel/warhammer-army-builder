@@ -1,0 +1,388 @@
+import { describe, it, expect } from 'vitest';
+import type { Army } from '../types/army';
+import { ARMIES_SCHEMA_VERSION, ARMIES_V2_KEY } from '../types/storedArmy';
+import type { StoredArmiesEnvelope, StoredArmy, StoredUnit } from '../types/storedArmy';
+import { assignArmyIds } from './storedArmies';
+import {
+  newShapeContext,
+  parseStoredEnvelope,
+  readStoredEnvelope,
+  sanitizeStoredArmies,
+  sanitizeStoredArmy,
+  sanitizeStoredUnit,
+} from './storedArmyShape';
+import type { ShapeContext, StoredEnvelopeResult } from './storedArmyShape';
+import { toStoredArmy, toStoredUnit } from './storedArmyHydration';
+import { createArmyUnit } from './unitUtils';
+
+const unit = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  instanceId: 'u-1',
+  datasheetId: 'boyz',
+  roster: 'Orks',
+  name: 'Boyz',
+  ...overrides,
+});
+
+const army = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
+  id: 'army-1',
+  armyName: 'Waaagh',
+  faction: 'Orks',
+  detachment: 'War Horde',
+  points: 2000,
+  characters: [],
+  battleline: [unit()],
+  dedicatedTransports: [],
+  otherDatasheets: [],
+  alliedUnits: [],
+  ...overrides,
+});
+
+const envelope = (armies: unknown, schemaVersion: unknown = 2): string =>
+  JSON.stringify({ schemaVersion, armies });
+
+const okArmies = (result: StoredEnvelopeResult): StoredArmy[] => {
+  if (result.status !== 'ok') throw new Error(`expected ok, got ${result.status}`);
+  return result.armies;
+};
+
+describe('constants', () => {
+  it('names the v2 key and version', () => {
+    expect(ARMIES_V2_KEY).toBe('armies-v2');
+    expect(ARMIES_SCHEMA_VERSION).toBe(2);
+  });
+});
+
+describe('sanitizeStoredUnit', () => {
+  const run = (value: unknown): { unit: StoredUnit | null; ctx: ShapeContext } => {
+    const ctx: ShapeContext = newShapeContext();
+    return { unit: sanitizeStoredUnit(value, ctx), ctx };
+  };
+
+  it('keeps a well-formed unit exactly, without loss', () => {
+    const full: StoredUnit = {
+      instanceId: 'u-1',
+      datasheetId: 'boyz',
+      roster: 'Orks',
+      name: 'Boyz',
+      composition: { boy: 9, boss: 1 },
+      selectedOptions: ['a', 'b'],
+      quantity: 3,
+      isWarlord: true,
+    };
+    const { unit: out, ctx } = run(full);
+    expect(out).toEqual(full);
+    expect(ctx).toEqual({ warnings: [], lossy: 0 });
+    expect(run(unit()).unit).toEqual(unit());
+  });
+
+  it('returns null for anything without the four reference strings', () => {
+    for (const bad of [
+      null,
+      undefined,
+      7,
+      'unit',
+      [],
+      {},
+      unit({ instanceId: 5 }),
+      unit({ instanceId: '  ' }),
+      unit({ datasheetId: undefined }),
+      unit({ roster: null }),
+      unit({ name: 3 }),
+    ]) {
+      expect(run(bad).unit, JSON.stringify(bad)).toBeNull();
+    }
+  });
+
+  it('treats an empty roster or datasheet id as a string, not a malformed unit', () => {
+    expect(run(unit({ roster: '', datasheetId: '' })).unit).not.toBeNull();
+  });
+
+  it('canonicalises quantity 1 and isWarlord false silently', () => {
+    const { unit: out, ctx } = run(unit({ quantity: 1, isWarlord: false }));
+    expect(out).toEqual(unit());
+    expect(ctx.lossy).toBe(0);
+  });
+
+  it('drops bad optional fields and counts each unit with a problem as lossy', () => {
+    const cases: [Record<string, unknown>, Record<string, unknown>][] = [
+      [{ composition: 'x' }, {}],
+      [{ composition: { a: 1, b: 'two', c: -1, d: null } }, { composition: { a: 1 } }],
+      [{ selectedOptions: 'x' }, {}],
+      [{ selectedOptions: ['a', 2, null, 'b'] }, { selectedOptions: ['a', 'b'] }],
+      [{ quantity: 'many' }, {}],
+      [{ quantity: null }, {}],
+      [{ isWarlord: 'yes' }, {}],
+    ];
+    for (const [input, expected] of cases) {
+      const { unit: out, ctx } = run(unit(input));
+      expect(out, JSON.stringify(input)).toEqual(unit(expected));
+      expect(ctx.lossy, JSON.stringify(input)).toBeGreaterThan(0);
+      expect(ctx.warnings.length).toBe(ctx.lossy);
+    }
+  });
+
+  it('drops unknown fields and counts them as lossy (the choice made in 6.19c)', () => {
+    const { unit: out, ctx } = run(
+      unit({ totalPoints: 999, wargear: { a: 1 }, modelGroups: {}, enhancement: 'x' })
+    );
+    expect(out).toEqual(unit());
+    expect(ctx.lossy).toBe(1);
+    expect(ctx.warnings[0]).toContain('totalPoints');
+    expect(ctx.warnings[0]).toContain('wargear');
+  });
+
+  it('is not fooled by a hostile __proto__ key', () => {
+    const hostile: unknown = JSON.parse(
+      '{"instanceId":"u","datasheetId":"d","roster":"r","name":"n","__proto__":{"polluted":true}}'
+    );
+    const { unit: out } = run(hostile);
+    expect(out).toEqual({ instanceId: 'u', datasheetId: 'd', roster: 'r', name: 'n' });
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect((out as unknown as Record<string, unknown>).polluted).toBeUndefined();
+  });
+});
+
+describe('sanitizeStoredArmy', () => {
+  const run = (value: unknown): { army: StoredArmy | null; ctx: ShapeContext } => {
+    const ctx: ShapeContext = newShapeContext();
+    return { army: sanitizeStoredArmy(value, 0, ctx), ctx };
+  };
+
+  it('keeps a well-formed army without loss', () => {
+    const { army: out, ctx } = run(army());
+    expect(out).toEqual(army());
+    expect(ctx.lossy).toBe(0);
+  });
+
+  it('drops an entry without armyName and faction strings', () => {
+    for (const bad of [null, 'a', [], {}, army({ armyName: 5 }), army({ faction: undefined })]) {
+      const { army: out, ctx } = run(bad);
+      expect(out).toBeNull();
+      expect(ctx.lossy).toBe(1);
+    }
+  });
+
+  it('validates army fields as sanitizeArmy does', () => {
+    // detachment defaults silently, points defaults with a loss
+    const quiet = run(army({ detachment: undefined }));
+    expect(quiet.army?.detachment).toBe('');
+    expect(quiet.ctx.lossy).toBe(0);
+    for (const points of [undefined, -1, NaN, 'lots', Infinity]) {
+      const { army: out, ctx } = run(army({ points }));
+      expect(out?.points).toBe(0);
+      expect(ctx.lossy).toBe(1);
+    }
+    expect(run(army({ points: 0 })).army?.points).toBe(0);
+    expect(run(army({ points: 0 })).ctx.lossy).toBe(0);
+  });
+
+  it('keeps a valid subFaction and drops an invalid or foreign one with a loss', () => {
+    const good = run(army({ faction: 'Space Marines', subFaction: 'Blood Angels' }));
+    expect(good.army?.subFaction).toBe('Blood Angels');
+    expect(good.ctx.lossy).toBe(0);
+    for (const subFaction of ['Blood Angels', 7, null]) {
+      const { army: out, ctx } = run(army({ subFaction }));
+      expect(out && 'subFaction' in out).toBe(false);
+      expect(ctx.lossy).toBe(1);
+    }
+  });
+
+  it('keeps unknown army fields (persistence rule)', () => {
+    const { army: out, ctx } = run(army({ notes: 'hello', nested: { a: [1] } }));
+    expect((out as unknown as Record<string, unknown>).notes).toBe('hello');
+    expect((out as unknown as Record<string, unknown>).nested).toEqual({ a: [1] });
+    expect(ctx.lossy).toBe(0);
+  });
+
+  it('drops malformed units and counts each one; a category that is not a list is emptied', () => {
+    const { army: out, ctx } = run(
+      army({
+        characters: [unit(), null, 'x', { instanceId: 'only' }, unit({ instanceId: 'u-2' })],
+        battleline: 'nope',
+        otherDatasheets: undefined,
+      })
+    );
+    expect(out?.characters.map((u: StoredUnit) => u.instanceId)).toEqual(['u-1', 'u-2']);
+    expect(out?.battleline).toEqual([]);
+    expect(out?.otherDatasheets).toEqual([]);
+    // three dropped units plus one category replaced
+    expect(ctx.lossy).toBe(3 + 1);
+  });
+
+  it('leaves a usable id and marks anything else with an empty id', () => {
+    expect(run(army({ id: 'keep-me' })).army?.id).toBe('keep-me');
+    for (const id of [undefined, '', '   ', 5, null]) {
+      const { army: out, ctx } = run(army({ id }));
+      expect(out?.id).toBe('');
+      expect(ctx.lossy).toBe(0);
+    }
+  });
+});
+
+describe('sanitizeStoredArmies and army ids', () => {
+  it('without an id function keeps ids as stored', () => {
+    const result = sanitizeStoredArmies([army({ id: 'a' }), army({ id: 'a' }), army({ id: '' })]);
+    expect(result.armies.map((a: StoredArmy) => a.id)).toEqual(['a', 'a', '']);
+  });
+
+  it('repairs ids with assignArmyIds, which stays the single implementation', () => {
+    const entries: unknown[] = [
+      army({ id: 'a' }),
+      null,
+      army({ id: 'a' }),
+      army({ id: undefined }),
+      army({ id: 'legacy-2' }),
+    ];
+    const result = sanitizeStoredArmies(entries, assignArmyIds);
+    // the null entry still uses up index 1, a duplicate becomes legacy-<its index>
+    expect(result.armies.map((a: StoredArmy) => a.id)).toEqual([
+      'a',
+      'legacy-2-2',
+      'legacy-3',
+      'legacy-2',
+    ]);
+    expect(result.lossy).toBe(1);
+  });
+
+  it('assigns the same ids as parseStoredArmies would for the same entries', () => {
+    const entries: unknown[] = [
+      army({ id: undefined }),
+      army({ id: undefined }),
+      army({ id: 'x' }),
+    ];
+    expect(sanitizeStoredArmies(entries, assignArmyIds).armies.map((a) => a.id)).toEqual(
+      assignArmyIds(entries)
+    );
+  });
+});
+
+describe('parseStoredEnvelope', () => {
+  it('reads an envelope of the current version', () => {
+    const result: StoredEnvelopeResult = parseStoredEnvelope(envelope([army()]));
+    expect(result.status).toBe('ok');
+    expect(okArmies(result)).toEqual([army()]);
+    if (result.status === 'ok') expect(result.lossy).toBe(0);
+  });
+
+  it('accepts an older or equal version and an empty list', () => {
+    expect(okArmies(parseStoredEnvelope(envelope([], 1)))).toEqual([]);
+    expect(okArmies(parseStoredEnvelope(envelope([army()], ARMIES_SCHEMA_VERSION)))).toHaveLength(
+      1
+    );
+  });
+
+  it('reports a newer version without parsing anything', () => {
+    for (const version of [3, 99, 1_000_000]) {
+      expect(parseStoredEnvelope(envelope([army()], version))).toEqual({
+        status: 'newer',
+        schemaVersion: version,
+      });
+    }
+    // even when the rest of the record is something this build could not read
+    expect(parseStoredEnvelope(envelope({ shape: 'unknown' }, 99))).toEqual({
+      status: 'newer',
+      schemaVersion: 99,
+    });
+    expect(parseStoredEnvelope(JSON.stringify({ schemaVersion: 99 })).status).toBe('newer');
+  });
+
+  it('reports junk as unreadable', () => {
+    const junk: string[] = [
+      '',
+      'not json',
+      '{"schemaVersion": 2',
+      'null',
+      '[]',
+      '[1,2]',
+      '"armies"',
+      '42',
+      '{}',
+      JSON.stringify({ armies: [army()] }),
+      envelope([army()], '2'),
+      envelope([army()], 0),
+      envelope([army()], -3),
+      envelope([army()], 1.5),
+      envelope([army()], null),
+      envelope({ not: 'a list' }),
+      envelope('text'),
+      JSON.stringify({ schemaVersion: 2 }),
+    ];
+    for (const text of junk) {
+      const result: StoredEnvelopeResult = parseStoredEnvelope(text);
+      expect(result.status, text).toBe('unreadable');
+      if (result.status === 'unreadable') expect(result.warnings.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('drops and counts what it cannot use while keeping the rest', () => {
+    const result = parseStoredEnvelope(
+      envelope([army(), 'junk', army({ id: 'b', battleline: [unit(), {}] })])
+    );
+    expect(result.status).toBe('ok');
+    if (result.status !== 'ok') return;
+    expect(result.armies.map((a: StoredArmy) => a.id)).toEqual(['army-1', 'b']);
+    expect(result.armies[1].battleline).toHaveLength(1);
+    expect(result.lossy).toBe(2);
+    expect(result.warnings).toHaveLength(2);
+  });
+
+  it('passes the id function through', () => {
+    const result = parseStoredEnvelope(envelope([army({ id: undefined })]), assignArmyIds);
+    expect(okArmies(result)[0].id).toBe('legacy-0');
+  });
+
+  it('reads an already parsed value too', () => {
+    const value: StoredArmiesEnvelope = { schemaVersion: 2, armies: [] };
+    expect(readStoredEnvelope(value)).toMatchObject({ status: 'ok', armies: [], lossy: 0 });
+    expect(readStoredEnvelope(undefined).status).toBe('unreadable');
+  });
+
+  it('never throws on hostile text', () => {
+    const nasty: string[] = [
+      '{"schemaVersion":2,"armies":[{"armyName":"a","faction":"f","characters":[null,[],{"instanceId":{}}]}]}',
+      '{"schemaVersion":2,"armies":[{"__proto__":{"x":1},"armyName":"a","faction":"f"}]}',
+      '{"schemaVersion":2,"armies":[[[[]]]]}',
+    ];
+    for (const text of nasty) expect(() => parseStoredEnvelope(text)).not.toThrow();
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
+  });
+});
+
+describe('the sanitizer on what toStoredArmy writes', () => {
+  it('reads it back unchanged with no loss', () => {
+    const base = { ...army() } as unknown as Army;
+    const sheet = {
+      id: 'boyz',
+      name: 'Boyz',
+      faction: 'Orks',
+      role: 'TROOPS',
+      basePoints: 80,
+      stats: {
+        movement: 6,
+        toughness: 5,
+        save: '5+',
+        wounds: 1,
+        leadership: '7+',
+        objectiveControl: 2,
+      },
+      options: [{ id: 'o', name: 'O', points: 5 }],
+      weapons: [],
+      abilities: [],
+    } as unknown as Parameters<typeof createArmyUnit>[0];
+    const made = { ...createArmyUnit(sheet, ['o']), isWarlord: true, quantity: 2 };
+    const stored: StoredArmy = toStoredArmy({
+      ...base,
+      battleline: [made],
+      characters: [],
+      notes: 'x',
+    } as Army);
+    const text: string = JSON.stringify({ schemaVersion: 2, armies: [stored] });
+    const result = parseStoredEnvelope(text);
+    expect(okArmies(result)).toEqual([stored]);
+    if (result.status === 'ok') expect(result.lossy).toBe(0);
+    // and a single unit
+    const ctx: ShapeContext = newShapeContext();
+    expect(sanitizeStoredUnit(toStoredUnit(made), ctx)).toEqual(toStoredUnit(made));
+    expect(ctx.lossy).toBe(0);
+  });
+});
