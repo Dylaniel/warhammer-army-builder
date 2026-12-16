@@ -7,10 +7,13 @@ import {
   ARMIES_KEY,
   deleteLegacyArmies,
   finishRefusedMigration,
+  hasRetainedLegacyCopy,
   loadArmiesFromStorage,
   parseStoredArmies,
   saveArmiesToStorage,
+  retainedLegacyCopySize,
   serializeStoredArmies,
+  shouldReloadForStorageEvent,
   shouldReloadOnStorageEvent,
 } from './storedArmies';
 import type { LoadOutcome } from './storedArmies';
@@ -19,6 +22,7 @@ import { FakeStorage } from './fakeStorage';
 import { getStorageUsageNotice } from './storageUsage';
 import { parseAndValidateArmyJson, serializeArmy } from './armyIO';
 import { createArmyUnit } from './unitUtils';
+import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 
 /** The real faction files, as the app loads them, with no browser. */
 const real = createRosterLoader(
@@ -1105,6 +1109,150 @@ describe('shouldReloadOnStorageEvent', () => {
   it('ignores every other key', () => {
     expect(shouldReloadOnStorageEvent('theme', false)).toBe(false);
     expect(shouldReloadOnStorageEvent(`${ARMIES_BACKUP_PREFIX}-2026`, false)).toBe(false);
+  });
+});
+
+describe('shouldReloadForStorageEvent (reads armies-v2 itself)', () => {
+  it('follows shouldReloadOnStorageEvent with the real state of storage', () => {
+    const storage = newStorage();
+    expect(shouldReloadForStorageEvent(storage, ARMIES_KEY)).toBe(true);
+    expect(shouldReloadForStorageEvent(storage, ARMIES_V2_KEY)).toBe(true);
+    expect(shouldReloadForStorageEvent(storage, null)).toBe(true);
+    expect(shouldReloadForStorageEvent(storage, 'theme')).toBe(false);
+    storage.setItem(ARMIES_V2_KEY, '{}');
+    expect(shouldReloadForStorageEvent(storage, ARMIES_KEY)).toBe(false);
+    expect(shouldReloadForStorageEvent(storage, ARMIES_V2_KEY)).toBe(true);
+  });
+
+  it('does not reload when storage cannot be read', () => {
+    const blocked = newStorage();
+    blocked.getItem = () => {
+      throw new Error('blocked');
+    };
+    expect(shouldReloadForStorageEvent(blocked, ARMIES_V2_KEY)).toBe(false);
+    expect(shouldReloadForStorageEvent(blocked, null)).toBe(false);
+  });
+});
+
+describe('retained old copy, read from storage (not from the load result)', () => {
+  it('is true only when armies-v2 and armies both exist, and reports the old text size', () => {
+    const storage = newStorage();
+    expect(hasRetainedLegacyCopy(storage)).toBe(false);
+    storage.setItem(ARMIES_KEY, '[1,2,3]');
+    // armies alone is unmigrated data, not a kept copy
+    expect(hasRetainedLegacyCopy(storage)).toBe(false);
+    expect(retainedLegacyCopySize(storage)).toBeNull();
+    storage.setItem(ARMIES_V2_KEY, '{}');
+    expect(hasRetainedLegacyCopy(storage)).toBe(true);
+    expect(retainedLegacyCopySize(storage)).toBe(7);
+    deleteLegacyArmies(storage);
+    expect(hasRetainedLegacyCopy(storage)).toBe(false);
+  });
+
+  it('is false with only armies-v2, and when storage cannot be read', () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, '{}');
+    expect(hasRetainedLegacyCopy(storage)).toBe(false);
+    storage.setItem(ARMIES_KEY, 'x');
+    storage.getItem = () => {
+      throw new Error('blocked');
+    };
+    expect(hasRetainedLegacyCopy(storage)).toBe(false);
+  });
+
+  it('stays true on a later load (the migration notice was one-shot) until deleted', async () => {
+    const storage = seeded([
+      army({ battleline: [unit('ghost-squad', { name: 'Ghost Squad', faction: 'Orks' })] }),
+    ]);
+    const first = await loadArmiesFromStorage(storage, load);
+    expect(first.oldCopyKept).toBe(true);
+    expect(hasRetainedLegacyCopy(storage)).toBe(true);
+    const later = await loadArmiesFromStorage(storage, load);
+    expect(later.oldCopyKept).toBe(false); // the load result forgets it...
+    expect(hasRetainedLegacyCopy(storage)).toBe(true); // ...storage does not
+    expect(deleteLegacyArmies(storage)).toBeNull();
+    expect(hasRetainedLegacyCopy(storage)).toBe(false);
+  });
+
+  it('is false after a lossless migration removed the old copy', async () => {
+    const storage = seeded(await cleanLegacy());
+    await loadArmiesFromStorage(storage, load);
+    expect(hasRetainedLegacyCopy(storage)).toBe(false);
+  });
+});
+
+describe('an army that is over the points ceiling after repricing (task 6.19d)', () => {
+  const grunt = {
+    id: 'grunt',
+    name: 'grunt',
+    category: 'follower' as const,
+    stats,
+    minQuantity: 5,
+    maxQuantity: 10,
+    availableOptions: [],
+    equippedWargear: [],
+  };
+  // The datasheet as the data now has it: priced above the whole ceiling.
+  const dearSquad: Unit = {
+    id: 'dear-squad',
+    name: 'Dear Squad',
+    faction: 'Orks',
+    role: 'TROOPS',
+    basePoints: 5000,
+    stats,
+    options: [],
+    weapons: [],
+    abilities: [],
+    modelGroups: { grunt },
+    pointTiers: [{ composition: { grunt: 5 }, points: 5000 }],
+  };
+  const fixtureLoad = async (roster: string): Promise<Unit[]> => {
+    if (roster !== 'Orks') throw new Error(`no roster ${roster}`);
+    return [dearSquad];
+  };
+
+  it('loads unchanged, is not refused, and saves back to the same stored text', async () => {
+    const storage = newStorage();
+    const stored = JSON.stringify({
+      schemaVersion: 2,
+      armies: [
+        {
+          id: 'a1',
+          armyName: 'Repriced',
+          faction: 'Orks',
+          detachment: 'War Horde',
+          points: 2000,
+          characters: [],
+          battleline: [
+            { instanceId: 'u1', datasheetId: 'dear-squad', roster: 'Orks', name: 'Dear Squad' },
+          ],
+          dedicatedTransports: [],
+          otherDatasheets: [],
+          alliedUnits: [],
+        },
+      ],
+    });
+    storage.setItem(ARMIES_V2_KEY, stored);
+    // Settle into the app's own text once (as the first save of an older file would).
+    const first = await loadArmiesFromStorage(storage, fixtureLoad);
+    expect(saveArmiesToStorage(storage, first.armies)).toBeNull();
+    const text = storage.getItem(ARMIES_V2_KEY);
+    storage.writes.length = 0;
+
+    const outcome = await loadArmiesFromStorage(storage, fixtureLoad);
+    expect(outcome.armies).toHaveLength(1);
+    expect(getArmyTotalPoints(outcome.armies[0])).toBe(5000);
+    expect(getArmyTotalPoints(outcome.armies[0])).toBeGreaterThan(ARMY_POINTS_CEILING);
+    expect(outcome.notice).toBeNull();
+    expect(outcome.saveBlocked).toBe(false);
+    expect(outcome.saveError).toBeNull();
+    expect(outcome.armies[0].battleline[0].missingDatasheet).toBeUndefined();
+    expect(outcome.armies).toEqual(first.armies);
+
+    // Saving it back changes nothing: same text, no write.
+    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
+    expect(storage.writes).toEqual([]);
   });
 });
 

@@ -532,3 +532,37 @@ export const finishRefusedMigration = (storage: Storage, legacyText: string): bo
  */
 export const shouldReloadOnStorageEvent = (key: string | null, hasV2: boolean): boolean =>
   key === null || key === ARMIES_V2_KEY || (key === ARMIES_KEY && !hasV2);
+
+/**
+ * `shouldReloadOnStorageEvent` for a live `storage` event: reads whether `armies-v2` exists
+ * itself, so a component never touches the army keys. Returns false if storage can't be read.
+ */
+export const shouldReloadForStorageEvent = (storage: Storage, key: string | null): boolean => {
+  let hasV2: boolean;
+  try {
+    hasV2 = storage.getItem(ARMIES_V2_KEY) !== null;
+  } catch {
+    return false;
+  }
+  return shouldReloadOnStorageEvent(key, hasV2);
+};
+
+/**
+ * The size, in characters, of a legacy `armies` copy that is kept next to `armies-v2` (a lossy
+ * migration keeps it as a backup), or null when there is no such copy: `armies-v2` must exist
+ * too, since without it `armies` is just unmigrated data. Read from storage on every call, so
+ * it stays true after the migration notice is gone. Null when storage can't be read.
+ */
+export const retainedLegacyCopySize = (storage: Storage): number | null => {
+  try {
+    if (storage.getItem(ARMIES_V2_KEY) === null) return null;
+    const legacy = storage.getItem(ARMIES_KEY);
+    return legacy === null ? null : legacy.length;
+  } catch {
+    return null;
+  }
+};
+
+/** True when an old-format `armies` copy is kept next to `armies-v2` (see `retainedLegacyCopySize`). */
+export const hasRetainedLegacyCopy = (storage: Storage): boolean =>
+  retainedLegacyCopySize(storage) !== null;

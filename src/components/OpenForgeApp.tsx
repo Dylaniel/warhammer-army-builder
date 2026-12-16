@@ -14,11 +14,10 @@ import {
   deleteLegacyArmies,
   finishRefusedMigration,
   loadArmiesFromStorage,
-  shouldReloadOnStorageEvent,
+  shouldReloadForStorageEvent,
 } from '../utils/storedArmies';
-import { ARMIES_V2_KEY } from '../types/storedArmy';
 import { SaveTracker, runSave, trackerAfterLoad } from '../utils/saveOutcome';
-import { createLatestRequest } from '../utils/latestRequest';
+import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
 import { useTheme } from './ThemeContext';
 
@@ -46,6 +45,12 @@ export default function OpenForgeApp() {
   const [replaceToken, setReplaceToken] = useState(0);
   // Only the newest load may apply its result: loads are async, so a slow older one can finish late.
   const latestLoad = useRef(createLatestRequest()).current;
+  // True while a reload started by another tab's change is in flight. The save effect waits, so
+  // an edit made here cannot be written over what the other tab just saved, only to be replaced
+  // on screen when the reload applies. State (the effect must re-run when it clears); the tracker
+  // keeps it true while any reload is pending, so a superseded one cannot clear it early or leave it stuck.
+  const [reloading, setReloading] = useState(false);
+  const pendingReloads = useRef(createPendingTracker()).current;
   // The first load, shared when StrictMode runs the mount effect twice (one migration, one notice).
   const firstLoad = useRef<Promise<LoadOutcome> | null>(null);
   // Text of the old `armies` copy still to remove once a later save has written `armies-v2`.
@@ -97,30 +102,33 @@ export default function OpenForgeApp() {
     if (storage === null) return;
     const onStorage = (event: StorageEvent) => {
       if (event.storageArea !== storage) return;
-      let hasV2 = false;
-      try {
-        hasV2 = storage.getItem(ARMIES_V2_KEY) !== null;
-      } catch {
-        return;
-      }
-      if (!shouldReloadOnStorageEvent(event.key, hasV2)) return;
+      if (!shouldReloadForStorageEvent(storage, event.key)) return;
       const request = latestLoad.next();
-      void loadArmiesFromStorage(storage).then((outcome) => {
-        if (!latestLoad.isLatest(request)) return;
-        applyLoaded(outcome);
-        setReplaceToken((n) => n + 1);
-      });
+      pendingReloads.begin();
+      setReloading(true);
+      // One settle path for applied, dropped and failed loads. The state updates share a tick,
+      // so the save effect sees the new armies and the cleared flag together.
+      const settle = (outcome: LoadOutcome | null) => {
+        pendingReloads.end();
+        if (outcome !== null && latestLoad.isLatest(request)) {
+          applyLoaded(outcome);
+          setReplaceToken((n) => n + 1);
+        }
+        setReloading(pendingReloads.isPending());
+      };
+      void loadArmiesFromStorage(storage).then(settle, () => settle(null));
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [applyLoaded, latestLoad]);
+  }, [applyLoaded, latestLoad, pendingReloads]);
 
   // Save armies whenever they change (`runSave` decides the outcome). If the browser refuses
   // the write (storage full or blocked), the change is undone so the screen matches what is
   // saved, and the user is warned. Never saves while unreadable stored data could not be
-  // backed up. The effect re-runs after a revert and then writes nothing (see `runSave`).
+  // backed up, or while another tab's change is being reloaded (it runs again once that clears).
+  // The effect re-runs after a revert and then writes nothing (see `runSave`).
   useEffect(() => {
-    if (!isLoaded || saveBlocked || typeof window === 'undefined') return;
+    if (!isLoaded || saveBlocked || reloading || typeof window === 'undefined') return;
     const storage = getBrowserStorage(window);
     if (storage === null) return;
     const step = runSave(storage, armies, tracker.current);
@@ -138,7 +146,7 @@ export default function OpenForgeApp() {
       if (step.usageNotice === null) dismissedUsage.current = null;
       setUsageNotice(step.usageNotice === dismissedUsage.current ? null : step.usageNotice);
     }
-  }, [armies, isLoaded, saveBlocked]);
+  }, [armies, isLoaded, saveBlocked, reloading]);
 
   const handleDeleteOldCopy = () => {
     const storage = typeof window === 'undefined' ? null : getBrowserStorage(window);

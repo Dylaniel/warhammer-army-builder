@@ -25,3 +25,29 @@ export const createLatestRequest = (): LatestRequest => {
     },
   };
 };
+
+/**
+ * Counts async operations still in flight, so a flag such as "reloading" stays true while any
+ * is pending: a superseded one that settles must not clear it while a newer one still runs.
+ */
+export interface PendingTracker {
+  /** An operation starts. */
+  begin: () => void;
+  /** An operation settles (applied, dropped or failed). Never goes below zero. */
+  end: () => void;
+  /** True while at least one operation has begun and not yet ended. */
+  isPending: () => boolean;
+}
+
+export const createPendingTracker = (): PendingTracker => {
+  let count = 0;
+  return {
+    begin: (): void => {
+      count += 1;
+    },
+    end: (): void => {
+      count = Math.max(0, count - 1);
+    },
+    isPending: (): boolean => count > 0,
+  };
+};

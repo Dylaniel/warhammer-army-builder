@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLatestRequest } from './latestRequest';
+import { createLatestRequest, createPendingTracker } from './latestRequest';
 
 describe('createLatestRequest', () => {
   it('numbers requests, and only the newest is latest', () => {
@@ -34,5 +34,33 @@ describe('createLatestRequest', () => {
     };
     await Promise.all([run('older but slow', 30), run('newer and quick', 1)]);
     expect(applied).toEqual(['newer and quick']);
+  });
+});
+
+describe('createPendingTracker', () => {
+  it('is pending from begin until the matching end', () => {
+    const pending = createPendingTracker();
+    expect(pending.isPending()).toBe(false);
+    pending.begin();
+    expect(pending.isPending()).toBe(true);
+    pending.end();
+    expect(pending.isPending()).toBe(false);
+  });
+
+  it('stays pending while a newer operation runs, when an older, superseded one settles', () => {
+    const pending = createPendingTracker();
+    pending.begin(); // reload A
+    pending.begin(); // reload B supersedes A
+    pending.end(); // A settles (dropped)
+    expect(pending.isPending()).toBe(true);
+    pending.end(); // B settles (applied)
+    expect(pending.isPending()).toBe(false);
+  });
+
+  it('never goes below zero, so one stray end cannot hide a later operation', () => {
+    const pending = createPendingTracker();
+    pending.end();
+    pending.begin();
+    expect(pending.isPending()).toBe(true);
   });
 });
