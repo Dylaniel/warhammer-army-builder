@@ -59,7 +59,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Order of work (owner-approved 2026-12-15)
 
-~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 and 7.10 fit in alongside (batch 2: 6.19a and 7.10). From 7.11 on, each task's brief includes its tests.
+~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. From 7.11 on, each task's brief includes its tests.
 
 ## Waiting on the owner
 
@@ -89,6 +89,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - **From 6.9a QA (read before designing):** choose the widget per wargear group, not per model count: 80 single-model groups are "pick N" choices (Wraithknight secondary weapons 0–2, Telemon arms 2–2) that need a counter even though the model group is one model; only 9 have every option capped at 1. Sternguard's real choices are mostly *model-group quantities* (Bolt Rifle vs Combi-weapon veterans, 0–9 each, plus a 0–1 Special Weapon veteran), so the "counter per option" the owner chose maps onto those model-group counts; nothing in the data ties them to the 5–10 unit size except `pointTiers`, so the UI must keep the total. The data doesn't express BSData modifiers: the second Special Weapon veteran at 10 models, the sergeant losing the melee option once a combi-weapon is chosen. Wargear selections must be stored per unit, which makes 6.19 more pressing.
 
 - [ ] **6.18 Army list polish** *(minor; follow-ups from 6.16 review and QA)*
+  - **Theme (from 7.10, 2026-12-16):** `ArmyHeaderCard.tsx` (~14) has `bg-gray-800 dark:bg-gray-800 bg-gray-100` and white text, so it stays dark in light mode; fix it as `ArmyCard` was. `Header.tsx` and the app shell pick classes with `useTheme()` because the `dark` class is set on `<html>` by an effect after first paint; setting it before paint (an init script in `layout.tsx`) would let them use `dark:` variants.
   - **Stable army ids** *(moved to 6.19b)*: the army detail view still tracks the army by list position. 6.16 closes it (and any open Edit modal) whenever another tab writes, so no edit can land on the wrong army, but that also closes them when another tab changed some other army. Give each army a stable id (assigned on load, kept on save and export) and track the detail view and Edit modal by id; then only close them when their own army changes.
   - `OpenForgeApp.tsx` has two `eslint-disable-next-line react-hooks/exhaustive-deps` comments (the load and storage-listener effects). They hide no bug today; refactor them away (`useCallback` or a ref).
   - Notices never expire: a stale "changed elsewhere" notice stays until dismissed.
@@ -122,19 +123,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
     - `map <files>`: which docs cover each changed file (folder README, rules, docs naming it or its exports);
     - `sizes`: docs over their size target.
   - A shell prototype of `refs` from the 2026-12-14 audit worked but was noisy on relative paths.
-- [/] **7.10 Code comments and small gaps found by the doc audit** *(review; batch 2, on `task-7.10-small-gaps`, briefed 2026-12-15; every item re-verified on `main` at `c14da43`, including the `localStorage` access)*
-  - **Verified 2026-12-15** by the orchestrator against `main`: every item below holds. `ArmyCard` (`OpenForgeTab.tsx` ~24) has `bg-gray-800 dark:bg-gray-800 bg-gray-100`; no conflicting colour classes were found in the modals, so that part is unconfirmed. Re-check the `armyIO.ts` comment and import points items after 6.20 and 6.21 merge, since both touch those areas.
-  - Stale comments:
-    - `scripts/parse-bsdata.ts` header still calls `factions-v3/` a staging folder that the app doesn't use;
-    - the `armyIO.ts` header points to a QuotaExceededError guard in `OpenForgeApp.tsx` that now lives in `saveArmiesToStorage`;
-    - the `resolveModelGroupPoints` comment says it takes the cheapest tier at or above the total, but equal totals keep data order.
-  - Import accepts an army `points` of 0 or below with only a warning, while storage load defaults a negative value to 0 (with a backup and notice on the next load). Import should apply the same rule as load.
-  - Import keeps a negative unit `basePoints` (`sanitizeUnit` in `armyIO.ts` checks only `isFiniteNumber`; found by the 7.11b test review, probe: `-50` stays `-50`). Display is safe (`getSafeUnitPoints` falls back to 0), but a unit without tiers prices negative. Apply the `>= 0` rule of `toFinitePoints`, and check what load does with the same value (`normalizeStoredUnit` doesn't touch `basePoints`). Ship a test in `armyIO.test.ts`. While there, make two rejection tests check the error message, not only `ok === false`: "rejects wrong-typed top-level fields" and "rejects a non-finite army points value" (7.11b re-review, low).
-  - **Confirmed by 7.11:** a unit whose `pointTiers` has a tier with `composition: null` throws `TypeError` in `getUnitModelCeiling`, `resolveModelGroupPoints` (unguarded `Object.values(tier.composition)`) and `applyModelGroupDelta`; `normalizeModelGroupComposition` doesn't (`getSmallestTier` skips bad tiers). Reachable by hand-editing stored data (load keeps such units; see 6.18). Guard them, and turn the three `it.todo` entries in `src/utils/unitUtils.test.ts` into real tests.
-  - **From 6.21 review and QA (2026-12-15):** the `unitUtils.ts` comment (~527) still says "no upper bound: the `Max Point Tester` fixture is 200,000 points"; the ceiling banner (`ceilingError` in `ArmyDetailTab`) isn't cleared by `handleDeleteUnit` or `handleMakeWarlord`, so it can describe a change that no longer applies. (A burst of clicks in one tick is refused without a banner; no breach, leave it.)
-  - **From 6.20 review (2026-12-15):** the comment above `ESTIMATED_STORAGE_LIMIT_CHARS` in `storageUsage.ts` says "5 MiB of UTF-16 text, about 5.24M characters"; 5 MiB of UTF-16 bytes is about 2.6M characters. Reword it to the character figure, as an estimate that varies by browser; the constant stays.
-  - **Unverified, check before briefing:** `OpenForgeApp.tsx` reads the `localStorage` global outside any `try`; a browser that blocks storage (all cookies blocked) throws on that access, which would crash startup.
-  - UI rules: `Header` picks classes with `useTheme()` instead of `dark:` variants, and `ArmyCard` stacks conflicting colour classes. Fix only where it's a small change.
 ---
 
 ## Parking Lot

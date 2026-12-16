@@ -37,6 +37,7 @@
 | 7.6 Lint warnings fail CI | `fbd244c` | Review APPROVE (Haiku); CI green on the branch tip (run 49107306793); orchestrator re-ran tsc and lint with `--max-warnings 0` on the merge. |
 | 7.7 Agent skills | `936fe91` (with 7.7a `7d7c720`, 7.7b `1a27a4b`) | Docs-only skills committed directly; the three script skills each reviewed (7.7b and 7.7c REQUEST_CHANGES, fixed, re-review APPROVE; 7.7a APPROVE), CI green; wiring probed with fresh agents of each role. |
 | 7.8 Parser docs next to the parser | docs only, 2026-12-15 | Orchestrator; every function named in `scripts/README.md` checked to exist in `parse-bsdata.ts`; READMEs 71 and 79 lines; no code, so no review or QA. |
+| 7.10 Code comments and small gaps found by the doc audit | `f8ec99c` | Review APPROVE (Sonnet; prices and model ceilings identical on all 1,653 units, 10,562 comparisons); in-app checks by a Haiku tester and the orchestrator (card colours both themes, negative-points import, banner clears on delete and Make Warlord, theme toggle); CI green on `0d17053`. |
 | 7.11 Unit tests with Vitest | `9104259` | Review APPROVE (Sonnet; 3 low findings accepted; mutation checks failed a test in each of the three modules); first CI run failed at `npm ci` (Vitest's `@types/node` peer), fixed by raising `@types/node` to `^22`; QA not required; CI green on `fd20177`. |
 | 7.11b Strengthen the 7.11 tests | `4087303` | Full-read review REQUEST_CHANGES (Haiku: 4 medium, 7 low), fixed (Haiku), re-review APPROVE (Haiku; mutations on `isSafeKey`, each key guard and `newBackupKey` each failed a test; 1 low routed to 7.10); QA not required; CI green on `68d4083`. |
 
@@ -327,6 +328,12 @@
   - `src/data/README.md` was both the data's description and the parser's manual. Split: a new `scripts/README.md` (pipeline steps and the functions doing them, what the parser models and doesn't, `--validate`, `data-audit` checks, tests) and the data README (files, unit and wargear shape, chapter rosters, gotchas, the wargear gaps for 6.9b under Known data issues). `scripts/CLAUDE.md` imports both.
   - Recorded a fact the next parser task needs: `parse-bsdata.ts` exports nothing and runs a full parse when loaded, so tests require moving the touched helpers into a side-effect-free module first, with `repro-check.mjs` proving identical output.
   - Docs: `scripts/README.md` (new), `scripts/CLAUDE.md`, `src/data/README.md`, root `README.md`.
+
+- [x] **7.10 Code comments and small gaps found by the doc audit** *(verified 2026-12-15; merged 2026-12-16)*
+  - Stale comments fixed. Malformed point tiers are skipped (`getUsableTiers`), so `composition: null` no longer crashes pricing. Import turns a negative army `points` into 0 with a warning and a negative or non-finite unit `basePoints` into 0. The 6.21 ceiling banner clears on delete and Make Warlord. Blocked storage no longer crashes startup (`src/utils/browserStorage.ts`, `getBrowserStorage`). `ArmyCard` is light in light mode.
+  - Tests: three todos made real plus extras in `unitUtils.test.ts`, `armyIO.test.ts` additions, `browserStorage.test.ts` (213 tests).
+  - Not done, to 6.18: `Header.tsx` keeps its `useTheme()` ternary (the `dark` class is set by an effect after first paint, so `dark:` variants would flash a light header); `ArmyHeaderCard.tsx` still has conflicting colour classes and stays dark in light mode.
+  - Docs: `.claude/rules/army-import.md` and `persistence.md` updated after merge; READMEs on the branch.
 
 - [x] **7.11 Unit tests with Vitest** *(owner decisions 2026-12-14 and 2026-12-15; merged 2026-12-15)*
   - Vitest 5 (`vitest.config.mts`, `npm test` = `vitest run`), a CI Test step between lint and build, and `npm test` in `of-git.mjs merge`'s default checks. First tests, next to the code: `storedArmies.test.ts` (parse, load and save with a fake `Storage`, backups, quota, `theme` untouched), `unitUtils.test.ts` (tier pricing incl. a real Intercessor Squad, minimum size, ceiling, counter bounds) and `armyIO.test.ts` (rejection, size cap before parsing, round trip, hostile input): 84 tests plus 3 `it.todo`.

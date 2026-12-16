@@ -4,6 +4,7 @@ paths:
   - "src/utils/unitNormalize.ts"
   - "src/utils/armyUnitIds.ts"
   - "src/utils/saveOutcome.ts"
+  - "src/utils/browserStorage.ts"
   - "src/utils/storageUsage.ts"
   - "src/utils/subFactions.ts"
   - "src/components/OpenForgeApp.tsx"
@@ -20,7 +21,7 @@ Saved armies are the user's data. A load or save bug can destroy it. Task 6.19 w
 
 - **Keys.** Armies are `localStorage['armies']` (`ARMIES_KEY`). The `theme` key belongs to `ThemeContext` alone. Backups use keys starting `armies-unreadable-backup` (`ARMIES_BACKUP_PREFIX`).
 - **One gateway.** Read and write armies only through `loadArmiesFromStorage` and `saveArmiesToStorage`. Never call `localStorage` for armies in a component.
-- **SSR guard.** Wrap every `localStorage` use in `typeof window !== 'undefined'` inside an effect (`OpenForgeApp`, `ThemeContext`).
+- **SSR guard and blocked storage.** Use storage only inside an effect, behind `typeof window !== 'undefined'`, and get it with `getBrowserStorage(window)` (`src/utils/browserStorage.ts`), never the bare `localStorage` global: a browser that blocks storage throws on reading the global. `null` means unavailable: `OpenForgeApp` shows `STORAGE_UNAVAILABLE_NOTICE`, sets `saveBlocked` and skips the `storage` listener; `ThemeContext` keeps the default theme (task 7.10).
 - **Load before save.** The save effect in `OpenForgeApp` waits for `isLoaded`, which must stay state, not a ref (task 6.14: the initial `[]` overwrote stored data). Set it in the load effect, right after `applyLoaded`.
 - **Back up before any lossy change.** `loadArmiesFromStorage` copies the raw text to a new backup key before the trimmed list can be saved, and shows `notice`. Lossy means dropped or defaulted data (`noteLoss` in `storedArmies.ts`). Never overwrite a backup; an identical one is reused (`findBackupKey`, `newBackupKey`).
 - **Lossless repairs stay silent** (task 6.16): legacy chapter migration (`migrateLegacyArmy`), re-id'd duplicates (`ensureUniqueUnitIds`), raised counts and recalculated prices (`normalizeStoredUnit`). Do not count these with `noteLoss`; no backup, no notice.
