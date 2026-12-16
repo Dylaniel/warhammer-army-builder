@@ -13,7 +13,7 @@ export interface LoadedArmies {
   /**
    * Number of stored items that were dropped or replaced with defaults while reading a
    * readable list (information lost if the trimmed list is saved over the stored text).
-   * Lossless clean-ups (legacy chapter migration, re-id'd duplicate unit ids) don't count.
+   * Lossless clean-ups (legacy chapter migration, re-id'd duplicate unit ids, army ids) don't count.
    */
   lossy: number;
   warnings: string[];
@@ -86,9 +86,48 @@ const normalizeArmyUnits = (army: Army, label: string): Army => {
   return recomposed + repriced > 0 ? { ...army, ...fixed } : army;
 };
 
+/** True when a stored entry has the minimum shape of an army (a record with a name and faction). */
+const isArmyLike = (
+  entry: unknown
+): entry is Record<string, unknown> & { armyName: string; faction: string } =>
+  isRecord(entry) && typeof entry.armyName === 'string' && typeof entry.faction === 'string';
+
+const isUsableArmyId = (value: unknown): value is string =>
+  typeof value === 'string' && value.trim() !== '';
+
+/**
+ * One id per stored entry (task 6.19b). A usable id (a non-blank string) that no earlier army
+ * uses is kept exactly. Anything else (missing, not a string, blank, or already taken) becomes
+ * `legacy-<index>`, or `legacy-<index>-2`, `-3`... if that is taken too. This depends only on
+ * the stored text, so two tabs loading the same data agree and never rewrite each other's ids.
+ * Ids that stay valid are reserved first, so a repair never takes one that a later army keeps.
+ * Entries that will be dropped neither claim an id nor are given one.
+ */
+const assignArmyIds = (entries: unknown[]): (string | null)[] => {
+  const taken = new Set<string>();
+  const keeps: boolean[] = entries.map((entry) => {
+    if (!isArmyLike(entry) || !isUsableArmyId(entry.id) || taken.has(entry.id)) return false;
+    taken.add(entry.id);
+    return true;
+  });
+  return entries.map((entry, index) => {
+    if (!isArmyLike(entry)) return null;
+    if (keeps[index]) return entry.id as string;
+    let id = `legacy-${index}`;
+    for (let n = 2; taken.has(id); n++) id = `legacy-${index}-${n}`;
+    taken.add(id);
+    return id;
+  });
+};
+
 /** Builds a clean army from a stored entry, or null if it has no usable shape. */
-const sanitizeArmy = (entry: unknown, index: number, ctx: ReadContext): Army | null => {
-  if (!isRecord(entry) || typeof entry.armyName !== 'string' || typeof entry.faction !== 'string') {
+const sanitizeArmy = (
+  entry: unknown,
+  index: number,
+  id: string | null,
+  ctx: ReadContext
+): Army | null => {
+  if (!isArmyLike(entry) || id === null) {
     noteLoss(ctx, `Stored army #${index + 1} is malformed and was dropped.`);
     return null;
   }
@@ -101,6 +140,7 @@ const sanitizeArmy = (entry: unknown, index: number, ctx: ReadContext): Army | n
   }
   const base: Army = {
     ...extra,
+    id,
     armyName: entry.armyName,
     faction: entry.faction,
     detachment: typeof entry.detachment === 'string' ? entry.detachment : '',
@@ -147,8 +187,9 @@ export const parseStoredArmies = (raw: string | null): LoadedArmies => {
   }
   const ctx: ReadContext = { warnings: [], lossy: 0 };
   const armies: Army[] = [];
+  const ids = assignArmyIds(parsed);
   parsed.forEach((entry, index) => {
-    const army = sanitizeArmy(entry, index, ctx);
+    const army = sanitizeArmy(entry, index, ids[index], ctx);
     if (army !== null) armies.push(army);
   });
   return { armies, unreadable: false, lossy: ctx.lossy, warnings: ctx.warnings };

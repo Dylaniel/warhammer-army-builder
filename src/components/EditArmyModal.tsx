@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Army } from '../types/army';
 import FactionSelects from './FactionSelects';
 import { getArmyFormError } from '../utils/armyForm';
@@ -12,6 +12,9 @@ interface EditArmyModalProps {
   army: Army;
 }
 
+// Form state is seeded from `army` once, on mount. Parents mount this per open and
+// key it on army.id, so a cross-tab reload (new army object, same record) keeps the
+// typed text, while opening on another army or reopening starts from stored values.
 export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditArmyModalProps) {
   const [formData, setFormData] = useState({
     armyName: army.armyName,
@@ -22,17 +25,6 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
   });
 
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setError(null);
-    setFormData({
-      armyName: army.armyName,
-      faction: army.faction,
-      subFaction: army.subFaction,
-      detachment: army.detachment,
-      points: army.points,
-    });
-  }, [army]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

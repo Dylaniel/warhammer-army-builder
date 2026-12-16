@@ -9,6 +9,7 @@ import ArmyDetailTab from './ArmyDetailTab';
 import EditArmyModal from './EditArmyModal';
 import DismissibleNotice from './DismissibleNotice';
 import { calculateArmyPoints } from '../utils/unitUtils';
+import { withNewArmyId } from '../utils/armyId';
 
 interface OpenForgeTabProps {
   armies: Army[];
@@ -93,10 +94,10 @@ function ArmyCard({
 export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenForgeTabProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const {
-    viewingArmyIndex,
-    setViewingArmyIndex,
-    editingArmy,
-    setEditingArmy,
+    viewingArmyId,
+    setViewingArmyId,
+    editingArmyId,
+    setEditingArmyId,
     notice: editNotice,
     setNotice: setEditNotice,
   } = useArmyViewState(armies, replaceToken);
@@ -119,29 +120,36 @@ export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenFo
       // a concurrent update (e.g. a Delete Army click landing in the same
       // tick) isn't silently overwritten. See the same fix in
       // `onArmyUpdate` below and in `ArmyDetailTab.tsx:22-28`.
+      // Every created or imported army gets a fresh id here (`withNewArmyId`), whatever the
+      // form data carries.
+      const created = withNewArmyId(formData);
       setArmies((prevArmies) =>
-        prevArmies.length < MAX_ARMIES ? [...prevArmies, formData] : prevArmies
+        prevArmies.length < MAX_ARMIES ? [...prevArmies, created] : prevArmies
       );
       setIsModalOpen(false);
     }
   };
 
-  if (viewingArmyIndex !== null && armies[viewingArmyIndex]) {
+  const viewingArmy =
+    viewingArmyId === null ? undefined : armies.find((army) => army.id === viewingArmyId);
+  const editingArmy =
+    editingArmyId === null ? undefined : armies.find((army) => army.id === editingArmyId);
+
+  if (viewingArmyId !== null && viewingArmy !== undefined) {
     return (
       <ArmyDetailTab
-        army={armies[viewingArmyIndex]}
-        onBack={() => setViewingArmyIndex(null)}
+        army={viewingArmy}
+        onBack={() => setViewingArmyId(null)}
         onArmyUpdate={(update) => {
           // Resolve against the latest committed `armies` state (the
           // functional form of setArmies), not the `armies` prop closed
           // over at render time — otherwise N rapid updates collapse into
           // 1 because each one is computed from the same stale snapshot.
           setArmies((prevArmies) => {
-            const prevArmy = prevArmies[viewingArmyIndex];
+            const prevArmy = prevArmies.find((a) => a.id === viewingArmyId);
             if (!prevArmy) return prevArmies;
-            const updatedArmies = [...prevArmies];
-            updatedArmies[viewingArmyIndex] = update(prevArmy);
-            return updatedArmies;
+            const updated = update(prevArmy);
+            return prevArmies.map((a) => (a === prevArmy ? updated : a));
           });
         }}
       />
@@ -175,40 +183,36 @@ export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenFo
       )}
 
       <div>
-        {[...armies].reverse().map((army, index) => {
-          // Reverse index to match delete logic
-          const realIndex = armies.length - 1 - index;
-          return (
-            <ArmyCard
-              key={index}
-              army={army}
-              // Resolve against the army this card renders (object identity),
-              // not a render-time index, so several updates queued in one tick
-              // each hit their own army.
-              onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a !== army))}
-              onView={() => {
-                setEditingArmy(null);
-                setViewingArmyIndex(realIndex);
-              }}
-              onEdit={() => setEditingArmy(army)}
-            />
-          );
-        })}
+        {[...armies].reverse().map((army) => (
+          <ArmyCard
+            key={army.id}
+            army={army}
+            // Resolve against the army this card renders by its id, not a render-time
+            // index, so several updates queued in one tick each hit their own army.
+            onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a.id !== army.id))}
+            onView={() => {
+              setEditingArmyId(null);
+              setViewingArmyId(army.id);
+            }}
+            onEdit={() => setEditingArmyId(army.id)}
+          />
+        ))}
       </div>
 
-      {editingArmy !== null && armies.includes(editingArmy) && (
+      {editingArmyId !== null && editingArmy !== undefined && (
         <EditArmyModal
+          key={editingArmy.id}
           isOpen={true}
-          onClose={() => setEditingArmy(null)}
+          onClose={() => setEditingArmyId(null)}
           onSubmit={(updatedData) => {
             // Functional updater, same reasoning as handleCreateArmy/onDelete
-            // above. Replace only the entry that is the army this modal was
-            // opened for (object identity); if it is gone, change nothing.
-            const editedArmy = editingArmy;
+            // above. Replace only the entry with the id this modal was opened for
+            // (the id is kept: the form data has none); if it is gone, change nothing.
+            const editedId = editingArmyId;
             setArmies((prevArmies) =>
-              prevArmies.map((a) => (a === editedArmy ? { ...a, ...updatedData } : a))
+              prevArmies.map((a) => (a.id === editedId ? { ...a, ...updatedData, id: a.id } : a))
             );
-            setEditingArmy(null);
+            setEditingArmyId(null);
           }}
           army={editingArmy}
         />
