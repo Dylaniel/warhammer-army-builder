@@ -435,7 +435,11 @@ export const buildWargear = (
         const name = attr(entries[i], 'name');
         if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
         if (classifyContainerEntry(index, entries[i]) !== 'option') continue;
-        const optionId = uniqueId(slug(groupName + '-' + name), usedOptionIds);
+        // The id is the item's own slug, not prefixed with the container's name
+        // (`hunter-killer-missile`, not `wargear-hunter-killer-missile`). When another option
+        // of this model group already has it, the container's name goes back in front.
+        const bareId = slug(name);
+        const optionId = uniqueId(usedOptionIds.has(bareId) ? slug(groupName + '-' + name) : bareId, usedOptionIds);
         const bounds = entryBoundsOf(index, entries[i]);
         const choiceGroup: WargearChoiceGroup = {
           id: uniqueId(optionId, usedGroupIds),

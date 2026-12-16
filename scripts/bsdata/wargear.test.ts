@@ -193,3 +193,64 @@ describe('buildWargear: a default matched by name', () => {
     expect(diagnostics.unusableDefaults).toHaveLength(1);
   });
 });
+
+describe('buildWargear: ids of optional additions from a container group', () => {
+  const addition = (id: string, name: string): string =>
+    '<entryLink id="' + id + '" name="' + name + '" type="selectionEntry" targetId="t-' + id + '">' + limits(undefined, 1) + '</entryLink>';
+  const target = (id: string, name: string): string => upgrade('t-' + id, name);
+  /** A model with uncapped container groups, each holding the given optional additions. */
+  const modelWithContainers = (containers: { name: string; items: [string, string][] }[]): string =>
+    '<sharedSelectionEntries>' +
+    containers.map((c) => c.items.map(([id, name]) => target(id, name)).join('')).join('') +
+    '</sharedSelectionEntries>' +
+    '<selectionEntry type="model" id="m" name="Vehicle"><selectionEntryGroups>' +
+    containers
+      .map(
+        (c, n) =>
+          '<selectionEntryGroup id="container-' + String(n) + '" name="' + c.name + '"><entryLinks>' +
+          c.items.map(([id, name]) => addition(id, name)).join('') +
+          '</entryLinks></selectionEntryGroup>'
+      )
+      .join('') +
+    '</selectionEntryGroups></selectionEntry>';
+
+  it('drops the container name from the id', () => {
+    const { result } = build(modelWithContainers([{ name: 'Wargear Options', items: [['a', 'Hunter-killer missile']] }]), 'm');
+    expect(result.options).toHaveLength(1);
+    expect(result.options[0].id).toBe('hunter-killer-missile');
+    expect(result.groups[0].id).toBe('hunter-killer-missile');
+    expect(result.options[0].groupId).toBe(result.groups[0].id);
+    // The description is text for people and keeps the container.
+    expect(result.options[0].description).toBe('Wargear Options: Hunter-killer missile');
+  });
+
+  it('keeps ids unique when two containers offer the same item', () => {
+    const { result } = build(
+      modelWithContainers([
+        { name: 'Wargear', items: [['a', 'Storm bolter']] },
+        { name: 'Wargear Options', items: [['b', 'Storm bolter']] },
+      ]),
+      'm'
+    );
+    const optionIds = result.options.map((o) => o.id);
+    const groupIds = result.groups.map((gr) => gr.id);
+    expect(optionIds).toEqual(['storm-bolter', 'wargear-options-storm-bolter']);
+    expect(new Set(optionIds).size).toBe(2);
+    expect(new Set(groupIds).size).toBe(2);
+    result.options.forEach((o, i) => expect(o.groupId).toBe(result.groups[i].id));
+  });
+
+  it('keeps ids unique when the prefixed form is also taken', () => {
+    const { result } = build(
+      modelWithContainers([
+        { name: 'Wargear', items: [['a', 'Smoke launcher'], ['b', 'Smoke launcher']] },
+        { name: 'Wargear', items: [['c', 'Smoke launcher']] },
+      ]),
+      'm'
+    );
+    const optionIds = result.options.map((o) => o.id);
+    expect(optionIds).toHaveLength(3);
+    expect(new Set(optionIds).size).toBe(3);
+    expect(optionIds[0]).toBe('smoke-launcher');
+  });
+});
