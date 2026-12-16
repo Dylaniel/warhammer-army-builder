@@ -40,9 +40,19 @@ export default function ArmyUnitRow({
             </span>
           )}
         </div>
-        <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-          {describeUnitComposition(unit)}
-        </div>
+        {unit.missingDatasheet === true ? (
+          // A stand-in for a datasheet that is not available: its stored choices are kept, but it
+          // has no composition to describe and no price.
+          <div className="mt-1">
+            <span className="px-1.5 py-0.5 bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100 text-[10px] font-bold rounded">
+              Datasheet unavailable; not counted in points
+            </span>
+          </div>
+        ) : (
+          <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            {describeUnitComposition(unit)}
+          </div>
+        )}
       </div>
       <div className="flex items-center">
         <span className="text-sm font-bold text-gray-700 dark:text-gray-200 mr-3">
