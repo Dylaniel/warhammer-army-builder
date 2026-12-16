@@ -1376,25 +1376,25 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-gloom-prism",
+            "id": "gloom-prism",
             "description": "Wargear: Gloom prism",
             "exclusiveWith": [],
             "name": "Gloom prism",
-            "groupId": "wargear-gloom-prism"
+            "groupId": "gloom-prism"
           },
           {
-            "id": "wargear-fabricator-claw-array",
+            "id": "fabricator-claw-array",
             "description": "Wargear: Fabricator claw array",
             "exclusiveWith": [],
             "name": "Fabricator claw array",
-            "groupId": "wargear-fabricator-claw-array"
+            "groupId": "fabricator-claw-array"
           },
           {
-            "id": "wargear-two-particle-beamers",
+            "id": "two-particle-beamers",
             "description": "Wargear: Two particle beamers",
             "exclusiveWith": [],
             "name": "Two particle beamers",
-            "groupId": "wargear-two-particle-beamers"
+            "groupId": "two-particle-beamers"
           }
         ],
         "equippedWargear": [
@@ -1402,21 +1402,21 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-gloom-prism",
+            "id": "gloom-prism",
             "name": "Gloom prism",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-fabricator-claw-array",
+            "id": "fabricator-claw-array",
             "name": "Fabricator claw array",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-two-particle-beamers",
+            "id": "two-particle-beamers",
             "name": "Two particle beamers",
             "min": 0,
             "max": 1,
@@ -2472,11 +2472,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-resurrection-orb",
+            "id": "resurrection-orb",
             "description": "Wargear: Resurrection orb",
             "exclusiveWith": [],
             "name": "Resurrection orb",
-            "groupId": "wargear-resurrection-orb"
+            "groupId": "resurrection-orb"
           },
           {
             "id": "main-weapon-gauss-cannon",
@@ -2521,7 +2521,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-resurrection-orb",
+            "id": "resurrection-orb",
             "name": "Resurrection orb",
             "min": 0,
             "max": 1,
@@ -6916,11 +6916,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-resurrection-orb",
+            "id": "resurrection-orb",
             "description": "Wargear: Resurrection orb",
             "exclusiveWith": [],
             "name": "Resurrection orb",
-            "groupId": "wargear-resurrection-orb"
+            "groupId": "resurrection-orb"
           },
           {
             "id": "weapon-lords-blade",
@@ -6946,7 +6946,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-resurrection-orb",
+            "id": "resurrection-orb",
             "name": "Resurrection orb",
             "min": 0,
             "max": 1,
@@ -8502,11 +8502,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-resurrection-orb",
+            "id": "resurrection-orb",
             "description": "Wargear: Resurrection orb",
             "exclusiveWith": [],
             "name": "Resurrection orb",
-            "groupId": "wargear-resurrection-orb"
+            "groupId": "resurrection-orb"
           },
           {
             "id": "weapons-overlords-blade-and-tachyon-arrow",
@@ -8544,7 +8544,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-resurrection-orb",
+            "id": "resurrection-orb",
             "name": "Resurrection orb",
             "min": 0,
             "max": 1,
@@ -12051,11 +12051,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-relatavistic-tether",
+            "id": "relatavistic-tether",
             "description": "Wargear: Relatavistic Tether",
             "exclusiveWith": [],
             "name": "Relatavistic Tether",
-            "groupId": "wargear-relatavistic-tether"
+            "groupId": "relatavistic-tether"
           }
         ],
         "equippedWargear": [
@@ -12064,7 +12064,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-relatavistic-tether",
+            "id": "relatavistic-tether",
             "name": "Relatavistic Tether",
             "min": 0,
             "max": 0,

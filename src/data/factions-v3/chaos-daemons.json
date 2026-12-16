@@ -12772,11 +12772,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-chaos-familiar",
+            "id": "chaos-familiar",
             "description": "Wargear: Chaos Familiar",
             "exclusiveWith": [],
             "name": "Chaos Familiar",
-            "groupId": "wargear-chaos-familiar"
+            "groupId": "chaos-familiar"
           },
           {
             "id": "replace-combi-bolter-combi-bolter",
@@ -12804,7 +12804,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-chaos-familiar",
+            "id": "chaos-familiar",
             "name": "Chaos Familiar",
             "min": 0,
             "max": 1,

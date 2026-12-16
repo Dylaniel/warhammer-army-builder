@@ -865,11 +865,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hurricane-bolter",
+            "id": "hurricane-bolter",
             "description": "Wargear: Hurricane bolter",
             "exclusiveWith": [],
             "name": "Hurricane bolter",
-            "groupId": "wargear-hurricane-bolter"
+            "groupId": "hurricane-bolter"
           },
           {
             "id": "centreline-weapon-twin-assault-cannon",
@@ -933,7 +933,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hurricane-bolter",
+            "id": "hurricane-bolter",
             "name": "Hurricane bolter",
             "min": 0,
             "max": 1,
@@ -3176,7 +3176,12 @@
             "name": "Terminator Weapons",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "terminator-weapons-power-fist-storm-bolter"
+            ],
+            "replaces": [
+              "power-fist-storm-bolter"
+            ]
           }
         ],
         "wargearNames": {
@@ -5844,11 +5849,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           }
         ],
         "equippedWargear": [
@@ -5857,7 +5862,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -7537,11 +7542,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-psychic-shock-wave",
+            "id": "psychic-shock-wave",
             "description": "Wargear: Psychic shock wave",
             "exclusiveWith": [],
             "name": "Psychic shock wave",
-            "groupId": "wargear-psychic-shock-wave"
+            "groupId": "psychic-shock-wave"
           },
           {
             "id": "melee-weapon-inquisitorial-melee-weapon",
@@ -7617,7 +7622,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-psychic-shock-wave",
+            "id": "psychic-shock-wave",
             "name": "Psychic shock wave",
             "min": 0,
             "max": 1,
@@ -8601,11 +8606,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "hull-weapon-heavy-bolter",
@@ -8682,7 +8687,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -11368,7 +11373,12 @@
             "name": "Terminator Weapons",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "terminator-weapons-power-fist-storm-bolter"
+            ],
+            "replaces": [
+              "power-fist-storm-bolter"
+            ]
           }
         ],
         "wargearNames": {
@@ -11628,7 +11638,12 @@
             "name": "Terminator Heavy Weapons",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "terminator-heavy-weapons-assault-cannon-power-fist"
+            ],
+            "replaces": [
+              "assault-cannon-power-fist"
+            ]
           }
         ],
         "wargearNames": {
@@ -12792,11 +12807,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "turret-weapon-immolation-flamers",
@@ -12836,7 +12851,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -12847,7 +12862,12 @@
             "name": "Turret weapon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "turret-weapon-immolation-flamers"
+            ],
+            "replaces": [
+              "immolation-flamers"
+            ]
           }
         ],
         "wargearNames": {

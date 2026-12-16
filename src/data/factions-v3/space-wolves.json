@@ -7488,11 +7488,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-fenrisian-great-axe-and-blizzard-shield",
+            "id": "fenrisian-great-axe-and-blizzard-shield",
             "description": "Wargear: Fenrisian great axe and blizzard shield",
             "exclusiveWith": [],
             "name": "Fenrisian great axe and blizzard shield",
-            "groupId": "wargear-fenrisian-great-axe-and-blizzard-shield"
+            "groupId": "fenrisian-great-axe-and-blizzard-shield"
           },
           {
             "id": "replace-assault-cannon-assault-cannon",
@@ -7531,7 +7531,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-fenrisian-great-axe-and-blizzard-shield",
+            "id": "fenrisian-great-axe-and-blizzard-shield",
             "name": "Fenrisian great axe and blizzard shield",
             "min": 0,
             "max": 1,
@@ -13645,11 +13645,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "loadout-storm-shield",
+            "id": "storm-shield",
             "description": "Loadout: Storm shield",
             "exclusiveWith": [],
             "name": "Storm shield",
-            "groupId": "loadout-storm-shield"
+            "groupId": "storm-shield"
           },
           {
             "id": "pistols-bolt-pistol",
@@ -13746,7 +13746,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "loadout-storm-shield",
+            "id": "storm-shield",
             "name": "Storm shield",
             "min": 0,
             "max": 1,
@@ -13992,11 +13992,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-shield",
+            "id": "storm-shield",
             "description": "Wargear: Storm shield",
             "exclusiveWith": [],
             "name": "Storm shield",
-            "groupId": "wargear-storm-shield"
+            "groupId": "storm-shield"
           },
           {
             "id": "heavy-weapons-assault-cannon",
@@ -14113,7 +14113,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-storm-shield",
+            "id": "storm-shield",
             "name": "Storm shield",
             "min": 0,
             "max": 1,
@@ -14365,11 +14365,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "loadout-storm-shield",
+            "id": "storm-shield",
             "description": "Loadout: Storm shield",
             "exclusiveWith": [],
             "name": "Storm shield",
-            "groupId": "loadout-storm-shield"
+            "groupId": "storm-shield"
           },
           {
             "id": "pistols-bolt-pistol",
@@ -14467,7 +14467,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "loadout-storm-shield",
+            "id": "storm-shield",
             "name": "Storm shield",
             "min": 0,
             "max": 1,

@@ -32422,11 +32422,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-ghostglaive",
+            "id": "ghostglaive",
             "description": "Wargear: Ghostglaive",
             "exclusiveWith": [],
             "name": "Ghostglaive",
-            "groupId": "wargear-ghostglaive"
+            "groupId": "ghostglaive"
           },
           {
             "id": "arm-weapons-shuriken-catapult",
@@ -32484,7 +32484,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-ghostglaive",
+            "id": "ghostglaive",
             "name": "Ghostglaive",
             "min": 0,
             "max": 1,

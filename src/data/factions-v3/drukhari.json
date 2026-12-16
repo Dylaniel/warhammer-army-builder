@@ -20103,11 +20103,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-voidraven-missiles",
+            "id": "voidraven-missiles",
             "description": "Wargear: Voidraven Missiles",
             "exclusiveWith": [],
             "name": "Voidraven Missiles",
-            "groupId": "wargear-voidraven-missiles"
+            "groupId": "voidraven-missiles"
           },
           {
             "id": "weapon-option-2-void-lances",
@@ -20134,7 +20134,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-voidraven-missiles",
+            "id": "voidraven-missiles",
             "name": "Voidraven Missiles",
             "min": 0,
             "max": 1,

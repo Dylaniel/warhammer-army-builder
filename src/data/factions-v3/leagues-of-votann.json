@@ -5319,11 +5319,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-smoke-launcher",
+            "id": "smoke-launcher",
             "description": "Wargear: Smoke launcher",
             "exclusiveWith": [],
             "name": "Smoke launcher",
-            "groupId": "wargear-smoke-launcher"
+            "groupId": "smoke-launcher"
           }
         ],
         "equippedWargear": [
@@ -5334,12 +5334,12 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-smoke-launcher",
+            "id": "smoke-launcher",
             "name": "Smoke launcher",
             "min": 0,
             "max": 1,
             "defaultOptionIds": [
-              "wargear-smoke-launcher"
+              "smoke-launcher"
             ],
             "replaces": [
               "smoke-launcher"
@@ -5478,11 +5478,11 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-smoke-launcher",
+            "id": "smoke-launcher",
             "description": "Wargear: Smoke launcher",
             "exclusiveWith": [],
             "name": "Smoke launcher",
-            "groupId": "wargear-smoke-launcher"
+            "groupId": "smoke-launcher"
           },
           {
             "id": "weapon-magna-rail-cannon",
@@ -5511,12 +5511,12 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-smoke-launcher",
+            "id": "smoke-launcher",
             "name": "Smoke launcher",
             "min": 0,
             "max": 1,
             "defaultOptionIds": [
-              "wargear-smoke-launcher"
+              "smoke-launcher"
             ],
             "replaces": [
               "smoke-launcher"
