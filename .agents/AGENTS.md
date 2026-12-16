@@ -54,9 +54,9 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 ```typescript
 // ✅ DO: load and save through storedArmies, inside effects (OpenForgeApp.tsx)
 useEffect(() => {
-  if (typeof window !== 'undefined') applyLoaded(loadArmiesFromStorage(localStorage));
-  setIsLoaded(true);
-}, []);
+  const storage = getBrowserStorage(window); // null when storage is blocked
+  if (storage !== null) void loadArmiesFromStorage(storage).then(applyLoaded); // async; applyLoaded sets isLoaded
+}, [applyLoaded]);
 
 // ❌ DON'T: raw access. Skips validation and backups, and throws on the server
 const armies = JSON.parse(localStorage.getItem('armies') ?? '[]');
