@@ -280,18 +280,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
             "id": "sponson-weapons-2-heavy-flamers",
@@ -335,14 +335,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
@@ -6078,11 +6078,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-smoke-launchers",
+            "id": "smoke-launchers",
             "description": "Wargear: Smoke Launchers",
             "exclusiveWith": [],
             "name": "Smoke Launchers",
-            "groupId": "wargear-smoke-launchers"
+            "groupId": "smoke-launchers"
           },
           {
             "id": "melee-weapon-blood-talons",
@@ -6146,7 +6146,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-smoke-launchers",
+            "id": "smoke-launchers",
             "name": "Smoke Launchers",
             "min": 0,
             "max": 1,
@@ -8596,11 +8596,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-magna-grapple",
+            "id": "magna-grapple",
             "description": "Wargear: Magna-grapple",
             "exclusiveWith": [],
             "name": "Magna-grapple",
-            "groupId": "wargear-magna-grapple"
+            "groupId": "magna-grapple"
           },
           {
             "id": "weapon-options-heavy-frag-cannon-and-furioso-fist",
@@ -8636,7 +8636,7 @@
         "equippedWargear": [],
         "wargearGroups": [
           {
-            "id": "wargear-magna-grapple",
+            "id": "magna-grapple",
             "name": "Magna-grapple",
             "min": 0,
             "max": 1,

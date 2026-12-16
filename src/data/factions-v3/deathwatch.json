@@ -157,11 +157,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hurricane-bolter",
+            "id": "hurricane-bolter",
             "description": "Wargear: Hurricane bolter",
             "exclusiveWith": [],
             "name": "Hurricane bolter",
-            "groupId": "wargear-hurricane-bolter"
+            "groupId": "hurricane-bolter"
           },
           {
             "id": "centreline-weapon-twin-assault-cannon",
@@ -225,7 +225,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hurricane-bolter",
+            "id": "hurricane-bolter",
             "name": "Hurricane bolter",
             "min": 0,
             "max": 1,

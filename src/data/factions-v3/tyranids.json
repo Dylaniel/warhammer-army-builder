@@ -1148,18 +1148,18 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-bio-plasma",
+            "id": "bio-plasma",
             "description": "Wargear: Bio-plasma",
             "exclusiveWith": [],
             "name": "Bio-plasma",
-            "groupId": "wargear-bio-plasma"
+            "groupId": "bio-plasma"
           },
           {
-            "id": "wargear-spine-banks",
+            "id": "spine-banks",
             "description": "Wargear: Spine banks",
             "exclusiveWith": [],
             "name": "Spine banks",
-            "groupId": "wargear-spine-banks"
+            "groupId": "spine-banks"
           },
           {
             "id": "carnifex-scything-talon-deathspitters-with-slimer-maggots",
@@ -1291,14 +1291,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-bio-plasma",
+            "id": "bio-plasma",
             "name": "Bio-plasma",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-spine-banks",
+            "id": "spine-banks",
             "name": "Spine banks",
             "min": 0,
             "max": 1,

@@ -4233,18 +4233,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-broad-spectrum-data-tether",
+            "id": "broad-spectrum-data-tether",
             "description": "Wargear: Broad spectrum data-tether",
             "exclusiveWith": [],
             "name": "Broad spectrum data-tether",
-            "groupId": "wargear-broad-spectrum-data-tether"
+            "groupId": "broad-spectrum-data-tether"
           },
           {
-            "id": "wargear-cognis-heavy-stubber",
+            "id": "cognis-heavy-stubber",
             "description": "Wargear: Cognis heavy stubber",
             "exclusiveWith": [],
             "name": "Cognis heavy stubber",
-            "groupId": "wargear-cognis-heavy-stubber"
+            "groupId": "cognis-heavy-stubber"
           },
           {
             "id": "replace-eradication-beamer-eradication-beamer",
@@ -4297,14 +4297,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-broad-spectrum-data-tether",
+            "id": "broad-spectrum-data-tether",
             "name": "Broad spectrum data-tether",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-cognis-heavy-stubber",
+            "id": "cognis-heavy-stubber",
             "name": "Cognis heavy stubber",
             "min": 0,
             "max": 1,

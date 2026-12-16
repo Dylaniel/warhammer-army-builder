@@ -6719,11 +6719,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "hover-drone-hover-drone",
+            "id": "hover-drone",
             "description": "Hover Drone: Hover Drone",
             "exclusiveWith": [],
             "name": "Hover Drone",
-            "groupId": "hover-drone-hover-drone"
+            "groupId": "hover-drone"
           },
           {
             "id": "drones-0-2-marker-drone",
@@ -6768,7 +6768,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "hover-drone-hover-drone",
+            "id": "hover-drone",
             "name": "Hover Drone",
             "min": 0,
             "max": 1,
@@ -7377,11 +7377,11 @@
             "groupId": "twin-tau-flamer"
           },
           {
-            "id": "battlesuit-support-system-battlesuit-support-system",
+            "id": "battlesuit-support-system",
             "description": "Battlesuit Support System: Battlesuit support system",
             "exclusiveWith": [],
             "name": "Battlesuit support system",
-            "groupId": "battlesuit-support-system-battlesuit-support-system"
+            "groupId": "battlesuit-support-system"
           },
           {
             "id": "fusion-collider-fusion-collider",
@@ -7421,7 +7421,7 @@
             ]
           },
           {
-            "id": "battlesuit-support-system-battlesuit-support-system",
+            "id": "battlesuit-support-system",
             "name": "Battlesuit support system",
             "min": 0,
             "max": 1,
@@ -11492,11 +11492,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "seeker-missiles-0-2-seeker-missile",
+            "id": "seeker-missile",
             "description": "Seeker Missiles (0-2): Seeker missile",
             "exclusiveWith": [],
             "name": "Seeker missile",
-            "groupId": "seeker-missiles-0-2-seeker-missile"
+            "groupId": "seeker-missile"
           },
           {
             "id": "railgun-railgun",
@@ -11554,7 +11554,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "seeker-missiles-0-2-seeker-missile",
+            "id": "seeker-missile",
             "name": "Seeker missile",
             "min": 0,
             "max": 2,
@@ -12206,11 +12206,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-semi-automatic-grenade-launcher",
+            "id": "semi-automatic-grenade-launcher",
             "description": "Wargear: Semi-automatic grenade launcher",
             "exclusiveWith": [],
             "name": "Semi-automatic grenade launcher",
-            "groupId": "wargear-semi-automatic-grenade-launcher",
+            "groupId": "semi-automatic-grenade-launcher",
             "unitMax": 1
           },
           {
@@ -12287,7 +12287,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-semi-automatic-grenade-launcher",
+            "id": "semi-automatic-grenade-launcher",
             "name": "Semi-automatic grenade launcher",
             "min": 0,
             "max": 1,
@@ -14393,11 +14393,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-pulse-pistol",
+            "id": "pulse-pistol",
             "description": "Wargear: Pulse pistol",
             "exclusiveWith": [],
             "name": "Pulse pistol",
-            "groupId": "wargear-pulse-pistol"
+            "groupId": "pulse-pistol"
           },
           {
             "id": "burst-cannon-burst-cannon",
@@ -14461,7 +14461,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-pulse-pistol",
+            "id": "pulse-pistol",
             "name": "Pulse pistol",
             "min": 0,
             "max": 1,
@@ -16224,17 +16224,17 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "tidewall-defence-platform-tidewall-defence-platform",
+            "id": "tidewall-defence-platform",
             "description": "Tidewall Defence Platform: Tidewall Defence Platform",
             "exclusiveWith": [],
             "name": "Tidewall Defence Platform",
-            "groupId": "tidewall-defence-platform-tidewall-defence-platform"
+            "groupId": "tidewall-defence-platform"
           }
         ],
         "equippedWargear": [],
         "wargearGroups": [
           {
-            "id": "tidewall-defence-platform-tidewall-defence-platform",
+            "id": "tidewall-defence-platform",
             "name": "Tidewall Defence Platform",
             "min": 0,
             "max": 1,
@@ -16907,11 +16907,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-oversight-drone",
+            "id": "oversight-drone",
             "description": "Wargear: Oversight Drone",
             "exclusiveWith": [],
             "name": "Oversight Drone",
-            "groupId": "wargear-oversight-drone"
+            "groupId": "oversight-drone"
           }
         ],
         "equippedWargear": [
@@ -16920,7 +16920,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-oversight-drone",
+            "id": "oversight-drone",
             "name": "Oversight Drone",
             "min": 0,
             "max": 1,

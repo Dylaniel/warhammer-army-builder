@@ -4779,11 +4779,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-fragstorm-grenade-launcher",
+            "id": "fragstorm-grenade-launcher",
             "description": "Wargear: Fragstorm grenade launcher",
             "exclusiveWith": [],
             "name": "Fragstorm grenade launcher",
-            "groupId": "wargear-fragstorm-grenade-launcher"
+            "groupId": "fragstorm-grenade-launcher"
           },
           {
             "id": "dreadfists-nemesis-mace",
@@ -4883,7 +4883,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-fragstorm-grenade-launcher",
+            "id": "fragstorm-grenade-launcher",
             "name": "Fragstorm grenade launcher",
             "min": 0,
             "max": 1,
@@ -5503,18 +5503,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "twin-heavy-bolter-twin-assault-cannon",
@@ -5583,14 +5583,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -6366,25 +6366,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "description": "Wargear: Multi-melta",
             "exclusiveWith": [],
             "name": "Multi-melta",
-            "groupId": "wargear-multi-melta"
+            "groupId": "multi-melta"
           }
         ],
         "equippedWargear": [
@@ -6394,21 +6394,21 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "name": "Multi-melta",
             "min": 0,
             "max": 1,
@@ -6567,25 +6567,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "description": "Wargear: Multi-melta",
             "exclusiveWith": [],
             "name": "Multi-melta",
-            "groupId": "wargear-multi-melta"
+            "groupId": "multi-melta"
           }
         ],
         "equippedWargear": [
@@ -6595,21 +6595,21 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "name": "Multi-melta",
             "min": 0,
             "max": 1,
@@ -6764,25 +6764,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "description": "Wargear: Multi-melta",
             "exclusiveWith": [],
             "name": "Multi-melta",
-            "groupId": "wargear-multi-melta"
+            "groupId": "multi-melta"
           }
         ],
         "equippedWargear": [
@@ -6792,21 +6792,21 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "name": "Multi-melta",
             "min": 0,
             "max": 1,
@@ -6960,25 +6960,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "description": "Wargear: Multi-melta",
             "exclusiveWith": [],
             "name": "Multi-melta",
-            "groupId": "wargear-multi-melta"
+            "groupId": "multi-melta"
           }
         ],
         "equippedWargear": [
@@ -6988,21 +6988,21 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "name": "Multi-melta",
             "min": 0,
             "max": 1,
@@ -8292,18 +8292,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "twin-heavy-bolter-twin-lascannon",
@@ -8330,14 +8330,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -8459,11 +8459,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           }
         ],
         "equippedWargear": [
@@ -8472,7 +8472,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -9178,11 +9178,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-2-hurricane-bolters",
+            "id": "2-hurricane-bolters",
             "description": "Wargear: 2 Hurricane bolters",
             "exclusiveWith": [],
             "name": "2 Hurricane bolters",
-            "groupId": "wargear-2-hurricane-bolters"
+            "groupId": "2-hurricane-bolters"
           },
           {
             "id": "twin-assault-cannon-twin-assault-cannon",
@@ -9253,7 +9253,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-2-hurricane-bolters",
+            "id": "2-hurricane-bolters",
             "name": "2 Hurricane bolters",
             "min": 0,
             "max": 1,

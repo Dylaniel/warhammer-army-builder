@@ -94,11 +94,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wing-missiles",
+            "id": "wing-missiles",
             "description": "Wargear: Wing missiles",
             "exclusiveWith": [],
             "name": "Wing missiles",
-            "groupId": "wargear-wing-missiles"
+            "groupId": "wing-missiles"
           }
         ],
         "equippedWargear": [
@@ -107,7 +107,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wing-missiles",
+            "id": "wing-missiles",
             "name": "Wing missiles",
             "min": 0,
             "max": 1,
@@ -326,39 +326,39 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-lobba",
+            "id": "lobba",
             "description": "Wargear: Lobba",
             "exclusiveWith": [],
             "name": "Lobba",
-            "groupId": "wargear-lobba"
+            "groupId": "lobba"
           },
           {
-            "id": "wargear-wreckin-ball",
+            "id": "wreckin-ball",
             "description": "Wargear: Wreckin' ball",
             "exclusiveWith": [],
             "name": "Wreckin' ball",
-            "groupId": "wargear-wreckin-ball"
+            "groupId": "wreckin-ball"
           },
           {
-            "id": "wargear-grabbin-klaw",
+            "id": "grabbin-klaw",
             "description": "Wargear: Grabbin' klaw",
             "exclusiveWith": [],
             "name": "Grabbin' klaw",
-            "groupId": "wargear-grabbin-klaw"
+            "groupId": "grabbin-klaw"
           },
           {
-            "id": "wargear-big-shoota",
+            "id": "big-shoota",
             "description": "Wargear: Big shoota",
             "exclusiveWith": [],
             "name": "Big shoota",
-            "groupId": "wargear-big-shoota"
+            "groupId": "big-shoota"
           },
           {
-            "id": "wargear-ard-case",
+            "id": "ard-case",
             "description": "Wargear: ’Ard Case",
             "exclusiveWith": [],
             "name": "’Ard Case",
-            "groupId": "wargear-ard-case"
+            "groupId": "ard-case"
           },
           {
             "id": "big-gun-killkannon",
@@ -414,35 +414,35 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-lobba",
+            "id": "lobba",
             "name": "Lobba",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-wreckin-ball",
+            "id": "wreckin-ball",
             "name": "Wreckin' ball",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-grabbin-klaw",
+            "id": "grabbin-klaw",
             "name": "Grabbin' klaw",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-big-shoota",
+            "id": "big-shoota",
             "name": "Big shoota",
             "min": 0,
             "max": 4,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-ard-case",
+            "id": "ard-case",
             "name": "’Ard Case",
             "min": 0,
             "max": 1,
@@ -13360,18 +13360,18 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-grabbin-klaw",
+            "id": "grabbin-klaw",
             "description": "Wargear Options: Grabbin' klaw",
             "exclusiveWith": [],
             "name": "Grabbin' klaw",
-            "groupId": "wargear-options-grabbin-klaw"
+            "groupId": "grabbin-klaw"
           },
           {
-            "id": "wargear-options-wreckin-ball",
+            "id": "wreckin-ball",
             "description": "Wargear Options: Wreckin' ball",
             "exclusiveWith": [],
             "name": "Wreckin' ball",
-            "groupId": "wargear-options-wreckin-ball"
+            "groupId": "wreckin-ball"
           },
           {
             "id": "tracks-and-wheels-deff-rolla",
@@ -13458,14 +13458,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-grabbin-klaw",
+            "id": "grabbin-klaw",
             "name": "Grabbin' klaw",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-options-wreckin-ball",
+            "id": "wreckin-ball",
             "name": "Wreckin' ball",
             "min": 0,
             "max": 1,
@@ -16726,11 +16726,11 @@
         "maxQuantity": 3,
         "availableOptions": [
           {
-            "id": "slugga-slugga",
+            "id": "slugga",
             "description": "Slugga: Slugga",
             "exclusiveWith": [],
             "name": "Slugga",
-            "groupId": "slugga-slugga"
+            "groupId": "slugga"
           },
           {
             "id": "choppa-choppa",
@@ -16817,7 +16817,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "slugga-slugga",
+            "id": "slugga",
             "name": "Slugga",
             "min": 0,
             "max": 1,
@@ -17362,11 +17362,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "grot-orderly-grot-orderly",
+            "id": "grot-orderly",
             "description": "Grot Orderly: Grot orderly",
             "exclusiveWith": [],
             "name": "Grot orderly",
-            "groupId": "grot-orderly-grot-orderly"
+            "groupId": "grot-orderly"
           }
         ],
         "equippedWargear": [
@@ -17374,7 +17374,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "grot-orderly-grot-orderly",
+            "id": "grot-orderly",
             "name": "Grot orderly",
             "min": 0,
             "max": 1,
@@ -17920,11 +17920,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "grot-orderly-grot-orderly",
+            "id": "grot-orderly",
             "description": "Grot Orderly: Grot orderly",
             "exclusiveWith": [],
             "name": "Grot orderly",
-            "groupId": "grot-orderly-grot-orderly"
+            "groupId": "grot-orderly"
           }
         ],
         "equippedWargear": [
@@ -17933,7 +17933,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "grot-orderly-grot-orderly",
+            "id": "grot-orderly",
             "name": "Grot orderly",
             "min": 0,
             "max": 1,
@@ -18997,11 +18997,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "kannon-kannon",
+            "id": "kannon",
             "description": "Kannon: Kannon",
             "exclusiveWith": [],
             "name": "Kannon",
-            "groupId": "kannon-kannon"
+            "groupId": "kannon"
           }
         ],
         "equippedWargear": [
@@ -19009,7 +19009,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "kannon-kannon",
+            "id": "kannon",
             "name": "Kannon",
             "min": 0,
             "max": 1,
@@ -19921,11 +19921,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-wreckin-ball",
+            "id": "wreckin-ball",
             "description": "Wargear: Wreckin' ball",
             "exclusiveWith": [],
             "name": "Wreckin' ball",
-            "groupId": "wargear-wreckin-ball"
+            "groupId": "wreckin-ball"
           }
         ],
         "equippedWargear": [
@@ -19934,7 +19934,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-wreckin-ball",
+            "id": "wreckin-ball",
             "name": "Wreckin' ball",
             "min": 0,
             "max": 1,
@@ -21537,11 +21537,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "attack-squig-attack-squig",
+            "id": "attack-squig",
             "description": "Attack Squig: Attack squig",
             "exclusiveWith": [],
             "name": "Attack squig",
-            "groupId": "attack-squig-attack-squig"
+            "groupId": "attack-squig"
           },
           {
             "id": "big-choppa-big-choppa",
@@ -21569,7 +21569,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "attack-squig-attack-squig",
+            "id": "attack-squig",
             "name": "Attack squig",
             "min": 0,
             "max": 1,
@@ -23825,18 +23825,18 @@
             "groupId": "twin-wazbom-mega-kannon"
           },
           {
-            "id": "wargear-options-blastajet-force-field",
+            "id": "blastajet-force-field",
             "description": "Wargear Options: Blastajet Force Field",
             "exclusiveWith": [],
             "name": "Blastajet Force Field",
-            "groupId": "wargear-options-blastajet-force-field"
+            "groupId": "blastajet-force-field"
           },
           {
-            "id": "wargear-options-twin-supa-shoota",
+            "id": "twin-supa-shoota",
             "description": "Wargear Options: Twin supa-shoota",
             "exclusiveWith": [],
             "name": "Twin supa-shoota",
-            "groupId": "wargear-options-twin-supa-shoota"
+            "groupId": "twin-supa-shoota"
           }
         ],
         "equippedWargear": [
@@ -23858,14 +23858,14 @@
             ]
           },
           {
-            "id": "wargear-options-blastajet-force-field",
+            "id": "blastajet-force-field",
             "name": "Blastajet Force Field",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-options-twin-supa-shoota",
+            "id": "twin-supa-shoota",
             "name": "Twin supa-shoota",
             "min": 0,
             "max": 1,

@@ -9264,11 +9264,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-master-crafted-power-weapon",
+            "id": "master-crafted-power-weapon",
             "description": "Wargear: Master-crafted Power Weapon",
             "exclusiveWith": [],
             "name": "Master-crafted Power Weapon",
-            "groupId": "wargear-master-crafted-power-weapon"
+            "groupId": "master-crafted-power-weapon"
           },
           {
             "id": "pistol-pyre-pistol",
@@ -9295,7 +9295,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-master-crafted-power-weapon",
+            "id": "master-crafted-power-weapon",
             "name": "Master-crafted Power Weapon",
             "min": 0,
             "max": 1,
@@ -9514,11 +9514,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
             "exclusiveWith": [],
             "name": "Icarus Rocket Pod",
-            "groupId": "wargear-icarus-rocket-pod"
+            "groupId": "icarus-rocket-pod"
           },
           {
             "id": "pintle-mount-option-ironhail-heavy-stubber",
@@ -9564,7 +9564,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "name": "Icarus Rocket Pod",
             "min": 0,
             "max": 1,
@@ -9778,11 +9778,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
             "exclusiveWith": [],
             "name": "Icarus Rocket Pod",
-            "groupId": "wargear-icarus-rocket-pod"
+            "groupId": "icarus-rocket-pod"
           },
           {
             "id": "pintle-mount-option-ironhail-heavy-stubber",
@@ -9810,7 +9810,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "name": "Icarus Rocket Pod",
             "min": 0,
             "max": 1,
@@ -9997,11 +9997,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
             "exclusiveWith": [],
             "name": "Icarus Rocket Pod",
-            "groupId": "wargear-icarus-rocket-pod"
+            "groupId": "icarus-rocket-pod"
           },
           {
             "id": "pintle-mount-option-ironhail-heavy-stubber",
@@ -10026,7 +10026,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "name": "Icarus Rocket Pod",
             "min": 0,
             "max": 1,
@@ -10701,25 +10701,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "description": "Wargear: Multi-melta",
             "exclusiveWith": [],
             "name": "Multi-melta",
-            "groupId": "wargear-multi-melta"
+            "groupId": "multi-melta"
           },
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-storm-bolter"
+            "groupId": "storm-bolter"
           }
         ],
         "equippedWargear": [
@@ -10729,21 +10729,21 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "name": "Multi-melta",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
@@ -12518,11 +12518,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "description": "Wargear: Multi-melta",
             "exclusiveWith": [],
             "name": "Multi-melta",
-            "groupId": "wargear-multi-melta"
+            "groupId": "multi-melta"
           },
           {
             "id": "hull-weapon-twin-heavy-bolter",
@@ -12570,7 +12570,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-multi-melta",
+            "id": "multi-melta",
             "name": "Multi-melta",
             "min": 0,
             "max": 1,
@@ -12866,11 +12866,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "description": "Wargear: Icarus Rocket Pod",
             "exclusiveWith": [],
             "name": "Icarus Rocket Pod",
-            "groupId": "wargear-icarus-rocket-pod"
+            "groupId": "icarus-rocket-pod"
           },
           {
             "id": "pintle-mount-option-ironhail-heavy-stubber",
@@ -12919,7 +12919,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-icarus-rocket-pod",
+            "id": "icarus-rocket-pod",
             "name": "Icarus Rocket Pod",
             "min": 0,
             "max": 1,
