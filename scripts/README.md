@@ -44,7 +44,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
   Everything else is not evaluated: modifiers that raise a group's cap (hence `max: 0` groups), the Sternguard second special weapon at 10 models, a sergeant losing an option once another is chosen.
 - **`catalogueLink`** is read only for chapter overlays (not Agents of the Imperium or the Imperial Knights library).
 - **Wargear defaults** (`buildWargear`):
-  - the group's `defaultSelectionEntryId`, matched by id. If that id sits outside the group but exactly one choice has the same name, that choice is used (`defaultEntryName`). The match is case-sensitive, a known gap (6.9b);
+  - the group's `defaultSelectionEntryId`, matched by id. If that id sits outside the group but exactly one choice has the same name, that choice is used (`defaultEntryName`). The comparison ignores letter case (Immolator "Turret weapon": 'Immolation Flamers' against 'Immolation flamers'), and a name that matches two choices gives no default;
   - `defaultAmount` on an entry or `entryLink` also marks a default. When those amounts add up to more than the group's `max`, they are ignored;
   - `"none"` means no default; `defaultAmount` on a model entry (a squad's starting size) is not wargear and isn't read.
 - **Wrapper and container groups** (a group that nests other groups):
@@ -52,6 +52,8 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
   - a group reached by a link from a container is followed as if written in place, and the link's limits win;
   - a group link on the model itself is followed only when every entry is a weapon ("Replace Pistol"), because the rest are mostly libraries (Enhancements, Specialisms);
   - a container with a cap above 1 and a single direct entry is dropped, and that entry becomes an optional addition;
+  - a group link inside a capped group (Battle Sister w/ Special or Heavy Weapon: "Weapon" 1..1 holding links to "Special Weapons" and "Heavy Weapons") is a library, not an item: the linked group's own entries are the choices, in link order, and the capped group's limits stay the group's (the link's own limits are dropped). A link that doesn't resolve is still emitted as an option and counted; a group already being followed is not expanded again. Groups nested inside the linked group are not followed (none occur in the data);
+  - an optional addition's id is its own slug (`hunter-killer-missile`), not prefixed with the container's name; the prefix returns only when another option of the model group already has the id;
   - `--validate` fails if an option is named like a wrapper group (`collectWrapperNames`, checked against `raw-data`).
 - **Limits with other scopes** (`unitMaxOf`): scope "unit", or the unit's own datasheet, becomes `unitMax`. Scopes "model", "roster" or another entry are not expressed; the report counts them under "scoped constraints".
 - **Option bundles** holding their own choice groups appear as one option; their inner groups aren't emitted (`nestedChoiceGroupNames`, reported).
@@ -70,4 +72,4 @@ Validate over all the data, not a sample. Also run `--validate`, `npx tsc --noEm
 
 ## Tests
 
-Parser changes ship tests (`AGENTS.md` §6), as `scripts/<name>.test.ts` next to the code. The parser's entry point, `parse-bsdata.ts`, can't be imported by a test: it calls `main()` when loaded, which runs a full parse. Logic that needs tests lives in `scripts/bsdata/`, which has no side effects; a parser task that touches logic still in `parse-bsdata.ts` moves it there first, as its own commit. A move must not change the output, which `repro-check.mjs` proves (it copies only `scripts/parse-bsdata.ts`; until the skill copies `scripts/bsdata/` too, run it from a copy that does). Checks over the whole generated data stay in `data-audit`, not in `npm test`.
+Parser changes ship tests (`AGENTS.md` §6), as `scripts/<name>.test.ts` next to the code. The parser's entry point, `parse-bsdata.ts`, can't be imported by a test: it calls `main()` when loaded, which runs a full parse. Logic that needs tests lives in `scripts/bsdata/`, which has no side effects; a parser task that touches logic still in `parse-bsdata.ts` moves it there first, as its own commit. Tests so far: `bsdata/wargear.test.ts` (hand-written XML fragments through `buildWargear`: group links in a capped group, defaults matched by name, optional-addition ids). A move must not change the output, which `repro-check.mjs` proves (it copies only `scripts/parse-bsdata.ts`; until the skill copies `scripts/bsdata/` too, run it from a copy that does). Checks over the whole generated data stay in `data-audit`, not in `npm test`.
