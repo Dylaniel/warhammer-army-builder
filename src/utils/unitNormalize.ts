@@ -36,9 +36,12 @@ const sameCounts = (a: Record<string, number> | undefined, b: Record<string, num
  * Brings a unit read from storage or an import in line with the current rules,
  * losing nothing: the composition is clamped and raised to the unit's minimum
  * size, then `totalPoints` is recalculated so a stale price cannot survive.
- * Units too malformed to price safely are returned untouched.
+ * Units too malformed to price safely are returned untouched, and so is a
+ * `missingDatasheet` stand-in.
  */
 export const normalizeStoredUnit = (unit: Unit): NormalizedUnit => {
+  // A stand-in for a missing datasheet (6.19c) has no model groups and no price: leave it as it is.
+  if (unit.missingDatasheet === true) return { unit, recomposed: false, repriced: false };
   let next = unit;
   let recomposed = false;
   if (hasUsableModelGroups(unit)) {

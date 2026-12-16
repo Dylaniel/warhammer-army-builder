@@ -1,14 +1,14 @@
 import { Army, Unit } from '../types/army';
 import { generateArmyUnitId } from './unitUtils';
 
-type UnitCategory =
+export type UnitCategory =
   | 'characters'
   | 'battleline'
   | 'dedicatedTransports'
   | 'otherDatasheets'
   | 'alliedUnits';
 
-const CATEGORIES: UnitCategory[] = [
+export const CATEGORIES: UnitCategory[] = [
   'characters',
   'battleline',
   'dedicatedTransports',
