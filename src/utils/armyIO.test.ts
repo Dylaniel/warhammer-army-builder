@@ -44,6 +44,7 @@ const squad = (id: string, extra: Partial<Unit> = {}): Unit => ({
 });
 
 const makeArmy = (extra: Partial<Army> = {}): Army => ({
+  id: 'id-in-the-file',
   armyName: 'Test Army',
   faction: 'Orks',
   detachment: 'War Horde',
@@ -64,7 +65,12 @@ const expectOk = (result: ReturnType<typeof parseAndValidateArmyJson>): Army => 
   return result.army;
 };
 
-const allUnits = (army: Army): Unit[] => [
+const allUnits = (
+  army: Pick<
+    Army,
+    'characters' | 'battleline' | 'dedicatedTransports' | 'otherDatasheets' | 'alliedUnits'
+  >
+): Unit[] => [
   ...army.characters,
   ...army.battleline,
   ...army.dedicatedTransports,
@@ -155,7 +161,35 @@ describe('parseAndValidateArmyJson: valid armies', () => {
   it('round-trips through serializeArmy', () => {
     const original = expectOk(importArmy(makeArmy()));
     const again = expectOk(parseAndValidateArmyJson(serializeArmy(original)));
-    expect(again).toEqual(original);
+    // Everything but the army id, which import replaces every time (task 6.19b).
+    expect({ ...again, id: '' }).toEqual({ ...original, id: '' });
+  });
+
+  it('ignores the id in the file and makes a new one', () => {
+    const army = expectOk(importArmy(makeArmy({ id: 'id-in-the-file' })));
+    expect(army.id).not.toBe('id-in-the-file');
+    expect(army.id).not.toBe('');
+  });
+
+  it('gives two imports of the same file different ids', () => {
+    const text = JSON.stringify(makeArmy());
+    expect(expectOk(parseAndValidateArmyJson(text)).id).not.toBe(
+      expectOk(parseAndValidateArmyJson(text)).id
+    );
+  });
+
+  it('imports a file with no id, a non-string id or a blank id', () => {
+    const { id: _id, ...noId } = makeArmy();
+    void _id;
+    for (const file of [noId, { ...noId, id: 7 }, { ...noId, id: '  ' }, { ...noId, id: null }]) {
+      const army = expectOk(importArmy(file));
+      expect(typeof army.id).toBe('string');
+      expect(army.id.trim()).not.toBe('');
+    }
+  });
+
+  it('exports the army id (serializeArmy keeps the whole army)', () => {
+    expect(JSON.parse(serializeArmy(makeArmy({ id: 'abc' }))).id).toBe('abc');
   });
 
   it('defaults missing unit arrays to []', () => {

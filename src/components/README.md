@@ -14,7 +14,7 @@ OpenForgeApp          owns armies state, load/save effects, active tab, notices
   ReferenceTab        static rules text, no props
   ProfileTab          theme toggle, "Clear All Armies" (calls setArmies)
   OpenForgeTab        army list; owns the New modal flag
-    useArmyViewState  which army is viewed (index) or edited (object)
+    useArmyViewState  which army is viewed or edited (by army id)
     NewArmyModal      create + import (rendered in the list screen)
     EditArmyModal     opened from a list card
     ArmyDetailTab     one army (replaces the list while viewing)
@@ -27,7 +27,7 @@ OpenForgeApp          owns armies state, load/save effects, active tab, notices
 - `OpenForgeTab` gets `armies`, `setArmies` and `replaceToken` (bumped when another browser tab replaced the stored list). It gives `ArmyDetailTab` an `onArmyUpdate(update)` that applies a functional updater to the viewed army.
 - `ArmyDetailTab` gives `UnitDetailTab` an `onUpdate(update)`, resolved by unit id. The open unit is kept as an id and re-derived from the latest army each render, so it never goes stale.
 - Always update with functional updaters (`(prev) => next`), so several quick clicks all apply.
-- `useArmyViewState(armies, replaceToken)` returns `viewingArmyIndex`, `editingArmy`, `notice` and their setters. It closes the detail view or edit modal, with a notice, if the list changes under them.
+- `useArmyViewState(armies, replaceToken)` returns `viewingArmyId`, `editingArmyId`, `notice` and their setters. After another tab replaced the list it closes the detail view or edit modal, with a notice, only if that army's stored record changed or is gone (`decideArmyView`); a same-tab edit never closes them. `OpenForgeTab` looks the army up by id and keys the list by `army.id`.
 - Screens are swapped by early returns, not routes: list, then army, then unit or Battle Mode. `Back` buttons clear the matching state.
 - `useFactionUnits` (in `src/hooks/`) loads the faction roster for the unit picker in `ArmyDetailTab`.
 

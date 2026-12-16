@@ -14,6 +14,7 @@ import {
 } from '../types/army';
 import { SUPPORTED_FACTIONS } from './unitUtils';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
+import { generateArmyId } from './armyId';
 import { ensureUniqueUnitIds } from './armyUnitIds';
 import { normalizeStoredUnit } from './unitNormalize';
 import { isSubFactionOf, resolveFactionSelection } from './subFactions';
@@ -514,7 +515,8 @@ export const serializeArmy = (army: Army): string => JSON.stringify(army, null, 
  * The same applies to malformed nested data (bad `modelGroups`/`pointTiers`
  * members, bad `options`/`weapons`/`abilities` entries, or a `points` value
  * the manual creation form would refuse): those are dropped/kept-with-a-
- * warning rather than failing the import. Unit ids are kept, except that a
+ * warning rather than failing the import. The army's own `id` in the file is ignored and a new one
+ * is made. Unit ids are kept, except that a
  * duplicate id within the army is replaced (`ensureUniqueUnitIds`). Every unit
  * is then raised to its minimum size and re-priced (`normalizeStoredUnit`).
  *
@@ -611,7 +613,10 @@ export const parseAndValidateArmyJson = (input: string): ArmyImportResult => {
     }
   }
 
+  // The file's `id` is never read: importing always makes a new army (task 6.19b). The result
+  // carries a fresh id so it is a complete `Army`; the create path stamps its own as well.
   const army: Army = ensureUniqueUnitIds({
+    id: generateArmyId(),
     armyName,
     faction: resolved.faction,
     ...(subFaction === undefined ? {} : { subFaction }),
