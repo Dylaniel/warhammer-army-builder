@@ -8,8 +8,16 @@ import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
 import { Army } from '../types/army';
 import DismissibleNotice from './DismissibleNotice';
-import { ARMIES_KEY, LoadOutcome, loadArmiesFromStorage } from '../utils/storedArmies';
+import {
+  LoadOutcome,
+  blockedOutcome,
+  deleteLegacyArmies,
+  finishRefusedMigration,
+  loadArmiesFromStorage,
+  shouldReloadForStorageEvent,
+} from '../utils/storedArmies';
 import { SaveTracker, runSave, trackerAfterLoad } from '../utils/saveOutcome';
+import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
 import { useTheme } from './ThemeContext';
 
@@ -31,57 +39,96 @@ export default function OpenForgeApp() {
   // What storage holds as far as this tab knows, used to undo a save the browser refuses.
   const tracker = useRef<SaveTracker>(trackerAfterLoad([]));
   const [loadNotice, setLoadNotice] = useState<string | null>(null);
+  // True while a lossy migration's notice offers "Delete old copy" (the old `armies` key kept).
+  const [oldCopyKept, setOldCopyKept] = useState(false);
   const [saveBlocked, setSaveBlocked] = useState(false);
   const [replaceToken, setReplaceToken] = useState(0);
+  // Only the newest load may apply its result: loads are async, so a slow older one can finish late.
+  const latestLoad = useRef(createLatestRequest()).current;
+  // True while a reload started by another tab's change is in flight. The save effect waits, so
+  // an edit made here cannot be written over what the other tab just saved, only to be replaced
+  // on screen when the reload applies. State (the effect must re-run when it clears); the tracker
+  // keeps it true while any reload is pending, so a superseded one cannot clear it early or leave it stuck.
+  const [reloading, setReloading] = useState(false);
+  const pendingReloads = useRef(createPendingTracker()).current;
+  // The first load, shared when StrictMode runs the mount effect twice (one migration, one notice).
+  const firstLoad = useRef<Promise<LoadOutcome> | null>(null);
+  // Text of the old `armies` copy still to remove once a later save has written `armies-v2`.
+  const pendingOldCopy = useRef<string | null>(null);
 
-  // Stable (only a ref and state setters inside), so the effects below can list it as their
-  // one dependency and still run once.
+  // Stable (only refs and state setters inside), so the effects below can list it as their
+  // one dependency and still run once. Applies a load and, only then, marks armies as loaded.
   const applyLoaded = useCallback((outcome: LoadOutcome) => {
-    tracker.current = trackerAfterLoad(outcome.armies);
+    tracker.current = trackerAfterLoad(outcome.armies, outcome.saveError !== null);
+    pendingOldCopy.current = outcome.pendingOldCopyRemoval;
     setArmies(outcome.armies);
     setLoadNotice(outcome.notice);
+    setOldCopyKept(outcome.oldCopyKept);
     setSaveBlocked(outcome.saveBlocked);
+    // A load never clears a save warning (6.20: only a later save or a dismiss does).
+    if (outcome.saveError !== null) setSaveError(outcome.saveError);
+    setIsLoaded(true);
   }, []);
 
-  // Load armies from localStorage on mount, through the safe-load path. If the browser blocks
-  // storage (reading it throws), treat it as unreadable: work in memory and never save.
+  // Load armies from localStorage on mount, through the safe-load path (async: it loads the
+  // factions' data). `isLoaded` becomes true only when the result is applied, so the save effect
+  // never runs on the initial `[]`. If the browser blocks storage (reading it throws), work in
+  // memory and never save.
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storage = getBrowserStorage(window);
-      applyLoaded(
-        storage === null
-          ? { armies: [], notice: STORAGE_UNAVAILABLE_NOTICE, saveBlocked: true }
-          : loadArmiesFromStorage(storage)
-      );
+    if (typeof window === 'undefined') return;
+    const storage = getBrowserStorage(window);
+    if (storage === null) {
+      applyLoaded(blockedOutcome(STORAGE_UNAVAILABLE_NOTICE));
+      return;
     }
-    setIsLoaded(true);
-  }, [applyLoaded]);
+    const request = latestLoad.next();
+    firstLoad.current ??= loadArmiesFromStorage(storage).finally(() => {
+      firstLoad.current = null;
+    });
+    void firstLoad.current.then((outcome) => {
+      if (latestLoad.isLatest(request)) applyLoaded(outcome);
+    });
+    return () => latestLoad.cancel();
+  }, [applyLoaded, latestLoad]);
 
-  // Another tab changed the stored list. Ignore the event payload and re-read CURRENT
-  // storage through the safe-load path, so state always matches what storage holds now
-  // (a rapid v1 then v2 write can never leave this tab applying stale v1). Loop-free:
-  // `storage` events never fire in the writing tab, and the save below writes nothing
-  // when its JSON already equals storage. Loading normalises at most once (the result is
-  // stable under a second load), so at worst one extra write/reload settles it.
+  // Another tab changed the stored list (`armies-v2`; the legacy `armies` only while no v2
+  // exists). Ignore the event payload and re-read CURRENT storage through the safe-load path,
+  // asynchronously; the request counter makes sure a slower, older load never applies after a
+  // newer one. Loop-free: `storage` events never fire in the writing tab, and the save below
+  // writes nothing when its JSON already equals storage. Loading normalises at most once (the
+  // result is stable under a second load), so at worst one extra write/reload settles it.
   useEffect(() => {
     const storage = getBrowserStorage(window);
     if (storage === null) return;
     const onStorage = (event: StorageEvent) => {
       if (event.storageArea !== storage) return;
-      if (event.key !== null && event.key !== ARMIES_KEY) return;
-      applyLoaded(loadArmiesFromStorage(storage));
-      setReplaceToken((n) => n + 1);
+      if (!shouldReloadForStorageEvent(storage, event.key)) return;
+      const request = latestLoad.next();
+      pendingReloads.begin();
+      setReloading(true);
+      // One settle path for applied, dropped and failed loads. The state updates share a tick,
+      // so the save effect sees the new armies and the cleared flag together.
+      const settle = (outcome: LoadOutcome | null) => {
+        pendingReloads.end();
+        if (outcome !== null && latestLoad.isLatest(request)) {
+          applyLoaded(outcome);
+          setReplaceToken((n) => n + 1);
+        }
+        setReloading(pendingReloads.isPending());
+      };
+      void loadArmiesFromStorage(storage).then(settle, () => settle(null));
     };
     window.addEventListener('storage', onStorage);
     return () => window.removeEventListener('storage', onStorage);
-  }, [applyLoaded]);
+  }, [applyLoaded, latestLoad, pendingReloads]);
 
   // Save armies whenever they change (`runSave` decides the outcome). If the browser refuses
   // the write (storage full or blocked), the change is undone so the screen matches what is
   // saved, and the user is warned. Never saves while unreadable stored data could not be
-  // backed up. The effect re-runs after a revert and then writes nothing (see `runSave`).
+  // backed up, or while another tab's change is being reloaded (it runs again once that clears).
+  // The effect re-runs after a revert and then writes nothing (see `runSave`).
   useEffect(() => {
-    if (!isLoaded || saveBlocked || typeof window === 'undefined') return;
+    if (!isLoaded || saveBlocked || reloading || typeof window === 'undefined') return;
     const storage = getBrowserStorage(window);
     if (storage === null) return;
     const step = runSave(storage, armies, tracker.current);
@@ -91,12 +138,36 @@ export default function OpenForgeApp() {
       setArmies(step.armies);
     } else if (step.kind === 'saved') {
       setSaveError(null);
+      // A migration that lost nothing but could not write `armies-v2` finishes now it is written.
+      if (pendingOldCopy.current !== null) {
+        finishRefusedMigration(storage, pendingOldCopy.current);
+        pendingOldCopy.current = null;
+      }
       if (step.usageNotice === null) dismissedUsage.current = null;
       setUsageNotice(step.usageNotice === dismissedUsage.current ? null : step.usageNotice);
     }
-  }, [armies, isLoaded, saveBlocked]);
+  }, [armies, isLoaded, saveBlocked, reloading]);
+
+  const handleDeleteOldCopy = () => {
+    const storage = typeof window === 'undefined' ? null : getBrowserStorage(window);
+    const failure = storage === null ? STORAGE_UNAVAILABLE_NOTICE : deleteLegacyArmies(storage);
+    if (failure !== null) {
+      setSaveError(failure);
+      return;
+    }
+    setOldCopyKept(false);
+    setLoadNotice(null);
+  };
 
   const renderActiveTab = () => {
+    // Components only ever see hydrated armies, so they wait for the load.
+    if (!isLoaded && activeTab !== 'reference') {
+      return (
+        <p role="status" className="mx-4 mt-4">
+          Loading armies…
+        </p>
+      );
+    }
     switch (activeTab) {
       case 'reference':
         return <ReferenceTab />;
@@ -169,7 +240,15 @@ export default function OpenForgeApp() {
               />
             )}
             {loadNotice !== null && (
-              <DismissibleNotice message={loadNotice} onDismiss={() => setLoadNotice(null)} />
+              <DismissibleNotice
+                message={loadNotice}
+                onDismiss={() => setLoadNotice(null)}
+                action={
+                  oldCopyKept
+                    ? { label: 'Delete old copy', onClick: handleDeleteOldCopy }
+                    : undefined
+                }
+              />
             )}
             {renderActiveTab()}
           </main>

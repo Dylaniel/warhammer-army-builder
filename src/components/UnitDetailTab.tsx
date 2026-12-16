@@ -25,6 +25,32 @@ interface UnitDetailTabProps {
 }
 
 export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabProps) {
+  // A stand-in for a datasheet that is not available (task 6.19): there are no stats or
+  // composition to show or edit. Its stored choices are kept; Back, delete and duplicate still work.
+  if (unit.missingDatasheet === true) {
+    return (
+      <div className="px-4 py-2 space-y-4">
+        <button
+          onClick={onBack}
+          className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 shadow-md border border-gray-700"
+        >
+          Back to Roster
+        </button>
+        <div
+          role="status"
+          className="rounded bg-gray-100 dark:bg-gray-800 p-4 text-sm text-gray-900 dark:text-white"
+        >
+          <p className="font-bold mb-2">{unit.name}</p>
+          <p>
+            Datasheet unavailable; not counted in points. This unit&apos;s datasheet could not be
+            found in the current data, so its stats and composition can&apos;t be shown. Your
+            choices for it are kept. If the data failed to load, reload the page to try again.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   const modelGroups =
     unit.modelGroups && Object.keys(unit.modelGroups).length > 0 ? unit.modelGroups : null;
 
@@ -49,7 +75,10 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   const atUnitFloor = modelGroups ? currentTotalModels <= getUnitMinModels(unit) : false;
 
   // Legacy fallback composition, keyed by Profile name (pre Task 6.4 data).
-  const legacyComposition = unit.composition || {};
+  // A copy: the legacy fallback below fills in missing profiles, and writing into `unit.composition`
+  // itself would write into the unit's state during render (and, for an added unit that still
+  // shares its catalogue entry's composition, into the cached datasheet).
+  const legacyComposition: Record<string, number> = { ...(unit.composition || {}) };
   if (!modelGroups && Object.keys(legacyComposition).length === 0 && unit.profiles) {
     unit.profiles.forEach((p) => {
       legacyComposition[p.name] = p.minQuantity;

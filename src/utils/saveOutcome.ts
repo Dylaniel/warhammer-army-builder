@@ -17,10 +17,15 @@ export type SaveStep =
   | { kind: 'saved'; tracker: SaveTracker; usageNotice: string | null }
   | { kind: 'reverted'; tracker: SaveTracker; armies: Army[]; message: string };
 
-/** Tracker for a list just read from storage (mount, or another tab's change). */
-export const trackerAfterLoad = (loaded: Army[]): SaveTracker => ({
+/**
+ * Tracker for a list just read from storage (mount, or another tab's change). `unsaved` is true
+ * when the load could not write what it built (the migration's `armies-v2` write was refused):
+ * the list is then held as already "reverted to", so the save effect does not retry it at once
+ * and replace the load's warning; the next change the user makes is saved as usual.
+ */
+export const trackerAfterLoad = (loaded: Army[], unsaved: boolean = false): SaveTracker => ({
   lastSaved: loaded,
-  revertedTo: null,
+  revertedTo: unsaved ? loaded : null,
 });
 
 /**

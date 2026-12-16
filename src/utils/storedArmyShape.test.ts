@@ -93,8 +93,37 @@ describe('sanitizeStoredUnit', () => {
     }
   });
 
-  it('treats an empty roster or datasheet id as a string, not a malformed unit', () => {
-    expect(run(unit({ roster: '', datasheetId: '' })).unit).not.toBeNull();
+  it('treats an empty roster as a string, not a malformed unit', () => {
+    expect(run(unit({ roster: '' })).unit).not.toBeNull();
+  });
+
+  it('rejects a blank datasheet id as malformed (task 6.19d review finding)', () => {
+    // A blank id would make `toStoredUnit` guess one from the instance id, so a stub keeping the
+    // unit could not give its stored record back byte for byte.
+    for (const blank of ['', '   ', '\t']) {
+      expect(run(unit({ datasheetId: blank })).unit, JSON.stringify(blank)).toBeNull();
+    }
+    const ctx: ShapeContext = newShapeContext();
+    const dropped = sanitizeStoredArmy(
+      army({ battleline: [unit({ datasheetId: '' }), unit({ instanceId: 'u-2' })] }),
+      0,
+      ctx
+    );
+    expect(dropped?.battleline.map((u) => u.instanceId)).toEqual(['u-2']);
+    expect(ctx.lossy).toBe(1);
+  });
+
+  it('does not silently ignore a __proto__ composition key: it is dropped and counted', () => {
+    // JSON.parse makes `__proto__` an own key; assigning it on a plain object does nothing.
+    const hostile: unknown = JSON.parse(
+      '{"instanceId":"u","datasheetId":"d","roster":"r","name":"n","composition":{"__proto__":3,"boy":5}}'
+    );
+    const { unit: out, ctx } = run(hostile);
+    expect(out?.composition).toEqual({ boy: 5 });
+    expect(Object.keys(out?.composition ?? {})).toEqual(['boy']);
+    expect(Object.getPrototypeOf(out?.composition)).toBe(Object.prototype);
+    expect(ctx.lossy).toBe(1);
+    expect(ctx.warnings.join(' ')).toContain('invalid model count');
   });
 
   it('canonicalises quantity 1 and isWarlord false silently', () => {

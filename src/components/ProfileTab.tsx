@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTheme } from './ThemeContext';
 import { Army } from '../types/army';
+import { getBrowserStorage } from '../utils/browserStorage';
+import { deleteLegacyArmies, retainedLegacyCopySize } from '../utils/storedArmies';
 
 interface ProfileTabProps {
   armies: Army[];
@@ -10,11 +12,40 @@ interface ProfileTabProps {
 export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
   const { theme, toggleTheme } = useTheme();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  // Size of an old-format copy kept next to the saved armies, or null. A fact read from storage
+  // (not from the migration's load result), so it is still shown after that notice is gone.
+  const [oldCopySize, setOldCopySize] = useState<number | null>(null);
 
+  const refreshOldCopy = useCallback(() => {
+    const storage = getBrowserStorage(window);
+    setOldCopySize(storage === null ? null : retainedLegacyCopySize(storage));
+  }, []);
+
+  // On mount, and whenever the list changes (another tab's change, or a clear).
+  useEffect(() => {
+    refreshOldCopy();
+  }, [armies, refreshOldCopy]);
+
+  const handleDeleteOldCopy = () => {
+    const storage = getBrowserStorage(window);
+    setDeleteError(storage === null ? null : deleteLegacyArmies(storage));
+    refreshOldCopy();
+  };
+
+  // "Delete all" also removes a retained old-format copy (`armies`), or it would outlive the
+  // request (task 6.19d). The list itself is saved by the save effect, as for any change.
   const handleClearArmies = () => {
+    const storage = getBrowserStorage(window);
+    const failure = storage === null ? null : deleteLegacyArmies(storage);
+    setDeleteError(failure);
+    refreshOldCopy();
     setArmies([]);
     setShowConfirm(false);
   };
+
+  // An old copy still counts as something to clear, even with no armies.
+  const nothingToClear = armies.length === 0 && oldCopySize === null;
 
   return (
     <section className="mx-4 mt-4 mb-20">
@@ -58,6 +89,21 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
           {armies.length === 1 ? 'army' : 'armies'} saved.
         </p>
 
+        {oldCopySize !== null && (
+          <div className="mb-4 text-sm dark:text-gray-300 text-gray-700">
+            <p className="mb-2">
+              An old-format copy of your armies is kept as a backup (about {oldCopySize}{' '}
+              characters).
+            </p>
+            <button
+              onClick={handleDeleteOldCopy}
+              className="px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-sm font-bold rounded"
+            >
+              Delete old copy
+            </button>
+          </div>
+        )}
+
         {showConfirm ? (
           <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-md">
             <p className="text-sm text-red-800 dark:text-red-200 mb-3">
@@ -79,17 +125,24 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
             </div>
           </div>
         ) : (
-          <button
-            onClick={() => setShowConfirm(true)}
-            disabled={armies.length === 0}
-            className={`px-4 py-2 rounded text-sm font-bold ${
-              armies.length === 0
-                ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'
-                : 'bg-red-600 hover:bg-red-700 text-white'
-            }`}
-          >
-            Clear All Armies
-          </button>
+          <>
+            {deleteError !== null && (
+              <p role="alert" className="text-sm text-red-700 dark:text-red-300 mb-3">
+                {deleteError}
+              </p>
+            )}
+            <button
+              onClick={() => setShowConfirm(true)}
+              disabled={nothingToClear}
+              className={`px-4 py-2 rounded text-sm font-bold ${
+                nothingToClear
+                  ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'
+                  : 'bg-red-600 hover:bg-red-700 text-white'
+              }`}
+            >
+              Clear All Armies
+            </button>
+          </>
         )}
       </div>
     </section>

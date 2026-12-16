@@ -9,10 +9,10 @@ Tests: a UI-only change needs none. Logic doesn't belong in a component; move it
 `src/app/layout.tsx` wraps the page in `ThemeProvider` (`ThemeContext.tsx`). `src/app/page.tsx` renders `OpenForgeApp`.
 
 ```
-OpenForgeApp          owns armies state, load/save effects, active tab, notices
+OpenForgeApp          owns armies state, async load/save effects, active tab, notices ("Loading armies" until loaded)
   Header, BottomNavigation (tabs: reference | openForge | profile)
   ReferenceTab        static rules text, no props
-  ProfileTab          theme toggle, "Clear All Armies" (calls setArmies)
+  ProfileTab          theme toggle, "Clear All Armies" (calls setArmies), a kept-old-copy line with "Delete old copy" (read from storage via `retainedLegacyCopySize`)
   OpenForgeTab        army list; owns the New modal flag
     useArmyViewState  which army is viewed or edited (by army id)
     NewArmyModal      create + import (rendered in the list screen)
@@ -39,9 +39,9 @@ OpenForgeApp          owns armies state, load/save effects, active tab, notices
 | Shell | `Header` | title bar | `OpenForgeApp` |
 | Shell | `BottomNavigation` | three tab buttons | `OpenForgeApp` |
 | Shell | `ThemeContext` | `ThemeProvider`, `useTheme` | `app/layout.tsx` |
-| Shell | `DismissibleNotice` | red dismissible `role="alert"` message | `OpenForgeApp`, `OpenForgeTab` |
+| Shell | `DismissibleNotice` | red dismissible `role="alert"` message, with an optional action button ("Delete old copy") | `OpenForgeApp`, `OpenForgeTab` |
 | Reference | `ReferenceTab` | collapsible rules cheat sheet | `OpenForgeApp` |
-| Profile | `ProfileTab` | theme switch, clear-all with confirm | `OpenForgeApp` |
+| Profile | `ProfileTab` | theme switch, clear-all with confirm (also removes a retained old-format `armies` copy; enabled while one exists, even at zero armies) | `OpenForgeApp` |
 | List | `OpenForgeTab` | Create button, `ArmyCard` (unexported helper), modals | `OpenForgeApp` |
 | Modals | `NewArmyModal` | create form, import-from-JSON panel (inline card, not an overlay) | `OpenForgeTab` |
 | Modals | `EditArmyModal` | edit form in a fixed overlay | `OpenForgeTab`, `ArmyDetailTab` |
@@ -55,9 +55,9 @@ OpenForgeApp          owns armies state, load/save effects, active tab, notices
 | Army | `DownloadArmyButton` | Download JSON button | `ExportArmyControl` |
 | Army | `WarlordWarningBanner` | advisory when no Warlord is set | `ArmyDetailTab` |
 | Army | `CategorySection` | one category: its units, the add button, the picker | `ArmyDetailTab` |
-| Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu | `CategorySection` |
+| Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu; a `missingDatasheet` stub shows a "datasheet unavailable; not counted in points" badge | `CategorySection` |
 | Army | `AvailableUnitRow` | a pickable unit with price and Add | `CategorySection` |
-| Unit | `UnitDetailTab` | the unit screen, composition handlers | `ArmyDetailTab` |
+| Unit | `UnitDetailTab` | the unit screen, composition handlers; a stub shows a message instead | `ArmyDetailTab` |
 | Unit | `UnitStatsCard` | name, stats, weapons | `UnitDetailTab` |
 | Unit | `StatGrid` | six-stat grid | `UnitStatsCard` |
 | Unit | `UnitCompositionSection` | accordion of model counters | `UnitDetailTab` |
@@ -69,7 +69,7 @@ OpenForgeApp          owns armies state, load/save effects, active tab, notices
 ## UI rules
 
 - **Default exports.** Use `export default function Name`. Small helpers used by one file stay unexported (`ArmyCard` in `OpenForgeTab`). Don't convert existing files. (`BattleModeTab` also has a named hook export.)
-- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-14): `ArmyDetailTab.tsx` 288, `NewArmyModal.tsx` 231, `OpenForgeTab.tsx` 212, `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 158. Don't grow them. Put new sub-components in new files.
+- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-14): `ArmyDetailTab.tsx` 288, `NewArmyModal.tsx` 231, `OpenForgeTab.tsx` 212, `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 270 (6.19d, async load and the migration notice). Don't grow them. Put new sub-components in new files.
 - **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
 - **Styling.** Tailwind utilities only. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and body theme vars).
 - **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
