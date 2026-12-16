@@ -59,7 +59,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Order of work (owner-approved 2026-12-15)
 
-~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: 6.19b→f one after another, with 6.9b's parser fixes alongside; then batch 4: 6.18 and the 6.9b UI. From 7.11 on, each task's brief includes its tests.
+~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: 6.19b→f one after another (~~6.19b~~ done), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside; then batch 4: 6.18 and the 6.9b UI. From 7.11 on, each task's brief includes its tests.
 
 ## Waiting on the owner
 
@@ -80,8 +80,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 > List sharing and JSON ecosystem integration.
 
 - [ ] **6.9b Per-Model Wargear — UI** *(6.9a merged 2026-12-15)*
-  - **Parser fixes in progress** (batch 3, on `task-6.9b-parser-fixes`, briefed 2026-12-16: items 1-3 below, with the parser helpers moved into an importable module for tests). The 21 groups with `min` > 1 and one default are left to the UI, which fills the minimum with copies of the default (no new data field).
-  - **Parser fixes first, from 6.9a QA** (minor, not regressions): (1) Battle Sisters Squad, model group `battle-sister-w-special-or-heavy-weapon`, group "Weapon": its options are the library-group links "Special Weapons" / "Heavy Weapons", so the real weapons are lost; group links inside a capped group are emitted as options (`classifyContainerEntry` handles only containers). (2) The default-name fallback is case-sensitive (`choices[i].name === defaultName`), so 4 groups get no default or `replaces` (listed in `src/data/README.md`). (3) Cosmetic: recovered wrapper slots keep the wrapper prefix in ids (`wargear-options-hunter-killer-missile`). Also handle the 21 groups with `min` > 1 and one default (README).
+  - **Parser fixes done** (merged `1046037`, 2026-12-16): helpers in `scripts/bsdata/` with tests; capped groups follow group links (Battle Sisters Squad "Weapon" now lists its 6 real weapons; min 1, no default, so the UI must make the user pick); case-insensitive default match (4 groups); optional additions have bare ids (373 ids, 272 units). Review APPROVE, data QA PASS. Left to the UI: the 21 groups with `min` > 1 and one default, which the UI fills with copies of the default (no new data field). Choice-group option ids keep the `<group>-<choice>` form by design.
   - Also: store each unit's wargear selections in the army, and extend `src/utils/armyIO.ts` so import keeps 6.9a's new fields and the selections (until then, import drops `wargearGroups` and `wargearNames` from units).
   - Reference behaviour, from the official GW app (owner-supplied screenshots): wargear is shown **per model group**, and the widget shape follows the group's size — **checkboxes when the group is a single model** (e.g. Infernus Sergeant), **counters when it has several** (e.g. "Bolt pistol ×4" across 4 Infernus Marines). A "Default Wargear" heading separates the carried loadout from any swaps.
   - Owner's stated concern is clutter — repeating identical rows across five model groups. Mitigations to apply: render nothing for groups with no options; keep the loadout inside the existing collapsed "Wargear Options" accordion rather than expanding every group; surface swap options only where they exist.
