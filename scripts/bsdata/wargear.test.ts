@@ -148,3 +148,48 @@ describe('buildWargear: a group link inside a capped group', () => {
     expect(result.options.map((o) => o.name)).toEqual(['Alpha', 'Beta']);
   });
 });
+
+describe('buildWargear: a default matched by name', () => {
+  // The default's id belongs to a sibling's entry (BSData copied it), so buildWargear
+  // falls back to the one choice with the same name.
+  const withDefault = (defaultName: string, choiceNames: string[]): string =>
+    '<sharedSelectionEntries>' +
+    upgrade('elsewhere', defaultName) +
+    '</sharedSelectionEntries>' +
+    '<selectionEntry type="model" id="m" name="Tank"><selectionEntryGroups>' +
+    '<selectionEntryGroup id="g" name="Turret weapon" defaultSelectionEntryId="elsewhere">' +
+    '<selectionEntries>' +
+    choiceNames.map((name, i) => upgrade('choice-' + String(i), name, 1)).join('') +
+    '</selectionEntries>' +
+    limits(1, 1) +
+    '</selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+
+  it('matches a name that differs only in letter case', () => {
+    const { result, diagnostics } = build(withDefault('Immolation Flamers', ['Immolation flamers', 'Twin heavy bolter']), 'm');
+    const group = result.groups[0];
+    expect(group.defaultOptionIds).toEqual([result.options[0].id]);
+    expect(group.replaces).toEqual(['immolation-flamers']);
+    expect(diagnostics.defaultsMatchedByName).toBe(1);
+    expect(diagnostics.unusableDefaults).toEqual([]);
+  });
+
+  it('still matches an identical name', () => {
+    const { result } = build(withDefault('Twin heavy bolter', ['Immolation flamers', 'Twin heavy bolter']), 'm');
+    expect(result.groups[0].defaultOptionIds).toEqual([result.options[1].id]);
+    expect(result.groups[0].replaces).toEqual(['twin-heavy-bolter']);
+  });
+
+  it('gives no default when two choices match once case is ignored', () => {
+    const { result, diagnostics } = build(withDefault('Bolter', ['BOLTER', 'bolter', 'Plasma gun']), 'm');
+    expect(result.groups[0].defaultOptionIds).toEqual([]);
+    expect(result.groups[0].replaces).toBeUndefined();
+    expect(diagnostics.defaultsMatchedByName).toBe(0);
+    expect(diagnostics.unusableDefaults).toHaveLength(1);
+  });
+
+  it('gives no default when no choice has that name', () => {
+    const { result, diagnostics } = build(withDefault('Lascannon', ['Immolation flamers', 'Twin heavy bolter']), 'm');
+    expect(result.groups[0].defaultOptionIds).toEqual([]);
+    expect(diagnostics.unusableDefaults).toHaveLength(1);
+  });
+});

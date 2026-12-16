@@ -605,9 +605,12 @@ export const buildWargear = (
       if (choiceGroup.defaultOptionIds.length === 0 && defaultName !== undefined) {
         // The id belongs to another entry (BSData copied the default from a sibling
         // model's identical group). Trust it only when exactly one choice here has
-        // that very name; the loadout already treats the resolved name as equipped.
+        // that name, ignoring letter case (BSData spells one item two ways: the Immolator's
+        // "Turret weapon" default is 'Immolation Flamers', its choice 'Immolation flamers');
+        // the loadout already treats the resolved name as equipped.
         const named: number[] = [];
-        for (let i = 0; i < choices.length; i += 1) if (choices[i].name === defaultName) named.push(i);
+        const wanted = defaultName.toLowerCase();
+        for (let i = 0; i < choices.length; i += 1) if (choices[i].name.toLowerCase() === wanted) named.push(i);
         if (named.length === 1) {
           choiceGroup.defaultOptionIds.push(ids[named[0]]);
           diagnostics.defaultsMatchedByName += 1;
