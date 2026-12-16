@@ -66,8 +66,9 @@ export const KNOWN_ARMY_FIELDS: readonly string[] = [
 
 /**
  * A stored unit read from untrusted text, or null if it has no usable shape (it needs a
- * non-blank string `instanceId` and string `datasheetId`, `roster` and `name`). The caller
- * counts a null as lossy.
+ * non-blank string `instanceId` and `datasheetId`, and string `roster` and `name`). The caller
+ * counts a null as lossy. A blank `datasheetId` is malformed (task 6.19d): `toStoredUnit` turns a
+ * blank one into a guess, so a stub keeping it could not give its stored record back byte for byte.
  *
  * Optional fields are checked and canonicalised: `composition` keeps its finite non-negative
  * counts, `selectedOptions` its strings, `quantity` only when finite and not 1, `isWarlord`
@@ -84,7 +85,7 @@ export const sanitizeStoredUnit = (value: unknown, ctx: ShapeContext): StoredUni
   if (
     !isRecord(value) ||
     !isUsableId(value.instanceId) ||
-    typeof value.datasheetId !== 'string' ||
+    !isUsableId(value.datasheetId) ||
     typeof value.roster !== 'string' ||
     typeof value.name !== 'string'
   ) {
@@ -105,7 +106,14 @@ export const sanitizeStoredUnit = (value: unknown, ctx: ShapeContext): StoredUni
       const counts: Record<string, number> = {};
       let dropped = 0;
       for (const [groupId, count] of Object.entries(value.composition)) {
-        if (typeof count === 'number' && Number.isFinite(count) && count >= 0) {
+        // `__proto__` can't be stored as a key on a plain object (the assignment is silently
+        // ignored), so it is counted as dropped instead of vanishing without a trace.
+        if (
+          groupId !== '__proto__' &&
+          typeof count === 'number' &&
+          Number.isFinite(count) &&
+          count >= 0
+        ) {
           counts[groupId] = count;
         } else {
           dropped += 1;
