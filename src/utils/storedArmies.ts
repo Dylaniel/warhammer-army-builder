@@ -103,7 +103,7 @@ const isUsableArmyId = (value: unknown): value is string =>
  * Ids that stay valid are reserved first, so a repair never takes one that a later army keeps.
  * Entries that will be dropped neither claim an id nor are given one.
  */
-const assignArmyIds = (entries: unknown[]): (string | null)[] => {
+export const assignArmyIds = (entries: unknown[]): (string | null)[] => {
   const taken = new Set<string>();
   const keeps: boolean[] = entries.map((entry) => {
     if (!isArmyLike(entry) || !isUsableArmyId(entry.id) || taken.has(entry.id)) return false;

@@ -47,7 +47,10 @@ export const getFactionDataSlug = (faction: string): string => {
  * configuration. Zero-count entries are treated as absent so callers don't
  * need to worry about whether zeros are included explicitly.
  */
-const compositionsMatch = (a: Record<string, number>, b: Record<string, number>): boolean => {
+export const compositionsMatch = (
+  a: Record<string, number>,
+  b: Record<string, number>
+): boolean => {
   const normalize = (map: Record<string, number>): [string, number][] =>
     Object.entries(map)
       .filter(([, count]) => count > 0)
@@ -480,7 +483,7 @@ const nextUniqueSuffix = (): string => {
  * readable base id (e.g. "captain-in-gravis-armour") is preserved rather
  * than collapsed to its first hyphen segment.
  */
-const stripUniqueSuffix = (id: string): string => id.replace(/-\d{10,}(-\d+)?$/, '');
+export const stripUniqueSuffix = (id: string): string => id.replace(/-\d{10,}(-\d+)?$/, '');
 
 /**
  * Generate a globally-unique id for an army-unit instance derived from a

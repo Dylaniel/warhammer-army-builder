@@ -175,6 +175,12 @@ interface Unit {
   datasheetId?: string;
   /** Army units only (task 6.19a): the roster the datasheet came from (the `faction` the loader stamped on it). */
   roster?: string;
+  /**
+   * Army units only (task 6.19c): set on a stand-in for a unit whose datasheet could not be found
+   * (its roster loaded but no unit matched, or the roster failed to load). It has no stats or
+   * price (0 points) and keeps the stored choices, so saving it gives back the stored record.
+   */
+  missingDatasheet?: true;
 
   // --- Task 6.4 schema: per-model-group composition ---
   modelGroups?: Record<string, ModelGroup>; // Distinct model types making up this unit, keyed by ModelGroup id
