@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/utils/armyIO.ts"
+  - "src/utils/armyId.ts"
   - "src/utils/armyFileName.ts"
   - "src/components/ImportFileControl.tsx"
   - "src/components/ExportArmyControl.tsx"
@@ -20,6 +21,7 @@ Imported text, pasted or from a file, is untrusted. All parsing and validation l
 - **Point tiers are whole or gone.** A tier with any bad count, no composition, zero models or a non-finite price is dropped entirely (`sanitizeUnitPointTier`). Removing one count would describe a different squad.
 - **Ids.** Keep exported unit ids. Re-id only duplicates, the first keeps its id (`ensureUniqueUnitIds`). Never regenerate all ids.
 - **Repair.** Each imported unit goes through `normalizeStoredUnit` (minimum size, recalculated `totalPoints`). This is silent on import. See `.claude/rules/points-and-unit-size.md`.
+- **Army id.** Import always creates a new army: the file's `id` is ignored and a fresh one minted (`withNewArmyId` in `handleCreateArmy`). Export includes the id.
 - **Unknown fields.** Import rebuilds the army and units from known fields, so unknown ones are dropped. Storage load keeps them. A new field needs adding to `sanitizeUnit` or the army build in `parseAndValidateArmyJson`. The 6.9a wargear fields (`wargearGroups`, `wargearNames`, option `name`, `groupId`, `max`, `unitMax`) are not kept yet; 6.9b adds them.
 - **Export format.** `serializeArmy` is `JSON.stringify(army, null, 2)` of the whole `Army`: no wrapper, no version field. Old exports must keep importing: legacy chapter factions, units with only `profiles`, `pointsTiers` or `stats`, and missing unit arrays, optional fields, `subFaction` and `modelGroups`. Do not make a new field required on import.
 - **File names.** `toArmyFileName` strips `\ / : * ? " < > |` and control characters, collapses whitespace, trims leading and trailing dots and spaces, cuts to 100 code points (never half an emoji), drops one trailing `.json`, and falls back to `army.json` for empty or reserved Windows names (CON, PRN, AUX, NUL, COM1-9, LPT1-9, with or without an extension).
