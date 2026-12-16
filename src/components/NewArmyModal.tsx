@@ -36,6 +36,8 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
+  // A ref as well as state: state alone lets a second click in the same render start a second import.
+  const importingRef = useRef(false);
   // False once the modal is closed, so an import that finishes after Cancel creates nothing.
   const isOpenRef = useRef(true);
   useEffect(() => {
@@ -92,7 +94,8 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
   // try/catch is a last-resort guard so a pasted payload can never propagate an unhandled
   // exception into the React tree.
   const handleImport = async () => {
-    if (importing) return;
+    if (importingRef.current) return;
+    importingRef.current = true;
     setImporting(true);
     setImportError(null);
     try {
@@ -119,6 +122,7 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
         );
       }
     } finally {
+      importingRef.current = false;
       if (isOpenRef.current) setImporting(false);
     }
   };

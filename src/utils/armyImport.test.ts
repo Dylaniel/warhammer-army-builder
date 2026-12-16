@@ -657,17 +657,44 @@ describe('importArmy: losses are warnings, not errors', () => {
     expect(warningOf(result)).toBeUndefined();
   });
 
-  it('warns that faction data could not be loaded when the loader rejects', async () => {
+  it('refuses the import when a known roster fails to load, naming it and why', async () => {
     const failing: RosterLoad = () => Promise.reject(new Error('network down'));
     const result = await importArmy(referenceFile([refUnit(0), refUnit(1)]), failing);
-    const army = expectOk(result);
-    expect(army.battleline.every((unit: Unit) => unit.missingDatasheet === true)).toBe(true);
-    expect(warningOf(result)).toContain('Orks faction data could not be loaded');
-    expect(warningOf(result)).toContain('reload');
-    expect(warningOf(result)).not.toContain('no datasheet');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toBe(
+        "The Orks faction data could not be loaded, so this army's points can't be checked. Nothing was imported; please try again."
+      );
+    }
   });
 
-  it('survives a loader that throws before returning a promise, and one that throws a non-error', async () => {
+  it('refuses 100 Terminator Squads (17,000 points) when their roster fails to load', async () => {
+    const terminators = Array.from({ length: 100 }, (_, i: number) => ({
+      instanceId: `t-${i}`,
+      datasheetId: 'terminator-squad',
+      roster: 'Space Marines',
+      name: 'Terminator Squad',
+    }));
+    const text = referenceFile(terminators);
+    const failing: RosterLoad = () => Promise.reject(new Error('chunk load error'));
+    const refused = await importArmy(text, failing);
+    expect(refused.ok).toBe(false);
+    if (!refused.ok)
+      expect(refused.error).toContain('Space Marines faction data could not be loaded');
+    // With the roster loading it is refused for its real total instead.
+    const loaded = await importArmy(text, load);
+    expect(loaded.ok).toBe(false);
+    if (!loaded.ok) expect(loaded.error).toContain('4,000-point limit');
+  });
+
+  it('refuses an old file when its roster fails to load', async () => {
+    const failing: RosterLoad = () => Promise.reject(new Error('network down'));
+    const result = await importArmy(legacyFile([fullSquad(0)]), failing);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('Orks faction data could not be loaded');
+  });
+
+  it('refuses a loader that throws before returning a promise, and one that throws a non-error', async () => {
     const throwing: RosterLoad = () => {
       throw new Error('sync failure');
     };
@@ -676,24 +703,49 @@ describe('importArmy: losses are warnings, not errors', () => {
     };
     for (const loader of [throwing, throwsString]) {
       const result = await importArmy(referenceFile([refUnit(0)]), loader);
-      expect(expectOk(result).battleline[0].missingDatasheet).toBe(true);
-      expect(warningOf(result)).toContain('could not be loaded');
+      expect(result.ok).toBe(false);
+      if (!result.ok) expect(result.error).toContain('could not be loaded');
     }
   });
 
-  it('keeps going when only one roster fails to load', async () => {
+  it('names every roster that failed, even when another one loaded', async () => {
     const partial: RosterLoad = (roster: string) =>
-      roster === 'Necrons' ? Promise.reject(new Error('boom')) : Promise.resolve(SQUADS);
-    const text = referenceFile([refUnit(0), refUnit(1, { roster: 'Necrons' })]);
-    const army = expectOk(await importArmy(text, partial));
-    expect(army.battleline.map((u: Unit) => u.missingDatasheet === true)).toEqual([false, true]);
+      roster === 'Necrons' || roster === 'Tyranids'
+        ? Promise.reject(new Error('boom'))
+        : Promise.resolve(SQUADS);
+    const text = referenceFile([
+      refUnit(0),
+      refUnit(1, { roster: 'Necrons' }),
+      refUnit(2, { roster: 'Tyranids' }),
+    ]);
+    const result = await importArmy(text, partial);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain('The Necrons and Tyranids faction data could not be loaded');
+      expect(result.error).not.toContain('Orks');
+    }
   });
 
-  it('warns about an old file when its roster failed to load, and keeps the units', async () => {
-    const failing: RosterLoad = () => Promise.reject(new Error('network down'));
-    const result = await importArmy(legacyFile([fullSquad(0)]), failing);
-    expect(expectOk(result).battleline[0].missingDatasheet).toBe(true);
-    expect(warningOf(result)).toContain('could not be loaded');
+  it('still imports an unknown roster as a stub with a warning, without refusing', async () => {
+    const failing: RosterLoad = () => Promise.reject(new Error('never asked'));
+    const result = await importArmy(
+      referenceFile([refUnit(0, { roster: 'Not A Faction' })]),
+      failing
+    );
+    const army = expectOk(result);
+    expect(army.battleline[0].missingDatasheet).toBe(true);
+    expect(army.battleline[0].totalPoints).toBe(0);
+    expect(warningOf(result)).toContain("a faction OpenForge doesn't know");
+  });
+
+  it('still imports a known roster that loads, with a stub only for a missing datasheet', async () => {
+    const result = await importArmy(
+      referenceFile([refUnit(0), refUnit(1, { datasheetId: 'gone', name: 'Gone Unit' })]),
+      fake
+    );
+    const army = expectOk(result);
+    expect(army.battleline.map((u: Unit) => u.missingDatasheet === true)).toEqual([false, true]);
+    expect(warningOf(result)).toContain('no datasheet in the current data');
   });
 
   it('reports model counts that current data changed, in an old file', async () => {

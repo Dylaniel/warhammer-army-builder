@@ -3,7 +3,7 @@ import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 import { parseAndValidateArmyJson } from './armyIO';
 import { CATEGORIES } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
-import { describeFailedRosters, describeLoss, MAX_LISTED_LOSSES } from './migrationNotice';
+import { describeLoss, MAX_LISTED_LOSSES } from './migrationNotice';
 import { isKnownRoster, loadRoster } from './rosterLoader';
 import { compareArmyChoices, hydrateArmy, hydrateArmyWithRosters } from './storedArmyHydration';
 import type { ChoiceLoss, RosterLoad } from './storedArmyHydration';
@@ -47,6 +47,12 @@ const listNames = (names: readonly string[], max: number = MAX_LISTED_UNITS): st
     : `${quoted.slice(0, -1).join(', ')} and ${quoted[quoted.length - 1]}`;
 };
 
+/** `Orks`, `Orks and Necrons`, `Orks, Necrons and Tyranids`. */
+const listRosters = (rosters: readonly string[]): string =>
+  rosters.length <= 1
+    ? (rosters[0] ?? '')
+    : `${rosters.slice(0, -1).join(', ')} and ${rosters[rosters.length - 1]}`;
+
 const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
 
 /** The loss kinds `describeUnavailable` already names, so the choice sentence skips them. */
@@ -62,22 +68,14 @@ const stubsOf = (army: Army): Unit[] =>
   );
 
 /**
- * Sentences for the units that became placeholders, each saying they count 0 points. Three
+ * Sentences for the units that became placeholders, each saying they count 0 points. Two
  * causes, kept apart because the fix differs: the faction name is unknown (the file may be
- * damaged), the faction data could not be loaded (transient: reload retries), or the faction
- * loaded but has no such datasheet (the data changed since the army was made).
+ * damaged), or the faction loaded but has no such datasheet (the data changed since the army was
+ * made). A known faction whose data failed to load never gets here: `importArmy` refuses first.
  */
-const describeUnavailable = (
-  stubs: readonly Unit[],
-  failedRosters: readonly string[]
-): string[] => {
+const describeUnavailable = (stubs: readonly Unit[]): string[] => {
   const unknown: Unit[] = stubs.filter((unit: Unit) => !isKnownRoster(unit.roster));
-  const failed: Unit[] = stubs.filter(
-    (unit: Unit) => isKnownRoster(unit.roster) && failedRosters.includes(unit.roster)
-  );
-  const missing: Unit[] = stubs.filter(
-    (unit: Unit) => isKnownRoster(unit.roster) && !failedRosters.includes(unit.roster)
-  );
+  const missing: Unit[] = stubs.filter((unit: Unit) => isKnownRoster(unit.roster));
   const sentences: string[] = [];
   if (unknown.length > 0) {
     const rosters: string[] = Array.from(new Set(unknown.map((unit: Unit) => unit.roster ?? '')));
@@ -90,10 +88,6 @@ const describeUnavailable = (
       `${missing.length} ${plural(missing.length, 'unit has', 'units have')} no datasheet in the current data, so ${plural(missing.length, 'it was', 'they were')} kept as unavailable ${plural(missing.length, 'placeholder', 'placeholders')} that count 0 points: ${listNames(missing.map((unit: Unit) => unit.name))}.`
     );
   }
-  const failedNotice: string | null = describeFailedRosters(
-    Array.from(new Set(failed.map((unit: Unit) => unit.roster ?? '')))
-  );
-  if (failedNotice !== null) sentences.push(failedNotice);
   return sentences;
 };
 
@@ -122,8 +116,12 @@ const describeChoiceLosses = (losses: readonly ChoiceLoss[]): string | null => {
  *   choices it stored.
  * - **Untrusted roster names.** A unit's `roster` (or a legacy `faction`) decides which faction
  *   file is loaded, so only a known roster (`isKnownRoster`) ever reaches `load`. Anything else
- *   becomes a placeholder and the warning says the faction is unknown. A loader that rejects or
- *   throws gives placeholders and a "could not load" warning, like storage.
+ *   becomes a placeholder and the warning says the faction is unknown (it can never load, so it
+ *   can't grow later).
+ * - **A known roster whose loader fails** (a transient network or chunk error) refuses the import:
+ *   its units would be 0-point placeholders and the ceiling could not see their real price, yet
+ *   they load at their true total after a reload. Import is a user action and the file stays
+ *   with the user, so nothing is lost. Storage load differs: it keeps placeholders (6.19d).
  * - **A fresh army id** every time: the id the parse minted is kept, the file's is ignored.
  *
  * `load` is the roster loader (default `loadRoster`); tests pass `createRosterLoader(...)`.
@@ -144,6 +142,16 @@ export const importArmy = async (
     const hydrated = await hydrateArmy(parsed.army, guardedLoad);
     const army: Army = hydrated.army;
 
+    const failedKnown: string[] = hydrated.failedRosters.filter((roster: string) =>
+      isKnownRoster(roster)
+    );
+    if (failedKnown.length > 0) {
+      return {
+        ok: false,
+        error: `The ${listRosters(failedKnown)} faction data could not be loaded, so this army's points can't be checked. Nothing was imported; please try again.`,
+      };
+    }
+
     const total: number = getArmyTotalPoints(army);
     if (total > ARMY_POINTS_CEILING) {
       return {
@@ -159,7 +167,7 @@ export const importArmy = async (
 
     const warnings: string[] = [];
     if (parsed.warning !== undefined) warnings.push(parsed.warning);
-    warnings.push(...describeUnavailable(stubsOf(army), hydrated.failedRosters));
+    warnings.push(...describeUnavailable(stubsOf(army)));
     const choices: string | null = describeChoiceLosses(losses);
     if (choices !== null) warnings.push(choices);
 
