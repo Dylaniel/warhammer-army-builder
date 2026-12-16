@@ -2792,11 +2792,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "multi-laser-7-multi-lasers",
@@ -2869,7 +2869,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -3052,11 +3052,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-bolter-heavy-bolter",
@@ -3102,7 +3102,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -3334,18 +3334,18 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-sentinel-chainsaw",
+            "id": "sentinel-chainsaw",
             "description": "Wargear: Sentinel chainsaw",
             "exclusiveWith": [],
             "name": "Sentinel chainsaw",
-            "groupId": "wargear-sentinel-chainsaw"
+            "groupId": "sentinel-chainsaw"
           },
           {
             "id": "multi-laser-multi-laser",
@@ -3432,14 +3432,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-sentinel-chainsaw",
+            "id": "sentinel-chainsaw",
             "name": "Sentinel chainsaw",
             "min": 0,
             "max": 1,
@@ -4138,11 +4138,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-mount-storm-bolter",
@@ -4169,7 +4169,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -4390,11 +4390,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-power-sabre",
+            "id": "power-sabre",
             "description": "Wargear Options: Power sabre",
             "exclusiveWith": [],
             "name": "Power sabre",
-            "groupId": "wargear-options-power-sabre"
+            "groupId": "power-sabre"
           },
           {
             "id": "hunting-lance-goad-lance",
@@ -4424,7 +4424,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-power-sabre",
+            "id": "power-sabre",
             "name": "Power sabre",
             "min": 0,
             "max": 1,
@@ -6877,11 +6877,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-bolter-heavy-bolter",
@@ -6908,7 +6908,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -10911,11 +10911,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponsons-two-heavy-bolters",
@@ -11047,7 +11047,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -12433,11 +12433,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           }
         ],
         "equippedWargear": [
@@ -12446,7 +12446,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -12716,11 +12716,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "multi-laser-heavy-bolter",
@@ -12797,7 +12797,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -13642,11 +13642,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-weapon-heavy-stubber",
@@ -13673,7 +13673,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -16569,11 +16569,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-bolter-heavy-bolter",
@@ -16600,7 +16600,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -17171,11 +17171,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-mount-storm-bolter",
@@ -17247,7 +17247,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -18157,11 +18157,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "wargear-options-multi-melta",
@@ -18188,7 +18188,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -20015,11 +20015,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "gorgon-mortars-2-gorgon-mortars",
@@ -20073,7 +20073,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -21319,11 +21319,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-flamer-heavy-flamer",
@@ -21393,7 +21393,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -22061,11 +22061,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-bolter-heavy-bolter",
@@ -22092,7 +22092,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -25276,11 +25276,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-plasma-pistol",
+            "id": "plasma-pistol",
             "description": "Wargear: Plasma pistol",
             "exclusiveWith": [],
             "name": "Plasma pistol",
-            "groupId": "wargear-plasma-pistol"
+            "groupId": "plasma-pistol"
           },
           {
             "id": "power-weapon-power-fist",
@@ -25307,7 +25307,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-plasma-pistol",
+            "id": "plasma-pistol",
             "name": "Plasma pistol",
             "min": 0,
             "max": 1,
@@ -26046,11 +26046,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "lascannon-lascannon",
@@ -26152,7 +26152,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -26880,11 +26880,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "leman-russ-battle-cannon-leman-russ-battle-cannon",
@@ -27084,7 +27084,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -27344,11 +27344,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "lascannon-lascannon",
@@ -27450,7 +27450,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -27699,11 +27699,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "lascannon-lascannon",
@@ -27805,7 +27805,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -28068,11 +28068,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "lascannon-lascannon",
@@ -28174,7 +28174,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -28423,11 +28423,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "lascannon-lascannon",
@@ -28529,7 +28529,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -28771,11 +28771,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "lascannon-lascannon",
@@ -28877,7 +28877,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -29125,11 +29125,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "lascannon-lascannon",
@@ -29231,7 +29231,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -30572,11 +30572,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-weapon-heavy-stubber",
@@ -30635,7 +30635,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -31824,11 +31824,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponson-weapons-two-heavy-stubbers",
@@ -31887,7 +31887,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -32462,11 +32462,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponson-weapons-two-heavy-stubbers",
@@ -32525,7 +32525,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -33966,11 +33966,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponsons-two-autocannons",
@@ -34059,7 +34059,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -34282,11 +34282,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponsons-two-autocannons",
@@ -34345,7 +34345,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -34542,11 +34542,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponsons-two-autocannons",
@@ -34605,7 +34605,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -34816,11 +34816,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponsons-two-autocannons",
@@ -34892,7 +34892,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -35052,11 +35052,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-bolter-heavy-bolter",
@@ -35083,7 +35083,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -43742,11 +43742,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-mount-storm-bolter",
@@ -43774,7 +43774,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -43932,11 +43932,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-mount-storm-bolter",
@@ -43964,7 +43964,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -44929,18 +44929,18 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "wargear-sentinel-chainsaw",
+            "id": "sentinel-chainsaw",
             "description": "Wargear: Sentinel chainsaw",
             "exclusiveWith": [],
             "name": "Sentinel chainsaw",
-            "groupId": "wargear-sentinel-chainsaw"
+            "groupId": "sentinel-chainsaw"
           },
           {
             "id": "multi-laser-autocannon",
@@ -45027,14 +45027,14 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "wargear-sentinel-chainsaw",
+            "id": "sentinel-chainsaw",
             "name": "Sentinel chainsaw",
             "min": 0,
             "max": 1,
@@ -46392,11 +46392,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-mount-storm-bolter",
@@ -46442,7 +46442,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -47030,11 +47030,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "sponson-weapons-2-twin-heavy-flamers",
@@ -47099,7 +47099,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -48410,11 +48410,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-mount-storm-bolter",
@@ -48441,7 +48441,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -48726,11 +48726,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-flamer-heavy-flamer",
@@ -48757,7 +48757,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -48889,11 +48889,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "twin-multi-laser-twin-lascannon",
@@ -48920,7 +48920,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -49038,11 +49038,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear Options: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-options-storm-bolter"
+            "groupId": "storm-bolter"
           }
         ],
         "equippedWargear": [
@@ -49051,7 +49051,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
@@ -49230,11 +49230,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-storm-bolter",
+            "id": "storm-bolter",
             "description": "Wargear Options: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "wargear-options-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
             "id": "taurox-battle-cannon-taurox-battle-cannon",
@@ -49292,7 +49292,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
@@ -49623,11 +49623,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "hull-weapon-heavy-bolter",
@@ -49654,7 +49654,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -51000,11 +51000,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "pintle-weapon-heavy-stubber",
@@ -51076,7 +51076,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,
@@ -53321,11 +53321,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear Options: Hunter-killer missile",
             "exclusiveWith": [],
             "name": "Hunter-killer missile",
-            "groupId": "wargear-options-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "heavy-bolter-heavy-bolter",
@@ -53352,7 +53352,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-options-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-killer missile",
             "min": 0,
             "max": 1,

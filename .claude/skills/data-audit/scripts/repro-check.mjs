@@ -7,7 +7,7 @@
 // removed at the end unless --keep. Exit 1 if any output differs or the
 // validate errors differ from the known list; 0 otherwise.
 //
-// Inputs scripts/parse-bsdata.ts reads: raw-data/*.cat|.gst (and optionally
+// Inputs scripts/parse-bsdata.ts (and its scripts/bsdata/ modules) reads: raw-data/*.cat|.gst (and optionally
 // src/data/factions-v2 for a count column only); type-only imports from
 // src/types/army.ts. Outputs it writes: src/data/factions-v3/*.json and
 // src/data/chapterOverlays.json. `--validate` reads factions-v3 back.
@@ -36,7 +36,7 @@ const copy = (rel) => {
   fs.cpSync(src, path.join(tmp, rel), { recursive: true, dereference: true });
   return true;
 };
-['scripts/parse-bsdata.ts', 'src/types', 'package.json', 'tsconfig.json', 'raw-data'].forEach((r) => {
+['scripts', 'src/types', 'package.json', 'tsconfig.json', 'raw-data'].forEach((r) => {
   if (!copy(r)) {
     console.error(`missing in repo: ${r}`);
     process.exit(2);

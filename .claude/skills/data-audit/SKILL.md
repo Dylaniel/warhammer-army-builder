@@ -33,7 +33,7 @@ Compares units keyed by faction file and unit id (key-order independent), readin
 ### repro-check.mjs: does the parser reproduce the committed data?
 `node ${CLAUDE_SKILL_DIR}/scripts/repro-check.mjs --repo <repo> [--keep]`
 
-Copies the parser, `src/types`, `package.json`, `tsconfig.json` and `raw-data/` into a fresh folder in `os.tmpdir()`, junctions the repo's `node_modules`, runs `npm run parse:bsdata` there and byte-compares every output (`src/data/factions-v3/*.json`, `src/data/chapterOverlays.json`) with the repo's. Then runs `--validate` and compares its errors with `known-validate-errors.json`, reporting new and gone errors separately. Exit 1 on any difference or any new/gone error. About 15 s. `<repo>` needs `raw-data/` (gitignored; a worktree may have a link to the main checkout's).
+Copies `scripts/` (the parser and its `scripts/bsdata/` modules, tests included: harmless, never run there), `src/types`, `package.json`, `tsconfig.json` and `raw-data/` into a fresh folder in `os.tmpdir()`, junctions the repo's `node_modules`, runs `npm run parse:bsdata` there and byte-compares every output (`src/data/factions-v3/*.json`, `src/data/chapterOverlays.json`) with the repo's. Then runs `--validate` and compares its errors with `known-validate-errors.json`, reporting new and gone errors separately. Exit 1 on any difference or any new/gone error. About 15 s. `<repo>` needs `raw-data/` (gitignored; a worktree may have a link to the main checkout's).
 
 ### import-roundtrip.ts: army export then import, for every unit
 `node <repo>/node_modules/tsx/dist/cli.mjs ${CLAUDE_SKILL_DIR}/scripts/import-roundtrip.ts --repo <repo> [--examples N] [--json]` (or `npx tsx` from a folder with `node_modules`)

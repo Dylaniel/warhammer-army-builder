@@ -796,21 +796,81 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "weapon-special-weapons",
-            "description": "Weapon: Special Weapons",
+            "id": "weapon-ministorum-flamer",
+            "description": "Weapon: Ministorum flamer",
             "exclusiveWith": [
-              "weapon-heavy-weapons"
+              "weapon-meltagun",
+              "weapon-artificer-crafted-storm-bolter",
+              "weapon-heavy-bolter",
+              "weapon-ministorum-heavy-flamer",
+              "weapon-multi-melta"
             ],
-            "name": "Special Weapons",
+            "name": "Ministorum flamer",
             "groupId": "weapon"
           },
           {
-            "id": "weapon-heavy-weapons",
-            "description": "Weapon: Heavy Weapons",
+            "id": "weapon-meltagun",
+            "description": "Weapon: Meltagun",
             "exclusiveWith": [
-              "weapon-special-weapons"
+              "weapon-ministorum-flamer",
+              "weapon-artificer-crafted-storm-bolter",
+              "weapon-heavy-bolter",
+              "weapon-ministorum-heavy-flamer",
+              "weapon-multi-melta"
             ],
-            "name": "Heavy Weapons",
+            "name": "Meltagun",
+            "groupId": "weapon"
+          },
+          {
+            "id": "weapon-artificer-crafted-storm-bolter",
+            "description": "Weapon: Artificer-crafted storm bolter",
+            "exclusiveWith": [
+              "weapon-ministorum-flamer",
+              "weapon-meltagun",
+              "weapon-heavy-bolter",
+              "weapon-ministorum-heavy-flamer",
+              "weapon-multi-melta"
+            ],
+            "name": "Artificer-crafted storm bolter",
+            "groupId": "weapon"
+          },
+          {
+            "id": "weapon-heavy-bolter",
+            "description": "Weapon: Heavy bolter",
+            "exclusiveWith": [
+              "weapon-ministorum-flamer",
+              "weapon-meltagun",
+              "weapon-artificer-crafted-storm-bolter",
+              "weapon-ministorum-heavy-flamer",
+              "weapon-multi-melta"
+            ],
+            "name": "Heavy bolter",
+            "groupId": "weapon"
+          },
+          {
+            "id": "weapon-ministorum-heavy-flamer",
+            "description": "Weapon: Ministorum heavy flamer",
+            "exclusiveWith": [
+              "weapon-ministorum-flamer",
+              "weapon-meltagun",
+              "weapon-artificer-crafted-storm-bolter",
+              "weapon-heavy-bolter",
+              "weapon-multi-melta"
+            ],
+            "name": "Ministorum heavy flamer",
+            "groupId": "weapon"
+          },
+          {
+            "id": "weapon-multi-melta",
+            "description": "Weapon: Multi-melta",
+            "exclusiveWith": [
+              "weapon-ministorum-flamer",
+              "weapon-meltagun",
+              "weapon-artificer-crafted-storm-bolter",
+              "weapon-heavy-bolter",
+              "weapon-ministorum-heavy-flamer"
+            ],
+            "name": "Multi-melta",
             "groupId": "weapon"
           }
         ],
@@ -1937,18 +1997,18 @@
             "groupId": "main-gun"
           },
           {
-            "id": "secondary-weapons-storm-bolter",
+            "id": "storm-bolter",
             "description": "Secondary weapons: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "secondary-weapons-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "secondary-weapons-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Secondary weapons: Hunter-Killer Missile",
             "exclusiveWith": [],
             "name": "Hunter-Killer Missile",
-            "groupId": "secondary-weapons-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           }
         ],
         "equippedWargear": [
@@ -1970,14 +2030,14 @@
             ]
           },
           {
-            "id": "secondary-weapons-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "secondary-weapons-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-Killer Missile",
             "min": 0,
             "max": 1,
@@ -4345,11 +4405,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-Killer Missile",
             "exclusiveWith": [],
             "name": "Hunter-Killer Missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "main-weapon-exorcist-missile-launcher",
@@ -4377,7 +4437,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-Killer Missile",
             "min": 0,
             "max": 1,
@@ -5122,11 +5182,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-Killer Missile",
             "exclusiveWith": [],
             "name": "Hunter-Killer Missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
             "id": "immolator-weapons-immolation-flamers",
@@ -5166,7 +5226,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-Killer Missile",
             "min": 0,
             "max": 1,
@@ -6929,11 +6989,11 @@
         "maxQuantity": 2,
         "availableOptions": [
           {
-            "id": "wargear-anchorite-sarcophagus",
+            "id": "anchorite-sarcophagus",
             "description": "Wargear: Anchorite Sarcophagus",
             "exclusiveWith": [],
             "name": "Anchorite Sarcophagus",
-            "groupId": "wargear-anchorite-sarcophagus",
+            "groupId": "anchorite-sarcophagus",
             "unitMax": 1
           },
           {
@@ -7003,7 +7063,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-anchorite-sarcophagus",
+            "id": "anchorite-sarcophagus",
             "name": "Anchorite Sarcophagus",
             "min": 0,
             "max": 1,
@@ -8942,25 +9002,25 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-Killer Missile",
             "exclusiveWith": [],
             "name": "Hunter-Killer Missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           },
           {
-            "id": "may-be-equipped-with-storm-bolter",
+            "id": "storm-bolter",
             "description": "May be equipped with: Storm bolter",
             "exclusiveWith": [],
             "name": "Storm bolter",
-            "groupId": "may-be-equipped-with-storm-bolter"
+            "groupId": "storm-bolter"
           },
           {
-            "id": "may-be-equipped-with-heavy-flamer",
+            "id": "heavy-flamer",
             "description": "May be equipped with: Heavy flamer",
             "exclusiveWith": [],
             "name": "Heavy flamer",
-            "groupId": "may-be-equipped-with-heavy-flamer"
+            "groupId": "heavy-flamer"
           }
         ],
         "equippedWargear": [
@@ -8971,21 +9031,21 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-Killer Missile",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "may-be-equipped-with-storm-bolter",
+            "id": "storm-bolter",
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
             "defaultOptionIds": []
           },
           {
-            "id": "may-be-equipped-with-heavy-flamer",
+            "id": "heavy-flamer",
             "name": "Heavy flamer",
             "min": 0,
             "max": 1,
@@ -10913,11 +10973,11 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "description": "Wargear: Hunter-Killer Missile",
             "exclusiveWith": [],
             "name": "Hunter-Killer Missile",
-            "groupId": "wargear-hunter-killer-missile"
+            "groupId": "hunter-killer-missile"
           }
         ],
         "equippedWargear": [
@@ -10926,7 +10986,7 @@
         ],
         "wargearGroups": [
           {
-            "id": "wargear-hunter-killer-missile",
+            "id": "hunter-killer-missile",
             "name": "Hunter-Killer Missile",
             "min": 0,
             "max": 1,
