@@ -201,6 +201,7 @@ export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenFo
 
       {editingArmyId !== null && editingArmy !== undefined && (
         <EditArmyModal
+          key={editingArmy.id}
           isOpen={true}
           onClose={() => setEditingArmyId(null)}
           onSubmit={(updatedData) => {
