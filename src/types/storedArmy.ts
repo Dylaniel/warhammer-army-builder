@@ -2,7 +2,7 @@
  * The stored form of an army (task 6.19, design `tasks/designs/6.19-stored-army-references.md`):
  * the army's own choices, with each unit a reference to a datasheet. The datasheet itself
  * (stats, weapons, tiers, options) and every price are looked up from current data when the
- * army is loaded, so none of it is stored. Not wired to storage or import yet (6.19d/e).
+ * army is loaded, so none of it is stored. Used by storage (6.19d) and by import and export (6.19e).
  */
 
 /** Version of the `armies-v2` envelope. A higher number on disk is a newer build's data. */

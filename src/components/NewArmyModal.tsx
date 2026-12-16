@@ -1,10 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Unit } from '../types/army';
 import FactionSelects from './FactionSelects';
 import ImportFileControl from './ImportFileControl';
-import { parseAndValidateArmyJson } from '../utils/armyIO';
+import { importArmy } from '../utils/armyImport';
 import { getPointsLimitError } from '../utils/armyLimits';
 
 interface NewArmyModalProps {
@@ -35,6 +35,17 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  // A ref as well as state: state alone lets a second click in the same render start a second import.
+  const importingRef = useRef(false);
+  // False once the modal is closed, so an import that finishes after Cancel creates nothing.
+  const isOpenRef = useRef(true);
+  useEffect(() => {
+    isOpenRef.current = true;
+    return () => {
+      isOpenRef.current = false;
+    };
+  }, []);
   const [pointsError, setPointsError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -76,33 +87,43 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
     }
   };
 
-  // Parses/validates the pasted JSON via armyIO (all validation logic lives
-  // there, not here) and, on success, reconstructs the army through the
-  // same `onSubmit` path as manual creation. Wrapped in try/catch as a
-  // last-resort guard — `parseAndValidateArmyJson` itself never throws —
-  // so a pasted payload can never propagate an unhandled exception into
-  // the React tree.
-  const handleImport = () => {
+  // Imports the pasted JSON through armyIO/armyImport (all parsing, hydration and validation
+  // logic lives there, not here) and, on success, reconstructs the army through the same
+  // `onSubmit` path as manual creation. Async because the army's datasheets are loaded from the
+  // faction data; the button is disabled meanwhile. `importArmy` never rejects, and the
+  // try/catch is a last-resort guard so a pasted payload can never propagate an unhandled
+  // exception into the React tree.
+  const handleImport = async () => {
+    if (importingRef.current) return;
+    importingRef.current = true;
+    setImporting(true);
+    setImportError(null);
     try {
-      const result = parseAndValidateArmyJson(importText);
+      const result = await importArmy(importText);
+      // The modal was closed while the import ran: do nothing, as if it had been cancelled.
+      if (!isOpenRef.current) return;
       if (!result.ok) {
         setImportError(result.error);
         return;
       }
-      setImportError(null);
       if (result.warning) {
-        // Unrecognized faction: per Task 6.7 this warns but
-        // never blocks the import. window.alert guarantees the user sees
-        // it even though this modal closes immediately after onSubmit.
+        // Per Task 6.7 a caveat (unknown faction, an unavailable datasheet, a choice that
+        // didn't carry over) warns but never blocks the import. window.alert guarantees the
+        // user sees it even though this modal closes immediately after onSubmit.
         window.alert(result.warning);
       }
       onSubmit(result.army);
       setImportText('');
       setShowImport(false);
     } catch {
-      setImportError(
-        'Something went wrong importing this army. Please check the JSON and try again.'
-      );
+      if (isOpenRef.current) {
+        setImportError(
+          'Something went wrong importing this army. Please check the JSON and try again.'
+        );
+      }
+    } finally {
+      importingRef.current = false;
+      if (isOpenRef.current) setImporting(false);
     }
   };
 
@@ -224,15 +245,15 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
             )}
             <button
               type="button"
-              onClick={handleImport}
-              disabled={!importText.trim()}
+              onClick={() => void handleImport()}
+              disabled={!importText.trim() || importing}
               className={`w-full px-4 py-2 rounded font-bold transition-colors ${
-                importText.trim()
+                importText.trim() && !importing
                   ? 'bg-blue-600 hover:bg-blue-700 text-white'
                   : 'bg-gray-600 text-gray-400 cursor-not-allowed'
               }`}
             >
-              Import Army
+              {importing ? 'Importing…' : 'Import Army'}
             </button>
           </div>
         )}

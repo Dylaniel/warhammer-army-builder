@@ -45,6 +45,38 @@ const okArmies = (result: StoredEnvelopeResult): StoredArmy[] => {
   return result.armies;
 };
 
+describe('real-shaped stored data is not lossy on read (task 6.19e quantity rule)', () => {
+  it('a unit made by createArmyUnit (quantity 1) and one with no quantity read back unchanged', () => {
+    const sheet = {
+      id: 'boyz',
+      name: 'Boyz',
+      faction: 'Orks',
+      role: 'TROOPS',
+      basePoints: 80,
+      stats: {
+        movement: 6,
+        toughness: 5,
+        save: '5+',
+        wounds: 1,
+        leadership: '7+',
+        objectiveControl: 2,
+      },
+      options: [],
+      weapons: [],
+      abilities: [],
+    } as unknown as Parameters<typeof createArmyUnit>[0];
+    const made = createArmyUnit(sheet);
+    expect(made.quantity).toBe(1);
+    const withoutQuantity = { ...made, quantity: undefined };
+    for (const real of [made, withoutQuantity]) {
+      const ctx: ShapeContext = newShapeContext();
+      expect(sanitizeStoredUnit(toStoredUnit(real), ctx)).toEqual(toStoredUnit(real));
+      expect(ctx.lossy).toBe(0);
+      expect(ctx.warnings).toEqual([]);
+    }
+  });
+});
+
 describe('constants', () => {
   it('names the v2 key and version', () => {
     expect(ARMIES_V2_KEY).toBe('armies-v2');
@@ -126,6 +158,14 @@ describe('sanitizeStoredUnit', () => {
     expect(ctx.warnings.join(' ')).toContain('invalid model count');
   });
 
+  it('keeps a whole quantity above 1 and counts nothing as lossy (task 6.19e)', () => {
+    for (const quantity of [2, 3, 50]) {
+      const { unit: out, ctx } = run(unit({ quantity }));
+      expect(out).toEqual(unit({ quantity }));
+      expect(ctx.lossy).toBe(0);
+    }
+  });
+
   it('canonicalises quantity 1 and isWarlord false silently', () => {
     const { unit: out, ctx } = run(unit({ quantity: 1, isWarlord: false }));
     expect(out).toEqual(unit());
@@ -140,6 +180,11 @@ describe('sanitizeStoredUnit', () => {
       [{ selectedOptions: ['a', 2, null, 'b'] }, { selectedOptions: ['a', 'b'] }],
       [{ quantity: 'many' }, {}],
       [{ quantity: null }, {}],
+      [{ quantity: 0 }, {}],
+      [{ quantity: -1 }, {}],
+      [{ quantity: 2.5 }, {}],
+      [{ quantity: 1e300 }, {}],
+      [{ quantity: '2' }, {}],
       [{ isWarlord: 'yes' }, {}],
     ];
     for (const [input, expected] of cases) {

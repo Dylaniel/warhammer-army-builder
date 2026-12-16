@@ -93,6 +93,7 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 - **⋮ menu:** `ArmyUnitRow`. A button calls `e.stopPropagation()` so the row doesn't open. While open, a `fixed inset-0` overlay closes it, also with `stopPropagation()`. The open id lives in `ArmyDetailTab` (`openMenuId`), so only one menu is open.
 - **Floor and ceiling counters:** `ModelGroupCounter` disables [-] at the group min or `atUnitFloor`, and [+] at the group max or `atUnitCeiling`. `UnitDetailTab` computes the unit-wide flags.
 - **Import file picker:** `ImportFileControl` checks size, reads the file and calls `onText`, which fills the paste box (`importText`) so the user can review it. It never imports by itself.
+- **Import button:** `NewArmyModal` awaits `importArmy` (async: it loads the faction data). The button is disabled and reads "Importing…" while it runs; a result that arrives after the modal was closed is ignored, so Cancel creates nothing. `importArmy` never rejects (the try/catch is a last resort), and its `warning` is shown with `window.alert` before the army is created.
 - **Download button:** `DownloadArmyButton` (Blob and temporary link). Shows a self-clearing `role="alert"` error on failure. `ExportArmyControl` is the clipboard path.
 - **Warlord banner:** `WarlordWarningBanner` takes a `WarlordStatus` from `getWarlordStatus(army)` and renders nothing when `ok`. Advisory (`role="status"`), never blocks.
 - **Collapsible sections:** `UnitCompositionSection`, `UnitWargearSection` and `UnitAbilitiesSection` share one accordion look.
@@ -101,4 +102,4 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 
 - Anything that writes armies goes through `OpenForgeApp`'s `setArmies` and the storage rules: `.claude/rules/persistence.md`. Components never touch `localStorage` for armies.
 - Counters, composition and points follow `.claude/rules/points-and-unit-size.md`. Use the `unitUtils` helpers, never add your own sums.
-- Import and export UI follows `.claude/rules/army-import.md`. Parsing and validation stay in `armyIO`.
+- Import and export UI follows `.claude/rules/army-import.md`. Parsing and validation stay in `armyIO` and `armyImport`.

@@ -20,7 +20,8 @@ import type { LoadOutcome } from './storedArmies';
 import { createRosterLoader } from './rosterLoader';
 import { FakeStorage } from './fakeStorage';
 import { getStorageUsageNotice } from './storageUsage';
-import { parseAndValidateArmyJson, serializeArmy } from './armyIO';
+import { serializeArmy } from './armyIO';
+import { importArmy } from './armyImport';
 import { createArmyUnit } from './unitUtils';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 
@@ -1017,9 +1018,9 @@ describe('saveArmiesToStorage', () => {
   });
 });
 
-describe('an imported army survives save and reload (task 6.19e will change the import)', () => {
+describe('an imported army survives save and reload', () => {
   it('keeps its units, choices and prices through armies-v2', async () => {
-    // Export a full army (today's format), import it as the modal does, save, and reload.
+    // Export an army (the reference format), import it as the modal does, save, and reload.
     const sheet = await sheetOf('Orks', 'big-mek');
     const boyz = await sheetOf('Orks', 'beast-snagga-boyz');
     const exported: Army = {
@@ -1034,12 +1035,11 @@ describe('an imported army survives save and reload (task 6.19e will change the 
       otherDatasheets: [],
       alliedUnits: [],
     };
-    const result = parseAndValidateArmyJson(serializeArmy(exported));
+    const result = await importArmy(serializeArmy(exported), load);
     if (!result.ok) throw new Error(`import failed: ${JSON.stringify(result)}`);
     const imported = result.army;
-    // The import drops the 6.19a fields (task 6.19e keeps them): storage falls back to the
-    // instance id without its suffix and to `faction`.
-    expect(imported.characters[0].datasheetId).toBeUndefined();
+    expect(result.warning).toBeUndefined();
+    expect(imported.characters[0].datasheetId).toBe('big-mek');
 
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, [imported])).toBeNull();
@@ -1055,6 +1055,76 @@ describe('an imported army survives save and reload (task 6.19e will change the 
     expect(back.characters[0].totalPoints).toBe(imported.characters[0].totalPoints);
     expect(back.battleline[0].totalPoints).toBe(imported.battleline[0].totalPoints);
     expect(back.battleline[0].composition).toEqual(imported.battleline[0].composition);
+  });
+});
+
+describe('quantity stays a whole number of at least 1 without making real data lossy (task 6.19e)', () => {
+  it('loads real armies, whose units have quantity 1 or none, with no notice and no backup', async () => {
+    const mek = createArmyUnit(await sheetOf('Orks', 'big-mek'), ['supa-cybork-body']);
+    const boyz = createArmyUnit(await sheetOf('Orks', 'beast-snagga-boyz'));
+    expect([mek.quantity, boyz.quantity]).toEqual([1, 1]);
+    const noQuantity: Unit = { ...boyz, id: 'boyz-no-quantity', quantity: undefined };
+    const saved = newStorage();
+    const armyOf = (units: Unit[]): Army => ({
+      id: 'a',
+      armyName: 'Real',
+      faction: 'Orks',
+      detachment: 'War Horde',
+      points: 2000,
+      characters: [mek],
+      battleline: units,
+      dedicatedTransports: [],
+      otherDatasheets: [],
+      alliedUnits: [],
+    });
+    expect(saveArmiesToStorage(saved, [armyOf([boyz, noQuantity])])).toBeNull();
+    const outcome = await loadArmiesFromStorage(saved, load);
+    expect(outcome.notice).toBeNull();
+    expect(outcome.saveBlocked).toBe(false);
+    expect(backupKeys(saved)).toEqual([]);
+    expect(outcome.armies[0].battleline.map((u) => u.quantity)).toEqual([1, 1]);
+    expect(outcome.armies[0].battleline.map((u) => u.missingDatasheet)).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('treats a stored quantity of 0, a fraction or a negative as lossy: dropped, backed up, noticed', async () => {
+    for (const quantity of [0, -1, 2.5]) {
+      const storage = newStorage();
+      storage.setItem(
+        ARMIES_V2_KEY,
+        JSON.stringify({
+          schemaVersion: 2,
+          armies: [
+            {
+              id: 'a',
+              armyName: 'Bad quantity',
+              faction: 'Orks',
+              detachment: '',
+              points: 1000,
+              characters: [],
+              battleline: [
+                {
+                  instanceId: 'u-1',
+                  datasheetId: 'beast-snagga-boyz',
+                  roster: 'Orks',
+                  name: 'Beast Snagga Boyz',
+                  quantity,
+                },
+              ],
+              dedicatedTransports: [],
+              otherDatasheets: [],
+              alliedUnits: [],
+            },
+          ],
+        })
+      );
+      const outcome = await loadArmiesFromStorage(storage, load);
+      expect(outcome.armies[0].battleline[0].quantity).toBe(1);
+      expect(outcome.notice, String(quantity)).not.toBeNull();
+      expect(backupKeys(storage)).toHaveLength(1);
+    }
   });
 });
 

@@ -2,16 +2,16 @@ import type { Army, Unit, UnitRole } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { CATEGORIES, ensureUniqueUnitIds } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
-import { loadRoster } from './rosterLoader';
-import { KNOWN_ARMY_FIELDS } from './storedArmyShape';
-import { getParentFaction, getRosterName } from './subFactions';
+import { isKnownRoster, loadRoster } from './rosterLoader';
+import { KNOWN_ARMY_FIELDS, isValidQuantity } from './storedArmyShape';
+import { getRosterName } from './subFactions';
 import { normalizeStoredUnit } from './unitNormalize';
-import { SUPPORTED_FACTIONS, compositionsMatch, stripUniqueSuffix } from './unitUtils';
+import { compositionsMatch, stripUniqueSuffix } from './unitUtils';
 
 /**
  * Stored (reference) armies <-> in-memory armies (task 6.19, design sections 1, 2 and 3a).
  * All pure apart from `hydrateArmy(ies)`, which awaits the roster loader it is given.
- * Not wired to storage or import yet (6.19d/e).
+ * Used by storage (6.19d) and import (6.19e).
  *
  * A stored unit holds the army's own choices; hydration looks the datasheet up in current data
  * and puts the choices back on it. Prices always come from current data, never from storage.
@@ -43,9 +43,8 @@ const buildStoredUnit = (unit: Unit, datasheetId: string, roster: string): Store
       (id: unknown): id is string => typeof id === 'string'
     );
   }
-  if (typeof unit.quantity === 'number' && Number.isFinite(unit.quantity) && unit.quantity !== 1) {
-    stored.quantity = unit.quantity;
-  }
+  // Same rule as `sanitizeStoredUnit`: a quantity it would drop is not stored (it reads as 1).
+  if (isValidQuantity(unit.quantity) && unit.quantity !== 1) stored.quantity = unit.quantity;
   if (unit.isWarlord === true) stored.isWarlord = true;
   return stored;
 };
@@ -370,11 +369,6 @@ export const hydrateArmy = async (
 // Legacy (full-copy) armies -> stored
 // ---------------------------------------------------------------------------
 
-/** True for a roster `loadRoster` can load: a supported faction or a known chapter. */
-const isLoadableRoster = (name: unknown): name is string =>
-  typeof name === 'string' &&
-  (SUPPORTED_FACTIONS.includes(name) || getParentFaction(name) !== undefined);
-
 /**
  * Converts a legacy army (full unit copies, as `parseStoredArmies` returns it) to the stored
  * form (design 3a). Per unit: `datasheetId` is the unit's own when set (6.19a onwards), else the
@@ -388,7 +382,7 @@ export const legacyArmyToStored = (army: Army): StoredArmy => {
     const roster: string =
       typeof unit.roster === 'string'
         ? unit.roster
-        : isLoadableRoster(unit.faction)
+        : isKnownRoster(unit.faction)
           ? unit.faction
           : armyRoster;
     return buildStoredUnit(unit, datasheetIdOf(unit), roster);

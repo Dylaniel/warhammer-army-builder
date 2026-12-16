@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { Army, ModelGroup, Unit } from '../types/army';
+import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { MAX_IMPORT_JSON_LENGTH, parseAndValidateArmyJson, serializeArmy } from './armyIO';
+import { buildRosterIndex, hydrateUnit, toStoredArmy } from './storedArmyHydration';
 
 const stats = {
   movement: 6,
@@ -57,26 +59,56 @@ const makeArmy = (extra: Partial<Army> = {}): Army => ({
   ...extra,
 });
 
-const importArmy = (army: unknown): ReturnType<typeof parseAndValidateArmyJson> =>
+/** Parses an army object as text, the way a pasted file arrives. */
+const parse = (army: unknown): ReturnType<typeof parseAndValidateArmyJson> =>
   parseAndValidateArmyJson(JSON.stringify(army));
 
-const expectOk = (result: ReturnType<typeof parseAndValidateArmyJson>): Army => {
+const expectOk = (result: ReturnType<typeof parseAndValidateArmyJson>): StoredArmy => {
   if (!result.ok) throw new Error(`expected ok, got error: ${result.error}`);
   return result.army;
 };
 
-const allUnits = (
-  army: Pick<
-    Army,
-    'characters' | 'battleline' | 'dedicatedTransports' | 'otherDatasheets' | 'alliedUnits'
-  >
-): Unit[] => [
+const allStored = (army: StoredArmy): StoredUnit[] => [
   ...army.characters,
   ...army.battleline,
   ...army.dedicatedTransports,
   ...army.otherDatasheets,
   ...army.alliedUnits,
 ];
+
+/** A reference file as an export writes it, with fields overridden by `extra`. */
+const referenceFile = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+  format: 'openforge-army',
+  schemaVersion: 2,
+  id: 'id-in-the-file',
+  armyName: 'Test Army',
+  faction: 'Orks',
+  detachment: 'War Horde',
+  points: 2000,
+  characters: [],
+  battleline: [
+    {
+      instanceId: 'squad-1-1700000000000-1',
+      datasheetId: 'squad-1',
+      roster: 'Orks',
+      name: 'Squad',
+      composition: { boss: 1, grunt: 4 },
+    },
+  ],
+  dedicatedTransports: [],
+  otherDatasheets: [],
+  alliedUnits: [],
+  ...extra,
+});
+
+/** A reference unit entry with fields overridden by `extra`. */
+const referenceUnit = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
+  instanceId: 'u',
+  datasheetId: 'd',
+  roster: 'Orks',
+  name: 'U',
+  ...extra,
+});
 
 /** Asserts a rejected result whose error message contains `substring`. */
 const expectRejected = (
@@ -87,6 +119,9 @@ const expectRejected = (
   if (result.ok) throw new Error('expected a rejection');
   expect(result.error).toContain(substring);
 };
+
+const warningOf = (result: ReturnType<typeof parseAndValidateArmyJson>): string | undefined =>
+  result.ok ? result.warning : undefined;
 
 describe('parseAndValidateArmyJson: rejected input', () => {
   it('rejects empty and whitespace-only input', () => {
@@ -116,13 +151,29 @@ describe('parseAndValidateArmyJson: rejected input', () => {
     }
   });
 
-  it('accepts a valid army whose text is exactly at the limit', () => {
+  it('applies the same cap to a reference file', () => {
+    const pad = MAX_IMPORT_JSON_LENGTH - JSON.stringify(referenceFile()).length + 1;
+    const tooLong = JSON.stringify(referenceFile({ armyName: `Test Army${'y'.repeat(pad)}` }));
+    expect(tooLong.length).toBe(MAX_IMPORT_JSON_LENGTH + 1);
+    expectRejected(parseAndValidateArmyJson(tooLong), 'too large');
+  });
+
+  it('accepts a valid old-format army whose text is exactly at the limit', () => {
     // Pad armyName so the exported JSON is exactly MAX_IMPORT_JSON_LENGTH characters.
     const pad = MAX_IMPORT_JSON_LENGTH - JSON.stringify(makeArmy()).length;
     const atLimit = JSON.stringify(makeArmy({ armyName: `Test Army${'x'.repeat(pad)}` }));
     expect(atLimit.length).toBe(MAX_IMPORT_JSON_LENGTH);
     const army = expectOk(parseAndValidateArmyJson(atLimit));
     expect(army.armyName).toHaveLength('Test Army'.length + pad);
+  });
+
+  it('accepts a valid reference file whose text is exactly at the limit', () => {
+    const pad = MAX_IMPORT_JSON_LENGTH - JSON.stringify(referenceFile()).length;
+    const atLimit = JSON.stringify(referenceFile({ armyName: `Test Army${'x'.repeat(pad)}` }));
+    expect(atLimit.length).toBe(MAX_IMPORT_JSON_LENGTH);
+    expect(expectOk(parseAndValidateArmyJson(atLimit)).armyName).toHaveLength(
+      'Test Army'.length + pad
+    );
   });
 
   it('rejects wrong-typed top-level fields', () => {
@@ -138,35 +189,101 @@ describe('parseAndValidateArmyJson: rejected input', () => {
         { ...base, battleline: [{ id: 1, name: 'x' }] },
         `"battleline" contains an entry that isn't a valid unit`,
       ],
+      [referenceFile({ armyName: 5 }), '"armyName" must be a string.'],
+      [referenceFile({ faction: null }), '"faction" must be a string.'],
+      [referenceFile({ detachment: 1 }), '"detachment" must be a string.'],
+      [referenceFile({ points: '1' }), '"points" must be a finite number.'],
     ];
-    for (const [army, message] of bad) expectRejected(importArmy(army), message);
+    for (const [army, message] of bad) expectRejected(parse(army), message);
   });
 
   it('never throws, whatever the input', () => {
-    const inputs = ['{', '{"__proto__":1}', '[[[[]]]]', '{"armyName":{}}', 'undefined', '\u0000'];
+    const inputs = [
+      '{',
+      '{"__proto__":1}',
+      '[[[[]]]]',
+      '{"armyName":{}}',
+      'undefined',
+      '\u0000',
+      '{"format":"openforge-army"}',
+      '{"format":{},"schemaVersion":[]}',
+    ];
     for (const input of inputs) expect(() => parseAndValidateArmyJson(input)).not.toThrow();
   });
 });
 
-describe('parseAndValidateArmyJson: valid armies', () => {
-  it('accepts a valid army', () => {
-    const army = expectOk(importArmy(makeArmy()));
+describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', () => {
+  it('refuses a schemaVersion above the known one as made by a newer version', () => {
+    for (const schemaVersion of [3, 4, 99, 2.5e9]) {
+      expectRejected(
+        parse(referenceFile({ schemaVersion })),
+        'made by a newer version of OpenForge'
+      );
+    }
+  });
+
+  it('refuses a missing or non-numeric schemaVersion clearly', () => {
+    const { schemaVersion: _removed, ...noVersion } = referenceFile();
+    void _removed;
+    expectRejected(parse(noVersion), '"schemaVersion" must be a positive whole number');
+    const bad: unknown[] = ['2', null, true, [2], { v: 2 }, 0, -1, 1.5];
+    for (const schemaVersion of bad) {
+      expectRejected(parse(referenceFile({ schemaVersion })), '"schemaVersion" must be');
+    }
+    // 1e999 parses to Infinity, which is no whole number either.
+    const infinite = JSON.stringify(referenceFile()).replace(
+      '"schemaVersion":2',
+      '"schemaVersion":1e999'
+    );
+    expectRejected(parseAndValidateArmyJson(infinite), '"schemaVersion" must be');
+  });
+
+  it('reads schemaVersion 1 and 2', () => {
+    for (const schemaVersion of [1, 2]) {
+      expect(parse(referenceFile({ schemaVersion })).ok).toBe(true);
+    }
+  });
+
+  it('refuses a format that is not openforge-army rather than guessing', () => {
+    for (const format of ['something-else', 'OPENFORGE-ARMY', '', null, 5, true, {}, []]) {
+      expectRejected(parse({ ...makeArmy(), format }), `isn't "openforge-army"`);
+    }
+  });
+
+  it('refuses a file with the header removed loudly, as an older build does for a new export', () => {
+    // Without `format` it is read as an old full copy, whose units need a string "id". A
+    // reference unit has `instanceId` instead, so an older build (same check) rejects a new export.
+    const { format: _f, schemaVersion: _v, ...headerless } = referenceFile();
+    void _f;
+    void _v;
+    expectRejected(parse(headerless), 'each unit needs a string "id" and "name"');
+  });
+});
+
+describe('parseAndValidateArmyJson: valid old-format armies', () => {
+  it('accepts a valid army and returns it as a stored army with the 6.19a fields', () => {
+    const army = expectOk(parse(makeArmy()));
     expect(army.armyName).toBe('Test Army');
     expect(army.faction).toBe('Orks');
     expect(army.points).toBe(2000);
     expect(army.battleline).toHaveLength(1);
-    expect(army.battleline[0].id).toBe('squad-1');
+    expect(army.battleline[0]).toEqual({
+      instanceId: 'squad-1',
+      datasheetId: 'squad-1',
+      roster: 'Orks',
+      name: 'Squad',
+      composition: { boss: 1, grunt: 4 },
+    });
   });
 
-  it('round-trips through serializeArmy', () => {
-    const original = expectOk(importArmy(makeArmy()));
-    const again = expectOk(parseAndValidateArmyJson(serializeArmy(original)));
-    // Everything but the army id, which import replaces every time (task 6.19b).
-    expect({ ...again, id: '' }).toEqual({ ...original, id: '' });
+  it('returns the sanitized full army for the choice comparison', () => {
+    const result = parse(makeArmy());
+    expect(result.ok && result.legacy?.battleline[0].id).toBe('squad-1');
+    expect(result.ok && result.legacy?.battleline[0].totalPoints).toBe(80);
   });
 
   it('ignores the id in the file and makes a new one', () => {
-    const army = expectOk(importArmy(makeArmy({ id: 'id-in-the-file' })));
+    const army = expectOk(parse(makeArmy({ id: 'id-in-the-file' })));
     expect(army.id).not.toBe('id-in-the-file');
     expect(army.id).not.toBe('');
   });
@@ -182,80 +299,408 @@ describe('parseAndValidateArmyJson: valid armies', () => {
     const { id: _id, ...noId } = makeArmy();
     void _id;
     for (const file of [noId, { ...noId, id: 7 }, { ...noId, id: '  ' }, { ...noId, id: null }]) {
-      const army = expectOk(importArmy(file));
+      const army = expectOk(parse(file));
       expect(typeof army.id).toBe('string');
       expect(army.id.trim()).not.toBe('');
     }
   });
 
-  it('exports the army id (serializeArmy keeps the whole army)', () => {
-    expect(JSON.parse(serializeArmy(makeArmy({ id: 'abc' }))).id).toBe('abc');
-  });
-
   it('defaults missing unit arrays to []', () => {
     const { battleline: _b, ...rest } = makeArmy();
     void _b;
-    const army = expectOk(importArmy(rest));
+    const army = expectOk(parse(rest));
     expect(army.battleline).toEqual([]);
     expect(army.characters).toEqual([]);
   });
 
   it('imports an unrecognized faction with a warning, not an error', () => {
-    const result = importArmy(makeArmy({ faction: 'Made Up Faction' }));
+    const result = parse(makeArmy({ faction: 'Made Up Faction' }));
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.warning).toContain('recognized');
+    expect(warningOf(result)).toContain('recognized');
   });
 
   it('migrates a legacy chapter faction to Space Marines plus sub-faction', () => {
-    const army = expectOk(importArmy(makeArmy({ faction: 'Blood Angels' })));
+    const army = expectOk(parse(makeArmy({ faction: 'Blood Angels' })));
     expect(army.faction).toBe('Space Marines');
     expect(army.subFaction).toBe('Blood Angels');
   });
 
   it('warns, without failing, when points is not a sane positive whole number', () => {
-    const result = importArmy(makeArmy({ points: -5 }));
+    const result = parse(makeArmy({ points: -5 }));
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.warning).toContain('points');
+    expect(warningOf(result)).toContain('points');
   });
 
   it('warns, without failing, for points of 0 or a fraction', () => {
     // Checked against the guard in armyIO.ts: 0 fails `points < 1`, 1.5 is not an integer.
-    // Values above the safe-integer bound are now refused outright (task 6.21; see the ceiling tests).
+    // Values above the 4,000 limit are refused outright (task 6.21; see the limit tests).
     for (const points of [0, 1.5]) {
-      const result = importArmy(makeArmy({ points }));
+      const result = parse(makeArmy({ points }));
       expect(result.ok).toBe(true);
-      if (result.ok) expect(result.warning).toContain(`"points" (${points})`);
+      expect(warningOf(result)).toContain(`"points" (${points})`);
     }
   });
 
   it('imports a negative army points value as 0, and says so', () => {
     for (const points of [-1, -2000, -0.5]) {
-      const result = importArmy(makeArmy({ points }));
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(result.army.points).toBe(0);
-        expect(result.warning).toContain(`"points" (${points})`);
-        expect(result.warning).toContain('imported with 0 points');
-      }
+      const result = parse(makeArmy({ points }));
+      expect(expectOk(result).points).toBe(0);
+      expect(warningOf(result)).toContain(`"points" (${points})`);
+      expect(warningOf(result)).toContain('imported with 0 points');
     }
   });
 
   it('keeps 0 as 0 with the existing warning, and a fraction as it is', () => {
-    const zero = importArmy(makeArmy({ points: 0 }));
-    const fraction = importArmy(makeArmy({ points: 1.5 }));
+    const zero = parse(makeArmy({ points: 0 }));
+    const fraction = parse(makeArmy({ points: 1.5 }));
     expect(expectOk(zero).points).toBe(0);
     expect(expectOk(fraction).points).toBe(1.5);
-    if (zero.ok) expect(zero.warning).not.toContain('negative');
+    expect(warningOf(zero)).not.toContain('negative');
   });
 
   it('does not warn about points for a sane whole number', () => {
-    const result = importArmy(makeArmy({ points: 2000 }));
+    const result = parse(makeArmy({ points: 2000 }));
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.warning).toBeUndefined();
+    expect(warningOf(result)).toBeUndefined();
   });
 });
 
-describe('parseAndValidateArmyJson: hostile input', () => {
+describe('parseAndValidateArmyJson: old files keep datasheetId and roster (task 6.19e)', () => {
+  const stored = (extra: Record<string, unknown>): StoredUnit =>
+    expectOk(
+      parse(makeArmy({ battleline: [squad('squad-1-1700000000000-1', extra as Partial<Unit>)] }))
+    ).battleline[0];
+
+  it('keeps a non-blank datasheetId and roster from the file', () => {
+    const unit = stored({ datasheetId: 'boyz', roster: 'Necrons' });
+    expect(unit.datasheetId).toBe('boyz');
+    expect(unit.roster).toBe('Necrons');
+    expect(unit.instanceId).toBe('squad-1-1700000000000-1');
+  });
+
+  it('falls back to the id without its suffix and to the unit faction when they are absent', () => {
+    const unit = stored({});
+    expect(unit.datasheetId).toBe('squad-1');
+    expect(unit.roster).toBe('Orks');
+  });
+
+  it('ignores a blank, whitespace or non-string datasheetId and roster', () => {
+    for (const bad of ['', '   ', 5, null, ['boyz'], {}]) {
+      const unit = stored({ datasheetId: bad, roster: bad });
+      expect(unit.datasheetId).toBe('squad-1');
+      expect(unit.roster).toBe('Orks');
+    }
+  });
+
+  it('gives a unit with a blank id a new usable id, so it can be stored', () => {
+    const army = expectOk(
+      parse(makeArmy({ battleline: [squad('', { name: 'Boyz' }), squad('   ', { name: 'Boyz' })] }))
+    );
+    const ids = army.battleline.map((u) => u.instanceId);
+    expect(new Set(ids).size).toBe(2);
+    for (const unit of army.battleline) {
+      expect(unit.instanceId.trim()).not.toBe('');
+      expect(unit.datasheetId).toBe('Boyz');
+    }
+  });
+});
+
+describe('parseAndValidateArmyJson: quantity is a whole number of at least 1 (task 6.19e)', () => {
+  const quantityOf = (quantity: unknown): { unit: StoredUnit; warning: string | undefined } => {
+    const result = parse(
+      makeArmy({ battleline: [squad('q', { quantity } as unknown as Partial<Unit>)] })
+    );
+    return { unit: expectOk(result).battleline[0], warning: warningOf(result) };
+  };
+
+  it('keeps a whole quantity above 1', () => {
+    const { unit, warning } = quantityOf(3);
+    expect(unit.quantity).toBe(3);
+    expect(warning).toBeUndefined();
+  });
+
+  it('treats 1 as the default and stores nothing', () => {
+    const { unit, warning } = quantityOf(1);
+    expect(unit.quantity).toBeUndefined();
+    expect(warning).toBeUndefined();
+  });
+
+  it('drops 0, a negative, a fraction, a string, null and an absurd value, with a warning', () => {
+    for (const bad of [0, -1, 2.5, '2', null, 1e300, true]) {
+      const { unit, warning } = quantityOf(bad);
+      expect(unit.quantity).toBeUndefined();
+      expect(warning).toContain('malformed');
+    }
+  });
+});
+
+describe('parseAndValidateArmyJson: a reference file (task 6.19e)', () => {
+  it('reads the stored army and gives it a fresh id', () => {
+    const result = parse(referenceFile());
+    const army = expectOk(result);
+    expect(army.id).not.toBe('id-in-the-file');
+    expect(army.id.trim()).not.toBe('');
+    expect(army.armyName).toBe('Test Army');
+    expect(army.battleline[0]).toEqual({
+      instanceId: 'squad-1-1700000000000-1',
+      datasheetId: 'squad-1',
+      roster: 'Orks',
+      name: 'Squad',
+      composition: { boss: 1, grunt: 4 },
+    });
+    expect(warningOf(result)).toBeUndefined();
+    expect(result.ok && result.legacy).toBeUndefined();
+  });
+
+  it('gives two imports of the same file different ids', () => {
+    const text = JSON.stringify(referenceFile());
+    expect(expectOk(parseAndValidateArmyJson(text)).id).not.toBe(
+      expectOk(parseAndValidateArmyJson(text)).id
+    );
+  });
+
+  it("keeps a sub-faction, and drops one that is not the faction's, with a warning", () => {
+    const good = expectOk(
+      parse(referenceFile({ faction: 'Space Marines', subFaction: 'Blood Angels' }))
+    );
+    expect(good.subFaction).toBe('Blood Angels');
+    const bad = parse(referenceFile({ subFaction: 'Not A Chapter' }));
+    expect(expectOk(bad).subFaction).toBeUndefined();
+    expect(warningOf(bad)).toContain('subFaction');
+  });
+
+  it('keeps the options, warlord flag and quantity it was exported with', () => {
+    const file = referenceFile({
+      characters: [
+        referenceUnit({
+          instanceId: 'a',
+          datasheetId: 'big-mek',
+          name: 'Big Mek',
+          selectedOptions: ['x', 'y'],
+          isWarlord: true,
+          quantity: 2,
+        }),
+      ],
+    });
+    expect(expectOk(parse(file)).characters[0]).toEqual({
+      instanceId: 'a',
+      datasheetId: 'big-mek',
+      roster: 'Orks',
+      name: 'Big Mek',
+      selectedOptions: ['x', 'y'],
+      isWarlord: true,
+      quantity: 2,
+    });
+  });
+
+  it('ignores unknown army fields, with a warning, and never reads the id', () => {
+    const result = parse(referenceFile({ extra: 1, prices: [1, 2], id: 'keep-me?' }));
+    const army = expectOk(result) as unknown as Record<string, unknown>;
+    expect('extra' in army).toBe(false);
+    expect('prices' in army).toBe(false);
+    expect(army.id).not.toBe('keep-me?');
+    expect(warningOf(result)).toContain('2 unknown fields');
+  });
+
+  it('drops a malformed unit and says so, but imports the rest', () => {
+    const good = referenceUnit({ instanceId: 'g', datasheetId: 'squad-1', name: 'G' });
+    const bad: unknown[] = [
+      null,
+      5,
+      'text',
+      { instanceId: 'x', datasheetId: 'd', roster: 'Orks' },
+      { instanceId: '', datasheetId: 'd', roster: 'Orks', name: 'n' },
+      { instanceId: 'x', datasheetId: '  ', roster: 'Orks', name: 'n' },
+      { instanceId: 'x', datasheetId: 5, roster: 'Orks', name: 'n' },
+      { instanceId: 'x', datasheetId: 'd', roster: { a: 1 }, name: 'n' },
+      { instanceId: 'x', datasheetId: 'd', roster: 'Orks', name: ['n'] },
+    ];
+    const result = parse(referenceFile({ battleline: [good, ...bad] }));
+    expect(expectOk(result).battleline.map((u) => u.instanceId)).toEqual(['g']);
+    expect(warningOf(result)).toContain('dropped');
+    expect(warningOf(result)).toContain(`${bad.length} malformed unit`);
+  });
+
+  it('drops a unit category that is not a list, with a warning', () => {
+    const result = parse(referenceFile({ battleline: 'nope', characters: {} }));
+    expect(expectOk(result).battleline).toEqual([]);
+    expect(expectOk(result).characters).toEqual([]);
+    expect(warningOf(result)).toContain('not a list');
+  });
+
+  it('drops NaN, negative and non-numeric model counts, with a warning', () => {
+    // JSON has no NaN: it arrives as null, a string or an exponent that overflows to Infinity.
+    const text = JSON.stringify(referenceFile()).replace(
+      '"composition":{"boss":1,"grunt":4}',
+      '"composition":{"a":-1,"b":"x","c":null,"d":1e999,"e":4,"f":0}'
+    );
+    const result = parseAndValidateArmyJson(text);
+    expect(expectOk(result).battleline[0].composition).toEqual({ e: 4, f: 0 });
+    expect(warningOf(result)).toContain('invalid model count');
+  });
+
+  it('drops an invalid quantity, a non-string option and unknown unit fields, each with a warning', () => {
+    const cases: [Record<string, unknown>, string][] = [
+      [{ quantity: 0 }, 'quantity'],
+      [{ quantity: -3 }, 'quantity'],
+      [{ quantity: 1.5 }, 'quantity'],
+      [{ quantity: 'many' }, 'quantity'],
+      [{ selectedOptions: ['ok', 5, null] }, 'option'],
+      [{ isWarlord: 'yes' }, 'warlord'],
+      [{ totalPoints: 100 }, 'unknown field'],
+      [{ modelGroups: {} }, 'unknown field'],
+    ];
+    for (const [extra, expected] of cases) {
+      const result = parse(referenceFile({ battleline: [referenceUnit(extra)] }));
+      expect(warningOf(result)).toContain(expected);
+    }
+    const noQuantity = expectOk(
+      parse(referenceFile({ battleline: [referenceUnit({ quantity: 0 })] }))
+    );
+    expect(noQuantity.battleline[0].quantity).toBeUndefined();
+    const options = expectOk(
+      parse(referenceFile({ battleline: [referenceUnit({ selectedOptions: ['ok', 5, null] })] }))
+    );
+    expect(options.battleline[0].selectedOptions).toEqual(['ok']);
+  });
+
+  it('limits a long list of problems to a few in the warning', () => {
+    const many = Array.from({ length: 200 }, (_, i) =>
+      referenceUnit({ instanceId: `u${i}`, quantity: 0 })
+    );
+    const result = parse(referenceFile({ battleline: many }));
+    expect(expectOk(result).battleline).toHaveLength(200);
+    expect(warningOf(result)).toContain('(and 197 more.)');
+    expect((warningOf(result) ?? '').length).toBeLessThan(1000);
+  });
+
+  it('does not pollute Object.prototype via __proto__ keys, at any depth', () => {
+    const hostile =
+      '{"format":"openforge-army","schemaVersion":2,"armyName":"A","faction":"Orks",' +
+      '"detachment":"","points":1000,"__proto__":{"polluted":true},"constructor":{"x":1},' +
+      '"battleline":[{"instanceId":"u","datasheetId":"d","roster":"Orks","name":"U",' +
+      '"__proto__":{"polluted":true},"composition":{"__proto__":3,"constructor":2,"ok":1},' +
+      '"selectedOptions":["__proto__"]}]}';
+    const result = parseAndValidateArmyJson(hostile);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect((Object.prototype as Record<string, unknown>).polluted).toBeUndefined();
+    const army = expectOk(result);
+    expect(Object.getPrototypeOf(army)).toBe(Object.prototype);
+    const unit = army.battleline[0];
+    expect(Object.getPrototypeOf(unit)).toBe(Object.prototype);
+    expect(Object.getPrototypeOf(unit.composition)).toBe(Object.prototype);
+    // A `constructor` count is an ordinary own key; `__proto__` can't be one and is counted.
+    expect(Object.keys(unit.composition ?? {}).sort()).toEqual(['constructor', 'ok']);
+    expect(warningOf(result)).toContain('invalid model count');
+    expect(warningOf(result)).toContain('2 unknown fields');
+  });
+
+  it('copes with a huge number of units inside the size cap, without throwing', () => {
+    const units = Array.from({ length: 12_000 }, (_, i) => referenceUnit({ instanceId: `u${i}` }));
+    const text = JSON.stringify(referenceFile({ battleline: units }));
+    expect(text.length).toBeLessThan(MAX_IMPORT_JSON_LENGTH);
+    const started = Date.now();
+    const army = expectOk(parseAndValidateArmyJson(text));
+    expect(army.battleline).toHaveLength(12_000);
+    expect(Date.now() - started).toBeLessThan(5000);
+  });
+});
+
+describe('serializeArmy (task 6.19e)', () => {
+  const fullArmy = (): Army =>
+    makeArmy({
+      id: 'abc',
+      battleline: [
+        squad('squad-1-1700000000000-1', {
+          datasheetId: 'squad-1',
+          roster: 'Orks',
+          selectedOptions: ['opt'],
+          quantity: 3,
+          isWarlord: true,
+        }),
+      ],
+    });
+
+  it('writes the header first, then the stored army, as pretty JSON', () => {
+    const army = fullArmy();
+    const text = serializeArmy(army);
+    expect(text).toBe(
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 2, ...toStoredArmy(army) }, null, 2)
+    );
+    expect(Object.keys(JSON.parse(text)).slice(0, 2)).toEqual(['format', 'schemaVersion']);
+    expect(text).toContain('\n  "format"');
+  });
+
+  it('exports the army id', () => {
+    expect(JSON.parse(serializeArmy(makeArmy({ id: 'abc' }))).id).toBe('abc');
+  });
+
+  it('holds no price and no datasheet content', () => {
+    const text = serializeArmy(fullArmy());
+    const unit = JSON.parse(text).battleline[0];
+    expect(Object.keys(unit).sort()).toEqual(
+      [
+        'composition',
+        'datasheetId',
+        'instanceId',
+        'isWarlord',
+        'name',
+        'quantity',
+        'roster',
+        'selectedOptions',
+      ].sort()
+    );
+    for (const key of ['totalPoints', 'basePoints', 'pointTiers', 'modelGroups', 'stats']) {
+      expect(key in unit).toBe(false);
+    }
+    expect(text.length).toBeLessThan(1500);
+  });
+
+  it('leaves out unknown army fields, and cannot be clobbered by one named format', () => {
+    const army = { ...makeArmy(), format: 'hacked', schemaVersion: 99, extra: 'x' } as Army;
+    const parsed = JSON.parse(serializeArmy(army));
+    expect(parsed.format).toBe('openforge-army');
+    expect(parsed.schemaVersion).toBe(2);
+    expect('extra' in parsed).toBe(false);
+  });
+
+  it('exports a missing-datasheet stub as its stored record', () => {
+    const stub = hydrateUnit(
+      {
+        instanceId: 'i-1',
+        datasheetId: 'gone',
+        roster: 'Orks',
+        name: 'Gone',
+        composition: { a: 3 },
+        selectedOptions: ['o'],
+        quantity: 2,
+        isWarlord: true,
+      },
+      buildRosterIndex([]),
+      'battleline'
+    ).unit;
+    expect(stub.missingDatasheet).toBe(true);
+    const parsed = JSON.parse(serializeArmy(makeArmy({ battleline: [stub] })));
+    expect(parsed.battleline[0]).toEqual({
+      instanceId: 'i-1',
+      datasheetId: 'gone',
+      roster: 'Orks',
+      name: 'Gone',
+      composition: { a: 3 },
+      selectedOptions: ['o'],
+      quantity: 2,
+      isWarlord: true,
+    });
+  });
+
+  it('is read back as the same stored army, apart from the id', () => {
+    const army = fullArmy();
+    const read = expectOk(parseAndValidateArmyJson(serializeArmy(army)));
+    expect({ ...read, id: '' }).toEqual({ ...toStoredArmy(army), id: '' });
+  });
+});
+
+describe('parseAndValidateArmyJson: hostile old-format input', () => {
   it('does not pollute Object.prototype via __proto__ keys', () => {
     const hostile =
       '{"armyName":"A","faction":"Orks","detachment":"","points":1000,' +
@@ -272,56 +717,29 @@ describe('parseAndValidateArmyJson: hostile input', () => {
     if (result.ok) {
       const unit = result.army.battleline[0];
       // A naive `out[key] = value` copy would leave no own "__proto__" key either, so check the
-      // exact own keys and the prototype. The guard keeps both maps as plain objects with no
-      // "__proto__" or "constructor" key.
-      expect(unit.composition).toBeDefined();
-      expect(unit.modelGroups).toBeDefined();
-      expect(Object.keys(unit.composition as Record<string, number>)).toEqual([]);
-      expect(Object.keys(unit.modelGroups as Record<string, ModelGroup>)).toEqual([]);
+      // exact own keys and the prototype: no "__proto__" or "constructor" key survives.
+      expect(Object.keys(unit.composition ?? {})).toEqual([]);
       expect(Object.getPrototypeOf(unit.composition)).toBe(Object.prototype);
-      expect(Object.getPrototypeOf(unit.modelGroups)).toBe(Object.prototype);
+      const legacy = result.legacy?.battleline[0];
+      expect(Object.keys(legacy?.modelGroups ?? {})).toEqual([]);
+      expect(Object.getPrototypeOf(legacy?.modelGroups)).toBe(Object.prototype);
     }
   });
 
-  it('keeps non-finite and non-numeric values out of unit points', () => {
-    // JSON has no NaN/Infinity, so these arrive as null, strings or huge exponents.
+  it("keeps a hostile army's result a plain stored army with no datasheet content or prices", () => {
     const raw =
       '{"armyName":"A","faction":"Orks","detachment":"","points":1000,"battleline":[' +
-      '{"id":"a","name":"A","basePoints":1e999,"totalPoints":"lots"},' +
+      '{"id":"a","name":"A","basePoints":1e999,"totalPoints":"lots","weapons":[null]},' +
       '{"id":"b","name":"B","basePoints":-50,"totalPoints":null},' +
       '{"id":"c","name":"C","basePoints":"x","totalPoints":-1e999}]}';
     const result = parseAndValidateArmyJson(raw);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      for (const unit of allUnits(result.army)) {
-        expect(Number.isFinite(unit.basePoints)).toBe(true);
-        if (unit.totalPoints !== undefined) {
-          expect(Number.isFinite(unit.totalPoints)).toBe(true);
-          expect(unit.totalPoints).toBeGreaterThanOrEqual(0);
-        }
+      for (const unit of allStored(result.army)) {
+        expect(Object.keys(unit).sort()).toEqual(['datasheetId', 'instanceId', 'name', 'roster']);
       }
+      expect(result.warning).toContain('malformed');
     }
-  });
-
-  it('turns a negative or non-finite unit basePoints into 0', () => {
-    // 1e999 parses to Infinity. These units have no tiers, so basePoints is their price.
-    const raw =
-      '{"armyName":"A","faction":"Orks","detachment":"","points":1000,"battleline":[' +
-      '{"id":"neg","name":"N","basePoints":-50},' +
-      '{"id":"inf","name":"I","basePoints":1e999},' +
-      '{"id":"str","name":"S","basePoints":"x"},' +
-      '{"id":"zero","name":"Z","basePoints":0},' +
-      '{"id":"ok","name":"K","basePoints":65}]}';
-    const army = expectOk(parseAndValidateArmyJson(raw));
-    const byId = (id: string): Unit => army.battleline.find((u) => u.id === id) as Unit;
-    expect(byId('neg').basePoints).toBe(0);
-    expect(byId('inf').basePoints).toBe(0);
-    expect(byId('str').basePoints).toBe(0);
-    expect(byId('zero').basePoints).toBe(0);
-    expect(byId('ok').basePoints).toBe(65);
-    // The price follows: nothing prices negative.
-    expect(byId('neg').totalPoints).toBe(0);
-    expect(byId('ok').totalPoints).toBe(65);
   });
 
   it('rejects a non-finite army points value', () => {
@@ -331,40 +749,33 @@ describe('parseAndValidateArmyJson: hostile input', () => {
 
   it('gives duplicate unit ids unique ids', () => {
     const army = expectOk(
-      importArmy(
+      parse(
         makeArmy({
           characters: [squad('dup')],
           battleline: [squad('dup'), squad('dup'), squad('other')],
         })
       )
     );
-    const ids = allUnits(army).map((u) => u.id);
+    const ids = allStored(army).map((u) => u.instanceId);
     expect(ids).toHaveLength(4);
     expect(new Set(ids).size).toBe(4);
     // The first occurrence keeps its id and unrelated ids are untouched.
-    expect(army.characters[0].id).toBe('dup');
+    expect(army.characters[0].instanceId).toBe('dup');
     expect(ids).toContain('other');
+    // The re-id'd copies still point at the same datasheet.
+    expect(army.battleline[0].datasheetId).toBe('dup');
   });
 
-  it('raises units below their minimum size and reprices them', () => {
+  it('raises a unit below its minimum size before storing it', () => {
     const tiny = squad('tiny', { composition: { boss: 1, grunt: 0 }, totalPoints: 1 });
-    const army = expectOk(importArmy(makeArmy({ battleline: [tiny] })));
-    const unit = army.battleline[0];
-    expect(unit.composition).toEqual({ boss: 1, grunt: 4 });
-    expect(unit.totalPoints).toBe(80);
-  });
-
-  it('reprices a stale totalPoints even when the size is fine', () => {
-    const stale = squad('stale', { composition: { boss: 1, grunt: 9 }, totalPoints: 5 });
-    const army = expectOk(importArmy(makeArmy({ battleline: [stale] })));
-    expect(army.battleline[0].totalPoints).toBe(160);
+    const army = expectOk(parse(makeArmy({ battleline: [tiny] })));
+    expect(army.battleline[0].composition).toEqual({ boss: 1, grunt: 4 });
   });
 
   it('clamps an absurd model count to the group maximum', () => {
     const huge = squad('huge', { composition: { boss: 1, grunt: 1e9 } });
-    const army = expectOk(importArmy(makeArmy({ battleline: [huge] })));
+    const army = expectOk(parse(makeArmy({ battleline: [huge] })));
     expect(army.battleline[0].composition).toEqual({ boss: 1, grunt: 9 });
-    expect(army.battleline[0].totalPoints).toBe(160);
   });
 
   // The `as never` casts below build entries the Unit type forbids, on purpose, to exercise the importer's guards.
@@ -377,11 +788,11 @@ describe('parseAndValidateArmyJson: hostile input', () => {
         }),
       ],
     });
-    const result = importArmy(raw);
+    const result = parse(raw);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.army.battleline[0].options.map((o) => o.id)).toEqual(['ok']);
-      expect(result.army.battleline[0].weapons).toEqual([]);
+      expect(result.legacy?.battleline[0].options.map((o) => o.id)).toEqual(['ok']);
+      expect(result.legacy?.battleline[0].weapons).toEqual([]);
       expect(result.warning).toContain('malformed');
     }
   });
@@ -406,72 +817,38 @@ describe('parseAndValidateArmyJson: hostile input', () => {
         }),
       ],
     });
-    const result = importArmy(raw);
+    const result = parse(raw);
     expect(result.ok).toBe(true);
     if (result.ok) {
-      const unit = result.army.battleline[0];
+      const unit = result.legacy?.battleline[0] as Unit;
       expect(Object.keys(unit.modelGroups ?? {}).sort()).toEqual(['boss', 'grunt']);
       expect(unit.pointTiers).toEqual([{ composition: { boss: 1, grunt: 4 }, points: 80 }]);
       expect(unit.composition).toEqual({ boss: 1, grunt: 4 });
       expect(unit.abilities).toEqual(['Feel No Pain']);
+      expect(result.army.battleline[0].composition).toEqual({ boss: 1, grunt: 4 });
       expect(result.warning).toContain('malformed');
     }
   });
 });
 
-describe('parseAndValidateArmyJson: the 4,000-point ceiling (task 6.21)', () => {
-  // Each full squad is 160 points, so 25 of them are exactly 4,000.
-  const fullSquads = (count: number, extra: Partial<Unit> = {}): Unit[] =>
-    Array.from({ length: count }, (_, i) =>
-      squad(`squad-${i}`, { composition: { boss: 1, grunt: 9 }, totalPoints: 160, ...extra })
-    );
-
-  it('imports a points limit of exactly 4,000', () => {
-    const army = expectOk(importArmy(makeArmy({ points: 4000 })));
-    expect(army.points).toBe(4000);
+describe('parseAndValidateArmyJson: the 4,000-point limit on the points field (task 6.21)', () => {
+  it('imports a points limit of exactly 4,000, in both formats', () => {
+    expect(expectOk(parse(makeArmy({ points: 4000 }))).points).toBe(4000);
+    expect(expectOk(parse(referenceFile({ points: 4000 }))).points).toBe(4000);
   });
 
-  it('refuses a points limit of 4,001 with a message naming the limit', () => {
-    const result = importArmy(makeArmy({ points: 4001 }));
-    expectRejected(result, '"points" (4,001)');
-    expectRejected(result, '4,000-point limit');
+  it('refuses a points limit of 4,001 with a message naming the limit, in both formats', () => {
+    for (const file of [makeArmy({ points: 4001 }), referenceFile({ points: 4001 })]) {
+      const result = parse(file);
+      expectRejected(result, '"points" (4,001)');
+      expectRejected(result, '4,000-point limit');
+    }
   });
 
   it('refuses a very large or fractional points limit above 4,000', () => {
     for (const points of [200000, 4000.5, Number.MAX_SAFE_INTEGER + 1]) {
-      expectRejected(importArmy(makeArmy({ points })), '4,000-point limit');
+      expectRejected(parse(makeArmy({ points })), '4,000-point limit');
+      expectRejected(parse(referenceFile({ points })), '4,000-point limit');
     }
-  });
-
-  it('imports units that total exactly 4,000 points', () => {
-    const army = expectOk(importArmy(makeArmy({ points: 4000, battleline: fullSquads(25) })));
-    expect(allUnits(army)).toHaveLength(25);
-  });
-
-  it('refuses units that total more than 4,000 points, naming the total', () => {
-    const result = importArmy(makeArmy({ points: 2000, battleline: fullSquads(26) }));
-    expectRejected(result, 'total 4,160 points');
-    expectRejected(result, '4,000-point limit');
-  });
-
-  it('measures the total after repricing, not from the stored totalPoints', () => {
-    // Stored price says 1 point, but the composition (full squad) prices at 160.
-    const result = importArmy(makeArmy({ battleline: fullSquads(26, { totalPoints: 1 }) }));
-    expectRejected(result, 'total 4,160 points');
-    // And the other way: stored price says 9,999 but the composition prices at 80.
-    const cheap = fullSquads(26, { composition: { boss: 1, grunt: 4 }, totalPoints: 9999 });
-    expect(importArmy(makeArmy({ battleline: cheap })).ok).toBe(true);
-  });
-
-  it('counts units across every category', () => {
-    const [a, b, c] = [fullSquads(9), fullSquads(9), fullSquads(9)];
-    const result = importArmy(
-      makeArmy({
-        characters: a.map((u, i) => ({ ...u, id: `c-${i}` })),
-        battleline: b.map((u, i) => ({ ...u, id: `b-${i}` })),
-        alliedUnits: c.map((u, i) => ({ ...u, id: `a-${i}` })),
-      })
-    );
-    expectRejected(result, 'total 4,320 points');
   });
 });
