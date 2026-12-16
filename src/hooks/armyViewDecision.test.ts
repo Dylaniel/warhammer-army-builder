@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { Army } from '../types/army';
+import type { Army, Unit } from '../types/army';
+import { createRosterLoader } from '../utils/rosterLoader';
+import { hydrateArmies, toStoredArmy } from '../utils/storedArmyHydration';
+import { createArmyUnit } from '../utils/unitUtils';
 import { decideArmyView } from './armyViewDecision';
 
 const army = (id: string, extra: Partial<Army> = {}): Army => ({
@@ -69,5 +72,44 @@ describe('decideArmyView without a replace (same-tab changes)', () => {
 
   it('closes only when the army no longer exists', () => {
     expect(decideArmyView('a', [army('a')], [], false)).toBe('gone');
+  });
+});
+
+describe('decideArmyView with armies that were rebuilt from faction data (task 6.19d)', () => {
+  const real = createRosterLoader(
+    (slug: string): Promise<unknown> => import(`../data/factions-v3/${slug}.json`)
+  );
+  const withUnits = async (): Promise<Army[]> => {
+    const sheets: Unit[] = await real.loadRoster('Orks');
+    const sheet = sheets.find((u) => u.id === 'beast-snagga-boyz') as Unit;
+    const boyz: Unit = createArmyUnit(sheet);
+    return [army('a', { battleline: [boyz] }), army('b')];
+  };
+  const reload = async (armies: Army[]): Promise<Army[]> =>
+    (await hydrateArmies(armies.map(toStoredArmy), real.loadRoster)).armies;
+
+  it('keeps the view open after an asynchronous reload that rebuilt the same army', async () => {
+    const before = await withUnits();
+    const after = await reload(before);
+    expect(after[0].battleline[0]).not.toBe(before[0].battleline[0]);
+    expect(decideArmyView('a', before, after, true)).toBe('keep');
+  });
+
+  it('closes the view when the other tab changed a unit count', async () => {
+    const before = await withUnits();
+    const changed = before.map(toStoredArmy);
+    changed[0].battleline[0] = {
+      ...changed[0].battleline[0],
+      composition: { ...changed[0].battleline[0].composition, 'beast-snagga-boy': 19 },
+    };
+    const after = (await hydrateArmies(changed, real.loadRoster)).armies;
+    expect(decideArmyView('a', before, after, true)).toBe('changed');
+  });
+
+  it('compares the stored record: a price that follows new data is not a change to the army', async () => {
+    const before = await withUnits();
+    const after = await reload(before);
+    after[0].battleline[0] = { ...after[0].battleline[0], totalPoints: 1 };
+    expect(decideArmyView('a', before, after, true)).toBe('keep');
   });
 });

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useTheme } from './ThemeContext';
 import { Army } from '../types/army';
+import { getBrowserStorage } from '../utils/browserStorage';
+import { deleteLegacyArmies } from '../utils/storedArmies';
 
 interface ProfileTabProps {
   armies: Army[];
@@ -10,8 +12,14 @@ interface ProfileTabProps {
 export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
   const { theme, toggleTheme } = useTheme();
   const [showConfirm, setShowConfirm] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
+  // "Delete all" also removes a retained old-format copy (`armies`), or it would outlive the
+  // request (task 6.19d). The list itself is saved by the save effect, as for any change.
   const handleClearArmies = () => {
+    const storage = getBrowserStorage(window);
+    const failure = storage === null ? null : deleteLegacyArmies(storage);
+    setDeleteError(failure);
     setArmies([]);
     setShowConfirm(false);
   };
@@ -79,17 +87,24 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
             </div>
           </div>
         ) : (
-          <button
-            onClick={() => setShowConfirm(true)}
-            disabled={armies.length === 0}
-            className={`px-4 py-2 rounded text-sm font-bold ${
-              armies.length === 0
-                ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'
-                : 'bg-red-600 hover:bg-red-700 text-white'
-            }`}
-          >
-            Clear All Armies
-          </button>
+          <>
+            {deleteError !== null && (
+              <p role="alert" className="text-sm text-red-700 dark:text-red-300 mb-3">
+                {deleteError}
+              </p>
+            )}
+            <button
+              onClick={() => setShowConfirm(true)}
+              disabled={armies.length === 0}
+              className={`px-4 py-2 rounded text-sm font-bold ${
+                armies.length === 0
+                  ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'
+                  : 'bg-red-600 hover:bg-red-700 text-white'
+              }`}
+            >
+              Clear All Armies
+            </button>
+          </>
         )}
       </div>
     </section>

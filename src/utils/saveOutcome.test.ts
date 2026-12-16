@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import type { Army } from '../types/army';
 import { FakeStorage } from './fakeStorage';
-import { ARMIES_KEY } from './storedArmies';
+import { ARMIES_V2_KEY } from '../types/storedArmy';
+import { serializeStoredArmies } from './storedArmies';
 import { runSave, trackerAfterLoad, type SaveStep } from './saveOutcome';
 
 const army = (armyName: string, pad = 0): Army => ({
@@ -29,11 +30,32 @@ afterEach(() => {
 /** A storage that already holds `saved`, with a tracker as the app has it after loading it. */
 const loaded = (saved: Army[]) => {
   const storage = new FakeStorage();
-  storage.setItem(ARMIES_KEY, JSON.stringify(saved));
+  storage.setItem(ARMIES_V2_KEY, serializeStoredArmies(saved));
   storage.writes.length = 0;
   storage.setItemCalls.length = 0;
   return { storage, tracker: trackerAfterLoad(saved) };
 };
+
+describe('trackerAfterLoad', () => {
+  it('starts a loaded list as saved, with nothing to revert to', () => {
+    const list = [army('A')];
+    expect(trackerAfterLoad(list)).toEqual({ lastSaved: list, revertedTo: null });
+  });
+
+  it('holds a list the load could not write as reverted-to, so the first run does not retry it', () => {
+    // The migration's armies-v2 write was refused (task 6.19d): its warning must stay, and the
+    // next change the user makes is saved normally.
+    const list = [army('A')];
+    const storage = new FakeStorage();
+    const tracker = trackerAfterLoad(list, true);
+    const first = runSave(storage, list, tracker);
+    expect(first.kind).toBe('skipped');
+    expect(storage.setItemCalls).toEqual([]);
+    const next = runSave(storage, [army('A'), army('B')], tracker);
+    expect(next.kind).toBe('saved');
+    expect(storage.setItemCalls).toEqual([ARMIES_V2_KEY]);
+  });
+});
 
 describe('runSave', () => {
   it('saves a changed list, remembers it as the last saved, and clears any revert', () => {
@@ -43,7 +65,7 @@ describe('runSave', () => {
     const step = runSave(storage, next, tracker);
     expect(step.kind).toBe('saved');
     expect(step.tracker).toEqual({ lastSaved: next, revertedTo: null });
-    expect(storage.getItem(ARMIES_KEY)).toBe(JSON.stringify(next));
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(next));
   });
 
   it('reports no usage notice for a small storage', () => {
@@ -66,7 +88,8 @@ describe('runSave', () => {
   describe('when the browser refuses the save', () => {
     const lastSaved = [army('A')];
     const tooBig = [army('A'), army('B', 600)];
-    const quotaFor = (saved: Army[]) => JSON.stringify(saved).length + ARMIES_KEY.length + 50;
+    const quotaFor = (saved: Army[]) =>
+      serializeStoredArmies(saved).length + ARMIES_V2_KEY.length + 50;
 
     const refuse = () => {
       const { storage, tracker } = loaded(lastSaved);
@@ -88,8 +111,8 @@ describe('runSave', () => {
 
     it('leaves the stored value unchanged and writes nothing partial', () => {
       const { storage } = refuse();
-      expect(storage.getItem(ARMIES_KEY)).toBe(JSON.stringify(lastSaved));
-      expect(storage.setItemCalls).toEqual([ARMIES_KEY]); // one refused attempt, nothing else
+      expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(lastSaved));
+      expect(storage.setItemCalls).toEqual([ARMIES_V2_KEY]); // one refused attempt, nothing else
       expect(storage.writes.filter((w) => w.op !== 'setItem')).toEqual([]);
     });
 
@@ -106,12 +129,12 @@ describe('runSave', () => {
       const { storage, step } = refuse();
       const otherTab = JSON.stringify([army('From another tab')]);
       storage.quota = null;
-      storage.setItem(ARMIES_KEY, otherTab);
+      storage.setItem(ARMIES_V2_KEY, otherTab);
       storage.setItemCalls.length = 0;
       const next = runSave(storage, lastSaved, step.tracker);
       expect(next.kind).toBe('skipped');
       expect(storage.setItemCalls).toEqual([]);
-      expect(storage.getItem(ARMIES_KEY)).toBe(otherTab);
+      expect(storage.getItem(ARMIES_V2_KEY)).toBe(otherTab);
     });
 
     it('tries a new change again, and a later successful save clears the warning', () => {
@@ -122,7 +145,7 @@ describe('runSave', () => {
       const retry: SaveStep = runSave(storage, smaller, step.tracker);
       expect(retry.kind).toBe('saved'); // the component clears saveError on 'saved'
       expect(retry.tracker).toEqual({ lastSaved: smaller, revertedTo: null });
-      expect(storage.getItem(ARMIES_KEY)).toBe(JSON.stringify(smaller));
+      expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(smaller));
     });
 
     it('keeps refusing, and keeps the last saved list, while the change still does not fit', () => {
@@ -132,7 +155,7 @@ describe('runSave', () => {
       expect(again.kind).toBe('reverted');
       if (again.kind !== 'reverted') return;
       expect(again.armies).toBe(lastSaved);
-      expect(storage.getItem(ARMIES_KEY)).toBe(JSON.stringify(lastSaved));
+      expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(lastSaved));
     });
   });
 
