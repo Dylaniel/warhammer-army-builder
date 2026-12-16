@@ -485,36 +485,55 @@ export const buildWargear = (
       nested: string;
     }
     const choices: Choice[] = [];
-    const links = listOf(group, 'entryLinks', 'entryLink');
-    for (let i = 0; i < links.length; i += 1) {
-      const linkName = attr(links[i], 'name');
-      if (linkName === undefined || META_SUBTREES.indexOf(linkName) !== -1) continue;
-      const target = resolve(index, attr(links[i], 'targetId'));
-      if (target === undefined) diagnostics.unresolvedEntryLinks += 1;
-      const refIds = [attr(links[i], 'id'), attr(links[i], 'targetId')].filter((v): v is string => v !== undefined);
-      choices.push({
-        nested: nestedNote(links[i], groupName + ' / ' + linkName),
-        name: linkName,
-        refIds,
-        bounds: entryBoundsOf(index, links[i]),
-        defaultAmount: defaultAmountOf(index, links[i]),
-        unitMax: unitMaxOf(index, links[i], diagnostics, 'option', unitId),
-      });
-    }
-    const inline = listOf(group, 'selectionEntries', 'selectionEntry');
-    for (let i = 0; i < inline.length; i += 1) {
-      const inlineName = attr(inline[i], 'name');
-      if (inlineName === undefined) continue;
-      const inlineId = attr(inline[i], 'id');
-      choices.push({
-        nested: nestedNote(inline[i], groupName + ' / ' + inlineName),
-        name: inlineName,
-        refIds: inlineId === undefined ? [] : [inlineId],
-        bounds: selectionBounds(inline[i]),
-        defaultAmount: defaultAmountOf(index, inline[i]),
-        unitMax: unitMaxOf(index, inline[i], diagnostics, 'option', unitId),
-      });
-    }
+    // A link to another group inside a capped group ("Weapon" -> "Special Weapons" and
+    // "Heavy Weapons", Battle Sister w/ Special or Heavy Weapon) is a library of items,
+    // not an item: its own entries are the choices, in the link's place, and the capped
+    // group's limits stay the group's. A link that doesn't resolve, or a group already
+    // being followed, is not expanded.
+    const followed = new Set<string>();
+    const outerId = attr(group, 'id');
+    if (outerId !== undefined) followed.add(outerId);
+    const collectChoices = (holder: XmlNode): void => {
+      const links = listOf(holder, 'entryLinks', 'entryLink');
+      for (let i = 0; i < links.length; i += 1) {
+        const linkName = attr(links[i], 'name');
+        if (linkName === undefined || META_SUBTREES.indexOf(linkName) !== -1) continue;
+        const target = resolve(index, attr(links[i], 'targetId'));
+        if (target === undefined) diagnostics.unresolvedEntryLinks += 1;
+        if (target !== undefined && attr(links[i], 'type') === 'selectionEntryGroup') {
+          const targetId = attr(target, 'id');
+          if (targetId === undefined || !followed.has(targetId)) {
+            if (targetId !== undefined) followed.add(targetId);
+            collectChoices(target);
+          }
+          continue;
+        }
+        const refIds = [attr(links[i], 'id'), attr(links[i], 'targetId')].filter((v): v is string => v !== undefined);
+        choices.push({
+          nested: nestedNote(links[i], groupName + ' / ' + linkName),
+          name: linkName,
+          refIds,
+          bounds: entryBoundsOf(index, links[i]),
+          defaultAmount: defaultAmountOf(index, links[i]),
+          unitMax: unitMaxOf(index, links[i], diagnostics, 'option', unitId),
+        });
+      }
+      const inline = listOf(holder, 'selectionEntries', 'selectionEntry');
+      for (let i = 0; i < inline.length; i += 1) {
+        const inlineName = attr(inline[i], 'name');
+        if (inlineName === undefined) continue;
+        const inlineId = attr(inline[i], 'id');
+        choices.push({
+          nested: nestedNote(inline[i], groupName + ' / ' + inlineName),
+          name: inlineName,
+          refIds: inlineId === undefined ? [] : [inlineId],
+          bounds: selectionBounds(inline[i]),
+          defaultAmount: defaultAmountOf(index, inline[i]),
+          unitMax: unitMaxOf(index, inline[i], diagnostics, 'option', unitId),
+        });
+      }
+    };
+    collectChoices(group);
     unitMaxOf(index, group, diagnostics, 'group', unitId);
     const groupMin = refs[g].bounds.min;
     const min = groupMin !== undefined && groupMin > 0 ? groupMin : 0;
