@@ -1,0 +1,222 @@
+/**
+ * Helpers shared by `scripts/parse-bsdata.ts` and the modules split out of it
+ * (`wargear.ts`): XML plumbing, id slugs, the id index types, the run diagnostics
+ * and selection bounds. No side effects, so tests can import it.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Raw XML plumbing                                                    */
+/* ------------------------------------------------------------------ */
+
+export type XmlNode = { [key: string]: unknown };
+
+export const isNode = (value: unknown): value is XmlNode =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+export const asArray = (value: unknown): XmlNode[] => {
+  if (value === undefined || value === null) return [];
+  if (Array.isArray(value)) return value.filter(isNode);
+  return isNode(value) ? [value] : [];
+};
+
+export const attr = (node: XmlNode, name: string): string | undefined => {
+  const value = node['@_' + name];
+  if (value === undefined || value === null) return undefined;
+  return String(value);
+};
+
+export const textOf = (node: XmlNode): string => {
+  const value = node['#text'];
+  if (value === undefined || value === null) return '';
+  return String(value);
+};
+
+/** `node.<wrapper>.<item>` normalised to an array (BattleScribe's list idiom). */
+export const listOf = (node: XmlNode, wrapper: string, item: string): XmlNode[] => {
+  const holder = node[wrapper];
+  if (!isNode(holder)) return [];
+  return asArray(holder[item]);
+};
+
+/* Constants shared with the parser                                    */
+
+export const RANGED_PROFILE = 'Ranged Weapons';
+export const MELEE_PROFILE = 'Melee Weapons';
+
+/**
+ * Meta selection groups that exist for BattleScribe roster bookkeeping (Crusade
+ * progression, per-weapon "modification" hooks). They carry no datasheet content
+ * and pull in thousands of irrelevant nodes, so subtree walks stop at them.
+ */
+export const META_SUBTREES = ['Crusade', 'Weapon Modifications', 'Experience Points', 'Battle Honours'];
+
+export const slug = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'unnamed';
+
+/** Parses `6"`, `12`, `-1`, `3+` to a number; returns undefined when not numeric. */
+export const toNumber = (raw: string | undefined): number | undefined => {
+  if (raw === undefined) return undefined;
+  const cleaned = raw.replace(/["+\s]/g, '').replace(/″/g, '');
+  if (cleaned === '' || cleaned === '-' || /^n\/?a$/i.test(cleaned)) return undefined;
+  if (!/^-?\d+$/.test(cleaned)) return undefined;
+  return parseInt(cleaned, 10);
+};
+
+export const uniqueId = (base: string, used: Set<string>): string => {
+  if (!used.has(base)) {
+    used.add(base);
+    return base;
+  }
+  let n = 2;
+  while (used.has(base + '-' + String(n))) n += 1;
+  const next = base + '-' + String(n);
+  used.add(next);
+  return next;
+};
+
+/* ------------------------------------------------------------------ */
+/* Global id index (types and lookup; loadSources stays in the parser) */
+/* ------------------------------------------------------------------ */
+
+export interface IndexedNode {
+  node: XmlNode;
+  file: string;
+}
+
+export interface Catalogue {
+  file: string;
+  name: string;
+  root: XmlNode;
+}
+
+export interface SourceIndex {
+  byId: Map<string, IndexedNode>;
+  catalogues: Map<string, Catalogue>;
+  ptsTypeId: string;
+}
+
+export const resolve = (index: SourceIndex, targetId: string | undefined): XmlNode | undefined => {
+  if (targetId === undefined) return undefined;
+  const hit = index.byId.get(targetId);
+  return hit === undefined ? undefined : hit.node;
+};
+
+/* ------------------------------------------------------------------ */
+/* Statistics / diagnostics collected during a run                     */
+/* ------------------------------------------------------------------ */
+
+export interface RunDiagnostics {
+  unresolvedEntryLinks: number;
+  unresolvedInfoLinks: number;
+  unsupportedCostModifiers: number;
+  weaponTypeFallbacks: number;
+  totalWeaponProfiles: number;
+  nonNumericStrength: number;
+  nonNumericAp: number;
+  perModelCostedUnits: string[];
+  datasheetsWithoutStats: string[];
+  datasheetsWithoutWeapons: string[];
+  datasheetsWithoutPoints: string[];
+  /** Choice groups that received a perModels scaling ("1 per N models"). */
+  perModelsGroups: number;
+  /** Per-N limits found in the source that were not emitted, with why. */
+  perModelsSkipped: string[];
+  /** Groups whose BSData default entry is missing or points outside the group. */
+  unusableDefaults: string[];
+  /** Defaults whose id sits outside the group but whose name matches exactly one choice. */
+  defaultsMatchedByName: number;
+  /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
+  defaultAmountOptions: { total: number; above1: string[]; list: string[] };
+  /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
+  defaultConflicts: string[];
+  /** Groups whose default counts add up to more than the group's max. */
+  defaultsOverMax: string[];
+  /** Constraints on emitted options/groups whose scope is not parent/self, by "scope/type/kind". */
+  scopedConstraints: Map<string, number>;
+  /** Options that received a unitMax. */
+  unitMaxOptions: number;
+  /** Options that carry choice groups of their own (not emitted), with the count of such groups. */
+  nestedChoiceOptions: string[];
+}
+
+export const newDiagnostics = (): RunDiagnostics => ({
+  unresolvedEntryLinks: 0,
+  unresolvedInfoLinks: 0,
+  unsupportedCostModifiers: 0,
+  weaponTypeFallbacks: 0,
+  totalWeaponProfiles: 0,
+  nonNumericStrength: 0,
+  nonNumericAp: 0,
+  perModelCostedUnits: [],
+  datasheetsWithoutStats: [],
+  datasheetsWithoutWeapons: [],
+  datasheetsWithoutPoints: [],
+  perModelsGroups: 0,
+  perModelsSkipped: [],
+  unusableDefaults: [],
+  defaultsMatchedByName: 0,
+  defaultAmountOptions: { total: 0, above1: [], list: [] },
+  defaultConflicts: [],
+  defaultsOverMax: [],
+  scopedConstraints: new Map<string, number>(),
+  unitMaxOptions: 0,
+  nestedChoiceOptions: [],
+});
+
+/**
+ * Profiles of a given type declared inline on `node`, plus any referenced through
+ * `<infoLink type="profile">`. BSData routinely shares one statline across several
+ * model entries via infoLink (e.g. every Adepta Sororitas "Battle Sister"), so
+ * ignoring infoLinks loses whole squads.
+ */
+export const profilesOf = (node: XmlNode, typeName: string, index?: SourceIndex): XmlNode[] => {
+  const out = listOf(node, 'profiles', 'profile').filter((p) => attr(p, 'typeName') === typeName);
+  if (index === undefined) return out;
+  const infoLinks = listOf(node, 'infoLinks', 'infoLink');
+  for (let i = 0; i < infoLinks.length; i += 1) {
+    if (attr(infoLinks[i], 'type') !== 'profile') continue;
+    const target = resolve(index, attr(infoLinks[i], 'targetId'));
+    if (target === undefined || attr(target, 'typeName') !== typeName) continue;
+    out.push(target);
+  }
+  return out;
+};
+
+/* ------------------------------------------------------------------ */
+/* Constraints                                                         */
+/* ------------------------------------------------------------------ */
+
+export interface Bounds {
+  min?: number;
+  max?: number;
+}
+
+export const selectionBounds = (node: XmlNode): Bounds => {
+  const bounds: Bounds = {};
+  const constraints = listOf(node, 'constraints', 'constraint');
+  for (let i = 0; i < constraints.length; i += 1) {
+    const constraint = constraints[i];
+    if (attr(constraint, 'field') !== 'selections') continue;
+    const scope = attr(constraint, 'scope');
+    if (scope !== 'parent' && scope !== 'self') continue;
+    const value = toNumber(attr(constraint, 'value'));
+    if (value === undefined) continue;
+    const type = attr(constraint, 'type');
+    if (type === 'min') bounds.min = value;
+    if (type === 'max') bounds.max = value;
+  }
+  return bounds;
+};
+
+export const mergeBounds = (own: Bounds, inherited: Bounds): Bounds => {
+  const merged: Bounds = {};
+  const min = own.min !== undefined ? own.min : inherited.min;
+  const max = own.max !== undefined ? own.max : inherited.max;
+  if (min !== undefined) merged.min = min;
+  if (max !== undefined) merged.max = max;
+  return merged;
+};

@@ -6,7 +6,9 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
 
 | File | What it does |
 |---|---|
-| `parse-bsdata.ts` | The parser (task 6.6, extended by 6.8, 6.9a, 6.12). Reads `raw-data/`, writes the live data. |
+| `parse-bsdata.ts` | The parser (task 6.6, extended by 6.8, 6.9a, 6.12) and its entry point: it calls `main()` on load, so tests can't import it. Reads `raw-data/`, writes the live data. |
+| `bsdata/common.ts` | Helpers shared by the parser and its modules, with no side effects: XML plumbing (`attr`, `listOf`), `slug`, `uniqueId`, the index types and `resolve`, `RunDiagnostics`, `selectionBounds`. |
+| `bsdata/wargear.ts` | `buildWargear` and what it needs (`wargearGroupsOf`, `classifyContainerEntry`, defaults, per-N limits). Importable by tests. |
 | `fetch-data.js` | Deletes `raw-data/` and shallow-clones BSData `wh40k-10e` into it (`node scripts/fetch-data.js`). `raw-data/` is gitignored. |
 | `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
 
@@ -68,4 +70,4 @@ Validate over all the data, not a sample. Also run `--validate`, `npx tsc --noEm
 
 ## Tests
 
-Parser changes ship tests (`AGENTS.md` §6), as `scripts/<name>.test.ts` next to the code. **The parser can't be imported by a test yet:** `parse-bsdata.ts` exports nothing and calls `main()` when loaded, which runs a full parse. The first parser task that needs tests moves the helpers it touches into an importable module that has no side effects, and leaves `parse-bsdata.ts` as the entry point. That move must not change the output, which `repro-check.mjs` proves. Checks over the whole generated data stay in `data-audit`, not in `npm test`.
+Parser changes ship tests (`AGENTS.md` §6), as `scripts/<name>.test.ts` next to the code. The parser's entry point, `parse-bsdata.ts`, can't be imported by a test: it calls `main()` when loaded, which runs a full parse. Logic that needs tests lives in `scripts/bsdata/`, which has no side effects; a parser task that touches logic still in `parse-bsdata.ts` moves it there first, as its own commit. A move must not change the output, which `repro-check.mjs` proves (it copies only `scripts/parse-bsdata.ts`; until the skill copies `scripts/bsdata/` too, run it from a copy that does). Checks over the whole generated data stay in `data-audit`, not in `npm test`.
