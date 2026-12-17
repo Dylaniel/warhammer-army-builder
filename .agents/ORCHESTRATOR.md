@@ -26,7 +26,7 @@ Procedures live in `.claude/skills/<name>/SKILL.md` (owner decision 2026-12-14).
 | `orchestrator-review-gate` | a change comes back: which gate applies, briefing the reviewer, acting on the verdict |
 | `orchestrator-qa-loop` | QA Pass 1 and any fix-and-reverify loop |
 | `orchestrator-merge` | merging, archiving, syncing open branches, ending clean |
-| `orchestrator-doc-sync` | after a full task (6.xy, 7.xy) merges, before archiving it; the full doc audit at the end of each phase or when the owner asks |
+| `orchestrator-doc-sync` | after a full task merges (a primary task such as 8.20, or the last subtask of one such as 8.04), before archiving it; the full doc audit at the end of each phase or when the owner asks |
 
 Sub-agent skills: `reviewer-checklist` (preloaded into `openforge-reviewer`), `qa-browser-harness` (preloaded into `openforge-qa`), and the shared `data-audit` (named by path in briefs for parser and data work).
 
@@ -75,7 +75,7 @@ Everything else: act, then report. Record every owner decision in the same turn:
 Procedure: `orchestrator-merge`.
 
 1. The review gate passed (§7), QA where required (§6), and CI passed on the branch's pushed tip.
-2. Once a full task (6.xy, 7.xy) has merged, run the doc sync (`orchestrator-doc-sync`) before archiving it, so the docs covering what it changed are true and any new rule it established is written down.
+2. Once a full task has merged (a primary task, or the last subtask of one; numbering in `tasks/tasks.md` Process decisions), run the doc sync (`orchestrator-doc-sync`) before archiving it, so the docs covering what it changed are true and any new rule it established is written down.
 3. Update `tasks/tasks.md`. If the task is verified, move it to `TASKS_ARCHIVE.md` with its merge and QA record, extracting follow-ups and decisions first.
 4. Run `git diff --cached --name-status` before every commit: an earlier `git mv` or `git rm` stays staged and will ride along with an unrelated commit.
 5. Merge with `--no-ff`, check the type-check, lint, test or build output, then push.

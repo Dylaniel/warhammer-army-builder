@@ -60,7 +60,7 @@ If a check fails after the merge commit, the merge is local only. Fix forward th
 
 ## 3. Archive
 
-If this merge completes a full task (6.xy, 7.xy; for lettered parts, the last part), run `orchestrator-doc-sync` first. Its commit comes before the archive commit, and the archive entry gets its `Docs:` line.
+If this merge completes a full task (a primary task with no subtasks, or the last subtask of one; for older lettered ids such as 6.19a–f, the last part), run `orchestrator-doc-sync` first. Archive each subtask when it merges, and the primary task after its last subtask. Its commit comes before the archive commit, and the archive entry gets its `Docs:` line.
 
 All of this is docs, so commit it directly to `main`.
 

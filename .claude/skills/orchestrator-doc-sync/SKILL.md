@@ -1,6 +1,6 @@
 ---
 name: orchestrator-doc-sync
-description: Orchestrator only. Use after every full OpenForge task (6.xy, 7.xy) merges, before archiving it - checking the docs that cover the changed files against the code, recording new rules where they belong, and committing the fixes. Also the full doc audit at the end of each phase or when the owner asks.
+description: Orchestrator only. Use after every full OpenForge task merges (a primary task such as 8.20, or the last subtask of one such as 8.04), before archiving it - checking the docs that cover the changed files against the code, recording new rules where they belong, and committing the fixes. Also the full doc audit at the end of each phase or when the owner asks.
 user-invocable: false
 ---
 
