@@ -1109,13 +1109,15 @@ const validateUnit = (unit: Unit, errors: string[]): void => {
         const choiceGroups = g.wargearGroups || [];
         for (let w = 0; w < choiceGroups.length; w += 1) {
           // A group's min must be reachable: its options' caps (own max, else the group's) must sum to it.
+          // An option whose max a modifier can raise (limitModifiers) counts at the group's cap: its own max is only the base.
           const cg = choiceGroups[w];
           if (cg.min > 0 && cg.max !== null) {
             let capSum = 0;
             for (let o = 0; o < g.availableOptions.length; o += 1) {
               if (g.availableOptions[o].groupId !== cg.id) continue;
               const own = g.availableOptions[o].max;
-              capSum += own !== undefined ? own : cg.max;
+              const raised = (g.availableOptions[o].limitModifiers || []).some((m) => m.field === 'max' && (m.op === 'add' || m.value > 0));
+              capSum += own !== undefined && !raised ? own : cg.max;
             }
             if (cg.min > capSum) errors.push(where + 'group ' + cg.id + ' min ' + String(cg.min) + ' exceeds option caps ' + String(capSum));
           }
