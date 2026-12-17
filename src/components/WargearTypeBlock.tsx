@@ -1,4 +1,6 @@
 import React, { useId } from 'react';
+import { isUnavailableType } from '../utils/typeReasons';
+import type { HeaderReasons } from '../utils/typeReasons';
 import type { TypeView } from '../utils/typeWargear';
 import type { WargearAction } from '../utils/wargearSelection';
 import WargearEffectNote from './WargearEffectNote';
@@ -9,6 +11,8 @@ interface WargearTypeBlockProps {
   view: TypeView;
   /** The name shown (the type's name; "(2)" is added to a second type of the same name). */
   label: string;
+  /** Why the header buttons are disabled, when they are (`getHeaderReasons`). */
+  reasons?: HeaderReasons;
   onItemChange: (typeId: string, itemKey: string, action: 'add' | 'remove') => void;
   onCountChange: (typeId: string, delta: number) => void;
   onGroupChange: (typeId: string, optionId: string, action: WargearAction) => void;
@@ -31,6 +35,7 @@ const OFF = 'bg-gray-800 text-gray-600 cursor-not-allowed';
 export default function WargearTypeBlock({
   view,
   label,
+  reasons,
   onItemChange,
   onCountChange,
   onGroupChange,
@@ -44,6 +49,26 @@ export default function WargearTypeBlock({
   const hasBody = view.models > 0 || view.items.some((item) => item.count > 0);
   const increaseNote = view.canIncrease && view.increaseEffects.length > 0;
   const decreaseNote = view.canDecrease && view.decreaseEffects.length > 0;
+  // Only a header with buttons (a pool counter, an optional single's checkbox) has anything to explain.
+  const hasButtons = view.kind === 'pool' || view.kind === 'optionalOne';
+  const increaseReason = hasButtons && !view.canIncrease ? reasons?.increase : undefined;
+  const decreaseReason = hasButtons && !view.canDecrease ? reasons?.decrease : undefined;
+  const increaseReasonId = `${baseId}-inc-reason`;
+  const decreaseReasonId = `${baseId}-dec-reason`;
+  const describe = (ids: Array<string | false>): string | undefined => {
+    const found = ids.filter((id): id is string => id !== false);
+    return found.length > 0 ? found.join(' ') : undefined;
+  };
+
+  // A type no click can bring a model of: name only, dimmed, no dead counter.
+  if (isUnavailableType(view)) {
+    return (
+      <section aria-label={label} className="space-y-1 opacity-60">
+        <h3 className="font-bold text-sm text-white">{label}</h3>
+        <p className="text-xs text-gray-400">Not available with the current choices.</p>
+      </section>
+    );
+  }
 
   return (
     <section aria-label={label} className="space-y-2">
@@ -55,11 +80,13 @@ export default function WargearTypeBlock({
               checked={view.models > 0}
               disabled={view.models > 0 ? !view.canDecrease : !view.canIncrease}
               onChange={() => onCountChange(view.id, view.models > 0 ? -1 : 1)}
-              aria-describedby={
-                [increaseNote ? increaseId : '', decreaseNote ? decreaseId : '']
-                  .filter((id) => id !== '')
-                  .join(' ') || undefined
-              }
+              title={view.models > 0 ? decreaseReason : increaseReason}
+              aria-describedby={describe([
+                increaseNote && increaseId,
+                decreaseNote && decreaseId,
+                view.models === 0 && increaseReason !== undefined && increaseReasonId,
+                view.models > 0 && decreaseReason !== undefined && decreaseReasonId,
+              ])}
               className="h-4 w-4 accent-yellow-500"
             />
             {label}
@@ -76,7 +103,11 @@ export default function WargearTypeBlock({
             <button
               type="button"
               aria-label={`Remove one ${label}`}
-              aria-describedby={decreaseNote ? decreaseId : undefined}
+              title={decreaseReason}
+              aria-describedby={describe([
+                decreaseNote && decreaseId,
+                decreaseReason !== undefined && decreaseReasonId,
+              ])}
               onClick={() => onCountChange(view.id, -1)}
               disabled={!view.canDecrease}
               className={`${STEP_BUTTON} ${view.canDecrease ? ON : OFF}`}
@@ -89,7 +120,11 @@ export default function WargearTypeBlock({
             <button
               type="button"
               aria-label={`Add one ${label}`}
-              aria-describedby={increaseNote ? increaseId : undefined}
+              title={increaseReason}
+              aria-describedby={describe([
+                increaseNote && increaseId,
+                increaseReason !== undefined && increaseReasonId,
+              ])}
               onClick={() => onCountChange(view.id, 1)}
               disabled={!view.canIncrease}
               className={`${STEP_BUTTON} ${view.canIncrease ? ON : OFF}`}
@@ -99,14 +134,22 @@ export default function WargearTypeBlock({
           </div>
         )}
         {view.kind === 'fixed' && (
-          <span
-            aria-label={`${view.models} models`}
-            className="font-bold text-base text-white min-w-[2ch] text-center px-2"
-          >
+          <span className="font-bold text-base text-white min-w-[2ch] text-center px-2">
             {view.models}
+            <span className="sr-only"> models</span>
           </span>
         )}
       </div>
+      {increaseReason !== undefined && (
+        <span id={increaseReasonId} className="sr-only">
+          {increaseReason}
+        </span>
+      )}
+      {decreaseReason !== undefined && (
+        <span id={decreaseReasonId} className="sr-only">
+          {decreaseReason}
+        </span>
+      )}
       {increaseNote && (
         <WargearEffectNote id={increaseId} sign="+" effects={view.increaseEffects} />
       )}

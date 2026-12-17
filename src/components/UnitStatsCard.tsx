@@ -1,19 +1,19 @@
 import React from 'react';
 import { ModelGroup, Unit } from '../types/army';
 import { getModelTypes } from '../utils/modelTypes';
-import { getTypeLabels } from '../utils/typeLabels';
 import StatGrid from './StatGrid';
 
 interface UnitStatsCardProps {
   unit: Unit;
   modelGroups: Record<string, ModelGroup> | null;
+  /** The shown name per type id (`getTypeLabels`, built once by `UnitDetailTab`). */
+  typeLabels: Record<string, string>;
 }
 
-export default function UnitStatsCard({ unit, modelGroups }: UnitStatsCardProps) {
+export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitStatsCardProps) {
   // One statline per model type (task 8.04): a type's members share their profile by
   // construction, so the first member's statline stands for the type.
   const types = modelGroups ? getModelTypes(unit) : [];
-  const labels = modelGroups ? getTypeLabels(unit) : {};
   return (
     <div className="bg-gray-800 dark:bg-gray-800 rounded-lg p-4 shadow-md">
       <h2 className="text-xl font-bold uppercase text-white mb-2">{unit.name}</h2>
@@ -25,7 +25,11 @@ export default function UnitStatsCard({ unit, modelGroups }: UnitStatsCardProps)
         {modelGroups ? (
           <div className="space-y-2">
             {types.map((type) => (
-              <StatGrid key={type.id} label={labels[type.id]} stats={type.members[0].stats} />
+              <StatGrid
+                key={type.id}
+                label={typeLabels[type.id] ?? type.name}
+                stats={type.members[0].stats}
+              />
             ))}
           </div>
         ) : unit.profiles && unit.profiles.length > 0 ? (

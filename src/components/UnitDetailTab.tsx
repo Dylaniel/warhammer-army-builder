@@ -10,6 +10,7 @@ import UnitCompositionSection from './UnitCompositionSection';
 import UnitModelsSection from './UnitModelsSection';
 import UnitAbilitiesSection from './UnitAbilitiesSection';
 import { getTypeLabels } from '../utils/typeLabels';
+import { getHeaderReasons } from '../utils/typeReasons';
 import {
   applyTypeCountChange,
   applyTypeItemChange,
@@ -36,6 +37,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   const typeViews = useMemo(() => getUnitTypeView(unit), [unit]);
   const typeLabels = useMemo(() => getTypeLabels(unit), [unit]);
   const typeWarnings = useMemo(() => getUnitTypeWarnings(unit), [unit]);
+  const typeReasons = useMemo(() => getHeaderReasons(unit, typeViews), [unit, typeViews]);
 
   // A stand-in for a datasheet that is not available (task 6.19): there are no stats or
   // composition to show or edit. Its stored choices are kept; Back, delete and duplicate still work.
@@ -131,12 +133,13 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
       </div>
 
       <div className="px-4 relative z-10 space-y-4">
-        <UnitStatsCard unit={unit} modelGroups={modelGroups} />
+        <UnitStatsCard unit={unit} modelGroups={modelGroups} typeLabels={typeLabels} />
 
         {modelGroups ? (
           <UnitModelsSection
             views={typeViews}
             labels={typeLabels}
+            reasons={typeReasons}
             warnings={typeWarnings}
             totalPoints={getSafeUnitPoints(unit)}
             onItemChange={handleItemChange}

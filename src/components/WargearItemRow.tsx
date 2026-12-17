@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import type { TypeItemClass } from '../utils/typeItems';
+import { getItemReason } from '../utils/typeReasons';
 import type { TypeItemView } from '../utils/typeWargear';
 import WargearEffectNote from './WargearEffectNote';
 
@@ -19,7 +20,8 @@ interface WargearItemRowProps {
  * - Q2, `default` (derived: the models minus the swaps): recommended 'counter' whose own buttons
  *   are read-only, its count following the other picks. The alternatives are 'count' or 'hidden';
  *   "+ undoes the latest swap" is a logic change in `typeWargear.ts`, not a presentation one.
- * `reason` is the short explanation on a disabled button (`title` and its accessible description).
+ * `reason` is the short explanation on a disabled button of that class (`title` and its accessible
+ * description). The other classes get theirs from `getItemReason` ("At its limit").
  */
 const ITEM_PRESENTATION: Record<
   TypeItemClass,
@@ -46,25 +48,35 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
   const { control, reason } = ITEM_PRESENTATION[item.itemClass];
   if (control === 'hidden') return null;
 
-  const reasonId = `${baseId}-reason`;
   const addNoteId = `${baseId}-add`;
   const removeNoteId = `${baseId}-remove`;
-  // A reason is for a button that can never act on this item, not one that is only at its cap.
-  const never = reason !== undefined && !item.canAdd && !item.canRemove;
-  const describedBy = (noteId: string, hasNote: boolean): string | undefined => {
-    const ids = [hasNote ? noteId : '', never ? reasonId : ''].filter((id) => id !== '');
-    return ids.length > 0 ? ids.join(' ') : undefined;
-  };
+  const addReasonId = `${baseId}-add-reason`;
+  const removeReasonId = `${baseId}-remove-reason`;
+  // A disabled button says why: the class's own reason (fixed, default) or the item reason helper.
+  const addReason = item.canAdd ? undefined : (reason ?? getItemReason(item, 'add'));
+  const removeReason = item.canRemove ? undefined : (reason ?? getItemReason(item, 'remove'));
+  // One hidden text when both buttons give the same reason (a fixed item).
+  const sameReason = addReason !== undefined && addReason === removeReason;
   const hasAddNote = item.canAdd && item.addEffects.length > 0;
   const hasRemoveNote = item.canRemove && item.removeEffects.length > 0;
+  // Only ids that exist are referenced.
+  const describedBy = (ids: Array<string | false>): string | undefined => {
+    const found = ids.filter((id): id is string => id !== false);
+    return found.length > 0 ? found.join(' ') : undefined;
+  };
 
   return (
     <li className="flex items-center justify-between gap-2 rounded px-2 py-1 bg-gray-900 border border-gray-700">
       <div className="min-w-0">
         <span className="text-sm text-gray-200 break-words">{item.name}</span>
-        {never && (
-          <span id={reasonId} className="sr-only">
-            {reason}
+        {addReason !== undefined && (
+          <span id={addReasonId} className="sr-only">
+            {addReason}
+          </span>
+        )}
+        {removeReason !== undefined && !sameReason && (
+          <span id={removeReasonId} className="sr-only">
+            {removeReason}
           </span>
         )}
         {hasAddNote && <WargearEffectNote id={addNoteId} sign="+" effects={item.addEffects} />}
@@ -83,8 +95,11 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
           <button
             type="button"
             aria-label={`Remove ${item.name} from ${typeLabel}`}
-            aria-describedby={describedBy(removeNoteId, hasRemoveNote)}
-            title={never ? reason : undefined}
+            aria-describedby={describedBy([
+              hasRemoveNote && removeNoteId,
+              removeReason !== undefined && (sameReason ? addReasonId : removeReasonId),
+            ])}
+            title={removeReason}
             onClick={() => onChange('remove')}
             disabled={!item.canRemove}
             className={`${STEP_BUTTON} ${item.canRemove ? ON : OFF}`}
@@ -97,8 +112,11 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
           <button
             type="button"
             aria-label={`Add ${item.name} to ${typeLabel}`}
-            aria-describedby={describedBy(addNoteId, hasAddNote)}
-            title={never ? reason : undefined}
+            aria-describedby={describedBy([
+              hasAddNote && addNoteId,
+              addReason !== undefined && addReasonId,
+            ])}
+            title={addReason}
             onClick={() => onChange('add')}
             disabled={!item.canAdd}
             className={`${STEP_BUTTON} ${item.canAdd ? ON : OFF}`}

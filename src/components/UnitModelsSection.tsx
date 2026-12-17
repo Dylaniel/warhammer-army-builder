@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import type { HeaderReasons } from '../utils/typeReasons';
 import type { TypeView } from '../utils/typeWargear';
 import type { WargearAction } from '../utils/wargearSelection';
 import WargearTypeBlock from './WargearTypeBlock';
@@ -8,6 +9,8 @@ interface UnitModelsSectionProps {
   views: TypeView[];
   /** The shown name per type id (`getTypeLabels`). */
   labels: Record<string, string>;
+  /** Why each type's disabled header buttons are disabled (`getHeaderReasons`), by type id. */
+  reasons: Record<string, HeaderReasons>;
   /** What is over a limit or still to choose (`getUnitTypeWarnings`). Never blocks anything. */
   warnings: string[];
   totalPoints: number;
@@ -24,6 +27,7 @@ interface UnitModelsSectionProps {
 export default function UnitModelsSection({
   views,
   labels,
+  reasons,
   warnings,
   totalPoints,
   onItemChange,
@@ -59,6 +63,7 @@ export default function UnitModelsSection({
               key={view.id}
               view={view}
               label={labels[view.id] ?? view.name}
+              reasons={reasons[view.id]}
               onItemChange={onItemChange}
               onCountChange={onCountChange}
               onGroupChange={onGroupChange}
