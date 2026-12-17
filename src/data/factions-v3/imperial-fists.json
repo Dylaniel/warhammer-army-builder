@@ -81,7 +81,9 @@
         ],
         "wargearNames": {
           "fist-of-dorn": "Fist of Dorn"
-        }
+        },
+        "typeId": "darnath-lysander",
+        "typeName": "Darnath Lysander"
       }
     },
     "pointTiers": [
@@ -190,7 +192,9 @@
         "wargearNames": {
           "dorns-arrow": "Dorn's Arrow",
           "fist-of-retribution": "Fist of Retribution"
-        }
+        },
+        "typeId": "pedro-kantor",
+        "typeName": "Pedro Kantor"
       }
     },
     "pointTiers": [
@@ -290,7 +294,9 @@
         "wargearNames": {
           "artificer-grav-gun": "Artificer Grav Gun",
           "hand-of-defiance": "Hand of Defiance"
-        }
+        },
+        "typeId": "tor-garadon",
+        "typeName": "Tor Garadon"
       }
     },
     "pointTiers": [

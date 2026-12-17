@@ -267,7 +267,9 @@
           "armoured-hull": "Armoured hull",
           "twin-assault-cannon": "Twin assault cannon",
           "2-blackstar-rocket-launchers": "2 Blackstar rocket launchers"
-        }
+        },
+        "typeId": "corvus-blackstar",
+        "typeName": "Corvus Blackstar"
       }
     },
     "pointTiers": [
@@ -585,7 +587,9 @@
         ],
         "wargearNames": {
           "power-fist-storm-bolter": "Power Fist & Storm Bolter"
-        }
+        },
+        "typeId": "deathwatch-terminator",
+        "typeName": "Deathwatch Terminator"
       },
       "deathwatch-terminator-w-heavy-weapon": {
         "id": "deathwatch-terminator-w-heavy-weapon",
@@ -602,7 +606,9 @@
         "minQuantity": 0,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "deathwatch-terminator",
+        "typeName": "Deathwatch Terminator"
       },
       "deathwatch-terminator-sergeant": {
         "id": "deathwatch-terminator-sergeant",
@@ -699,7 +705,9 @@
         ],
         "wargearNames": {
           "power-fist-storm-bolter": "Power Fist & Storm Bolter"
-        }
+        },
+        "typeId": "deathwatch-terminator-sergeant",
+        "typeName": "Deathwatch Terminator Sergeant"
       }
     },
     "pointTiers": [
@@ -951,7 +959,9 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-deathwatch-thunder-hammer": {
         "id": "veteran-w-deathwatch-thunder-hammer",
@@ -987,7 +997,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-frag-cannon-and-ccw": {
         "id": "veteran-w-frag-cannon-and-ccw",
@@ -1025,7 +1037,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-infernus-heavy-bolter-and-ccw": {
         "id": "veteran-w-infernus-heavy-bolter-and-ccw",
@@ -1063,7 +1077,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-astartes-shield-and-boltgun": {
         "id": "veteran-w-astartes-shield-and-boltgun",
@@ -1103,7 +1119,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-astartes-shield-and-power-weapon": {
         "id": "veteran-w-astartes-shield-and-power-weapon",
@@ -1141,7 +1159,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-stalker-pattern-boltgun-and-ccw": {
         "id": "veteran-w-stalker-pattern-boltgun-and-ccw",
@@ -1179,7 +1199,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-deathwatch-shotgun-and-ccw": {
         "id": "veteran-w-deathwatch-shotgun-and-ccw",
@@ -1217,7 +1239,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "veteran-w-black-shield-blades": {
         "id": "veteran-w-black-shield-blades",
@@ -1239,7 +1263,9 @@
         ],
         "wargearNames": {
           "black-shield-blades": "Black Shield blades"
-        }
+        },
+        "typeId": "veteran",
+        "typeName": "Veteran"
       },
       "sgt-w-astartes-shield-and-xenophase-blade": {
         "id": "sgt-w-astartes-shield-and-xenophase-blade",
@@ -1263,7 +1289,9 @@
         "wargearNames": {
           "xenophase-blade": "Xenophase blade",
           "astartes-shield": "Astartes shield"
-        }
+        },
+        "typeId": "sgt",
+        "typeName": "Sgt"
       },
       "sgt-w-boltgun-and-xenophase-blade": {
         "id": "sgt-w-boltgun-and-xenophase-blade",
@@ -1287,7 +1315,9 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "xenophase-blade": "Xenophase blade"
-        }
+        },
+        "typeId": "sgt",
+        "typeName": "Sgt"
       },
       "sgt-w-combi-weapon-and-power-weapon": {
         "id": "sgt-w-combi-weapon-and-power-weapon",
@@ -1311,7 +1341,9 @@
         "wargearNames": {
           "power-weapon": "Power weapon",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "sgt",
+        "typeName": "Sgt"
       },
       "sgt-w-combi-weapon-and-xenophase-blade": {
         "id": "sgt-w-combi-weapon-and-xenophase-blade",
@@ -1335,7 +1367,9 @@
         "wargearNames": {
           "xenophase-blade": "Xenophase blade",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "sgt",
+        "typeName": "Sgt"
       },
       "sgt-w-astartes-shield-and-combi-weapon": {
         "id": "sgt-w-astartes-shield-and-combi-weapon",
@@ -1359,7 +1393,9 @@
         "wargearNames": {
           "combi-weapon": "Combi-weapon",
           "astartes-shield": "Astartes shield"
-        }
+        },
+        "typeId": "sgt",
+        "typeName": "Sgt"
       }
     },
     "pointTiers": [
@@ -1738,7 +1774,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "kill-team-sergeant",
+        "typeName": "Kill Team Sergeant"
       },
       "deathwatch-veteran-w-stalker-bolt-rifle": {
         "id": "deathwatch-veteran-w-stalker-bolt-rifle",
@@ -1797,7 +1835,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "stalker-bolt-rifle": "Stalker bolt rifle"
-        }
+        },
+        "typeId": "deathwatch-veteran",
+        "typeName": "Deathwatch Veteran"
       },
       "deathwatch-veteran-w-heavy-thunder-hammer": {
         "id": "deathwatch-veteran-w-heavy-thunder-hammer",
@@ -1854,7 +1894,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "heavy-thunder-hammer": "Heavy thunder hammer"
-        }
+        },
+        "typeId": "deathwatch-veteran",
+        "typeName": "Deathwatch Veteran"
       },
       "deathwatch-veteran-w-carbine": {
         "id": "deathwatch-veteran-w-carbine",
@@ -1913,7 +1955,9 @@
           "close-combat-weapon": "Close combat weapon",
           "special-issue-bolt-pistol": "Special-issue bolt pistol",
           "deathwatch-marksman-bolt-carbine": "Deathwatch marksman bolt carbine"
-        }
+        },
+        "typeId": "deathwatch-veteran",
+        "typeName": "Deathwatch Veteran"
       },
       "gravis-veteran-w-infernus-heavy-bolter": {
         "id": "gravis-veteran-w-infernus-heavy-bolter",
@@ -1984,7 +2028,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "infernus-heavy-bolter": "Infernus heavy bolter"
-        }
+        },
+        "typeId": "gravis-veteran",
+        "typeName": "Gravis Veteran"
       }
     },
     "pointTiers": [
@@ -2487,7 +2533,9 @@
           "bolt-pistol": "Bolt pistol",
           "deathwatch-bolt-rifle": "Deathwatch bolt rifle",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kill-team-sergeant",
+        "typeName": "Kill Team Sergeant"
       },
       "kill-team-intercessor": {
         "id": "kill-team-intercessor",
@@ -2526,7 +2574,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-grenade-launcher": {
         "id": "kill-team-intercessor-w-grenade-launcher",
@@ -2554,7 +2604,9 @@
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-bolt-rifle": "Deathwatch bolt rifle",
           "astartes-grenade-launcher": "Astartes grenade launcher"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-heavy-bolt-pistol": {
         "id": "kill-team-intercessor-w-heavy-bolt-pistol",
@@ -2578,7 +2630,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy bolt pistol"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-pyreblaster": {
         "id": "kill-team-intercessor-w-pyreblaster",
@@ -2604,7 +2658,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "pyreblaster": "Pyreblaster"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-plasma-pistol-and-incinerator": {
         "id": "kill-team-intercessor-w-plasma-pistol-and-incinerator",
@@ -2630,7 +2686,9 @@
           "close-combat-weapon": "Close combat weapon",
           "plasma-pistol": "Plasma pistol",
           "plasma-incinerator": "Plasma incinerator"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-bolt-pistol-and-incinerator": {
         "id": "kill-team-intercessor-w-bolt-pistol-and-incinerator",
@@ -2656,7 +2714,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "plasma-incinerator": "Plasma incinerator"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-vengor-launcher": {
         "id": "kill-team-intercessor-w-vengor-launcher",
@@ -2684,7 +2744,9 @@
           "bolt-pistol": "Bolt pistol",
           "castellan-launcher": "Castellan Launcher",
           "vengor-launcher": "Vengor Launcher"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-superfrag-missile-launcher": {
         "id": "kill-team-intercessor-w-superfrag-missile-launcher",
@@ -2712,7 +2774,9 @@
           "bolt-pistol": "Bolt pistol",
           "castellan-launcher": "Castellan Launcher",
           "superfrag-missile-launcher": "Superfrag missile launcher"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       },
       "kill-team-intercessor-w-superkrak-missile-launcher": {
         "id": "kill-team-intercessor-w-superkrak-missile-launcher",
@@ -2740,7 +2804,9 @@
           "bolt-pistol": "Bolt pistol",
           "castellan-launcher": "Castellan Launcher",
           "superkrak-missile-launcher": "Superkrak missile launcher"
-        }
+        },
+        "typeId": "kill-team-intercessor",
+        "typeName": "Kill Team Intercessor"
       }
     },
     "pointTiers": [
@@ -2967,7 +3033,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "melta-rifle": "Melta rifle"
-        }
+        },
+        "typeId": "kill-team-heavy-intercessor",
+        "typeName": "Kill Team Heavy Intercessor"
       },
       "kill-team-heavy-intercessor-w-multi-melta": {
         "id": "kill-team-heavy-intercessor-w-multi-melta",
@@ -2993,7 +3061,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "kill-team-heavy-intercessor",
+        "typeName": "Kill Team Heavy Intercessor"
       },
       "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets": {
         "id": "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets",
@@ -3019,7 +3089,9 @@
           "fragstorm-grenade-launcher": "Fragstorm grenade launcher",
           "auto-boltstorm-gauntlets": "Auto boltstorm gauntlets",
           "twin-power-fists": "Twin power fists"
-        }
+        },
+        "typeId": "kill-team-heavy-intercessor",
+        "typeName": "Kill Team Heavy Intercessor"
       },
       "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets": {
         "id": "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets",
@@ -3043,7 +3115,9 @@
         "wargearNames": {
           "flamestorm-gauntlets": "Flamestorm gauntlets",
           "twin-power-fists": "Twin power fists"
-        }
+        },
+        "typeId": "kill-team-heavy-intercessor",
+        "typeName": "Kill Team Heavy Intercessor"
       },
       "kill-team-heavy-intercessor": {
         "id": "kill-team-heavy-intercessor",
@@ -3069,7 +3143,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-heavy-bolt-rifle": "Deathwatch heavy bolt rifle"
-        }
+        },
+        "typeId": "kill-team-heavy-intercessor",
+        "typeName": "Kill Team Heavy Intercessor"
       },
       "kill-team-heavy-intercessor-w-heavy-bolter": {
         "id": "kill-team-heavy-intercessor-w-heavy-bolter",
@@ -3109,7 +3185,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "kill-team-heavy-intercessor-w-heavy-bolter",
+        "typeName": "Kill Team Heavy Intercessor w/ heavy bolter"
       }
     },
     "pointTiers": [
@@ -3374,7 +3452,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "artificer-crozius": "Artificer crozius"
-        }
+        },
+        "typeId": "chaplain-cassius",
+        "typeName": "Chaplain Cassius"
       },
       "vael-donatus": {
         "id": "vael-donatus",
@@ -3400,7 +3480,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "vael-donatus",
+        "typeName": "Vael Donatus"
       },
       "zameon-gydrael": {
         "id": "zameon-gydrael",
@@ -3424,7 +3506,9 @@
         "wargearNames": {
           "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
           "long-vigil-melee-weapon": "Long Vigil melee weapon"
-        }
+        },
+        "typeId": "zameon-gydrael",
+        "typeName": "Zameon Gydrael"
       },
       "rodricus-grytt": {
         "id": "rodricus-grytt",
@@ -3450,7 +3534,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "frag-cannon": "Frag cannon"
-        }
+        },
+        "typeId": "rodricus-grytt",
+        "typeName": "Rodricus Grytt"
       },
       "antor-delassio": {
         "id": "antor-delassio",
@@ -3474,7 +3560,9 @@
         "wargearNames": {
           "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
           "long-vigil-melee-weapon": "Long Vigil melee weapon"
-        }
+        },
+        "typeId": "antor-delassio",
+        "typeName": "Antor Delassio"
       },
       "edryc-setorax": {
         "id": "edryc-setorax",
@@ -3496,7 +3584,9 @@
         ],
         "wargearNames": {
           "twin-lightning-claws": "Twin lightning claws"
-        }
+        },
+        "typeId": "edryc-setorax",
+        "typeName": "Edryc Setorax"
       },
       "jensus-natorian": {
         "id": "jensus-natorian",
@@ -3522,7 +3612,9 @@
           "bolt-pistol": "Bolt pistol",
           "psychic-cleanse": "Psychic Cleanse",
           "force-weapon": "Force weapon"
-        }
+        },
+        "typeId": "jensus-natorian",
+        "typeName": "Jensus Natorian"
       },
       "drenn-redblade": {
         "id": "drenn-redblade",
@@ -3546,7 +3638,9 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "long-vigil-melee-weapon": "Long Vigil melee weapon"
-        }
+        },
+        "typeId": "drenn-redblade",
+        "typeName": "Drenn Redblade"
       },
       "garran-branatar": {
         "id": "garran-branatar",
@@ -3572,7 +3666,9 @@
           "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
           "heavy-flamer": "Heavy Flamer",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "garran-branatar",
+        "typeName": "Garran Branatar"
       },
       "ennox-sorrlock": {
         "id": "ennox-sorrlock",
@@ -3596,7 +3692,9 @@
         "wargearNames": {
           "long-vigil-ranged-weapon": "Long Vigil ranged weapon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "ennox-sorrlock",
+        "typeName": "Ennox Sorrlock"
       },
       "jetek-suberei": {
         "id": "jetek-suberei",
@@ -3620,7 +3718,9 @@
         "wargearNames": {
           "long-vigil-melee-weapon": "Long Vigil melee weapon",
           "deathwatch-twin-boltgun": "Deathwatch twin boltgun"
-        }
+        },
+        "typeId": "jetek-suberei",
+        "typeName": "Jetek Suberei"
       }
     },
     "pointTiers": [
@@ -3885,7 +3985,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       },
       "kill-team-infiltrator-w-occulus-bolt-carbine": {
         "id": "kill-team-infiltrator-w-occulus-bolt-carbine",
@@ -3911,7 +4013,9 @@
           "bolt-pistol": "Bolt pistol",
           "deathwatch-occulus-bolt-carbine": "Deathwatch occulus bolt carbine",
           "paired-combat-blades": "Paired combat blades"
-        }
+        },
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       },
       "kill-team-infiltrator-w-wargear": {
         "id": "kill-team-infiltrator-w-wargear",
@@ -3967,7 +4071,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-marksman-bolt-carbine": "Deathwatch marksman bolt carbine"
-        }
+        },
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       },
       "kill-team-infiltrator-w-combat-knife": {
         "id": "kill-team-infiltrator-w-combat-knife",
@@ -3991,7 +4097,9 @@
         "wargearNames": {
           "special-issue-bolt-pistol": "Special-issue bolt pistol",
           "combat-knife": "Combat knife"
-        }
+        },
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       },
       "kill-team-infiltrator-w-bolt-carbine": {
         "id": "kill-team-infiltrator-w-bolt-carbine",
@@ -4017,7 +4125,9 @@
           "close-combat-weapon": "Close combat weapon",
           "special-issue-bolt-pistol": "Special-issue bolt pistol",
           "deathwatch-bolt-carbine": "Deathwatch bolt carbine"
-        }
+        },
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       },
       "kill-team-infiltrator-w-instigator-bolt-carbine": {
         "id": "kill-team-infiltrator-w-instigator-bolt-carbine",
@@ -4043,7 +4153,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "instigator-bolt-carbine": "Instigator bolt carbine"
-        }
+        },
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       },
       "kill-team-infiltrator-w-las-fusil": {
         "id": "kill-team-infiltrator-w-las-fusil",
@@ -4069,7 +4181,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "las-fusil": "Las fusil"
-        }
+        },
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       },
       "kill-team-infiltrator-w-bolt-sniper-rifle": {
         "id": "kill-team-infiltrator-w-bolt-sniper-rifle",
@@ -4095,7 +4209,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "bolt-sniper-rifle": "Bolt sniper rifle"
-        }
+        },
+        "typeId": "kill-team-infiltrator",
+        "typeName": "Kill Team Infiltrator"
       }
     },
     "pointTiers": [
@@ -4412,7 +4528,9 @@
         ],
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "kill-team-sergeant",
+        "typeName": "Kill Team Sergeant"
       },
       "intercessor-w-heavy-bolt-pistol-and-jump-pack": {
         "id": "intercessor-w-heavy-bolt-pistol-and-jump-pack",
@@ -4449,7 +4567,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "intercessor",
+        "typeName": "Intercessor"
       },
       "heavy-intercessor-w-jump-pack": {
         "id": "heavy-intercessor-w-jump-pack",
@@ -4506,7 +4626,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "assault-bolters": "Assault bolters"
-        }
+        },
+        "typeId": "heavy-intercessor",
+        "typeName": "Heavy Intercessor"
       },
       "intercessor-w-plasma-pistol-and-jump-pack": {
         "id": "intercessor-w-plasma-pistol-and-jump-pack",
@@ -4544,7 +4666,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "intercessor",
+        "typeName": "Intercessor"
       }
     },
     "pointTiers": [
@@ -4657,7 +4781,9 @@
         "wargearNames": {
           "hellfire-extremis": "Hellfire Extremis",
           "master-crafted-power-weapon": "Master-crafted power weapon"
-        }
+        },
+        "typeId": "watch-captain-artemis",
+        "typeName": "Watch Captain Artemis"
       }
     },
     "pointTiers": [
@@ -6130,7 +6256,9 @@
         ],
         "wargearNames": {
           "vigil-spear": "Vigil spear"
-        }
+        },
+        "typeId": "watch-master",
+        "typeName": "Watch Master"
       }
     },
     "pointTiers": [

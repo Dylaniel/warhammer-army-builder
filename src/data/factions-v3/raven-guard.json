@@ -102,7 +102,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "claws-of-severax": "Claws of Severax"
-        }
+        },
+        "typeId": "aethon-shaan",
+        "typeName": "Aethon Shaan"
       }
     },
     "pointTiers": [
@@ -222,7 +224,9 @@
         "wargearNames": {
           "blackout": "Blackout",
           "the-ravens-talons": "The Raven's Talons"
-        }
+        },
+        "typeId": "kayvaan-shrike",
+        "typeName": "Kayvaan Shrike"
       }
     },
     "pointTiers": [

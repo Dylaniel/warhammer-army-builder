@@ -94,7 +94,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "moonfang": "Moonfang"
-        }
+        },
+        "typeId": "korsarro-khan",
+        "typeName": "Kor'sarro Khan"
       }
     },
     "pointTiers": [
@@ -228,7 +230,9 @@
           "onslaught-gatling-cannon": "Onslaught Gatling Cannon",
           "stormtooth": "Stormtooth",
           "power-sword": "Power Sword"
-        }
+        },
+        "typeId": "suboden-khan",
+        "typeName": "Suboden Khan"
       }
     },
     "pointTiers": [

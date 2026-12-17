@@ -1563,7 +1563,9 @@
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted Power Weapon",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "castellan",
+        "typeName": "Castellan"
       }
     },
     "pointTiers": [
@@ -1694,7 +1696,9 @@
         "wargearNames": {
           "artificer-crozius": "Artificer Crozius",
           "plasma-pistol": "Plasma Pistol"
-        }
+        },
+        "typeId": "chaplain-grimaldus",
+        "typeName": "Chaplain Grimaldus"
       },
       "cenobyte-servitor": {
         "id": "cenobyte-servitor",
@@ -1716,7 +1720,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "cenobyte-servitor",
+        "typeName": "Cenobyte Servitor"
       }
     },
     "pointTiers": [
@@ -3200,7 +3206,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "master-crafted-power-weapon": "Master-crafted Power Weapon"
-        }
+        },
+        "typeId": "crusade-ancient",
+        "typeName": "Crusade Ancient"
       }
     },
     "pointTiers": [
@@ -3430,7 +3438,9 @@
         ],
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted Power Weapon"
-        }
+        },
+        "typeId": "sword-brother",
+        "typeName": "Sword Brother"
       },
       "initiate-w-bolt-rifle": {
         "id": "initiate-w-bolt-rifle",
@@ -3456,7 +3466,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-rifle": "Bolt Rifle",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "initiate-w-chainsword-heavy-bolt-pistol": {
         "id": "initiate-w-chainsword-heavy-bolt-pistol",
@@ -3482,7 +3494,9 @@
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "initiate-w-power-fist-heavy-bolt-pistol": {
         "id": "initiate-w-power-fist-heavy-bolt-pistol",
@@ -3533,7 +3547,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "initiate-w-pyreblaster": {
         "id": "initiate-w-pyreblaster",
@@ -3584,7 +3600,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "neophyte-w-firearm": {
         "id": "neophyte-w-firearm",
@@ -3608,7 +3626,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "neophyte-firearm": "Neophyte Firearm"
-        }
+        },
+        "typeId": "neophyte",
+        "typeName": "Neophyte"
       },
       "neophyte-w-astartes-chainsword": {
         "id": "neophyte-w-astartes-chainsword",
@@ -3632,7 +3652,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "neophyte",
+        "typeName": "Neophyte"
       }
     },
     "pointTiers": [
@@ -4140,7 +4162,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "combat-knife": "Combat Knife"
-        }
+        },
+        "typeId": "neophyte",
+        "typeName": "Neophyte"
       },
       "neophyte-w-astartes-shotgun": {
         "id": "neophyte-w-astartes-shotgun",
@@ -4164,7 +4188,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-shotgun": "Astartes Shotgun"
-        }
+        },
+        "typeId": "neophyte",
+        "typeName": "Neophyte"
       },
       "neophyte-w-boltgun": {
         "id": "neophyte-w-boltgun",
@@ -4188,7 +4214,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "neophyte",
+        "typeName": "Neophyte"
       },
       "initiate-w-astartes-chainsword": {
         "id": "initiate-w-astartes-chainsword",
@@ -4212,7 +4240,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "initiate-w-boltgun": {
         "id": "initiate-w-boltgun",
@@ -4236,7 +4266,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "initiate-w-heavy": {
         "id": "initiate-w-heavy",
@@ -4412,7 +4444,9 @@
         ],
         "wargearNames": {
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "initiate-w-special": {
         "id": "initiate-w-special",
@@ -4488,7 +4522,9 @@
         ],
         "wargearNames": {
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "initiate",
+        "typeName": "Initiate"
       },
       "sword-brother": {
         "id": "sword-brother",
@@ -4769,7 +4805,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sword-brother",
+        "typeName": "Sword Brother"
       }
     },
     "pointTiers": [
@@ -6297,7 +6335,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "black-sword": "Black Sword"
-        }
+        },
+        "typeId": "emperors-champion",
+        "typeName": "Emperor's Champion"
       }
     },
     "pointTiers": [
@@ -7805,7 +7845,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "black-sword": "Black Sword"
-        }
+        },
+        "typeId": "emperors-champion",
+        "typeName": "Emperor's Champion"
       }
     },
     "pointTiers": [
@@ -9387,7 +9429,9 @@
         "wargearNames": {
           "crozius-arcanum": "Crozius arcanum",
           "absolvor-bolt-pistol": "Absolvor bolt pistol"
-        }
+        },
+        "typeId": "execrator",
+        "typeName": "Execrator"
       }
     },
     "pointTiers": [
@@ -9664,7 +9708,9 @@
           "armoured-hull": "Armoured Hull",
           "lancer-laser-destroyer": "Lancer Laser Destroyer",
           "2-storm-bolters": "2 Storm Bolters"
-        }
+        },
+        "typeId": "gladiator-lancer",
+        "typeName": "Gladiator Lancer"
       }
     },
     "pointTiers": [
@@ -9898,7 +9944,9 @@
           "armoured-hull": "Armoured Hull",
           "tempest-bolter": "Tempest Bolter",
           "twin-heavy-onslaught-gatling-cannon": "Twin Heavy Onslaught Gatling Cannon"
-        }
+        },
+        "typeId": "gladiator-reaper",
+        "typeName": "Gladiator Reaper"
       }
     },
     "pointTiers": [
@@ -10114,7 +10162,9 @@
           "armoured-hull": "Armoured Hull",
           "twin-las-talon": "Twin Las-talon",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "gladiator-valiant",
+        "typeName": "Gladiator Valiant"
       }
     },
     "pointTiers": [
@@ -10227,7 +10277,9 @@
         "wargearNames": {
           "sword-of-the-high-marshals": "Sword of the High Marshals",
           "ferocity": "Ferocity"
-        }
+        },
+        "typeId": "high-marshal-helbrecht",
+        "typeName": "High Marshal Helbrecht"
       }
     },
     "pointTiers": [
@@ -10578,7 +10630,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured Hull",
           "2-storm-bolters": "2 Storm Bolters"
-        }
+        },
+        "typeId": "impulsor",
+        "typeName": "Impulsor"
       }
     },
     "pointTiers": [
@@ -10824,7 +10878,9 @@
           "armoured-tracks": "Armoured Tracks",
           "hurricane-bolter": "Hurricane Bolter",
           "twin-assault-cannon": "Twin assault cannon"
-        }
+        },
+        "typeId": "land-raider-crusader",
+        "typeName": "Land Raider Crusader"
       }
     },
     "pointTiers": [
@@ -12375,7 +12431,9 @@
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted Power Weapon",
           "plasma-pistol": "Plasma Pistol"
-        }
+        },
+        "typeId": "marshal",
+        "typeName": "Marshal"
       }
     },
     "pointTiers": [
@@ -12677,7 +12735,9 @@
           "repulsor-defensive-array": "Repulsor Defensive Array",
           "twin-heavy-bolter": "Twin heavy bolter",
           "heavy-onslaught-gatling-cannon": "Heavy Onslaught Gatling Cannon"
-        }
+        },
+        "typeId": "repulsor",
+        "typeName": "Repulsor"
       }
     },
     "pointTiers": [
@@ -13022,7 +13082,9 @@
           "twin-icarus-ironhail-heavy-stubber": "Twin Icarus ironhail heavy stubber",
           "repulsor-executioner-defensive-array": "Repulsor Executioner Defensive Array",
           "macro-plasma-incinerator": "Macro Plasma Incinerator"
-        }
+        },
+        "typeId": "repulsor-executioner",
+        "typeName": "Repulsor Executioner"
       }
     },
     "pointTiers": [
@@ -13212,7 +13274,9 @@
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "sternguard-bolt-rifle": "Sternguard Bolt Rifle",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sternguard-veteran",
+        "typeName": "Sternguard Veteran"
       },
       "sternguard-veteran-sergeant": {
         "id": "sternguard-veteran-sergeant",
@@ -13321,7 +13385,9 @@
         "wargearNames": {
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sternguard-veteran-sergeant",
+        "typeName": "Sternguard Veteran Sergeant"
       },
       "sternguard-veteran-w-special-weapon": {
         "id": "sternguard-veteran-w-special-weapon",
@@ -13387,7 +13453,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "sternguard-veteran",
+        "typeName": "Sternguard Veteran"
       },
       "sternguard-veteran-w-combi-weapon": {
         "id": "sternguard-veteran-w-combi-weapon",
@@ -13413,7 +13481,9 @@
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "combi-weapon": "Combi-weapon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sternguard-veteran",
+        "typeName": "Sternguard Veteran"
       }
     },
     "pointTiers": [
@@ -13789,7 +13859,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "sword-brother",
+        "typeName": "Sword Brother"
       },
       "sword-brother-w-twin-lightning-claws": {
         "id": "sword-brother-w-twin-lightning-claws",
@@ -13837,7 +13909,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "sword-brother",
+        "typeName": "Sword Brother"
       }
     },
     "pointTiers": [
@@ -14070,7 +14144,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "terminator-sergeant",
+        "typeName": "Terminator Sergeant"
       },
       "terminator-w-power-fist": {
         "id": "terminator-w-power-fist",
@@ -14094,7 +14170,9 @@
         "wargearNames": {
           "power-fist": "Power fist",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "terminator-w-chain-fist": {
         "id": "terminator-w-chain-fist",
@@ -14118,7 +14196,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "chainfist": "Chainfist"
-        }
+        },
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "terminator-w-heavy-weapon": {
         "id": "terminator-w-heavy-weapon",
@@ -14214,7 +14294,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "terminator",
+        "typeName": "Terminator"
       }
     },
     "pointTiers": [

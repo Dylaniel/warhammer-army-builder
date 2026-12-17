@@ -110,7 +110,9 @@
           "inferno-bolt-pistol": "Inferno bolt pistol",
           "transmogrifying-blast": "Transmogrifying Blast",
           "black-staff-of-ahriman": "Black Staff of Ahriman"
-        }
+        },
+        "typeId": "ahriman",
+        "typeName": "Ahriman"
       }
     },
     "pointTiers": [
@@ -246,7 +248,9 @@
         "wargearNames": {
           "coruscating-blue-flames": "Coruscating Blue flames",
           "blue-claws": "Blue claws"
-        }
+        },
+        "typeId": "blue-horror",
+        "typeName": "Blue Horror"
       }
     },
     "pointTiers": [
@@ -698,7 +702,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "brayherd-chieftain-crucible",
+        "typeName": "Brayherd Chieftain [Crucible]"
       }
     },
     "pointTiers": [
@@ -1150,7 +1156,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "brayherd-shaman-crucible",
+        "typeName": "Brayherd Shaman [Crucible]"
       }
     },
     "pointTiers": [
@@ -1397,7 +1405,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "cerberus-neutron-pulse-array": "Cerberus neutron pulse array"
-        }
+        },
+        "typeId": "cerberus-legends",
+        "typeName": "Cerberus [Legends]"
       }
     },
     "pointTiers": [
@@ -1594,7 +1604,9 @@
           "twin-inferno-heavy-bolter": "Twin inferno heavy bolter",
           "armoured-tracks": "Armoured tracks",
           "soulshatter-lascannon": "Soulshatter lascannon"
-        }
+        },
+        "typeId": "chaos-land-raider",
+        "typeName": "Chaos Land Raider"
       }
     },
     "pointTiers": [
@@ -2243,7 +2255,9 @@
           "close-combat-weapon": "Close combat weapon",
           "astartes-chainsword": "Astartes chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "chaos-lord-on-disc-of-tzeentch-legends",
+        "typeName": "Chaos Lord on Disc of Tzeentch [Legends]"
       }
     },
     "pointTiers": [
@@ -2476,7 +2490,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "predator-twin-lascannon": "Predator twin lascannon"
-        }
+        },
+        "typeId": "chaos-predator-annihilator",
+        "typeName": "Chaos Predator Annihilator"
       }
     },
     "pointTiers": [
@@ -2709,7 +2725,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "predator-autocannon": "Predator autocannon"
-        }
+        },
+        "typeId": "chaos-predator-destructor",
+        "typeName": "Chaos Predator Destructor"
       }
     },
     "pointTiers": [
@@ -2877,7 +2895,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "inferno-combi-bolter": "Inferno combi-bolter"
-        }
+        },
+        "typeId": "chaos-rhino",
+        "typeName": "Chaos Rhino"
       }
     },
     "pointTiers": [
@@ -2957,7 +2977,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous Mutations"
-        }
+        },
+        "typeId": "chaos-spawn",
+        "typeName": "Chaos Spawn"
       }
     },
     "pointTiers": [
@@ -3041,7 +3063,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous Mutations"
-        }
+        },
+        "typeId": "chaos-spawn",
+        "typeName": "Chaos Spawn"
       }
     },
     "pointTiers": [
@@ -3265,7 +3289,9 @@
           "twin-heavy-bolter": "Twin heavy bolter",
           "thunderhawk-cluster-bombs": "Thunderhawk cluster bombs",
           "thunderhawk-heavy-cannon": "Thunderhawk heavy cannon"
-        }
+        },
+        "typeId": "chaos-thunderhawk-legends",
+        "typeName": "Chaos Thunderhawk [Legends]"
       }
     },
     "pointTiers": [
@@ -3447,7 +3473,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "demolisher-cannon": "Demolisher cannon"
-        }
+        },
+        "typeId": "chaos-vindicator",
+        "typeName": "Chaos Vindicator"
       }
     },
     "pointTiers": [
@@ -3806,7 +3834,9 @@
           "dark-blessing": "Dark Blessing",
           "hellforged-weapons": "Hellforged weapons",
           "infernal-cannon": "Infernal cannon"
-        }
+        },
+        "typeId": "daemon-prince-of-tzeentch",
+        "typeName": "Daemon Prince of Tzeentch"
       }
     },
     "pointTiers": [
@@ -4165,7 +4195,9 @@
           "dark-blessing": "Dark Blessing",
           "hellforged-weapons": "Hellforged weapons",
           "infernal-cannon": "Infernal cannon"
-        }
+        },
+        "typeId": "daemon-prince-of-tzeentch",
+        "typeName": "Daemon Prince of Tzeentch"
       }
     },
     "pointTiers": [
@@ -4670,7 +4702,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "daemonic-charioteer-crucible",
+        "typeName": "Daemonic Charioteer [Crucible]"
       }
     },
     "pointTiers": [
@@ -5175,7 +5209,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "daemonic-herald-crucible",
+        "typeName": "Daemonic Herald [Crucible]"
       }
     },
     "pointTiers": [
@@ -5596,7 +5632,9 @@
           "hades-battle-cannon": "Hades battle cannon",
           "heavy-baleflamer": "Heavy baleflamer",
           "two-excruciator-cannons": "Two excruciator cannons"
-        }
+        },
+        "typeId": "defiler",
+        "typeName": "Defiler"
       }
     },
     "pointTiers": [
@@ -5926,7 +5964,9 @@
           "armoured-feet": "Armoured feet",
           "twin-heavy-bolter": "Twin heavy bolter",
           "anvilus-autocannon-battery": "Anvilus autocannon battery"
-        }
+        },
+        "typeId": "deredeo-dreadnought-legends",
+        "typeName": "Deredeo Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -6296,7 +6336,9 @@
           "force-weapon": "Force weapon",
           "inferno-bolt-pistol": "Inferno bolt pistol",
           "astral-blast": "Astral Blast"
-        }
+        },
+        "typeId": "exalted-sorcerer",
+        "typeName": "Exalted Sorcerer"
       }
     },
     "pointTiers": [
@@ -6665,7 +6707,9 @@
           "force-weapon": "Force weapon",
           "inferno-bolt-pistol": "Inferno bolt pistol",
           "arcane-fire": "Arcane Fire"
-        }
+        },
+        "typeId": "exalted-sorcerer-on-disc-of-tzeentch",
+        "typeName": "Exalted Sorcerer on Disc of Tzeentch"
       }
     },
     "pointTiers": [
@@ -6996,7 +7040,9 @@
           "twin-falchion-volcano-cannon": "Twin Falchion volcano cannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "falchion-legends",
+        "typeName": "Falchion [Legends]"
       }
     },
     "pointTiers": [
@@ -7441,7 +7487,9 @@
           "fellblade-accelerator-cannon": "Fellblade accelerator cannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "fellblade-legends",
+        "typeName": "Fellblade [Legends]"
       }
     },
     "pointTiers": [
@@ -7670,7 +7718,9 @@
           "twin-avenger-bolt-cannon": "Twin avenger bolt cannon",
           "two-twin-autocannons": "Two twin autocannons",
           "two-twin-hellstrike-launchers": "Two twin hellstrike launchers"
-        }
+        },
+        "typeId": "fire-raptor-gunship-legends",
+        "typeName": "Fire Raptor Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -7767,7 +7817,9 @@
         "wargearNames": {
           "flamer-mouths": "Flamer mouths",
           "flickering-flames": "Flickering flames"
-        }
+        },
+        "typeId": "pyrocaster",
+        "typeName": "Pyrocaster"
       },
       "flamer": {
         "id": "flamer",
@@ -7791,7 +7843,9 @@
         "wargearNames": {
           "flamer-mouths": "Flamer mouths",
           "flickering-flames": "Flickering flames"
-        }
+        },
+        "typeId": "flamer",
+        "typeName": "Flamer"
       }
     },
     "pointTiers": [
@@ -7986,7 +8040,9 @@
         "wargearNames": {
           "2-hades-autocannons": "2 Hades autocannons",
           "forgefiend-jaws": "Forgefiend jaws"
-        }
+        },
+        "typeId": "forgefiend",
+        "typeName": "Forgefiend"
       }
     },
     "pointTiers": [
@@ -8421,7 +8477,9 @@
           "close-combat-weapon": "Close combat weapon",
           "missile-launcher": "Missile launcher",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "helbrute",
+        "typeName": "Helbrute"
       }
     },
     "pointTiers": [
@@ -8569,7 +8627,9 @@
         "wargearNames": {
           "heldrake-claws": "Heldrake claws",
           "hades-autocannon": "Hades autocannon"
-        }
+        },
+        "typeId": "heldrake",
+        "typeName": "Heldrake"
       }
     },
     "pointTiers": [
@@ -8730,7 +8790,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "autocannon": "Autocannon"
-        }
+        },
+        "typeId": "hell-talon-legends",
+        "typeName": "Hell Talon [Legends]"
       }
     },
     "pointTiers": [
@@ -8873,7 +8935,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "two-twin-autocannons": "Two twin autocannons"
-        }
+        },
+        "typeId": "hellblade-legends",
+        "typeName": "Hellblade [Legends]"
       }
     },
     "pointTiers": [
@@ -9386,7 +9450,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "immortal-champion-crucible",
+        "typeName": "Immortal Champion [Crucible]"
       }
     },
     "pointTiers": [
@@ -9740,7 +9806,9 @@
           "force-weapon": "Force weapon",
           "inferno-bolt-pistol": "Inferno bolt pistol",
           "fires-of-the-abyss": "Fires of the Abyss"
-        }
+        },
+        "typeId": "infernal-master",
+        "typeName": "Infernal Master"
       }
     },
     "pointTiers": [
@@ -9869,7 +9937,9 @@
         "wargearNames": {
           "infernal-gateway": "Infernal Gateway",
           "staff-of-tomorrow": "Staff of Tomorrow"
-        }
+        },
+        "typeId": "kairos-fateweaver",
+        "typeName": "Kairos Fateweaver"
       }
     },
     "pointTiers": [
@@ -10423,7 +10493,9 @@
           "autocannon": "Autocannon",
           "two-heavy-bolters": "Two heavy bolters",
           "kratos-battlecannon": "Kratos battlecannon"
-        }
+        },
+        "typeId": "kratos-legends",
+        "typeName": "Kratos [Legends]"
       }
     },
     "pointTiers": [
@@ -10770,7 +10842,9 @@
           "armoured-tracks": "Armoured tracks",
           "quad-launcher": "Quad launcher",
           "two-twin-volkite-culverins": "Two twin volkite culverins"
-        }
+        },
+        "typeId": "land-raider-achilles-legends",
+        "typeName": "Land Raider Achilles [Legends]"
       }
     },
     "pointTiers": [
@@ -11056,7 +11130,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "twin-lascannon": "Twin lascannon"
-        }
+        },
+        "typeId": "land-raider-proteus-legends",
+        "typeName": "Land Raider Proteus [Legends]"
       }
     },
     "pointTiers": [
@@ -11368,7 +11444,9 @@
           "armoured-feet": "Armoured feet",
           "grav-flux-bombard": "Grav-flux bombard",
           "two-heavy-flamers": "Two heavy flamers"
-        }
+        },
+        "typeId": "leviathan-dreadnought-legends",
+        "typeName": "Leviathan Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -11766,7 +11844,9 @@
         "wargearNames": {
           "bolt-of-change": "Bolt of Change",
           "staff-of-tzeentch": "Staff of Tzeentch"
-        }
+        },
+        "typeId": "lord-of-change",
+        "typeName": "Lord of Change"
       }
     },
     "pointTiers": [
@@ -12214,7 +12294,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "magister-crucible",
+        "typeName": "Magister [Crucible]"
       }
     },
     "pointTiers": [
@@ -12364,7 +12446,9 @@
           "gaze-of-magnus": "Gaze of Magnus",
           "blade-of-magnus": "Blade of Magnus",
           "tzeentchs-firestorm": "Tzeentch's Firestorm"
-        }
+        },
+        "typeId": "magnus-the-red",
+        "typeName": "Magnus the Red"
       }
     },
     "pointTiers": [
@@ -12653,7 +12737,9 @@
           "skyreaper-battery": "Skyreaper battery",
           "two-heavy-flamers": "Two heavy flamers",
           "two-lascannons": "Two lascannons"
-        }
+        },
+        "typeId": "mastodon-legends",
+        "typeName": "Mastodon [Legends]"
       }
     },
     "pointTiers": [
@@ -12800,7 +12886,9 @@
         "wargearNames": {
           "maulerfiend-fists": "Maulerfiend fists",
           "lasher-tendrils": "Lasher tendrils"
-        }
+        },
+        "typeId": "maulerfiend",
+        "typeName": "Maulerfiend"
       }
     },
     "pointTiers": [
@@ -12950,7 +13038,9 @@
           "betentacled-maw": "Betentacled maw",
           "mutalith-claws": "Mutalith claws",
           "warp-vortex": "Warp vortex"
-        }
+        },
+        "typeId": "mutalith-vortex-beast",
+        "typeName": "Mutalith Vortex Beast"
       }
     },
     "pointTiers": [
@@ -13113,7 +13203,9 @@
         "wargearNames": {
           "coruscating-pink-flames": "Coruscating pink flames",
           "pink-claws": "Pink claws"
-        }
+        },
+        "typeId": "pink-horror",
+        "typeName": "Pink Horror"
       }
     },
     "pointTiers": [
@@ -13340,7 +13432,9 @@
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon",
           "quad-heavy-bolter": "Quad heavy bolter"
-        }
+        },
+        "typeId": "rapier-carrier-legends",
+        "typeName": "Rapier Carrier [Legends]"
       }
     },
     "pointTiers": [
@@ -13868,7 +13962,9 @@
         "wargearNames": {
           "armoured-feet": "Armoured feet",
           "heavy-plasma-cannon": "Heavy plasma cannon"
-        }
+        },
+        "typeId": "relic-contemptor-dreadnought-legends",
+        "typeName": "Relic Contemptor Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -14084,7 +14180,9 @@
           "force-weapon": "Force weapon",
           "malefic-curse": "Malefic Curse",
           "inferno-bolt-pistol": "Inferno bolt pistol"
-        }
+        },
+        "typeId": "aspiring-sorcerer",
+        "typeName": "Aspiring Sorcerer"
       },
       "rubric-marine-w-inferno-boltgun": {
         "id": "rubric-marine-w-inferno-boltgun",
@@ -14108,7 +14206,9 @@
         "wargearNames": {
           "inferno-boltgun": "Inferno boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "rubric-marine",
+        "typeName": "Rubric Marine"
       },
       "rubric-marine-w-warpflamer": {
         "id": "rubric-marine-w-warpflamer",
@@ -14132,7 +14232,9 @@
         "wargearNames": {
           "warpflamer": "Warpflamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "rubric-marine",
+        "typeName": "Rubric Marine"
       },
       "rubric-marine-w-soulreaper-cannon": {
         "id": "rubric-marine-w-soulreaper-cannon",
@@ -14156,7 +14258,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "soulreaper-cannon": "Soulreaper cannon"
-        }
+        },
+        "typeId": "rubric-marine",
+        "typeName": "Rubric Marine"
       }
     },
     "pointTiers": [
@@ -14369,7 +14473,9 @@
           "force-weapon": "Force weapon",
           "malefic-curse": "Malefic Curse",
           "inferno-combi-bolter": "Inferno combi-bolter"
-        }
+        },
+        "typeId": "scarab-occult-sorcerer",
+        "typeName": "Scarab Occult Sorcerer"
       },
       "scarab-occult-terminator": {
         "id": "scarab-occult-terminator",
@@ -14407,7 +14513,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "scarab-occult-terminator",
+        "typeName": "Scarab Occult Terminator"
       },
       "scarab-occult-terminator-w-heavy-warpflamer": {
         "id": "scarab-occult-terminator-w-heavy-warpflamer",
@@ -14431,7 +14539,9 @@
         "wargearNames": {
           "heavy-warpflamer": "Heavy warpflamer",
           "prosperine-khopesh": "Prosperine khopesh"
-        }
+        },
+        "typeId": "scarab-occult-terminator",
+        "typeName": "Scarab Occult Terminator"
       },
       "scarab-occult-terminator-w-soulreaper-cannon": {
         "id": "scarab-occult-terminator-w-soulreaper-cannon",
@@ -14455,7 +14565,9 @@
         "wargearNames": {
           "prosperine-khopesh": "Prosperine khopesh",
           "soulreaper-cannon": "Soulreaper cannon"
-        }
+        },
+        "typeId": "scarab-occult-terminator",
+        "typeName": "Scarab Occult Terminator"
       }
     },
     "pointTiers": [
@@ -14550,7 +14662,9 @@
         ],
         "wargearNames": {
           "lamprey-bite": "Lamprey bite"
-        }
+        },
+        "typeId": "screamer",
+        "typeName": "Screamer"
       }
     },
     "pointTiers": [
@@ -14712,7 +14826,9 @@
           "heavy-warpflamer": "Heavy warpflamer",
           "hellfyre-missile-rack": "Hellfyre missile rack",
           "pyreflux-meltagun": "Pyreflux meltagun"
-        }
+        },
+        "typeId": "sekhetar-robot",
+        "typeName": "Sekhetar Robot"
       },
       "sekhetar-robot-w-warpflame-projector-and-claw": {
         "id": "sekhetar-robot-w-warpflame-projector-and-claw",
@@ -14742,7 +14858,9 @@
           "hellfyre-missile-rack": "Hellfyre missile rack",
           "power-claw": "Power claw",
           "warpflame-projector": "Warpflame projector"
-        }
+        },
+        "typeId": "sekhetar-robot",
+        "typeName": "Sekhetar Robot"
       }
     },
     "pointTiers": [
@@ -14969,7 +15087,9 @@
           "heavy-bolter": "Heavy bolter",
           "herakles-pattern-autocannon": "Herakles-pattern autocannon",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-battle-tank-legends",
+        "typeName": "Sicaran Battle Tank [Legends]"
       }
     },
     "pointTiers": [
@@ -15188,7 +15308,9 @@
           "heavy-bolter": "Heavy bolter",
           "punisher-rotary-cannon": "Punisher rotary cannon",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-punisher-legends",
+        "typeName": "Sicaran Punisher [Legends]"
       }
     },
     "pointTiers": [
@@ -15407,7 +15529,9 @@
           "heavy-bolter": "Heavy bolter",
           "venator-neutron-laser": "Venator neutron laser",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-venator-legends",
+        "typeName": "Sicaran Venator [Legends]"
       }
     },
     "pointTiers": [
@@ -15544,7 +15668,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "hellstrike-missile-battery": "Hellstrike missile battery"
-        }
+        },
+        "typeId": "sokar-pattern-stormbird-legends",
+        "typeName": "Sokar-pattern Stormbird [Legends]"
       }
     },
     "pointTiers": [
@@ -15913,7 +16039,9 @@
           "force-weapon": "Force weapon",
           "inferno-bolt-pistol": "Inferno bolt pistol",
           "pandaemonic-delusion": "Pandaemonic Delusion"
-        }
+        },
+        "typeId": "sorcerer",
+        "typeName": "Sorcerer"
       }
     },
     "pointTiers": [
@@ -16308,7 +16436,9 @@
           "force-weapon": "Force weapon",
           "gaze-of-hate": "Gaze of Hate",
           "inferno-combi-bolter": "Inferno combi-bolter"
-        }
+        },
+        "typeId": "sorcerer-in-terminator-armour",
+        "typeName": "Sorcerer in Terminator Armour"
       }
     },
     "pointTiers": [
@@ -16863,7 +16993,9 @@
           "force-weapon": "Force weapon",
           "infernal-gaze": "Infernal Gaze",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "sorcerer-on-disc-of-tzeentch-legends",
+        "typeName": "Sorcerer on Disc of Tzeentch [Legends]"
       }
     },
     "pointTiers": [
@@ -17177,7 +17309,9 @@
           "armoured-tracks": "Armoured tracks",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "spartan-legends",
+        "typeName": "Spartan [Legends]"
       }
     },
     "pointTiers": [
@@ -17445,7 +17579,9 @@
           "vengeance-launcher": "Vengeance launcher",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-twin-hellstrike-launchers": "Two twin hellstrike launchers"
-        }
+        },
+        "typeId": "storm-eagle-gunship-legends",
+        "typeName": "Storm Eagle Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -17641,7 +17777,9 @@
           "termite-drill": "Termite drill",
           "terrax-melta-cutter": "Terrax melta cutter",
           "two-storm-bolters": "Two storm bolters"
-        }
+        },
+        "typeId": "terrax-pattern-termite-legends",
+        "typeName": "Terrax-pattern Termite [Legends]"
       }
     },
     "pointTiers": [
@@ -17888,7 +18026,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "dreadhammer-siege-cannon": "Dreadhammer siege cannon"
-        }
+        },
+        "typeId": "typhon-legends",
+        "typeName": "Typhon [Legends]"
       }
     },
     "pointTiers": [
@@ -18028,7 +18168,9 @@
         ],
         "wargearNames": {
           "divining-spear": "Divining spear"
-        }
+        },
+        "typeId": "aviarch",
+        "typeName": "Aviarch"
       },
       "divining-spear-enlightened": {
         "id": "divining-spear-enlightened",
@@ -18050,7 +18192,9 @@
         ],
         "wargearNames": {
           "divining-spear": "Divining spear"
-        }
+        },
+        "typeId": "tzaangor-enlightened",
+        "typeName": "Tzaangor Enlightened"
       },
       "pistol-and-chainsword-enlightened": {
         "id": "pistol-and-chainsword-enlightened",
@@ -18074,7 +18218,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "chainsword": "Chainsword"
-        }
+        },
+        "typeId": "pistol-and-chainsword-enlightened",
+        "typeName": "Pistol and chainsword Enlightened"
       }
     },
     "pointTiers": [
@@ -18178,7 +18324,9 @@
         "wargearNames": {
           "fatecaster-greatbow": "Fatecaster greatbow",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "aviarch",
+        "typeName": "Aviarch"
       },
       "enlightened": {
         "id": "enlightened",
@@ -18202,7 +18350,9 @@
         "wargearNames": {
           "fatecaster-greatbow": "Fatecaster greatbow",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "enlightened",
+        "typeName": "Enlightened"
       }
     },
     "pointTiers": [
@@ -18535,7 +18685,9 @@
         "wargearNames": {
           "baleful-devolution": "Baleful Devolution",
           "force-stave": "Force stave"
-        }
+        },
+        "typeId": "tzaangor-shaman",
+        "typeName": "Tzaangor Shaman"
       }
     },
     "pointTiers": [
@@ -18682,7 +18834,9 @@
         ],
         "wargearNames": {
           "tzaangor-blades": "Tzaangor blades"
-        }
+        },
+        "typeId": "twistbray",
+        "typeName": "Twistbray"
       },
       "tzaangor-w-tzaangor-blades": {
         "id": "tzaangor-w-tzaangor-blades",
@@ -18704,7 +18858,9 @@
         ],
         "wargearNames": {
           "tzaangor-blades": "Tzaangor blades"
-        }
+        },
+        "typeId": "tzaangor",
+        "typeName": "Tzaangor"
       },
       "tzaangor-w-pistol-and-chainsword": {
         "id": "tzaangor-w-pistol-and-chainsword",
@@ -18728,7 +18884,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "chainsword": "Chainsword"
-        }
+        },
+        "typeId": "tzaangor",
+        "typeName": "Tzaangor"
       }
     },
     "pointTiers": [
@@ -18898,7 +19056,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "scorpius-multi-launcher": "Scorpius multi-launcher"
-        }
+        },
+        "typeId": "whirlwind-scorpius-legends",
+        "typeName": "Whirlwind Scorpius [Legends]"
       }
     },
     "pointTiers": [
@@ -19014,7 +19174,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "xiphon-missile-battery": "Xiphon missile battery"
-        }
+        },
+        "typeId": "xiphon-interceptor-legends",
+        "typeName": "Xiphon Interceptor [Legends]"
       }
     },
     "pointTiers": [

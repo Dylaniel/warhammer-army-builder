@@ -147,7 +147,9 @@
           "armoured-bulk": "Armoured bulk",
           "twin-tesla-destructor": "Twin tesla destructor",
           "gauss-cannon": "Gauss cannon"
-        }
+        },
+        "typeId": "annihilation-barge",
+        "typeName": "Annihilation Barge"
       }
     },
     "pointTiers": [
@@ -249,7 +251,9 @@
         "wargearNames": {
           "tachyon-arrow": "Tachyon arrow",
           "warscythe": "Warscythe"
-        }
+        },
+        "typeId": "anrakyr-the-traveller-legends",
+        "typeName": "Anrakyr the Traveller [Legends]"
       }
     },
     "pointTiers": [
@@ -381,7 +385,9 @@
         "wargearNames": {
           "cosmic-insanity": "Cosmic insanity",
           "golden-fists": "Golden fists"
-        }
+        },
+        "typeId": "ctan-shard-of-the-deceiver",
+        "typeName": "C'tan Shard of the Deceiver"
       }
     },
     "pointTiers": [
@@ -519,7 +525,9 @@
         "wargearNames": {
           "gaze-of-death": "Gaze of death",
           "scythe-of-the-nightbringer": "Scythe of the Nightbringer"
-        }
+        },
+        "typeId": "ctan-shard-of-the-nightbringer",
+        "typeName": "C'tan Shard of the Nightbringer"
       }
     },
     "pointTiers": [
@@ -690,7 +698,9 @@
           "spear-of-the-void-dragon": "Spear of the Void Dragon",
           "voltaic-storm": "Voltaic storm",
           "canoptek-tail-blades": "Canoptek tail blades"
-        }
+        },
+        "typeId": "ctan-shard-of-the-void-dragon",
+        "typeName": "C'tan Shard of the Void Dragon"
       }
     },
     "pointTiers": [
@@ -782,7 +792,9 @@
         "wargearNames": {
           "cutting-beam": "Cutting beam",
           "voidblade": "Voidblade"
-        }
+        },
+        "typeId": "canoptek-acanthrite",
+        "typeName": "Canoptek Acanthrite"
       }
     },
     "pointTiers": [
@@ -907,7 +919,9 @@
           "doomsday-blaster": "Doomsday blaster",
           "doomstalker-limbs": "Doomstalker limbs",
           "twin-gauss-flayer": "Twin gauss flayer"
-        }
+        },
+        "typeId": "canoptek-doomstalker",
+        "typeName": "Canoptek Doomstalker"
       }
     },
     "pointTiers": [
@@ -1034,7 +1048,9 @@
         "wargearNames": {
           "claws": "Claws",
           "atomiser-beam": "Atomiser beam"
-        }
+        },
+        "typeId": "canoptek-macrocyte",
+        "typeName": "Canoptek Macrocyte"
       },
       "canoptek-macrocyte-w-tesla-caster": {
         "id": "canoptek-macrocyte-w-tesla-caster",
@@ -1090,7 +1106,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "canoptek-macrocyte",
+        "typeName": "Canoptek Macrocyte"
       },
       "canoptek-macrocyte-w-accelerator-mandible": {
         "id": "canoptek-macrocyte-w-accelerator-mandible",
@@ -1112,7 +1130,9 @@
         ],
         "wargearNames": {
           "claws": "Claws"
-        }
+        },
+        "typeId": "canoptek-macrocyte",
+        "typeName": "Canoptek Macrocyte"
       },
       "canoptek-macrocyte-w-gauss-scalpel": {
         "id": "canoptek-macrocyte-w-gauss-scalpel",
@@ -1168,7 +1188,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "canoptek-macrocyte",
+        "typeName": "Canoptek Macrocyte"
       }
     },
     "pointTiers": [
@@ -1261,7 +1283,9 @@
         "wargearNames": {
           "atomiser-beam": "Atomiser beam",
           "reanimators-claws": "Reanimator's claws"
-        }
+        },
+        "typeId": "canoptek-reanimator",
+        "typeName": "Canoptek Reanimator"
       }
     },
     "pointTiers": [
@@ -1339,7 +1363,9 @@
         ],
         "wargearNames": {
           "feeder-mandibles": "Feeder mandibles"
-        }
+        },
+        "typeId": "canoptek-scarab-swarm",
+        "typeName": "Canoptek Scarab Swarm"
       }
     },
     "pointTiers": [
@@ -1489,7 +1515,9 @@
         ],
         "wargearNames": {
           "automaton-claws": "Automaton claws"
-        }
+        },
+        "typeId": "canoptek-spyder",
+        "typeName": "Canoptek Spyder"
       }
     },
     "pointTiers": [
@@ -1600,7 +1628,9 @@
         "wargearNames": {
           "twin-gauss-reaper": "Twin gauss reaper",
           "claws": "Claws"
-        }
+        },
+        "typeId": "tomb-crawler",
+        "typeName": "Tomb Crawler"
       },
       "tomb-crawler-w-twin-gauss-reaper-2": {
         "id": "tomb-crawler-w-twin-gauss-reaper-2",
@@ -1657,7 +1687,9 @@
         "wargearNames": {
           "claws": "Claws",
           "twin-gauss-reaper": "Twin gauss reaper"
-        }
+        },
+        "typeId": "tomb-crawler",
+        "typeName": "Tomb Crawler"
       }
     },
     "pointTiers": [
@@ -1764,7 +1796,9 @@
           "gloom-prism": "Gloom prism",
           "exile-cannon": "Exile cannon",
           "tomb-sentinel-claws": "Tomb Sentinel claws"
-        }
+        },
+        "typeId": "canoptek-tomb-sentinel-legends",
+        "typeName": "Canoptek Tomb Sentinel [Legends]"
       }
     },
     "pointTiers": [
@@ -1872,7 +1906,9 @@
           "gloom-prism": "Gloom prism",
           "gauss-slicers": "Gauss slicers",
           "tomb-stalker-claws": "Tomb Stalker claws"
-        }
+        },
+        "typeId": "canoptek-tomb-stalker-legends",
+        "typeName": "Canoptek Tomb Stalker [Legends]"
       }
     },
     "pointTiers": [
@@ -1989,7 +2025,9 @@
         "wargearNames": {
           "vicious-claws": "Vicious claws",
           "transdimensional-beamer": "Transdimensional beamer"
-        }
+        },
+        "typeId": "wraith",
+        "typeName": "Wraith"
       },
       "wraith-w-claws-and-particle-caster": {
         "id": "wraith-w-claws-and-particle-caster",
@@ -2013,7 +2051,9 @@
         "wargearNames": {
           "vicious-claws": "Vicious claws",
           "particle-caster": "Particle caster"
-        }
+        },
+        "typeId": "wraith",
+        "typeName": "Wraith"
       },
       "wraith-w-claws": {
         "id": "wraith-w-claws",
@@ -2035,7 +2075,9 @@
         ],
         "wargearNames": {
           "vicious-claws": "Vicious claws"
-        }
+        },
+        "typeId": "wraith",
+        "typeName": "Wraith"
       },
       "wraith-w-coils": {
         "id": "wraith-w-coils",
@@ -2057,7 +2099,9 @@
         ],
         "wargearNames": {
           "whip-coils": "Whip coils"
-        }
+        },
+        "typeId": "wraith",
+        "typeName": "Wraith"
       },
       "wraith-w-coils-and-beamer": {
         "id": "wraith-w-coils-and-beamer",
@@ -2081,7 +2125,9 @@
         "wargearNames": {
           "transdimensional-beamer": "Transdimensional beamer",
           "whip-coils": "Whip coils"
-        }
+        },
+        "typeId": "wraith",
+        "typeName": "Wraith"
       },
       "wraith-w-coils-and-particle-caster": {
         "id": "wraith-w-coils-and-particle-caster",
@@ -2105,7 +2151,9 @@
         "wargearNames": {
           "particle-caster": "Particle caster",
           "whip-coils": "Whip coils"
-        }
+        },
+        "typeId": "wraith",
+        "typeName": "Wraith"
       }
     },
     "pointTiers": [
@@ -2619,7 +2667,9 @@
         "wargearNames": {
           "gauss-cannon": "Gauss cannon",
           "staff-of-light": "Staff of light"
-        }
+        },
+        "typeId": "catacomb-command-barge",
+        "typeName": "Catacomb Command Barge"
       }
     },
     "pointTiers": [
@@ -2994,7 +3044,9 @@
         ],
         "wargearNames": {
           "chronomancers-stave": "Chronomancer's stave"
-        }
+        },
+        "typeId": "chronomancer",
+        "typeName": "Chronomancer"
       }
     },
     "pointTiers": [
@@ -3078,7 +3130,9 @@
         ],
         "wargearNames": {
           "transdimensional-abductor": "Transdimensional abductor"
-        }
+        },
+        "typeId": "convergence-of-dominion-starstele",
+        "typeName": "Convergence of Dominion Starstele"
       }
     },
     "pointTiers": [
@@ -3184,7 +3238,9 @@
         "wargearNames": {
           "scouring-eye": "Scouring eye",
           "scythed-limbs": "Scythed limbs"
-        }
+        },
+        "typeId": "cryptothrall",
+        "typeName": "Cryptothrall"
       }
     },
     "pointTiers": [
@@ -3277,7 +3333,9 @@
         "wargearNames": {
           "synaptic-disintegrator": "Synaptic disintegrator",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "deathmark",
+        "typeName": "Deathmark"
       }
     },
     "pointTiers": [
@@ -3396,7 +3454,9 @@
           "armoured-bulk": "Armoured bulk",
           "heavy-death-ray": "Heavy death ray",
           "twin-tesla-destructor": "Twin tesla destructor"
-        }
+        },
+        "typeId": "doom-scythe",
+        "typeName": "Doom Scythe"
       }
     },
     "pointTiers": [
@@ -3514,7 +3574,9 @@
           "armoured-bulk": "Armoured bulk",
           "doomsday-cannon": "Doomsday cannon",
           "gauss-flayer-array": "Gauss flayer array"
-        }
+        },
+        "typeId": "doomsday-ark",
+        "typeName": "Doomsday Ark"
       }
     },
     "pointTiers": [
@@ -3995,7 +4057,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "dynastic-conqueror-crucible",
+        "typeName": "Dynastic Conqueror [Crucible]"
       }
     },
     "pointTiers": [
@@ -4078,7 +4142,9 @@
         ],
         "wargearNames": {
           "flayer-claws": "Flayer claws"
-        }
+        },
+        "typeId": "flayed-one",
+        "typeName": "Flayed One"
       }
     },
     "pointTiers": [
@@ -4195,7 +4261,9 @@
         "wargearNames": {
           "gauss-annihilator": "Gauss annihilator",
           "tesla-arc": "Tesla arc"
-        }
+        },
+        "typeId": "gauss-pylon-legends",
+        "typeName": "Gauss Pylon [Legends]"
       }
     },
     "pointTiers": [
@@ -4592,7 +4660,9 @@
         ],
         "wargearNames": {
           "tremorglaive": "Tremorglaive"
-        }
+        },
+        "typeId": "geomancer",
+        "typeName": "Geomancer"
       }
     },
     "pointTiers": [
@@ -4689,7 +4759,9 @@
         "wargearNames": {
           "armoured-bulk": "Armoured bulk",
           "gauss-flayer-array": "Gauss flayer array"
-        }
+        },
+        "typeId": "ghost-ark",
+        "typeName": "Ghost Ark"
       }
     },
     "pointTiers": [
@@ -5079,7 +5151,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "enmitic-disintegrator-pistols": "Enmitic disintegrator pistols"
-        }
+        },
+        "typeId": "hexmark-destroyer",
+        "typeName": "Hexmark Destroyer"
       }
     },
     "pointTiers": [
@@ -5552,7 +5626,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "hyperscientist-crucible",
+        "typeName": "Hyperscientist [Crucible]"
       }
     },
     "pointTiers": [
@@ -5656,7 +5732,9 @@
         "wargearNames": {
           "eldritch-lance": "Eldritch lance",
           "impaling-legs": "Impaling legs"
-        }
+        },
+        "typeId": "illuminor-szeras",
+        "typeName": "Illuminor Szeras"
       }
     },
     "pointTiers": [
@@ -5792,7 +5870,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "gauss-blaster": "Gauss blaster"
-        }
+        },
+        "typeId": "immortal",
+        "typeName": "Immortal"
       }
     },
     "pointTiers": [
@@ -5898,7 +5978,9 @@
         "wargearNames": {
           "gauntlet-of-fire": "Gauntlet of Fire",
           "staff-of-the-destroyer": "Staff of the Destroyer"
-        }
+        },
+        "typeId": "imotekh-the-stormlord",
+        "typeName": "Imotekh the Stormlord"
       }
     },
     "pointTiers": [
@@ -5986,7 +6068,9 @@
         "wargearNames": {
           "gauss-cannon": "Gauss cannon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "lokhust-destroyer",
+        "typeName": "Lokhust Destroyer"
       }
     },
     "pointTiers": [
@@ -6109,7 +6193,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "enmitic-exterminator": "Enmitic exterminator"
-        }
+        },
+        "typeId": "destroyer",
+        "typeName": "Destroyer"
       },
       "destroyer-w-gauss-destructor": {
         "id": "destroyer-w-gauss-destructor",
@@ -6133,7 +6219,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "gauss-destructor": "Gauss destructor"
-        }
+        },
+        "typeId": "destroyer",
+        "typeName": "Destroyer"
       }
     },
     "pointTiers": [
@@ -6601,7 +6689,9 @@
         ],
         "wargearNames": {
           "staff-of-light": "Staff of light"
-        }
+        },
+        "typeId": "lokhust-lord",
+        "typeName": "Lokhust Lord"
       }
     },
     "pointTiers": [
@@ -7031,7 +7121,9 @@
         ],
         "wargearNames": {
           "staff-of-light": "Staff of light"
-        }
+        },
+        "typeId": "lord-legends",
+        "typeName": "Lord [Legends]"
       }
     },
     "pointTiers": [
@@ -7150,7 +7242,9 @@
         ],
         "wargearNames": {
           "warscythe": "Warscythe"
-        }
+        },
+        "typeId": "lychguard",
+        "typeName": "Lychguard"
       }
     },
     "pointTiers": [
@@ -7321,7 +7415,9 @@
           "particle-whip": "Particle whip",
           "portal-of-exile": "Portal of exile",
           "four-gauss-flux-arcs": "Four gauss flux arcs"
-        }
+        },
+        "typeId": "monolith",
+        "typeName": "Monolith"
       }
     },
     "pointTiers": [
@@ -7424,7 +7520,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "gauss-flayer": "Gauss flayer"
-        }
+        },
+        "typeId": "warrior",
+        "typeName": "Warrior"
       },
       "warrior-w-gauss-reaper": {
         "id": "warrior-w-gauss-reaper",
@@ -7448,7 +7546,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "gauss-reaper": "Gauss reaper"
-        }
+        },
+        "typeId": "warrior",
+        "typeName": "Warrior"
       }
     },
     "pointTiers": [
@@ -7592,7 +7692,9 @@
           "enmitic-disintegrators": "Enmitic disintegrators",
           "nullstone-field-generator": "Nullstone field generator",
           "unmaker-gauntlet": "Unmaker gauntlet"
-        }
+        },
+        "typeId": "nekrosor-ammentar",
+        "typeName": "Nekrosor Ammentar"
       }
     },
     "pointTiers": [
@@ -7680,7 +7782,9 @@
         ],
         "wargearNames": {
           "staff-of-light": "Staff of light"
-        }
+        },
+        "typeId": "nemesor-zahndrekh-legends",
+        "typeName": "Nemesor Zahndrekh [Legends]"
       }
     },
     "pointTiers": [
@@ -7785,7 +7889,9 @@
         "wargearNames": {
           "armoured-bulk": "Armoured bulk",
           "twin-tesla-destructor": "Twin tesla destructor"
-        }
+        },
+        "typeId": "night-scythe",
+        "typeName": "Night Scythe"
       }
     },
     "pointTiers": [
@@ -7882,7 +7988,9 @@
         "wargearNames": {
           "armoured-bulk": "Armoured bulk",
           "twin-tesla-destructor": "Twin tesla destructor"
-        }
+        },
+        "typeId": "night-shroud-legends",
+        "typeName": "Night Shroud [Legends]"
       }
     },
     "pointTiers": [
@@ -7983,7 +8091,9 @@
         "wargearNames": {
           "armoured-bulk": "Armoured bulk",
           "tesla-sphere": "Tesla sphere"
-        }
+        },
+        "typeId": "obelisk",
+        "typeName": "Obelisk"
       }
     },
     "pointTiers": [
@@ -8063,7 +8173,9 @@
         ],
         "wargearNames": {
           "ophydian-hyperphase-weapons": "Ophydian hyperphase weapons"
-        }
+        },
+        "typeId": "ophydian-destroyer",
+        "typeName": "Ophydian Destroyer"
       }
     },
     "pointTiers": [
@@ -8155,7 +8267,9 @@
         ],
         "wargearNames": {
           "staff-of-tomorrow": "Staff of Tomorrow"
-        }
+        },
+        "typeId": "orikan-the-diviner",
+        "typeName": "Orikan the Diviner"
       }
     },
     "pointTiers": [
@@ -8629,7 +8743,9 @@
         ],
         "wargearNames": {
           "overlords-blade-and-tachyon-arrow": "Overlord's blade and tachyon arrow"
-        }
+        },
+        "typeId": "overlord",
+        "typeName": "Overlord"
       }
     },
     "pointTiers": [
@@ -9006,7 +9122,9 @@
         "wargearNames": {
           "overlords-blade": "Overlord's blade",
           "resurrection-orb": "Resurrection orb"
-        }
+        },
+        "typeId": "overlord",
+        "typeName": "Overlord"
       }
     },
     "pointTiers": [
@@ -9375,7 +9493,9 @@
         ],
         "wargearNames": {
           "plasmic-lance": "Plasmic lance"
-        }
+        },
+        "typeId": "plasmancer",
+        "typeName": "Plasmancer"
       }
     },
     "pointTiers": [
@@ -9744,7 +9864,9 @@
         ],
         "wargearNames": {
           "abyssal-lance": "Abyssal lance"
-        }
+        },
+        "typeId": "psychomancer",
+        "typeName": "Psychomancer"
       }
     },
     "pointTiers": [
@@ -10130,7 +10252,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "relic-gauss-blaster": "Relic gauss blaster"
-        }
+        },
+        "typeId": "royal-warden",
+        "typeName": "Royal Warden"
       }
     },
     "pointTiers": [
@@ -10285,7 +10409,9 @@
         ],
         "wargearNames": {
           "gauss-exterminator": "Gauss exterminator"
-        }
+        },
+        "typeId": "sentry-pylon-legends",
+        "typeName": "Sentry Pylon [Legends]"
       }
     },
     "pointTiers": [
@@ -10457,7 +10583,9 @@
         "wargearNames": {
           "titanic-forelimbs": "Titanic forelimbs",
           "two-singularity-generators": "Two singularity generators"
-        }
+        },
+        "typeId": "seraptek-heavy-construct",
+        "typeName": "Seraptek Heavy Construct"
       }
     },
     "pointTiers": [
@@ -10533,7 +10661,9 @@
         ],
         "wargearNames": {
           "skorpekh-hyperphase-weapons": "Skorpekh hyperphase weapons"
-        }
+        },
+        "typeId": "skorpekh-destroyer",
+        "typeName": "Skorpekh Destroyer"
       }
     },
     "pointTiers": [
@@ -10942,7 +11072,9 @@
           "enmitic-annihilator": "Enmitic annihilator",
           "flensing-claw": "Flensing claw",
           "hyperphase-harvester": "Hyperphase harvester"
-        }
+        },
+        "typeId": "skorpekh-lord",
+        "typeName": "Skorpekh Lord"
       }
     },
     "pointTiers": [
@@ -11311,7 +11443,9 @@
         ],
         "wargearNames": {
           "staff-of-light": "Staff of light"
-        }
+        },
+        "typeId": "technomancer",
+        "typeName": "Technomancer"
       }
     },
     "pointTiers": [
@@ -11511,7 +11645,9 @@
           "armoured-bulk": "Armoured bulk",
           "tesseract-singularity-chamber": "Tesseract singularity chamber",
           "two-tesla-cannons": "Two tesla cannons"
-        }
+        },
+        "typeId": "tesseract-ark-legends",
+        "typeName": "Tesseract Ark [Legends]"
       }
     },
     "pointTiers": [
@@ -11613,7 +11749,9 @@
           "armoured-bulk": "Armoured bulk",
           "ctan-powers": "C'tan Powers",
           "tesla-sphere": "Tesla sphere"
-        }
+        },
+        "typeId": "tesseract-vault",
+        "typeName": "Tesseract Vault"
       }
     },
     "pointTiers": [
@@ -11759,7 +11897,9 @@
           "sceptre-of-eternal-glory": "Sceptre of Eternal Glory",
           "staff-of-stars": "Staff of Stars",
           "weapons-of-the-final-triarch": "Weapons of the Final Triarch"
-        }
+        },
+        "typeId": "szarekh",
+        "typeName": "Szarekh"
       },
       "triarchal-menhir": {
         "id": "triarchal-menhir",
@@ -11783,7 +11923,9 @@
         "wargearNames": {
           "annihilator-beam": "Annihilator beam",
           "armoured-bulk": "Armoured bulk"
-        }
+        },
+        "typeId": "triarchal-menhir",
+        "typeName": "Triarchal Menhir"
       }
     },
     "pointTiers": [
@@ -11982,7 +12124,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "twin-gauss-blaster": "Twin gauss blaster"
-        }
+        },
+        "typeId": "tomb-blade",
+        "typeName": "Tomb Blade"
       }
     },
     "pointTiers": [
@@ -12138,7 +12282,9 @@
         "wargearNames": {
           "crackling-tendrils": "Crackling tendrils",
           "seismic-assault": "Seismic assault"
-        }
+        },
+        "typeId": "transcendent-ctan",
+        "typeName": "Transcendent C'tan"
       }
     },
     "pointTiers": [
@@ -12224,7 +12370,9 @@
         ],
         "wargearNames": {
           "empathic-obliterator": "Empathic Obliterator"
-        }
+        },
+        "typeId": "trazyn-the-infinite",
+        "typeName": "Trazyn the Infinite"
       }
     },
     "pointTiers": [
@@ -12360,7 +12508,9 @@
         ],
         "wargearNames": {
           "rod-of-covenant": "Rod of covenant"
-        }
+        },
+        "typeId": "triarch-praetorian",
+        "typeName": "Triarch Praetorian"
       }
     },
     "pointTiers": [
@@ -12554,7 +12704,9 @@
         "wargearNames": {
           "stalkers-forelimbs": "Stalker's forelimbs",
           "heat-ray": "Heat ray"
-        }
+        },
+        "typeId": "triarch-stalker",
+        "typeName": "Triarch Stalker"
       }
     },
     "pointTiers": [
@@ -13028,7 +13180,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "triarchal-overseer-crucible",
+        "typeName": "Triarchal Overseer [Crucible]"
       }
     },
     "pointTiers": [
@@ -13111,7 +13265,9 @@
         ],
         "wargearNames": {
           "warscythe": "Warscythe"
-        }
+        },
+        "typeId": "vargard-obyron-legends",
+        "typeName": "Vargard Obyron [Legends]"
       }
     },
     "pointTiers": [

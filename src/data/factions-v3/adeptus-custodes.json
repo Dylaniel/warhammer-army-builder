@@ -111,7 +111,9 @@
         "wargearNames": {
           "lastrum-bolt-cannon": "Lastrum bolt cannon",
           "interceptor-lance": "Interceptor Lance"
-        }
+        },
+        "typeId": "agamatus-custodian",
+        "typeName": "Agamatus Custodian"
       },
       "agamatus-custodian-adrathic-devastator": {
         "id": "agamatus-custodian-adrathic-devastator",
@@ -135,7 +137,9 @@
         "wargearNames": {
           "adrathic-devastator": "Adrathic devastator",
           "interceptor-lance": "Interceptor Lance"
-        }
+        },
+        "typeId": "agamatus-custodian",
+        "typeName": "Agamatus Custodian"
       },
       "agamatus-custodian-twin-las-pulsar": {
         "id": "agamatus-custodian-twin-las-pulsar",
@@ -159,7 +163,9 @@
         "wargearNames": {
           "twin-las-pulsar": "Twin las-pulsar",
           "interceptor-lance": "Interceptor Lance"
-        }
+        },
+        "typeId": "agamatus-custodian",
+        "typeName": "Agamatus Custodian"
       }
     },
     "pointTiers": [
@@ -256,7 +262,9 @@
         ],
         "wargearNames": {
           "somnus": "Somnus"
-        }
+        },
+        "typeId": "aleya",
+        "typeName": "Aleya"
       }
     },
     "pointTiers": [
@@ -388,7 +396,9 @@
         "wargearNames": {
           "balistus-grenade-launcher": "Balistus grenade launcher",
           "guardian-spear": "Guardian Spear"
-        }
+        },
+        "typeId": "allarus-custodian",
+        "typeName": "Allarus Custodian"
       },
       "allarus-custodian-castellan-axe": {
         "id": "allarus-custodian-castellan-axe",
@@ -412,7 +422,9 @@
         "wargearNames": {
           "balistus-grenade-launcher": "Balistus grenade launcher",
           "castellan-axe": "Castellan Axe"
-        }
+        },
+        "typeId": "allarus-custodian",
+        "typeName": "Allarus Custodian"
       },
       "allarus-custodian-vexilla-misericordia": {
         "id": "allarus-custodian-vexilla-misericordia",
@@ -436,7 +448,9 @@
         "wargearNames": {
           "balistus-grenade-launcher": "Balistus grenade launcher",
           "misericordia": "Misericordia"
-        }
+        },
+        "typeId": "allarus-custodian",
+        "typeName": "Allarus Custodian"
       }
     },
     "pointTiers": [
@@ -589,7 +603,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "armoured-tracks": "Armoured tracks"
-        }
+        },
+        "typeId": "anathema-psykana-rhino",
+        "typeName": "Anathema Psykana Rhino"
       }
     },
     "pointTiers": [
@@ -729,7 +745,9 @@
         "wargearNames": {
           "solerite-power-gauntlet": "Solerite power gauntlet",
           "lastrum-storm-bolter": "Lastrum storm bolter"
-        }
+        },
+        "typeId": "aquilon-custodian",
+        "typeName": "Aquilon Custodian"
       },
       "aquilon-custodian-gauntlet-twin-adrathic-destructor": {
         "id": "aquilon-custodian-gauntlet-twin-adrathic-destructor",
@@ -753,7 +771,9 @@
         "wargearNames": {
           "solerite-power-gauntlet": "Solerite power gauntlet",
           "twin-adrathic-destructor": "Twin adrathic destructor"
-        }
+        },
+        "typeId": "aquilon-custodian",
+        "typeName": "Aquilon Custodian"
       },
       "aquilon-custodian-gauntlet-infernus-firepike": {
         "id": "aquilon-custodian-gauntlet-infernus-firepike",
@@ -777,7 +797,9 @@
         "wargearNames": {
           "solerite-power-gauntlet": "Solerite power gauntlet",
           "infernus-firepike": "Infernus firepike"
-        }
+        },
+        "typeId": "aquilon-custodian",
+        "typeName": "Aquilon Custodian"
       },
       "aquilon-custodian-talon-infernus-firepike": {
         "id": "aquilon-custodian-talon-infernus-firepike",
@@ -801,7 +823,9 @@
         "wargearNames": {
           "infernus-firepike": "Infernus firepike",
           "solerite-power-talon": "Solerite power talon"
-        }
+        },
+        "typeId": "aquilon-custodian",
+        "typeName": "Aquilon Custodian"
       },
       "aquilon-custodian-talon-lastrum-bolter": {
         "id": "aquilon-custodian-talon-lastrum-bolter",
@@ -825,7 +849,9 @@
         "wargearNames": {
           "lastrum-storm-bolter": "Lastrum storm bolter",
           "solerite-power-talon": "Solerite power talon"
-        }
+        },
+        "typeId": "aquilon-custodian",
+        "typeName": "Aquilon Custodian"
       },
       "aquilon-custodian-talon-twin-adrathic-destructor": {
         "id": "aquilon-custodian-talon-twin-adrathic-destructor",
@@ -849,7 +875,9 @@
         "wargearNames": {
           "twin-adrathic-destructor": "Twin adrathic destructor",
           "solerite-power-talon": "Solerite power talon"
-        }
+        },
+        "typeId": "aquilon-custodian",
+        "typeName": "Aquilon Custodian"
       }
     },
     "pointTiers": [
@@ -981,7 +1009,9 @@
           "arachnus-heavy-blaze-cannon": "Arachnus heavy blaze cannon",
           "arachnus-magna-blaze-cannon": "Arachnus magna-blaze cannon",
           "armoured-hull": "Armoured hull"
-        }
+        },
+        "typeId": "ares-gunship",
+        "typeName": "Ares Gunship"
       }
     },
     "pointTiers": [
@@ -1316,7 +1346,9 @@
         ],
         "wargearNames": {
           "vaultswords": "Vaultswords"
-        }
+        },
+        "typeId": "blade-champion",
+        "typeName": "Blade Champion"
       }
     },
     "pointTiers": [
@@ -1480,7 +1512,9 @@
           "armoured-hull": "Armoured hull",
           "twin-lastrum-bolt-cannon": "Twin lastrum bolt cannon",
           "twin-iliastus-accelerator-cannon": "Twin iliastus accelerator cannon"
-        }
+        },
+        "typeId": "caladius-grav-tank",
+        "typeName": "Caladius Grav-tank"
       }
     },
     "pointTiers": [
@@ -1857,7 +1891,9 @@
         "wargearNames": {
           "achillus-dreadspear": "Achillus dreadspear",
           "lastrum-storm-bolter": "Lastrum storm bolter"
-        }
+        },
+        "typeId": "contemptor-achillus-dreadnought",
+        "typeName": "Contemptor-Achillus Dreadnought"
       }
     },
     "pointTiers": [
@@ -2157,7 +2193,9 @@
         ],
         "wargearNames": {
           "galatus-warblade": "Galatus warblade"
-        }
+        },
+        "typeId": "contemptor-galatus-dreadnought",
+        "typeName": "Contemptor-Galatus Dreadnought"
       }
     },
     "pointTiers": [
@@ -2274,7 +2312,9 @@
           "armoured-hull": "Armoured hull",
           "twin-arachnus-blaze-cannon": "Twin arachnus blaze cannon",
           "twin-lastrum-bolt-cannon": "Twin lastrum bolt cannon"
-        }
+        },
+        "typeId": "coronus-grav-carrier",
+        "typeName": "Coronus Grav-carrier"
       }
     },
     "pointTiers": [
@@ -2395,7 +2435,9 @@
         ],
         "wargearNames": {
           "guardian-spear": "Guardian Spear"
-        }
+        },
+        "typeId": "custodian-guard-guardian-spear",
+        "typeName": "Custodian Guard (Guardian Spear)"
       },
       "custodian-guard-sentinel-blade-praesidium-shield": {
         "id": "custodian-guard-sentinel-blade-praesidium-shield",
@@ -2417,7 +2459,9 @@
         ],
         "wargearNames": {
           "sentinel-blade": "Sentinel blade"
-        }
+        },
+        "typeId": "custodian-guard-sentinel-blade-praesidium-shield",
+        "typeName": "Custodian Guard (Sentinel Blade & Praesidium Shield)"
       },
       "custodian-guard-vexilla-praesidium-shield-misericordia": {
         "id": "custodian-guard-vexilla-praesidium-shield-misericordia",
@@ -2439,7 +2483,9 @@
         ],
         "wargearNames": {
           "misericordia": "Misericordia"
-        }
+        },
+        "typeId": "custodian-guard-vexilla-praesidium-shield-misericordia",
+        "typeName": "Custodian Guard (Vexilla, Praesidium Shield & Misericordia)"
       }
     },
     "pointTiers": [
@@ -2539,7 +2585,9 @@
         ],
         "wargearNames": {
           "adrasite-spear": "Adrasite spear"
-        }
+        },
+        "typeId": "custodian-guard",
+        "typeName": "Custodian Guard"
       },
       "custodian-guard-pyrithite-spear": {
         "id": "custodian-guard-pyrithite-spear",
@@ -2561,7 +2609,9 @@
         ],
         "wargearNames": {
           "pyrithite-spear": "Pyrithite spear"
-        }
+        },
+        "typeId": "custodian-guard",
+        "typeName": "Custodian Guard"
       }
     },
     "pointTiers": [
@@ -2670,7 +2720,9 @@
         ],
         "wargearNames": {
           "guardian-spear": "Guardian Spear"
-        }
+        },
+        "typeId": "custodian-warden",
+        "typeName": "Custodian Warden"
       },
       "custodian-warden-castellan-axe": {
         "id": "custodian-warden-castellan-axe",
@@ -2692,7 +2744,9 @@
         ],
         "wargearNames": {
           "castellan-axe": "Castellan Axe"
-        }
+        },
+        "typeId": "custodian-warden",
+        "typeName": "Custodian Warden"
       },
       "custodian-warden-w-vexilla": {
         "id": "custodian-warden-w-vexilla",
@@ -2747,7 +2801,9 @@
         ],
         "wargearNames": {
           "guardian-spear": "Guardian Spear"
-        }
+        },
+        "typeId": "custodian-warden",
+        "typeName": "Custodian Warden"
       }
     },
     "pointTiers": [
@@ -3061,7 +3117,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "guardian-of-the-throne-crucible",
+        "typeName": "Guardian of the Throne [Crucible]"
       }
     },
     "pointTiers": [
@@ -3361,7 +3419,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "kataphraktoi-exemplar-crucible",
+        "typeName": "Kataphraktoi Exemplar [Crucible]"
       }
     },
     "pointTiers": [
@@ -3754,7 +3814,9 @@
         ],
         "wargearNames": {
           "executioner-greatblade": "Executioner Greatblade"
-        }
+        },
+        "typeId": "knight-centura",
+        "typeName": "Knight-Centura"
       }
     },
     "pointTiers": [
@@ -4054,7 +4116,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "null-maiden-crucible",
+        "typeName": "Null Maiden [Crucible]"
       }
     },
     "pointTiers": [
@@ -4188,7 +4252,9 @@
           "armoured-hull": "Armoured hull",
           "spiculus-heavy-bolt-launcher": "Spiculus heavy bolt launcher",
           "twin-lastrum-bolt-cannon": "Twin lastrum bolt cannon"
-        }
+        },
+        "typeId": "orion-assault-dropship",
+        "typeName": "Orion Assault Dropship"
       }
     },
     "pointTiers": [
@@ -4281,7 +4347,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "twin-arachnus-blaze-cannon": "Twin arachnus blaze cannon"
-        }
+        },
+        "typeId": "pallas-grav-attack",
+        "typeName": "Pallas Grav-attack"
       }
     },
     "pointTiers": [
@@ -4369,7 +4437,9 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "prosecutor-sister-superior",
+        "typeName": "Prosecutor Sister Superior"
       },
       "prosecutor": {
         "id": "prosecutor",
@@ -4393,7 +4463,9 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "prosecutor",
+        "typeName": "Prosecutor"
       }
     },
     "pointTiers": [
@@ -4508,7 +4580,9 @@
         "wargearNames": {
           "adrastus-bolt-caliver": "Adrastus bolt caliver",
           "misericordia": "Misericordia"
-        }
+        },
+        "typeId": "sagittarum-custodian",
+        "typeName": "Sagittarum Custodian"
       }
     },
     "pointTiers": [
@@ -4937,7 +5011,9 @@
         ],
         "wargearNames": {
           "guardian-spear": "Guardian Spear"
-        }
+        },
+        "typeId": "shield-captain",
+        "typeName": "Shield-Captain"
       }
     },
     "pointTiers": [
@@ -5307,7 +5383,9 @@
         "wargearNames": {
           "balistus-grenade-launcher": "Balistus grenade launcher",
           "guardian-spear": "Guardian Spear"
-        }
+        },
+        "typeId": "shield-captain-in-allarus-terminator-armour",
+        "typeName": "Shield-Captain in Allarus Terminator Armour"
       }
     },
     "pointTiers": [
@@ -5674,7 +5752,9 @@
         "wargearNames": {
           "interceptor-lance": "Interceptor lance",
           "salvo-launcher": "Salvo launcher"
-        }
+        },
+        "typeId": "shield-captain-on-dawneagle-jetbike",
+        "typeName": "Shield-Captain on Dawneagle Jetbike"
       }
     },
     "pointTiers": [
@@ -6085,7 +6165,9 @@
           "armoured-feet": "Armoured feet",
           "spiculus-bolt-launcher": "Spiculus bolt launcher",
           "iliastus-accelerator-culverin": "Iliastus accelerator culverin"
-        }
+        },
+        "typeId": "telemon-heavy-dreadnought",
+        "typeName": "Telemon Heavy Dreadnought"
       }
     },
     "pointTiers": [
@@ -6195,7 +6277,9 @@
           "warlord": "Warlord",
           "watchers-axe": "Watcher's Axe",
           "eagles-scream": "Eagle's Scream"
-        }
+        },
+        "typeId": "trajann-valoris",
+        "typeName": "Trajann Valoris"
       }
     },
     "pointTiers": [
@@ -6285,7 +6369,9 @@
         ],
         "wargearNames": {
           "gnosis": "Gnosis"
-        }
+        },
+        "typeId": "valerian",
+        "typeName": "Valerian"
       }
     },
     "pointTiers": [
@@ -6402,7 +6488,9 @@
         ],
         "wargearNames": {
           "venatari-lance": "Venatari lance"
-        }
+        },
+        "typeId": "venatari-custodian-venatari-lance",
+        "typeName": "Venatari Custodian (Venatari lance)"
       },
       "venatari-custodian-kinetic-destroyer-tarsus-buckler": {
         "id": "venatari-custodian-kinetic-destroyer-tarsus-buckler",
@@ -6426,7 +6514,9 @@
         "wargearNames": {
           "kinetic-destroyer": "Kinetic destroyer",
           "tarsis-buckler": "Tarsis buckler"
-        }
+        },
+        "typeId": "venatari-custodian-kinetic-destroyer-tarsus-buckler",
+        "typeName": "Venatari Custodian (Kinetic Destroyer & Tarsus Buckler)"
       }
     },
     "pointTiers": [
@@ -6803,7 +6893,9 @@
           "combi-bolter": "Combi-bolter",
           "contemptor-combat-weapon": "Contemptor combat weapon",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "venerable-contemptor-dreadnought",
+        "typeName": "Venerable Contemptor Dreadnought"
       }
     },
     "pointTiers": [
@@ -6973,7 +7065,9 @@
           "armoured-tracks": "Armoured tracks",
           "godhammer-lascannon": "Godhammer lascannon",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "venerable-land-raider",
+        "typeName": "Venerable Land Raider"
       }
     },
     "pointTiers": [
@@ -7086,7 +7180,9 @@
         "wargearNames": {
           "interceptor-lance": "Interceptor lance",
           "salvo-launcher": "Salvo launcher"
-        }
+        },
+        "typeId": "vertus-praetor",
+        "typeName": "Vertus Praetor"
       },
       "vertus-praetor-hurricane-bolter": {
         "id": "vertus-praetor-hurricane-bolter",
@@ -7110,7 +7206,9 @@
         "wargearNames": {
           "interceptor-lance": "Interceptor lance",
           "vertus-hurricane-bolter": "Vertus hurricane bolter"
-        }
+        },
+        "typeId": "vertus-praetor",
+        "typeName": "Vertus Praetor"
       }
     },
     "pointTiers": [
@@ -7193,7 +7291,9 @@
         ],
         "wargearNames": {
           "executioner-greatblade": "Executioner greatblade"
-        }
+        },
+        "typeId": "vigilator-sister-superior",
+        "typeName": "Vigilator Sister Superior"
       },
       "vigilator": {
         "id": "vigilator",
@@ -7215,7 +7315,9 @@
         ],
         "wargearNames": {
           "executioner-greatblade": "Executioner greatblade"
-        }
+        },
+        "typeId": "vigilator",
+        "typeName": "Vigilator"
       }
     },
     "pointTiers": [
@@ -7322,7 +7424,9 @@
         "wargearNames": {
           "witchseeker-flamer": "Witchseeker flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "witchseeker-sister-superior",
+        "typeName": "Witchseeker Sister Superior"
       },
       "witchseeker": {
         "id": "witchseeker",
@@ -7346,7 +7450,9 @@
         "wargearNames": {
           "witchseeker-flamer": "Witchseeker flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "witchseeker",
+        "typeName": "Witchseeker"
       }
     },
     "pointTiers": [

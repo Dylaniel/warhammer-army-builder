@@ -88,7 +88,9 @@
         "wargearNames": {
           "drakkis": "Drakkis",
           "malleus-noctum": "Malleus Noctum"
-        }
+        },
+        "typeId": "adrax-agatone",
+        "typeName": "Adrax Agatone"
       }
     },
     "pointTiers": [
@@ -215,7 +217,9 @@
           "bolt-pistol": "Bolt pistol",
           "gauntlet-of-the-forge": "Gauntlet of the Forge",
           "spear-of-vulkan": "Spear of Vulkan"
-        }
+        },
+        "typeId": "vulkan-hestan",
+        "typeName": "Vulkan He'stan"
       }
     },
     "pointTiers": [

@@ -95,7 +95,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous mutations"
-        }
+        },
+        "typeId": "torment",
+        "typeName": "Torment"
       },
       "mutant": {
         "id": "mutant",
@@ -117,7 +119,9 @@
         ],
         "wargearNames": {
           "blasphemous-appendages": "Blasphemous appendages"
-        }
+        },
+        "typeId": "mutant",
+        "typeName": "Mutant"
       }
     },
     "pointTiers": [
@@ -906,7 +910,9 @@
         "wargearNames": {
           "daemon-hammer": "Daemon hammer",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "typeId": "chaos-lord",
+        "typeName": "Chaos Lord"
       }
     },
     "pointTiers": [
@@ -1746,7 +1752,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "exalted-weapon": "Exalted weapon"
-        }
+        },
+        "typeId": "chaos-lord-in-terminator-armour",
+        "typeName": "Chaos Lord in Terminator Armour"
       }
     },
     "pointTiers": [
@@ -2564,7 +2572,9 @@
         ],
         "wargearNames": {
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "chaos-lord",
+        "typeName": "Chaos Lord"
       }
     },
     "pointTiers": [
@@ -2761,7 +2771,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "accursed-weapon": "Accursed weapon"
-        }
+        },
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "accursed-weapon-and-combi-weapon": {
         "id": "accursed-weapon-and-combi-weapon",
@@ -2785,7 +2797,9 @@
         "wargearNames": {
           "accursed-weapon": "Accursed weapon",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "power-fist-and-combi-weapon": {
         "id": "power-fist-and-combi-weapon",
@@ -2809,7 +2823,9 @@
         "wargearNames": {
           "power-fist": "Power fist",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "chainfist-and-combi-bolter": {
         "id": "chainfist-and-combi-bolter",
@@ -2833,7 +2849,9 @@
         "wargearNames": {
           "chainfist": "Chainfist",
           "combi-bolter": "Combi-bolter"
-        }
+        },
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "heavy-weapon": {
         "id": "heavy-weapon",
@@ -2969,7 +2987,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "power-fist-and-combi-bolter": {
         "id": "power-fist-and-combi-bolter",
@@ -2993,7 +3013,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "chainfist-and-combi-weapon": {
         "id": "chainfist-and-combi-weapon",
@@ -3017,7 +3039,9 @@
         "wargearNames": {
           "chainfist": "Chainfist",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "paired-accursed-weapons": {
         "id": "paired-accursed-weapons",
@@ -3039,7 +3063,9 @@
         ],
         "wargearNames": {
           "paired-accursed-weapons": "Paired accursed weapons"
-        }
+        },
+        "typeId": "chaos-terminator",
+        "typeName": "Chaos Terminator"
       },
       "terminator-champion": {
         "id": "terminator-champion",
@@ -3109,7 +3135,9 @@
         ],
         "wargearNames": {
           "combi-bolter-and-accursed-weapon": "Combi-bolter and accursed weapon"
-        }
+        },
+        "typeId": "terminator-champion",
+        "typeName": "Terminator Champion"
       }
     },
     "pointTiers": [
@@ -3324,7 +3352,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "accursed-weapon": "Accursed weapon"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-w-boltgun-and-plasma-pistol": {
         "id": "chosen-w-boltgun-and-plasma-pistol",
@@ -3350,7 +3380,9 @@
           "plasma-pistol": "Plasma pistol",
           "accursed-weapon": "Accursed weapon",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-w-combi-weapon-and-bolt-pistol": {
         "id": "chosen-w-combi-weapon-and-bolt-pistol",
@@ -3376,7 +3408,9 @@
           "accursed-weapon": "Accursed weapon",
           "bolt-pistol": "Bolt pistol",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-w-paired-accursed-weapons-and-plasma-pistol": {
         "id": "chosen-w-paired-accursed-weapons-and-plasma-pistol",
@@ -3400,7 +3434,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "paired-accursed-weapons": "Paired accursed weapons"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-w-power-fist-and-bolt-pistol": {
         "id": "chosen-w-power-fist-and-bolt-pistol",
@@ -3426,7 +3462,9 @@
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt pistol",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-w-combi-weapon-and-plasma-pistol": {
         "id": "chosen-w-combi-weapon-and-plasma-pistol",
@@ -3452,7 +3490,9 @@
           "accursed-weapon": "Accursed weapon",
           "plasma-pistol": "Plasma pistol",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-w-paired-accursed-weapons-and-bolt-pistol": {
         "id": "chosen-w-paired-accursed-weapons-and-bolt-pistol",
@@ -3476,7 +3516,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "paired-accursed-weapons": "Paired accursed weapons"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-w-power-fist-and-plasma-pistol": {
         "id": "chosen-w-power-fist-and-plasma-pistol",
@@ -3502,7 +3544,9 @@
           "boltgun": "Boltgun",
           "plasma-pistol": "Plasma pistol",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "chosen",
+        "typeName": "Chosen"
       },
       "chosen-champion": {
         "id": "chosen-champion",
@@ -3619,7 +3663,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "boltgun-and-accursed-weapon": "Boltgun and accursed weapon"
-        }
+        },
+        "typeId": "chosen-champion",
+        "typeName": "Chosen Champion"
       }
     },
     "pointTiers": [
@@ -4290,7 +4336,9 @@
         "wargearNames": {
           "balefire-pike": "Balefire pike",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "cultist-firebrand",
+        "typeName": "Cultist Firebrand"
       }
     },
     "pointTiers": [
@@ -4477,7 +4525,9 @@
         "wargearNames": {
           "brutal-assault-weapon": "Brutal assault weapon",
           "autopistol": "Autopistol"
-        }
+        },
+        "typeId": "cultist-champion",
+        "typeName": "Cultist Champion"
       },
       "cultist-w-autopistol-and-brutal-assault-weapon": {
         "id": "cultist-w-autopistol-and-brutal-assault-weapon",
@@ -4501,7 +4551,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "brutal-assault-weapon": "Brutal assault weapon"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       }
     },
     "pointTiers": [
@@ -4746,7 +4798,9 @@
         ],
         "wargearNames": {
           "autopistol": "Autopistol"
-        }
+        },
+        "typeId": "cultist-champion",
+        "typeName": "Cultist Champion"
       },
       "cultist-w-autopistol-and-brutal-assault-weapon": {
         "id": "cultist-w-autopistol-and-brutal-assault-weapon",
@@ -4770,7 +4824,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "brutal-assault-weapon": "Brutal assault weapon"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       },
       "cultist-w-autogun-and-close-combat-weapon": {
         "id": "cultist-w-autogun-and-close-combat-weapon",
@@ -4794,7 +4850,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "autogun": "Autogun"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       },
       "cultist-w-flamer": {
         "id": "cultist-w-flamer",
@@ -4818,7 +4876,9 @@
         "wargearNames": {
           "flamer": "Flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       },
       "cultist-w-cultist-grenade-launcher": {
         "id": "cultist-w-cultist-grenade-launcher",
@@ -4842,7 +4902,9 @@
         "wargearNames": {
           "cultist-grenade-launcher": "Cultist grenade launcher",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       },
       "cultist-w-heavy-stubber": {
         "id": "cultist-w-heavy-stubber",
@@ -4866,7 +4928,9 @@
         "wargearNames": {
           "heavy-stubber": "Heavy stubber",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       }
     },
     "pointTiers": [
@@ -5551,7 +5615,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "accursed-crozius": "Accursed crozius"
-        }
+        },
+        "typeId": "dark-apostle",
+        "typeName": "Dark Apostle"
       },
       "dark-disciple": {
         "id": "dark-disciple",
@@ -5573,7 +5639,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "dark-disciple",
+        "typeName": "Dark Disciple"
       }
     },
     "pointTiers": [
@@ -6045,7 +6113,9 @@
         ],
         "wargearNames": {
           "commune-blade": "Commune blade"
-        }
+        },
+        "typeId": "blessed-blades",
+        "typeName": "Blessed Blades"
       },
       "iconarch": {
         "id": "iconarch",
@@ -6071,7 +6141,9 @@
           "chaos-icon": "Chaos icon",
           "autopistol": "Autopistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "iconarch",
+        "typeName": "Iconarch"
       },
       "mindwitch": {
         "id": "mindwitch",
@@ -6095,7 +6167,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "warp-curse": "Warp Curse"
-        }
+        },
+        "typeId": "mindwitch",
+        "typeName": "Mindwitch"
       },
       "cult-demagogue": {
         "id": "cult-demagogue",
@@ -6119,7 +6193,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "commune-stave": "Commune stave"
-        }
+        },
+        "typeId": "cult-demagogue",
+        "typeName": "Cult Demagogue"
       }
     },
     "pointTiers": [
@@ -6341,7 +6417,9 @@
         "wargearNames": {
           "chainsword": "Chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "fellgor-champion",
+        "typeName": "Fellgor Champion"
       },
       "beastman": {
         "id": "beastman",
@@ -6365,7 +6443,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "beastman",
+        "typeName": "Beastman"
       },
       "beastman-w-great-weapon": {
         "id": "beastman-w-great-weapon",
@@ -6389,7 +6469,9 @@
         "wargearNames": {
           "great-weapon": "Great weapon",
           "autopistol": "Autopistol"
-        }
+        },
+        "typeId": "beastman",
+        "typeName": "Beastman"
       },
       "beastman-w-corrupted-stave": {
         "id": "beastman-w-corrupted-stave",
@@ -6413,7 +6495,9 @@
         "wargearNames": {
           "corrupted-stave": "Corrupted stave",
           "autopistol": "Autopistol"
-        }
+        },
+        "typeId": "beastman",
+        "typeName": "Beastman"
       }
     },
     "pointTiers": [
@@ -6518,7 +6602,9 @@
         ],
         "wargearNames": {
           "brutal-weapons": "Brutal weapons"
-        }
+        },
+        "typeId": "gellerpox-mutant",
+        "typeName": "Gellerpox Mutant"
       },
       "nightmare-hulk": {
         "id": "nightmare-hulk",
@@ -6540,7 +6626,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous mutations"
-        }
+        },
+        "typeId": "nightmare-hulk",
+        "typeName": "Nightmare Hulk"
       }
     },
     "pointTiers": [
@@ -6996,7 +7084,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes chainsword",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "havoc-champion",
+        "typeName": "Havoc Champion"
       },
       "havoc-w-autocannon": {
         "id": "havoc-w-autocannon",
@@ -7020,7 +7110,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "havoc-autocannon": "Havoc autocannon"
-        }
+        },
+        "typeId": "havoc",
+        "typeName": "Havoc"
       },
       "havoc-w-lascannon": {
         "id": "havoc-w-lascannon",
@@ -7044,7 +7136,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "havoc-lascannon": "Havoc lascannon"
-        }
+        },
+        "typeId": "havoc",
+        "typeName": "Havoc"
       },
       "havoc-w-missile-launcher": {
         "id": "havoc-w-missile-launcher",
@@ -7068,7 +7162,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "havoc-missile-launcher": "Havoc missile launcher"
-        }
+        },
+        "typeId": "havoc",
+        "typeName": "Havoc"
       },
       "havoc-w-reaper-chaincannon": {
         "id": "havoc-w-reaper-chaincannon",
@@ -7092,7 +7188,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "havoc-reaper-chaincannon": "Havoc reaper chaincannon"
-        }
+        },
+        "typeId": "havoc",
+        "typeName": "Havoc"
       },
       "havoc-w-heavy-bolter": {
         "id": "havoc-w-heavy-bolter",
@@ -7116,7 +7214,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "havoc-heavy-bolter": "Havoc heavy bolter"
-        }
+        },
+        "typeId": "havoc",
+        "typeName": "Havoc"
       }
     },
     "pointTiers": [
@@ -7610,7 +7710,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "aspiring-champion",
+        "typeName": "Aspiring Champion"
       },
       "legionary-w-boltgun": {
         "id": "legionary-w-boltgun",
@@ -7636,7 +7738,9 @@
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "legionary",
+        "typeName": "Legionary"
       },
       "legionary-w-chainsword": {
         "id": "legionary-w-chainsword",
@@ -7662,7 +7766,9 @@
           "astartes-chainsword": "Astartes chainsword",
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "legionary",
+        "typeName": "Legionary"
       },
       "legionary-w-heavy-melee-weapon": {
         "id": "legionary-w-heavy-melee-weapon",
@@ -7688,7 +7794,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "heavy-melee-weapon": "Heavy melee weapon"
-        }
+        },
+        "typeId": "legionary",
+        "typeName": "Legionary"
       },
       "legionary-w-balefire-tome": {
         "id": "legionary-w-balefire-tome",
@@ -7714,7 +7822,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "balefire-tome": "Balefire tome"
-        }
+        },
+        "typeId": "legionary",
+        "typeName": "Legionary"
       },
       "legionary-w-other-weapon": {
         "id": "legionary-w-other-weapon",
@@ -7915,7 +8025,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "legionary",
+        "typeName": "Legionary"
       }
     },
     "pointTiers": [
@@ -8624,7 +8736,9 @@
           "bolt-pistol": "Bolt pistol",
           "rite-of-possession": "Rite of Possession",
           "staff-of-possession": "Staff of possession"
-        }
+        },
+        "typeId": "master-of-possession",
+        "typeName": "Master of Possession"
       }
     },
     "pointTiers": [
@@ -8702,7 +8816,9 @@
         ],
         "wargearNames": {
           "diseased-claws-and-fangs": "Diseased claws and fangs"
-        }
+        },
+        "typeId": "mutoid-vermin",
+        "typeName": "Mutoid Vermin"
       }
     },
     "pointTiers": [
@@ -8804,7 +8920,9 @@
         ],
         "wargearNames": {
           "electro-goads": "Electro-goads"
-        }
+        },
+        "typeId": "negavolt-cultist",
+        "typeName": "Negavolt Cultist"
       }
     },
     "pointTiers": [
@@ -8900,7 +9018,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous mutations"
-        }
+        },
+        "typeId": "possessed",
+        "typeName": "Possessed"
       }
     },
     "pointTiers": [
@@ -9227,7 +9347,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "raptor-champion",
+        "typeName": "Raptor Champion"
       },
       "raptor": {
         "id": "raptor",
@@ -9299,7 +9421,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "raptor",
+        "typeName": "Raptor"
       },
       "raptor-w-plasma-pistol": {
         "id": "raptor-w-plasma-pistol",
@@ -9337,7 +9461,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "raptor",
+        "typeName": "Raptor"
       },
       "raptor-w-heavy-melee-weapon": {
         "id": "raptor-w-heavy-melee-weapon",
@@ -9375,7 +9501,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "raptor",
+        "typeName": "Raptor"
       },
       "raptor-w-mutations": {
         "id": "raptor-w-mutations",
@@ -9413,7 +9541,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "raptor",
+        "typeName": "Raptor"
       },
       "raptor-w-meltagun": {
         "id": "raptor-w-meltagun",
@@ -9453,7 +9583,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "raptor",
+        "typeName": "Raptor"
       },
       "raptor-w-plasma-gun": {
         "id": "raptor-w-plasma-gun",
@@ -9493,7 +9625,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "raptor",
+        "typeName": "Raptor"
       },
       "raptor-w-flamer": {
         "id": "raptor-w-flamer",
@@ -9533,7 +9667,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "raptor",
+        "typeName": "Raptor"
       }
     },
     "pointTiers": [
@@ -10373,7 +10509,9 @@
         "wargearNames": {
           "enforcer-melee-weapon": "Enforcer melee weapon",
           "enforcer-pistol": "Enforcer pistol"
-        }
+        },
+        "typeId": "renegade-enforcer-legends",
+        "typeName": "Renegade Enforcer [Legends]"
       }
     },
     "pointTiers": [
@@ -10675,7 +10813,9 @@
           "renegade-firearm": "Renegade firearm",
           "close-combat-weapons": "Close combat weapons",
           "heavy-stubber": "Heavy stubber"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       }
     },
     "pointTiers": [
@@ -10775,7 +10915,9 @@
         ],
         "wargearNames": {
           "mauler-goad-and-ripper-claw": "Mauler goad and ripper claw"
-        }
+        },
+        "typeId": "ogryn-pack-master",
+        "typeName": "Ogryn Pack Master"
       },
       "chaos-mauler-hound": {
         "id": "chaos-mauler-hound",
@@ -10797,7 +10939,9 @@
         ],
         "wargearNames": {
           "befouled-fangs-and-claws": "Befouled fangs and claws"
-        }
+        },
+        "typeId": "chaos-mauler-hound",
+        "typeName": "Chaos Mauler Hound"
       }
     },
     "pointTiers": [
@@ -10905,7 +11049,9 @@
         ],
         "wargearNames": {
           "ogryn-weapon": "Ogryn weapon"
-        }
+        },
+        "typeId": "brute",
+        "typeName": "Brute"
       },
       "brute-w-power-drill": {
         "id": "brute-w-power-drill",
@@ -10927,7 +11073,9 @@
         ],
         "wargearNames": {
           "ogryn-power-drill": "Ogryn power drill"
-        }
+        },
+        "typeId": "brute",
+        "typeName": "Brute"
       }
     },
     "pointTiers": [
@@ -11006,7 +11154,9 @@
         ],
         "wargearNames": {
           "ogryn-plague-claws": "Ogryn plague claws"
-        }
+        },
+        "typeId": "renegade-plague-ogryn",
+        "typeName": "Renegade Plague Ogryn"
       }
     },
     "pointTiers": [
@@ -11692,7 +11842,9 @@
           "chaos-stave": "Chaos stave",
           "laspistol": "Laspistol",
           "psychic-strike": "Psychic Strike"
-        }
+        },
+        "typeId": "rogue-psyker-legends",
+        "typeName": "Rogue Psyker [Legends]"
       }
     },
     "pointTiers": [
@@ -12375,7 +12527,9 @@
           "bolt-pistol": "Bolt pistol",
           "infernal-gaze": "Infernal Gaze",
           "force-weapon": "Force weapon"
-        }
+        },
+        "typeId": "sorcerer",
+        "typeName": "Sorcerer"
       }
     },
     "pointTiers": [
@@ -13133,7 +13287,9 @@
           "infernal-gaze": "Infernal Gaze",
           "force-weapon": "Force weapon",
           "combi-bolter": "Combi-bolter"
-        }
+        },
+        "typeId": "sorcerer-in-terminator-armour",
+        "typeName": "Sorcerer in Terminator Armour"
       }
     },
     "pointTiers": [
@@ -13798,7 +13954,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "traitor-enforcer",
+        "typeName": "Traitor Enforcer"
       },
       "traitor-ogryn": {
         "id": "traitor-ogryn",
@@ -13820,7 +13978,9 @@
         ],
         "wargearNames": {
           "ogryn-weapons": "Ogryn weapons"
-        }
+        },
+        "typeId": "traitor-ogryn",
+        "typeName": "Traitor Ogryn"
       }
     },
     "pointTiers": [
@@ -14150,7 +14310,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "corrupted-pistol": "Corrupted pistol"
-        }
+        },
+        "typeId": "traitor-sergeant",
+        "typeName": "Traitor Sergeant"
       },
       "guardsman-w-lasgun": {
         "id": "guardsman-w-lasgun",
@@ -14174,7 +14336,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "guardsman",
+        "typeName": "Guardsman"
       },
       "guardsman-w-flamer": {
         "id": "guardsman-w-flamer",
@@ -14198,7 +14362,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "guardsman",
+        "typeName": "Guardsman"
       },
       "guardsman-w-plasma-gun": {
         "id": "guardsman-w-plasma-gun",
@@ -14222,7 +14388,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "guardsman",
+        "typeName": "Guardsman"
       },
       "guardsman-w-meltagun": {
         "id": "guardsman-w-meltagun",
@@ -14246,7 +14414,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "guardsman",
+        "typeName": "Guardsman"
       },
       "guardsman-w-cultist-sniper-rifle": {
         "id": "guardsman-w-cultist-sniper-rifle",
@@ -14270,7 +14440,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "cultist-sniper-rifle": "Cultist sniper rifle"
-        }
+        },
+        "typeId": "guardsman",
+        "typeName": "Guardsman"
       },
       "guardsman-w-cultist-grenade-launcher": {
         "id": "guardsman-w-cultist-grenade-launcher",
@@ -14294,7 +14466,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "cultist-grenade-launcher": "Cultist grenade launcher"
-        }
+        },
+        "typeId": "guardsman",
+        "typeName": "Guardsman"
       }
     },
     "pointTiers": [
@@ -14398,7 +14572,9 @@
         ],
         "wargearNames": {
           "warp-claws": "Warp claws"
-        }
+        },
+        "typeId": "warp-talon-champion",
+        "typeName": "Warp Talon Champion"
       },
       "warp-talon": {
         "id": "warp-talon",
@@ -14420,7 +14596,9 @@
         ],
         "wargearNames": {
           "warp-claws": "Warp claws"
-        }
+        },
+        "typeId": "warp-talon",
+        "typeName": "Warp Talon"
       }
     },
     "pointTiers": [

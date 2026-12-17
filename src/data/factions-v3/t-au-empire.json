@@ -65,7 +65,9 @@
         ],
         "wargearNames": {
           "fidelity": "Fidelity"
-        }
+        },
+        "typeId": "aunshi-legends",
+        "typeName": "Aun'shi [Legends]"
       }
     },
     "pointTiers": [
@@ -161,7 +163,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "aunva",
+        "typeName": "Aun'va"
       },
       "ethereal-guard": {
         "id": "ethereal-guard",
@@ -183,7 +187,9 @@
         ],
         "wargearNames": {
           "supreme-honour-blade": "Supreme honour blade"
-        }
+        },
+        "typeId": "ethereal-guard",
+        "typeName": "Ethereal Guard"
       }
     },
     "pointTiers": [
@@ -389,7 +395,9 @@
           "missile-pod": "Missile pod",
           "armoured-hull": "Armoured hull",
           "twin-heavy-rail-cannon": "Twin heavy rail cannon"
-        }
+        },
+        "typeId": "ax-1-0-tiger-shark",
+        "typeName": "AX-1-0 Tiger Shark"
       }
     },
     "pointTiers": [
@@ -687,7 +695,9 @@
           "armoured-hull": "Armoured hull",
           "swiftstrike-burst-cannon": "Swiftstrike burst cannon",
           "2-long-barrelled-burst-cannons": "2 Long-barrelled burst cannons"
-        }
+        },
+        "typeId": "barracuda-legends",
+        "typeName": "Barracuda [Legends]"
       }
     },
     "pointTiers": [
@@ -1303,7 +1313,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "battlesuit-veteran-crucible",
+        "typeName": "Battlesuit Veteran [Crucible]"
       }
     },
     "pointTiers": [
@@ -1453,7 +1465,9 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapon": "Close combat weapon",
           "pulse-blaster": "Pulse blaster"
-        }
+        },
+        "typeId": "breacher-fire-warriors",
+        "typeName": "Breacher Fire Warriors"
       },
       "breacher-fire-warrior-shasui": {
         "id": "breacher-fire-warrior-shasui",
@@ -1527,7 +1541,9 @@
           "pulse-pistol": "Pulse pistol",
           "pulse-blaster": "Pulse blaster",
           "support-turret": "Support turret"
-        }
+        },
+        "typeId": "breacher-fire-warrior-shasui",
+        "typeName": "Breacher Fire Warrior Shas'ui"
       }
     },
     "pointTiers": [
@@ -1786,7 +1802,9 @@
         "wargearNames": {
           "crushing-bulk": "Crushing bulk",
           "heavy-rail-rifle": "Heavy rail rifle"
-        }
+        },
+        "typeId": "broadside-shasui",
+        "typeName": "Broadside Shas’ui"
       },
       "broadside-shasvre": {
         "id": "broadside-shasvre",
@@ -1934,7 +1952,9 @@
         "wargearNames": {
           "crushing-bulk": "Crushing bulk",
           "heavy-rail-rifle": "Heavy rail rifle"
-        }
+        },
+        "typeId": "broadside-shasvre",
+        "typeName": "Broadside Shas’vre"
       }
     },
     "pointTiers": [
@@ -2392,7 +2412,9 @@
         "wargearNames": {
           "fireblade-pulse-rifle": "Fireblade pulse rifle",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "cadre-fireblade",
+        "typeName": "Cadre Fireblade"
       }
     },
     "pointTiers": [
@@ -2506,7 +2528,9 @@
         "wargearNames": {
           "high-intensity-plasma-rifle": "High-intensity plasma rifle",
           "dawn-blade": "Dawn Blade"
-        }
+        },
+        "typeId": "commander-farsight",
+        "typeName": "Commander Farsight"
       }
     },
     "pointTiers": [
@@ -3158,7 +3182,9 @@
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists",
           "high-output-burst-cannon": "High-output burst cannon"
-        }
+        },
+        "typeId": "commander-in-coldstar-battlesuit",
+        "typeName": "Commander in Coldstar Battlesuit"
       }
     },
     "pointTiers": [
@@ -3778,7 +3804,9 @@
         ],
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists"
-        }
+        },
+        "typeId": "commander-in-crisis-battlesuit-legends",
+        "typeName": "Commander in Crisis Battlesuit [Legends]"
       }
     },
     "pointTiers": [
@@ -4399,7 +4427,9 @@
         ],
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists"
-        }
+        },
+        "typeId": "commander-in-enforcer-battlesuit",
+        "typeName": "Commander in Enforcer Battlesuit"
       }
     },
     "pointTiers": [
@@ -4563,7 +4593,9 @@
           "high-energy-fusion-blaster": "High-energy fusion blaster",
           "flechette-launcher": "Flechette launcher",
           "battlesuit-fists": "Battlesuit fists"
-        }
+        },
+        "typeId": "commander-shadowsun",
+        "typeName": "Commander Shadowsun"
       }
     },
     "pointTiers": [
@@ -4932,7 +4964,9 @@
         ],
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists"
-        }
+        },
+        "typeId": "crisis-shasui",
+        "typeName": "Crisis Shas’ui"
       },
       "crisis-shasvre": {
         "id": "crisis-shasvre",
@@ -5131,7 +5165,9 @@
         ],
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists"
-        }
+        },
+        "typeId": "crisis-shasvre",
+        "typeName": "Crisis Shas’vre"
       }
     },
     "pointTiers": [
@@ -5328,7 +5364,9 @@
           "battlesuit-fists": "Battlesuit fists",
           "plasma-rifle": "Plasma rifle",
           "missile-pod": "Missile pod"
-        }
+        },
+        "typeId": "crisis-fireknife-shasui",
+        "typeName": "Crisis Fireknife Shas’ui"
       },
       "crisis-fireknife-shasvre": {
         "id": "crisis-fireknife-shasvre",
@@ -5428,7 +5466,9 @@
           "battlesuit-fists": "Battlesuit fists",
           "missile-pod": "Missile pod",
           "plasma-rifle": "Plasma rifle"
-        }
+        },
+        "typeId": "crisis-fireknife-shasvre",
+        "typeName": "Crisis Fireknife Shas’vre"
       }
     },
     "pointTiers": [
@@ -5632,7 +5672,9 @@
           "battlesuit-fists": "Battlesuit fists",
           "burst-cannon": "Burst cannon",
           "tau-flamer": "T'au flamer"
-        }
+        },
+        "typeId": "crisis-starscythe-shasui",
+        "typeName": "Crisis Starscythe Shas’ui"
       },
       "crisis-starscythe-shasvre": {
         "id": "crisis-starscythe-shasvre",
@@ -5732,7 +5774,9 @@
           "battlesuit-fists": "Battlesuit fists",
           "burst-cannon": "Burst cannon",
           "tau-flamer": "T'au flamer"
-        }
+        },
+        "typeId": "crisis-starscythe-shasvre",
+        "typeName": "Crisis Starscythe Shas’vre"
       }
     },
     "pointTiers": [
@@ -5894,7 +5938,9 @@
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists",
           "fusion-blaster": "Fusion blaster"
-        }
+        },
+        "typeId": "crisis-sunforge-shasui",
+        "typeName": "Crisis Sunforge Shas’ui"
       },
       "crisis-sunforge-shasvre": {
         "id": "crisis-sunforge-shasvre",
@@ -5964,7 +6010,9 @@
         "wargearNames": {
           "fusion-blaster": "Fusion blaster",
           "battlesuit-fists": "Battlesuit fists"
-        }
+        },
+        "typeId": "crisis-sunforge-shasvre",
+        "typeName": "Crisis Sunforge Shas’vre"
       }
     },
     "pointTiers": [
@@ -6069,7 +6117,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "shade": "Shade"
-        }
+        },
+        "typeId": "darkstrider",
+        "typeName": "Darkstrider"
       }
     },
     "pointTiers": [
@@ -6251,7 +6301,9 @@
           "accelerator-burst-cannon": "Accelerator burst cannon",
           "armoured-hull": "Armoured hull",
           "2-twin-pulse-carbines": "2 Twin pulse carbines"
-        }
+        },
+        "typeId": "devilfish",
+        "typeName": "Devilfish"
       }
     },
     "pointTiers": [
@@ -6431,7 +6483,9 @@
         ],
         "wargearNames": {
           "twin-plasma-rifle": "Twin plasma rifle"
-        }
+        },
+        "typeId": "drone-sentry-turret-legends",
+        "typeName": "Drone Sentry Turret [Legends]"
       }
     },
     "pointTiers": [
@@ -6885,7 +6939,9 @@
         "wargearNames": {
           "honour-stave": "Honour stave",
           "hover-drone": "Hover Drone"
-        }
+        },
+        "typeId": "ethereal",
+        "typeName": "Ethereal"
       }
     },
     "pointTiers": [
@@ -7271,7 +7327,9 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapons": "Close combat weapons",
           "longshot-pulse-rifles": "Longshot pulse rifles"
-        }
+        },
+        "typeId": "firesight-team",
+        "typeName": "Firesight Team"
       }
     },
     "pointTiers": [
@@ -7544,7 +7602,9 @@
           "ghostkeel-fists": "Ghostkeel fists",
           "twin-tau-flamer": "Twin T'au flamer",
           "fusion-collider": "Fusion collider"
-        }
+        },
+        "typeId": "ghostkeel-battlesuit",
+        "typeName": "Ghostkeel Battlesuit"
       }
     },
     "pointTiers": [
@@ -7716,7 +7776,9 @@
         ],
         "wargearNames": {
           "great-knarloc-beak-and-talons": "Great Knarloc beak and talons"
-        }
+        },
+        "typeId": "great-knarloc-legends",
+        "typeName": "Great Knarloc [Legends]"
       }
     },
     "pointTiers": [
@@ -7991,7 +8053,9 @@
           "armoured-hull": "Armoured hull",
           "railgun": "Railgun",
           "2-twin-pulse-carbines": "2 Twin pulse carbines"
-        }
+        },
+        "typeId": "hammerhead-gunship",
+        "typeName": "Hammerhead Gunship"
       }
     },
     "pointTiers": [
@@ -8087,7 +8151,9 @@
         "wargearNames": {
           "burst-cannon": "Burst cannon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "heavy-gun-drone",
+        "typeName": "Heavy Gun Drone"
       },
       "heavy-gun-drone-w-twin-burst-cannon": {
         "id": "heavy-gun-drone-w-twin-burst-cannon",
@@ -8111,7 +8177,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "twin-burst-cannon": "Twin burst cannon"
-        }
+        },
+        "typeId": "heavy-gun-drone",
+        "typeName": "Heavy Gun Drone"
       }
     },
     "pointTiers": [
@@ -8724,7 +8792,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "kinband-champion-crucible",
+        "typeName": "Kinband Champion [Crucible]"
       }
     },
     "pointTiers": [
@@ -8826,7 +8896,9 @@
         "wargearNames": {
           "knarloc-beak-and-talons": "Knarloc beak and talons",
           "kroot-rifle": "Kroot rifle"
-        }
+        },
+        "typeId": "knarloc-rider",
+        "typeName": "Knarloc Rider"
       }
     },
     "pointTiers": [
@@ -8962,7 +9034,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "kroot-rifle": "Kroot rifle"
-        }
+        },
+        "typeId": "kroot-carnivores",
+        "typeName": "Kroot Carnivores"
       },
       "kroot-carnivore-w-tanglebomb-launcher": {
         "id": "kroot-carnivore-w-tanglebomb-launcher",
@@ -9000,7 +9074,9 @@
               "value": 20
             }
           }
-        ]
+        ],
+        "typeId": "kroot-carnivores",
+        "typeName": "Kroot Carnivores"
       },
       "long-quill": {
         "id": "long-quill",
@@ -9059,7 +9135,9 @@
           "close-combat-weapon": "Close combat weapon",
           "kroot-pistol": "Kroot pistol",
           "kroot-rifle": "Kroot rifle"
-        }
+        },
+        "typeId": "long-quill",
+        "typeName": "Long-quill"
       }
     },
     "pointTiers": [
@@ -9237,7 +9315,9 @@
         ],
         "wargearNames": {
           "ripping-fangs": "Ripping fangs"
-        }
+        },
+        "typeId": "kroot-hounds",
+        "typeName": "Kroot Hounds"
       },
       "kroot-farstalker": {
         "id": "kroot-farstalker",
@@ -9270,7 +9350,9 @@
             "op": "add",
             "value": -1
           }
-        ]
+        ],
+        "typeId": "kroot-farstalker",
+        "typeName": "Kroot Farstalker"
       },
       "kroot-farstalker-w-farstalker-firearm-and-pechra": {
         "id": "kroot-farstalker-w-farstalker-firearm-and-pechra",
@@ -9296,7 +9378,9 @@
           "kroot-pistol": "Kroot pistol",
           "farstalker-firearm": "Farstalker firearm",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kroot-farstalker",
+        "typeName": "Kroot Farstalker"
       },
       "kroot-farstalker-w-dvorgite-skinner": {
         "id": "kroot-farstalker-w-dvorgite-skinner",
@@ -9322,7 +9406,9 @@
           "dvorgite-skinner": "Dvorgite skinner",
           "kroot-pistol": "Kroot pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kroot-farstalker",
+        "typeName": "Kroot Farstalker"
       },
       "kroot-farstalker-w-londaxi-tribalest": {
         "id": "kroot-farstalker-w-londaxi-tribalest",
@@ -9348,7 +9434,9 @@
           "londaxi-tribalest": "Londaxi tribalest",
           "kroot-pistol": "Kroot pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kroot-farstalker",
+        "typeName": "Kroot Farstalker"
       },
       "kroot-farstalker-2": {
         "id": "kroot-farstalker-2",
@@ -9374,7 +9462,9 @@
           "farstalker-firearm": "Farstalker firearm",
           "kroot-pistol": "Kroot pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kroot-farstalker",
+        "typeName": "Kroot Farstalker"
       },
       "kroot-kill-broker": {
         "id": "kroot-kill-broker",
@@ -9433,7 +9523,9 @@
           "kroot-pistol": "Kroot pistol",
           "ritual-blade": "Ritual blade",
           "farstalker-firearm": "Farstalker firearm"
-        }
+        },
+        "typeId": "kroot-kill-broker",
+        "typeName": "Kroot Kill-broker"
       }
     },
     "pointTiers": [
@@ -9822,7 +9914,9 @@
         "wargearNames": {
           "twin-ritualistic-blades": "Twin ritualistic blades",
           "kroot-scattergun": "Kroot scattergun"
-        }
+        },
+        "typeId": "kroot-flesh-shaper",
+        "typeName": "Kroot Flesh Shaper"
       }
     },
     "pointTiers": [
@@ -9902,7 +9996,9 @@
         ],
         "wargearNames": {
           "ripping-fangs": "Ripping fangs"
-        }
+        },
+        "typeId": "kroot-hounds",
+        "typeName": "Kroot Hounds"
       }
     },
     "pointTiers": [
@@ -10356,7 +10452,9 @@
           "kalamandras-bite": "Kalamandra's bite",
           "close-combat-weapon": "Close combat weapon",
           "kroot-long-gun": "Kroot long gun"
-        }
+        },
+        "typeId": "kroot-lone-spear",
+        "typeName": "Kroot Lone-spear"
       }
     },
     "pointTiers": [
@@ -10729,7 +10827,9 @@
         "wargearNames": {
           "kroot-rifle": "Kroot rifle",
           "shapers-blade": "Shaper's blade"
-        }
+        },
+        "typeId": "kroot-trail-shaper",
+        "typeName": "Kroot Trail Shaper"
       }
     },
     "pointTiers": [
@@ -11167,7 +11267,9 @@
           "shapers-blade": "Shaper's blade",
           "kroot-pistol": "Kroot pistol",
           "dart-bow-and-tri-blade": "Dart-bow and tri-blade"
-        }
+        },
+        "typeId": "kroot-war-shaper",
+        "typeName": "Kroot War Shaper"
       }
     },
     "pointTiers": [
@@ -11275,7 +11377,9 @@
           "hunting-blades": "Hunting blades",
           "kroot-pistol-and-hunting-javelins": "Kroot pistol and hunting javelins",
           "rampager-fists": "Rampager fists"
-        }
+        },
+        "typeId": "krootox-rampagers",
+        "typeName": "Krootox Rampagers"
       }
     },
     "pointTiers": [
@@ -11400,7 +11504,9 @@
           "close-combat-weapon": "Close combat weapon",
           "krootox-fists": "Krootox fists",
           "repeater-cannon": "Repeater cannon"
-        }
+        },
+        "typeId": "krootox-rider",
+        "typeName": "Krootox Rider"
       },
       "krootox-rider-w-tanglecannon": {
         "id": "krootox-rider-w-tanglecannon",
@@ -11426,7 +11532,9 @@
           "close-combat-weapon": "Close combat weapon",
           "krootox-fists": "Krootox fists",
           "tanglecannon": "Tanglecannon"
-        }
+        },
+        "typeId": "krootox-rider",
+        "typeName": "Krootox Rider"
       }
     },
     "pointTiers": [
@@ -11710,7 +11818,9 @@
           "armoured-hull": "Armoured hull",
           "railgun": "Railgun",
           "2-twin-pulse-carbines": "2 Twin pulse carbines"
-        }
+        },
+        "typeId": "longstrike-legends",
+        "typeName": "Longstrike [Legends]"
       }
     },
     "pointTiers": [
@@ -11893,7 +12003,9 @@
           "heavy-rail-cannon": "Heavy rail cannon",
           "long-barrelled-burst-cannon-array": "Long-barrelled burst cannon array",
           "ion-cannon": "Ion cannon"
-        }
+        },
+        "typeId": "manta",
+        "typeName": "Manta"
       }
     },
     "pointTiers": [
@@ -12005,7 +12117,9 @@
           "missile-pod": "Missile pod",
           "armoured-hull": "Armoured hull",
           "long-barrelled-burst-cannon": "Long-barrelled burst cannon"
-        }
+        },
+        "typeId": "orca-dropship-legends",
+        "typeName": "Orca Dropship [Legends]"
       }
     },
     "pointTiers": [
@@ -12251,7 +12365,9 @@
               "value": 0
             }
           }
-        ]
+        ],
+        "typeId": "pathfinders",
+        "typeName": "Pathfinders"
       },
       "pathfinders-w-pulse-carbine-and-grenade-launcher": {
         "id": "pathfinders-w-pulse-carbine-and-grenade-launcher",
@@ -12279,7 +12395,9 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapon": "Close combat weapon",
           "pulse-carbine": "Pulse carbine"
-        }
+        },
+        "typeId": "pathfinders",
+        "typeName": "Pathfinders"
       },
       "pathfinders-w-ion-rifle": {
         "id": "pathfinders-w-ion-rifle",
@@ -12305,7 +12423,9 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapon": "Close combat weapon",
           "ion-rifle": "Ion rifle"
-        }
+        },
+        "typeId": "pathfinders",
+        "typeName": "Pathfinders"
       },
       "pathfinders-w-rail-rifle": {
         "id": "pathfinders-w-rail-rifle",
@@ -12331,7 +12451,9 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapon": "Close combat weapon",
           "rail-rifle": "Rail rifle"
-        }
+        },
+        "typeId": "pathfinders",
+        "typeName": "Pathfinders"
       },
       "pathfinder-shasui": {
         "id": "pathfinder-shasui",
@@ -12455,7 +12577,9 @@
           "close-combat-weapon": "Close combat weapon",
           "pulse-pistol": "Pulse pistol",
           "pulse-carbine": "Pulse carbine"
-        }
+        },
+        "typeId": "pathfinder-shasui",
+        "typeName": "Pathfinder Shas'ui"
       }
     },
     "pointTiers": [
@@ -12645,7 +12769,9 @@
           "armoured-hull": "Armoured hull",
           "twin-pulse-carbine": "Twin pulse carbine",
           "piranha-burst-cannon": "Piranha burst cannon"
-        }
+        },
+        "typeId": "piranhas",
+        "typeName": "Piranhas"
       }
     },
     "pointTiers": [
@@ -12794,7 +12920,9 @@
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists",
           "pulse-submunitions-cannon": "Pulse submunitions cannon"
-        }
+        },
+        "typeId": "rvarna-battlesuit-legends",
+        "typeName": "R'varna Battlesuit [Legends]"
       }
     },
     "pointTiers": [
@@ -12980,7 +13108,9 @@
           "armoured-hull": "Armoured hull",
           "quad-ion-turret": "Quad ion turret",
           "accelerator-burst-cannon": "Accelerator burst cannon"
-        }
+        },
+        "typeId": "razorshark-strike-fighter",
+        "typeName": "Razorshark Strike Fighter"
       }
     },
     "pointTiers": [
@@ -13092,7 +13222,9 @@
           "close-combat-weapon": "Close combat weapon",
           "remora-seeker-missile": "Remora seeker missile",
           "twin-long-barrelled-burst-cannon": "Twin long-barrelled burst cannon"
-        }
+        },
+        "typeId": "remora-stealth-drone",
+        "typeName": "Remora Stealth Drone"
       }
     },
     "pointTiers": [
@@ -13150,7 +13282,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "remote-sensor-tower-legends",
+        "typeName": "Remote Sensor Tower [Legends]"
       }
     },
     "pointTiers": [
@@ -13433,7 +13567,9 @@
           "riptide-fists": "Riptide fists",
           "heavy-burst-cannon": "Heavy burst cannon",
           "twin-plasma-rifle": "Twin plasma rifle"
-        }
+        },
+        "typeId": "riptide-battlesuit",
+        "typeName": "Riptide Battlesuit"
       }
     },
     "pointTiers": [
@@ -14037,7 +14173,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "shasnel-crucible",
+        "typeName": "Shas'nel [Crucible]"
       }
     },
     "pointTiers": [
@@ -14160,7 +14298,9 @@
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists",
           "experimental-pulse-submunitions-rifle": "Experimental pulse submunitions rifle"
-        }
+        },
+        "typeId": "shaso-ralai-legends",
+        "typeName": "Shas'o R'alai [Legends]"
       }
     },
     "pointTiers": [
@@ -14341,7 +14481,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "seeker-missile-rack": "Seeker missile rack"
-        }
+        },
+        "typeId": "sky-ray-gunship",
+        "typeName": "Sky Ray Gunship"
       }
     },
     "pointTiers": [
@@ -14494,7 +14636,9 @@
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists",
           "burst-cannon": "Burst cannon"
-        }
+        },
+        "typeId": "stealth-shasui",
+        "typeName": "Stealth Shas'ui"
       },
       "stealth-shasui-w-fusion-blaster": {
         "id": "stealth-shasui-w-fusion-blaster",
@@ -14518,7 +14662,9 @@
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists",
           "fusion-blaster": "Fusion blaster"
-        }
+        },
+        "typeId": "stealth-shasui",
+        "typeName": "Stealth Shas'ui"
       },
       "stealth-shasvre": {
         "id": "stealth-shasvre",
@@ -14633,7 +14779,9 @@
         "wargearNames": {
           "battlesuit-fists": "Battlesuit fists",
           "burst-cannon": "Burst cannon"
-        }
+        },
+        "typeId": "stealth-shasvre",
+        "typeName": "Stealth Shas'vre"
       }
     },
     "pointTiers": [
@@ -14947,7 +15095,9 @@
           "twin-smart-missile-system": "Twin smart missile system",
           "pulse-driver-cannon": "Pulse driver cannon",
           "twin-tau-flamer": "Twin T'au flamer"
-        }
+        },
+        "typeId": "stormsurge",
+        "typeName": "Stormsurge"
       }
     },
     "pointTiers": [
@@ -15109,7 +15259,9 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapon": "Close combat weapon",
           "pulse-carbine": "Pulse carbine"
-        }
+        },
+        "typeId": "fire-warrior",
+        "typeName": "Fire Warrior"
       },
       "fire-warrior-w-pulse-rifle": {
         "id": "fire-warrior-w-pulse-rifle",
@@ -15135,7 +15287,9 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapon": "Close combat weapon",
           "pulse-rifle": "Pulse rifle"
-        }
+        },
+        "typeId": "fire-warrior",
+        "typeName": "Fire Warrior"
       },
       "fire-warrior-shasui": {
         "id": "fire-warrior-shasui",
@@ -15209,7 +15363,9 @@
           "pulse-pistol": "Pulse pistol",
           "pulse-rifle": "Pulse rifle",
           "support-turret": "Support turret"
-        }
+        },
+        "typeId": "fire-warrior-shasui",
+        "typeName": "Fire Warrior Shas'ui"
       }
     },
     "pointTiers": [
@@ -15399,7 +15555,9 @@
           "armoured-hull": "Armoured hull",
           "twin-ion-rifle": "Twin ion rifle",
           "missile-pod": "Missile pod"
-        }
+        },
+        "typeId": "sun-shark-bomber",
+        "typeName": "Sun Shark Bomber"
       }
     },
     "pointTiers": [
@@ -15694,7 +15852,9 @@
           "tri-axis-ion-cannon": "Tri-axis ion cannon",
           "fusion-eradicator": "Fusion eradicator",
           "3-pulse-ordnance-drivers": "3 Pulse ordnance drivers"
-        }
+        },
+        "typeId": "taunar-supremacy-armour",
+        "typeName": "Ta'unar Supremacy Armour"
       }
     },
     "pointTiers": [
@@ -15779,7 +15939,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "twin-pulse-carbine": "Twin pulse carbine"
-        }
+        },
+        "typeId": "tactical-drones",
+        "typeName": "Tactical Drones"
       }
     },
     "pointTiers": [
@@ -15887,7 +16049,9 @@
         "wargearNames": {
           "pulse-rifle": "Pulse rifle",
           "close-combat-weapons": "Close combat weapons"
-        }
+        },
+        "typeId": "tetra",
+        "typeName": "Tetra"
       }
     },
     "pointTiers": [
@@ -16091,7 +16255,9 @@
           "mv15-gun-drone": "MV15 Gun Drone",
           "xv-pulse-pistol": "XV pulse pistol",
           "fusion-eliminator": "Fusion eliminator"
-        }
+        },
+        "typeId": "rilantar",
+        "typeName": "Ri'Lantar"
       },
       "rilocai": {
         "id": "rilocai",
@@ -16119,7 +16285,9 @@
           "mv15-gun-drone": "MV15 Gun Drone",
           "xv-pulse-pistol": "XV pulse pistol",
           "ion-scattercannon": "Ion scattercannon"
-        }
+        },
+        "typeId": "rilocai",
+        "typeName": "Ri'Locai"
       }
     },
     "pointTiers": [
@@ -16207,7 +16375,9 @@
         ],
         "wargearNames": {
           "drone-defenders": "Drone defenders"
-        }
+        },
+        "typeId": "tidewall-droneport",
+        "typeName": "Tidewall Droneport"
       }
     },
     "pointTiers": [
@@ -16290,7 +16460,9 @@
         ],
         "wargearNames": {
           "supremacy-railgun": "Supremacy railgun"
-        }
+        },
+        "typeId": "tidewall-gunrig",
+        "typeName": "Tidewall Gunrig"
       }
     },
     "pointTiers": [
@@ -16383,7 +16555,9 @@
             "max": 1,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "tidewall-shieldline",
+        "typeName": "Tidewall Shieldline"
       }
     },
     "pointTiers": [
@@ -16732,7 +16906,9 @@
           "2-burst-cannons": "2 burst cannons",
           "2-ion-cannons": "2 Ion cannons",
           "transport-bay": "Transport bay"
-        }
+        },
+        "typeId": "tiger-shark",
+        "typeName": "Tiger Shark"
       }
     },
     "pointTiers": [
@@ -16925,7 +17101,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "2-plasma-rifles": "2 Plasma rifles"
-        }
+        },
+        "typeId": "tx42-piranha-legends",
+        "typeName": "TX42 Piranha [Legends]"
       }
     },
     "pointTiers": [
@@ -17101,7 +17279,9 @@
         "wargearNames": {
           "stingwing-claws": "Stingwing claws",
           "neutron-blaster": "Neutron blaster"
-        }
+        },
+        "typeId": "vespid-strain-leader",
+        "typeName": "Vespid Strain Leader"
       },
       "vespid-stingwings-w-neutron-blaster": {
         "id": "vespid-stingwings-w-neutron-blaster",
@@ -17125,7 +17305,9 @@
         "wargearNames": {
           "stingwing-claws": "Stingwing claws",
           "neutron-blaster": "Neutron blaster"
-        }
+        },
+        "typeId": "vespid-stingwings",
+        "typeName": "Vespid Stingwings"
       },
       "vespid-stingwings-w-tau-flamer": {
         "id": "vespid-stingwings-w-tau-flamer",
@@ -17163,7 +17345,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "vespid-stingwings",
+        "typeName": "Vespid Stingwings"
       },
       "vespid-stingwings-w-neutron-grenade-launcher": {
         "id": "vespid-stingwings-w-neutron-grenade-launcher",
@@ -17201,7 +17385,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "vespid-stingwings",
+        "typeName": "Vespid Stingwings"
       },
       "vespid-stingwings-w-neutron-rail-rifle": {
         "id": "vespid-stingwings-w-neutron-rail-rifle",
@@ -17239,7 +17425,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "vespid-stingwings",
+        "typeName": "Vespid Stingwings"
       }
     },
     "pointTiers": [
@@ -17475,7 +17663,9 @@
           "battlesuit-fists": "Battlesuit fists",
           "fusion-cascade": "Fusion cascade",
           "twin-hazard-burst-cannon": "Twin hazard burst cannon"
-        }
+        },
+        "typeId": "xv9-hazard-battlesuit",
+        "typeName": "XV9 Hazard Battlesuit"
       }
     },
     "pointTiers": [
@@ -17657,7 +17847,9 @@
           "flechette-pod": "Flechette pod",
           "ionic-discharge-cannon": "Ionic discharge cannon",
           "phased-plasma-flamer": "Phased plasma-flamer"
-        }
+        },
+        "typeId": "yvahra-battlesuit-legends",
+        "typeName": "Y'vahra Battlesuit [Legends]"
       }
     },
     "pointTiers": [

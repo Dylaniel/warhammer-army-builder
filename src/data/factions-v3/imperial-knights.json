@@ -377,7 +377,9 @@
         "wargearNames": {
           "mechanicus-pistol": "Mechanicus pistol",
           "control-stave": "Control stave"
-        }
+        },
+        "typeId": "skitarii-marshal",
+        "typeName": "Skitarii Marshal"
       }
     },
     "pointTiers": [
@@ -596,7 +598,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger-alpha",
+        "typeName": "Skitarii Ranger Alpha"
       },
       "skitarii-ranger-w-transuranic-arquebus": {
         "id": "skitarii-ranger-w-transuranic-arquebus",
@@ -620,7 +624,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "transuranic-arquebus": "Transuranic arquebus"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-arc-rifle": {
         "id": "skitarii-ranger-w-arc-rifle",
@@ -644,7 +650,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "arc-rifle": "Arc rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-plasma-caliver": {
         "id": "skitarii-ranger-w-plasma-caliver",
@@ -668,7 +676,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-caliver": "Plasma caliver"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-galvanic-rifle": {
         "id": "skitarii-ranger-w-galvanic-rifle",
@@ -692,7 +702,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-data-tether": {
         "id": "skitarii-ranger-w-data-tether",
@@ -716,7 +728,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-omnispex": {
         "id": "skitarii-ranger-w-omnispex",
@@ -740,7 +754,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       }
     },
     "pointTiers": [
@@ -963,7 +979,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard-alpha",
+        "typeName": "Skitarii Vanguard Alpha"
       },
       "skitarii-vanguard-w-transuranic-arquebus": {
         "id": "skitarii-vanguard-w-transuranic-arquebus",
@@ -987,7 +1005,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "transuranic-arquebus": "Transuranic arquebus"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-arc-rifle": {
         "id": "skitarii-vanguard-w-arc-rifle",
@@ -1011,7 +1031,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "arc-rifle": "Arc rifle"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-plasma-caliver": {
         "id": "skitarii-vanguard-w-plasma-caliver",
@@ -1035,7 +1057,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-caliver": "Plasma caliver"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-radium-carbine": {
         "id": "skitarii-vanguard-w-radium-carbine",
@@ -1059,7 +1083,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-data-tether": {
         "id": "skitarii-vanguard-w-data-tether",
@@ -1083,7 +1109,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-omnispex": {
         "id": "skitarii-vanguard-w-omnispex",
@@ -1107,7 +1135,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       }
     },
     "pointTiers": [
@@ -1620,7 +1650,9 @@
           "omnissian-axe": "Omnissian axe",
           "macrostubber": "Macrostubber",
           "volkite-blaster": "Volkite blaster"
-        }
+        },
+        "typeId": "tech-priest-dominus",
+        "typeName": "Tech-Priest Dominus"
       }
     },
     "pointTiers": [
@@ -2056,7 +2088,9 @@
         "wargearNames": {
           "omnissian-staff": "Omnissian staff",
           "magnarail-lance": "Magnarail lance"
-        }
+        },
+        "typeId": "tech-priest-manipulus",
+        "typeName": "Tech-Priest Manipulus"
       }
     },
     "pointTiers": [
