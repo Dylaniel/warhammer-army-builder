@@ -7,7 +7,6 @@ import NewArmyModal from './NewArmyModal';
 import { Army, Unit } from '../types/army';
 import ArmyDetailTab from './ArmyDetailTab';
 import EditArmyModal from './EditArmyModal';
-import DismissibleNotice from './DismissibleNotice';
 import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
 import { MAX_ARMIES } from '../utils/armyLimits';
@@ -17,6 +16,8 @@ interface OpenForgeTabProps {
   setArmies: Dispatch<SetStateAction<Army[]>>;
   /** Changes only when another tab replaced the stored list. */
   replaceToken: number;
+  /** Shows a notice on this tab (the army view or edit closed because another tab changed the army). */
+  onNotice: (message: string) => void;
 }
 
 function ArmyCard({
@@ -92,16 +93,18 @@ function ArmyCard({
   );
 }
 
-export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenForgeTabProps) {
+export default function OpenForgeTab({
+  armies,
+  setArmies,
+  replaceToken,
+  onNotice,
+}: OpenForgeTabProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const {
-    viewingArmyId,
-    setViewingArmyId,
-    editingArmyId,
-    setEditingArmyId,
-    notice: editNotice,
-    setNotice: setEditNotice,
-  } = useArmyViewState(armies, replaceToken);
+  const { viewingArmyId, setViewingArmyId, editingArmyId, setEditingArmyId } = useArmyViewState(
+    armies,
+    replaceToken,
+    onNotice
+  );
 
   const handleCreateArmy = (formData: {
     armyName: string;
@@ -139,7 +142,15 @@ export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenFo
     return (
       <ArmyDetailTab
         army={viewingArmy}
-        onBack={() => setViewingArmyId(null)}
+        onBack={() => {
+          setEditingArmyId(null);
+          setViewingArmyId(null);
+        }}
+        // The Edit modal opened from the army screen is tracked here, by army id, so it closes
+        // with the view and the notice names both.
+        isEditing={editingArmyId === viewingArmy.id}
+        onEditStart={() => setEditingArmyId(viewingArmy.id)}
+        onEditEnd={() => setEditingArmyId(null)}
         onArmyUpdate={(update) => {
           // Resolve against the latest committed `armies` state (the
           // functional form of setArmies), not the `armies` prop closed
@@ -169,10 +180,6 @@ export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenFo
       >
         {armies.length >= MAX_ARMIES ? `Army Limit Reached (${MAX_ARMIES})` : 'Create Army'}
       </button>
-
-      {editNotice !== null && (
-        <DismissibleNotice message={editNotice} onDismiss={() => setEditNotice(null)} />
-      )}
 
       {isModalOpen && (
         <NewArmyModal

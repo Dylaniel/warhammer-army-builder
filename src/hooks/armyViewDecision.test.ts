@@ -3,7 +3,7 @@ import type { Army, Unit } from '../types/army';
 import { createRosterLoader } from '../utils/rosterLoader';
 import { hydrateArmies, toStoredArmy } from '../utils/storedArmyHydration';
 import { createArmyUnit } from '../utils/unitUtils';
-import { decideArmyView } from './armyViewDecision';
+import { decideArmyView, describeArmyViewClose } from './armyViewDecision';
 
 const army = (id: string, extra: Partial<Army> = {}): Army => ({
   id,
@@ -111,5 +111,46 @@ describe('decideArmyView with armies that were rebuilt from faction data (task 6
     const after = await reload(before);
     after[0].battleline[0] = { ...after[0].battleline[0], totalPoints: 1 };
     expect(decideArmyView('a', before, after, true)).toBe('keep');
+  });
+});
+
+describe('describeArmyViewClose (one notice for what closed)', () => {
+  it('says nothing when nothing closed', () => {
+    expect(describeArmyViewClose('keep', 'keep', false)).toBeNull();
+    expect(describeArmyViewClose('keep', 'keep', true)).toBeNull();
+  });
+
+  it('describes a view that closed, or an edit that closed, alone', () => {
+    expect(describeArmyViewClose('changed', 'keep', false)).toBe(
+      'The army you were viewing was changed in another tab, so the view was closed.'
+    );
+    expect(describeArmyViewClose('gone', 'keep', false)).toBe(
+      'The army you were viewing was removed, so the view was closed.'
+    );
+    expect(describeArmyViewClose('keep', 'changed', false)).toBe(
+      'The army you were editing was changed elsewhere, so the edit was closed and not saved.'
+    );
+    expect(describeArmyViewClose('keep', 'gone', false)).toBe(
+      'The army you were editing was removed, so the edit was closed and not saved.'
+    );
+  });
+
+  it('gives one sentence with both reasons when the view and its Edit modal close together', () => {
+    const changed = describeArmyViewClose('changed', 'changed', true) ?? '';
+    expect(changed).toContain('viewing and editing');
+    expect(changed).toContain('the view was closed');
+    expect(changed).toContain('the edit was closed and not saved');
+    const gone = describeArmyViewClose('gone', 'gone', true) ?? '';
+    expect(gone).toContain('removed');
+    expect(gone).toContain('the edit was closed and not saved');
+  });
+
+  it('joins both messages when the reasons or the armies differ, so neither is lost', () => {
+    const different = describeArmyViewClose('changed', 'gone', true) ?? '';
+    expect(different).toContain('viewing was changed');
+    expect(different).toContain('editing was removed');
+    const otherArmy = describeArmyViewClose('changed', 'changed', false) ?? '';
+    expect(otherArmy).toContain('viewing was changed');
+    expect(otherArmy).toContain('editing was changed');
   });
 });

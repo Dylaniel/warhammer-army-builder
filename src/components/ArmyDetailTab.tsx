@@ -29,12 +29,25 @@ interface ArmyDetailTabProps {
   // (duplicate/add/delete/etc.) all apply instead of racing against a
   // stale `army` prop and silently dropping updates.
   onArmyUpdate: (update: (prevArmy: Army) => Army) => void;
+  /**
+   * Whether the Edit modal is open. Owned by the parent (by army id) so that, when another tab
+   * changes this army, the view and the modal close together and one notice names both.
+   */
+  isEditing: boolean;
+  onEditStart: () => void;
+  onEditEnd: () => void;
 }
 
-export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetailTabProps) {
+export default function ArmyDetailTab({
+  army,
+  onBack,
+  onArmyUpdate,
+  isEditing,
+  onEditStart,
+  onEditEnd,
+}: ArmyDetailTabProps) {
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isBattleModeOpen, setIsBattleModeOpen] = useState(false);
   // Store only the id of the open unit, not the Unit object itself. The
   // displayed unit is derived below from the latest `army` prop on every
@@ -234,7 +247,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
 
   const handleEditArmy = (updatedData: Partial<Army>) => {
     onArmyUpdate((prevArmy) => ({ ...prevArmy, ...updatedData }));
-    setIsEditModalOpen(false);
+    onEditEnd();
   };
 
   const categories = [
@@ -281,7 +294,7 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
       <CeilingAlert message={ceilingError} />
 
       <div className="px-4 relative z-10">
-        <ArmyHeaderCard army={army} onEdit={() => setIsEditModalOpen(true)} />
+        <ArmyHeaderCard army={army} onEdit={onEditStart} />
 
         <WarlordWarningBanner status={warlordStatus} />
 
@@ -311,11 +324,11 @@ export default function ArmyDetailTab({ army, onBack, onArmyUpdate }: ArmyDetail
           ))}
         </div>
       </div>
-      {isEditModalOpen && (
+      {isEditing && (
         <EditArmyModal
           key={army.id}
           isOpen={true}
-          onClose={() => setIsEditModalOpen(false)}
+          onClose={onEditEnd}
           onSubmit={handleEditArmy}
           army={army}
         />

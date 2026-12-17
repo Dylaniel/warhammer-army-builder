@@ -7,7 +7,7 @@ import OpenForgeTab from './OpenForgeTab';
 import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
 import { Army } from '../types/army';
-import DismissibleNotice from './DismissibleNotice';
+import ArmiesNotices from './ArmiesNotices';
 import {
   LoadOutcome,
   blockedOutcome,
@@ -39,6 +39,9 @@ export default function OpenForgeApp() {
   // What storage holds as far as this tab knows, used to undo a save the browser refuses.
   const tracker = useRef<SaveTracker>(trackerAfterLoad([]));
   const [loadNotice, setLoadNotice] = useState<string | null>(null);
+  // Why the army view or edit closed (another tab changed the army). Kept here, not in the tab,
+  // so it is still there after a visit to another tab.
+  const [viewNotice, setViewNotice] = useState<string | null>(null);
   // True while a lossy migration's notice offers "Delete old copy" (the old `armies` key kept).
   const [oldCopyKept, setOldCopyKept] = useState(false);
   const [saveBlocked, setSaveBlocked] = useState(false);
@@ -159,6 +162,32 @@ export default function OpenForgeApp() {
     setLoadNotice(null);
   };
 
+  // The notices about the saved armies belong to this tab alone (owner decision 2026-12-16).
+  const armiesTab = (
+    <>
+      <ArmiesNotices
+        saveError={saveError}
+        onDismissSaveError={() => setSaveError(null)}
+        usageNotice={usageNotice}
+        onDismissUsage={() => {
+          dismissedUsage.current = usageNotice;
+          setUsageNotice(null);
+        }}
+        loadNotice={loadNotice}
+        onDismissLoad={() => setLoadNotice(null)}
+        onDeleteOldCopy={oldCopyKept ? handleDeleteOldCopy : null}
+        viewNotice={viewNotice}
+        onDismissView={() => setViewNotice(null)}
+      />
+      <OpenForgeTab
+        armies={armies}
+        setArmies={setArmies}
+        replaceToken={replaceToken}
+        onNotice={setViewNotice}
+      />
+    </>
+  );
+
   const renderActiveTab = () => {
     // Components only ever see hydrated armies, so they wait for the load.
     if (!isLoaded && activeTab !== 'reference') {
@@ -172,11 +201,11 @@ export default function OpenForgeApp() {
       case 'reference':
         return <ReferenceTab />;
       case 'openForge':
-        return <OpenForgeTab armies={armies} setArmies={setArmies} replaceToken={replaceToken} />;
+        return armiesTab;
       case 'profile':
         return <ProfileTab armies={armies} setArmies={setArmies} />;
       default:
-        return <OpenForgeTab armies={armies} setArmies={setArmies} replaceToken={replaceToken} />;
+        return armiesTab;
     }
   };
 
@@ -227,29 +256,6 @@ export default function OpenForgeApp() {
           }}
         >
           <main className="no-scrollbar overflow-y-auto absolute inset-0 h-full w-full z-[1]">
-            {saveError !== null && (
-              <DismissibleNotice message={saveError} onDismiss={() => setSaveError(null)} />
-            )}
-            {usageNotice !== null && (
-              <DismissibleNotice
-                message={usageNotice}
-                onDismiss={() => {
-                  dismissedUsage.current = usageNotice;
-                  setUsageNotice(null);
-                }}
-              />
-            )}
-            {loadNotice !== null && (
-              <DismissibleNotice
-                message={loadNotice}
-                onDismiss={() => setLoadNotice(null)}
-                action={
-                  oldCopyKept
-                    ? { label: 'Delete old copy', onClick: handleDeleteOldCopy }
-                    : undefined
-                }
-              />
-            )}
             {renderActiveTab()}
           </main>
         </div>
