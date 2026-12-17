@@ -10,9 +10,10 @@ Checks that review and QA agents kept rewriting for parser and data tasks (6.6, 
 
 Scripts live in `${CLAUDE_SKILL_DIR}/scripts/`. If that variable isn't filled in (you opened this file directly), the folder is `.claude/skills/data-audit/` in the main checkout. Every script takes the repo or data folder as an argument, so the main checkout's copy audits any worktree; none uses the working directory. All are read-only against the repos (scratch goes to `os.tmpdir()`). Run them from Git Bash with Node (no Python).
 
-## Baseline facts (2026-12-15, `main`, after 6.11b)
+## Baseline facts (2026-12-16, `main`, after 6.9c)
 
 - 1653 units across 34 faction files (6.11b added six chapters and Emperor's Children: 56 units).
+- 6.9c: 134 units carry `limitModifiers` (all in `modelGroups`); `factions-v3/` is about 21.4 MB. The parser's run report counts each modifier kind it carries and each it leaves out (`scripts/README.md`).
 - `npm run parse:bsdata -- --validate` reports 7 errors, all "pointTier 0 has non-positive/NaN points": Celestian Sacresant Aveline [Legends], Kravek Morne, Ripper Swarms (Parasite of Mortrex) in Genestealer Cults and again in Tyranids, Mucolid Spores (Sporocyst), Spore Mines (Biovore), Land Speeder Storm [Legends]. They are listed in `${CLAUDE_SKILL_DIR}/known-validate-errors.json`. Importing those 7 units also gives 7 "points (0)" warnings.
 - The parser needs about 8 GB of heap (`npm run parse:bsdata` sets it).
 
