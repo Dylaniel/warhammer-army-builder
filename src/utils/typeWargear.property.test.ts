@@ -36,7 +36,7 @@ import type { WargearCounts } from './wargearSelection';
  * the units start from a state reached by a few of today's per-group actions (an "old save",
  * which may already carry warnings); the others from the default state. Three in four steps
  * pick among the clicks the view says are enabled, the rest among all clicks, so refusals stay
- * tested. Every refused item "+" in a type of up to four members is also searched by brute
+ * tested. Every refused or bundled item click in a type of up to four members is also searched by brute
  * force for a legal state the greedy provider search missed (design section 11).
  * Deterministic: the seed is the unit's file, id and position.
  */
@@ -152,6 +152,8 @@ const typeTotals = (unit: Unit): Record<string, number> => {
   return totals;
 };
 
+type SearchKind = 'refusedAdd' | 'bundledAdd' | 'refusedRemove' | 'bundledRemove';
+
 interface Coverage {
   units: number;
   oldSaveStarts: number;
@@ -176,12 +178,10 @@ interface Coverage {
   cleanClicks: number;
   /** Distinct (unit, type) pairs that needed the bundle in the walks. */
   bundledTypes: number;
-  searched: number;
-  searchEligible: number;
+  /** The brute-force search by click kind: clicks searched, loose finds, strict misses (failures). */
+  search: Record<SearchKind, { searched: number; loose: number; misses: number }>;
   searchCandidates: number;
   searchTruncated: number;
-  looseMisses: number;
-  strictMisses: number;
   skipped: string[];
 }
 
@@ -210,7 +210,13 @@ interface SearchResult {
  * more copy and the same judge passes. A loose miss is any such state; a strict miss is one
  * with exactly one more copy and no other option or label item losing a copy.
  */
-const searchForMiss = (unit: Unit, typeId: string, itemKey: string): SearchResult => {
+const searchForMiss = (
+  unit: Unit,
+  typeId: string,
+  itemKey: string,
+  direction: 1 | -1,
+  mode: 'refused' | 'bundled'
+): SearchResult => {
   const result: SearchResult = {
     candidates: 0,
     truncated: false,
@@ -323,21 +329,21 @@ const searchForMiss = (unit: Unit, typeId: string, itemKey: string): SearchResul
       const pickState = Object.keys(picks).length > 0 ? picks : undefined;
       const effective = effectiveWargear(unit, comp, pickState);
       const now = countItem(item, comp, effective);
-      if (now > count0) {
+      if (direction > 0 ? now > count0 : now < count0) {
         const after = collectFindings(unit, comp, pickState, effective);
         if (!introducesViolation(before, after) && !introducesUnpicked(before, after)) {
           const description = `${JSON.stringify(comp)} ${JSON.stringify(pickState)}`;
           if (result.loose === undefined) result.loose = description;
-          if (
-            result.strict === undefined &&
-            now === count0 + 1 &&
-            items.every(
-              (other, k) =>
-                other === item ||
-                (other.itemClass !== 'option' && other.itemClass !== 'label') ||
-                countItem(other, comp, effective) >= others0[k]
-            )
-          ) {
+          // A clean state: the item moved by exactly one and, for a bundled click or a refused
+          // "-", no other option or label item changed; for a refused "+" none lost a copy.
+          const cleanOthers = items.every((other, k) => {
+            if (other === item || (other.itemClass !== 'option' && other.itemClass !== 'label')) {
+              return true;
+            }
+            const n = countItem(other, comp, effective);
+            return mode === 'bundled' || direction < 0 ? n === others0[k] : n >= others0[k];
+          });
+          if (result.strict === undefined && now === count0 + direction && cleanOthers) {
             result.strict = description;
           }
         }
@@ -481,12 +487,14 @@ describe('type actions over every real unit (random walks)', () => {
       bundledClicks: 0,
       cleanClicks: 0,
       bundledTypes: 0,
-      searched: 0,
-      searchEligible: 0,
+      search: {
+        refusedAdd: { searched: 0, loose: 0, misses: 0 },
+        bundledAdd: { searched: 0, loose: 0, misses: 0 },
+        refusedRemove: { searched: 0, loose: 0, misses: 0 },
+        bundledRemove: { searched: 0, loose: 0, misses: 0 },
+      },
       searchCandidates: 0,
       searchTruncated: 0,
-      looseMisses: 0,
-      strictMisses: 0,
       skipped: [],
     };
     const failures: string[] = [];
@@ -539,6 +547,31 @@ describe('type actions over every real unit (random walks)', () => {
             const beforeTotals = typeTotals(unit);
             const beforeWarnings = getUnitWarnings(before);
             const beforeItems = click.kind === 'oneModel' ? {} : itemCountsOf(before, view.id);
+            const clickedItem = view.items.find((i) => i.key === click.itemKey);
+            if (
+              click.kind === 'item' &&
+              view.memberIds.length <= 4 &&
+              (clickedItem?.itemClass === 'option' || clickedItem?.itemClass === 'label') &&
+              (!click.flag || click.effects.length > 0) &&
+              random() < SEARCH_SHARE
+            ) {
+              const mode = click.flag ? 'bundled' : 'refused';
+              const direction = click.action === 'add' ? 1 : -1;
+              const found = searchForMiss(unit, view.id, click.itemKey as string, direction, mode);
+              const bucket = coverage.search[`${mode}${direction > 0 ? 'Add' : 'Remove'}`];
+              bucket.searched += 1;
+              coverage.searchCandidates += found.candidates;
+              if (found.truncated) coverage.searchTruncated += 1;
+              if (found.loose !== undefined) bucket.loose += 1;
+              if (found.strict !== undefined) {
+                bucket.misses += 1;
+                fail(
+                  unit,
+                  step,
+                  `greedy miss (${mode}): ${click.what} from ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)} is reachable at ${found.strict}`
+                );
+              }
+            }
             const after = click.run();
             coverage.steps += 1;
             if (view.memberIds.length >= 2) coverage.multiSteps += 1;
@@ -556,30 +589,6 @@ describe('type actions over every real unit (random walks)', () => {
             }
             if (!changed) {
               coverage.refused += 1;
-              const clicked = view.items.find((i) => i.key === click.itemKey);
-              if (
-                click.kind === 'item' &&
-                click.action === 'add' &&
-                view.memberIds.length <= 4 &&
-                (clicked?.itemClass === 'option' || clicked?.itemClass === 'label')
-              ) {
-                coverage.searchEligible += 1;
-                if (random() < SEARCH_SHARE) {
-                  const found = searchForMiss(unit, view.id, click.itemKey as string);
-                  coverage.searched += 1;
-                  coverage.searchCandidates += found.candidates;
-                  if (found.truncated) coverage.searchTruncated += 1;
-                  if (found.loose !== undefined) coverage.looseMisses += 1;
-                  if (found.strict !== undefined) {
-                    coverage.strictMisses += 1;
-                    fail(
-                      unit,
-                      step,
-                      `greedy miss: ${click.what} from ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)} is reachable at ${found.strict}`
-                    );
-                  }
-                }
-              }
               continue;
             }
             coverage.accepted += 1;
@@ -607,6 +616,14 @@ describe('type actions over every real unit (random walks)', () => {
                     );
                 }
               });
+              if (click.kind === 'item' && click.action === 'add') {
+                // A "+" only ever brings items along (a "-" may also give a model back its
+                // base equipment, so its effects have no fixed sign).
+                click.effects.forEach((e) => {
+                  if (e.delta <= 0)
+                    fail(unit, step, `${click.what}: effect ${e.key} ${e.delta} is not positive`);
+                });
+              }
               if (click.effects.length > 0) {
                 coverage.bundledClicks += 1;
                 bundled.add(`${file}/${sheet.id}/${view.id}`);
@@ -727,7 +744,10 @@ describe('type actions over every real unit (random walks)', () => {
     expect(coverage.variantSteps).toBeGreaterThan(2500);
     expect(coverage.itemAdds).toBeGreaterThan(2000);
     expect(coverage.itemRemoves).toBeGreaterThan(2000);
-    expect(coverage.searched).toBeGreaterThan(150);
+    (Object.keys(coverage.search) as SearchKind[]).forEach((kind) => {
+      expect(coverage.search[kind].searched, kind).toBeGreaterThan(40);
+      expect(coverage.search[kind].misses, kind).toBe(0);
+    });
     expect(coverage.cleanClicks).toBeGreaterThan(coverage.bundledClicks);
   }, 300_000);
   // The 5 s default would be far too tight on a loaded machine: 1,653 units x 18 to 40 steps, each with
