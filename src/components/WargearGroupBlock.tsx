@@ -3,17 +3,20 @@ import type { WargearAction, WargearGroupView } from '../utils/wargearSelection'
 
 interface WargearGroupBlockProps {
   group: WargearGroupView;
+  /** The model type the group belongs to, named in the buttons' accessible labels. */
+  ownerLabel: string;
   onChange: (optionId: string, action: WargearAction) => void;
 }
 
-const STEP_BUTTON = 'w-8 h-8 flex items-center justify-center rounded font-bold';
+const STEP_BUTTON =
+  'w-8 h-8 flex items-center justify-center rounded font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500';
 
 /**
- * One choice group of a model group (task 6.9b). A pick-one group on a single model is a list of
+ * One choice group of a one-model type (tasks 6.9b, 8.04). A pick-one group on a single model is a list of
  * radio rows (a checkbox when it has one option): choosing one replaces the other. Any other group
  * is a counter per option. Everything it allows comes from the view (`getWargearView`).
  */
-export default function WargearGroupBlock({ group, onChange }: WargearGroupBlockProps) {
+export default function WargearGroupBlock({ group, ownerLabel, onChange }: WargearGroupBlockProps) {
   const over = group.limit !== null && group.total > group.limit;
   // One radio name per rendered choice group: group ids repeat across model groups (`weapon-option`
   // on two veteran rows), and a shared name makes the browser uncheck the other group's pick.
@@ -64,7 +67,7 @@ export default function WargearGroupBlock({ group, onChange }: WargearGroupBlock
               <div className="flex items-center space-x-3">
                 <button
                   type="button"
-                  aria-label={`Remove ${option.name}`}
+                  aria-label={`Remove ${option.name} from ${ownerLabel}`}
                   onClick={() => onChange(option.id, 'remove')}
                   disabled={!option.canRemove}
                   className={`${STEP_BUTTON} ${option.canRemove ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-800 text-gray-600 cursor-not-allowed'}`}
@@ -76,7 +79,7 @@ export default function WargearGroupBlock({ group, onChange }: WargearGroupBlock
                 </span>
                 <button
                   type="button"
-                  aria-label={`Add ${option.name}`}
+                  aria-label={`Add ${option.name} to ${ownerLabel}`}
                   onClick={() => onChange(option.id, 'add')}
                   disabled={!option.canAdd}
                   className={`${STEP_BUTTON} ${option.canAdd ? 'bg-gray-700 hover:bg-gray-600 text-white' : 'bg-gray-800 text-gray-600 cursor-not-allowed'}`}

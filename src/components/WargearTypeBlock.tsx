@@ -1,0 +1,143 @@
+import React, { useId } from 'react';
+import type { TypeView } from '../utils/typeWargear';
+import type { WargearAction } from '../utils/wargearSelection';
+import WargearEffectNote from './WargearEffectNote';
+import WargearGroupBlock from './WargearGroupBlock';
+import WargearItemRow, { isItemShown } from './WargearItemRow';
+
+interface WargearTypeBlockProps {
+  view: TypeView;
+  /** The name shown (the type's name; "(2)" is added to a second type of the same name). */
+  label: string;
+  onItemChange: (typeId: string, itemKey: string, action: 'add' | 'remove') => void;
+  onCountChange: (typeId: string, delta: number) => void;
+  onGroupChange: (typeId: string, optionId: string, action: WargearAction) => void;
+}
+
+const STEP_BUTTON =
+  'w-8 h-8 flex items-center justify-center rounded font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500';
+const ON = 'bg-gray-700 hover:bg-gray-600 text-white';
+const OFF = 'bg-gray-800 text-gray-600 cursor-not-allowed';
+
+/**
+ * One model type of a unit (task 8.04): a header with the type's name and model counter, then
+ * "Default Wargear" and every item once with the number of models that carry it. A one-model type
+ * has no counter and keeps its choice groups as checkboxes (`WargearGroupBlock`). Everything it
+ * shows or allows comes from the type view (`getUnitTypeView`).
+ *
+ * Header effects of a one-model type (the optional single's toggle) are shown by the item names
+ * the view gives, even when the item sits in a choice group rather than the item list.
+ */
+export default function WargearTypeBlock({
+  view,
+  label,
+  onItemChange,
+  onCountChange,
+  onGroupChange,
+}: WargearTypeBlockProps) {
+  const baseId = useId();
+  const increaseId = `${baseId}-inc`;
+  const decreaseId = `${baseId}-dec`;
+  const items = view.items.filter((item) => isItemShown(item.itemClass));
+  const groups = view.groups ?? [];
+  // An optional single that is off, or a variant with no models, has nothing to show beneath it.
+  const hasBody = view.models > 0 || view.items.some((item) => item.count > 0);
+  const increaseNote = view.canIncrease && view.increaseEffects.length > 0;
+  const decreaseNote = view.canDecrease && view.decreaseEffects.length > 0;
+
+  return (
+    <section aria-label={label} className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        {view.kind === 'optionalOne' ? (
+          <label className="flex items-center gap-2 font-bold text-sm text-white cursor-pointer">
+            <input
+              type="checkbox"
+              checked={view.models > 0}
+              disabled={view.models > 0 ? !view.canDecrease : !view.canIncrease}
+              onChange={() => onCountChange(view.id, view.models > 0 ? -1 : 1)}
+              aria-describedby={
+                [increaseNote ? increaseId : '', decreaseNote ? decreaseId : '']
+                  .filter((id) => id !== '')
+                  .join(' ') || undefined
+              }
+              className="h-4 w-4 accent-yellow-500"
+            />
+            {label}
+          </label>
+        ) : (
+          <h3 className="font-bold text-sm text-white">{label}</h3>
+        )}
+        {view.kind === 'pool' && (
+          <div
+            role="group"
+            aria-label={`${label} models`}
+            className="flex items-center space-x-3 bg-gray-900 rounded-lg p-1 border border-gray-700 shrink-0"
+          >
+            <button
+              type="button"
+              aria-label={`Remove one ${label}`}
+              aria-describedby={decreaseNote ? decreaseId : undefined}
+              onClick={() => onCountChange(view.id, -1)}
+              disabled={!view.canDecrease}
+              className={`${STEP_BUTTON} ${view.canDecrease ? ON : OFF}`}
+            >
+              -
+            </button>
+            <span className="font-bold text-base text-white min-w-[2ch] text-center">
+              {view.models}
+            </span>
+            <button
+              type="button"
+              aria-label={`Add one ${label}`}
+              aria-describedby={increaseNote ? increaseId : undefined}
+              onClick={() => onCountChange(view.id, 1)}
+              disabled={!view.canIncrease}
+              className={`${STEP_BUTTON} ${view.canIncrease ? ON : OFF}`}
+            >
+              +
+            </button>
+          </div>
+        )}
+        {view.kind === 'fixed' && (
+          <span
+            aria-label={`${view.models} models`}
+            className="font-bold text-base text-white min-w-[2ch] text-center px-2"
+          >
+            {view.models}
+          </span>
+        )}
+      </div>
+      {increaseNote && (
+        <WargearEffectNote id={increaseId} sign="+" effects={view.increaseEffects} />
+      )}
+      {decreaseNote && (
+        <WargearEffectNote id={decreaseId} sign="-" effects={view.decreaseEffects} />
+      )}
+      {hasBody && (items.length > 0 || groups.length > 0) && (
+        <div className="space-y-2">
+          <div className="text-[10px] uppercase tracking-wider text-gray-400">Default Wargear</div>
+          {items.length > 0 && (
+            <ul className="space-y-1">
+              {items.map((item) => (
+                <WargearItemRow
+                  key={item.key}
+                  item={item}
+                  typeLabel={label}
+                  onChange={(action) => onItemChange(view.id, item.key, action)}
+                />
+              ))}
+            </ul>
+          )}
+          {groups.map((group) => (
+            <WargearGroupBlock
+              key={group.id}
+              group={group}
+              ownerLabel={label}
+              onChange={(optionId, action) => onGroupChange(view.id, optionId, action)}
+            />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

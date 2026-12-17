@@ -1,24 +1,21 @@
 import React, { useState } from 'react';
-import { ModelGroup, Unit } from '../types/army';
-import { getModelGroupCounterState, getSafeUnitPoints } from '../utils/unitUtils';
-import ModelGroupCounter from './ModelGroupCounter';
+import { Unit } from '../types/army';
+import { getSafeUnitPoints } from '../utils/unitUtils';
 
 interface UnitCompositionSectionProps {
   unit: Unit;
-  modelGroups: Record<string, ModelGroup> | null;
-  modelGroupComposition: Record<string, number>;
   legacyComposition: Record<string, number>;
-  onModelGroupChange: (group: ModelGroup, delta: number) => void;
   onCompositionChange: (profileName: string, delta: number, min: number, max: number) => void;
   onLegacyQuantityChange: (delta: number) => void;
 }
 
+/**
+ * The composition accordion of a legacy unit, one without `modelGroups` (profile counters, or a
+ * single quantity). A unit with model groups uses `UnitModelsSection` instead (task 8.04).
+ */
 export default function UnitCompositionSection({
   unit,
-  modelGroups,
-  modelGroupComposition,
   legacyComposition,
-  onModelGroupChange,
   onCompositionChange,
   onLegacyQuantityChange,
 }: UnitCompositionSectionProps) {
@@ -35,19 +32,7 @@ export default function UnitCompositionSection({
       </button>
       {isCompositionOpen && (
         <div className="p-4 text-white">
-          {modelGroups ? (
-            <div className="space-y-3 mb-4">
-              {Object.values(modelGroups).map((group) => (
-                <ModelGroupCounter
-                  key={group.id}
-                  group={group}
-                  current={modelGroupComposition[group.id] ?? group.minQuantity}
-                  state={getModelGroupCounterState(unit, group)}
-                  onChange={(delta) => onModelGroupChange(group, delta)}
-                />
-              ))}
-            </div>
-          ) : unit.profiles && unit.profiles.length > 0 ? (
+          {unit.profiles && unit.profiles.length > 0 ? (
             <div className="space-y-3 mb-4">
               {unit.profiles.map((profile) => {
                 const current = legacyComposition[profile.name] ?? profile.minQuantity;
