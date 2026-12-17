@@ -80,7 +80,7 @@ const isCountMap = (value: unknown): value is Record<string, number> =>
  * as `getSmallestTier` skips it: load keeps such units, so hand-edited
  * storage must not crash pricing.
  */
-const getUsableTiers = (unit: Unit): UnitPointTier[] =>
+export const getUsableTiers = (unit: Unit): UnitPointTier[] =>
   (Array.isArray(unit.pointTiers) ? unit.pointTiers : []).filter(
     (tier) => !!tier && isCountMap(tier.composition)
   );
@@ -355,6 +355,50 @@ export const applyModelGroupDelta = (
     }
   }
   return { ...prev, [group.id]: next };
+};
+
+/**
+ * The composition after moving one model from one ModelGroup to another of the same model type
+ * (task 8.03; the swap behind a type's item "+" / "-", design 8.00 section 3.5). The total never
+ * changes, so neither does the price. Both groups must have the same `typeId` (a group without
+ * one is its own type, so it never moves). Legal only when `from` has a model and the after-state
+ * respects both groups' effective bounds by the rule `applyModelGroupDelta` uses: the new count
+ * of `from` is at least the lower of its minimum before and after the move, the new count of
+ * `to` is at most the higher of its maximum before and after. The bounds read the picks stored on
+ * `unit.wargear` (pass a unit that carries the picks you mean). Otherwise `composition` itself
+ * comes back, unchanged. Never throws.
+ */
+export const moveModel = (
+  unit: Unit,
+  composition: Record<string, number>,
+  fromGroupId: string,
+  toGroupId: string
+): Record<string, number> => {
+  const groups = unit.modelGroups;
+  if (!groups || fromGroupId === toGroupId) return composition;
+  const own = (id: string): ModelGroup | undefined =>
+    Object.prototype.hasOwnProperty.call(groups, id) ? groups[id] : undefined;
+  const from = own(fromGroupId);
+  const to = own(toGroupId);
+  if (!from || !to) return composition;
+  if (typeof from.typeId !== 'string' || from.typeId === '' || from.typeId !== to.typeId) {
+    return composition;
+  }
+  const count = (id: string): number => {
+    const raw = Object.prototype.hasOwnProperty.call(composition, id) ? composition[id] : 0;
+    return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+  };
+  const fromCount = count(fromGroupId);
+  const toCount = count(toGroupId);
+  if (fromCount < 1) return composition;
+  const after = { ...composition, [fromGroupId]: fromCount - 1, [toGroupId]: toCount + 1 };
+  const fromBefore = getModelGroupBounds(unit, from, composition);
+  const fromAfter = getModelGroupBounds(unit, from, after);
+  if (fromCount - 1 < Math.min(fromBefore.min, fromAfter.min)) return composition;
+  const toBefore = getModelGroupBounds(unit, to, composition);
+  const toAfter = getModelGroupBounds(unit, to, after);
+  if (toCount + 1 > Math.max(toBefore.max, toAfter.max)) return composition;
+  return after;
 };
 
 /**
