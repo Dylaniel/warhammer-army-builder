@@ -52,7 +52,7 @@ Scans the `.cat` and `.gst` files for `selectionEntry`, `selectionEntryGroup` an
 
 - `integrity.mjs` switches the wargear checks off when no unit has wargear fields. If you expect them (data from 6.9a on), check its `wargear fields present: groups=… names=… unitMax=…` line: `false` there means the fields are missing, which a parser regression would also cause.
 - `import-roundtrip.ts` exits 0 when units import, even if fields were lost. Read the lost-fields list yourself: exit 0 does not mean lossless.
-- `repro-check.mjs` cleans its `data-audit-repro-*` folder in `os.tmpdir()` only on success. After a failed run (or `--keep`), delete it by hand, and **remove its `node_modules` junction first** (PowerShell: `[System.IO.Directory]::Delete("<folder>\node_modules")`, which removes only the link), then the folder. A recursive delete with the junction still there deletes the main checkout's `node_modules` (2026-12-16).
+- `repro-check.mjs` cleans its `data-audit-repro-*` folder in `os.tmpdir()` only on success. After a failed run (or `--keep`), delete it by hand, and **remove its `node_modules` junction first** (PowerShell: `[System.IO.Directory]::Delete("<folder>\node_modules")`, which removes only the link), then the folder. A recursive delete with the junction still there deletes the main checkout's `node_modules` (2026-12-16). Read-only agents (reviewers, QA testers) don't delete anything: if one keeps a folder (`--keep`, or a failed run), it reports the folder's path, and the orchestrator removes it junction-first (an 8.02 reviewer's kept copy, 2026-12-17).
 
 ## Measurement pitfalls
 

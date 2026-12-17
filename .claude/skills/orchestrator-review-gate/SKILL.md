@@ -53,4 +53,5 @@ The rules (which gate applies, one revision round, nothing merges over a BLOCK) 
 ## Notes
 
 - Stop a reviewer that leaves background work running after it reports (TaskStop).
+- After a review or QA run that used `repro-check.mjs`, look in the temp folder (`%TEMP%`) for `data-audit-repro-*`. Read-only agents can't delete a kept copy, and it holds a junction to the main checkout's `node_modules`. Remove that junction on its own first (PowerShell `[System.IO.Directory]::Delete("<folder>\node_modules")`), check that nothing inside is still a link, then delete the folder.
 - Reviews are where exhaustive scripted checks pay off (e.g. comparing every unit against `main` with a read-only `tsx` script). Ask for them in the scope note when the change touches data, points or persistence.
