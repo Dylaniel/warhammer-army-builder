@@ -170,6 +170,30 @@ describe('buildItems: classes and providers on a fixture', () => {
     expect(keyed(buildItems(unitOf(all), typeOf(all)))['close combat weapon']).toBe('fixed');
   });
 
+  it('class: default, not fixed, for an item the base and some variants carry but not every member', () => {
+    // The lasgun is carried by the base and the banner variant, not by the third member, and no
+    // option names it: nothing can add it (no provider, since the base carries it), so it is not
+    // clickable, yet it is not "fixed" either (it is not on every model of the type).
+    const carrier = member('carrier', 'Trooper w/ Banner', {
+      equippedWargear: ['las', 'banner'],
+      wargearNames: { las: 'Lasgun', banner: 'Banner' },
+    });
+    const sparse = member('sparse', 'Trooper w/ Pistol', {
+      equippedWargear: ['pistol'],
+      wargearNames: { pistol: 'Pistol' },
+    });
+    const only = member('base', 'Trooper', {
+      equippedWargear: ['las'],
+      wargearNames: { las: 'Lasgun' },
+    });
+    const members = [only, carrier, sparse];
+    const items = buildItems(unitOf(members), typeOf(members));
+    const lasgun = items.find((i) => i.key === 'lasgun') as ItemModel;
+    expect(lasgun.itemClass).toBe('default');
+    expect(lasgun.providers).toEqual([]);
+    expect(lasgun.equippedBy.map((m) => m.id)).toEqual(['base', 'carrier']);
+  });
+
   it('orders the items fixed, default, option, label', () => {
     const rank: Record<string, number> = { fixed: 0, default: 1, option: 2, label: 3 };
     const ranks = items.map((i) => rank[i.itemClass]);
