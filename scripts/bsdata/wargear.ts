@@ -33,6 +33,8 @@ interface WargearGroupRef {
    * leaves unset (Sororitas superiors: the link carries `max 1`, the target none).
    */
   bounds: Bounds;
+  /** The entryLink that reached the group, when it was not found in place. */
+  via?: XmlNode;
 }
 
 /**
@@ -47,13 +49,13 @@ interface WargearGroupRef {
 const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRef[] => {
   const out: WargearGroupRef[] = [];
   const seenIds = new Set<string>();
-  const push = (group: XmlNode, bounds: Bounds): boolean => {
+  const push = (group: XmlNode, bounds: Bounds, via?: XmlNode): boolean => {
     const id = attr(group, 'id');
     if (id !== undefined) {
       if (seenIds.has(id)) return false;
       seenIds.add(id);
     }
-    out.push({ node: group, bounds });
+    out.push(via === undefined ? { node: group, bounds } : { node: group, bounds, via });
     return true;
   };
   // `bounds` is the limits of `node` when it is a group; undefined for the model itself.
@@ -78,7 +80,7 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
       const target = resolve(index, attr(entries[i], 'targetId'));
       if (target === undefined) continue;
       const merged = mergeBounds(selectionBounds(entries[i]), selectionBounds(target));
-      if (push(target, merged)) visit(target, merged);
+      if (push(target, merged, entries[i])) visit(target, merged);
     }
   };
   visit(modelNode, undefined);
@@ -101,7 +103,7 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
     }
     if (entries.length === 0 || weapons !== entries.length) continue;
     const merged = mergeBounds(selectionBounds(links[i]), selectionBounds(target));
-    if (push(target, merged)) visit(target, merged);
+    if (push(target, merged, links[i])) visit(target, merged);
   }
   return out;
 };
@@ -342,12 +344,27 @@ const nestedChoiceGroupNames = (index: SourceIndex, entry: XmlNode): string[] =>
   return names;
 };
 
+/**
+ * The BSData nodes behind one emitted group or option, kept so later steps (the limit
+ * modifiers, see limits.ts) can read constraints and modifiers from the source.
+ */
+export interface WargearSource {
+  /** The nodes that carry constraints and modifiers: a link before its target; a group's link before the group. */
+  nodes: XmlNode[];
+  /** BSData ids a condition may name this entry or group by (link id, target id, own id). */
+  refIds: string[];
+  /** A group made from one optional addition: its entry is both the group and its only option. */
+  addition: boolean;
+}
+
 /** What the wargear builder produces for one model entry. */
 export interface WargearBuild {
   options: WargearOption[];
   groups: WargearChoiceGroup[];
   equipped: string[];
   names: Record<string, string>;
+  /** Source nodes by emitted option id and by emitted group id. */
+  sources: { options: Record<string, WargearSource>; groups: Record<string, WargearSource> };
 }
 
 const defaultEntryName = (index: SourceIndex, group: XmlNode): string | undefined => {
@@ -377,6 +394,17 @@ export const buildWargear = (
   const groups: WargearChoiceGroup[] = [];
   const usedOptionIds = new Set<string>();
   const usedGroupIds = new Set<string>();
+  const sources: WargearBuild['sources'] = { options: {}, groups: {} };
+  const idsOf = (nodes: XmlNode[]): string[] => {
+    const ids: string[] = [];
+    for (let n = 0; n < nodes.length; n += 1) {
+      const id = attr(nodes[n], 'id');
+      if (id !== undefined && ids.indexOf(id) === -1) ids.push(id);
+      const targetId = attr(nodes[n], 'targetId');
+      if (targetId !== undefined && ids.indexOf(targetId) === -1) ids.push(targetId);
+    }
+    return ids;
+  };
   const refs = wargearGroupsOf(index, modelNode);
   /** Names of options that defaultAmount selects by default, per ref: they join the loadout. */
   /** The nested-choice note for an option, or '' when it has none. */
@@ -475,6 +503,9 @@ export const buildWargear = (
         }
         groups.push(choiceGroup);
         options.push(addition);
+        const additionNodes = entryNodesOf(index, entries[i]);
+        sources.groups[choiceGroup.id] = { nodes: additionNodes, refIds: idsOf(additionNodes), addition: true };
+        sources.options[optionId] = { nodes: additionNodes, refIds: idsOf(additionNodes), addition: true };
       }
       continue;
     }
@@ -487,6 +518,8 @@ export const buildWargear = (
       defaultAmount?: number;
       unitMax?: number;
       nested: string;
+      /** The entry (a link before its target) that carries the choice's constraints and modifiers. */
+      nodes: XmlNode[];
     }
     const choices: Choice[] = [];
     // A link to another group inside a capped group ("Weapon" -> "Special Weapons" and
@@ -517,6 +550,7 @@ export const buildWargear = (
           nested: nestedNote(links[i], groupName + ' / ' + linkName),
           name: linkName,
           refIds,
+          nodes: entryNodesOf(index, links[i]),
           bounds: entryBoundsOf(index, links[i]),
           defaultAmount: defaultAmountOf(index, links[i]),
           unitMax: unitMaxOf(index, links[i], diagnostics, 'option', unitId),
@@ -531,6 +565,7 @@ export const buildWargear = (
           nested: nestedNote(inline[i], groupName + ' / ' + inlineName),
           name: inlineName,
           refIds: inlineId === undefined ? [] : [inlineId],
+          nodes: [inline[i]],
           bounds: selectionBounds(inline[i]),
           defaultAmount: defaultAmountOf(index, inline[i]),
           unitMax: unitMaxOf(index, inline[i], diagnostics, 'option', unitId),
@@ -567,6 +602,7 @@ export const buildWargear = (
       if (max > 1 && ownMax !== undefined && ownMax < max) option.max = ownMax;
       if (choices[i].unitMax !== undefined) option.unitMax = choices[i].unitMax;
       options.push(option);
+      sources.options[ids[i]] = { nodes: choices[i].nodes, refIds: idsOf(choices[i].nodes), addition: false };
       if (defaultId !== undefined && choices[i].refIds.indexOf(defaultId) !== -1) {
         choiceGroup.defaultOptionIds.push(ids[i]);
       }
@@ -642,6 +678,8 @@ export const buildWargear = (
     }
     applyPerModels(choiceGroup, perModelsOf([group]), groupName);
     groups.push(choiceGroup);
+    const groupNodes = refs[g].via === undefined ? [group] : [refs[g].via as XmlNode, group];
+    sources.groups[choiceGroup.id] = { nodes: groupNodes, refIds: idsOf(groupNodes), addition: false };
     for (let i = 0; i < choices.length; i += 1) if (choices[i].nested !== '') diagnostics.nestedChoiceOptions.push(choices[i].nested);
   }
 
@@ -729,5 +767,5 @@ export const buildWargear = (
     }
   }
 
-  return { options, groups, equipped, names };
+  return { options, groups, equipped, names, sources };
 };
