@@ -421,6 +421,18 @@ const totalModels = (counts: Record<string, number>): number =>
 
 const ARMY_DETAIL_FIELDS = ['armyName', 'faction', 'subFaction', 'detachment', 'points'] as const;
 
+/**
+ * The name of the option `id` on a legacy unit, or the id itself. The legacy unit comes from old
+ * storage text, so its `options` may not be a list of records: never assume it is.
+ */
+const legacyOptionName = (legacy: Unit, id: string): string => {
+  const options: unknown = legacy.options;
+  const found: unknown = Array.isArray(options)
+    ? options.find((option: unknown) => isRecord(option) && option.id === id)
+    : undefined;
+  return isRecord(found) && typeof found.name === 'string' ? found.name : id;
+};
+
 /** Compares one legacy unit with its hydrated counterpart. Prices are not choices and are not compared. */
 const compareUnitChoices = (
   legacy: Unit,
@@ -456,7 +468,7 @@ const compareUnitChoices = (
   const kept = new Set<string>(hydrated.selectedOptions ?? []);
   const gone: string[] = (Array.isArray(legacy.selectedOptions) ? legacy.selectedOptions : [])
     .filter((id: unknown): id is string => typeof id === 'string' && !kept.has(id))
-    .map((id: string) => legacy.options?.find((option) => option.id === id)?.name ?? id);
+    .map((id: string) => legacyOptionName(legacy, id));
   if (gone.length > 0) losses.push(loss('options', `no longer available: ${gone.join(', ')}`));
   if (legacy.isWarlord === true && hydrated.isWarlord !== true) {
     losses.push(loss('warlord', 'it is no longer the Warlord'));

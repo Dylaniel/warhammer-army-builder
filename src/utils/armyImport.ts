@@ -55,6 +55,14 @@ const listRosters = (rosters: readonly string[]): string =>
 
 const plural = (count: number, one: string, many: string): string => (count === 1 ? one : many);
 
+/** What a stub is called in the warning: "an unavailable placeholder that counts 0 points" or the plural. */
+const placeholderPhrase = (count: number): string =>
+  plural(
+    count,
+    'an unavailable placeholder that counts 0 points',
+    'unavailable placeholders that count 0 points'
+  );
+
 /** The loss kinds `describeUnavailable` already names, so the choice sentence skips them. */
 const UNAVAILABLE_KINDS: readonly ChoiceLoss['kind'][] = [
   'datasheet-missing',
@@ -80,12 +88,12 @@ const describeUnavailable = (stubs: readonly Unit[]): string[] => {
   if (unknown.length > 0) {
     const rosters: string[] = Array.from(new Set(unknown.map((unit: Unit) => unit.roster ?? '')));
     sentences.push(
-      `${unknown.length} ${plural(unknown.length, 'unit names', 'units name')} a faction OpenForge doesn't know (${listNames(rosters)}), so ${plural(unknown.length, 'it was', 'they were')} kept as unavailable ${plural(unknown.length, 'placeholder', 'placeholders')} that count 0 points: ${listNames(unknown.map((unit: Unit) => unit.name))}.`
+      `${unknown.length} ${plural(unknown.length, 'unit names', 'units name')} a faction OpenForge doesn't know (${listNames(rosters)}), so ${plural(unknown.length, 'it was', 'they were')} kept as ${placeholderPhrase(unknown.length)}: ${listNames(unknown.map((unit: Unit) => unit.name))}.`
     );
   }
   if (missing.length > 0) {
     sentences.push(
-      `${missing.length} ${plural(missing.length, 'unit has', 'units have')} no datasheet in the current data, so ${plural(missing.length, 'it was', 'they were')} kept as unavailable ${plural(missing.length, 'placeholder', 'placeholders')} that count 0 points: ${listNames(missing.map((unit: Unit) => unit.name))}.`
+      `${missing.length} ${plural(missing.length, 'unit has', 'units have')} no datasheet in the current data, so ${plural(missing.length, 'it was', 'they were')} kept as ${placeholderPhrase(missing.length)}: ${listNames(missing.map((unit: Unit) => unit.name))}.`
     );
   }
   return sentences;

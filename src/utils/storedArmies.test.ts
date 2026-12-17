@@ -5,11 +5,14 @@ import type { StoredArmiesEnvelope } from '../types/storedArmy';
 import {
   ARMIES_BACKUP_PREFIX,
   ARMIES_KEY,
+  deleteBackup,
   deleteLegacyArmies,
   finishRefusedMigration,
   hasRetainedLegacyCopy,
+  listBackups,
   loadArmiesFromStorage,
   parseStoredArmies,
+  readBackup,
   saveArmiesToStorage,
   retainedLegacyCopySize,
   serializeStoredArmies,
@@ -1341,5 +1344,110 @@ describe('storage usage with armies-v2 (task 6.20)', () => {
     const { armies } = await loadArmiesFromStorage(storage, load);
     expect(getStorageUsageNotice(storage)).toBeNull();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
+  });
+});
+
+describe('backups: list, read and delete (task 6.18)', () => {
+  const OLD = `${ARMIES_BACKUP_PREFIX}-2026-12-14T09:00:00.000Z`;
+  const MID = `${ARMIES_BACKUP_PREFIX}-2026-12-15T09:00:00.000Z`;
+  const NEW = `${ARMIES_BACKUP_PREFIX}-2026-12-16T09:00:00.000Z`;
+
+  const withBackups = (): FakeStorage => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, '{"schemaVersion":2,"armies":[]}');
+    storage.setItem('theme', 'light');
+    storage.setItem(MID, '{broken');
+    storage.setItem(OLD, 'x'.repeat(2500));
+    storage.setItem(NEW, '[]');
+    return storage;
+  };
+
+  it('lists nothing when there are no backups', () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, '{}');
+    expect(listBackups(storage)).toEqual([]);
+    expect(listBackups(newStorage())).toEqual([]);
+  });
+
+  it('lists every backup newest first, with its time and size, and ignores other keys', () => {
+    expect(listBackups(withBackups())).toEqual([
+      { key: NEW, savedAt: '2026-12-16T09:00:00.000Z', size: 2 },
+      { key: MID, savedAt: '2026-12-15T09:00:00.000Z', size: 7 },
+      { key: OLD, savedAt: '2026-12-14T09:00:00.000Z', size: 2500 },
+    ]);
+  });
+
+  it('lists a collision-suffixed key by its time, and a key with no time last', () => {
+    const storage = withBackups();
+    storage.setItem(`${NEW}-2`, 'abc');
+    storage.setItem(`${ARMIES_BACKUP_PREFIX}-odd`, 'q');
+    const keys = listBackups(storage).map((b) => b.key);
+    expect(keys.slice(0, 2).sort()).toEqual([NEW, `${NEW}-2`].sort());
+    expect(keys[keys.length - 1]).toBe(`${ARMIES_BACKUP_PREFIX}-odd`);
+    expect(listBackups(storage).find((b) => b.key.endsWith('-odd'))?.savedAt).toBeNull();
+  });
+
+  it('lists the backups the load makes', async () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_KEY, '{broken');
+    await loadArmiesFromStorage(storage, load);
+    const [only] = listBackups(storage);
+    expect(listBackups(storage)).toHaveLength(1);
+    expect(only.key.startsWith(ARMIES_BACKUP_PREFIX)).toBe(true);
+    expect(only.savedAt).not.toBeNull();
+    expect(only.size).toBe('{broken'.length);
+    expect(readBackup(storage, only.key)).toBe('{broken');
+  });
+
+  it('never throws when storage cannot be read', () => {
+    const broken = withBackups();
+    broken.key = () => {
+      throw new Error('blocked');
+    };
+    expect(listBackups(broken)).toEqual([]);
+  });
+
+  it('reads the raw text of a backup, and nothing from any other key', () => {
+    const storage = withBackups();
+    expect(readBackup(storage, MID)).toBe('{broken');
+    expect(readBackup(storage, ARMIES_V2_KEY)).toBeNull();
+    expect(readBackup(storage, 'theme')).toBeNull();
+    expect(readBackup(storage, `${ARMIES_BACKUP_PREFIX}-missing`)).toBeNull();
+  });
+
+  it('deletes only the backup it is given', () => {
+    const storage = withBackups();
+    expect(deleteBackup(storage, MID)).toBeNull();
+    expect(listBackups(storage).map((b) => b.key)).toEqual([NEW, OLD]);
+    expect(storage.getItem(ARMIES_V2_KEY)).not.toBeNull();
+    expect(storage.getItem('theme')).toBe('light');
+    expect(storage.writes.filter((w) => w.op === 'removeItem')).toEqual([
+      { op: 'removeItem', key: MID },
+    ]);
+  });
+
+  it('refuses a key that is not a backup, and removes nothing', () => {
+    const storage = withBackups();
+    for (const key of [ARMIES_V2_KEY, ARMIES_KEY, 'theme', '', 'armies-unreadable', 'x' + OLD]) {
+      expect(deleteBackup(storage, key), key).toBe('That is not a backup, so it was not deleted.');
+    }
+    expect(storage.writes.filter((w) => w.op === 'removeItem')).toEqual([]);
+    expect(storage.getItem(ARMIES_V2_KEY)).not.toBeNull();
+    expect(storage.getItem('theme')).toBe('light');
+  });
+
+  it('returns a message, not an exception, when storage refuses the removal', () => {
+    const storage = withBackups();
+    storage.removeItem = () => {
+      throw new Error('blocked');
+    };
+    expect(deleteBackup(storage, OLD)).toBe(
+      'The backup could not be deleted (storage may be blocked).'
+    );
+    expect(storage.getItem(OLD)).not.toBeNull();
+  });
+
+  it('deleting a backup that is already gone is not an error', () => {
+    expect(deleteBackup(withBackups(), `${ARMIES_BACKUP_PREFIX}-gone`)).toBeNull();
   });
 });

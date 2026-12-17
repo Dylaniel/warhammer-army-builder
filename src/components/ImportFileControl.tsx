@@ -9,10 +9,16 @@ interface ImportFileControlProps {
   /** Receives the file's text so it can fill the paste box for review. */
   onText: (text: string) => void;
   onError: (message: string) => void;
+  /** True while an import runs: the picker is locked so the text can't change underneath it. */
+  disabled?: boolean;
 }
 
 /** File picker for army JSON (Task 6.17). Feeds the same paste box as manual input. */
-export default function ImportFileControl({ onText, onError }: ImportFileControlProps) {
+export default function ImportFileControl({
+  onText,
+  onError,
+  disabled = false,
+}: ImportFileControlProps) {
   // Latest-request counter: ignores stale reads and anything after unmount.
   const requestId = useRef(0);
   useEffect(() => {
@@ -68,6 +74,7 @@ export default function ImportFileControl({ onText, onError }: ImportFileControl
         type="file"
         accept=".json,application/json"
         onChange={handleChange}
+        disabled={disabled}
         className="block w-full text-xs dark:text-gray-300 text-gray-700 file:mr-2 file:px-2 file:py-1 file:rounded file:border-0 file:bg-purple-600 file:text-white hover:file:bg-purple-700"
       />
     </div>

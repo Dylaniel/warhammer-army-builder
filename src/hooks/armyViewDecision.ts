@@ -32,3 +32,36 @@ export const decideArmyView = (
     ? 'keep'
     : 'changed';
 };
+
+const VIEW_CHANGED =
+  'The army you were viewing was changed in another tab, so the view was closed.';
+const VIEW_GONE = 'The army you were viewing was removed, so the view was closed.';
+const EDIT_CHANGED =
+  'The army you were editing was changed elsewhere, so the edit was closed and not saved.';
+const EDIT_GONE = 'The army you were editing was removed, so the edit was closed and not saved.';
+const BOTH_CHANGED =
+  'The army you were viewing and editing was changed in another tab, so the view was closed and the edit was closed and not saved.';
+const BOTH_GONE =
+  'The army you were viewing and editing was removed, so the view was closed and the edit was closed and not saved.';
+
+/**
+ * The one notice for what just closed: the army view, the Edit modal, or both (the modal opened
+ * from the army screen closes together with it). `view` and `edit` are the verdicts, `'keep'`
+ * for one that stays open or was never open. Returns null when nothing closed. When both closed
+ * for the same army and the same reason, one sentence says both; otherwise the two messages are
+ * joined, so neither reason is lost.
+ */
+export const describeArmyViewClose = (
+  view: ArmyViewVerdict,
+  edit: ArmyViewVerdict,
+  sameArmy: boolean
+): string | null => {
+  if (view === 'keep' && edit === 'keep') return null;
+  if (view !== 'keep' && edit !== 'keep' && sameArmy && view === edit) {
+    return view === 'gone' ? BOTH_GONE : BOTH_CHANGED;
+  }
+  const messages: string[] = [];
+  if (view !== 'keep') messages.push(view === 'gone' ? VIEW_GONE : VIEW_CHANGED);
+  if (edit !== 'keep') messages.push(edit === 'gone' ? EDIT_GONE : EDIT_CHANGED);
+  return messages.join(' ');
+};

@@ -9,13 +9,16 @@ Tests: a UI-only change needs none. Logic doesn't belong in a component; move it
 `src/app/layout.tsx` wraps the page in `ThemeProvider` (`ThemeContext.tsx`). `src/app/page.tsx` renders `OpenForgeApp`.
 
 ```
-OpenForgeApp          owns armies state, async load/save effects, active tab, notices ("Loading armies" until loaded)
+OpenForgeApp          owns armies state, async load/save effects, active tab, the notices' state ("Loading armies" until loaded)
   Header, BottomNavigation (tabs: reference | openForge | profile)
   ReferenceTab        static rules text, no props
   ProfileTab          theme toggle, "Clear All Armies" (calls setArmies), a kept-old-copy line with "Delete old copy" (read from storage via `retainedLegacyCopySize`)
+    BackupsSection    the backups of unreadable saves, each with Download and Delete (via `listBackups`, `readBackup`, `deleteBackup`)
+  ArmiesNotices       save, storage, load/migration and closed-view notices; rendered only above OpenForgeTab
   OpenForgeTab        army list; owns the New modal flag
     useArmyViewState  which army is viewed or edited (by army id)
-    NewArmyModal      create + import (rendered in the list screen)
+    NewArmyModal      create form (rendered in the list screen)
+      ImportArmyPanel import from JSON; refuses a full list; locks while importing
     EditArmyModal     opened from a list card
     ArmyDetailTab     one army (replaces the list while viewing)
       EditArmyModal   opened from ArmyHeaderCard
@@ -27,7 +30,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, no
 - `OpenForgeTab` gets `armies`, `setArmies` and `replaceToken` (bumped when another browser tab replaced the stored list). It gives `ArmyDetailTab` an `onArmyUpdate(update)` that applies a functional updater to the viewed army.
 - `ArmyDetailTab` gives `UnitDetailTab` an `onUpdate(update)`, resolved by unit id. The open unit is kept as an id and re-derived from the latest army each render, so it never goes stale.
 - Always update with functional updaters (`(prev) => next`), so several quick clicks all apply.
-- `useArmyViewState(armies, replaceToken)` returns `viewingArmyId`, `editingArmyId`, `notice` and their setters. After another tab replaced the list it closes the detail view or edit modal, with a notice, only if that army's stored record changed or is gone (`decideArmyView`); a same-tab edit never closes them. `OpenForgeTab` looks the army up by id and keys the list by `army.id`.
+- `useArmyViewState(armies, replaceToken, onNotice)` returns `viewingArmyId`, `editingArmyId` and their setters; the Edit modal opened from the army screen is `editingArmyId` too (`ArmyDetailTab` gets `isEditing`, `onEditStart`, `onEditEnd`), so view and modal close together and `onNotice` gets one message. The notice state is in `OpenForgeApp`. After another tab replaced the list it closes the detail view or edit modal, with a notice, only if that army's stored record changed or is gone (`decideArmyView`); a same-tab edit never closes them. `OpenForgeTab` looks the army up by id and keys the list by `army.id`.
 - Screens are swapped by early returns, not routes: list, then army, then unit or Battle Mode. `Back` buttons clear the matching state.
 - `useFactionUnits` (in `src/hooks/`) loads the faction roster for the unit picker in `ArmyDetailTab`.
 
@@ -39,14 +42,17 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, no
 | Shell | `Header` | title bar | `OpenForgeApp` |
 | Shell | `BottomNavigation` | three tab buttons | `OpenForgeApp` |
 | Shell | `ThemeContext` | `ThemeProvider`, `useTheme` | `app/layout.tsx` |
-| Shell | `DismissibleNotice` | red dismissible `role="alert"` message, with an optional action button ("Delete old copy") | `OpenForgeApp`, `OpenForgeTab` |
+| Shell | `DismissibleNotice` | red dismissible `role="alert"` message, with an optional action button ("Delete old copy") | `ArmiesNotices` |
+| Shell | `ArmiesNotices` | the notices about saved armies; they stay until dismissed and show only with the Armies tab (their state lives in `OpenForgeApp`, so no tab switch loses one) | `OpenForgeApp` |
 | Reference | `ReferenceTab` | collapsible rules cheat sheet | `OpenForgeApp` |
+| Profile | `BackupsSection` | lists the backups of unreadable saves (date, size), Download and Delete with a confirm; never pruned automatically | `ProfileTab` |
 | Profile | `ProfileTab` | theme switch, clear-all with confirm (also removes a retained old-format `armies` copy; enabled while one exists, even at zero armies) | `OpenForgeApp` |
 | List | `OpenForgeTab` | Create button, `ArmyCard` (unexported helper), modals | `OpenForgeApp` |
-| Modals | `NewArmyModal` | create form, import-from-JSON panel (inline card, not an overlay) | `OpenForgeTab` |
+| Modals | `NewArmyModal` | create form, with the import panel (inline card, not an overlay) | `OpenForgeTab` |
+| Modals | `ImportArmyPanel` | import-from-JSON panel: paste box, file picker, Import button | `NewArmyModal` |
 | Modals | `EditArmyModal` | edit form in a fixed overlay | `OpenForgeTab`, `ArmyDetailTab` |
 | Modals | `FactionSelects` | faction, sub-faction, detachment selects | `NewArmyModal`, `EditArmyModal` |
-| Modals | `ImportFileControl` | `.json` file picker for the import box | `NewArmyModal` |
+| Modals | `ImportFileControl` | `.json` file picker for the import box | `ImportArmyPanel` |
 | Army | `ArmyDetailTab` | the army screen, unit add/delete/duplicate/warlord handlers; refuses changes past the 4,000-point ceiling | `OpenForgeTab` |
 | Army | `CeilingAlert` | sticky `role="alert"` shown when a change is refused by the ceiling | `ArmyDetailTab` |
 | Army | `ArmyTopBar` | Back, Battle Mode, points badge | `ArmyDetailTab` |
@@ -69,11 +75,11 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, no
 ## UI rules
 
 - **Default exports.** Use `export default function Name`. Small helpers used by one file stay unexported (`ArmyCard` in `OpenForgeTab`). Don't convert existing files. (`BattleModeTab` also has a named hook export.)
-- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-14): `ArmyDetailTab.tsx` 288, `NewArmyModal.tsx` 231, `OpenForgeTab.tsx` 212, `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 270 (6.19d, async load and the migration notice). Don't grow them. Put new sub-components in new files.
+- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-16): `ArmyDetailTab.tsx` 338, `OpenForgeTab.tsx` 230, `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 276 (6.19d, async load and the migration notice; 6.18 moved the notice markup into `ArmiesNotices`, the state stays). `NewArmyModal.tsx` is back to 150 since the import panel moved out (6.18). Don't grow them. Put new sub-components in new files.
 - **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
 - **Styling.** Tailwind utilities only. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and body theme vars).
 - **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
-- **Theme.** Use `dark:` variants (`darkMode: 'class'`; `ThemeProvider` sets `dark` or `light` on `<html>`). Call `useTheme()` only to read or toggle the theme, as `ProfileTab` does. `OpenForgeApp` and `Header` also read it to pick classes. Don't copy that. `Header` stays on the ternary on purpose: the `dark` class reaches `<html>` in an effect, after the first paint, so `dark:` variants would show a light header for a moment on a dark start (the shell's ternary is dark from the first render).
+- **Theme.** Use `dark:` variants (`darkMode: 'class'`). An inline script in `src/app/layout.tsx` reads the `theme` key and sets `dark` or `light` on `<html>` before the first paint (`<html>` has `suppressHydrationWarning` for that), so `dark:` variants are right from the first frame, in the shell and `Header` too. `ThemeProvider` is the only writer of the key and keeps the class in step when the user toggles. Call `useTheme()` only to read or toggle the theme, as `ProfileTab` does.
 - **Phone shell.** The app is a fixed 390x844 frame (rows: 20px banner, 40px header, content, 64px nav). Content scrolls inside `<main>`. Design for 390px width.
 
 ```tsx
@@ -88,12 +94,12 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 
 ## Patterns to reuse
 
-- **Inline errors:** `role="alert"` text under the form: `NewArmyModal` (`importError`, `pointsError`), `EditArmyModal` (`error`), `DownloadArmyButton`. A change refused by the army points ceiling uses `CeilingAlert` (`ArmyDetailTab`, `ceilingError`); the check is `getCeilingGrowthError` in `armyLimits.ts`.
-- **Dismissible notice:** `DismissibleNotice` with `message` and `onDismiss`. Used by `OpenForgeApp` (save and load notices) and `OpenForgeTab` (view-state notice).
+- **Inline errors:** `role="alert"` text under the form: `ImportArmyPanel` (`importError`), `NewArmyModal` (`formError`: points and the army limit), `EditArmyModal` (`error`), `DownloadArmyButton`. A change refused by the army points ceiling uses `CeilingAlert` (`ArmyDetailTab`, `ceilingError`); the check is `getCeilingGrowthError` in `armyLimits.ts`.
+- **Dismissible notice:** `DismissibleNotice` with `message` and `onDismiss`. Used by `ArmiesNotices` for every notice about saved armies, including the view-state one (state in `OpenForgeApp`).
 - **⋮ menu:** `ArmyUnitRow`. A button calls `e.stopPropagation()` so the row doesn't open. While open, a `fixed inset-0` overlay closes it, also with `stopPropagation()`. The open id lives in `ArmyDetailTab` (`openMenuId`), so only one menu is open.
 - **Floor and ceiling counters:** `ModelGroupCounter` disables [-] at the group min or `atUnitFloor`, and [+] at the group max or `atUnitCeiling`. `UnitDetailTab` computes the unit-wide flags.
 - **Import file picker:** `ImportFileControl` checks size, reads the file and calls `onText`, which fills the paste box (`importText`) so the user can review it. It never imports by itself.
-- **Import button:** `NewArmyModal` awaits `importArmy` (async: it loads the faction data). The button is disabled and reads "Importing…" while it runs; a result that arrives after the modal was closed is ignored, so Cancel creates nothing. `importArmy` never rejects (the try/catch is a last resort), and its `warning` is shown with `window.alert` before the army is created.
+- **Import button:** `ImportArmyPanel` awaits `importArmy` (async: it loads the faction data). The button is disabled and reads "Importing…" while it runs; a result that arrives after the modal was closed is ignored, so Cancel creates nothing. `importArmy` never rejects (the try/catch is a last resort), and its `warning` is shown with `window.alert` before the army is created.
 - **Download button:** `DownloadArmyButton` (Blob and temporary link). Shows a self-clearing `role="alert"` error on failure. `ExportArmyControl` is the clipboard path.
 - **Warlord banner:** `WarlordWarningBanner` takes a `WarlordStatus` from `getWarlordStatus(army)` and renders nothing when `ok`. Advisory (`role="status"`), never blocks.
 - **Collapsible sections:** `UnitCompositionSection`, `UnitWargearSection` and `UnitAbilitiesSection` share one accordion look.

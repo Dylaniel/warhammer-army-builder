@@ -282,6 +282,16 @@ describe('parseAndValidateArmyJson: valid old-format armies', () => {
     expect(result.ok && result.legacy?.battleline[0].totalPoints).toBe(80);
   });
 
+  it('gives a unit with an empty or blank id a fresh id, so it can be opened (task 6.18)', () => {
+    const army = expectOk(
+      parse(makeArmy({ battleline: [squad(''), squad('   '), squad('keep')] }))
+    );
+    const ids = army.battleline.map((unit) => unit.instanceId);
+    expect(ids[2]).toBe('keep');
+    expect(ids.every((id) => id.trim() !== '')).toBe(true);
+    expect(new Set(ids).size).toBe(3);
+  });
+
   it('ignores the id in the file and makes a new one', () => {
     const army = expectOk(parse(makeArmy({ id: 'id-in-the-file' })));
     expect(army.id).not.toBe('id-in-the-file');

@@ -10,9 +10,19 @@ export const metadata: Metadata = {
   description: 'OpenForge: Build, manage, and battle-plan your Warhammer 40,000 armies.',
 };
 
+// Runs before the first paint, so `dark:` variants are right from the first frame instead of
+// after `ThemeProvider`'s effect. It only READS the `theme` key (`ThemeContext` is its one writer)
+// and sets the same class the provider sets later. Blocked storage throws on access, so the dark
+// default is used then, as in the provider.
+const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('theme');document.documentElement.classList.add(t==='light'?'light':'dark')}catch(e){document.documentElement.classList.add('dark')}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    // The script changes <html>'s class before React hydrates it, so the server's markup differs.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className={inter.className}>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
