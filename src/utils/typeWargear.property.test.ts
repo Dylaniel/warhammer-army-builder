@@ -3,8 +3,12 @@ import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 
 import type { Unit } from '@/types/army';
-import { getModelTypes, isPlainMember } from './modelTypes';
+import { findModelType, getModelTypes, isPlainMember } from './modelTypes';
 import { sanitizeWargear } from './storedArmyShape';
+import { collectFindings, introducesUnpicked, introducesViolation } from './typeFindings';
+import { buildItems, countItem } from './typeItems';
+import type { ItemModel } from './typeItems';
+import type { TypeView } from './typeWargear';
 import {
   applyTypeCountChange,
   applyTypeItemChange,
@@ -13,22 +17,44 @@ import {
   getUnitTypeWarnings,
 } from './unitTypeWargear';
 import {
+  applyModelGroupDelta,
   calculateUnitPoints,
   createArmyUnit,
   getUnitMinModels,
   getUnitModelCeiling,
+  moveModel,
   normalizeModelGroupComposition,
 } from './unitUtils';
+import { applyWargearChange, getUnitWargearView } from './unitWargear';
 import { getUnitWarnings } from './unitWarnings';
+import { effectiveWargear } from './wargearSelection';
+import type { WargearCounts } from './wargearSelection';
 
 /**
  * The property test of design 8.00 section 3.5: over every real unit (all of `factions-v3`), a
- * seeded random walk of type actions from the default state, with the invariants checked after
- * every step. Deterministic: the seed is the unit's file, id and position.
+ * seeded random walk of type actions with the invariants checked after every step. About half
+ * the units start from a state reached by a few of today's per-group actions (an "old save",
+ * which may already carry warnings); the others from the default state. Three in four steps
+ * pick among the clicks the view says are enabled, the rest among all clicks, so refusals stay
+ * tested. Every refused item "+" in a type of up to four members is also searched by brute
+ * force for a legal state the greedy provider search missed (design section 11).
+ * Deterministic: the seed is the unit's file, id and position.
  */
 
 const DATA = join(process.cwd(), 'src', 'data', 'factions-v3');
+/** Steps of a walk; units with a type of several loadouts get more, and visit those types more. */
 const STEPS_PER_UNIT = 25;
+const STEPS_MULTI = 40;
+const STEPS_MANY = 60;
+/** Share of live steps that leave out the header clicks, to reach states with several variants. */
+const SKIP_HEADER = 0.85;
+const MULTI_SHARE = 0.8;
+/** Share of steps that pick among the enabled clicks. */
+const LIVE_SHARE = 0.75;
+/** Share of the refused item "+" that get the brute-force search (1 = all of them). */
+const SEARCH_SHARE = 1;
+/** Candidate states tried per search at most. */
+const SEARCH_CAP = 4000;
 
 /** mulberry32: a small seeded generator. */
 const rng = (seed: number): (() => number) => {
@@ -56,6 +82,33 @@ const newOnes = (before: string[], after: string[]): string[] => {
   return after.filter((w) => !known.has(mask(w)));
 };
 
+const OVER = /(\d+)(?: models| in the unit| chosen)?,? over its limit of (\d+)/;
+const UNDER = /(\d+) models, below its minimum of (\d+)/;
+
+/** How far each limit warning is past its limit (or below its minimum), keyed by the warning with its numbers cut out. */
+const excessOf = (warnings: string[]): Record<string, number> => {
+  const excess: Record<string, number> = {};
+  warnings.forEach((w) => {
+    const over = OVER.exec(w);
+    const under = UNDER.exec(w);
+    if (over !== null) {
+      const key = w.replace(OVER, '#over');
+      excess[key] = (excess[key] ?? 0) + Number(over[1]) - Number(over[2]);
+    } else if (under !== null) {
+      const key = w.replace(UNDER, '#under');
+      excess[key] = (excess[key] ?? 0) + Number(under[2]) - Number(under[1]);
+    }
+  });
+  return excess;
+};
+
+/** The first limit that is newly violated or further violated than before, or undefined. */
+const worsened = (before: string[], after: string[]): string | undefined => {
+  const was = excessOf(before);
+  const now = excessOf(after);
+  return Object.keys(now).find((key) => now[key] > 0 && now[key] > (was[key] ?? 0));
+};
+
 const totalOf = (unit: Unit): number =>
   Object.values(normalizeModelGroupComposition(unit, unit.composition)).reduce((a, b) => a + b, 0);
 
@@ -70,25 +123,325 @@ const typeTotals = (unit: Unit): Record<string, number> => {
 
 interface Coverage {
   units: number;
+  oldSaveStarts: number;
   steps: number;
+  live: number;
   refused: number;
   accepted: number;
   header: number;
   item: number;
   oneModel: number;
+  /** Steps on a type with two or more loadout groups. */
+  multiSteps: number;
+  /** Steps from a state where two or more members besides the first carry models. */
+  variantSteps: number;
+  itemAdds: number;
+  itemRemoves: number;
+  /** Accepted item "+" that changed the picks of two or more groups (a re-homed pick). */
+  rehomed: number;
+  searched: number;
+  searchEligible: number;
+  searchCandidates: number;
+  searchTruncated: number;
+  looseMisses: number;
+  strictMisses: number;
   skipped: string[];
 }
+
+// ---------------------------------------------------------------------------
+// The brute-force search for what the greedy provider search could miss
+// ---------------------------------------------------------------------------
+
+const keyOfState = (composition: Record<string, number>): string =>
+  JSON.stringify(
+    Object.keys(composition)
+      .sort()
+      .map((k) => [k, composition[k]])
+  );
+
+interface SearchResult {
+  candidates: number;
+  truncated: boolean;
+  loose: string | undefined;
+  strict: string | undefined;
+}
+
+/**
+ * Every state reachable from the unit's by at most two model moves inside the type (each move
+ * judged by `moveModel`), with the picks of the members involved set or cleared (current picks,
+ * none, the item's own options added or alone, one held pick removed), where the item has one
+ * more copy and the same judge passes. A loose miss is any such state; a strict miss is one
+ * with exactly one more copy and no other option or label item losing a copy.
+ */
+const searchForMiss = (unit: Unit, typeId: string, itemKey: string): SearchResult => {
+  const result: SearchResult = {
+    candidates: 0,
+    truncated: false,
+    loose: undefined,
+    strict: undefined,
+  };
+  const type = findModelType(unit, typeId);
+  if (type === undefined) return result;
+  const items: ItemModel[] = buildItems(unit, type);
+  const item = items.find((i) => i.key === itemKey);
+  if (item === undefined) return result;
+
+  const comp0 = normalizeModelGroupComposition(unit, unit.composition);
+  // The click prunes the picks on the type's empty members first; so does the baseline.
+  let picks0: WargearCounts | undefined = unit.wargear;
+  if (picks0 !== undefined) {
+    const kept: WargearCounts = {};
+    const all = picks0;
+    Object.keys(all).forEach((id) => {
+      const stale = type.members.some((m) => m.id === id && comp0[m.id] === 0);
+      if (!stale) kept[id] = all[id];
+    });
+    picks0 = Object.keys(kept).length > 0 ? kept : undefined;
+  }
+  const effective0 = effectiveWargear(unit, comp0, picks0);
+  const before = collectFindings(unit, comp0, picks0, effective0);
+  const count0 = countItem(item, comp0, effective0);
+  const others0 = items.map((i) => countItem(i, comp0, effective0));
+
+  // Compositions by at most two moves.
+  const comps = new Map<string, Record<string, number>>();
+  comps.set(keyOfState(comp0), comp0);
+  let frontier: Record<string, number>[] = [comp0];
+  for (let round = 0; round < 2; round += 1) {
+    const next: Record<string, number>[] = [];
+    frontier.forEach((comp) => {
+      type.members.forEach((from) => {
+        type.members.forEach((to) => {
+          if (from === to) return;
+          const moved = moveModel(
+            { ...unit, composition: comp, wargear: picks0 },
+            comp,
+            from.id,
+            to.id
+          );
+          if (moved === comp) return;
+          const key = keyOfState(moved);
+          if (comps.has(key)) return;
+          comps.set(key, moved);
+          next.push(moved);
+        });
+      });
+    });
+    frontier = next;
+  }
+
+  const providers = item.options.map((o) => o.member);
+  const compList: Record<string, number>[] = [];
+  comps.forEach((c) => compList.push(c));
+
+  for (let ci = 0; ci < compList.length; ci += 1) {
+    const comp = compList[ci];
+    const involved = type.members.filter(
+      (m) => comp[m.id] !== comp0[m.id] || providers.indexOf(m) >= 0
+    );
+    // Candidate pick maps per involved member.
+    const options: Record<string, number>[][] = involved.map((m) => {
+      const cur: Record<string, number> = { ...(picks0?.[m.id] ?? {}) };
+      const seen = new Set<string>();
+      const out: Record<string, number>[] = [];
+      const add = (map: Record<string, number>): void => {
+        const clean: Record<string, number> = {};
+        Object.keys(map).forEach((k) => {
+          if (map[k] > 0) clean[k] = map[k];
+        });
+        const key = JSON.stringify(
+          Object.keys(clean)
+            .sort()
+            .map((k) => [k, clean[k]])
+        );
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(clean);
+        }
+      };
+      add(cur);
+      add({});
+      item.options
+        .filter((o) => o.member === m)
+        .forEach(({ option }) => {
+          add({ ...cur, [option.id]: (cur[option.id] ?? 0) + 1 });
+          add({ [option.id]: 1 });
+        });
+      Object.keys(cur).forEach((id) => add({ ...cur, [id]: cur[id] - 1 }));
+      return out;
+    });
+    const index: number[] = involved.map(() => 0);
+    for (;;) {
+      result.candidates += 1;
+      if (result.candidates > SEARCH_CAP) {
+        result.truncated = true;
+        return result;
+      }
+      const picks: WargearCounts = { ...(picks0 ?? {}) };
+      involved.forEach((m, i) => {
+        const map = options[i][index[i]];
+        if (Object.keys(map).length > 0) picks[m.id] = map;
+        else delete picks[m.id];
+      });
+      const pickState = Object.keys(picks).length > 0 ? picks : undefined;
+      const effective = effectiveWargear(unit, comp, pickState);
+      const now = countItem(item, comp, effective);
+      if (now > count0) {
+        const after = collectFindings(unit, comp, pickState, effective);
+        if (!introducesViolation(before, after) && !introducesUnpicked(before, after)) {
+          const description = `${JSON.stringify(comp)} ${JSON.stringify(pickState)}`;
+          if (result.loose === undefined) result.loose = description;
+          if (
+            result.strict === undefined &&
+            now === count0 + 1 &&
+            items.every(
+              (other, k) =>
+                other === item ||
+                (other.itemClass !== 'option' && other.itemClass !== 'label') ||
+                countItem(other, comp, effective) >= others0[k]
+            )
+          ) {
+            result.strict = description;
+          }
+        }
+      }
+      // Next combination.
+      let pos = involved.length - 1;
+      while (pos >= 0) {
+        index[pos] += 1;
+        if (index[pos] < options[pos].length) break;
+        index[pos] = 0;
+        pos -= 1;
+      }
+      if (pos < 0) break;
+    }
+  }
+  return result;
+};
+
+// ---------------------------------------------------------------------------
+// The walk
+// ---------------------------------------------------------------------------
+
+interface Click {
+  kind: 'header' | 'item' | 'oneModel';
+  flag: boolean;
+  what: string;
+  delta: number;
+  itemKey?: string;
+  action?: string;
+  optionId?: string;
+  run: () => Unit;
+}
+
+const clicksOf = (unit: Unit, view: TypeView): Click[] => {
+  const clicks: Click[] = [];
+  [1, -1].forEach((delta) =>
+    clicks.push({
+      kind: 'header',
+      flag: delta > 0 ? view.canIncrease : view.canDecrease,
+      what: `header ${delta}`,
+      delta,
+      run: () => applyTypeCountChange(unit, view.id, delta),
+    })
+  );
+  if (view.groups !== undefined) {
+    view.groups.forEach((group) =>
+      group.options.forEach((option) => {
+        const actions = group.kind === 'select' ? ['select', 'remove'] : ['add', 'remove'];
+        actions.forEach((action) =>
+          clicks.push({
+            kind: 'oneModel',
+            flag: action === 'remove' ? option.canRemove : option.canAdd,
+            what: `${action} ${option.id}`,
+            delta: 0,
+            action,
+            optionId: option.id,
+            run: () =>
+              applyTypeWargearChange(
+                unit,
+                view.id,
+                option.id,
+                action as 'add' | 'remove' | 'select'
+              ),
+          })
+        );
+      })
+    );
+  } else {
+    view.items.forEach((item) =>
+      (['add', 'remove'] as const).forEach((action) =>
+        clicks.push({
+          kind: 'item',
+          flag: action === 'add' ? item.canAdd : item.canRemove,
+          what: `${action} ${item.key}`,
+          delta: 0,
+          itemKey: item.key,
+          action,
+          run: () => applyTypeItemChange(unit, view.id, item.key, action),
+        })
+      )
+    );
+  }
+  return clicks;
+};
+
+/** A state reached by a few of today's per-group actions, as the screen made them. */
+const oldSaveState = (sheet: Unit, random: () => number): Unit => {
+  let unit = createArmyUnit(sheet);
+  const groups = Object.values(sheet.modelGroups ?? {});
+  const actions = 2 + Math.floor(random() * 6);
+  for (let i = 0; i < actions; i += 1) {
+    if (random() < 0.5) {
+      const group = groups[Math.floor(random() * groups.length)];
+      const composition = applyModelGroupDelta(unit, group, random() < 0.5 ? 1 : -1);
+      const updated: Unit = { ...unit, composition };
+      updated.totalPoints = calculateUnitPoints(updated, updated.selectedOptions);
+      unit = updated;
+    } else {
+      const views = getUnitWargearView(unit).filter((v) => v.models > 0 && v.groups.length > 0);
+      if (views.length === 0) continue;
+      const view = views[Math.floor(random() * views.length)];
+      const group = view.groups[Math.floor(random() * view.groups.length)];
+      if (group.options.length === 0) continue;
+      const option = group.options[Math.floor(random() * group.options.length)];
+      const action =
+        group.kind === 'select'
+          ? random() < 0.8
+            ? 'select'
+            : 'remove'
+          : random() < 0.7
+            ? 'add'
+            : 'remove';
+      unit = applyWargearChange(unit, view.id, option.id, action);
+    }
+  }
+  return unit;
+};
 
 describe('type actions over every real unit (random walks)', () => {
   it('keeps every invariant of the type layer for all units of factions-v3', () => {
     const coverage: Coverage = {
       units: 0,
+      oldSaveStarts: 0,
       steps: 0,
+      live: 0,
       refused: 0,
       accepted: 0,
       header: 0,
       item: 0,
       oneModel: 0,
+      multiSteps: 0,
+      variantSteps: 0,
+      itemAdds: 0,
+      itemRemoves: 0,
+      rehomed: 0,
+      searched: 0,
+      searchEligible: 0,
+      searchCandidates: 0,
+      searchTruncated: 0,
+      looseMisses: 0,
+      strictMisses: 0,
       skipped: [],
     };
     const failures: string[] = [];
@@ -110,60 +463,88 @@ describe('type actions over every real unit (random walks)', () => {
           const random = rng(hash(`${file}|${sheet.id}|${index}`));
           const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)];
           let unit = createArmyUnit(sheet);
+          if (random() < 0.5) {
+            unit = oldSaveState(sheet, random);
+            coverage.oldSaveStarts += 1;
+          }
           const min = getUnitMinModels(unit);
           const ceiling = getUnitModelCeiling(unit);
+          const types = getModelTypes(unit);
+          const typeIds = types.map((t) => t.id);
+          const multiIds = types.filter((t) => t.members.length >= 2).map((t) => t.id);
+          const manyMembers = types.some((t) => t.members.length >= 3);
+          const steps = manyMembers
+            ? STEPS_MANY
+            : multiIds.length > 0
+              ? STEPS_MULTI
+              : STEPS_PER_UNIT;
 
-          for (let step = 1; step <= STEPS_PER_UNIT; step += 1) {
-            const views = getUnitTypeView(unit);
-            const view = pick(views);
+          for (let step = 1; step <= steps; step += 1) {
+            const typeId =
+              multiIds.length > 0 && random() < MULTI_SHARE ? pick(multiIds) : pick(typeIds);
+            const view = getUnitTypeView(unit, typeId)[0];
+            const clicks = clicksOf(unit, view);
+            const live0 = clicks.filter((c) => c.flag);
+            const noHeader = live0.filter((c) => c.kind !== 'header');
+            const enabled = noHeader.length > 0 && random() < SKIP_HEADER ? noHeader : live0;
+            const live = enabled.length > 0 && random() < LIVE_SHARE;
+            const click = pick(live ? enabled : clicks);
             const before = unit;
             const beforeTotals = typeTotals(unit);
-            let kind: 'header' | 'item' | 'oneModel';
-            let flag: boolean;
-            let after: Unit;
-            let delta = 0;
-            let what = '';
-            let removedRequired = false;
-            const single = view.groups !== undefined;
-            const roll = random();
-            if (roll < 0.3 || (single && view.groups?.length === 0)) {
-              kind = 'header';
-              delta = random() < 0.5 ? 1 : -1;
-              flag = delta > 0 ? view.canIncrease : view.canDecrease;
-              after = applyTypeCountChange(unit, view.id, delta);
-            } else if (single) {
-              kind = 'oneModel';
-              const group = pick(view.groups ?? []);
-              const option = pick(group.options);
-              const action = pick(
-                group.kind === 'select'
-                  ? (['select', 'remove'] as const)
-                  : (['add', 'remove'] as const)
-              );
-              flag = action === 'remove' ? option.canRemove : option.canAdd;
-              removedRequired = action === 'remove';
-              what = `${action} ${option.id}`;
-              after = applyTypeWargearChange(unit, view.id, option.id, action);
-            } else if (view.items.length > 0) {
-              kind = 'item';
-              const item = pick(view.items);
-              const action = random() < 0.55 ? 'add' : 'remove';
-              flag = action === 'add' ? item.canAdd : item.canRemove;
-              what = `${action} ${item.key}`;
-              after = applyTypeItemChange(unit, view.id, item.key, action);
-            } else {
-              continue;
-            }
+            const beforeWarnings = getUnitWarnings(before);
+            const after = click.run();
             coverage.steps += 1;
-            coverage[kind] += 1;
+            if (view.memberIds.length >= 2) coverage.multiSteps += 1;
+            if (
+              view.memberIds.slice(1).filter((id) => (before.composition?.[id] ?? 0) > 0).length >=
+              2
+            ) {
+              coverage.variantSteps += 1;
+            }
+            if (live) coverage.live += 1;
+            coverage[click.kind] += 1;
             const changed = after !== before;
-            if (changed !== flag) fail(unit, step, `${kind}: flag ${flag} but changed ${changed}`);
+            if (changed !== click.flag) {
+              fail(unit, step, `${click.kind}: flag ${click.flag} but changed ${changed}`);
+            }
             if (!changed) {
               coverage.refused += 1;
+              const clicked = view.items.find((i) => i.key === click.itemKey);
+              if (
+                click.kind === 'item' &&
+                click.action === 'add' &&
+                view.memberIds.length <= 4 &&
+                (clicked?.itemClass === 'option' || clicked?.itemClass === 'label')
+              ) {
+                coverage.searchEligible += 1;
+                if (random() < SEARCH_SHARE) {
+                  const found = searchForMiss(unit, view.id, click.itemKey as string);
+                  coverage.searched += 1;
+                  coverage.searchCandidates += found.candidates;
+                  if (found.truncated) coverage.searchTruncated += 1;
+                  if (found.loose !== undefined) coverage.looseMisses += 1;
+                  if (found.strict !== undefined) {
+                    coverage.strictMisses += 1;
+                    fail(
+                      unit,
+                      step,
+                      `greedy miss: ${click.what} from ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)} is reachable at ${found.strict}`
+                    );
+                  }
+                }
+              }
               continue;
             }
             coverage.accepted += 1;
             unit = after;
+            if (click.kind === 'item')
+              coverage[click.action === 'add' ? 'itemAdds' : 'itemRemoves'] += 1;
+            if (click.kind === 'item' && click.action === 'add') {
+              const ids = Object.keys(unit.modelGroups ?? {}).filter(
+                (id) => JSON.stringify(unit.wargear?.[id]) !== JSON.stringify(before.wargear?.[id])
+              );
+              if (ids.length >= 2) coverage.rehomed += 1;
+            }
 
             // The stored state is still what the engine accepts.
             const normal = normalizeModelGroupComposition(unit, unit.composition);
@@ -186,52 +567,72 @@ describe('type actions over every real unit (random walks)', () => {
             }
 
             const afterTotals = typeTotals(unit);
-            if (kind !== 'header') {
+            if (click.kind !== 'header') {
               if (JSON.stringify(afterTotals) !== JSON.stringify(beforeTotals)) {
-                fail(unit, step, `${kind} changed a type total`);
+                fail(unit, step, `${click.kind} changed a type total`);
               }
               if (unit.totalPoints !== before.totalPoints) fail(unit, step, 'price changed');
             } else {
-              const types = Object.keys(beforeTotals);
-              types.forEach((id) => {
+              Object.keys(beforeTotals).forEach((id) => {
                 const d = afterTotals[id] - beforeTotals[id];
-                if (id === view.id ? d !== delta : d !== 0) {
+                if (id === view.id ? d !== click.delta : d !== 0) {
                   fail(unit, step, `header on ${view.id}: type ${id} changed by ${d}`);
                 }
               });
             }
 
-            // No new over-limit warning, by the per-group engine's own warnings.
-            const added = newOnes(getUnitWarnings(before), getUnitWarnings(unit));
-            const addedChoose = added.filter((w) => w.startsWith('Choose'));
-            const addedLimit = added.filter((w) => !w.startsWith('Choose'));
-            if (addedLimit.length > 0) fail(unit, step, `new warning ${addedLimit[0]}`);
-            if (addedChoose.length > 0) {
-              const grew = Object.keys(unit.composition ?? {}).filter(
-                (id) => (unit.composition?.[id] ?? 0) > (before.composition?.[id] ?? 0)
+            const afterWarnings = getUnitWarnings(unit);
+            if (click.kind === 'oneModel') {
+              // A one-model click is exactly today's checkbox on that group; cascades are warned.
+              const old = applyWargearChange(
+                before,
+                view.memberIds[0],
+                click.optionId as string,
+                click.action as 'add' | 'remove' | 'select'
               );
-              const needsChoice =
-                kind === 'header' &&
-                delta > 0 &&
-                grew.some((id) => !isPlainMember((unit.modelGroups ?? {})[id]));
-              if (!needsChoice && !(kind === 'oneModel' && removedRequired)) {
+              if (JSON.stringify(old.wargear) !== JSON.stringify(unit.wargear)) {
+                fail(unit, step, `one-model ${click.what} differs from changeWargear`);
+              }
+            } else {
+              // No limit newly violated or further violated, by the per-group engine's own warnings.
+              const worse = worsened(beforeWarnings, afterWarnings);
+              if (worse !== undefined) {
                 fail(
                   unit,
                   step,
-                  `new warning ${addedChoose[0]} [${kind} on ${view.id} ${view.kind} delta ${delta}] ${what} BEFORE ${JSON.stringify(before.composition)} ${JSON.stringify(before.wargear)} AFTER ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)}`
+                  `limit worse: ${worse} [${click.what} on ${view.id}] BEFORE ${JSON.stringify(before.composition)} ${JSON.stringify(before.wargear)} AFTER ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)}`
                 );
+              }
+              const addedChoose = newOnes(beforeWarnings, afterWarnings).filter((w) =>
+                w.startsWith('Choose')
+              );
+              if (addedChoose.length > 0) {
+                const grew = Object.keys(unit.composition ?? {}).filter(
+                  (id) => (unit.composition?.[id] ?? 0) > (before.composition?.[id] ?? 0)
+                );
+                const needsChoice =
+                  click.kind === 'header' &&
+                  click.delta > 0 &&
+                  grew.some((id) => !isPlainMember((unit.modelGroups ?? {})[id]));
+                if (!needsChoice) {
+                  fail(
+                    unit,
+                    step,
+                    `new warning ${addedChoose[0]} [${click.what} on ${view.id} ${view.kind}] BEFORE ${JSON.stringify(before.composition)} ${JSON.stringify(before.wargear)} AFTER ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)}`
+                  );
+                }
               }
             }
 
             // The type warnings are the same rules in other words.
-            const afterOld = getUnitWarnings(unit);
             const afterNew = getUnitTypeWarnings(unit);
-            const limitsOld = afterOld.filter((w) => !w.startsWith('Choose')).length;
+            const limitsOld = afterWarnings.filter((w) => !w.startsWith('Choose')).length;
             const limitsNew = afterNew.filter((w) => !w.startsWith('Choose')).length;
-            if (limitsOld !== limitsNew)
+            if (limitsOld !== limitsNew) {
               fail(unit, step, 'type warnings differ from unit warnings');
+            }
             if (
-              afterOld.some((w) => w.startsWith('Choose')) !==
+              afterWarnings.some((w) => w.startsWith('Choose')) !==
               afterNew.some((w) => w.startsWith('Choose'))
             ) {
               fail(unit, step, 'choose warnings differ');
@@ -245,6 +646,8 @@ describe('type actions over every real unit (random walks)', () => {
     expect(failures).toEqual([]);
     expect(coverage.units).toBe(1653);
     expect(coverage.skipped).toEqual([]);
-    expect(coverage.accepted).toBeGreaterThan(5000);
-  }, 300_000); // The 5 s default would be far too tight on a loaded machine. // Real-data test: 1,653 units x 25 steps, each with the whole view built before the click.
+    expect(coverage.accepted).toBeGreaterThan(15000);
+  }, 300_000);
+  // The 5 s default would be far too tight on a loaded machine: 1,653 units x 25 to 60 steps, each with
+  // a type view built before the click, plus the brute-force search on refused item "+".
 });
