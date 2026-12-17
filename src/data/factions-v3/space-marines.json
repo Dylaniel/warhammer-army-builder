@@ -143,7 +143,9 @@
         "wargearNames": {
           "twin-power-fist": "Twin power fist",
           "flamestorm-gauntlets": "Flamestorm Gauntlets"
-        }
+        },
+        "typeId": "aggressors",
+        "typeName": "Aggressors"
       },
       "aggressor-sergeant": {
         "id": "aggressor-sergeant",
@@ -240,7 +242,9 @@
         "wargearNames": {
           "twin-power-fist": "Twin power fist",
           "flamestorm-gauntlets": "Flamestorm Gauntlets"
-        }
+        },
+        "typeId": "aggressor-sergeant",
+        "typeName": "Aggressor Sergeant"
       }
     },
     "pointTiers": [
@@ -1793,7 +1797,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "bolt-rifle-close-combat-weapon": "Bolt Rifle & Close Combat Weapon"
-        }
+        },
+        "typeId": "ancient",
+        "typeName": "Ancient"
       }
     },
     "pointTiers": [
@@ -3399,7 +3405,9 @@
         ],
         "wargearNames": {
           "storm-bolter-and-melee-weapon": "Storm Bolter and Melee Weapon"
-        }
+        },
+        "typeId": "ancient-in-terminator-armor",
+        "typeName": "Ancient in Terminator Armor"
       }
     },
     "pointTiers": [
@@ -5183,7 +5191,9 @@
           "astartes-chainsword": "Astartes Chainsword",
           "twin-boltgun": "Twin boltgun",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "ancient-on-bike-legends",
+        "typeName": "Ancient on Bike [Legends]"
       }
     },
     "pointTiers": [
@@ -6684,7 +6694,9 @@
           "absolvor-bolt-pistol": "Absolvor bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "reductor-pistol": "Reductor Pistol"
-        }
+        },
+        "typeId": "apothecary",
+        "typeName": "Apothecary"
       }
     },
     "pointTiers": [
@@ -8169,7 +8181,9 @@
         "wargearNames": {
           "absolvor-bolt-pistol": "Absolvor bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "apothecary-biologis",
+        "typeName": "Apothecary Biologis"
       }
     },
     "pointTiers": [
@@ -9670,7 +9684,9 @@
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-pistol": "Bolt pistol",
           "twin-boltgun": "Twin boltgun"
-        }
+        },
+        "typeId": "apothecary-on-bike-legends",
+        "typeName": "Apothecary on Bike [Legends]"
       }
     },
     "pointTiers": [
@@ -9945,7 +9961,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "assault-intercessor-sergeant",
+        "typeName": "Assault Intercessor Sergeant"
       },
       "assault-intercessors": {
         "id": "assault-intercessors",
@@ -9969,7 +9987,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "assault-intercessors",
+        "typeName": "Assault Intercessors"
       }
     },
     "pointTiers": [
@@ -10228,7 +10248,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "assault-intercessor-sergeant",
+        "typeName": "Assault Intercessor Sergeant"
       },
       "assault-intercessors-with-jump-pack": {
         "id": "assault-intercessors-with-jump-pack",
@@ -10252,7 +10274,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "assault-intercessors",
+        "typeName": "Assault Intercessors"
       },
       "assault-intercessors-with-jump-pack-w-plasma-pistol": {
         "id": "assault-intercessors-with-jump-pack-w-plasma-pistol",
@@ -10290,7 +10314,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "assault-intercessors",
+        "typeName": "Assault Intercessors"
       }
     },
     "pointTiers": [
@@ -10855,7 +10881,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "assault-sergeant",
+        "typeName": "Assault Sergeant"
       },
       "assault-marine-w-eviscerator": {
         "id": "assault-marine-w-eviscerator",
@@ -10926,7 +10954,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "assault-marine",
+        "typeName": "Assault Marine"
       },
       "assault-marine-w-special-weapon": {
         "id": "assault-marine-w-special-weapon",
@@ -10997,7 +11027,9 @@
             "max": 1,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "assault-marine",
+        "typeName": "Assault Marine"
       },
       "assault-marine": {
         "id": "assault-marine",
@@ -11021,7 +11053,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "assault-marine",
+        "typeName": "Assault Marine"
       }
     },
     "pointTiers": [
@@ -11565,7 +11599,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "assault-sergeant",
+        "typeName": "Assault Sergeant"
       },
       "assault-marine-with-jump-pack-w-eviscerator": {
         "id": "assault-marine-with-jump-pack-w-eviscerator",
@@ -11636,7 +11672,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "assault-marine",
+        "typeName": "Assault Marine"
       },
       "assault-marine-with-jump-pack-w-special-weapon": {
         "id": "assault-marine-with-jump-pack-w-special-weapon",
@@ -11707,7 +11745,9 @@
             "max": 1,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "assault-marine",
+        "typeName": "Assault Marine"
       },
       "assault-marine-with-jump-pack": {
         "id": "assault-marine-with-jump-pack",
@@ -11731,7 +11771,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "assault-marine",
+        "typeName": "Assault Marine"
       }
     },
     "pointTiers": [
@@ -11891,7 +11933,9 @@
         ],
         "wargearNames": {
           "servitor-servo-arm": "Servitor Servo Arm"
-        }
+        },
+        "typeId": "astartes-servitor",
+        "typeName": "Astartes Servitor"
       },
       "astartes-servitor-w-heavy-weapon": {
         "id": "astartes-servitor-w-heavy-weapon",
@@ -11953,7 +11997,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "astartes-servitor",
+        "typeName": "Astartes Servitor"
       }
     },
     "pointTiers": [
@@ -12265,7 +12311,9 @@
           "twin-macro-accelerator-cannon": "Twin macro-accelerator cannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-astraeus-las-rippers": "Two Astraeus las-rippers"
-        }
+        },
+        "typeId": "astraeus",
+        "typeName": "Astraeus"
       }
     },
     "pointTiers": [
@@ -12432,7 +12480,9 @@
           "close-combat-weapon": "Close combat weapon",
           "twin-boltgun": "Twin boltgun",
           "heavy-bolter": "Heavy Bolter"
-        }
+        },
+        "typeId": "attack-bike",
+        "typeName": "Attack Bike"
       }
     },
     "pointTiers": [
@@ -12587,7 +12637,9 @@
           "armoured-feet": "Armoured Feet",
           "ballistus-lascannon": "Ballistus Lascannon",
           "ballistus-missile-launcher": "Ballistus Missile Launcher"
-        }
+        },
+        "typeId": "ballistus-dreadnought",
+        "typeName": "Ballistus Dreadnought"
       }
     },
     "pointTiers": [
@@ -12995,7 +13047,9 @@
           "close-combat-weapon": "Close combat weapon",
           "twin-boltgun": "Twin boltgun",
           "heavy-bolter": "Heavy Bolter"
-        }
+        },
+        "typeId": "attack-bike",
+        "typeName": "Attack Bike"
       },
       "biker-sergeant": {
         "id": "biker-sergeant",
@@ -13264,7 +13318,9 @@
           "close-combat-weapon": "Close combat weapon",
           "twin-boltgun": "Twin boltgun",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "biker-sergeant",
+        "typeName": "Biker Sergeant"
       },
       "space-marine-bikers-w-bolt-pistol": {
         "id": "space-marine-bikers-w-bolt-pistol",
@@ -13290,7 +13346,9 @@
           "bolt-pistol": "Bolt pistol",
           "twin-boltgun": "Twin boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "space-marine-bikers",
+        "typeName": "Space Marine Bikers"
       },
       "space-marine-bikers-w-astartes-chainsword": {
         "id": "space-marine-bikers-w-astartes-chainsword",
@@ -13316,7 +13374,9 @@
           "twin-boltgun": "Twin boltgun",
           "close-combat-weapon": "Close combat weapon",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "space-marine-bikers",
+        "typeName": "Space Marine Bikers"
       },
       "space-marine-bikers-w-special-weapon": {
         "id": "space-marine-bikers-w-special-weapon",
@@ -13410,7 +13470,9 @@
         "wargearNames": {
           "twin-boltgun": "Twin boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "space-marine-bikers",
+        "typeName": "Space Marine Bikers"
       }
     },
     "pointTiers": [
@@ -14913,7 +14975,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "bladeguard-ancient",
+        "typeName": "Bladeguard Ancient"
       }
     },
     "pointTiers": [
@@ -15053,7 +15117,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "master-crafted-power-weapon": "Master-crafted power weapon"
-        }
+        },
+        "typeId": "bladeguard-veterans",
+        "typeName": "Bladeguard Veterans"
       },
       "bladeguard-veteran-sergeant": {
         "id": "bladeguard-veteran-sergeant",
@@ -15122,7 +15188,9 @@
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted power weapon",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "bladeguard-veteran-sergeant",
+        "typeName": "Bladeguard Veteran Sergeant"
       }
     },
     "pointTiers": [
@@ -15371,7 +15439,9 @@
           "twin-icarus-ironhail-heavy-stubber": "Twin Icarus ironhail heavy stubber",
           "brutalis-fists-brutalis-bolt-rifles": "Brutalis Fists & Brutalis Bolt Rifles",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "brutalis-dreadnought",
+        "typeName": "Brutalis Dreadnought"
       }
     },
     "pointTiers": [
@@ -15499,7 +15569,9 @@
           "armoured-hull": "Armoured Hull",
           "firefury-missile-batteries": "Firefury Missile Batteries",
           "twin-magna-melta": "Twin Magna-Melta"
-        }
+        },
+        "typeId": "caestus-assault-ram-legends",
+        "typeName": "Caestus Assault Ram [Legends]"
       }
     },
     "pointTiers": [
@@ -17129,7 +17201,9 @@
         ],
         "wargearNames": {
           "bolt-pistol-master-crafted-bolter-melee-weapon": "Bolt Pistol, Master-crafted Bolter, Melee Weapon"
-        }
+        },
+        "typeId": "captain",
+        "typeName": "Captain"
       }
     },
     "pointTiers": [
@@ -18718,7 +18792,9 @@
         ],
         "wargearNames": {
           "master-crafted-heavy-bolt-rifle-and-master-crafted-power-weapon": "Master-crafted Heavy Bolt Rifle and Master-crafted Power Weapon"
-        }
+        },
+        "typeId": "captain-in-gravis-armour",
+        "typeName": "Captain in Gravis Armour"
       }
     },
     "pointTiers": [
@@ -20231,7 +20307,9 @@
           "bolt-pistol": "Bolt pistol",
           "instigator-bolt-carbine": "Instigator Bolt Carbine",
           "combat-knife": "Combat Knife"
-        }
+        },
+        "typeId": "captain-in-phobos-armour",
+        "typeName": "Captain in Phobos Armour"
       }
     },
     "pointTiers": [
@@ -21815,7 +21893,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "relic-weapon": "Relic Weapon"
-        }
+        },
+        "typeId": "captain-in-terminator-armour",
+        "typeName": "Captain in Terminator Armour"
       }
     },
     "pointTiers": [
@@ -23850,7 +23930,9 @@
           "twin-boltgun": "Twin boltgun",
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "captain-on-bike-legends",
+        "typeName": "Captain on Bike [Legends]"
       }
     },
     "pointTiers": [
@@ -25472,7 +25554,9 @@
         ],
         "wargearNames": {
           "melee-and-pistol": "Melee and Pistol"
-        }
+        },
+        "typeId": "captain",
+        "typeName": "Captain"
       }
     },
     "pointTiers": [
@@ -25625,7 +25709,9 @@
           "hunter-killer-missile": "Hunter-killer missile",
           "twin-assault-cannon": "Twin assault cannon",
           "tarsus-scorpii": "Tarsus Scorpii"
-        }
+        },
+        "typeId": "carab-culln-the-risen-legends",
+        "typeName": "Carab Culln the Risen [Legends]"
       }
     },
     "pointTiers": [
@@ -25808,7 +25894,9 @@
         "wargearNames": {
           "siege-drills": "Siege Drills",
           "centurion-bolters": "Centurion Bolters"
-        }
+        },
+        "typeId": "assault-centurion-sergeant",
+        "typeName": "Assault Centurion Sergeant"
       },
       "assault-centurion": {
         "id": "assault-centurion",
@@ -25890,7 +25978,9 @@
         "wargearNames": {
           "siege-drills": "Siege Drills",
           "centurion-bolters": "Centurion Bolters"
-        }
+        },
+        "typeId": "assault-centurion",
+        "typeName": "Assault Centurion"
       }
     },
     "pointTiers": [
@@ -26125,7 +26215,9 @@
           "centurion-fists": "Centurion Fists",
           "centurion-bolters": "Centurion Bolters",
           "grav-cannon": "Grav-cannon"
-        }
+        },
+        "typeId": "devastator-centurion-sergeant",
+        "typeName": "Devastator Centurion Sergeant"
       },
       "devastator-centurion": {
         "id": "devastator-centurion",
@@ -26226,7 +26318,9 @@
           "centurion-fists": "Centurion Fists",
           "centurion-bolters": "Centurion Bolters",
           "grav-cannon": "Grav-cannon"
-        }
+        },
+        "typeId": "devastator-centurion",
+        "typeName": "Devastator Centurion"
       }
     },
     "pointTiers": [
@@ -26481,7 +26575,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "cerberus-neutron-pulse-array": "Cerberus neutron pulse array"
-        }
+        },
+        "typeId": "cerberus-legends",
+        "typeName": "Cerberus [Legends]"
       }
     },
     "pointTiers": [
@@ -27883,7 +27979,9 @@
             "max": 2,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "champion-of-the-chapter-crucible",
+        "typeName": "Champion of the Chapter [Crucible]"
       }
     },
     "pointTiers": [
@@ -29372,7 +29470,9 @@
         "wargearNames": {
           "absolvor-bolt-pistol": "Absolvor bolt pistol",
           "crozius-arcanum": "Crozius arcanum"
-        }
+        },
+        "typeId": "chaplain",
+        "typeName": "Chaplain"
       }
     },
     "pointTiers": [
@@ -30902,7 +31002,9 @@
         "wargearNames": {
           "crozius-arcanum": "Crozius arcanum",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "chaplain-in-terminator-armour",
+        "typeName": "Chaplain in Terminator Armour"
       }
     },
     "pointTiers": [
@@ -32407,7 +32509,9 @@
           "absolvor-bolt-pistol": "Absolvor bolt pistol",
           "crozius-arcanum": "Crozius arcanum",
           "twin-bolt-rifle": "Twin bolt rifle"
-        }
+        },
+        "typeId": "chaplain-on-bike",
+        "typeName": "Chaplain on Bike"
       }
     },
     "pointTiers": [
@@ -32796,7 +32900,9 @@
         "wargearNames": {
           "armoured-feet": "Armoured feet",
           "dreadnought-combat-weapon-w-storm-bolter": "Dreadnought Combat Weapon w/ Storm Bolter"
-        }
+        },
+        "typeId": "chaplain-venerable-dreadnought-legends",
+        "typeName": "Chaplain Venerable Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -34569,7 +34675,9 @@
         ],
         "wargearNames": {
           "crozius-arcanum": "Crozius arcanum"
-        }
+        },
+        "typeId": "chaplain",
+        "typeName": "Chaplain"
       }
     },
     "pointTiers": [
@@ -35146,7 +35254,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "apothecary",
+        "typeName": "Apothecary"
       },
       "company-ancient": {
         "id": "company-ancient",
@@ -35283,7 +35393,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "company-ancient",
+        "typeName": "Company Ancient"
       },
       "company-champion": {
         "id": "company-champion",
@@ -35382,7 +35494,9 @@
         "wargearNames": {
           "champions-blade": "Champion's Blade",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "company-champion",
+        "typeName": "Company Champion"
       },
       "company-veterans": {
         "id": "company-veterans",
@@ -36000,7 +36114,9 @@
         "wargearNames": {
           "twin-lightning-claws": "Twin lightning claws",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "company-veterans",
+        "typeName": "Company Veterans"
       }
     },
     "pointTiers": [
@@ -37510,7 +37626,9 @@
           "bolt-pistol": "Bolt pistol",
           "twin-boltgun": "Twin boltgun",
           "master-crafted-power-weapon": "Master-crafted Power Weapon"
-        }
+        },
+        "typeId": "company-champion-on-bike-legends",
+        "typeName": "Company Champion on Bike [Legends]"
       }
     },
     "pointTiers": [
@@ -37668,7 +37786,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "bolt-rifle": "Bolt Rifle"
-        }
+        },
+        "typeId": "ancient",
+        "typeName": "Ancient"
       },
       "company-champion": {
         "id": "company-champion",
@@ -37692,7 +37812,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "master-crafted-power-weapon": "Master-crafted Power Weapon"
-        }
+        },
+        "typeId": "company-champion",
+        "typeName": "Company Champion"
       },
       "company-veteran-w-bolt-rifle": {
         "id": "company-veteran-w-bolt-rifle",
@@ -37718,7 +37840,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "master-crafted-bolt-rifle": "Master-crafted Bolt Rifle"
-        }
+        },
+        "typeId": "company-veteran",
+        "typeName": "Company Veteran"
       },
       "company-veteran-w-heavy-bolter": {
         "id": "company-veteran-w-heavy-bolter",
@@ -37744,7 +37868,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "master-crafted-heavy-bolter": "Master-crafted Heavy Bolter"
-        }
+        },
+        "typeId": "company-veteran",
+        "typeName": "Company Veteran"
       }
     },
     "pointTiers": [
@@ -38199,7 +38325,9 @@
           "twin-boltgun": "Twin boltgun",
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "veteran-biker-sergeant",
+        "typeName": "Veteran Biker Sergeant"
       },
       "veteran-bikers": {
         "id": "veteran-bikers",
@@ -38548,7 +38676,9 @@
           "twin-boltgun": "Twin boltgun",
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "veteran-bikers",
+        "typeName": "Veteran Bikers"
       }
     },
     "pointTiers": [
@@ -38689,7 +38819,9 @@
         ],
         "wargearNames": {
           "deathstorm-cannon-array": "Deathstorm cannon array"
-        }
+        },
+        "typeId": "deathstorm-drop-pod-legends",
+        "typeName": "Deathstorm Drop Pod [Legends]"
       }
     },
     "pointTiers": [
@@ -39076,7 +39208,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "plasma-destroyer": "Plasma Destroyer"
-        }
+        },
+        "typeId": "deimos-predator-legends",
+        "typeName": "Deimos Predator [Legends]"
       }
     },
     "pointTiers": [
@@ -39406,7 +39540,9 @@
           "armoured-feet": "Armoured feet",
           "twin-heavy-bolter": "Twin heavy bolter",
           "anvilus-autocannon-battery": "Anvilus autocannon battery"
-        }
+        },
+        "typeId": "deredeo-dreadnought-legends",
+        "typeName": "Deredeo Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -39594,7 +39730,9 @@
           "close-combat-weapon": "Close combat weapon",
           "castellan-launcher": "Castellan Launcher",
           "superfrag-rocket-launcher": "Superfrag Rocket Launcher"
-        }
+        },
+        "typeId": "desolation-marine",
+        "typeName": "Desolation Marine"
       },
       "desolation-sergeant": {
         "id": "desolation-sergeant",
@@ -39707,7 +39845,9 @@
           "close-combat-weapon": "Close combat weapon",
           "castellan-launcher": "Castellan Launcher",
           "superfrag-rocket-launcher": "Superfrag Rocket Launcher"
-        }
+        },
+        "typeId": "desolation-sergeant",
+        "typeName": "Desolation Sergeant"
       }
     },
     "pointTiers": [
@@ -40047,7 +40187,9 @@
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "devastator-marine",
+        "typeName": "Devastator Marine"
       },
       "devastator-marine-w-heavy-weapon": {
         "id": "devastator-marine-w-heavy-weapon",
@@ -40159,7 +40301,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "devastator-marine",
+        "typeName": "Devastator Marine"
       },
       "devastator-sergeant": {
         "id": "devastator-sergeant",
@@ -40388,7 +40532,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "devastator-sergeant",
+        "typeName": "Devastator Sergeant"
       }
     },
     "pointTiers": [
@@ -40701,7 +40847,9 @@
             "max": 1,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "dreadnought",
+        "typeName": "Dreadnought"
       }
     },
     "pointTiers": [
@@ -40767,7 +40915,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "dreadnought-drop-pod-legends",
+        "typeName": "Dreadnought Drop Pod [Legends]"
       }
     },
     "pointTiers": [
@@ -40845,7 +40995,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "drop-pod",
+        "typeName": "Drop Pod"
       }
     },
     "pointTiers": [
@@ -41039,7 +41191,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "bolt-sniper-rifle": "Bolt Sniper Rifle"
-        }
+        },
+        "typeId": "eliminator-sergeant",
+        "typeName": "Eliminator Sergeant"
       },
       "eliminator": {
         "id": "eliminator",
@@ -41098,7 +41252,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "bolt-sniper-rifle": "Bolt Sniper Rifle"
-        }
+        },
+        "typeId": "eliminator",
+        "typeName": "Eliminator"
       }
     },
     "pointTiers": [
@@ -41223,7 +41379,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "melta-rifle": "Melta rifle"
-        }
+        },
+        "typeId": "eradicator-sergeant",
+        "typeName": "Eradicator Sergeant"
       },
       "eradicator": {
         "id": "eradicator",
@@ -41249,7 +41407,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "melta-rifle": "Melta rifle"
-        }
+        },
+        "typeId": "eradicator",
+        "typeName": "Eradicator"
       },
       "eradicator-with-multi-melta": {
         "id": "eradicator-with-multi-melta",
@@ -41289,7 +41449,9 @@
               "value": 5
             }
           }
-        ]
+        ],
+        "typeId": "eradicator",
+        "typeName": "Eradicator"
       }
     },
     "pointTiers": [
@@ -41630,7 +41792,9 @@
           "twin-falchion-volcano-cannon": "Twin Falchion volcano cannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "falchion-legends",
+        "typeName": "Falchion [Legends]"
       }
     },
     "pointTiers": [
@@ -42075,7 +42239,9 @@
           "fellblade-accelerator-cannon": "Fellblade accelerator cannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "fellblade-legends",
+        "typeName": "Fellblade [Legends]"
       }
     },
     "pointTiers": [
@@ -42177,7 +42343,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "relic-thunder-hammer": "Relic Thunder Hammer"
-        }
+        },
+        "typeId": "ferren-areios-legends",
+        "typeName": "Ferren Areios [Legends]"
       }
     },
     "pointTiers": [
@@ -42406,7 +42574,9 @@
           "twin-avenger-bolt-cannon": "Twin avenger bolt cannon",
           "two-twin-autocannons": "Two twin autocannons",
           "two-twin-hellstrike-launchers": "Two twin hellstrike launchers"
-        }
+        },
+        "typeId": "fire-raptor-gunship-legends",
+        "typeName": "Fire Raptor Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -42578,7 +42748,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "twin-firestrike-las-talon": "Twin Firestrike Las-talon"
-        }
+        },
+        "typeId": "firestrike-servo-turret",
+        "typeName": "Firestrike Servo-Turret"
       }
     },
     "pointTiers": [
@@ -42831,7 +43003,9 @@
           "armoured-hull": "Armoured Hull",
           "lancer-laser-destroyer": "Lancer Laser Destroyer",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "gladiator-lancer",
+        "typeName": "Gladiator Lancer"
       }
     },
     "pointTiers": [
@@ -43040,7 +43214,9 @@
           "armoured-hull": "Armoured Hull",
           "tempest-bolter": "Tempest Bolter",
           "twin-heavy-onslaught-gatling-cannon": "Twin Heavy Onslaught Gatling Cannon"
-        }
+        },
+        "typeId": "gladiator-reaper",
+        "typeName": "Gladiator Reaper"
       }
     },
     "pointTiers": [
@@ -43248,7 +43424,9 @@
           "armoured-hull": "Armoured Hull",
           "multi-melta": "Multi-melta",
           "twin-las-talon": "Twin Las-talon"
-        }
+        },
+        "typeId": "gladiator-valiant",
+        "typeName": "Gladiator Valiant"
       }
     },
     "pointTiers": [
@@ -43414,7 +43592,9 @@
         ],
         "wargearNames": {
           "hammerfall-missile-launcher": "Hammerfall Missile Launcher"
-        }
+        },
+        "typeId": "hammerfall-bunker",
+        "typeName": "Hammerfall Bunker"
       }
     },
     "pointTiers": [
@@ -43539,7 +43719,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "heavy-bolt-rifle": "Heavy Bolt Rifle"
-        }
+        },
+        "typeId": "heavy-intercessors",
+        "typeName": "Heavy Intercessors"
       },
       "heavy-intercessor-sergeant": {
         "id": "heavy-intercessor-sergeant",
@@ -43565,7 +43747,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "heavy-bolt-rifle": "Heavy Bolt Rifle"
-        }
+        },
+        "typeId": "heavy-intercessor-sergeant",
+        "typeName": "Heavy Intercessor Sergeant"
       },
       "heavy-intercessor-w-heavy-bolter": {
         "id": "heavy-intercessor-w-heavy-bolter",
@@ -43605,7 +43789,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "heavy-intercessors",
+        "typeName": "Heavy Intercessors"
       }
     },
     "pointTiers": [
@@ -43795,7 +43981,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-incinerator": "Plasma Incinerator"
-        }
+        },
+        "typeId": "hellblaster-sergeant",
+        "typeName": "Hellblaster Sergeant"
       },
       "hellblaster": {
         "id": "hellblaster",
@@ -43821,7 +44009,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "plasma-incinerator": "Plasma Incinerator"
-        }
+        },
+        "typeId": "hellblaster",
+        "typeName": "Hellblaster"
       }
     },
     "pointTiers": [
@@ -44027,7 +44217,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "skyspear-missile-launcher": "Skyspear Missile Launcher"
-        }
+        },
+        "typeId": "hunter-legends",
+        "typeName": "Hunter [Legends]"
       }
     },
     "pointTiers": [
@@ -45532,7 +45724,9 @@
           "close-combat-weapon": "Close combat weapon",
           "disintegration-combi-gun": "Disintegration Combi-gun",
           "disintegration-pistol": "Disintegration Pistol"
-        }
+        },
+        "typeId": "imperial-space-marine-legends",
+        "typeName": "Imperial Space Marine [Legends]"
       }
     },
     "pointTiers": [
@@ -45851,7 +46045,9 @@
         ],
         "wargearNames": {
           "armoured-hull": "Armoured Hull"
-        }
+        },
+        "typeId": "impulsor",
+        "typeName": "Impulsor"
       }
     },
     "pointTiers": [
@@ -46056,7 +46252,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "assault-bolters": "Assault Bolters"
-        }
+        },
+        "typeId": "inceptor-sergeant",
+        "typeName": "Inceptor Sergeant"
       },
       "inceptor": {
         "id": "inceptor",
@@ -46113,7 +46311,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "assault-bolters": "Assault Bolters"
-        }
+        },
+        "typeId": "inceptor",
+        "typeName": "Inceptor"
       }
     },
     "pointTiers": [
@@ -46240,7 +46440,9 @@
           "bolt-pistol": "Bolt pistol",
           "occulus-bolt-carbine": "Occulus Bolt Carbine",
           "paired-combat-blades": "Paired Combat Blades"
-        }
+        },
+        "typeId": "incursor-sergeant",
+        "typeName": "Incursor Sergeant"
       },
       "incursor": {
         "id": "incursor",
@@ -46266,7 +46468,9 @@
           "bolt-pistol": "Bolt pistol",
           "occulus-bolt-carbine": "Occulus Bolt Carbine",
           "paired-combat-blades": "Paired Combat Blades"
-        }
+        },
+        "typeId": "incursor",
+        "typeName": "Incursor"
       }
     },
     "pointTiers": [
@@ -46382,7 +46586,9 @@
           "pyreblaster": "Pyreblaster",
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "infernus-marines",
+        "typeName": "Infernus Marines"
       },
       "infernus-sergeant": {
         "id": "infernus-sergeant",
@@ -46408,7 +46614,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "pyreblaster": "Pyreblaster"
-        }
+        },
+        "typeId": "infernus-sergeant",
+        "typeName": "Infernus Sergeant"
       }
     },
     "pointTiers": [
@@ -46536,7 +46744,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "marksman-bolt-carbine": "Marksman Bolt Carbine"
-        }
+        },
+        "typeId": "infiltrator",
+        "typeName": "Infiltrator"
       },
       "infiltrator-sergeant": {
         "id": "infiltrator-sergeant",
@@ -46562,7 +46772,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "marksman-bolt-carbine": "Marksman Bolt Carbine"
-        }
+        },
+        "typeId": "infiltrator-sergeant",
+        "typeName": "Infiltrator Sergeant"
       }
     },
     "pointTiers": [
@@ -46968,7 +47180,9 @@
           "bolt-pistol": "Bolt pistol",
           "bolt-rifle": "Bolt Rifle",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "intercessor-sergeant",
+        "typeName": "Intercessor Sergeant"
       },
       "intercessor": {
         "id": "intercessor",
@@ -47022,7 +47236,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "intercessor",
+        "typeName": "Intercessor"
       },
       "intercessor-w-grenade-launcher": {
         "id": "intercessor-w-grenade-launcher",
@@ -47064,7 +47280,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "intercessor",
+        "typeName": "Intercessor"
       }
     },
     "pointTiers": [
@@ -47245,7 +47463,9 @@
           "twin-bolt-rifle": "Twin bolt rifle",
           "close-combat-weapon": "Close combat weapon",
           "onslaught-gatling-cannon": "Onslaught gatling cannon"
-        }
+        },
+        "typeId": "invader-atv",
+        "typeName": "Invader ATV"
       }
     },
     "pointTiers": [
@@ -47445,7 +47665,9 @@
           "twin-ironhail-heavy-stubber": "Twin Ironhail Heavy Stubber",
           "invictor-fist": "Invictor Fist",
           "incendium-cannon": "Incendium Cannon"
-        }
+        },
+        "typeId": "invictor-tactical-warsuit",
+        "typeName": "Invictor Tactical Warsuit"
       }
     },
     "pointTiers": [
@@ -47763,7 +47985,9 @@
           "dreadnought-combat-weapon-w-storm-bolter": "Dreadnought Combat Weapon w/ Storm Bolter",
           "meltagun": "Meltagun",
           "seismic-hammer": "Seismic Hammer"
-        }
+        },
+        "typeId": "ironclad-dreadnought-legends",
+        "typeName": "Ironclad Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -48008,7 +48232,9 @@
           "close-combat-weapon": "Close combat weapon",
           "heavy-bolter": "Heavy bolter",
           "javelin-missile-launcher": "Javelin missile launcher"
-        }
+        },
+        "typeId": "javelin-attack-speeder-legends",
+        "typeName": "Javelin Attack Speeder [Legends]"
       }
     },
     "pointTiers": [
@@ -49500,7 +49726,9 @@
         "wargearNames": {
           "absolvor-bolt-pistol": "Absolvor bolt pistol",
           "executioner-relic-blade": "Executioner Relic Blade"
-        }
+        },
+        "typeId": "judiciar",
+        "typeName": "Judiciar"
       }
     },
     "pointTiers": [
@@ -50054,7 +50282,9 @@
           "autocannon": "Autocannon",
           "two-heavy-bolters": "Two heavy bolters",
           "kratos-battlecannon": "Kratos battlecannon"
-        }
+        },
+        "typeId": "kratos-legends",
+        "typeName": "Kratos [Legends]"
       }
     },
     "pointTiers": [
@@ -50297,7 +50527,9 @@
           "armoured-tracks": "Armoured Tracks",
           "twin-heavy-bolter": "Twin heavy bolter",
           "godhammer-lascannon": "Godhammer Lascannon"
-        }
+        },
+        "typeId": "land-raider",
+        "typeName": "Land Raider"
       }
     },
     "pointTiers": [
@@ -50644,7 +50876,9 @@
           "armoured-tracks": "Armoured tracks",
           "quad-launcher": "Quad launcher",
           "two-twin-volkite-culverins": "Two twin volkite culverins"
-        }
+        },
+        "typeId": "land-raider-achilles-legends",
+        "typeName": "Land Raider Achilles [Legends]"
       }
     },
     "pointTiers": [
@@ -50886,7 +51120,9 @@
           "armoured-tracks": "Armoured Tracks",
           "hurricane-bolter": "Hurricane Bolter",
           "twin-assault-cannon": "Twin assault cannon"
-        }
+        },
+        "typeId": "land-raider-crusader",
+        "typeName": "Land Raider Crusader"
       }
     },
     "pointTiers": [
@@ -51166,7 +51402,9 @@
           "armoured-tracks": "Armoured Tracks",
           "godhammer-lascannons": "Godhammer Lascannons",
           "grav-cannon": "Grav-cannon"
-        }
+        },
+        "typeId": "land-raider-excelsior-legends",
+        "typeName": "Land Raider Excelsior [Legends]"
       }
     },
     "pointTiers": [
@@ -51380,7 +51618,9 @@
           "armoured-tracks": "Armoured Tracks",
           "godhammer-lascannons": "Godhammer Lascannons",
           "helios-launcher": "Helios Launcher"
-        }
+        },
+        "typeId": "land-raider-helios-legends",
+        "typeName": "Land Raider Helios [Legends]"
       }
     },
     "pointTiers": [
@@ -51597,7 +51837,9 @@
           "armoured-tracks": "Armoured Tracks",
           "multi-melta": "Multi-melta",
           "quad-heavy-bolter": "Quad Heavy Bolter"
-        }
+        },
+        "typeId": "land-raider-prometheus-legends",
+        "typeName": "Land Raider Prometheus [Legends]"
       }
     },
     "pointTiers": [
@@ -51883,7 +52125,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "twin-lascannon": "Twin lascannon"
-        }
+        },
+        "typeId": "land-raider-proteus-legends",
+        "typeName": "Land Raider Proteus [Legends]"
       }
     },
     "pointTiers": [
@@ -52128,7 +52372,9 @@
           "armoured-tracks": "Armoured Tracks",
           "twin-assault-cannon": "Twin assault cannon",
           "flamestorm-cannon": "Flamestorm Cannon"
-        }
+        },
+        "typeId": "land-raider-redeemer",
+        "typeName": "Land Raider Redeemer"
       }
     },
     "pointTiers": [
@@ -52275,7 +52521,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "heavy-bolter": "Heavy Bolter"
-        }
+        },
+        "typeId": "land-speeder-legends",
+        "typeName": "Land Speeder [Legends]"
       }
     },
     "pointTiers": [
@@ -52391,7 +52639,9 @@
           "heavy-bolter": "Heavy Bolter",
           "close-combat-weapon": "Close combat weapon",
           "cerberus-launcher": "Cerberus Launcher"
-        }
+        },
+        "typeId": "land-speeder-storm-legends",
+        "typeName": "Land Speeder Storm [Legends]"
       }
     },
     "pointTiers": [
@@ -52519,7 +52769,9 @@
           "assault-cannon": "Assault Cannon",
           "armoured-hull": "Armoured Hull",
           "tempest-salvo-launcher": "Tempest Salvo Launcher"
-        }
+        },
+        "typeId": "land-speeder-tempest-legends",
+        "typeName": "Land Speeder Tempest [Legends]"
       }
     },
     "pointTiers": [
@@ -52726,7 +52978,9 @@
           "close-combat-weapon": "Close combat weapon",
           "heavy-bolter": "Heavy Bolter",
           "assault-cannon": "Assault Cannon"
-        }
+        },
+        "typeId": "land-speeder-tornado-legends",
+        "typeName": "Land Speeder Tornado [Legends]"
       }
     },
     "pointTiers": [
@@ -52901,7 +53155,9 @@
           "close-combat-weapon": "Close combat weapon",
           "typhoon-missile-launcher": "Typhoon missile launcher",
           "heavy-bolter": "Heavy Bolter"
-        }
+        },
+        "typeId": "land-speeder-typhoon-legends",
+        "typeName": "Land Speeder Typhoon [Legends]"
       }
     },
     "pointTiers": [
@@ -53213,7 +53469,9 @@
           "armoured-feet": "Armoured feet",
           "grav-flux-bombard": "Grav-flux bombard",
           "two-heavy-flamers": "Two heavy flamers"
-        }
+        },
+        "typeId": "leviathan-dreadnought-legends",
+        "typeName": "Leviathan Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -54728,7 +54986,9 @@
           "bolt-pistol": "Bolt pistol",
           "force-weapon": "Force weapon",
           "smite": "Smite"
-        }
+        },
+        "typeId": "librarian",
+        "typeName": "Librarian"
       }
     },
     "pointTiers": [
@@ -56247,7 +56507,9 @@
           "bolt-pistol": "Bolt pistol",
           "force-weapon": "Force weapon",
           "smite": "Smite"
-        }
+        },
+        "typeId": "librarian-in-phobos-armour",
+        "typeName": "Librarian in Phobos Armour"
       }
     },
     "pointTiers": [
@@ -57819,7 +58081,9 @@
           "force-weapon": "Force weapon",
           "smite": "Smite",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "librarian-in-terminator-armour",
+        "typeName": "Librarian in Terminator Armour"
       }
     },
     "pointTiers": [
@@ -59529,7 +59793,9 @@
           "force-weapon": "Force weapon",
           "smite": "Smite",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "librarian-on-bike-legends",
+        "typeName": "Librarian on Bike [Legends]"
       }
     },
     "pointTiers": [
@@ -61295,7 +61561,9 @@
           "force-weapon": "Force weapon",
           "smite": "Smite",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "librarian",
+        "typeName": "Librarian"
       }
     },
     "pointTiers": [
@@ -62693,7 +62961,9 @@
             "max": 2,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "librarius-adept-crucible",
+        "typeName": "Librarius Adept [Crucible]"
       }
     },
     "pointTiers": [
@@ -64307,7 +64577,9 @@
         ],
         "wargearNames": {
           "pistol-master-crafted-bolter-melee-weapon": "Pistol, Master-crafted Bolter & Melee Weapon"
-        }
+        },
+        "typeId": "lieutenant",
+        "typeName": "Lieutenant"
       }
     },
     "pointTiers": [
@@ -65820,7 +66092,9 @@
           "bolt-pistol": "Bolt pistol",
           "master-crafted-scoped-bolt-carbine": "Master-crafted Scoped Bolt Carbine",
           "paired-combat-blades": "Paired Combat Blades"
-        }
+        },
+        "typeId": "lieutenant-in-phobos-armour",
+        "typeName": "Lieutenant in Phobos Armour"
       }
     },
     "pointTiers": [
@@ -67312,7 +67586,9 @@
         "wargearNames": {
           "combat-knife": "Combat Knife",
           "master-crafted-special-issue-bolt-pistol": "Master-crafted Special Issue Bolt Pistol"
-        }
+        },
+        "typeId": "lieutenant-in-reiver-armour",
+        "typeName": "Lieutenant in Reiver Armour"
       }
     },
     "pointTiers": [
@@ -68818,7 +69094,9 @@
         "wargearNames": {
           "combi-weapon": "Combi-weapon",
           "paired-combat-blades": "Paired Combat Blades"
-        }
+        },
+        "typeId": "lieutenant",
+        "typeName": "Lieutenant"
       }
     },
     "pointTiers": [
@@ -69107,7 +69385,9 @@
           "skyreaper-battery": "Skyreaper battery",
           "two-heavy-flamers": "Two heavy flamers",
           "two-lascannons": "Two lascannons"
-        }
+        },
+        "typeId": "mastodon-legends",
+        "typeName": "Mastodon [Legends]"
       }
     },
     "pointTiers": [
@@ -69464,7 +69744,9 @@
         "wargearNames": {
           "armoured-feet": "Armoured Feet",
           "2-twin-heavy-bolters": "2 Twin Heavy Bolters"
-        }
+        },
+        "typeId": "mortis-dreadnought-legends",
+        "typeName": "Mortis Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -69665,7 +69947,9 @@
           "twin-bolt-rifle": "Twin bolt rifle",
           "close-combat-weapon": "Close combat weapon",
           "onslaught-gatling-cannon": "Onslaught gatling cannon"
-        }
+        },
+        "typeId": "invader-atv",
+        "typeName": "Invader ATV"
       },
       "outrider": {
         "id": "outrider",
@@ -69691,7 +69975,9 @@
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "twin-bolt-rifle": "Twin bolt rifle"
-        }
+        },
+        "typeId": "outrider",
+        "typeName": "Outrider"
       },
       "outrider-sergeant": {
         "id": "outrider-sergeant",
@@ -69717,7 +70003,9 @@
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "twin-bolt-rifle": "Twin bolt rifle"
-        }
+        },
+        "typeId": "outrider-sergeant",
+        "typeName": "Outrider Sergeant"
       }
     },
     "pointTiers": [
@@ -69974,7 +70262,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "predator-twin-lascannon": "Predator Twin Lascannon"
-        }
+        },
+        "typeId": "predator-annihilator",
+        "typeName": "Predator Annihilator"
       }
     },
     "pointTiers": [
@@ -70221,7 +70511,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "predator-autocannon": "Predator Autocannon"
-        }
+        },
+        "typeId": "predator-destructor",
+        "typeName": "Predator Destructor"
       }
     },
     "pointTiers": [
@@ -71708,7 +72000,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "master-crafted-power-weapon": "Master-crafted Power Weapon"
-        }
+        },
+        "typeId": "primaris-company-champion-legends",
+        "typeName": "Primaris Company Champion [Legends]"
       }
     },
     "pointTiers": [
@@ -71935,7 +72229,9 @@
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon",
           "quad-heavy-bolter": "Quad heavy bolter"
-        }
+        },
+        "typeId": "rapier-carrier-legends",
+        "typeName": "Rapier Carrier [Legends]"
       }
     },
     "pointTiers": [
@@ -72176,7 +72472,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "razorback",
+        "typeName": "Razorback"
       }
     },
     "pointTiers": [
@@ -72488,7 +72786,9 @@
           "heavy-onslaught-gatling-cannon": "Heavy Onslaught Gatling Cannon",
           "heavy-flamer": "Heavy Flamer",
           "twin-fragstorm-grenade-launcher": "Twin Fragstorm Grenade Launcher"
-        }
+        },
+        "typeId": "redemptor-dreadnought",
+        "typeName": "Redemptor Dreadnought"
       }
     },
     "pointTiers": [
@@ -72658,7 +72958,9 @@
         "wargearNames": {
           "special-issue-bolt-pistol": "Special Issue Bolt Pistol",
           "combat-knife": "Combat Knife"
-        }
+        },
+        "typeId": "reivers",
+        "typeName": "Reivers"
       },
       "reiver-sergeant": {
         "id": "reiver-sergeant",
@@ -72682,7 +72984,9 @@
         "wargearNames": {
           "combat-knife": "Combat Knife",
           "special-issue-bolt-pistol": "Special Issue Bolt Pistol"
-        }
+        },
+        "typeId": "reiver-sergeant",
+        "typeName": "Reiver Sergeant"
       }
     },
     "pointTiers": [
@@ -73218,7 +73522,9 @@
         "wargearNames": {
           "armoured-feet": "Armoured feet",
           "heavy-plasma-cannon": "Heavy plasma cannon"
-        }
+        },
+        "typeId": "relic-contemptor-dreadnought-legends",
+        "typeName": "Relic Contemptor Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -73514,7 +73820,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "relic-razorback-legends",
+        "typeName": "Relic Razorback [Legends]"
       }
     },
     "pointTiers": [
@@ -73807,7 +74115,9 @@
         ],
         "wargearNames": {
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "relic-terminator-sergeant",
+        "typeName": "Relic Terminator Sergeant"
       },
       "relic-terminator-w-power-fist": {
         "id": "relic-terminator-w-power-fist",
@@ -73831,7 +74141,9 @@
         "wargearNames": {
           "power-fist": "Power fist",
           "combi-bolter": "Combi-bolter"
-        }
+        },
+        "typeId": "relic-terminator",
+        "typeName": "Relic Terminator"
       },
       "relic-terminator-w-twin-lightning-claws": {
         "id": "relic-terminator-w-twin-lightning-claws",
@@ -73853,7 +74165,9 @@
         ],
         "wargearNames": {
           "twin-lightning-claws": "Twin lightning claws"
-        }
+        },
+        "typeId": "relic-terminator",
+        "typeName": "Relic Terminator"
       },
       "relic-terminator-w-power-weapon": {
         "id": "relic-terminator-w-power-weapon",
@@ -73877,7 +74191,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "relic-terminator",
+        "typeName": "Relic Terminator"
       },
       "relic-terminator-w-chain-fist": {
         "id": "relic-terminator-w-chain-fist",
@@ -73901,7 +74217,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "chainfist": "Chainfist"
-        }
+        },
+        "typeId": "relic-terminator",
+        "typeName": "Relic Terminator"
       },
       "relic-terminator-w-heavy-weapon": {
         "id": "relic-terminator-w-heavy-weapon",
@@ -74007,7 +74325,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "relic-terminator",
+        "typeName": "Relic Terminator"
       }
     },
     "pointTiers": [
@@ -74297,7 +74617,9 @@
           "repulsor-defensive-array": "Repulsor Defensive Array",
           "twin-heavy-bolter": "Twin heavy bolter",
           "heavy-onslaught-gatling-cannon": "Heavy Onslaught Gatling Cannon"
-        }
+        },
+        "typeId": "repulsor",
+        "typeName": "Repulsor"
       }
     },
     "pointTiers": [
@@ -74617,7 +74939,9 @@
           "twin-icarus-ironhail-heavy-stubber": "Twin Icarus ironhail heavy stubber",
           "repulsor-executioner-defensive-array": "Repulsor Executioner Defensive Array",
           "macro-plasma-incinerator": "Macro Plasma Incinerator"
-        }
+        },
+        "typeId": "repulsor-executioner",
+        "typeName": "Repulsor Executioner"
       }
     },
     "pointTiers": [
@@ -74789,7 +75113,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "rhino",
+        "typeName": "Rhino"
       }
     },
     "pointTiers": [
@@ -74978,7 +75304,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "twin-plasma-gun": "Twin Plasma Gun"
-        }
+        },
+        "typeId": "rhino-primaris-legends",
+        "typeName": "Rhino Primaris [Legends]"
       }
     },
     "pointTiers": [
@@ -75296,7 +75624,9 @@
           "combat-knife": "Combat Knife",
           "astartes-shotgun": "Astartes Shotgun",
           "astartes-grenade-launcher": "Astartes grenade launcher"
-        }
+        },
+        "typeId": "scout-biker",
+        "typeName": "Scout Biker"
       },
       "scout-biker-w-twin-boltgun": {
         "id": "scout-biker-w-twin-boltgun",
@@ -75322,7 +75652,9 @@
           "twin-boltgun": "Twin boltgun",
           "astartes-shotgun": "Astartes Shotgun",
           "combat-knife": "Combat Knife"
-        }
+        },
+        "typeId": "scout-biker",
+        "typeName": "Scout Biker"
       },
       "scout-biker-sergeant": {
         "id": "scout-biker-sergeant",
@@ -75623,7 +75955,9 @@
           "astartes-shotgun": "Astartes Shotgun",
           "twin-boltgun": "Twin boltgun",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "scout-biker-sergeant",
+        "typeName": "Scout Biker Sergeant"
       }
     },
     "pointTiers": [
@@ -75779,7 +76113,9 @@
           "scout-sniper-rifle": "Scout Sniper Rifle",
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "scout-sniper-sergeant",
+        "typeName": "Scout Sniper Sergeant"
       },
       "scout-snipers": {
         "id": "scout-snipers",
@@ -75822,7 +76158,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "scout-snipers",
+        "typeName": "Scout Snipers"
       },
       "scout-sniper-w-missile-launcher": {
         "id": "scout-sniper-w-missile-launcher",
@@ -75848,7 +76186,9 @@
           "missile-launcher": "Missile Launcher",
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "scout-snipers",
+        "typeName": "Scout Snipers"
       }
     },
     "pointTiers": [
@@ -76076,7 +76416,9 @@
             "op": "set",
             "value": 0
           }
-        ]
+        ],
+        "typeId": "scouts",
+        "typeName": "Scouts"
       },
       "scout-sergeant": {
         "id": "scout-sergeant",
@@ -76161,7 +76503,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "scout-sergeant",
+        "typeName": "Scout Sergeant"
       },
       "scouts-w-astartes-shotgun": {
         "id": "scouts-w-astartes-shotgun",
@@ -76187,7 +76531,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "astartes-shotgun": "Astartes Shotgun"
-        }
+        },
+        "typeId": "scouts",
+        "typeName": "Scouts"
       },
       "scouts-w-combat-knife": {
         "id": "scouts-w-combat-knife",
@@ -76213,7 +76559,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "combat-knife": "Combat Knife"
-        }
+        },
+        "typeId": "scouts",
+        "typeName": "Scouts"
       },
       "scout-w-heavy-weapon": {
         "id": "scout-w-heavy-weapon",
@@ -76279,7 +76627,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "scouts",
+        "typeName": "Scouts"
       },
       "scout-w-scout-sniper-rifle": {
         "id": "scout-w-scout-sniper-rifle",
@@ -76319,7 +76669,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "scouts",
+        "typeName": "Scouts"
       }
     },
     "pointTiers": [
@@ -76554,7 +76906,9 @@
           "heavy-bolter": "Heavy bolter",
           "arcus-multi-launcher": "Arcus multi-launcher",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-arcus-legends",
+        "typeName": "Sicaran Arcus [Legends]"
       }
     },
     "pointTiers": [
@@ -76773,7 +77127,9 @@
           "heavy-bolter": "Heavy bolter",
           "herakles-pattern-autocannon": "Herakles-pattern autocannon",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-battle-tank-legends",
+        "typeName": "Sicaran Battle Tank [Legends]"
       }
     },
     "pointTiers": [
@@ -77004,7 +77360,9 @@
           "heavy-bolter": "Heavy bolter",
           "omega-plasma-array": "Omega plasma array",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-omega-legends",
+        "typeName": "Sicaran Omega [Legends]"
       }
     },
     "pointTiers": [
@@ -77223,7 +77581,9 @@
           "heavy-bolter": "Heavy bolter",
           "punisher-rotary-cannon": "Punisher rotary cannon",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-punisher-legends",
+        "typeName": "Sicaran Punisher [Legends]"
       }
     },
     "pointTiers": [
@@ -77442,7 +77802,9 @@
           "heavy-bolter": "Heavy bolter",
           "venator-neutron-laser": "Venator neutron laser",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-venator-legends",
+        "typeName": "Sicaran Venator [Legends]"
       }
     },
     "pointTiers": [
@@ -77579,7 +77941,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "hellstrike-missile-battery": "Hellstrike missile battery"
-        }
+        },
+        "typeId": "sokar-pattern-stormbird-legends",
+        "typeName": "Sokar-pattern Stormbird [Legends]"
       }
     },
     "pointTiers": [
@@ -77893,7 +78257,9 @@
           "armoured-tracks": "Armoured tracks",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "spartan-legends",
+        "typeName": "Spartan [Legends]"
       }
     },
     "pointTiers": [
@@ -78089,7 +78455,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "icarus-stormcannon": "Icarus Stormcannon"
-        }
+        },
+        "typeId": "stalker-legends",
+        "typeName": "Stalker [Legends]"
       }
     },
     "pointTiers": [
@@ -78279,7 +78647,9 @@
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "sternguard-bolt-rifle": "Sternguard Bolt Rifle",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sternguard-veteran",
+        "typeName": "Sternguard Veteran"
       },
       "sternguard-veteran-sergeant": {
         "id": "sternguard-veteran-sergeant",
@@ -78395,7 +78765,9 @@
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "close-combat-weapon": "Close combat weapon",
           "sternguard-bolt-rifle": "Sternguard Bolt Rifle"
-        }
+        },
+        "typeId": "sternguard-veteran-sergeant",
+        "typeName": "Sternguard Veteran Sergeant"
       },
       "sternguard-veteran-w-special-weapon": {
         "id": "sternguard-veteran-w-special-weapon",
@@ -78461,7 +78833,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "sternguard-veteran",
+        "typeName": "Sternguard Veteran"
       },
       "sternguard-veteran-w-combi-weapon": {
         "id": "sternguard-veteran-w-combi-weapon",
@@ -78487,7 +78861,9 @@
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "combi-weapon": "Combi-weapon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sternguard-veteran",
+        "typeName": "Sternguard Veteran"
       }
     },
     "pointTiers": [
@@ -78767,7 +79143,9 @@
           "vengeance-launcher": "Vengeance launcher",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-twin-hellstrike-launchers": "Two twin hellstrike launchers"
-        }
+        },
+        "typeId": "storm-eagle-gunship-legends",
+        "typeName": "Storm Eagle Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -78900,7 +79278,9 @@
           "onslaught-gatling-cannon": "Onslaught gatling cannon",
           "twin-ironhail-heavy-stubber": "Twin Ironhail Heavy Stubber",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "storm-speeder-hailstrike",
+        "typeName": "Storm Speeder Hailstrike"
       }
     },
     "pointTiers": [
@@ -79028,7 +79408,9 @@
           "hammerstrike-missile-launcher": "Hammerstrike Missile Launcher",
           "krakstorm-grenade-launcher": "Krakstorm Grenade Launcher",
           "melta-destroyer": "Melta Destroyer"
-        }
+        },
+        "typeId": "storm-speeder-hammerstrike",
+        "typeName": "Storm Speeder Hammerstrike"
       }
     },
     "pointTiers": [
@@ -79157,7 +79539,9 @@
           "stormfury-missiles": "Stormfury Missiles",
           "thunderstrike-las-talon": "Thunderstrike Las-talon",
           "twin-icarus-rocket-pod": "Twin Icarus Rocket Pod"
-        }
+        },
+        "typeId": "storm-speeder-thunderstrike",
+        "typeName": "Storm Speeder Thunderstrike"
       }
     },
     "pointTiers": [
@@ -79414,7 +79798,9 @@
           "twin-assault-cannon": "Twin assault cannon",
           "las-talon": "Las-talon",
           "skyhammer-missile-launcher": "Skyhammer Missile Launcher"
-        }
+        },
+        "typeId": "stormhawk-interceptor",
+        "typeName": "Stormhawk Interceptor"
       }
     },
     "pointTiers": [
@@ -79756,7 +80142,9 @@
           "stormstrike-missiles": "Stormstrike Missiles",
           "twin-assault-cannon": "Twin assault cannon",
           "typhoon-missile-launcher": "Typhoon missile launcher"
-        }
+        },
+        "typeId": "stormraven-gunship",
+        "typeName": "Stormraven Gunship"
       }
     },
     "pointTiers": [
@@ -79981,7 +80369,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured Hull",
           "twin-assault-cannon": "Twin assault cannon"
-        }
+        },
+        "typeId": "stormtalon-gunship",
+        "typeName": "Stormtalon Gunship"
       }
     },
     "pointTiers": [
@@ -80093,7 +80483,9 @@
           "close-combat-weapon": "Close combat weapon",
           "accelerator-autocannon": "Accelerator Autocannon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "suppressor-sergeant",
+        "typeName": "Suppressor Sergeant"
       },
       "suppressor": {
         "id": "suppressor",
@@ -80119,7 +80511,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "accelerator-autocannon": "Accelerator Autocannon"
-        }
+        },
+        "typeId": "suppressor",
+        "typeName": "Suppressor"
       }
     },
     "pointTiers": [
@@ -80554,7 +80948,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "tactical-marine",
+        "typeName": "Tactical Marine"
       },
       "tactical-marine-sergeant": {
         "id": "tactical-marine-sergeant",
@@ -80803,7 +81199,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "tactical-marine-sergeant",
+        "typeName": "Tactical Marine Sergeant"
       },
       "tactical-marine-w-special-weapon": {
         "id": "tactical-marine-w-special-weapon",
@@ -80881,7 +81279,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tactical-marine",
+        "typeName": "Tactical Marine"
       },
       "tactical-marine-w-heavy-or-special-weapon": {
         "id": "tactical-marine-w-heavy-or-special-weapon",
@@ -81085,7 +81485,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tactical-marine",
+        "typeName": "Tactical Marine"
       }
     },
     "pointTiers": [
@@ -81218,7 +81620,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured Hull",
           "tarantula-air-defence-missiles": "Tarantula Air Defence Missiles"
-        }
+        },
+        "typeId": "tarantula-air-defense-battery-legends",
+        "typeName": "Tarantula Air Defense Battery [Legends]"
       }
     },
     "pointTiers": [
@@ -81344,7 +81748,9 @@
         ],
         "wargearNames": {
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "tarantula-sentry-battery-legends",
+        "typeName": "Tarantula Sentry Battery [Legends]"
       }
     },
     "pointTiers": [
@@ -82864,7 +83270,9 @@
           "omnissian-power-axe": "Omnissian power axe",
           "servo-arm": "Servo-arm",
           "forge-bolter": "Forge Bolter"
-        }
+        },
+        "typeId": "techmarine",
+        "typeName": "Techmarine"
       }
     },
     "pointTiers": [
@@ -84736,7 +85144,9 @@
           "twin-boltgun": "Twin boltgun",
           "omnissian-power-axe": "Omnissian power axe",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "techmarine-on-bike-legends",
+        "typeName": "Techmarine on Bike [Legends]"
       }
     },
     "pointTiers": [
@@ -84844,7 +85254,9 @@
         ],
         "wargearNames": {
           "thunder-hammer": "Thunder Hammer"
-        }
+        },
+        "typeId": "assault-terminator-w-thunder-hammer-storm-shield",
+        "typeName": "Assault Terminator w/ Thunder Hammer & Storm Shield"
       },
       "assault-terminator-w-twin-lightning-claws": {
         "id": "assault-terminator-w-twin-lightning-claws",
@@ -84866,7 +85278,9 @@
         ],
         "wargearNames": {
           "twin-lightning-claws": "Twin Lightning Claws"
-        }
+        },
+        "typeId": "assault-terminator-w-twin-lightning-claws",
+        "typeName": "Assault Terminator w/ Twin Lightning Claws"
       },
       "assault-terminator-sergeant": {
         "id": "assault-terminator-sergeant",
@@ -84921,7 +85335,9 @@
         ],
         "wargearNames": {
           "thunder-hammer-storm-shield": "Thunder Hammer & Storm Shield"
-        }
+        },
+        "typeId": "assault-terminator-sergeant",
+        "typeName": "Assault Terminator Sergeant"
       }
     },
     "pointTiers": [
@@ -85156,7 +85572,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "terminator-sergeant",
+        "typeName": "Terminator Sergeant"
       },
       "terminator-w-power-fist": {
         "id": "terminator-w-power-fist",
@@ -85180,7 +85598,9 @@
         "wargearNames": {
           "power-fist": "Power fist",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "terminator-w-chain-fist": {
         "id": "terminator-w-chain-fist",
@@ -85204,7 +85624,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "chainfist": "Chainfist"
-        }
+        },
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "terminator-w-heavy-weapon": {
         "id": "terminator-w-heavy-weapon",
@@ -85300,7 +85722,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "terminator",
+        "typeName": "Terminator"
       }
     },
     "pointTiers": [
@@ -85565,7 +85989,9 @@
           "armoured-tracks": "Armoured Tracks",
           "lascannon": "Lascannon",
           "terminus-lascannon": "Terminus Lascannon"
-        }
+        },
+        "typeId": "terminus-ultra-legends",
+        "typeName": "Terminus Ultra [Legends]"
       }
     },
     "pointTiers": [
@@ -85761,7 +86187,9 @@
           "termite-drill": "Termite drill",
           "terrax-melta-cutter": "Terrax melta cutter",
           "two-storm-bolters": "Two storm bolters"
-        }
+        },
+        "typeId": "terrax-pattern-termite-legends",
+        "typeName": "Terrax-pattern Termite [Legends]"
       }
     },
     "pointTiers": [
@@ -85957,7 +86385,9 @@
           "flamer": "Flamer",
           "gunners-servo-arms": "Gunner's Servo Arms",
           "plasma-cutter": "Plasma Cutter"
-        }
+        },
+        "typeId": "techmarine-gunner",
+        "typeName": "Techmarine Gunner"
       },
       "thunderfire-cannon": {
         "id": "thunderfire-cannon",
@@ -85981,7 +86411,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "thunderfire-cannon": "Thunderfire Cannon"
-        }
+        },
+        "typeId": "thunderfire-cannon",
+        "typeName": "Thunderfire Cannon"
       }
     },
     "pointTiers": [
@@ -86214,7 +86646,9 @@
           "twin-heavy-bolter": "Twin heavy bolter",
           "thunderhawk-cluster-bombs": "Thunderhawk cluster bombs",
           "thunderhawk-heavy-cannon": "Thunderhawk heavy cannon"
-        }
+        },
+        "typeId": "thunderhawk-gunship",
+        "typeName": "Thunderhawk Gunship"
       }
     },
     "pointTiers": [
@@ -86339,7 +86773,9 @@
           "twin-heavy-bolter": "Twin heavy bolter",
           "armoured-hull": "Armoured Hull",
           "hellstrike-missile-battery": "Hellstrike missile battery"
-        }
+        },
+        "typeId": "thunderhawk-transporter-legends",
+        "typeName": "Thunderhawk Transporter [Legends]"
       }
     },
     "pointTiers": [
@@ -86586,7 +87022,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "dreadhammer-siege-cannon": "Dreadhammer siege cannon"
-        }
+        },
+        "typeId": "typhon-legends",
+        "typeName": "Typhon [Legends]"
       }
     },
     "pointTiers": [
@@ -86850,7 +87288,9 @@
         ],
         "wargearNames": {
           "heirloom-weapon": "Heirloom Weapon"
-        }
+        },
+        "typeId": "vanguard-veterans",
+        "typeName": "Vanguard Veterans"
       },
       "vanguard-veteran-sergeant": {
         "id": "vanguard-veteran-sergeant",
@@ -86967,7 +87407,9 @@
         "wargearNames": {
           "vanguard-veteran-weapon": "Vanguard Veteran Weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "vanguard-veteran-sergeant",
+        "typeName": "Vanguard Veteran Sergeant"
       }
     },
     "pointTiers": [
@@ -87231,7 +87673,9 @@
         ],
         "wargearNames": {
           "vanguard-veteran-weapon": "Vanguard Veteran Weapon"
-        }
+        },
+        "typeId": "vanguard-veterans",
+        "typeName": "Vanguard Veterans"
       },
       "vanguard-veteran-sergeant-with-jump-pack": {
         "id": "vanguard-veteran-sergeant-with-jump-pack",
@@ -87348,7 +87792,9 @@
         "wargearNames": {
           "vanguard-veteran-weapon": "Vanguard Veteran Weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "vanguard-veteran-sergeant",
+        "typeName": "Vanguard Veteran Sergeant"
       }
     },
     "pointTiers": [
@@ -88203,7 +88649,9 @@
               }
             ]
           }
-        ]
+        ],
+        "typeId": "venerable-battle-brother-crucible",
+        "typeName": "Venerable Battle-Brother [Crucible]"
       }
     },
     "pointTiers": [
@@ -88685,7 +89133,9 @@
           "armoured-feet": "Armoured Feet",
           "dreadnought-combat-weapon-w-storm-bolter": "Dreadnought Combat Weapon w/ Storm Bolter",
           "assault-cannon": "Assault Cannon"
-        }
+        },
+        "typeId": "venerable-dreadnought-legends",
+        "typeName": "Venerable Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -88881,7 +89331,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "demolisher-cannon": "Demolisher Cannon"
-        }
+        },
+        "typeId": "vindicator",
+        "typeName": "Vindicator"
       }
     },
     "pointTiers": [
@@ -89052,7 +89504,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "laservolley-cannon": "Laservolley cannon"
-        }
+        },
+        "typeId": "vindicator-laser-destroyer-legends",
+        "typeName": "Vindicator Laser Destroyer [Legends]"
       }
     },
     "pointTiers": [
@@ -89249,7 +89703,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks",
           "whirlwind-vengeance-launcher": "Whirlwind Vengeance Launcher"
-        }
+        },
+        "typeId": "whirlwind",
+        "typeName": "Whirlwind"
       }
     },
     "pointTiers": [
@@ -89409,7 +89865,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "scorpius-multi-launcher": "Scorpius multi-launcher"
-        }
+        },
+        "typeId": "whirlwind-scorpius-legends",
+        "typeName": "Whirlwind Scorpius [Legends]"
       }
     },
     "pointTiers": [
@@ -89525,7 +89983,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "xiphon-missile-battery": "Xiphon missile battery"
-        }
+        },
+        "typeId": "xiphon-interceptor-legends",
+        "typeName": "Xiphon Interceptor [Legends]"
       }
     },
     "pointTiers": [

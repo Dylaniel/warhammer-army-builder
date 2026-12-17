@@ -107,7 +107,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "axiom": "Axiom"
-        }
+        },
+        "typeId": "caanok-var",
+        "typeName": "Caanok Var"
       }
     },
     "pointTiers": [
@@ -243,7 +245,9 @@
           "gorgons-wrath": "Gorgon's Wrath",
           "harrowhand": "Harrowhand",
           "medusan-manipuli": "Medusan Manipuli"
-        }
+        },
+        "typeId": "iron-father-feirros",
+        "typeName": "Iron Father Feirros"
       }
     },
     "pointTiers": [

@@ -99,7 +99,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "crozius-arcanum-and-power-weapon": "Crozius Arcanum and Power Weapon"
-        }
+        },
+        "typeId": "asmodai",
+        "typeName": "Asmodai"
       }
     },
     "pointTiers": [
@@ -207,7 +209,9 @@
         "wargearNames": {
           "lions-wrath": "Lion's Wrath",
           "the-sword-of-secrets": "The Sword of Secrets"
-        }
+        },
+        "typeId": "azrael",
+        "typeName": "Azrael"
       }
     },
     "pointTiers": [
@@ -314,7 +318,9 @@
         "wargearNames": {
           "master-crafted-storm-bolter": "Master-crafted storm bolter",
           "the-sword-of-silence": "The Sword of Silence"
-        }
+        },
+        "typeId": "belial",
+        "typeName": "Belial"
       }
     },
     "pointTiers": [
@@ -581,7 +587,9 @@
         "wargearNames": {
           "power-fist": "Power Fist",
           "storm-bolter": "Storm Bolter"
-        }
+        },
+        "typeId": "deathwing-ancient",
+        "typeName": "Deathwing Ancient"
       },
       "deathwing-apothecary": {
         "id": "deathwing-apothecary",
@@ -605,7 +613,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "chainfist": "Chainfist"
-        }
+        },
+        "typeId": "deathwing-apothecary",
+        "typeName": "Deathwing Apothecary"
       },
       "deathwing-champion": {
         "id": "deathwing-champion",
@@ -627,7 +637,9 @@
         ],
         "wargearNames": {
           "halberd-of-caliban": "Halberd of Caliban"
-        }
+        },
+        "typeId": "deathwing-champion",
+        "typeName": "Deathwing Champion"
       },
       "deathwing-command-terminator": {
         "id": "deathwing-command-terminator",
@@ -651,7 +663,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "power-fist": "Power Fist"
-        }
+        },
+        "typeId": "deathwing-command-terminator",
+        "typeName": "Deathwing Command Terminator"
       },
       "deathwing-terminator-w-chainfist": {
         "id": "deathwing-terminator-w-chainfist",
@@ -675,7 +689,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "chainfist": "Chainfist"
-        }
+        },
+        "typeId": "deathwing-command-terminator",
+        "typeName": "Deathwing Command Terminator"
       },
       "deathwing-terminator-w-heavy-weapon": {
         "id": "deathwing-terminator-w-heavy-weapon",
@@ -811,7 +827,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "deathwing-command-terminator",
+        "typeName": "Deathwing Command Terminator"
       },
       "deathwing-command-terminator-w-power-weapon": {
         "id": "deathwing-command-terminator-w-power-weapon",
@@ -835,7 +853,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "power-weapon": "Power Weapon"
-        }
+        },
+        "typeId": "deathwing-command-terminator",
+        "typeName": "Deathwing Command Terminator"
       },
       "deathwing-command-terminator-w-twin-claws": {
         "id": "deathwing-command-terminator-w-twin-claws",
@@ -857,7 +877,9 @@
         ],
         "wargearNames": {
           "twin-lightning-claws": "Twin Lightning Claws"
-        }
+        },
+        "typeId": "deathwing-command-terminator",
+        "typeName": "Deathwing Command Terminator"
       },
       "deathwing-command-terminator-w-hammer-shield": {
         "id": "deathwing-command-terminator-w-hammer-shield",
@@ -879,7 +901,9 @@
         ],
         "wargearNames": {
           "thunder-hammer": "Thunder Hammer"
-        }
+        },
+        "typeId": "deathwing-command-terminator-w-hammer-shield",
+        "typeName": "Deathwing Command Terminator w/ Hammer & Shield"
       }
     },
     "pointTiers": [
@@ -1070,7 +1094,9 @@
         ],
         "wargearNames": {
           "mace-of-absolution": "Mace of absolution"
-        }
+        },
+        "typeId": "deathwing-knight",
+        "typeName": "Deathwing Knight"
       },
       "knight-master": {
         "id": "knight-master",
@@ -1125,7 +1151,9 @@
         ],
         "wargearNames": {
           "great-weapon-of-the-unforgiven": "Great Weapon of the Unforgiven"
-        }
+        },
+        "typeId": "knight-master",
+        "typeName": "Knight Master"
       }
     },
     "pointTiers": [
@@ -2782,7 +2810,9 @@
         ],
         "wargearNames": {
           "storm-bolter": "Storm Bolter"
-        }
+        },
+        "typeId": "deathwing-strikemaster-legends",
+        "typeName": "Deathwing Strikemaster [Legends]"
       }
     },
     "pointTiers": [
@@ -2999,7 +3029,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "power-weapon": "Power Weapon"
-        }
+        },
+        "typeId": "deathwing-sergeant",
+        "typeName": "Deathwing Sergeant"
       },
       "deathwing-terminator": {
         "id": "deathwing-terminator",
@@ -3023,7 +3055,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "power-fist": "Power Fist"
-        }
+        },
+        "typeId": "deathwing-terminator",
+        "typeName": "Deathwing Terminator"
       },
       "deathwing-terminator-w-chainfist": {
         "id": "deathwing-terminator-w-chainfist",
@@ -3047,7 +3081,9 @@
         "wargearNames": {
           "storm-bolter": "Storm Bolter",
           "chainfist": "Chainfist"
-        }
+        },
+        "typeId": "deathwing-terminator",
+        "typeName": "Deathwing Terminator"
       },
       "deathwing-terminator-w-heavy-weapon": {
         "id": "deathwing-terminator-w-heavy-weapon",
@@ -3183,7 +3219,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "deathwing-terminator",
+        "typeName": "Deathwing Terminator"
       }
     },
     "pointTiers": [
@@ -3339,7 +3377,9 @@
           "the-deliverer": "The Deliverer",
           "mind-wipe": "Mind Wipe",
           "traitors-bane": "Traitor's Bane"
-        }
+        },
+        "typeId": "ezekiel",
+        "typeName": "Ezekiel"
       }
     },
     "pointTiers": [
@@ -3451,7 +3491,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "calibanite-greatsword": "Calibanite Greatsword"
-        }
+        },
+        "typeId": "inner-circle-companion",
+        "typeName": "Inner Circle Companion"
       }
     },
     "pointTiers": [
@@ -3633,7 +3675,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "plasma-storm-battery": "Plasma storm battery",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "land-speeder-vengeance",
+        "typeName": "Land Speeder Vengeance"
       }
     },
     "pointTiers": [
@@ -3735,7 +3779,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "enmitys-edge": "Enmity’s Edge"
-        }
+        },
+        "typeId": "lazarus",
+        "typeName": "Lazarus"
       }
     },
     "pointTiers": [
@@ -3875,7 +3921,9 @@
           "warlord": "Warlord",
           "arma-luminis": "Arma Luminis",
           "fealty": "Fealty"
-        }
+        },
+        "typeId": "lion-eljonson",
+        "typeName": "Lion El'Jonson"
       }
     },
     "pointTiers": [
@@ -4057,7 +4105,9 @@
           "blacksword-missiles": "Blacksword missiles",
           "twin-heavy-bolter": "Twin heavy bolter",
           "avenger-mega-bolter": "Avenger mega bolter"
-        }
+        },
+        "typeId": "nephilim-jetfighter",
+        "typeName": "Nephilim Jetfighter"
       }
     },
     "pointTiers": [
@@ -4212,7 +4262,9 @@
           "bolt-pistol": "Bolt Pistol",
           "black-knight-combat-weapon": "Black Knight combat weapon",
           "plasma-talon": "Plasma talon"
-        }
+        },
+        "typeId": "ravenwing-huntmaster",
+        "typeName": "Ravenwing Huntmaster"
       },
       "ravenwing-black-knight": {
         "id": "ravenwing-black-knight",
@@ -4255,7 +4307,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "ravenwing-black-knight",
+        "typeName": "Ravenwing Black Knight"
       },
       "ravenwing-black-knight-w-grenade-launcher": {
         "id": "ravenwing-black-knight-w-grenade-launcher",
@@ -4295,7 +4349,9 @@
               "value": 6
             }
           }
-        ]
+        ],
+        "typeId": "ravenwing-black-knight",
+        "typeName": "Ravenwing Black Knight"
       }
     },
     "pointTiers": [
@@ -5295,7 +5351,9 @@
           "black-knight-combat-weapon": "Black Knight combat weapon",
           "bolt-pistol": "Bolt Pistol",
           "plasma-talon": "Plasma talon"
-        }
+        },
+        "typeId": "ravenwing-ancient",
+        "typeName": "Ravenwing Ancient"
       },
       "ravenwing-apothecary": {
         "id": "ravenwing-apothecary",
@@ -5355,7 +5413,9 @@
           "black-knight-combat-weapon": "Black Knight combat weapon",
           "bolt-pistol": "Bolt Pistol",
           "plasma-talon": "Plasma talon"
-        }
+        },
+        "typeId": "ravenwing-apothecary",
+        "typeName": "Ravenwing Apothecary"
       },
       "ravenwing-champion": {
         "id": "ravenwing-champion",
@@ -5415,7 +5475,9 @@
           "bolt-pistol": "Bolt Pistol",
           "master-crafted-power-weapon": "Master-crafted power weapon",
           "plasma-talon": "Plasma talon"
-        }
+        },
+        "typeId": "ravenwing-champion",
+        "typeName": "Ravenwing Champion"
       }
     },
     "pointTiers": [
@@ -5539,7 +5601,9 @@
           "armoured-hull": "Armoured Hull",
           "hurricane-bolter": "Hurricane bolter",
           "rift-cannon": "Rift cannon"
-        }
+        },
+        "typeId": "ravenwing-dark-talon",
+        "typeName": "Ravenwing Dark Talon"
       }
     },
     "pointTiers": [
@@ -5682,7 +5746,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "ravenwing-darkshroud",
+        "typeName": "Ravenwing Darkshroud"
       }
     },
     "pointTiers": [
@@ -7185,7 +7251,9 @@
           "twin-heavy-bolter": "Twin Heavy Bolter",
           "power-weapon": "Power Weapon",
           "twin-assault-cannon": "Twin Assault Cannon"
-        }
+        },
+        "typeId": "ravenwing-talonmaster-legends",
+        "typeName": "Ravenwing Talonmaster [Legends]"
       }
     },
     "pointTiers": [
@@ -7324,7 +7392,9 @@
           "master-crafted-plasma-cannon": "Master-crafted plasma cannon",
           "twin-storm-bolter": "Twin storm bolter",
           "the-raven-sword": "The Raven Sword"
-        }
+        },
+        "typeId": "sammael",
+        "typeName": "Sammael"
       }
     },
     "pointTiers": [

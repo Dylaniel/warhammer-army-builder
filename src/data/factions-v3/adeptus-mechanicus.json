@@ -128,7 +128,9 @@
           "armoured-hull": "Armoured hull",
           "cognis-heavy-stubber-array": "Cognis heavy stubber array",
           "command-uplink": "Command Uplink"
-        }
+        },
+        "typeId": "archaeopter-fusilave",
+        "typeName": "Archaeopter Fusilave"
       }
     },
     "pointTiers": [
@@ -301,7 +303,9 @@
           "heavy-phosphor-blaster": "Heavy phosphor blaster",
           "twin-cognis-lascannon": "Twin cognis lascannon",
           "command-uplink": "Command Uplink"
-        }
+        },
+        "typeId": "archaeopter-stratoraptor",
+        "typeName": "Archaeopter Stratoraptor"
       }
     },
     "pointTiers": [
@@ -446,7 +450,9 @@
           "armoured-hull": "Armoured hull",
           "cognis-heavy-stubber-array": "Cognis heavy stubber array",
           "command-uplink": "Command Uplink"
-        }
+        },
+        "typeId": "archaeopter-transvector",
+        "typeName": "Archaeopter Transvector"
       }
     },
     "pointTiers": [
@@ -584,7 +590,9 @@
           "cawls-omnissian-axe": "Cawl's Omnissian axe",
           "mechadendrite-hive": "Mechadendrite hive",
           "solar-atomiser": "Solar atomiser"
-        }
+        },
+        "typeId": "belisarius-cawl",
+        "typeName": "Belisarius Cawl"
       }
     },
     "pointTiers": [
@@ -1157,7 +1165,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "cohort-commander-crucible",
+        "typeName": "Cohort Commander [Crucible]"
       }
     },
     "pointTiers": [
@@ -1240,7 +1250,9 @@
         ],
         "wargearNames": {
           "electrostatic-gauntlets": "Electrostatic gauntlets"
-        }
+        },
+        "typeId": "corpuscarii-electro-priests",
+        "typeName": "Corpuscarii Electro-Priests"
       }
     },
     "pointTiers": [
@@ -1632,7 +1644,9 @@
         "wargearNames": {
           "mechanicus-pistol": "Mechanicus pistol",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "cybernetica-datasmith",
+        "typeName": "Cybernetica Datasmith"
       }
     },
     "pointTiers": [
@@ -1714,7 +1728,9 @@
         ],
         "wargearNames": {
           "electroleech-stave": "Electroleech stave"
-        }
+        },
+        "typeId": "fulgurite-electro-priests",
+        "typeName": "Fulgurite Electro-Priests"
       }
     },
     "pointTiers": [
@@ -1863,7 +1879,9 @@
           "power-weapon": "Power weapon",
           "hastarii-arc-blaster": "Hastarii arc blaster",
           "eradication-caster": "Eradication caster"
-        }
+        },
+        "typeId": "hastarii-exterminator-alpha",
+        "typeName": "Hastarii Exterminator Alpha"
       },
       "hastarii-exterminator": {
         "id": "hastarii-exterminator",
@@ -1889,7 +1907,9 @@
           "hastarii-arc-blaster": "Hastarii arc blaster",
           "eradication-caster": "Eradication caster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "hastarii-exterminator",
+        "typeName": "Hastarii Exterminator"
       }
     },
     "pointTiers": [
@@ -2016,7 +2036,9 @@
           "hastarii-phosphor-blaster": "Hastarii phosphor blaster",
           "neutron-fusil": "Neutron fusil",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "hastarii-fusilier-alpha",
+        "typeName": "Hastarii Fusilier Alpha"
       },
       "hastarii-fusilier": {
         "id": "hastarii-fusilier",
@@ -2042,7 +2064,9 @@
           "close-combat-weapon": "Close combat weapon",
           "hastarii-phosphor-blaster": "Hastarii phosphor blaster",
           "neutron-fusil": "Neutron fusil"
-        }
+        },
+        "typeId": "hastarii-fusilier",
+        "typeName": "Hastarii Fusilier"
       }
     },
     "pointTiers": [
@@ -2619,7 +2643,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "ironstrider-alpha-crucible",
+        "typeName": "Ironstrider Alpha [Crucible]"
       }
     },
     "pointTiers": [
@@ -2735,7 +2761,9 @@
         "wargearNames": {
           "ironstrider-feet": "Ironstrider feet",
           "twin-cognis-autocannon": "Twin cognis autocannon"
-        }
+        },
+        "typeId": "ironstrider-ballistarius",
+        "typeName": "Ironstrider Ballistarius"
       },
       "ironstrider-ballistarius-twin-cognis-lascannon": {
         "id": "ironstrider-ballistarius-twin-cognis-lascannon",
@@ -2759,7 +2787,9 @@
         "wargearNames": {
           "ironstrider-feet": "Ironstrider feet",
           "twin-cognis-lascannon": "Twin cognis lascannon"
-        }
+        },
+        "typeId": "ironstrider-ballistarius",
+        "typeName": "Ironstrider Ballistarius"
       }
     },
     "pointTiers": [
@@ -3018,7 +3048,9 @@
         "wargearNames": {
           "twin-kastelan-fist": "Twin Kastelan fist",
           "incendine-combustor": "Incendine combustor"
-        }
+        },
+        "typeId": "kastelan-robot",
+        "typeName": "Kastelan Robot"
       }
     },
     "pointTiers": [
@@ -3146,7 +3178,9 @@
         "wargearNames": {
           "arc-claw": "Arc claw",
           "heavy-arc-rifle": "Heavy arc rifle"
-        }
+        },
+        "typeId": "kataphron-breacher",
+        "typeName": "Kataphron Breacher"
       },
       "kataphron-breacher-heavy-arc-rifle-hydraulic-claw": {
         "id": "kataphron-breacher-heavy-arc-rifle-hydraulic-claw",
@@ -3170,7 +3204,9 @@
         "wargearNames": {
           "hydraulic-claw": "Hydraulic claw",
           "heavy-arc-rifle": "Heavy arc rifle"
-        }
+        },
+        "typeId": "kataphron-breacher",
+        "typeName": "Kataphron Breacher"
       },
       "kataphron-breacher-torsion-cannon-arc-claw": {
         "id": "kataphron-breacher-torsion-cannon-arc-claw",
@@ -3194,7 +3230,9 @@
         "wargearNames": {
           "arc-claw": "Arc claw",
           "torsion-cannon": "Torsion cannon"
-        }
+        },
+        "typeId": "kataphron-breacher",
+        "typeName": "Kataphron Breacher"
       },
       "kataphron-breacher-torsion-cannon-hydraulic-claw": {
         "id": "kataphron-breacher-torsion-cannon-hydraulic-claw",
@@ -3218,7 +3256,9 @@
         "wargearNames": {
           "hydraulic-claw": "Hydraulic claw",
           "torsion-cannon": "Torsion cannon"
-        }
+        },
+        "typeId": "kataphron-breacher",
+        "typeName": "Kataphron Breacher"
       }
     },
     "pointTiers": [
@@ -3379,7 +3419,9 @@
           "heavy-grav-cannon": "Heavy grav cannon",
           "cognis-flamer": "Cognis flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kataphron-destroyer",
+        "typeName": "Kataphron Destroyer"
       },
       "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": {
         "id": "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster",
@@ -3405,7 +3447,9 @@
           "heavy-grav-cannon": "Heavy grav cannon",
           "phosphor-blaster": "Phosphor blaster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kataphron-destroyer",
+        "typeName": "Kataphron Destroyer"
       },
       "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": {
         "id": "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster",
@@ -3431,7 +3475,9 @@
           "phosphor-blaster": "Phosphor blaster",
           "close-combat-weapon": "Close combat weapon",
           "kataphron-plasma-culverin": "Kataphron plasma culverin"
-        }
+        },
+        "typeId": "kataphron-destroyer",
+        "typeName": "Kataphron Destroyer"
       },
       "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer": {
         "id": "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer",
@@ -3457,7 +3503,9 @@
           "close-combat-weapon": "Close combat weapon",
           "cognis-flamer": "Cognis flamer",
           "kataphron-plasma-culverin": "Kataphron plasma culverin"
-        }
+        },
+        "typeId": "kataphron-destroyer",
+        "typeName": "Kataphron Destroyer"
       }
     },
     "pointTiers": [
@@ -4042,7 +4090,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "magos-crucible",
+        "typeName": "Magos [Crucible]"
       }
     },
     "pointTiers": [
@@ -4326,7 +4376,9 @@
         "wargearNames": {
           "dunecrawler-legs": "Dunecrawler legs",
           "eradication-beamer": "Eradication beamer"
-        }
+        },
+        "typeId": "onager-dunecrawler",
+        "typeName": "Onager Dunecrawler"
       }
     },
     "pointTiers": [
@@ -4448,7 +4500,9 @@
         "wargearNames": {
           "flechette-blaster": "Flechette blaster",
           "taser-goad": "Taser goad"
-        }
+        },
+        "typeId": "pteraxii-skystalker-alpha",
+        "typeName": "Pteraxii Skystalker Alpha"
       },
       "pteraxii-skystalkers": {
         "id": "pteraxii-skystalkers",
@@ -4472,7 +4526,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flechette-carbine": "Flechette carbine"
-        }
+        },
+        "typeId": "pteraxii-skystalkers",
+        "typeName": "Pteraxii Skystalkers"
       }
     },
     "pointTiers": [
@@ -4606,7 +4662,9 @@
           "flechette-blaster": "Flechette blaster",
           "taser-goad": "Taser goad",
           "pteraxii-talons": "Pteraxii talons"
-        }
+        },
+        "typeId": "pteraxii-sterylizor-alpha",
+        "typeName": "Pteraxii Sterylizor Alpha"
       },
       "pteraxii-sterylizors": {
         "id": "pteraxii-sterylizors",
@@ -4630,7 +4688,9 @@
         "wargearNames": {
           "pteraxii-talons": "Pteraxii talons",
           "phosphor-torch": "Phosphor torch"
-        }
+        },
+        "typeId": "pteraxii-sterylizors",
+        "typeName": "Pteraxii Sterylizors"
       }
     },
     "pointTiers": [
@@ -4789,7 +4849,9 @@
         ],
         "wargearNames": {
           "arc-lance": "Arc lance"
-        }
+        },
+        "typeId": "secutarii-hoplite-alpha",
+        "typeName": "Secutarii Hoplite Alpha"
       },
       "secutarii-hoplite": {
         "id": "secutarii-hoplite",
@@ -4811,7 +4873,9 @@
         ],
         "wargearNames": {
           "arc-lance": "Arc lance"
-        }
+        },
+        "typeId": "secutarii-hoplite",
+        "typeName": "Secutarii Hoplite"
       },
       "secutarii-hoplite-w-data-tether": {
         "id": "secutarii-hoplite-w-data-tether",
@@ -4833,7 +4897,9 @@
         ],
         "wargearNames": {
           "arc-lance": "Arc lance"
-        }
+        },
+        "typeId": "secutarii-hoplite",
+        "typeName": "Secutarii Hoplite"
       },
       "secutarii-hoplite-w-omnispex": {
         "id": "secutarii-hoplite-w-omnispex",
@@ -4855,7 +4921,9 @@
         ],
         "wargearNames": {
           "arc-lance": "Arc lance"
-        }
+        },
+        "typeId": "secutarii-hoplite",
+        "typeName": "Secutarii Hoplite"
       }
     },
     "pointTiers": [
@@ -5045,7 +5113,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-caster": "Galvanic caster"
-        }
+        },
+        "typeId": "secutarii-peltast-alpha",
+        "typeName": "Secutarii Peltast Alpha"
       },
       "secutarii-peltast": {
         "id": "secutarii-peltast",
@@ -5069,7 +5139,9 @@
         "wargearNames": {
           "galvanic-caster": "Galvanic caster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "secutarii-peltast",
+        "typeName": "Secutarii Peltast"
       },
       "secutarii-peltast-w-data-tether": {
         "id": "secutarii-peltast-w-data-tether",
@@ -5093,7 +5165,9 @@
         "wargearNames": {
           "galvanic-caster": "Galvanic caster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "secutarii-peltast",
+        "typeName": "Secutarii Peltast"
       },
       "secutarii-peltast-w-omnispex": {
         "id": "secutarii-peltast-w-omnispex",
@@ -5117,7 +5191,9 @@
         "wargearNames": {
           "galvanic-caster": "Galvanic caster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "secutarii-peltast",
+        "typeName": "Secutarii Peltast"
       }
     },
     "pointTiers": [
@@ -5246,7 +5322,9 @@
           "mechanicus-pistol": "Mechanicus pistol",
           "galvanic-carbine": "Galvanic carbine",
           "cavalry-sabre-clawed-limbs": "Cavalry sabre & clawed limbs"
-        }
+        },
+        "typeId": "serberys-raider-alpha",
+        "typeName": "Serberys Raider Alpha"
       },
       "serberys-raider": {
         "id": "serberys-raider",
@@ -5270,7 +5348,9 @@
         "wargearNames": {
           "cavalry-sabre-clawed-limbs": "Cavalry sabre & clawed limbs",
           "galvanic-carbine": "Galvanic carbine"
-        }
+        },
+        "typeId": "serberys-raider",
+        "typeName": "Serberys Raider"
       },
       "serberys-raider-w-data-tether": {
         "id": "serberys-raider-w-data-tether",
@@ -5294,7 +5374,9 @@
         "wargearNames": {
           "cavalry-sabre-clawed-limbs": "Cavalry sabre & clawed limbs",
           "galvanic-carbine": "Galvanic carbine"
-        }
+        },
+        "typeId": "serberys-raider",
+        "typeName": "Serberys Raider"
       }
     },
     "pointTiers": [
@@ -5462,7 +5544,9 @@
           "sulphur-breath": "Sulphur breath",
           "cavalry-arc-maul": "Cavalry arc maul",
           "clawed-limbs": "Clawed limbs"
-        }
+        },
+        "typeId": "serberys-sulphurhound-alpha",
+        "typeName": "Serberys Sulphurhound Alpha"
       },
       "serberys-sulphurhound-twin-phosphor-pistols": {
         "id": "serberys-sulphurhound-twin-phosphor-pistols",
@@ -5488,7 +5572,9 @@
           "sulphur-breath": "Sulphur breath",
           "clawed-limbs": "Clawed limbs",
           "phosphor-pistol": "Phosphor pistol"
-        }
+        },
+        "typeId": "serberys-sulphurhound",
+        "typeName": "Serberys Sulphurhound"
       },
       "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol": {
         "id": "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol",
@@ -5530,7 +5616,9 @@
               "value": 6
             }
           }
-        ]
+        ],
+        "typeId": "serberys-sulphurhound",
+        "typeName": "Serberys Sulphurhound"
       }
     },
     "pointTiers": [
@@ -5714,7 +5802,9 @@
         "wargearNames": {
           "mechanicus-pistol": "Mechanicus pistol",
           "dataspikes": "Dataspikes"
-        }
+        },
+        "typeId": "servitor-underseer",
+        "typeName": "Servitor Underseer"
       },
       "gun-servitor-w-heavy-arc-rifle": {
         "id": "gun-servitor-w-heavy-arc-rifle",
@@ -5738,7 +5828,9 @@
         "wargearNames": {
           "servo-claw": "Servo-claw",
           "heavy-arc-rifle": "Heavy arc rifle"
-        }
+        },
+        "typeId": "gun-servitor",
+        "typeName": "Gun Servitor"
       },
       "gun-servitor-w-heavy-bolter": {
         "id": "gun-servitor-w-heavy-bolter",
@@ -5762,7 +5854,9 @@
         "wargearNames": {
           "servo-claw": "Servo-claw",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "gun-servitor",
+        "typeName": "Gun Servitor"
       },
       "combat-servitor-w-incendine-igniter": {
         "id": "combat-servitor-w-incendine-igniter",
@@ -5786,7 +5880,9 @@
         "wargearNames": {
           "servo-claw": "Servo-claw",
           "incendine-igniter": "Incendine igniter"
-        }
+        },
+        "typeId": "combat-servitor",
+        "typeName": "Combat Servitor"
       },
       "combat-servitor-w-meltagun": {
         "id": "combat-servitor-w-meltagun",
@@ -5810,7 +5906,9 @@
         "wargearNames": {
           "servo-claw": "Servo-claw",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "combat-servitor",
+        "typeName": "Combat Servitor"
       },
       "combat-servitor-w-phophor-blaster": {
         "id": "combat-servitor-w-phophor-blaster",
@@ -5834,7 +5932,9 @@
         "wargearNames": {
           "servo-claw": "Servo-claw",
           "phosphor-blaster": "Phosphor blaster"
-        }
+        },
+        "typeId": "combat-servitor",
+        "typeName": "Combat Servitor"
       }
     },
     "pointTiers": [
@@ -5992,7 +6092,9 @@
         ],
         "wargearNames": {
           "servitors-servo-arm": "Servitor's servo arm"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       },
       "servitor-with-heavy-bolter": {
         "id": "servitor-with-heavy-bolter",
@@ -6016,7 +6118,9 @@
         "wargearNames": {
           "servitors-tools": "Servitor's tools",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       },
       "servitor-with-multi-melta": {
         "id": "servitor-with-multi-melta",
@@ -6040,7 +6144,9 @@
         "wargearNames": {
           "servitors-tools": "Servitor's tools",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       },
       "servitor-with-plasma-cannon": {
         "id": "servitor-with-plasma-cannon",
@@ -6064,7 +6170,9 @@
         "wargearNames": {
           "servitors-tools": "Servitor's tools",
           "plasma-cannon": "Plasma cannon"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       }
     },
     "pointTiers": [
@@ -6195,7 +6303,9 @@
         "wargearNames": {
           "power-weapon": "Power weapon",
           "stubcarbine": "Stubcarbine"
-        }
+        },
+        "typeId": "sicarian-infiltrator",
+        "typeName": "Sicarian Infiltrator"
       },
       "sicarian-infiltrator-taser-goad-flechette-blaster": {
         "id": "sicarian-infiltrator-taser-goad-flechette-blaster",
@@ -6219,7 +6329,9 @@
         "wargearNames": {
           "flechette-blaster": "Flechette blaster",
           "taser-goad": "Taser goad"
-        }
+        },
+        "typeId": "sicarian-infiltrator",
+        "typeName": "Sicarian Infiltrator"
       },
       "sicarian-infiltrator-princeps-power-weapon-stub-carbine": {
         "id": "sicarian-infiltrator-princeps-power-weapon-stub-carbine",
@@ -6243,7 +6355,9 @@
         "wargearNames": {
           "power-weapon": "Power weapon",
           "stubcarbine": "Stubcarbine"
-        }
+        },
+        "typeId": "sicarian-infiltrator-princeps",
+        "typeName": "Sicarian Infiltrator Princeps"
       },
       "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": {
         "id": "sicarian-infiltrator-princeps-taser-goad-flechette-blaster",
@@ -6267,7 +6381,9 @@
         "wargearNames": {
           "taser-goad": "Taser goad",
           "flechette-blaster": "Flechette blaster"
-        }
+        },
+        "typeId": "sicarian-infiltrator-princeps",
+        "typeName": "Sicarian Infiltrator Princeps"
       }
     },
     "pointTiers": [
@@ -6384,7 +6500,9 @@
         ],
         "wargearNames": {
           "transonic-razor-chordclaw": "Transonic razor & chordclaw"
-        }
+        },
+        "typeId": "sicarian-ruststalker",
+        "typeName": "Sicarian Ruststalker"
       },
       "sicarian-ruststalker-transonic-blades": {
         "id": "sicarian-ruststalker-transonic-blades",
@@ -6406,7 +6524,9 @@
         ],
         "wargearNames": {
           "transonic-blades": "Transonic blades"
-        }
+        },
+        "typeId": "sicarian-ruststalker",
+        "typeName": "Sicarian Ruststalker"
       },
       "sicarian-ruststalker-princeps-transonic-blades-chordclaw": {
         "id": "sicarian-ruststalker-princeps-transonic-blades-chordclaw",
@@ -6428,7 +6548,9 @@
         ],
         "wargearNames": {
           "transonic-blades-chordclaw": "Transonic blades & chordclaw"
-        }
+        },
+        "typeId": "sicarian-ruststalker-princeps",
+        "typeName": "Sicarian Ruststalker Princeps"
       },
       "sicarian-ruststalker-princeps-transonic-razor-chordclaw": {
         "id": "sicarian-ruststalker-princeps-transonic-razor-chordclaw",
@@ -6450,7 +6572,9 @@
         ],
         "wargearNames": {
           "transonic-razor-chordclaw": "Transonic razor & chordclaw"
-        }
+        },
+        "typeId": "sicarian-ruststalker-princeps",
+        "typeName": "Sicarian Ruststalker Princeps"
       }
     },
     "pointTiers": [
@@ -6843,7 +6967,9 @@
         "wargearNames": {
           "mechanicus-pistol": "Mechanicus pistol",
           "control-stave": "Control stave"
-        }
+        },
+        "typeId": "skitarii-marshal",
+        "typeName": "Skitarii Marshal"
       }
     },
     "pointTiers": [
@@ -7062,7 +7188,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger-alpha",
+        "typeName": "Skitarii Ranger Alpha"
       },
       "skitarii-ranger-w-transuranic-arquebus": {
         "id": "skitarii-ranger-w-transuranic-arquebus",
@@ -7086,7 +7214,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "transuranic-arquebus": "Transuranic arquebus"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-arc-rifle": {
         "id": "skitarii-ranger-w-arc-rifle",
@@ -7110,7 +7240,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "arc-rifle": "Arc rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-plasma-caliver": {
         "id": "skitarii-ranger-w-plasma-caliver",
@@ -7134,7 +7266,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-caliver": "Plasma caliver"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-galvanic-rifle": {
         "id": "skitarii-ranger-w-galvanic-rifle",
@@ -7158,7 +7292,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-data-tether": {
         "id": "skitarii-ranger-w-data-tether",
@@ -7182,7 +7318,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       },
       "skitarii-ranger-w-omnispex": {
         "id": "skitarii-ranger-w-omnispex",
@@ -7206,7 +7344,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "galvanic-rifle": "Galvanic rifle"
-        }
+        },
+        "typeId": "skitarii-ranger",
+        "typeName": "Skitarii Ranger"
       }
     },
     "pointTiers": [
@@ -7429,7 +7569,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard-alpha",
+        "typeName": "Skitarii Vanguard Alpha"
       },
       "skitarii-vanguard-w-transuranic-arquebus": {
         "id": "skitarii-vanguard-w-transuranic-arquebus",
@@ -7453,7 +7595,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "transuranic-arquebus": "Transuranic arquebus"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-arc-rifle": {
         "id": "skitarii-vanguard-w-arc-rifle",
@@ -7477,7 +7621,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "arc-rifle": "Arc rifle"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-plasma-caliver": {
         "id": "skitarii-vanguard-w-plasma-caliver",
@@ -7501,7 +7647,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-caliver": "Plasma caliver"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-radium-carbine": {
         "id": "skitarii-vanguard-w-radium-carbine",
@@ -7525,7 +7673,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-data-tether": {
         "id": "skitarii-vanguard-w-data-tether",
@@ -7549,7 +7699,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       },
       "skitarii-vanguard-w-omnispex": {
         "id": "skitarii-vanguard-w-omnispex",
@@ -7573,7 +7725,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "radium-carbine": "Radium carbine"
-        }
+        },
+        "typeId": "skitarii-vanguard",
+        "typeName": "Skitarii Vanguard"
       }
     },
     "pointTiers": [
@@ -7758,7 +7912,9 @@
           "cognis-heavy-stubber": "Cognis heavy stubber",
           "disruptor-missile-launcher": "Disruptor missile launcher",
           "belleros-energy-cannon": "Belleros energy cannon"
-        }
+        },
+        "typeId": "skorpius-disintegrator",
+        "typeName": "Skorpius Disintegrator"
       }
     },
     "pointTiers": [
@@ -7860,7 +8016,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "cognis-heavy-stubber-array": "Cognis heavy stubber array"
-        }
+        },
+        "typeId": "skorpius-dunerider",
+        "typeName": "Skorpius Dunerider"
       }
     },
     "pointTiers": [
@@ -7983,7 +8141,9 @@
           "ironstrider-feet": "Ironstrider feet",
           "phosphor-serpenta": "Phosphor serpenta",
           "radium-jezzail": "Radium jezzail"
-        }
+        },
+        "typeId": "sydonian-dragoon",
+        "typeName": "Sydonian Dragoon"
       }
     },
     "pointTiers": [
@@ -8104,7 +8264,9 @@
         "wargearNames": {
           "phosphor-serpenta": "Phosphor serpenta",
           "taser-lance": "Taser lance"
-        }
+        },
+        "typeId": "sydonian-dragoon",
+        "typeName": "Sydonian Dragoon"
       }
     },
     "pointTiers": [
@@ -8582,7 +8744,9 @@
           "mechanicus-pistol": "Mechanicus pistol",
           "sydonian-feet": "Sydonian Feet",
           "radium-jezzail": "Radium Jezzail"
-        }
+        },
+        "typeId": "sydonian-skatros",
+        "typeName": "Sydonian Skatros"
       }
     },
     "pointTiers": [
@@ -9089,7 +9253,9 @@
           "omnissian-axe": "Omnissian axe",
           "macrostubber": "Macrostubber",
           "volkite-blaster": "Volkite blaster"
-        }
+        },
+        "typeId": "tech-priest-dominus",
+        "typeName": "Tech-Priest Dominus"
       }
     },
     "pointTiers": [
@@ -9499,7 +9665,9 @@
           "mechanicus-pistol": "Mechanicus pistol",
           "servo-arm": "Servo arm",
           "omnissian-axe": "Omnissian axe"
-        }
+        },
+        "typeId": "tech-priest-enginseer",
+        "typeName": "Tech-Priest Enginseer"
       }
     },
     "pointTiers": [
@@ -9935,7 +10103,9 @@
         "wargearNames": {
           "omnissian-staff": "Omnissian staff",
           "magnarail-lance": "Magnarail lance"
-        }
+        },
+        "typeId": "tech-priest-manipulus",
+        "typeName": "Tech-Priest Manipulus"
       }
     },
     "pointTiers": [
@@ -10328,7 +10498,9 @@
         "wargearNames": {
           "mechanicus-pistol": "Mechanicus pistol",
           "servo-arc-claw": "Servo-arc claw"
-        }
+        },
+        "typeId": "technoarcheologist",
+        "typeName": "Technoarcheologist"
       }
     },
     "pointTiers": [
@@ -10520,7 +10692,9 @@
           "termite-drill": "Termite drill",
           "termite-melta-cutter": "Termite melta cutter",
           "combi-bolters": "Combi bolters"
-        }
+        },
+        "typeId": "terrax-pattern-termite-legends",
+        "typeName": "Terrax-Pattern Termite [Legends]"
       }
     },
     "pointTiers": [
@@ -10659,7 +10833,9 @@
         "wargearNames": {
           "rod-of-the-war-forge": "Rod of the War Forge",
           "jericho-class-conversion-resonator": "Jericho-class conversion resonator"
-        }
+        },
+        "typeId": "thulia-ghuld",
+        "typeName": "Thulia Ghuld"
       }
     },
     "pointTiers": [

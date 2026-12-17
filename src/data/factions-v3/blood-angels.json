@@ -78,7 +78,9 @@
         ],
         "wargearNames": {
           "the-executioners-axe": "The Executioner's Axe"
-        }
+        },
+        "typeId": "astorath",
+        "typeName": "Astorath"
       }
     },
     "pointTiers": [
@@ -365,7 +367,9 @@
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured Tracks"
-        }
+        },
+        "typeId": "baal-predator",
+        "typeName": "Baal Predator"
       }
     },
     "pointTiers": [
@@ -1964,7 +1968,9 @@
         "wargearNames": {
           "master-crafted-chainsword": "Master-crafted Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "blood-angels-captain",
+        "typeName": "Blood Angels Captain"
       }
     },
     "pointTiers": [
@@ -2062,7 +2068,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "heavens-teeth": "Heaven's Teeth"
-        }
+        },
+        "typeId": "brother-corbulo-legends",
+        "typeName": "Brother Corbulo [Legends]"
       }
     },
     "pointTiers": [
@@ -2184,7 +2192,9 @@
           "bolt-pistol": "Bolt pistol",
           "blood-song": "Blood Song",
           "dead-mans-hand": "Dead Man's Hand"
-        }
+        },
+        "typeId": "captain-tycho-legends",
+        "typeName": "Captain Tycho [Legends]"
       }
     },
     "pointTiers": [
@@ -2345,7 +2355,9 @@
           "plasma-pistol": "Plasma pistol",
           "fury-of-the-ancients": "Fury of the Ancients",
           "vitarus": "Vitarus"
-        }
+        },
+        "typeId": "chief-librarian-mephiston",
+        "typeName": "Chief Librarian Mephiston"
       }
     },
     "pointTiers": [
@@ -2453,7 +2465,9 @@
         "wargearNames": {
           "perdition": "Perdition",
           "the-axe-mortalis": "The Axe Mortalis"
-        }
+        },
+        "typeId": "commander-dante",
+        "typeName": "Commander Dante"
       }
     },
     "pointTiers": [
@@ -4054,7 +4068,9 @@
         "wargearNames": {
           "master-crafted-chainsword": "Master-crafted Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "death-company-captain",
+        "typeName": "Death Company Captain"
       }
     },
     "pointTiers": [
@@ -5700,7 +5716,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "death-company-captain",
+        "typeName": "Death Company Captain"
       }
     },
     "pointTiers": [
@@ -5936,7 +5954,9 @@
           "twin-icarus-ironhail-heavy-stubber": "Twin Icarus ironhail heavy stubber",
           "brutalis-fists-brutalis-bolt-rifles": "Brutalis Fists & Brutalis Bolt Rifles",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "death-company-dreadnought",
+        "typeName": "Death Company Dreadnought"
       }
     },
     "pointTiers": [
@@ -6193,7 +6213,9 @@
           "twin-furioso-fists": "Twin Furioso Fists",
           "storm-bolter": "Storm Bolter",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "death-company-dreadnought",
+        "typeName": "Death Company Dreadnought"
       }
     },
     "pointTiers": [
@@ -6469,7 +6491,9 @@
         ],
         "wargearNames": {
           "bolt-rifle-bolt-pistol-close-combat-weapon": "Bolt Rifle, Bolt Pistol & Close Combat Weapon"
-        }
+        },
+        "typeId": "death-company-intercessor",
+        "typeName": "Death Company Intercessor"
       },
       "intercessor-w-melee-weapon": {
         "id": "intercessor-w-melee-weapon",
@@ -6676,7 +6700,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "death-company-intercessor",
+        "typeName": "Death Company Intercessor"
       },
       "intercessor-w-alternate-pistol": {
         "id": "intercessor-w-alternate-pistol",
@@ -6748,7 +6774,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "death-company-intercessor",
+        "typeName": "Death Company Intercessor"
       }
     },
     "pointTiers": [
@@ -7042,7 +7070,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       },
       "death-company-marine": {
         "id": "death-company-marine",
@@ -7066,7 +7096,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       },
       "death-company-marine-w-alternate-weapons": {
         "id": "death-company-marine-w-alternate-weapons",
@@ -7198,7 +7230,9 @@
         ],
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       }
     },
     "pointTiers": [
@@ -7474,7 +7508,9 @@
           "bolt-rifle": "Bolt Rifle",
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       },
       "death-company-marine-w-eviscerator": {
         "id": "death-company-marine-w-eviscerator",
@@ -7512,7 +7548,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       },
       "death-company-marine-w-alternate-weapons": {
         "id": "death-company-marine-w-alternate-weapons",
@@ -7685,7 +7723,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close Combat Weapon",
           "bolt-rifle": "Bolt Rifle"
-        }
+        },
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       }
     },
     "pointTiers": [
@@ -7951,7 +7991,9 @@
         ],
         "wargearNames": {
           "boltgun-and-close-combat-weapon": "Boltgun and Close Combat Weapon"
-        }
+        },
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       }
     },
     "pointTiers": [
@@ -8225,7 +8267,9 @@
         ],
         "wargearNames": {
           "boltgun-and-close-combat-weapon": "Boltgun and Close Combat Weapon"
-        }
+        },
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       }
     },
     "pointTiers": [
@@ -8445,7 +8489,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       },
       "death-company-marine-w-alternate-weapons": {
         "id": "death-company-marine-w-alternate-weapons",
@@ -9257,7 +9303,9 @@
         ],
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "death-company-marine",
+        "typeName": "Death Company Marine"
       }
     },
     "pointTiers": [
@@ -9479,7 +9527,9 @@
             "max": 1,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "furioso-dreadnought-legends",
+        "typeName": "Furioso Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -9581,7 +9631,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "blood-reaver": "Blood Reaver"
-        }
+        },
+        "typeId": "gabriel-seth-legends",
+        "typeName": "Gabriel Seth [Legends]"
       }
     },
     "pointTiers": [
@@ -9691,7 +9743,9 @@
         "wargearNames": {
           "the-blood-crozius": "The Blood Crozius",
           "absolver-bolt-pistol": "Absolver Bolt Pistol"
-        }
+        },
+        "typeId": "lemartes",
+        "typeName": "Lemartes"
       }
     },
     "pointTiers": [
@@ -9910,7 +9964,9 @@
           "furioso-fist": "Furioso Fist",
           "furioso-force-halberd": "Furioso Force Halberd",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "librarian-dreadnought-legends",
+        "typeName": "Librarian Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -10103,7 +10159,9 @@
         ],
         "wargearNames": {
           "encarmine-blade": "Encarmine Blade"
-        }
+        },
+        "typeId": "sanguinary-guard",
+        "typeName": "Sanguinary Guard"
       }
     },
     "pointTiers": [
@@ -11590,7 +11648,9 @@
         "wargearNames": {
           "absolvor-bolt-pistol": "Absolvor bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "sanguinary-priest",
+        "typeName": "Sanguinary Priest"
       }
     },
     "pointTiers": [
@@ -13432,7 +13492,9 @@
           "twin-boltgun": "Twin boltgun",
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "sanguinary-priest-on-bike-legends",
+        "typeName": "Sanguinary Priest on Bike [Legends]"
       }
     },
     "pointTiers": [
@@ -14913,7 +14975,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "sanguinary-priest",
+        "typeName": "Sanguinary Priest"
       }
     },
     "pointTiers": [
@@ -15007,7 +15071,9 @@
         ],
         "wargearNames": {
           "encarmine-broadsword": "Encarmine Broadsword"
-        }
+        },
+        "typeId": "the-sanguinor",
+        "typeName": "The Sanguinor"
       }
     },
     "pointTiers": [
@@ -15133,7 +15199,9 @@
           "bolt-pistol": "Bolt pistol",
           "blood-song": "Blood Song",
           "dead-mans-hand": "Dead Man's Hand"
-        }
+        },
+        "typeId": "tycho-the-lost-legends",
+        "typeName": "Tycho the Lost [Legends]"
       }
     },
     "pointTiers": [

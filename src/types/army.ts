@@ -166,6 +166,17 @@ export interface ModelGroup {
   wargearGroups?: WargearChoiceGroup[]; // Choice slots behind availableOptions; omitted when there are none
   wargearNames?: Record<string, string>; // equippedWargear id -> display name; omitted when nothing is equipped
   limitModifiers?: LimitModifier[]; // Modifiers of `minQuantity` / `maxQuantity` (field min / max), e.g. one more special weapon at 10 models; omitted when none
+  /**
+   * The model type this group belongs to (task 8.02). BSData builds one ModelGroup per loadout
+   * entry ("Sternguard Veteran w/ Bolt Rifle", "... w/ Special Weapon"); the groups that are one
+   * model on the printed datasheet share a `typeId`. Unique per type within the unit (a slug of
+   * `typeName`, suffixed `-2` on a clash) and identical for every member of the type. Set by the
+   * parser on every group of the generated data; absent on fixtures and old data, which a reader
+   * treats as "each group is its own type". Not related to BSData's profile attribute `typeName`.
+   */
+  typeId?: string;
+  /** Display name of the model type, the same for every member ("Sternguard Veteran"). See `typeId`. */
+  typeName?: string;
 }
 
 /**

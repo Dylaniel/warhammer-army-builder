@@ -73,7 +73,9 @@
         ],
         "wargearNames": {
           "putrid-appendages": "Putrid appendages"
-        }
+        },
+        "typeId": "beast-of-nurgle",
+        "typeName": "Beast of Nurgle"
       }
     },
     "pointTiers": [
@@ -454,7 +456,9 @@
           "hyper-blight-grenades": "Hyper blight grenades",
           "injector-pistol": "Injector pistol",
           "plague-knives": "Plague knives"
-        }
+        },
+        "typeId": "biologus-putrifier",
+        "typeName": "Biologus Putrifier"
       }
     },
     "pointTiers": [
@@ -674,7 +678,9 @@
         "wargearNames": {
           "bubotic-blade": "Bubotic blade",
           "combi-bolter": "Combi-bolter"
-        }
+        },
+        "typeId": "blightlord-champion",
+        "typeName": "Blightlord Champion"
       },
       "blightlord-terminator-w-combi-bolter": {
         "id": "blightlord-terminator-w-combi-bolter",
@@ -698,7 +704,9 @@
         "wargearNames": {
           "bubotic-blade": "Bubotic blade",
           "combi-bolter": "Combi-bolter"
-        }
+        },
+        "typeId": "blightlord-terminator",
+        "typeName": "Blightlord Terminator"
       },
       "blightlord-terminator-w-combi-weapon": {
         "id": "blightlord-terminator-w-combi-weapon",
@@ -722,7 +730,9 @@
         "wargearNames": {
           "bubotic-blade": "Bubotic blade",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "blightlord-terminator",
+        "typeName": "Blightlord Terminator"
       },
       "blightlord-terminator-w-plague-spewer-and-ccw": {
         "id": "blightlord-terminator-w-plague-spewer-and-ccw",
@@ -746,7 +756,9 @@
         "wargearNames": {
           "plague-spewer": "Plague spewer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "blightlord-terminator",
+        "typeName": "Blightlord Terminator"
       },
       "blightlord-terminator-w-flail": {
         "id": "blightlord-terminator-w-flail",
@@ -768,7 +780,9 @@
         ],
         "wargearNames": {
           "flail-of-corruption": "Flail of corruption"
-        }
+        },
+        "typeId": "blightlord-terminator",
+        "typeName": "Blightlord Terminator"
       },
       "blightlord-terminator-w-blight-launcher": {
         "id": "blightlord-terminator-w-blight-launcher",
@@ -792,7 +806,9 @@
         "wargearNames": {
           "bubotic-blade": "Bubotic blade",
           "blight-launcher": "Blight launcher"
-        }
+        },
+        "typeId": "blightlord-terminator",
+        "typeName": "Blightlord Terminator"
       },
       "blightlord-terminator-w-reaper-autocannon": {
         "id": "blightlord-terminator-w-reaper-autocannon",
@@ -816,7 +832,9 @@
         "wargearNames": {
           "bubotic-blade": "Bubotic blade",
           "reaper-autocannon": "Reaper autocannon"
-        }
+        },
+        "typeId": "blightlord-terminator",
+        "typeName": "Blightlord Terminator"
       },
       "blightlord-terminator-w-plague-spewer-and-bubotic-blade": {
         "id": "blightlord-terminator-w-plague-spewer-and-bubotic-blade",
@@ -840,7 +858,9 @@
         "wargearNames": {
           "bubotic-blade": "Bubotic blade",
           "plague-spewer": "Plague spewer"
-        }
+        },
+        "typeId": "blightlord-terminator",
+        "typeName": "Blightlord Terminator"
       }
     },
     "pointTiers": [
@@ -1120,7 +1140,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "cerberus-neutron-pulse-array": "Cerberus neutron pulse array"
-        }
+        },
+        "typeId": "cerberus-legends",
+        "typeName": "Cerberus [Legends]"
       }
     },
     "pointTiers": [
@@ -1319,7 +1341,9 @@
           "twin-heavy-bolter": "Twin heavy bolter",
           "armoured-tracks": "Armoured tracks",
           "soulshatter-lascannon": "Soulshatter lascannon"
-        }
+        },
+        "typeId": "chaos-land-raider",
+        "typeName": "Chaos Land Raider"
       }
     },
     "pointTiers": [
@@ -2016,7 +2040,9 @@
           "nurglings-claws-and-teeth": "Nurgling's claws and teeth",
           "astartes-chainsword": "Astartes chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "chaos-lord-on-palanquin-of-nurgle-legends",
+        "typeName": "Chaos Lord on Palanquin of Nurgle [Legends]"
       }
     },
     "pointTiers": [
@@ -2251,7 +2277,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "predator-twin-lascannon": "Predator twin lascannon"
-        }
+        },
+        "typeId": "chaos-predator-annihilator",
+        "typeName": "Chaos Predator Annihilator"
       }
     },
     "pointTiers": [
@@ -2487,7 +2515,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "predator-autocannon": "Predator autocannon"
-        }
+        },
+        "typeId": "chaos-predator-destructor",
+        "typeName": "Chaos Predator Destructor"
       }
     },
     "pointTiers": [
@@ -2675,7 +2705,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "combi-bolter": "Combi-bolter"
-        }
+        },
+        "typeId": "chaos-rhino",
+        "typeName": "Chaos Rhino"
       }
     },
     "pointTiers": [
@@ -2759,7 +2791,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous Mutations"
-        }
+        },
+        "typeId": "chaos-spawn",
+        "typeName": "Chaos Spawn"
       }
     },
     "pointTiers": [
@@ -2983,7 +3017,9 @@
           "twin-heavy-bolter": "Twin heavy bolter",
           "thunderhawk-cluster-bombs": "Thunderhawk cluster bombs",
           "thunderhawk-heavy-cannon": "Thunderhawk heavy cannon"
-        }
+        },
+        "typeId": "chaos-thunderhawk-legends",
+        "typeName": "Chaos Thunderhawk [Legends]"
       }
     },
     "pointTiers": [
@@ -3356,7 +3392,9 @@
         "wargearNames": {
           "hellforged-weapons": "Hellforged weapons",
           "infernal-cannon": "Infernal cannon"
-        }
+        },
+        "typeId": "daemon-prince-of-nurgle",
+        "typeName": "Daemon Prince of Nurgle"
       }
     },
     "pointTiers": [
@@ -3729,7 +3767,9 @@
         "wargearNames": {
           "hellforged-weapons": "Hellforged weapons",
           "infernal-cannon": "Infernal cannon"
-        }
+        },
+        "typeId": "daemon-prince-of-nurgle",
+        "typeName": "Daemon Prince of Nurgle"
       }
     },
     "pointTiers": [
@@ -4234,7 +4274,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "daemonic-charioteer-crucible",
+        "typeName": "Daemonic Charioteer [Crucible]"
       }
     },
     "pointTiers": [
@@ -4739,7 +4781,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "daemonic-herald-crucible",
+        "typeName": "Daemonic Herald [Crucible]"
       }
     },
     "pointTiers": [
@@ -5388,7 +5432,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes chainsword",
           "plague-bolt-pistol": "Plague bolt pistol"
-        }
+        },
+        "typeId": "death-guard-chaos-lord-legends",
+        "typeName": "Death Guard Chaos Lord [Legends]"
       }
     },
     "pointTiers": [
@@ -5945,7 +5991,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "plague-encrusted-exalted-weapon": "Plague-encrusted exalted weapon"
-        }
+        },
+        "typeId": "death-guard-chaos-lord-in-terminator-armour-legends",
+        "typeName": "Death Guard Chaos Lord in Terminator Armour [Legends]"
       }
     },
     "pointTiers": [
@@ -6085,7 +6133,9 @@
         "wargearNames": {
           "cultist-firearm": "Cultist firearm",
           "brutal-assault-weapon": "Brutal assault weapon"
-        }
+        },
+        "typeId": "cultist-champion",
+        "typeName": "Cultist Champion"
       },
       "cultist": {
         "id": "cultist",
@@ -6144,7 +6194,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "cultist",
+        "typeName": "Cultist"
       },
       "cultist-w-flamer": {
         "id": "cultist-w-flamer",
@@ -6168,7 +6220,9 @@
         "wargearNames": {
           "brutal-assault-weapon": "Brutal assault weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       },
       "cultist-w-heavy-stubber": {
         "id": "cultist-w-heavy-stubber",
@@ -6192,7 +6246,9 @@
         "wargearNames": {
           "brutal-assault-weapon": "Brutal assault weapon",
           "heavy-stubber": "Heavy stubber"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       },
       "cultist-w-grenade-launcher": {
         "id": "cultist-w-grenade-launcher",
@@ -6216,7 +6272,9 @@
         "wargearNames": {
           "brutal-assault-weapon": "Brutal assault weapon",
           "grenade-launcher": "Grenade launcher"
-        }
+        },
+        "typeId": "cultist",
+        "typeName": "Cultist"
       }
     },
     "pointTiers": [
@@ -6310,7 +6368,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous mutations"
-        }
+        },
+        "typeId": "possessed",
+        "typeName": "Possessed"
       }
     },
     "pointTiers": [
@@ -6934,7 +6994,9 @@
           "curse-of-the-leper": "Curse of the Leper",
           "combi-bolter": "Combi-bolter",
           "force-weapon": "Force weapon"
-        }
+        },
+        "typeId": "death-guard-sorcerer-in-terminator-armour-legends",
+        "typeName": "Death Guard Sorcerer in Terminator Armour [Legends]"
       }
     },
     "pointTiers": [
@@ -7056,7 +7118,9 @@
         "wargearNames": {
           "manreaper": "Manreaper",
           "plaguespurt-gauntlet": "Plaguespurt gauntlet"
-        }
+        },
+        "typeId": "deathshroud-terminator-champion",
+        "typeName": "Deathshroud Terminator Champion"
       },
       "deathshroud-terminator": {
         "id": "deathshroud-terminator",
@@ -7080,7 +7144,9 @@
         "wargearNames": {
           "plaguespurt-gauntlet": "Plaguespurt gauntlet",
           "manreaper": "Manreaper"
-        }
+        },
+        "typeId": "deathshroud-terminator",
+        "typeName": "Deathshroud Terminator"
       }
     },
     "pointTiers": [
@@ -7524,7 +7590,9 @@
           "hades-battle-cannon": "Hades battle cannon",
           "heavy-baleflamer": "Heavy baleflamer",
           "two-excruciator-cannons": "Two excruciator cannons"
-        }
+        },
+        "typeId": "defiler",
+        "typeName": "Defiler"
       }
     },
     "pointTiers": [
@@ -7854,7 +7922,9 @@
           "armoured-feet": "Armoured feet",
           "twin-heavy-bolter": "Twin heavy bolter",
           "anvilus-autocannon-battery": "Anvilus autocannon battery"
-        }
+        },
+        "typeId": "deredeo-dreadnought-legends",
+        "typeName": "Deredeo Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -8185,7 +8255,9 @@
           "twin-falchion-volcano-cannon": "Twin Falchion volcano cannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "falchion-legends",
+        "typeName": "Falchion [Legends]"
       }
     },
     "pointTiers": [
@@ -8630,7 +8702,9 @@
           "fellblade-accelerator-cannon": "Fellblade accelerator cannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "fellblade-legends",
+        "typeName": "Fellblade [Legends]"
       }
     },
     "pointTiers": [
@@ -8859,7 +8933,9 @@
           "twin-avenger-bolt-cannon": "Twin avenger bolt cannon",
           "two-twin-autocannons": "Two twin autocannons",
           "two-twin-hellstrike-launchers": "Two twin hellstrike launchers"
-        }
+        },
+        "typeId": "fire-raptor-gunship-legends",
+        "typeName": "Fire Raptor Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -9005,7 +9081,9 @@
         "wargearNames": {
           "plague-probe": "Plague probe",
           "fleshmower": "Fleshmower"
-        }
+        },
+        "typeId": "foetid-bloat-drone",
+        "typeName": "Foetid Bloat-drone"
       }
     },
     "pointTiers": [
@@ -9104,7 +9182,9 @@
         "wargearNames": {
           "heavy-blight-launcher": "Heavy blight launcher",
           "plague-probe": "Plague probe"
-        }
+        },
+        "typeId": "foetid-bloat-drone",
+        "typeName": "Foetid Bloat-drone"
       }
     },
     "pointTiers": [
@@ -9454,7 +9534,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plague-sprayer": "Plague sprayer"
-        }
+        },
+        "typeId": "foul-blightspawn",
+        "typeName": "Foul Blightspawn"
       }
     },
     "pointTiers": [
@@ -9556,7 +9638,9 @@
         ],
         "wargearNames": {
           "brutal-weapons": "Brutal weapons"
-        }
+        },
+        "typeId": "gellerpox-mutant",
+        "typeName": "Gellerpox Mutant"
       },
       "nightmare-hulk": {
         "id": "nightmare-hulk",
@@ -9578,7 +9662,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous mutations"
-        }
+        },
+        "typeId": "nightmare-hulk",
+        "typeName": "Nightmare Hulk"
       }
     },
     "pointTiers": [
@@ -10063,7 +10149,9 @@
           "putrid-vomit": "Putrid vomit",
           "plague-flail": "Plague flail",
           "bilesword": "Bilesword"
-        }
+        },
+        "typeId": "great-unclean-one",
+        "typeName": "Great Unclean One"
       }
     },
     "pointTiers": [
@@ -10177,7 +10265,9 @@
           "bile-maw": "Bile maw",
           "blightreaper-cannon": "Blightreaper cannon",
           "greater-plague-probe": "Greater plague probe"
-        }
+        },
+        "typeId": "greater-blight-drone-legends",
+        "typeName": "Greater Blight Drone [Legends]"
       }
     },
     "pointTiers": [
@@ -10691,7 +10781,9 @@
           "close-combat-weapon": "Close combat weapon",
           "helbrute-fist-with-combi-bolter": "Helbrute fist with combi-bolter",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "helbrute",
+        "typeName": "Helbrute"
       }
     },
     "pointTiers": [
@@ -10852,7 +10944,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "autocannon": "Autocannon"
-        }
+        },
+        "typeId": "hell-talon-legends",
+        "typeName": "Hell Talon [Legends]"
       }
     },
     "pointTiers": [
@@ -10995,7 +11089,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "two-twin-autocannons": "Two twin autocannons"
-        }
+        },
+        "typeId": "hellblade-legends",
+        "typeName": "Hellblade [Legends]"
       }
     },
     "pointTiers": [
@@ -11346,7 +11442,9 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "plague-knife": "Plague knife"
-        }
+        },
+        "typeId": "icon-bearer",
+        "typeName": "Icon Bearer"
       }
     },
     "pointTiers": [
@@ -11859,7 +11957,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "immortal-champion-crucible",
+        "typeName": "Immortal Champion [Crucible]"
       }
     },
     "pointTiers": [
@@ -12413,7 +12513,9 @@
           "autocannon": "Autocannon",
           "two-heavy-bolters": "Two heavy bolters",
           "kratos-battlecannon": "Kratos battlecannon"
-        }
+        },
+        "typeId": "kratos-legends",
+        "typeName": "Kratos [Legends]"
       }
     },
     "pointTiers": [
@@ -12760,7 +12862,9 @@
           "armoured-tracks": "Armoured tracks",
           "quad-launcher": "Quad launcher",
           "two-twin-volkite-culverins": "Two twin volkite culverins"
-        }
+        },
+        "typeId": "land-raider-achilles-legends",
+        "typeName": "Land Raider Achilles [Legends]"
       }
     },
     "pointTiers": [
@@ -13046,7 +13150,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "twin-lascannon": "Twin lascannon"
-        }
+        },
+        "typeId": "land-raider-proteus-legends",
+        "typeName": "Land Raider Proteus [Legends]"
       }
     },
     "pointTiers": [
@@ -13358,7 +13464,9 @@
           "armoured-feet": "Armoured feet",
           "grav-flux-bombard": "Grav-flux bombard",
           "two-heavy-flamers": "Two heavy flamers"
-        }
+        },
+        "typeId": "leviathan-dreadnought-legends",
+        "typeName": "Leviathan Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -13715,7 +13823,9 @@
         ],
         "wargearNames": {
           "manreaper": "Manreaper"
-        }
+        },
+        "typeId": "lord-of-contagion",
+        "typeName": "Lord of Contagion"
       }
     },
     "pointTiers": [
@@ -14086,7 +14196,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "great-plague-blade": "Great plague blade"
-        }
+        },
+        "typeId": "lord-of-poxes",
+        "typeName": "Lord of Poxes"
       }
     },
     "pointTiers": [
@@ -14447,7 +14559,9 @@
         "wargearNames": {
           "power-fist": "Power fist",
           "twin-plague-spewer": "Twin plague spewer"
-        }
+        },
+        "typeId": "lord-of-virulence",
+        "typeName": "Lord of Virulence"
       }
     },
     "pointTiers": [
@@ -14831,7 +14945,9 @@
           "bolt-pistol": "Bolt pistol",
           "corrupted-staff": "Corrupted staff",
           "plague-wind": "Plague Wind"
-        }
+        },
+        "typeId": "malignant-plaguecaster",
+        "typeName": "Malignant Plaguecaster"
       }
     },
     "pointTiers": [
@@ -15120,7 +15236,9 @@
           "skyreaper-battery": "Skyreaper battery",
           "two-heavy-flamers": "Two heavy flamers",
           "two-lascannons": "Two lascannons"
-        }
+        },
+        "typeId": "mastodon-legends",
+        "typeName": "Mastodon [Legends]"
       }
     },
     "pointTiers": [
@@ -15210,7 +15328,9 @@
         ],
         "wargearNames": {
           "miasmic-gouts": "Miasmic gouts"
-        }
+        },
+        "typeId": "miasmic-malignifier",
+        "typeName": "Miasmic Malignifier"
       }
     },
     "pointTiers": [
@@ -15362,7 +15482,9 @@
           "rotwind": "Rotwind",
           "lantern": "Lantern",
           "silence": "Silence"
-        }
+        },
+        "typeId": "mortarion",
+        "typeName": "Mortarion"
       }
     },
     "pointTiers": [
@@ -15440,7 +15562,9 @@
         ],
         "wargearNames": {
           "diseased-claws-and-fangs": "Diseased claws and fangs"
-        }
+        },
+        "typeId": "mutoid-vermin",
+        "typeName": "Mutoid Vermin"
       }
     },
     "pointTiers": [
@@ -15583,7 +15707,9 @@
           "gnashing-maw": "Gnashing maw",
           "missile-launcher": "Missile launcher",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "myphitic-blight-hauler",
+        "typeName": "Myphitic Blight-hauler"
       }
     },
     "pointTiers": [
@@ -15956,7 +16082,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "cursed-plague-bell": "Cursed plague bell"
-        }
+        },
+        "typeId": "noxious-blightbringer",
+        "typeName": "Noxious Blightbringer"
       }
     },
     "pointTiers": [
@@ -16038,7 +16166,9 @@
         ],
         "wargearNames": {
           "diseased-claws-and-teeth": "Diseased claws and teeth"
-        }
+        },
+        "typeId": "nurgling-swarm",
+        "typeName": "Nurgling Swarm"
       }
     },
     "pointTiers": [
@@ -16164,7 +16294,9 @@
           "deaths-heads": "Death's heads",
           "foul-mouthparts": "Foul mouthparts",
           "plaguesword": "Plaguesword"
-        }
+        },
+        "typeId": "plague-drone",
+        "typeName": "Plague Drone"
       },
       "plaguebringer": {
         "id": "plaguebringer",
@@ -16190,7 +16322,9 @@
           "deaths-heads": "Death's heads",
           "foul-mouthparts": "Foul mouthparts",
           "plaguesword": "Plaguesword"
-        }
+        },
+        "typeId": "plaguebringer",
+        "typeName": "Plaguebringer"
       }
     },
     "pointTiers": [
@@ -16768,7 +16902,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "plague-lord-crucible",
+        "typeName": "Plague Lord [Crucible]"
       }
     },
     "pointTiers": [
@@ -17137,7 +17273,9 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "plague-champion",
+        "typeName": "Plague Champion"
       },
       "plague-marine-w-bubotic-weapons": {
         "id": "plague-marine-w-bubotic-weapons",
@@ -17175,7 +17313,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-heavy-plague-weapon": {
         "id": "plague-marine-w-heavy-plague-weapon",
@@ -17213,7 +17353,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-blight-launcher": {
         "id": "plague-marine-w-blight-launcher",
@@ -17251,7 +17393,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-boltgun": {
         "id": "plague-marine-w-boltgun",
@@ -17275,7 +17419,9 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-plague-spewer": {
         "id": "plague-marine-w-plague-spewer",
@@ -17313,7 +17459,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-icon-of-despair": {
         "id": "plague-marine-w-icon-of-despair",
@@ -17339,7 +17487,9 @@
           "plague-knives": "Plague knives",
           "boltgun": "Boltgun",
           "icon-of-despair": "Icon of Despair"
-        }
+        },
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-meltagun": {
         "id": "plague-marine-w-meltagun",
@@ -17363,7 +17513,9 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-plasma-gun": {
         "id": "plague-marine-w-plasma-gun",
@@ -17387,7 +17539,9 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       },
       "plague-marine-w-plague-belcher": {
         "id": "plague-marine-w-plague-belcher",
@@ -17411,7 +17565,9 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "plague-belcher": "Plague belcher"
-        }
+        },
+        "typeId": "plague-marine",
+        "typeName": "Plague Marine"
       }
     },
     "pointTiers": [
@@ -18020,7 +18176,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "plague-sorcerer-crucible",
+        "typeName": "Plague Sorcerer [Crucible]"
       }
     },
     "pointTiers": [
@@ -18372,7 +18530,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "balesword": "Balesword"
-        }
+        },
+        "typeId": "plague-surgeon",
+        "typeName": "Plague Surgeon"
       }
     },
     "pointTiers": [
@@ -18458,7 +18618,9 @@
         ],
         "wargearNames": {
           "plaguesword": "Plaguesword"
-        }
+        },
+        "typeId": "plagueridden",
+        "typeName": "Plagueridden"
       },
       "plaguebearer": {
         "id": "plaguebearer",
@@ -18480,7 +18642,9 @@
         ],
         "wargearNames": {
           "plaguesword": "Plaguesword"
-        }
+        },
+        "typeId": "plaguebearer",
+        "typeName": "Plaguebearer"
       }
     },
     "pointTiers": [
@@ -18708,7 +18872,9 @@
           "plagueburst-mortar": "Plagueburst mortar",
           "heavy-slugger": "Heavy slugger",
           "2-entropy-cannons": "2 entropy cannons"
-        }
+        },
+        "typeId": "plagueburst-crawler",
+        "typeName": "Plagueburst Crawler"
       }
     },
     "pointTiers": [
@@ -18790,7 +18956,9 @@
         ],
         "wargearNames": {
           "improvised-weapons": "Improvised weapons"
-        }
+        },
+        "typeId": "poxwalker",
+        "typeName": "Poxwalker"
       }
     },
     "pointTiers": [
@@ -19023,7 +19191,9 @@
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon",
           "quad-heavy-bolter": "Quad heavy bolter"
-        }
+        },
+        "typeId": "rapier-carrier-legends",
+        "typeName": "Rapier Carrier [Legends]"
       }
     },
     "pointTiers": [
@@ -19551,7 +19721,9 @@
         "wargearNames": {
           "armoured-feet": "Armoured feet",
           "heavy-plasma-cannon": "Heavy plasma cannon"
-        }
+        },
+        "typeId": "relic-contemptor-dreadnought-legends",
+        "typeName": "Relic Contemptor Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -19678,7 +19850,9 @@
         "wargearNames": {
           "streams-of-brackish-filth": "Streams of brackish filth",
           "gnarlrod": "Gnarlrod"
-        }
+        },
+        "typeId": "rotigus",
+        "typeName": "Rotigus"
       }
     },
     "pointTiers": [
@@ -19897,7 +20071,9 @@
           "heavy-bolter": "Heavy bolter",
           "herakles-pattern-autocannon": "Herakles-pattern autocannon",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-battle-tank-legends",
+        "typeName": "Sicaran Battle Tank [Legends]"
       }
     },
     "pointTiers": [
@@ -20116,7 +20292,9 @@
           "heavy-bolter": "Heavy bolter",
           "punisher-rotary-cannon": "Punisher rotary cannon",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-punisher-legends",
+        "typeName": "Sicaran Punisher [Legends]"
       }
     },
     "pointTiers": [
@@ -20335,7 +20513,9 @@
           "heavy-bolter": "Heavy bolter",
           "venator-neutron-laser": "Venator neutron laser",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "sicaran-venator-legends",
+        "typeName": "Sicaran Venator [Legends]"
       }
     },
     "pointTiers": [
@@ -20472,7 +20652,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "hellstrike-missile-battery": "Hellstrike missile battery"
-        }
+        },
+        "typeId": "sokar-pattern-stormbird-legends",
+        "typeName": "Sokar-pattern Stormbird [Legends]"
       }
     },
     "pointTiers": [
@@ -21084,7 +21266,9 @@
           "infernal-gaze": "Infernal Gaze",
           "force-weapon": "Force weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "sorcerer-on-palanquin-of-nurgle-legends",
+        "typeName": "Sorcerer on Palanquin of Nurgle [Legends]"
       }
     },
     "pointTiers": [
@@ -21398,7 +21582,9 @@
           "armoured-tracks": "Armoured tracks",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-quad-lascannons": "Two quad lascannons"
-        }
+        },
+        "typeId": "spartan-legends",
+        "typeName": "Spartan [Legends]"
       }
     },
     "pointTiers": [
@@ -21666,7 +21852,9 @@
           "vengeance-launcher": "Vengeance launcher",
           "twin-heavy-bolter": "Twin heavy bolter",
           "two-twin-hellstrike-launchers": "Two twin hellstrike launchers"
-        }
+        },
+        "typeId": "storm-eagle-gunship-legends",
+        "typeName": "Storm Eagle Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -22030,7 +22218,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tallyman",
+        "typeName": "Tallyman"
       }
     },
     "pointTiers": [
@@ -22226,7 +22416,9 @@
           "termite-drill": "Termite drill",
           "terrax-melta-cutter": "Terrax melta cutter",
           "two-storm-bolters": "Two storm bolters"
-        }
+        },
+        "typeId": "terrax-pattern-termite-legends",
+        "typeName": "Terrax-pattern Termite [Legends]"
       }
     },
     "pointTiers": [
@@ -22788,7 +22980,9 @@
         "minQuantity": 3,
         "maxQuantity": 3,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "tri-lobe-vector",
+        "typeName": "Tri-lobe Vector"
       }
     },
     "pointTiers": [
@@ -23035,7 +23229,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "dreadhammer-siege-cannon": "Dreadhammer siege cannon"
-        }
+        },
+        "typeId": "typhon-legends",
+        "typeName": "Typhon [Legends]"
       }
     },
     "pointTiers": [
@@ -23139,7 +23335,9 @@
         ],
         "wargearNames": {
           "lakrimae": "Lakrimae"
-        }
+        },
+        "typeId": "typhus",
+        "typeName": "Typhus"
       }
     },
     "pointTiers": [
@@ -23299,7 +23497,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "scorpius-multi-launcher": "Scorpius multi-launcher"
-        }
+        },
+        "typeId": "whirlwind-scorpius-legends",
+        "typeName": "Whirlwind Scorpius [Legends]"
       }
     },
     "pointTiers": [
@@ -23415,7 +23615,9 @@
           "twin-lascannon": "Twin lascannon",
           "armoured-hull": "Armoured hull",
           "xiphon-missile-battery": "Xiphon missile battery"
-        }
+        },
+        "typeId": "xiphon-interceptor-legends",
+        "typeName": "Xiphon Interceptor [Legends]"
       }
     },
     "pointTiers": [

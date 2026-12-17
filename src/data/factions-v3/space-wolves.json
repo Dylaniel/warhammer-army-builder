@@ -79,7 +79,9 @@
         ],
         "wargearNames": {
           "foehammer": "Foehammer"
-        }
+        },
+        "typeId": "arjac-rockfist",
+        "typeName": "Arjac Rockfist"
       }
     },
     "pointTiers": [
@@ -285,7 +287,9 @@
           "heavy-flamer": "Heavy Flamer",
           "trueclaw": "Trueclaw",
           "assault-cannon": "Assault cannon"
-        }
+        },
+        "typeId": "bjorn-the-fell-handed",
+        "typeName": "Bjorn the Fell-Handed"
       }
     },
     "pointTiers": [
@@ -414,7 +418,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "blood-claw",
+        "typeName": "Blood Claw"
       },
       "blood-claw-pack-leader": {
         "id": "blood-claw-pack-leader",
@@ -501,7 +507,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "blood-claw-pack-leader",
+        "typeName": "Blood Claw Pack Leader"
       }
     },
     "pointTiers": [
@@ -623,7 +631,9 @@
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "bolt-pistol": "Bolt pistol",
           "wolf-claws": "Wolf claws"
-        }
+        },
+        "typeId": "canis-wolfborn-legends",
+        "typeName": "Canis Wolfborn [Legends]"
       }
     },
     "pointTiers": [
@@ -711,7 +721,9 @@
         ],
         "wargearNames": {
           "teeth-and-claws": "Teeth and claws"
-        }
+        },
+        "typeId": "cyberwolf-legends",
+        "typeName": "Cyberwolf [Legends]"
       }
     },
     "pointTiers": [
@@ -787,7 +799,9 @@
         ],
         "wargearNames": {
           "teeth-and-claws": "Teeth and claws"
-        }
+        },
+        "typeId": "fenrisian-wolf",
+        "typeName": "Fenrisian Wolf"
       }
     },
     "pointTiers": [
@@ -1025,7 +1039,9 @@
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-carbine": "Bolt Carbine"
-        }
+        },
+        "typeId": "grey-hunter-pack-leader",
+        "typeName": "Grey Hunter Pack Leader"
       },
       "grey-hunter": {
         "id": "grey-hunter",
@@ -1051,7 +1067,9 @@
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-carbine": "Bolt Carbine"
-        }
+        },
+        "typeId": "grey-hunter",
+        "typeName": "Grey Hunter"
       }
     },
     "pointTiers": [
@@ -1168,7 +1186,9 @@
           "bolt-pistol": "Bolt pistol",
           "glacius": "Glacius",
           "crushing-teeth-and-claws": "Crushing teeth and claws"
-        }
+        },
+        "typeId": "harald-deathwolf-legends",
+        "typeName": "Harald Deathwolf [Legends]"
       }
     },
     "pointTiers": [
@@ -1275,7 +1295,9 @@
         "wargearNames": {
           "morkai-bolt-pistol": "Morkai bolt pistol",
           "morkai-combat-knife": "Morkai combat knife"
-        }
+        },
+        "typeId": "hound-of-morkai",
+        "typeName": "Hound of Morkai"
       }
     },
     "pointTiers": [
@@ -2780,7 +2802,9 @@
         "wargearNames": {
           "helfrost-pistol": "Helfrost pistol",
           "tempest-hammer-and-servo-arm": "Tempest hammer and Servo-arm"
-        }
+        },
+        "typeId": "iron-priest",
+        "typeName": "Iron Priest"
       }
     },
     "pointTiers": [
@@ -4375,7 +4399,9 @@
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "iron-priest-hammer": "Iron Priest hammer",
           "servo-arm": "Servo-arm"
-        }
+        },
+        "typeId": "iron-priest-on-thunderwolf-legends",
+        "typeName": "Iron Priest on Thunderwolf [Legends]"
       }
     },
     "pointTiers": [
@@ -4477,7 +4503,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "wyrmclaw": "Wyrmclaw"
-        }
+        },
+        "typeId": "krom-dragongaze-legends",
+        "typeName": "Krom Dragongaze [Legends]"
       }
     },
     "pointTiers": [
@@ -4613,7 +4641,9 @@
           "storm-bolter": "Storm bolter",
           "axe-morkai": "Axe Morkai",
           "tyrnak-and-fenrir": "Tyrnak and Fenrir"
-        }
+        },
+        "typeId": "logan-grimnar",
+        "typeName": "Logan Grimnar"
       }
     },
     "pointTiers": [
@@ -4741,7 +4771,9 @@
           "axe-morkai": "Axe Morkai",
           "storm-bolter": "Storm bolter",
           "flurry-of-teeth-and-claws": "Flurry of teeth and claws"
-        }
+        },
+        "typeId": "logan-grimnar-on-stormrider-legends",
+        "typeName": "Logan Grimnar on Stormrider [Legends]"
       }
     },
     "pointTiers": [
@@ -5270,7 +5302,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "long-fang-pack-leader",
+        "typeName": "Long Fang Pack Leader"
       },
       "long-fang-w-boltgun": {
         "id": "long-fang-w-boltgun",
@@ -5296,7 +5330,9 @@
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       },
       "long-fang-w-lascannon": {
         "id": "long-fang-w-lascannon",
@@ -5322,7 +5358,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       },
       "long-fang-w-heavy-bolter": {
         "id": "long-fang-w-heavy-bolter",
@@ -5348,7 +5386,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       },
       "long-fang-w-grav-cannon": {
         "id": "long-fang-w-grav-cannon",
@@ -5374,7 +5414,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "grav-cannon": "Grav-cannon"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       },
       "long-fang-w-missile-launcher": {
         "id": "long-fang-w-missile-launcher",
@@ -5400,7 +5442,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "missile-launcher": "Missile launcher"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       },
       "long-fang-w-plasma-cannon": {
         "id": "long-fang-w-plasma-cannon",
@@ -5426,7 +5470,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "plasma-cannon": "Plasma cannon"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       },
       "long-fang-w-multi-melta": {
         "id": "long-fang-w-multi-melta",
@@ -5452,7 +5498,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       },
       "long-fang-w-heavy-flamer": {
         "id": "long-fang-w-heavy-flamer",
@@ -5478,7 +5526,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "heavy-flamer": "Heavy flamer"
-        }
+        },
+        "typeId": "long-fang",
+        "typeName": "Long Fang"
       }
     },
     "pointTiers": [
@@ -5615,7 +5665,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "claw-of-the-jackalwolf": "Claw of the Jackalwolf"
-        }
+        },
+        "typeId": "lukas-the-trickster-legends",
+        "typeName": "Lukas the Trickster [Legends]"
       }
     },
     "pointTiers": [
@@ -5742,7 +5794,9 @@
           "storm-bolter": "Storm bolter",
           "heavy-flamer": "Heavy Flamer",
           "murderclaws": "Murderclaws"
-        }
+        },
+        "typeId": "murderfang",
+        "typeName": "Murderfang"
       }
     },
     "pointTiers": [
@@ -5878,7 +5932,9 @@
           "bolt-pistol": "Bolt pistol",
           "staff-of-the-stormcaller": "Staff of the Stormcaller",
           "living-lightning": "Living Lightning"
-        }
+        },
+        "typeId": "njal-stormcaller",
+        "typeName": "Njal Stormcaller"
       }
     },
     "pointTiers": [
@@ -5980,7 +6036,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "frostfang": "Frostfang"
-        }
+        },
+        "typeId": "ragnar-blackmane",
+        "typeName": "Ragnar Blackmane"
       }
     },
     "pointTiers": [
@@ -6287,7 +6345,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "skyclaw-pack-leader",
+        "typeName": "Skyclaw Pack Leader"
       },
       "skyclaw": {
         "id": "skyclaw",
@@ -6311,7 +6371,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "skyclaw",
+        "typeName": "Skyclaw"
       },
       "skyclaw-w-plasma-pistol": {
         "id": "skyclaw-w-plasma-pistol",
@@ -6335,7 +6397,9 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "typeId": "skyclaw",
+        "typeName": "Skyclaw"
       },
       "skyclaw-w-flamer": {
         "id": "skyclaw-w-flamer",
@@ -6359,7 +6423,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "skyclaw",
+        "typeName": "Skyclaw"
       },
       "skyclaw-w-grav-gun": {
         "id": "skyclaw-w-grav-gun",
@@ -6383,7 +6449,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "grav-gun": "Grav-gun"
-        }
+        },
+        "typeId": "skyclaw",
+        "typeName": "Skyclaw"
       },
       "skyclaw-w-plasma-gun": {
         "id": "skyclaw-w-plasma-gun",
@@ -6407,7 +6475,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "skyclaw",
+        "typeName": "Skyclaw"
       },
       "skyclaw-w-meltagun": {
         "id": "skyclaw-w-meltagun",
@@ -6431,7 +6501,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "skyclaw",
+        "typeName": "Skyclaw"
       }
     },
     "pointTiers": [
@@ -6725,7 +6797,9 @@
           "helfrost-destructor": "Helfrost destructor",
           "twin-stormstrike-missile-launcher": "Twin stormstrike missile launcher",
           "two-skyhammer-missile-launchers": "Two skyhammer missile launchers"
-        }
+        },
+        "typeId": "stormfang-gunship-legends",
+        "typeName": "Stormfang Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -6946,7 +7020,9 @@
           "twin-lascannon": "Twin lascannon",
           "twin-helfrost-cannon": "Twin helfrost cannon",
           "two-skyhammer-missile-launchers": "Two skyhammer missile launchers"
-        }
+        },
+        "typeId": "stormwolf-legends",
+        "typeName": "Stormwolf [Legends]"
       }
     },
     "pointTiers": [
@@ -7095,7 +7171,9 @@
           "wolf-guard-weapon": "Wolf Guard Weapon",
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "typeId": "thunderwolf",
+        "typeName": "Thunderwolf"
       },
       "thunderwolf-w-boltgun": {
         "id": "thunderwolf-w-boltgun",
@@ -7121,7 +7199,9 @@
           "wolf-guard-weapon": "Wolf Guard Weapon",
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "thunderwolf",
+        "typeName": "Thunderwolf"
       },
       "thunderwolf-w-storm-shield": {
         "id": "thunderwolf-w-storm-shield",
@@ -7147,7 +7227,9 @@
           "wolf-guard-weapon": "Wolf Guard Weapon",
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "storm-shield": "Storm shield"
-        }
+        },
+        "typeId": "thunderwolf",
+        "typeName": "Thunderwolf"
       },
       "thunderwolf-w-bolt-pistol": {
         "id": "thunderwolf-w-bolt-pistol",
@@ -7173,7 +7255,9 @@
           "wolf-guard-weapon": "Wolf Guard Weapon",
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "thunderwolf",
+        "typeName": "Thunderwolf"
       }
     },
     "pointTiers": [
@@ -7307,7 +7391,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "artificer-crozius": "Artificer crozius"
-        }
+        },
+        "typeId": "ulrik-the-slayer",
+        "typeName": "Ulrik the Slayer"
       }
     },
     "pointTiers": [
@@ -7573,7 +7659,9 @@
         "wargearNames": {
           "dreadnought-combat-weapon": "Dreadnought Combat Weapon",
           "assault-cannon": "Assault Cannon"
-        }
+        },
+        "typeId": "venerable-dreadnought",
+        "typeName": "Venerable Dreadnought"
       }
     },
     "pointTiers": [
@@ -7740,7 +7828,9 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "heirloom-weapon": "Heirloom weapon"
-        }
+        },
+        "typeId": "wolf-guard",
+        "typeName": "Wolf Guard"
       },
       "wolf-guard-w-combi-weapon": {
         "id": "wolf-guard-w-combi-weapon",
@@ -7764,7 +7854,9 @@
         "wargearNames": {
           "combi-weapon": "Combi-weapon",
           "heirloom-weapon": "Heirloom weapon"
-        }
+        },
+        "typeId": "wolf-guard",
+        "typeName": "Wolf Guard"
       },
       "wolf-guard-w-plasma-pistol": {
         "id": "wolf-guard-w-plasma-pistol",
@@ -7788,7 +7880,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "heirloom-weapon": "Heirloom weapon"
-        }
+        },
+        "typeId": "wolf-guard",
+        "typeName": "Wolf Guard"
       },
       "wolf-guard-w-storm-bolter": {
         "id": "wolf-guard-w-storm-bolter",
@@ -7812,7 +7906,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "heirloom-weapon": "Heirloom weapon"
-        }
+        },
+        "typeId": "wolf-guard",
+        "typeName": "Wolf Guard"
       },
       "wolf-guard-w-storm-shield": {
         "id": "wolf-guard-w-storm-shield",
@@ -7834,7 +7930,9 @@
         ],
         "wargearNames": {
           "heirloom-weapon": "Heirloom weapon"
-        }
+        },
+        "typeId": "wolf-guard",
+        "typeName": "Wolf Guard"
       },
       "wolf-guard-w-bolt-pistol": {
         "id": "wolf-guard-w-bolt-pistol",
@@ -7858,7 +7956,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "heirloom-weapon": "Heirloom weapon"
-        }
+        },
+        "typeId": "wolf-guard",
+        "typeName": "Wolf Guard"
       }
     },
     "pointTiers": [
@@ -9507,7 +9607,9 @@
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted Power Weapon",
           "storm-shield": "Storm Shield"
-        }
+        },
+        "typeId": "wolf-guard-battle-leader",
+        "typeName": "Wolf Guard Battle Leader"
       }
     },
     "pointTiers": [
@@ -11303,7 +11405,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "wolf-guard-battle-leader-in-terminator-armour-legends",
+        "typeName": "Wolf Guard Battle Leader in Terminator Armour [Legends]"
       }
     },
     "pointTiers": [
@@ -13168,7 +13272,9 @@
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "relic-weapon": "Relic weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "wolf-guard-battle-leader-on-thunderwolf-legends",
+        "typeName": "Wolf Guard Battle Leader on Thunderwolf [Legends]"
       }
     },
     "pointTiers": [
@@ -13314,7 +13420,9 @@
         ],
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "wolf-guard-headtakers",
+        "typeName": "Wolf Guard Headtakers"
       },
       "hunting-wolves": {
         "id": "hunting-wolves",
@@ -13336,7 +13444,9 @@
         ],
         "wargearNames": {
           "teeth-and-claws": "Teeth and Claws"
-        }
+        },
+        "typeId": "hunting-wolves",
+        "typeName": "Hunting Wolves"
       }
     },
     "pointTiers": [
@@ -13490,7 +13600,9 @@
         ],
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "typeId": "wolf-guard-headtakers",
+        "typeName": "Wolf Guard Headtakers"
       },
       "hunting-wolves": {
         "id": "hunting-wolves",
@@ -13512,7 +13624,9 @@
         ],
         "wargearNames": {
           "teeth-and-claws": "Teeth and Claws"
-        }
+        },
+        "typeId": "hunting-wolves",
+        "typeName": "Hunting Wolves"
       }
     },
     "pointTiers": [
@@ -13914,7 +14028,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "wolf-guard-pack-leader-legends",
+        "typeName": "Wolf Guard Pack Leader [Legends]"
       }
     },
     "pointTiers": [
@@ -14494,7 +14610,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+        "typeName": "Wolf Guard Pack Leader in Terminator Armour [Legends]"
       }
     },
     "pointTiers": [
@@ -14889,7 +15007,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "wolf-guard-pack-leader",
+        "typeName": "Wolf Guard Pack Leader"
       }
     },
     "pointTiers": [
@@ -15100,7 +15220,9 @@
         ],
         "wargearNames": {
           "storm-bolter-master-crafted-power-weapon": "Storm Bolter & Master-crafted Power Weapon"
-        }
+        },
+        "typeId": "wolf-guard-terminator-pack-leader",
+        "typeName": "Wolf Guard Terminator Pack Leader"
       },
       "wolf-guard-terminator-w-storm-bolter": {
         "id": "wolf-guard-terminator-w-storm-bolter",
@@ -15137,7 +15259,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "wolf-guard-terminator",
+        "typeName": "Wolf Guard Terminator"
       },
       "wolf-guard-terminator-w-assault-cannon": {
         "id": "wolf-guard-terminator-w-assault-cannon",
@@ -15175,7 +15299,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "wolf-guard-terminator",
+        "typeName": "Wolf Guard Terminator"
       },
       "wolf-guard-terminator-w-storm-shield": {
         "id": "wolf-guard-terminator-w-storm-shield",
@@ -15212,7 +15338,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "wolf-guard-terminator-w-storm-shield",
+        "typeName": "Wolf Guard Terminator w/ storm shield"
       }
     },
     "pointTiers": [
@@ -17115,7 +17243,9 @@
           "crushing-teeth-and-claws": "Crushing teeth and claws",
           "bolt-pistol": "Bolt pistol",
           "relic-weapon": "Relic Weapon"
-        }
+        },
+        "typeId": "wolf-lord-on-thunderwolf-legends",
+        "typeName": "Wolf Lord on Thunderwolf [Legends]"
       }
     },
     "pointTiers": [
@@ -18600,7 +18730,9 @@
         "wargearNames": {
           "crozius-arcanum": "Crozius arcanum",
           "absolvor-bolt-pistol": "Absolvor bolt pistol"
-        }
+        },
+        "typeId": "wolf-priest",
+        "typeName": "Wolf Priest"
       }
     },
     "pointTiers": [
@@ -18823,7 +18955,9 @@
         ],
         "wargearNames": {
           "teeth-and-claws": "Teeth and Claws"
-        }
+        },
+        "typeId": "hunting-wolf",
+        "typeName": "Hunting Wolf"
       },
       "wolf-scout-w-instigator-bolt-carbine": {
         "id": "wolf-scout-w-instigator-bolt-carbine",
@@ -18847,7 +18981,9 @@
         "wargearNames": {
           "combat-blade": "Combat Blade",
           "instigator-bolt-carbine": "Instigator Bolt Carbine"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-pack-leader": {
         "id": "wolf-scout-pack-leader",
@@ -18871,7 +19007,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "wolf-scout-pack-leader",
+        "typeName": "Wolf Scout Pack Leader"
       },
       "wolf-scout-w-plasma-gun": {
         "id": "wolf-scout-w-plasma-gun",
@@ -18895,7 +19033,9 @@
         "wargearNames": {
           "combat-blade": "Combat Blade",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-w-haywire-mine": {
         "id": "wolf-scout-w-haywire-mine",
@@ -18919,7 +19059,9 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "combat-blade": "Combat Blade"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-w-runic-stave-and-thunderclap": {
         "id": "wolf-scout-w-runic-stave-and-thunderclap",
@@ -18945,7 +19087,9 @@
           "bolt-pistol": "Bolt pistol",
           "runic-stave": "Runic Stave",
           "thunderclap": "Thunderclap"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout": {
         "id": "wolf-scout",
@@ -19059,7 +19203,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "hunting-wolf-2": {
         "id": "hunting-wolf-2",
@@ -19081,7 +19227,9 @@
         ],
         "wargearNames": {
           "teeth-and-claws": "Teeth and Claws"
-        }
+        },
+        "typeId": "hunting-wolf",
+        "typeName": "Hunting Wolf"
       }
     },
     "pointTiers": [
@@ -19711,7 +19859,9 @@
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "wolf-scout-pack-leader",
+        "typeName": "Wolf Scout Pack Leader"
       },
       "wolf-scout-w-boltgun": {
         "id": "wolf-scout-w-boltgun",
@@ -19737,7 +19887,9 @@
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-w-shotgun": {
         "id": "wolf-scout-w-shotgun",
@@ -19763,7 +19915,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "astartes-shotgun": "Astartes shotgun"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-w-combat-knife": {
         "id": "wolf-scout-w-combat-knife",
@@ -19789,7 +19943,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "combat-knife": "Combat knife"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-w-special-weapon": {
         "id": "wolf-scout-w-special-weapon",
@@ -19901,7 +20057,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-w-power-weapon": {
         "id": "wolf-scout-w-power-weapon",
@@ -19927,7 +20085,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       },
       "wolf-scout-w-plasma-pistol": {
         "id": "wolf-scout-w-plasma-pistol",
@@ -19953,7 +20113,9 @@
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "typeId": "wolf-scout",
+        "typeName": "Wolf Scout"
       }
     },
     "pointTiers": [
@@ -20070,7 +20232,9 @@
         "wargearNames": {
           "stormfrag-auto-launcher": "Stormfrag auto-launcher",
           "wulfen-weapons": "Wulfen Weapons"
-        }
+        },
+        "typeId": "wulfen",
+        "typeName": "Wulfen"
       },
       "wulfen-w-death-totem": {
         "id": "wulfen-w-death-totem",
@@ -20092,7 +20256,9 @@
         ],
         "wargearNames": {
           "wulfen-weapons": "Wulfen Weapons"
-        }
+        },
+        "typeId": "wulfen",
+        "typeName": "Wulfen"
       }
     },
     "pointTiers": [
@@ -20273,7 +20439,9 @@
         "wargearNames": {
           "fenrisian-great-axe": "Fenrisian great axe",
           "great-wolf-claw": "Great wolf claw"
-        }
+        },
+        "typeId": "wulfen-dreadnought",
+        "typeName": "Wulfen Dreadnought"
       }
     },
     "pointTiers": [
@@ -20377,7 +20545,9 @@
         "wargearNames": {
           "storm-shield": "Storm shield",
           "thunder-hammer": "Thunder Hammer"
-        }
+        },
+        "typeId": "wulfen",
+        "typeName": "Wulfen"
       },
       "wulfen-w-auto-launcher": {
         "id": "wulfen-w-auto-launcher",
@@ -20403,7 +20573,9 @@
           "storm-shield": "Storm shield",
           "stormfrag-auto-launcher": "Stormfrag auto-launcher",
           "thunder-hammer": "Thunder Hammer"
-        }
+        },
+        "typeId": "wulfen",
+        "typeName": "Wulfen"
       }
     },
     "pointTiers": [

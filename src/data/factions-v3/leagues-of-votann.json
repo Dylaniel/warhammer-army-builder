@@ -371,7 +371,9 @@
         "wargearNames": {
           "transmatter-inverter": "Transmatter inverter",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "arkanyst-evaluator",
+        "typeName": "Arkanyst Evaluator"
       }
     },
     "pointTiers": [
@@ -494,7 +496,9 @@
         "wargearNames": {
           "kroml-ks-revenge": "Kromlôk's Revenge",
           "warforge-gauntlets": "Warforge gauntlets"
-        }
+        },
+        "typeId": "berehk-stornbr-w",
+        "typeName": "Berehk Stornbröw"
       }
     },
     "pointTiers": [
@@ -921,7 +925,9 @@
         "wargearNames": {
           "graviton-hammer": "Graviton hammer",
           "graviton-rifle": "Graviton rifle"
-        }
+        },
+        "typeId": "br-khyr-iron-master",
+        "typeName": "Brôkhyr Iron-master"
       },
       "e-cog": {
         "id": "e-cog",
@@ -945,7 +951,9 @@
         "wargearNames": {
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "e-cog",
+        "typeName": "E-COG"
       },
       "ironkyn-assistant": {
         "id": "ironkyn-assistant",
@@ -969,7 +977,9 @@
         "wargearNames": {
           "las-beam-cutter": "Las-beam cutter",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "ironkyn-assistant",
+        "typeName": "Ironkyn Assistant"
       }
     },
     "pointTiers": [
@@ -1138,7 +1148,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "bolt-cannon": "Bolt cannon"
-        }
+        },
+        "typeId": "br-khyr-thunderkyn",
+        "typeName": "Brôkhyr Thunderkyn"
       }
     },
     "pointTiers": [
@@ -1266,7 +1278,9 @@
         "wargearNames": {
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "bane": "Bane"
-        }
+        },
+        "typeId": "buri-aegnirssen",
+        "typeName": "Buri Aegnirssen"
       }
     },
     "pointTiers": [
@@ -1431,7 +1445,9 @@
         ],
         "wargearNames": {
           "heavy-plasma-axe": "Heavy plasma axe"
-        }
+        },
+        "typeId": "beserk",
+        "typeName": "Beserk"
       },
       "beserk-w-twin-concussion-gauntlets": {
         "id": "beserk-w-twin-concussion-gauntlets",
@@ -1467,7 +1483,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "beserk",
+        "typeName": "Beserk"
       },
       "beserk-w-mole-grenade-launcher": {
         "id": "beserk-w-mole-grenade-launcher",
@@ -1616,7 +1634,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "beserk",
+        "typeName": "Beserk"
       }
     },
     "pointTiers": [
@@ -1782,7 +1802,9 @@
         "wargearNames": {
           "plasma-picks": "Plasma picks",
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol"
-        }
+        },
+        "typeId": "cthonian-earthshaker",
+        "typeName": "Cthonian Earthshaker"
       }
     },
     "pointTiers": [
@@ -2218,7 +2240,9 @@
           "autoch-pattern-combi-bolter": "Autoch-pattern combi-bolter",
           "weavefield-crest": "Weavefield crest",
           "mass-hammer": "Mass hammer"
-        }
+        },
+        "typeId": "einhyr-champion",
+        "typeName": "Einhyr Champion"
       }
     },
     "pointTiers": [
@@ -2706,7 +2730,9 @@
           "etacarn-plasma-gun": "EtaCarn plasma gun",
           "concussion-gauntlet": "Concussion gauntlet",
           "weavefield-crest": "Weavefield crest"
-        }
+        },
+        "typeId": "hesyr",
+        "typeName": "Hesyr"
       },
       "einhyr-hearthguard": {
         "id": "einhyr-hearthguard",
@@ -2795,7 +2821,9 @@
           "exo-armour-grenade-launcher": "Exo-armour grenade launcher",
           "etacarn-plasma-gun": "EtaCarn plasma gun",
           "concussion-gauntlet": "Concussion gauntlet"
-        }
+        },
+        "typeId": "einhyr-hearthguard",
+        "typeName": "Einhyr Hearthguard"
       }
     },
     "pointTiers": [
@@ -3198,7 +3226,9 @@
         "wargearNames": {
           "ancestral-ward-stave": "Ancestral ward stave",
           "ancestral-wrath": "Ancestral Wrath"
-        }
+        },
+        "typeId": "grimnyr",
+        "typeName": "Grimnyr"
       },
       "corv": {
         "id": "corv",
@@ -3222,7 +3252,9 @@
         "wargearNames": {
           "autoch-pattern-bolter": "Autoch-pattern bolter",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "corv",
+        "typeName": "CORV"
       }
     },
     "pointTiers": [
@@ -3523,7 +3555,9 @@
           "close-combat-weapon": "Close combat weapon",
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "autoch-pattern-bolter": "Autoch-pattern bolter"
-        }
+        },
+        "typeId": "theyn",
+        "typeName": "Theyn"
       },
       "hearthkyn-warrior-w-bolter": {
         "id": "hearthkyn-warrior-w-bolter",
@@ -3577,7 +3611,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       },
       "hearthkyn-warrior-w-ion-blaster": {
         "id": "hearthkyn-warrior-w-ion-blaster",
@@ -3631,7 +3667,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       },
       "hearthkyn-warrior-w-plasma-knife": {
         "id": "hearthkyn-warrior-w-plasma-knife",
@@ -3657,7 +3695,9 @@
           "plasma-knife": "Plasma knife",
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       },
       "hearthkyn-warrior-w-hylas-rotary-cannon": {
         "id": "hearthkyn-warrior-w-hylas-rotary-cannon",
@@ -3683,7 +3723,9 @@
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "hylas-rotary-cannon": "HYLas rotary cannon"
-        }
+        },
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       },
       "hearthkyn-warrior-w-hylas-auto-rifle": {
         "id": "hearthkyn-warrior-w-hylas-auto-rifle",
@@ -3709,7 +3751,9 @@
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "hylas-auto-rifle": "HYLas auto rifle"
-        }
+        },
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       },
       "hearthkyn-warrior-w-l7-missile-launcher": {
         "id": "hearthkyn-warrior-w-l7-missile-launcher",
@@ -3735,7 +3779,9 @@
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "l7-missile-launcher": "L7 missile launcher"
-        }
+        },
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       },
       "hearthkyn-warrior-w-magna-rail-rifle": {
         "id": "hearthkyn-warrior-w-magna-rail-rifle",
@@ -3761,7 +3807,9 @@
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "magna-rail-rifle": "Magna-rail rifle"
-        }
+        },
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       },
       "hearthkyn-warrior-w-etacarn-plasma-beamer": {
         "id": "hearthkyn-warrior-w-etacarn-plasma-beamer",
@@ -3787,7 +3835,9 @@
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "etacarn-plasma-beamer": "EtaCarn plasma beamer"
-        }
+        },
+        "typeId": "hearthkyn-warrior",
+        "typeName": "Hearthkyn Warrior"
       }
     },
     "pointTiers": [
@@ -4100,7 +4150,9 @@
           "cyclic-ion-cannon": "Cyclic ion cannon",
           "twin-bolt-cannon": "Twin bolt cannon",
           "pan-spectral-scanner": "Pan spectral scanner"
-        }
+        },
+        "typeId": "hekaton-land-fortress",
+        "typeName": "Hekaton Land Fortress"
       }
     },
     "pointTiers": [
@@ -4266,7 +4318,9 @@
           "bolt-shotgun": "Bolt shotgun",
           "magna-coil-autocannon": "Magna-coil autocannon",
           "plasma-knife": "Plasma knife"
-        }
+        },
+        "typeId": "hernkyn-pioneer",
+        "typeName": "Hernkyn Pioneer"
       },
       "hernkyn-pioneer-w-comms-array": {
         "id": "hernkyn-pioneer-w-comms-array",
@@ -4294,7 +4348,9 @@
           "bolt-shotgun": "Bolt shotgun",
           "magna-coil-autocannon": "Magna-coil autocannon",
           "plasma-knife": "Plasma knife"
-        }
+        },
+        "typeId": "hernkyn-pioneer",
+        "typeName": "Hernkyn Pioneer"
       },
       "hernkyn-pioneer-w-pan-spectral-scanner": {
         "id": "hernkyn-pioneer-w-pan-spectral-scanner",
@@ -4322,7 +4378,9 @@
           "bolt-shotgun": "Bolt shotgun",
           "magna-coil-autocannon": "Magna-coil autocannon",
           "plasma-knife": "Plasma knife"
-        }
+        },
+        "typeId": "hernkyn-pioneer",
+        "typeName": "Hernkyn Pioneer"
       },
       "hernkyn-pioneer-w-searchlight": {
         "id": "hernkyn-pioneer-w-searchlight",
@@ -4350,7 +4408,9 @@
           "bolt-shotgun": "Bolt shotgun",
           "magna-coil-autocannon": "Magna-coil autocannon",
           "plasma-knife": "Plasma knife"
-        }
+        },
+        "typeId": "hernkyn-pioneer",
+        "typeName": "Hernkyn Pioneer"
       },
       "hernkyn-pioneer-w-hylas-rotary-cannon": {
         "id": "hernkyn-pioneer-w-hylas-rotary-cannon",
@@ -4380,7 +4440,9 @@
           "magna-coil-autocannon": "Magna-coil autocannon",
           "plasma-knife": "Plasma knife",
           "hylas-rotary-cannon": "HYLas rotary cannon"
-        }
+        },
+        "typeId": "hernkyn-pioneer",
+        "typeName": "Hernkyn Pioneer"
       },
       "hernkyn-pioneer-w-ion-beamer": {
         "id": "hernkyn-pioneer-w-ion-beamer",
@@ -4410,7 +4472,9 @@
           "magna-coil-autocannon": "Magna-coil autocannon",
           "plasma-knife": "Plasma knife",
           "ion-beamer": "Ion beamer"
-        }
+        },
+        "typeId": "hernkyn-pioneer",
+        "typeName": "Hernkyn Pioneer"
       }
     },
     "pointTiers": [
@@ -4602,7 +4666,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "hernkyn-yaegir",
+        "typeName": "Hernkyn Yaegir"
       },
       "hernkyn-yaegir-w-apm-launcher": {
         "id": "hernkyn-yaegir-w-apm-launcher",
@@ -4626,7 +4692,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "apm-launcher": "APM launcher"
-        }
+        },
+        "typeId": "hernkyn-yaegir",
+        "typeName": "Hernkyn Yaegir"
       },
       "hernkyn-yaegir-w-magna-coil-rifle": {
         "id": "hernkyn-yaegir-w-magna-coil-rifle",
@@ -4650,7 +4718,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "magna-coil-rifle": "Magna-coil rifle"
-        }
+        },
+        "typeId": "hernkyn-yaegir",
+        "typeName": "Hernkyn Yaegir"
       },
       "hernkyn-yaegir-w-revolver-and-knife": {
         "id": "hernkyn-yaegir-w-revolver-and-knife",
@@ -4696,7 +4766,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "hernkyn-yaegir",
+        "typeName": "Hernkyn Yaegir"
       },
       "yaegir-theyn": {
         "id": "yaegir-theyn",
@@ -4817,7 +4889,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "bolt-shotgun": "Bolt shotgun"
-        }
+        },
+        "typeId": "yaegir-theyn",
+        "typeName": "Yaegir Theyn"
       }
     },
     "pointTiers": [
@@ -4978,7 +5052,9 @@
         "wargearNames": {
           "preymark-crest": "Preymark crest",
           "disintegrator-and-knife": "Disintegrator and knife"
-        }
+        },
+        "typeId": "steeljack-theyn",
+        "typeName": "Steeljack Theyn"
       },
       "ironkin-steeljack": {
         "id": "ironkin-steeljack",
@@ -5002,7 +5078,9 @@
         "wargearNames": {
           "heavy-volkanite-disintegrator": "Heavy volkanite disintegrator",
           "plasma-knife": "Plasma knife"
-        }
+        },
+        "typeId": "ironkin-steeljack",
+        "typeName": "Ironkin Steeljack"
       }
     },
     "pointTiers": [
@@ -5157,7 +5235,9 @@
           "preymark-crest": "Preymark crest",
           "autoch-pattern-bolter": "Autoch-pattern bolter",
           "plasma-sword": "Plasma sword"
-        }
+        },
+        "typeId": "steeljack-theyn",
+        "typeName": "Steeljack Theyn"
       },
       "ironkin-steeljack-w-concussion-gauntlet": {
         "id": "ironkin-steeljack-w-concussion-gauntlet",
@@ -5181,7 +5261,9 @@
         "wargearNames": {
           "autoch-pattern-bolter": "Autoch-pattern bolter",
           "concussion-gauntlet": "Concussion gauntlet"
-        }
+        },
+        "typeId": "ironkin-steeljack",
+        "typeName": "Ironkin Steeljack"
       },
       "ironkin-steeljack-w-plasma-sword": {
         "id": "ironkin-steeljack-w-plasma-sword",
@@ -5205,7 +5287,9 @@
         "wargearNames": {
           "autoch-pattern-bolter": "Autoch-pattern bolter",
           "plasma-sword": "Plasma sword"
-        }
+        },
+        "typeId": "ironkin-steeljack",
+        "typeName": "Ironkin Steeljack"
       }
     },
     "pointTiers": [
@@ -5699,7 +5783,9 @@
           "rampart-crest": "Rampart crest",
           "forgewrought-plasma-axe": "Forgewrought plasma axe",
           "autoch-pattern-combi-bolter": "Autoch-pattern combi-bolter"
-        }
+        },
+        "typeId": "k-hl",
+        "typeName": "Kâhl"
       }
     },
     "pointTiers": [
@@ -5849,7 +5935,9 @@
           "magna-coil-autocannon": "Magna-coil autocannon",
           "armoured-hull": "Armoured hull",
           "smoke-launcher": "Smoke launcher"
-        }
+        },
+        "typeId": "kapricus-carrier",
+        "typeName": "Kapricus Carrier"
       }
     },
     "pointTiers": [
@@ -6038,7 +6126,9 @@
           "armoured-hull": "Armoured hull",
           "smoke-launcher": "Smoke launcher",
           "magna-rail-cannon": "Magna-rail cannon "
-        }
+        },
+        "typeId": "kapricus-defender",
+        "typeName": "Kapricus Defender"
       }
     },
     "pointTiers": [
@@ -6575,7 +6665,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "kinhost-commander-crucible",
+        "typeName": "Kinhost Commander [Crucible]"
       }
     },
     "pointTiers": [
@@ -7106,7 +7198,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "living-ancestor-crucible",
+        "typeName": "Living Ancestor [Crucible]"
       }
     },
     "pointTiers": [
@@ -7459,7 +7553,9 @@
         "wargearNames": {
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "memnyr-strategist",
+        "typeName": "Memnyr Strategist"
       }
     },
     "pointTiers": [
@@ -7672,7 +7768,9 @@
           "twin-bolt-cannon": "Twin bolt cannon",
           "armoured-wheels": "Armoured wheels",
           "hylas-beam-cannon": "HYLas beam cannon"
-        }
+        },
+        "typeId": "sagitaur",
+        "typeName": "Sagitaur"
       }
     },
     "pointTiers": [
@@ -8199,7 +8297,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "steeljack-elder-crucible",
+        "typeName": "Steeljack Elder [Crucible]"
       }
     },
     "pointTiers": [
@@ -8311,7 +8411,9 @@
           "rampart-crest": "Rampart crest",
           "volkanite-disintegrator": "Volkanite disintegrator",
           "blade-of-the-ancestors": "Blade of the Ancestors"
-        }
+        },
+        "typeId": "thar-the-destined",
+        "typeName": "Ûthar the Destined"
       }
     },
     "pointTiers": [

@@ -128,7 +128,9 @@
           "plasma-pistol": "Plasma pistol",
           "auto-shotgun": "Auto Shotgun",
           "bionic-arm-with-devils-claw": "Bionic Arm with Devil's Claw"
-        }
+        },
+        "typeId": "iron-hand-straken-legends",
+        "typeName": "‘Iron Hand’ Straken [Legends]"
       }
     },
     "pointTiers": [
@@ -194,7 +196,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "aegis-defence-line",
+        "typeName": "Aegis Defence Line"
       }
     },
     "pointTiers": [
@@ -359,7 +363,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "aquila-lander-legends",
+        "typeName": "Aquila Lander [Legends]"
       }
     },
     "pointTiers": [
@@ -1030,7 +1036,9 @@
           "lascannon": "Lascannon",
           "stormhammer-cannon": "Stormhammer cannon",
           "twin-battle-cannon": "Twin battle cannon"
-        }
+        },
+        "typeId": "arkurian-stormhammer-legends",
+        "typeName": "Arkurian Stormhammer [Legends]"
       }
     },
     "pointTiers": [
@@ -1267,7 +1275,9 @@
           "armoured-tracks": "Armoured tracks",
           "medusa-siege-cannon": "Medusa siege cannon",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "armageddon-pattern-medusa-legends",
+        "typeName": "Armageddon-pattern Medusa [Legends]"
       }
     },
     "pointTiers": [
@@ -1596,7 +1606,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "multi-laser": "Multi-laser"
-        }
+        },
+        "typeId": "armoured-sentinel",
+        "typeName": "Armoured Sentinel"
       }
     },
     "pointTiers": [
@@ -1813,7 +1825,9 @@
           "lasgun": "Lasgun",
           "crew-close-combat-weapons": "Crew close combat weapons",
           "heavy-mortar": "Heavy mortar"
-        }
+        },
+        "typeId": "artillery-team",
+        "typeName": "Artillery Team"
       }
     },
     "pointTiers": [
@@ -1889,7 +1903,9 @@
         ],
         "wargearNames": {
           "armoured-hull": "Armoured Hull"
-        }
+        },
+        "typeId": "arvus-lighter-legends",
+        "typeName": "Arvus Lighter [Legends]"
       }
     },
     "pointTiers": [
@@ -2061,7 +2077,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "atlas-recovery-vehicle-legends",
+        "typeName": "Atlas Recovery Vehicle [Legends]"
       }
     },
     "pointTiers": [
@@ -2219,7 +2237,9 @@
           "lasgun": "Lasgun",
           "hunting-lance": "Hunting lance",
           "steeds-hooves": "Steed's hooves"
-        }
+        },
+        "typeId": "rough-rider",
+        "typeName": "Rough Rider"
       },
       "rough-rider-w-goad-lance": {
         "id": "rough-rider-w-goad-lance",
@@ -2247,7 +2267,9 @@
           "lasgun": "Lasgun",
           "goad-lance": "Goad lance",
           "steeds-hooves": "Steed's hooves"
-        }
+        },
+        "typeId": "rough-rider",
+        "typeName": "Rough Rider"
       },
       "rough-rider-sergeant": {
         "id": "rough-rider-sergeant",
@@ -2337,7 +2359,9 @@
           "laspistol": "Laspistol",
           "steeds-hooves": "Steed's hooves",
           "hunting-lance": "Hunting lance"
-        }
+        },
+        "typeId": "rough-rider-sergeant",
+        "typeName": "Rough Rider Sergeant"
       }
     },
     "pointTiers": [
@@ -2890,7 +2914,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "augmented-bone-ead-crucible",
+        "typeName": "Augmented Bone 'Ead [Crucible]"
       }
     },
     "pointTiers": [
@@ -3012,7 +3038,9 @@
           "heavy-stubber": "Heavy stubber",
           "lascannon": "Lascannon",
           "avenger-bolt-cannon": "Avenger bolt cannon"
-        }
+        },
+        "typeId": "avenger-strike-fighter",
+        "typeName": "Avenger Strike Fighter"
       }
     },
     "pointTiers": [
@@ -3622,7 +3650,9 @@
           "lascannon": "Lascannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "baneblade-cannon": "Baneblade cannon"
-        }
+        },
+        "typeId": "baneblade",
+        "typeName": "Baneblade"
       }
     },
     "pointTiers": [
@@ -4194,7 +4224,9 @@
           "lascannon": "Lascannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "tremor-cannon": "Tremor cannon"
-        }
+        },
+        "typeId": "banehammer",
+        "typeName": "Banehammer"
       }
     },
     "pointTiers": [
@@ -4759,7 +4791,9 @@
           "lascannon": "Lascannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "quake-cannon": "Quake cannon"
-        }
+        },
+        "typeId": "banesword",
+        "typeName": "Banesword"
       }
     },
     "pointTiers": [
@@ -4936,7 +4970,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "earthshaker-cannon": "Earthshaker cannon"
-        }
+        },
+        "typeId": "basilisk",
+        "typeName": "Basilisk"
       }
     },
     "pointTiers": [
@@ -5101,7 +5137,9 @@
           "close-combat-weapon": "Close combat weapon",
           "slabshield": "Slabshield",
           "grenadier-gauntlet": "Grenadier gauntlet"
-        }
+        },
+        "typeId": "bullgryn",
+        "typeName": "Bullgryn"
       },
       "bullgryn-bone-ead": {
         "id": "bullgryn-bone-ead",
@@ -5190,7 +5228,9 @@
           "close-combat-weapon": "Close combat weapon",
           "grenadier-gauntlet": "Grenadier gauntlet",
           "slabshield": "Slabshield"
-        }
+        },
+        "typeId": "bullgryn-bone-ead",
+        "typeName": "Bullgryn Bone 'ead"
       }
     },
     "pointTiers": [
@@ -5854,7 +5894,9 @@
         "wargearNames": {
           "laspistol": "Laspistol",
           "chainsword": "Chainsword"
-        }
+        },
+        "typeId": "cadian-castellan",
+        "typeName": "Cadian Castellan"
       }
     },
     "pointTiers": [
@@ -6213,7 +6255,9 @@
         "wargearNames": {
           "chainsword": "Chainsword",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "cadian-commander",
+        "typeName": "Cadian Commander"
       },
       "cadian-veteran-guardsman-w-regimental-standard": {
         "id": "cadian-veteran-guardsman-w-regimental-standard",
@@ -6312,7 +6356,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "regimental-standard-and-lasgun": "Regimental standard and lasgun"
-        }
+        },
+        "typeId": "cadian-veteran-guardsman",
+        "typeName": "Cadian Veteran Guardsman"
       },
       "cadian-veteran-guardsman": {
         "id": "cadian-veteran-guardsman",
@@ -6484,7 +6530,9 @@
         ],
         "wargearNames": {
           "chainsword": "Chainsword"
-        }
+        },
+        "typeId": "cadian-veteran-guardsman",
+        "typeName": "Cadian Veteran Guardsman"
       },
       "cadian-veteran-guardsman-w-master-vox": {
         "id": "cadian-veteran-guardsman-w-master-vox",
@@ -6510,7 +6558,9 @@
           "close-combat-weapon": "Close combat weapon",
           "lasgun": "Lasgun",
           "master-vox": "Master vox"
-        }
+        },
+        "typeId": "cadian-veteran-guardsman",
+        "typeName": "Cadian Veteran Guardsman"
       },
       "cadian-veteran-guardsman-w-medi-pack": {
         "id": "cadian-veteran-guardsman-w-medi-pack",
@@ -6536,7 +6586,9 @@
           "medi-pack": "Medi-pack",
           "close-combat-weapon": "Close combat weapon",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "cadian-veteran-guardsman",
+        "typeName": "Cadian Veteran Guardsman"
       }
     },
     "pointTiers": [
@@ -6718,7 +6770,9 @@
           "laspistol": "Laspistol",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-mortar": {
         "id": "heavy-weapons-team-w-mortar",
@@ -6744,7 +6798,9 @@
           "mortar": "Mortar",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-missile-launcher": {
         "id": "heavy-weapons-team-w-missile-launcher",
@@ -6770,7 +6826,9 @@
           "missile-launcher": "Missile launcher",
           "laspistol": "Laspistol",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-lascannon": {
         "id": "heavy-weapons-team-w-lascannon",
@@ -6796,7 +6854,9 @@
           "laspistol": "Laspistol",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-autocannon": {
         "id": "heavy-weapons-team-w-autocannon",
@@ -6822,7 +6882,9 @@
           "laspistol": "Laspistol",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "autocannon": "Autocannon"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       }
     },
     "pointTiers": [
@@ -7042,7 +7104,9 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "recon-sergeant",
+        "typeName": "Recon Sergeant"
       },
       "recon-trooper-w-lasgun": {
         "id": "recon-trooper-w-lasgun",
@@ -7066,7 +7130,9 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       },
       "recon-trooper-w-autostubber": {
         "id": "recon-trooper-w-autostubber",
@@ -7090,7 +7156,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "autostubber": "Autostubber"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       },
       "recon-trooper-w-vox-caster": {
         "id": "recon-trooper-w-vox-caster",
@@ -7114,7 +7182,9 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       },
       "recon-trooper-w-long-las": {
         "id": "recon-trooper-w-long-las",
@@ -7138,7 +7208,9 @@
         "wargearNames": {
           "long-las": "Long-las",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       },
       "recon-trooper-w-missile-launcher": {
         "id": "recon-trooper-w-missile-launcher",
@@ -7164,7 +7236,9 @@
           "missile-launcher": "Missile launcher",
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       },
       "recon-trooper-w-laspistol": {
         "id": "recon-trooper-w-laspistol",
@@ -7188,7 +7262,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       },
       "recon-trooper-w-plasma-gun": {
         "id": "recon-trooper-w-plasma-gun",
@@ -7212,7 +7288,9 @@
         "wargearNames": {
           "plasma-gun": "Plasma gun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       },
       "recon-trooper-w-meltagun": {
         "id": "recon-trooper-w-meltagun",
@@ -7236,7 +7314,9 @@
         "wargearNames": {
           "meltagun": "Meltagun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "recon-trooper",
+        "typeName": "Recon Trooper"
       }
     },
     "pointTiers": [
@@ -7510,7 +7590,9 @@
         ],
         "wargearNames": {
           "laspistol-and-chainsword": "Laspistol and chainsword"
-        }
+        },
+        "typeId": "shock-trooper-sergeant",
+        "typeName": "Shock Trooper Sergeant"
       },
       "shock-trooper": {
         "id": "shock-trooper",
@@ -7534,7 +7616,9 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "shock-trooper",
+        "typeName": "Shock Trooper"
       },
       "shock-trooper-w-vox-caster": {
         "id": "shock-trooper-w-vox-caster",
@@ -7560,7 +7644,9 @@
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon",
           "vox-caster": "Vox-caster"
-        }
+        },
+        "typeId": "shock-trooper",
+        "typeName": "Shock Trooper"
       }
     },
     "pointTiers": [
@@ -7953,7 +8039,9 @@
           "armoured-tracks": "Armoured tracks",
           "two-autocannons": "Two autocannons",
           "carnodon-twin-autocannon": "Carnodon twin autocannon"
-        }
+        },
+        "typeId": "carnodon-legends",
+        "typeName": "Carnodon [Legends]"
       }
     },
     "pointTiers": [
@@ -8274,7 +8362,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-master-vox": {
         "id": "veteran-guardsman-w-master-vox",
@@ -8302,7 +8392,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-regimental-standard": {
         "id": "veteran-guardsman-w-regimental-standard",
@@ -8330,7 +8422,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-medi-pack": {
         "id": "veteran-guardsman-w-medi-pack",
@@ -8358,7 +8452,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-flamer": {
         "id": "veteran-guardsman-w-flamer",
@@ -8384,7 +8480,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-grenade-launcher": {
         "id": "veteran-guardsman-w-grenade-launcher",
@@ -8410,7 +8508,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "grenade-launcher": "Grenade launcher"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-heavy-flamer": {
         "id": "veteran-guardsman-w-heavy-flamer",
@@ -8436,7 +8536,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "heavy-flamer": "Heavy flamer"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-meltagun": {
         "id": "veteran-guardsman-w-meltagun",
@@ -8462,7 +8564,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-plasma-gun": {
         "id": "veteran-guardsman-w-plasma-gun",
@@ -8488,7 +8592,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-sniper-rifle": {
         "id": "veteran-guardsman-w-sniper-rifle",
@@ -8514,7 +8620,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "sniper-rifle": "Sniper rifle"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "catachan-commander": {
         "id": "catachan-commander",
@@ -8634,7 +8742,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "catachan-commander",
+        "typeName": "Catachan Commander"
       }
     },
     "pointTiers": [
@@ -8826,7 +8936,9 @@
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "heavy-bolter": "Heavy bolter",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-mortar": {
         "id": "heavy-weapons-team-w-mortar",
@@ -8852,7 +8964,9 @@
           "mortar": "Mortar",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-missile-launcher": {
         "id": "heavy-weapons-team-w-missile-launcher",
@@ -8878,7 +8992,9 @@
           "missile-launcher": "Missile launcher",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-lascannon": {
         "id": "heavy-weapons-team-w-lascannon",
@@ -8904,7 +9020,9 @@
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "lascannon": "Lascannon",
           "lasgun": "Lasgun"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "heavy-weapons-team-w-autocannon": {
         "id": "heavy-weapons-team-w-autocannon",
@@ -8930,7 +9048,9 @@
           "lasgun": "Lasgun",
           "weapons-team-close-combat-weapons": "Weapons team close combat weapons",
           "autocannon": "Autocannon"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       }
     },
     "pointTiers": [
@@ -9054,7 +9174,9 @@
         "wargearNames": {
           "laspistol": "Laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "jungle-fighter-sergeant",
+        "typeName": "Jungle Fighter Sergeant"
       },
       "jungle-fighter-w-vox-caster": {
         "id": "jungle-fighter-w-vox-caster",
@@ -9080,7 +9202,9 @@
           "close-combat-weapon": "Close combat weapon",
           "lasgun": "Lasgun",
           "vox-caster": "Vox-caster"
-        }
+        },
+        "typeId": "jungle-fighter",
+        "typeName": "Jungle Fighter"
       },
       "jungle-fighter-w-flamer": {
         "id": "jungle-fighter-w-flamer",
@@ -9104,7 +9228,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "jungle-fighter",
+        "typeName": "Jungle Fighter"
       },
       "jungle-fighter": {
         "id": "jungle-fighter",
@@ -9128,7 +9254,9 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "jungle-fighter",
+        "typeName": "Jungle Fighter"
       },
       "jungle-fighter-sergeant-2": {
         "id": "jungle-fighter-sergeant-2",
@@ -9152,7 +9280,9 @@
         "wargearNames": {
           "laspistol": "Laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "jungle-fighter-sergeant",
+        "typeName": "Jungle Fighter Sergeant"
       },
       "jungle-fighter-w-vox-caster-2": {
         "id": "jungle-fighter-w-vox-caster-2",
@@ -9178,7 +9308,9 @@
           "close-combat-weapon": "Close combat weapon",
           "lasgun": "Lasgun",
           "vox-caster": "Vox-caster"
-        }
+        },
+        "typeId": "jungle-fighter",
+        "typeName": "Jungle Fighter"
       },
       "jungle-fighter-w-flamer-2": {
         "id": "jungle-fighter-w-flamer-2",
@@ -9202,7 +9334,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "jungle-fighter",
+        "typeName": "Jungle Fighter"
       }
     },
     "pointTiers": [
@@ -9327,7 +9461,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "heavy-stubber": "Heavy stubber"
-        }
+        },
+        "typeId": "centaur-light-carrier-legends",
+        "typeName": "Centaur Light Carrier [Legends]"
       }
     },
     "pointTiers": [
@@ -9419,7 +9555,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "pintle-mounted-heavy-stubber": "Pintle-mounted heavy stubber"
-        }
+        },
+        "typeId": "centaur-rsv",
+        "typeName": "Centaur RSV"
       }
     },
     "pointTiers": [
@@ -9711,7 +9849,9 @@
           "lasgun-array": "Lasgun array",
           "multi-laser": "Multi-laser",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "chimera",
+        "typeName": "Chimera"
       }
     },
     "pointTiers": [
@@ -9888,7 +10028,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "colossus-siege-mortar": "Colossus siege mortar"
-        }
+        },
+        "typeId": "colossus-legends",
+        "typeName": "Colossus [Legends]"
       }
     },
     "pointTiers": [
@@ -10461,7 +10603,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "chainsword": "Chainsword"
-        }
+        },
+        "typeId": "commissar",
+        "typeName": "Commissar"
       }
     },
     "pointTiers": [
@@ -10613,7 +10757,9 @@
           "armoured-hull": "Armoured hull",
           "chiron-gatling-cannon": "Chiron gatling cannon",
           "power-sword-and-manus-mortis": "Power sword and Manus Mortis"
-        }
+        },
+        "typeId": "commissar-graves",
+        "typeName": "Commissar Graves"
       }
     },
     "pointTiers": [
@@ -10717,7 +10863,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "power-sword-and-manus-mortis": "Power sword and Manus Mortis"
-        }
+        },
+        "typeId": "commissar-graves-on-foot",
+        "typeName": "Commissar Graves on Foot"
       }
     },
     "pointTiers": [
@@ -10863,7 +11011,9 @@
           "power-klaw": "Power klaw",
           "bale-eye": "Bale Eye",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "commissar-yarrick",
+        "typeName": "Commissar Yarrick"
       }
     },
     "pointTiers": [
@@ -11011,7 +11161,9 @@
         "wargearNames": {
           "heavy-bolter": "Heavy bolter",
           "armoured-tracks": "Armoured tracks"
-        }
+        },
+        "typeId": "crassus-legends",
+        "typeName": "Crassus [Legends]"
       }
     },
     "pointTiers": [
@@ -11073,7 +11225,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "cyclops-demolition-vehicle",
+        "typeName": "Cyclops Demolition Vehicle"
       }
     },
     "pointTiers": [
@@ -11331,7 +11485,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "grenadier",
+        "typeName": "Grenadier"
       },
       "heavy-weapons-team": {
         "id": "heavy-weapons-team",
@@ -11355,7 +11511,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "heavy-flamer": "Heavy flamer"
-        }
+        },
+        "typeId": "heavy-weapons-team",
+        "typeName": "Heavy Weapons Team"
       },
       "grenadier-w-grenade-launcher": {
         "id": "grenadier-w-grenade-launcher",
@@ -11379,7 +11537,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "grenade-launcher": "Grenade launcher"
-        }
+        },
+        "typeId": "grenadier",
+        "typeName": "Grenadier"
       },
       "grenadier-w-heavy-stubber": {
         "id": "grenadier-w-heavy-stubber",
@@ -11403,7 +11563,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "heavy-stubber": "Heavy stubber"
-        }
+        },
+        "typeId": "grenadier",
+        "typeName": "Grenadier"
       },
       "grenadier-w-meltagun": {
         "id": "grenadier-w-meltagun",
@@ -11427,7 +11589,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "grenadier",
+        "typeName": "Grenadier"
       },
       "grenadier-w-plasma-gun": {
         "id": "grenadier-w-plasma-gun",
@@ -11451,7 +11615,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "grenadier",
+        "typeName": "Grenadier"
       },
       "grenadier-w-sniper-rifle": {
         "id": "grenadier-w-sniper-rifle",
@@ -11475,7 +11641,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "sniper-rifle": "Sniper rifle"
-        }
+        },
+        "typeId": "grenadier",
+        "typeName": "Grenadier"
       },
       "grenadier-w-flamer": {
         "id": "grenadier-w-flamer",
@@ -11499,7 +11667,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "grenadier",
+        "typeName": "Grenadier"
       },
       "grenadier-sergeant": {
         "id": "grenadier-sergeant",
@@ -11523,7 +11693,9 @@
         "wargearNames": {
           "sergeants-pistol": "Sergeant's pistol",
           "sergeants-close-combat-weapon": "Sergeant's close combat weapon"
-        }
+        },
+        "typeId": "grenadier-sergeant",
+        "typeName": "Grenadier Sergeant"
       }
     },
     "pointTiers": [
@@ -11812,7 +11984,9 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-death-korps-medi-pack": {
         "id": "death-korps-trooper-w-death-korps-medi-pack",
@@ -11838,7 +12012,9 @@
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon",
           "death-korps-of-krieg-medi-pack": "Death Korps of Krieg Medi-pack"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-vox-caster": {
         "id": "death-korps-trooper-w-vox-caster",
@@ -11864,7 +12040,9 @@
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon",
           "vox-caster": "Vox-caster"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-flamer": {
         "id": "death-korps-trooper-w-flamer",
@@ -11888,7 +12066,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-grenade-launcher": {
         "id": "death-korps-trooper-w-grenade-launcher",
@@ -11912,7 +12092,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "grenade-launcher": "Grenade launcher"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-long-las": {
         "id": "death-korps-trooper-w-long-las",
@@ -11936,7 +12118,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "long-las": "Long-las"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-meltagun": {
         "id": "death-korps-trooper-w-meltagun",
@@ -11960,7 +12144,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-plasma-gun": {
         "id": "death-korps-trooper-w-plasma-gun",
@@ -11984,7 +12170,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-watchmaster": {
         "id": "death-korps-watchmaster",
@@ -12039,7 +12227,9 @@
         ],
         "wargearNames": {
           "laspistol-and-chainsword": "Laspistol and chainsword"
-        }
+        },
+        "typeId": "death-korps-watchmaster",
+        "typeName": "Death Korps Watchmaster"
       },
       "death-korps-trooper-2": {
         "id": "death-korps-trooper-2",
@@ -12063,7 +12253,9 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-death-korps-medi-pack-2": {
         "id": "death-korps-trooper-w-death-korps-medi-pack-2",
@@ -12089,7 +12281,9 @@
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon",
           "death-korps-of-krieg-medi-pack": "Death Korps of Krieg Medi-pack"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-vox-caster-2": {
         "id": "death-korps-trooper-w-vox-caster-2",
@@ -12115,7 +12309,9 @@
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon",
           "vox-caster": "Vox-caster"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-flamer-2": {
         "id": "death-korps-trooper-w-flamer-2",
@@ -12139,7 +12335,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-grenade-launcher-2": {
         "id": "death-korps-trooper-w-grenade-launcher-2",
@@ -12163,7 +12361,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "grenade-launcher": "Grenade launcher"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-long-las-2": {
         "id": "death-korps-trooper-w-long-las-2",
@@ -12187,7 +12387,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "long-las": "Long-las"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-meltagun-2": {
         "id": "death-korps-trooper-w-meltagun-2",
@@ -12211,7 +12413,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-trooper-w-plasma-gun-2": {
         "id": "death-korps-trooper-w-plasma-gun-2",
@@ -12235,7 +12439,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "death-korps-trooper",
+        "typeName": "Death Korps Trooper"
       },
       "death-korps-watchmaster-2": {
         "id": "death-korps-watchmaster-2",
@@ -12290,7 +12496,9 @@
         ],
         "wargearNames": {
           "laspistol-and-chainsword": "Laspistol and chainsword"
-        }
+        },
+        "typeId": "death-korps-watchmaster",
+        "typeName": "Death Korps Watchmaster"
       }
     },
     "pointTiers": [
@@ -12792,7 +13000,9 @@
           "commisars-pistol": "Commisar's pistol",
           "commissars-close-combat-weapon": "Commissar’s close combat weapon",
           "savage-claws": "Savage claws"
-        }
+        },
+        "typeId": "death-rider-commissar-legends",
+        "typeName": "Death Rider Commissar [Legends]"
       }
     },
     "pointTiers": [
@@ -12908,7 +13118,9 @@
           "power-sabre": "Power sabre",
           "death-rider-lascarbine": "Death Rider lascarbine",
           "frag-lance": "Frag lance"
-        }
+        },
+        "typeId": "ridemaster",
+        "typeName": "Ridemaster"
       },
       "death-rider": {
         "id": "death-rider",
@@ -12936,7 +13148,9 @@
           "frag-lance": "Frag lance",
           "power-sabre": "Power sabre",
           "death-rider-lascarbine": "Death Rider lascarbine"
-        }
+        },
+        "typeId": "death-rider",
+        "typeName": "Death Rider"
       }
     },
     "pointTiers": [
@@ -13122,7 +13336,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "deathstrike-missile": "Deathstrike Missile"
-        }
+        },
+        "typeId": "deathstrike",
+        "typeName": "Deathstrike"
       }
     },
     "pointTiers": [
@@ -13782,7 +13998,9 @@
           "armoured-tracks": "Armoured tracks",
           "dominus-triple-bombard": "Dominus triple bombard",
           "2-heavy-bolters": "2 Heavy Bolters"
-        }
+        },
+        "typeId": "dominus-armoured-siege-bombard-legends",
+        "typeName": "Dominus Armoured Siege Bombard [Legends]"
       }
     },
     "pointTiers": [
@@ -14351,7 +14569,9 @@
           "lascannon": "Lascannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "magma-cannon": "Magma cannon"
-        }
+        },
+        "typeId": "doomhammer",
+        "typeName": "Doomhammer"
       }
     },
     "pointTiers": [
@@ -14437,7 +14657,9 @@
         "wargearNames": {
           "battery-close-combat-weapons": "Battery close combat weapons",
           "earthshaker-cannon": "Earthshaker cannon"
-        }
+        },
+        "typeId": "earthshaker-carriage-battery-legends",
+        "typeName": "Earthshaker Carriage Battery [Legends]"
       }
     },
     "pointTiers": [
@@ -14534,7 +14756,9 @@
         "wargearNames": {
           "close-combat-weapons": "Close combat weapons",
           "earthshaker-cannon": "Earthshaker Cannon"
-        }
+        },
+        "typeId": "earthshaker-platform-legends",
+        "typeName": "Earthshaker Platform [Legends]"
       }
     },
     "pointTiers": [
@@ -14710,7 +14934,9 @@
         "wargearNames": {
           "heavy-bolter": "Heavy bolter",
           "close-combat-weapons": "Close Combat Weapons"
-        }
+        },
+        "typeId": "elysian-drop-sentinel-legends",
+        "typeName": "Elysian Drop Sentinel [Legends]"
       }
     },
     "pointTiers": [
@@ -14819,7 +15045,9 @@
           "lasgun": "Lasgun",
           "sniper-rifle": "Sniper rifle",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "elysian-sniper-team",
+        "typeName": "Elysian Sniper Team"
       }
     },
     "pointTiers": [
@@ -14961,7 +15189,9 @@
           "laspistol": "Laspistol",
           "battery-close-combat-weapons": "Battery close combat weapons",
           "malleus-rocket-launcher": "Malleus rocket launcher"
-        }
+        },
+        "typeId": "ordnance-team",
+        "typeName": "Ordnance Team"
       },
       "ordnance-team-w-bombast-field-gun": {
         "id": "ordnance-team-w-bombast-field-gun",
@@ -14989,7 +15219,9 @@
           "laspistol": "Laspistol",
           "battery-close-combat-weapons": "Battery close combat weapons",
           "bombast-field-gun": "Bombast field gun"
-        }
+        },
+        "typeId": "ordnance-team",
+        "typeName": "Ordnance Team"
       },
       "ordnance-team-w-heavy-lascannon": {
         "id": "ordnance-team-w-heavy-lascannon",
@@ -15017,7 +15249,9 @@
           "laspistol": "Laspistol",
           "battery-close-combat-weapons": "Battery close combat weapons",
           "heavy-lascannon": "Heavy lascannon"
-        }
+        },
+        "typeId": "ordnance-team",
+        "typeName": "Ordnance Team"
       }
     },
     "pointTiers": [
@@ -15558,7 +15792,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "front-line-commander-crucible",
+        "typeName": "Front-line Commander [Crucible]"
       }
     },
     "pointTiers": [
@@ -15769,7 +16005,9 @@
         "wargearNames": {
           "gaunts-chainsword": "Gaunt's chainsword",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "ibram-gaunt",
+        "typeName": "Ibram Gaunt"
       },
       "tanith-ghost-w-corbecs-hot-shot-lascarbine": {
         "id": "tanith-ghost-w-corbecs-hot-shot-lascarbine",
@@ -15793,7 +16031,9 @@
         "wargearNames": {
           "straight-silver-knife": "Straight silver knife",
           "corbecs-hot-shot-lascarbine": "Corbec's hot-shot lascarbine"
-        }
+        },
+        "typeId": "tanith-ghost",
+        "typeName": "Tanith Ghost"
       },
       "tanith-ghost-w-larkins-long-las": {
         "id": "tanith-ghost-w-larkins-long-las",
@@ -15817,7 +16057,9 @@
         "wargearNames": {
           "straight-silver-knife": "Straight silver knife",
           "larkins-long-las": "Larkin's long-las"
-        }
+        },
+        "typeId": "tanith-ghost",
+        "typeName": "Tanith Ghost"
       },
       "tanith-ghost-w-mkolls-straight-silver-knife": {
         "id": "tanith-ghost-w-mkolls-straight-silver-knife",
@@ -15841,7 +16083,9 @@
         "wargearNames": {
           "lascarbine": "Lascarbine",
           "mkolls-straight-silver-knife": "Mkoll's straight silver knife"
-        }
+        },
+        "typeId": "tanith-ghost",
+        "typeName": "Tanith Ghost"
       },
       "tanith-ghost-w-rawnes-lascarbine": {
         "id": "tanith-ghost-w-rawnes-lascarbine",
@@ -15865,7 +16109,9 @@
         "wargearNames": {
           "straight-silver-knife": "Straight silver knife",
           "rawnes-lascarbine": "Rawne's lascarbine"
-        }
+        },
+        "typeId": "tanith-ghost",
+        "typeName": "Tanith Ghost"
       },
       "tanith-ghost-w-braggs-autocannon": {
         "id": "tanith-ghost-w-braggs-autocannon",
@@ -15889,7 +16135,9 @@
         "wargearNames": {
           "straight-silver-knife": "Straight silver knife",
           "braggs-autocannon": "Bragg's autocannon"
-        }
+        },
+        "typeId": "tanith-ghost",
+        "typeName": "Tanith Ghost"
       }
     },
     "pointTiers": [
@@ -16510,7 +16758,9 @@
           "twin-heavy-stubber": "Twin heavy stubber",
           "landing-ramp": "Landing ramp",
           "2-gorgon-mortars": "2 Gorgon Mortars"
-        }
+        },
+        "typeId": "gorgon-heavy-transport-legends",
+        "typeName": "Gorgon Heavy Transport [Legends]"
       }
     },
     "pointTiers": [
@@ -16708,7 +16958,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "griffon-heavy-mortar": "Griffon heavy mortar"
-        }
+        },
+        "typeId": "griffon-mortar-carrier-legends",
+        "typeName": "Griffon Mortar Carrier [Legends]"
       }
     },
     "pointTiers": [
@@ -16780,7 +17032,9 @@
         ],
         "wargearNames": {
           "melta-cutter-drill": "Melta-cutter drill"
-        }
+        },
+        "typeId": "hades-breaching-drill-legends",
+        "typeName": "Hades Breaching Drill [Legends]"
       }
     },
     "pointTiers": [
@@ -16866,7 +17120,9 @@
         "wargearNames": {
           "close-combat-weapons": "Close combat weapons",
           "heavy-mortar": "Heavy mortar"
-        }
+        },
+        "typeId": "heavy-mortar-team",
+        "typeName": "Heavy Mortar Team"
       }
     },
     "pointTiers": [
@@ -16951,7 +17207,9 @@
         "wargearNames": {
           "close-combat-weapons": "Close combat weapons",
           "heavy-quad-launcher": "Heavy quad launcher"
-        }
+        },
+        "typeId": "heavy-quad-launcher-team",
+        "typeName": "Heavy Quad Launcher Team"
       }
     },
     "pointTiers": [
@@ -17124,7 +17382,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "minka-lesk",
+        "typeName": "Minka Lesk"
       },
       "lesks-hero": {
         "id": "lesks-hero",
@@ -17150,7 +17410,9 @@
           "meltagun": "Meltagun",
           "close-combat-weapon": "Close combat weapon",
           "demolitions": "Demolitions"
-        }
+        },
+        "typeId": "lesks-hero",
+        "typeName": "Lesk's Hero"
       },
       "lesks-hero-2": {
         "id": "lesks-hero-2",
@@ -17174,7 +17436,9 @@
         "wargearNames": {
           "hot-shot-laspistol": "Hot-shot laspistol",
           "dirk": "Dirk"
-        }
+        },
+        "typeId": "lesks-hero",
+        "typeName": "Lesk's Hero"
       },
       "lesks-hero-3": {
         "id": "lesks-hero-3",
@@ -17198,7 +17462,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "lesks-hero",
+        "typeName": "Lesk's Hero"
       },
       "lesks-hero-4": {
         "id": "lesks-hero-4",
@@ -17220,7 +17486,9 @@
         ],
         "wargearNames": {
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "lesks-hero",
+        "typeName": "Lesk's Hero"
       }
     },
     "pointTiers": [
@@ -17835,7 +18103,9 @@
           "lascannon": "Lascannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "hellhammer-cannon": "Hellhammer cannon"
-        }
+        },
+        "typeId": "hellhammer",
+        "typeName": "Hellhammer"
       }
     },
     "pointTiers": [
@@ -18115,7 +18385,9 @@
           "armoured-tracks": "Armoured tracks",
           "heavy-flamer": "Heavy flamer",
           "inferno-cannon": "Inferno cannon"
-        }
+        },
+        "typeId": "hellhound",
+        "typeName": "Hellhound"
       }
     },
     "pointTiers": [
@@ -18368,7 +18640,9 @@
           "armoured-hull": "Armoured hull",
           "heavy-stubber": "Heavy stubber",
           "vigilator-cannon": "Vigilator cannon"
-        }
+        },
+        "typeId": "hippogriff-afv",
+        "typeName": "Hippogriff AFV"
       }
     },
     "pointTiers": [
@@ -18545,7 +18819,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "hydra-autocannon": "Hydra autocannon"
-        }
+        },
+        "typeId": "hydra",
+        "typeName": "Hydra"
       }
     },
     "pointTiers": [
@@ -18642,7 +18918,9 @@
         "wargearNames": {
           "close-combat-weapons": "Close combat weapons",
           "hydra-quad-autocannon": "Hydra Quad Autocannon"
-        }
+        },
+        "typeId": "hydra-platform-legends",
+        "typeName": "Hydra Platform [Legends]"
       }
     },
     "pointTiers": [
@@ -18931,7 +19209,9 @@
         "wargearNames": {
           "hot-shot-lasgun": "Hot-shot lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-hot-shot-marksman-rifle": {
         "id": "kasrkin-trooper-w-hot-shot-marksman-rifle",
@@ -18955,7 +19235,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-marksman-rifle": "Hot-shot marksman rifle"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-hot-shot-laspistol-and-melta-mine": {
         "id": "kasrkin-trooper-w-hot-shot-laspistol-and-melta-mine",
@@ -18979,7 +19261,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-laspistol": "Hot-shot laspistol"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-vox-caster": {
         "id": "kasrkin-trooper-w-vox-caster",
@@ -19005,7 +19289,9 @@
           "close-combat-weapon": "Close combat weapon",
           "vox-caster": "Vox-caster",
           "hot-shot-lasgun": "Hot-shot lasgun"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-flamer": {
         "id": "kasrkin-trooper-w-flamer",
@@ -19029,7 +19315,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-plasma-gun": {
         "id": "kasrkin-trooper-w-plasma-gun",
@@ -19053,7 +19341,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-hot-shot-volley-gun": {
         "id": "kasrkin-trooper-w-hot-shot-volley-gun",
@@ -19077,7 +19367,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-volley-gun": "Hot-shot volley gun"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-meltagun": {
         "id": "kasrkin-trooper-w-meltagun",
@@ -19101,7 +19393,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-trooper-w-grenade-launcher": {
         "id": "kasrkin-trooper-w-grenade-launcher",
@@ -19125,7 +19419,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "grenade-launcher": "Grenade launcher"
-        }
+        },
+        "typeId": "kasrkin-trooper",
+        "typeName": "Kasrkin Trooper"
       },
       "kasrkin-sergeant": {
         "id": "kasrkin-sergeant",
@@ -19224,7 +19520,9 @@
         "wargearNames": {
           "hot-shot-laspistol": "Hot-shot laspistol",
           "chainsword": "Chainsword"
-        }
+        },
+        "typeId": "kasrkin-sergeant",
+        "typeName": "Kasrkin Sergeant"
       }
     },
     "pointTiers": [
@@ -19447,7 +19745,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "trench-club": "Trench club"
-        }
+        },
+        "typeId": "krieg-combat-engineer",
+        "typeName": "Krieg Combat Engineer"
       },
       "krieg-combat-engineer-w-flamer": {
         "id": "krieg-combat-engineer-w-flamer",
@@ -19471,7 +19771,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "krieg-combat-engineer",
+        "typeName": "Krieg Combat Engineer"
       },
       "krieg-combat-engineer-w-combat-shotgun": {
         "id": "krieg-combat-engineer-w-combat-shotgun",
@@ -19495,7 +19797,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "combat-shotgun": "Combat shotgun"
-        }
+        },
+        "typeId": "krieg-combat-engineer",
+        "typeName": "Krieg Combat Engineer"
       },
       "krieg-combat-engineer-w-remote-mine": {
         "id": "krieg-combat-engineer-w-remote-mine",
@@ -19519,7 +19823,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "krieg-combat-engineer",
+        "typeName": "Krieg Combat Engineer"
       },
       "krieg-engineer-watchmaster": {
         "id": "krieg-engineer-watchmaster",
@@ -19574,7 +19880,9 @@
         ],
         "wargearNames": {
           "autopistol-and-trench-club": "Autopistol and trench club"
-        }
+        },
+        "typeId": "krieg-engineer-watchmaster",
+        "typeName": "Krieg Engineer Watchmaster"
       }
     },
     "pointTiers": [
@@ -19941,7 +20249,9 @@
         "wargearNames": {
           "laspistol": "Laspistol",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "lord-commissar",
+        "typeName": "Lord Commissar"
       },
       "veteran-guardsman-w-alchemyk-counteragents": {
         "id": "veteran-guardsman-w-alchemyk-counteragents",
@@ -19965,7 +20275,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-boltgun": {
         "id": "veteran-guardsman-w-boltgun",
@@ -20064,7 +20376,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-chainsword": {
         "id": "veteran-guardsman-w-chainsword",
@@ -20217,7 +20531,9 @@
         "wargearNames": {
           "chainsword": "Chainsword",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-master-vox": {
         "id": "veteran-guardsman-w-master-vox",
@@ -20243,7 +20559,9 @@
           "close-combat-weapon": "Close combat weapon",
           "lasgun": "Lasgun",
           "master-vox": "Master vox"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       },
       "veteran-guardsman-w-regimental-standard": {
         "id": "veteran-guardsman-w-regimental-standard",
@@ -20269,7 +20587,9 @@
           "close-combat-weapon": "Close combat weapon",
           "lasgun": "Lasgun",
           "regimental-standard": "Regimental standard"
-        }
+        },
+        "typeId": "veteran-guardsman",
+        "typeName": "Veteran Guardsman"
       }
     },
     "pointTiers": [
@@ -20408,7 +20728,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "krieg-heavy-flamer": "Krieg heavy flamer"
-        }
+        },
+        "typeId": "heavy-weapons-gunners",
+        "typeName": "Heavy Weapons Gunners"
       },
       "heavy-weapons-gunners-w-twin-krieg-heavy-stubber": {
         "id": "heavy-weapons-gunners-w-twin-krieg-heavy-stubber",
@@ -20434,7 +20756,9 @@
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol",
           "twin-krieg-heavy-stubber": "Twin Krieg heavy stubber"
-        }
+        },
+        "typeId": "heavy-weapons-gunners",
+        "typeName": "Heavy Weapons Gunners"
       },
       "heavy-weapons-gunners-w-lascannon": {
         "id": "heavy-weapons-gunners-w-lascannon",
@@ -20460,7 +20784,9 @@
           "close-combat-weapon": "Close combat weapon",
           "lascannon": "Lascannon",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "heavy-weapons-gunners",
+        "typeName": "Heavy Weapons Gunners"
       },
       "fire-coordinator": {
         "id": "fire-coordinator",
@@ -20484,7 +20810,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "laspistol": "Laspistol"
-        }
+        },
+        "typeId": "fire-coordinator",
+        "typeName": "Fire Coordinator"
       }
     },
     "pointTiers": [
@@ -20841,7 +21169,9 @@
           "leman-russ-battle-cannon": "Leman Russ battle cannon",
           "armoured-tracks": "Armoured tracks",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-battle-tank",
+        "typeName": "Leman Russ Battle Tank"
       }
     },
     "pointTiers": [
@@ -21785,7 +22115,9 @@
           "armoured-tracks": "Armoured tracks",
           "leman-russ-battle-cannon": "Leman Russ battle cannon",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-commander",
+        "typeName": "Leman Russ Commander"
       }
     },
     "pointTiers": [
@@ -22139,7 +22471,9 @@
           "demolisher-battle-cannon": "Demolisher battle cannon",
           "armoured-tracks": "Armoured tracks",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-demolisher",
+        "typeName": "Leman Russ Demolisher"
       }
     },
     "pointTiers": [
@@ -22494,7 +22828,9 @@
           "eradicator-nova-cannon": "Eradicator nova cannon",
           "armoured-tracks": "Armoured tracks",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-eradicator",
+        "typeName": "Leman Russ Eradicator"
       }
     },
     "pointTiers": [
@@ -22863,7 +23199,9 @@
           "armoured-tracks": "Armoured tracks",
           "executioner-plasma-cannon": "Executioner plasma cannon",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-executioner",
+        "typeName": "Leman Russ Executioner"
       }
     },
     "pointTiers": [
@@ -23218,7 +23556,9 @@
           "exterminator-autocannon": "Exterminator autocannon",
           "armoured-tracks": "Armoured tracks",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-exterminator",
+        "typeName": "Leman Russ Exterminator"
       }
     },
     "pointTiers": [
@@ -23566,7 +23906,9 @@
           "punisher-gatling-cannon": "Punisher gatling cannon",
           "armoured-tracks": "Armoured tracks",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-punisher",
+        "typeName": "Leman Russ Punisher"
       }
     },
     "pointTiers": [
@@ -23920,7 +24262,9 @@
           "armoured-tracks": "Armoured tracks",
           "vanquisher-battle-cannon": "Vanquisher battle cannon",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "leman-russ-vanquisher",
+        "typeName": "Leman Russ Vanquisher"
       }
     },
     "pointTiers": [
@@ -24038,7 +24382,9 @@
           "laspistol": "Laspistol",
           "sabre-of-sacrifice": "Sabre of Sacrifice",
           "savage-claws": "Savage claws"
-        }
+        },
+        "typeId": "lord-marshal-dreir",
+        "typeName": "Lord Marshal Dreir"
       }
     },
     "pointTiers": [
@@ -24156,7 +24502,9 @@
           "sols-righteous-gaze": "Sol's Righteous Gaze",
           "conquest": "Conquest",
           "konstantins-hooves": "Konstantin's hooves"
-        }
+        },
+        "typeId": "lord-solar-leontus",
+        "typeName": "Lord Solar Leontus"
       }
     },
     "pointTiers": [
@@ -24795,7 +25143,9 @@
           "twin-heavy-stubber": "Twin heavy stubber",
           "macharius-twin-battlecannon": "Macharius twin battlecannon",
           "two-heavy-stubbers": "Two heavy stubbers"
-        }
+        },
+        "typeId": "macharius-legends",
+        "typeName": "Macharius [Legends]"
       }
     },
     "pointTiers": [
@@ -25408,7 +25758,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "omega-pattern-plasma-blastgun": "Omega-pattern plasma blastgun"
-        }
+        },
+        "typeId": "macharius-omega-legends",
+        "typeName": "Macharius Omega [Legends]"
       }
     },
     "pointTiers": [
@@ -26047,7 +26399,9 @@
           "twin-heavy-stubber": "Twin heavy stubber",
           "macharius-twin-vanquisher-cannon": "Macharius twin vanquisher cannon",
           "two-heavy-stubbers": "Two heavy stubbers"
-        }
+        },
+        "typeId": "macharius-vanquisher-legends",
+        "typeName": "Macharius Vanquisher [Legends]"
       }
     },
     "pointTiers": [
@@ -26685,7 +27039,9 @@
           "twin-heavy-stubber": "Twin heavy stubber",
           "macharius-vulcan-mega-bolter": "Macharius vulcan mega-bolter",
           "two-heavy-stubbers": "Two heavy stubbers"
-        }
+        },
+        "typeId": "macharius-vulcan-legends",
+        "typeName": "Macharius Vulcan [Legends]"
       }
     },
     "pointTiers": [
@@ -26987,7 +27343,9 @@
           "malcador-battle-cannon": "Malcador battle cannon",
           "two-autocannons": "Two autocannons",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "malcador-legends",
+        "typeName": "Malcador [Legends]"
       }
     },
     "pointTiers": [
@@ -27261,7 +27619,9 @@
           "demolisher-cannon": "Demolisher cannon",
           "malcador-twin-lascannon": "Malcador twin lascannon",
           "two-autocannons": "Two autocannons"
-        }
+        },
+        "typeId": "malcador-annihilator-legends",
+        "typeName": "Malcador Annihilator [Legends]"
       }
     },
     "pointTiers": [
@@ -27521,7 +27881,9 @@
           "heavy-bolter": "Heavy bolter",
           "demolisher-cannon": "Demolisher cannon",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "malcador-defender-legends",
+        "typeName": "Malcador Defender [Legends]"
       }
     },
     "pointTiers": [
@@ -27807,7 +28169,9 @@
           "armoured-tracks": "Armoured tracks",
           "inferno-gun": "Inferno gun",
           "two-heavy-bolters": "Two heavy bolters"
-        }
+        },
+        "typeId": "malcador-infernus-legends",
+        "typeName": "Malcador Infernus [Legends]"
       }
     },
     "pointTiers": [
@@ -27985,7 +28349,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "storm-eagle-rockets": "Storm eagle rockets"
-        }
+        },
+        "typeId": "manticore",
+        "typeName": "Manticore"
       }
     },
     "pointTiers": [
@@ -28082,7 +28448,9 @@
         "wargearNames": {
           "close-combat-weapons": "Close combat weapons",
           "storm-eagle-rockets": "Storm Eagle Rockets"
-        }
+        },
+        "typeId": "manticore-platform-legends",
+        "typeName": "Manticore Platform [Legends]"
       }
     },
     "pointTiers": [
@@ -28600,7 +28968,9 @@
           "heavy-bolter": "Heavy bolter",
           "lascannon": "Lascannon",
           "heavy-bombs": "Heavy bombs"
-        }
+        },
+        "typeId": "marauder-bomber-legends",
+        "typeName": "Marauder Bomber [Legends]"
       }
     },
     "pointTiers": [
@@ -29128,7 +29498,9 @@
           "heavy-bolter": "Heavy bolter",
           "marauder-nose-autocannons": "Marauder nose autocannons",
           "assault-cannon": "Assault cannon"
-        }
+        },
+        "typeId": "marauder-destroyer-legends",
+        "typeName": "Marauder Destroyer [Legends]"
       }
     },
     "pointTiers": [
@@ -29214,7 +29586,9 @@
         "wargearNames": {
           "battery-close-combat-weapons": "Battery close combat weapons",
           "medusa-siege-cannon": "Medusa siege cannon"
-        }
+        },
+        "typeId": "medusa-carriage-battery-legends",
+        "typeName": "Medusa Carriage Battery [Legends]"
       }
     },
     "pointTiers": [
@@ -29590,7 +29964,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-lasgun": "Hot-shot lasgun"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-regimental-standard": {
         "id": "tempestus-scion-w-regimental-standard",
@@ -29616,7 +29992,9 @@
           "regimental-standard": "Regimental standard",
           "hot-shot-lasgun": "Hot-shot lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-master-vox": {
         "id": "tempestus-scion-w-master-vox",
@@ -29642,7 +30020,9 @@
           "master-vox": "Master vox",
           "hot-shot-laspistol": "Hot-shot laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-medi-pack": {
         "id": "tempestus-scion-w-medi-pack",
@@ -29666,7 +30046,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-laspistol": "Hot-shot laspistol"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestor-prime": {
         "id": "tempestor-prime",
@@ -29735,7 +30117,9 @@
         "wargearNames": {
           "tempestus-dagger": "Tempestus dagger",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "tempestor-prime",
+        "typeName": "Tempestor Prime"
       }
     },
     "pointTiers": [
@@ -30245,7 +30629,9 @@
         ],
         "wargearNames": {
           "zealots-vindicator": "Zealot's vindicator"
-        }
+        },
+        "typeId": "ministorum-priest",
+        "typeName": "Ministorum Priest"
       }
     },
     "pointTiers": [
@@ -30339,7 +30725,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "minotaur-twin-earthshaker-cannon": "Minotaur twin earthshaker cannon"
-        }
+        },
+        "typeId": "minotaur-legends",
+        "typeName": "Minotaur [Legends]"
       }
     },
     "pointTiers": [
@@ -30656,7 +31044,9 @@
           "stomping-feet": "Stomping Feet",
           "laspistol": "Laspistol",
           "hunting-lance": "Hunting lance"
-        }
+        },
+        "typeId": "mukaali-rider-sergeant",
+        "typeName": "Mukaali Rider Sergeant"
       },
       "mukaali-riders": {
         "id": "mukaali-riders",
@@ -30757,7 +31147,9 @@
           "stomping-feet": "Stomping Feet",
           "laspistol": "Laspistol",
           "hunting-lance": "Hunting lance"
-        }
+        },
+        "typeId": "mukaali-riders",
+        "typeName": "Mukaali Riders"
       }
     },
     "pointTiers": [
@@ -30895,7 +31287,9 @@
         ],
         "wargearNames": {
           "servitors-servo-arm": "Servitor's servo arm"
-        }
+        },
+        "typeId": "munitorum-servitor",
+        "typeName": "Munitorum Servitor"
       },
       "munitorum-servitor-w-special-weapon": {
         "id": "munitorum-servitor-w-special-weapon",
@@ -30952,7 +31346,9 @@
             "max": 1,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "munitorum-servitor",
+        "typeName": "Munitorum Servitor"
       }
     },
     "pointTiers": [
@@ -31051,7 +31447,9 @@
         "wargearNames": {
           "ripper-gun": "Ripper gun",
           "huge-knife": "Huge knife"
-        }
+        },
+        "typeId": "nork-deddog",
+        "typeName": "Nork Deddog"
       }
     },
     "pointTiers": [
@@ -31271,7 +31669,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "huge-knife": "Huge knife"
-        }
+        },
+        "typeId": "ogryn-bodyguard",
+        "typeName": "Ogryn Bodyguard"
       }
     },
     "pointTiers": [
@@ -31345,7 +31745,9 @@
         ],
         "wargearNames": {
           "ripper-gun": "Ripper gun"
-        }
+        },
+        "typeId": "ogryn",
+        "typeName": "Ogryn"
       },
       "ogryn-bone-ead": {
         "id": "ogryn-bone-ead",
@@ -31367,7 +31769,9 @@
         ],
         "wargearNames": {
           "ripper-gun": "Ripper gun"
-        }
+        },
+        "typeId": "ogryn-bone-ead",
+        "typeName": "Ogryn Bone 'ead"
       }
     },
     "pointTiers": [
@@ -31560,7 +31964,9 @@
           "heavy-bolter": "Heavy bolter",
           "armoured-tracks": "Armoured tracks",
           "praetor-launcher": "Praetor launcher"
-        }
+        },
+        "typeId": "praetor-legends",
+        "typeName": "Praetor [Legends]"
       }
     },
     "pointTiers": [
@@ -32054,7 +32460,9 @@
           "laspistol": "Laspistol",
           "psychic-maelstrom": "Psychic maelstrom",
           "force-weapon": "Force weapon"
-        }
+        },
+        "typeId": "primaris-psyker",
+        "typeName": "Primaris Psyker"
       }
     },
     "pointTiers": [
@@ -32151,7 +32559,9 @@
         "wargearNames": {
           "sniper-rifle": "Sniper rifle",
           "close-combat-weapons": "Close combat weapons"
-        }
+        },
+        "typeId": "provisionally-prepared-legends",
+        "typeName": "Provisionally Prepared [Legends]"
       }
     },
     "pointTiers": [
@@ -32251,7 +32661,9 @@
         "wargearNames": {
           "quartermasters-close-combat-weapon": "Quartermaster's close combat weapon",
           "quartermasters-pistol": "Quartermaster's pistol"
-        }
+        },
+        "typeId": "quartermaster-revenant",
+        "typeName": "Quartermaster Revenant"
       },
       "medicae-servitors": {
         "id": "medicae-servitors",
@@ -32273,7 +32685,9 @@
         ],
         "wargearNames": {
           "medical-scalpels": "Medical scalpels"
-        }
+        },
+        "typeId": "medicae-servitors",
+        "typeName": "Medicae Servitors"
       }
     },
     "pointTiers": [
@@ -32359,7 +32773,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "laser-destroyer": "Laser destroyer"
-        }
+        },
+        "typeId": "rapier-laser-destroyer-battery",
+        "typeName": "Rapier Laser Destroyer Battery"
       }
     },
     "pointTiers": [
@@ -32486,7 +32902,9 @@
         "wargearNames": {
           "sniper-rifle": "Sniper rifle",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "ratlings",
+        "typeName": "Ratlings"
       },
       "ratling-w-tankstopper-rifle": {
         "id": "ratling-w-tankstopper-rifle",
@@ -32524,7 +32942,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "ratlings",
+        "typeName": "Ratlings"
       }
     },
     "pointTiers": [
@@ -32638,7 +33058,9 @@
         "wargearNames": {
           "laspistol": "Laspistol",
           "astropaths-stave": "Astropath's stave"
-        }
+        },
+        "typeId": "astropath",
+        "typeName": "Astropath"
       },
       "master-of-ordnance": {
         "id": "master-of-ordnance",
@@ -32662,7 +33084,9 @@
         "wargearNames": {
           "laspistol": "Laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "master-of-ordnance",
+        "typeName": "Master of Ordnance"
       },
       "officer-of-the-fleet": {
         "id": "officer-of-the-fleet",
@@ -32686,7 +33110,9 @@
         "wargearNames": {
           "laspistol": "Laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "officer-of-the-fleet",
+        "typeName": "Officer of the Fleet"
       }
     },
     "pointTiers": [
@@ -32821,7 +33247,9 @@
           "stub-pistol": "Stub Pistol",
           "sniper-rifle": "Sniper rifle",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "rein",
+        "typeName": "Rein"
       },
       "raus": {
         "id": "raus",
@@ -32847,7 +33275,9 @@
           "stub-pistol": "Stub Pistol",
           "close-combat-weapon": "Close Combat Weapon",
           "demolition-charge": "Demolition Charge"
-        }
+        },
+        "typeId": "raus",
+        "typeName": "Raus"
       }
     },
     "pointTiers": [
@@ -33152,7 +33582,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "heavy-stubber": "Heavy stubber"
-        }
+        },
+        "typeId": "rogal-dorn-battle-tank",
+        "typeName": "Rogal Dorn Battle Tank"
       }
     },
     "pointTiers": [
@@ -33837,7 +34269,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "heavy-stubber": "Heavy stubber"
-        }
+        },
+        "typeId": "rogal-dorn-commander",
+        "typeName": "Rogal Dorn Commander"
       }
     },
     "pointTiers": [
@@ -34048,7 +34482,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "sabre-gun-platform",
+        "typeName": "Sabre Gun Platform"
       }
     },
     "pointTiers": [
@@ -34242,7 +34678,9 @@
           "armoured-tracks": "Armoured tracks",
           "heavy-bolter": "Heavy bolter",
           "heavy-flamer": "Heavy flamer"
-        }
+        },
+        "typeId": "salamander-command-vehicle-legends",
+        "typeName": "Salamander Command Vehicle [Legends]"
       }
     },
     "pointTiers": [
@@ -34432,7 +34870,9 @@
           "armoured-tracks": "Armoured tracks",
           "autocannon": "Autocannon",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "salamander-scout-vehicle-legends",
+        "typeName": "Salamander Scout Vehicle [Legends]"
       }
     },
     "pointTiers": [
@@ -34765,7 +35205,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "multi-laser": "Multi-laser"
-        }
+        },
+        "typeId": "scout-sentinel",
+        "typeName": "Scout Sentinel"
       }
     },
     "pointTiers": [
@@ -35314,7 +35756,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "sentinel-commander-crucible",
+        "typeName": "Sentinel Commander [Crucible]"
       }
     },
     "pointTiers": [
@@ -35386,7 +35830,9 @@
         ],
         "wargearNames": {
           "powerlifter": "Powerlifter"
-        }
+        },
+        "typeId": "sentinel-powerlifter",
+        "typeName": "Sentinel Powerlifter"
       }
     },
     "pointTiers": [
@@ -35482,7 +35928,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "payback": "Payback"
-        }
+        },
+        "typeId": "sergeant-harker-legends",
+        "typeName": "Sergeant Harker [Legends]"
       }
     },
     "pointTiers": [
@@ -36043,7 +36491,9 @@
           "lascannon": "Lascannon",
           "twin-heavy-bolter": "Twin heavy bolter",
           "volcano-cannon": "Volcano cannon"
-        }
+        },
+        "typeId": "shadowsword",
+        "typeName": "Shadowsword"
       }
     },
     "pointTiers": [
@@ -36148,7 +36598,9 @@
         "wargearNames": {
           "ripper-pistol": "Ripper pistol",
           "envenomed-blade": "Envenomed blade"
-        }
+        },
+        "typeId": "sly-marbo",
+        "typeName": "Sly Marbo"
       }
     },
     "pointTiers": [
@@ -36382,7 +36834,9 @@
           "armoured-tracks": "Armoured tracks",
           "autocannon": "Autocannon",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "storm-chimera-legends",
+        "typeName": "Storm Chimera [Legends]"
       }
     },
     "pointTiers": [
@@ -37047,7 +37501,9 @@
           "lascannon": "Lascannon",
           "stormblade-plasma-blastgun": "Stormblade plasma blastgun",
           "2-twin-heavy-bolters": "2 Twin Heavy Bolters"
-        }
+        },
+        "typeId": "stormblade-legends",
+        "typeName": "Stormblade [Legends]"
       }
     },
     "pointTiers": [
@@ -37631,7 +38087,9 @@
           "heavy-stubber": "Heavy stubber",
           "armoured-tracks": "Armoured tracks",
           "vulcan-mega-bolter": "Vulcan mega-bolter"
-        }
+        },
+        "typeId": "stormlord",
+        "typeName": "Stormlord"
       }
     },
     "pointTiers": [
@@ -38196,7 +38654,9 @@
           "lascannon": "Lascannon",
           "armoured-tracks": "Armoured tracks",
           "stormsword-siege-cannon": "Stormsword siege cannon"
-        }
+        },
+        "typeId": "stormsword",
+        "typeName": "Stormsword"
       }
     },
     "pointTiers": [
@@ -38368,7 +38828,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "stygies-laser-destroyer": "Stygies laser destroyer"
-        }
+        },
+        "typeId": "stygies-destroyer-tank-hunter-legends",
+        "typeName": "Stygies Destroyer Tank Hunter [Legends]"
       }
     },
     "pointTiers": [
@@ -38471,7 +38933,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "tarantula",
+        "typeName": "Tarantula"
       },
       "tarantula-w-twin-lascannon": {
         "id": "tarantula-w-twin-lascannon",
@@ -38495,7 +38959,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "twin-lascannon": "Twin lascannon"
-        }
+        },
+        "typeId": "tarantula",
+        "typeName": "Tarantula"
       }
     },
     "pointTiers": [
@@ -38689,7 +39155,9 @@
         "wargearNames": {
           "armoured-frame": "Armoured frame",
           "heavy-flamer": "Heavy flamer"
-        }
+        },
+        "typeId": "tauros-assault-vehicle-legends",
+        "typeName": "Tauros Assault Vehicle [Legends]"
       }
     },
     "pointTiers": [
@@ -38852,7 +39320,9 @@
         "wargearNames": {
           "armoured-frame": "Armoured frame",
           "twin-multi-laser": "Twin multi-laser"
-        }
+        },
+        "typeId": "tauros-venator-legends",
+        "typeName": "Tauros Venator [Legends]"
       }
     },
     "pointTiers": [
@@ -38971,7 +39441,9 @@
         "wargearNames": {
           "twin-autocannon": "Twin autocannon",
           "armoured-tracks": "Armoured tracks"
-        }
+        },
+        "typeId": "taurox",
+        "typeName": "Taurox"
       }
     },
     "pointTiers": [
@@ -39237,7 +39709,9 @@
           "armoured-tracks": "Armoured tracks",
           "taurox-battle-cannon": "Taurox battle cannon",
           "twin-taurox-hot-shot-volley-gun": "Twin Taurox hot-shot volley gun"
-        }
+        },
+        "typeId": "taurox-prime",
+        "typeName": "Taurox Prime"
       }
     },
     "pointTiers": [
@@ -39731,7 +40205,9 @@
           "enginseer-axe": "Enginseer Axe",
           "mechanicus-pistol": "Mechanicus pistol",
           "servo-arm": "Servo-arm"
-        }
+        },
+        "typeId": "tech-priest-enginseer",
+        "typeName": "Tech-Priest Enginseer"
       }
     },
     "pointTiers": [
@@ -39988,7 +40464,9 @@
         "wargearNames": {
           "hot-shot-lascarbine": "Hot-shot lascarbine",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-aquilon",
+        "typeName": "Tempestus Aquilon"
       },
       "tempestus-aquilon-w-2-hot-shot-laspistols": {
         "id": "tempestus-aquilon-w-2-hot-shot-laspistols",
@@ -40012,7 +40490,9 @@
         "wargearNames": {
           "hot-shot-laspistol": "Hot-shot laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-aquilon",
+        "typeName": "Tempestus Aquilon"
       },
       "tempestus-aquilon-w-1-hot-shot-laspistol": {
         "id": "tempestus-aquilon-w-1-hot-shot-laspistol",
@@ -40036,7 +40516,9 @@
         "wargearNames": {
           "hot-shot-laspistol": "Hot-shot laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-aquilon",
+        "typeName": "Tempestus Aquilon"
       },
       "tempestus-aquilon-w-hot-shot-long-las": {
         "id": "tempestus-aquilon-w-hot-shot-long-las",
@@ -40060,7 +40542,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-long-las": "Hot-shot long las"
-        }
+        },
+        "typeId": "tempestus-aquilon",
+        "typeName": "Tempestus Aquilon"
       },
       "tempestus-aquilon-w-special-weapon": {
         "id": "tempestus-aquilon-w-special-weapon",
@@ -40110,7 +40594,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-aquilon",
+        "typeName": "Tempestus Aquilon"
       },
       "tempestor-aquilon": {
         "id": "tempestor-aquilon",
@@ -40262,7 +40748,9 @@
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-lascarbine": "Hot-shot lascarbine",
           "sentry-flamer": "Sentry flamer"
-        }
+        },
+        "typeId": "tempestor-aquilon",
+        "typeName": "Tempestor Aquilon"
       }
     },
     "pointTiers": [
@@ -40555,7 +41043,9 @@
           "vox-caster": "Vox-caster",
           "hot-shot-laspistol": "Hot-shot laspistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion": {
         "id": "tempestus-scion",
@@ -40579,7 +41069,9 @@
         "wargearNames": {
           "hot-shot-lasgun": "Hot-shot lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-flamer": {
         "id": "tempestus-scion-w-flamer",
@@ -40603,7 +41095,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "flamer": "Flamer"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-grenade-launcher": {
         "id": "tempestus-scion-w-grenade-launcher",
@@ -40627,7 +41121,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "grenade-launcher": "Grenade launcher"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-hot-shot-volley-gun": {
         "id": "tempestus-scion-w-hot-shot-volley-gun",
@@ -40651,7 +41147,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "hot-shot-volley-gun": "Hot-shot volley gun"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-meltagun": {
         "id": "tempestus-scion-w-meltagun",
@@ -40675,7 +41173,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestus-scion-w-plasma-gun": {
         "id": "tempestus-scion-w-plasma-gun",
@@ -40699,7 +41199,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "tempestus-scion",
+        "typeName": "Tempestus Scion"
       },
       "tempestor": {
         "id": "tempestor",
@@ -40810,7 +41312,9 @@
         "wargearNames": {
           "hot-shot-laspistol": "Hot-shot laspistol",
           "chainsword": "Chainsword"
-        }
+        },
+        "typeId": "tempestor",
+        "typeName": "Tempestor"
       }
     },
     "pointTiers": [
@@ -40993,7 +41497,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "trojan-support-vehicle-legends",
+        "typeName": "Trojan Support Vehicle [Legends]"
       }
     },
     "pointTiers": [
@@ -41093,7 +41599,9 @@
         "wargearNames": {
           "power-weapon": "Power weapon",
           "duty-and-vengeance": "Duty and Vengeance"
-        }
+        },
+        "typeId": "ursula-creed",
+        "typeName": "Ursula Creed"
       }
     },
     "pointTiers": [
@@ -41752,7 +42260,9 @@
           "armoured-tracks": "Armoured tracks",
           "valdor-neutron-laser": "Valdor neutron laser",
           "autocannon": "Autocannon"
-        }
+        },
+        "typeId": "valdor-legends",
+        "typeName": "Valdor [Legends]"
       }
     },
     "pointTiers": [
@@ -41979,7 +42489,9 @@
           "armoured-hull": "Armoured hull",
           "hellstrike-missiles": "Hellstrike missiles",
           "multi-laser": "Multi-laser"
-        }
+        },
+        "typeId": "valkyrie",
+        "typeName": "Valkyrie"
       }
     },
     "pointTiers": [
@@ -42138,7 +42650,9 @@
           "heavy-bolter": "Heavy bolter",
           "armoured-hull": "Armoured hull",
           "2-hellstrike-missiles": "2 Hellstrike Missiles"
-        }
+        },
+        "typeId": "valkyrie-sky-talon-legends",
+        "typeName": "Valkyrie Sky Talon [Legends]"
       }
     },
     "pointTiers": [
@@ -42311,7 +42825,9 @@
           "vendetta-twin-lascannon": "Vendetta twin lascannon",
           "armoured-hull": "Armoured hull",
           "2-vendetta-twin-lascannons": "2 Vendetta Twin Lascannons"
-        }
+        },
+        "typeId": "vendetta-gunship-legends",
+        "typeName": "Vendetta Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -42432,7 +42948,9 @@
         "wargearNames": {
           "armoured-hull": "Armoured hull",
           "lascannon": "Lascannon"
-        }
+        },
+        "typeId": "voss-pattern-lightning-legends",
+        "typeName": "Voss-pattern Lightning [Legends]"
       }
     },
     "pointTiers": [
@@ -42605,7 +43123,9 @@
           "heavy-bolter": "Heavy bolter",
           "armoured-hull": "Armoured hull",
           "two-rocket-pods-and-hellstrike-rack": "Two rocket pods and hellstrike rack"
-        }
+        },
+        "typeId": "vulture-gunship-legends",
+        "typeName": "Vulture Gunship [Legends]"
       }
     },
     "pointTiers": [
@@ -42779,7 +43299,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "wyvern-quad-stormshard-mortar": "Wyvern quad stormshard mortar"
-        }
+        },
+        "typeId": "wyvern",
+        "typeName": "Wyvern"
       }
     },
     "pointTiers": [

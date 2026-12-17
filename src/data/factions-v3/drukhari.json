@@ -875,7 +875,9 @@
         "wargearNames": {
           "splinter-pistol": "Splinter pistol",
           "huskblade": "Huskblade"
-        }
+        },
+        "typeId": "archon",
+        "typeName": "Archon"
       }
     },
     "pointTiers": [
@@ -1251,7 +1253,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "archtormentor-crucible",
+        "typeName": "Archtormentor [Crucible]"
       }
     },
     "pointTiers": [
@@ -1397,7 +1401,9 @@
         "wargearNames": {
           "agoniser": "Agoniser",
           "splinter-pods": "Splinter pods"
-        }
+        },
+        "typeId": "beastmaster",
+        "typeName": "Beastmaster"
       },
       "clawed-fiend": {
         "id": "clawed-fiend",
@@ -1419,7 +1425,9 @@
         ],
         "wargearNames": {
           "clawed-fiend-fists": "Clawed Fiend fists"
-        }
+        },
+        "typeId": "clawed-fiend",
+        "typeName": "Clawed Fiend"
       },
       "khymerae": {
         "id": "khymerae",
@@ -1441,7 +1449,9 @@
         ],
         "wargearNames": {
           "khymerae-talons": "Khymerae talons"
-        }
+        },
+        "typeId": "khymerae",
+        "typeName": "Khymerae"
       },
       "razorwing-flock": {
         "id": "razorwing-flock",
@@ -1463,7 +1473,9 @@
         ],
         "wargearNames": {
           "razorwing-feathers": "Razorwing feathers"
-        }
+        },
+        "typeId": "razorwing-flock",
+        "typeName": "Razorwing Flock"
       }
     },
     "pointTiers": [
@@ -2374,7 +2386,9 @@
           "brace-of-pistols": "Brace of pistols",
           "close-combat-weapon": "Close combat weapon",
           "twin-shuriken-catapult": "Twin shuriken catapult"
-        }
+        },
+        "typeId": "corsair-cloud-dancer",
+        "typeName": "Corsair Cloud Dancer"
       }
     },
     "pointTiers": [
@@ -3292,7 +3306,9 @@
           "brace-of-pistols": "Brace of pistols",
           "close-combat-weapon": "Close combat weapon",
           "corsair-firearm": "Corsair firearm"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-sparglaive": {
         "id": "reaver-w-sparglaive",
@@ -3316,7 +3332,9 @@
         "wargearNames": {
           "brace-of-pistols": "Brace of pistols",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-dark-lance": {
         "id": "reaver-w-dark-lance",
@@ -3342,7 +3360,9 @@
           "brace-of-pistols": "Brace of pistols",
           "dark-lance": "Dark lance",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-blaster": {
         "id": "reaver-w-blaster",
@@ -3368,7 +3388,9 @@
           "brace-of-pistols": "Brace of pistols",
           "blaster": "Blaster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-flamer": {
         "id": "reaver-w-flamer",
@@ -3394,7 +3416,9 @@
           "brace-of-pistols": "Brace of pistols",
           "flamer": "Flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-fusion-gun": {
         "id": "reaver-w-fusion-gun",
@@ -3420,7 +3444,9 @@
           "brace-of-pistols": "Brace of pistols",
           "fusion-gun": "Fusion gun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-shredder": {
         "id": "reaver-w-shredder",
@@ -3446,7 +3472,9 @@
           "brace-of-pistols": "Brace of pistols",
           "shredder": "Shredder",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-shuriken-cannon": {
         "id": "reaver-w-shuriken-cannon",
@@ -3472,7 +3500,9 @@
           "brace-of-pistols": "Brace of pistols",
           "shuriken-cannon": "Shuriken cannon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-splinter-cannon": {
         "id": "reaver-w-splinter-cannon",
@@ -3498,7 +3528,9 @@
           "brace-of-pistols": "Brace of pistols",
           "splinter-cannon": "Splinter cannon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-w-aeldari-missile-launcher": {
         "id": "reaver-w-aeldari-missile-launcher",
@@ -3524,7 +3556,9 @@
           "brace-of-pistols": "Brace of pistols",
           "aeldari-missile-launcher": "Aeldari missile launcher",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
       }
     },
     "pointTiers": [
@@ -4480,7 +4514,9 @@
           "brace-of-pistols": "Brace of pistols",
           "close-combat-weapon": "Close combat weapon",
           "corsair-firearm": "Corsair firearm"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-shardcarbine": {
         "id": "skyreaver-w-shardcarbine",
@@ -4504,7 +4540,9 @@
         "wargearNames": {
           "brace-of-pistols": "Brace of pistols",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-shuriken-catapult": {
         "id": "skyreaver-w-shuriken-catapult",
@@ -4528,7 +4566,9 @@
         "wargearNames": {
           "brace-of-pistols": "Brace of pistols",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-sparglaive": {
         "id": "skyreaver-w-sparglaive",
@@ -4552,7 +4592,9 @@
         "wargearNames": {
           "brace-of-pistols": "Brace of pistols",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-dark-lance": {
         "id": "skyreaver-w-dark-lance",
@@ -4578,7 +4620,9 @@
           "brace-of-pistols": "Brace of pistols",
           "dark-lance": "Dark lance",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-blaster": {
         "id": "skyreaver-w-blaster",
@@ -4604,7 +4648,9 @@
           "brace-of-pistols": "Brace of pistols",
           "blaster": "Blaster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-flamer": {
         "id": "skyreaver-w-flamer",
@@ -4630,7 +4676,9 @@
           "brace-of-pistols": "Brace of pistols",
           "flamer": "Flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-fusion-gun": {
         "id": "skyreaver-w-fusion-gun",
@@ -4656,7 +4704,9 @@
           "brace-of-pistols": "Brace of pistols",
           "fusion-gun": "Fusion gun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-shredder": {
         "id": "skyreaver-w-shredder",
@@ -4682,7 +4732,9 @@
           "brace-of-pistols": "Brace of pistols",
           "shredder": "Shredder",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-shuriken-cannon": {
         "id": "skyreaver-w-shuriken-cannon",
@@ -4708,7 +4760,9 @@
           "brace-of-pistols": "Brace of pistols",
           "shuriken-cannon": "Shuriken cannon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-splinter-cannon": {
         "id": "skyreaver-w-splinter-cannon",
@@ -4734,7 +4788,9 @@
           "brace-of-pistols": "Brace of pistols",
           "splinter-cannon": "Splinter cannon",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-aeldari-missile-launcher": {
         "id": "skyreaver-w-aeldari-missile-launcher",
@@ -4760,7 +4816,9 @@
           "brace-of-pistols": "Brace of pistols",
           "aeldari-missile-launcher": "Aeldari missile launcher",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       }
     },
     "pointTiers": [
@@ -5693,7 +5751,9 @@
         "wargearNames": {
           "corsair-blade": "Corsair Blade",
           "shuriken-pistol": "Shuriken pistol"
-        }
+        },
+        "typeId": "skyreaver-felarch",
+        "typeName": "Skyreaver Felarch"
       },
       "skyreaver-w-pistol-and-blade": {
         "id": "skyreaver-w-pistol-and-blade",
@@ -5717,7 +5777,9 @@
         "wargearNames": {
           "shuriken-pistol": "Shuriken Pistol",
           "corsair-blade": "Corsair Blade"
-        }
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-blaster": {
         "id": "skyreaver-w-blaster",
@@ -5755,7 +5817,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-flamer": {
         "id": "skyreaver-w-flamer",
@@ -5793,7 +5857,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-fusion-gun": {
         "id": "skyreaver-w-fusion-gun",
@@ -5831,7 +5897,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       },
       "skyreaver-w-shredder": {
         "id": "skyreaver-w-shredder",
@@ -5869,7 +5937,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
       }
     },
     "pointTiers": [
@@ -6764,7 +6834,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "voidreaver",
+        "typeName": "Voidreaver"
       },
       "voidreaver-with-shuriken-rifle": {
         "id": "voidreaver-with-shuriken-rifle",
@@ -6788,7 +6860,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-rifle": "Shuriken rifle"
-        }
+        },
+        "typeId": "voidreaver",
+        "typeName": "Voidreaver"
       },
       "voidreaver-with-sword-and-pistol": {
         "id": "voidreaver-with-sword-and-pistol",
@@ -6814,7 +6888,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "power-sword": "Power sword"
-        }
+        },
+        "typeId": "voidreaver",
+        "typeName": "Voidreaver"
       },
       "voidreaver-with-blaster": {
         "id": "voidreaver-with-blaster",
@@ -6840,7 +6916,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "blaster": "Blaster"
-        }
+        },
+        "typeId": "voidreaver",
+        "typeName": "Voidreaver"
       },
       "voidreaver-with-shredder": {
         "id": "voidreaver-with-shredder",
@@ -6866,7 +6944,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "shredder": "Shredder"
-        }
+        },
+        "typeId": "voidreaver",
+        "typeName": "Voidreaver"
       },
       "voidreaver-felarch": {
         "id": "voidreaver-felarch",
@@ -6937,7 +7017,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "power-sword": "Power sword",
           "shuriken-pistol": "Shuriken pistol"
-        }
+        },
+        "typeId": "voidreaver-felarch",
+        "typeName": "Voidreaver Felarch"
       }
     },
     "pointTiers": [
@@ -7873,7 +7955,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "paired-hekatarii-blades": "Paired Hekatarii blades"
-        }
+        },
+        "typeId": "shade-runner",
+        "typeName": "Shade Runner"
       },
       "soul-weaver": {
         "id": "soul-weaver",
@@ -7899,7 +7983,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "power-sword": "Power sword"
-        }
+        },
+        "typeId": "soul-weaver",
+        "typeName": "Soul Weaver"
       },
       "way-seeker": {
         "id": "way-seeker",
@@ -7927,7 +8013,9 @@
           "shuriken-pistol": "Shuriken Pistol",
           "executioner": "Executioner",
           "witch-staff": "Witch staff"
-        }
+        },
+        "typeId": "way-seeker",
+        "typeName": "Way Seeker"
       },
       "voidscarred-w-pistol-and-sword": {
         "id": "voidscarred-w-pistol-and-sword",
@@ -7953,7 +8041,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "power-sword": "Power sword"
-        }
+        },
+        "typeId": "voidscarred",
+        "typeName": "Voidscarred"
       },
       "voidscarred-w-rifle": {
         "id": "voidscarred-w-rifle",
@@ -7977,7 +8067,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-rifle": "Shuriken rifle"
-        }
+        },
+        "typeId": "voidscarred",
+        "typeName": "Voidscarred"
       },
       "voidscarred-with-faolch": {
         "id": "voidscarred-with-faolch",
@@ -8003,7 +8095,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "power-sword": "Power sword"
-        }
+        },
+        "typeId": "voidscarred",
+        "typeName": "Voidscarred"
       },
       "voidscarred-with-fusion-pistol": {
         "id": "voidscarred-with-fusion-pistol",
@@ -8043,7 +8137,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "voidscarred",
+        "typeName": "Voidscarred"
       },
       "voidscarred-with-heavy-weapon": {
         "id": "voidscarred-with-heavy-weapon",
@@ -8107,7 +8203,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "voidscarred",
+        "typeName": "Voidscarred"
       },
       "voidscarred-with-ranger-long-rifle": {
         "id": "voidscarred-with-ranger-long-rifle",
@@ -8145,7 +8243,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "voidscarred",
+        "typeName": "Voidscarred"
       },
       "voidscarred-with-special-weapon": {
         "id": "voidscarred-with-special-weapon",
@@ -8209,7 +8309,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "voidscarred",
+        "typeName": "Voidscarred"
       },
       "voidscarred-felarch": {
         "id": "voidscarred-felarch",
@@ -8280,7 +8382,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "power-sword": "Power sword",
           "shuriken-pistol": "Shuriken pistol"
-        }
+        },
+        "typeId": "voidscarred-felarch",
+        "typeName": "Voidscarred Felarch"
       }
     },
     "pointTiers": [
@@ -8475,7 +8579,9 @@
         ],
         "wargearNames": {
           "shaimeshi-blade": "Shaimeshi Blade"
-        }
+        },
+        "typeId": "lhamaean",
+        "typeName": "Lhamaean"
       },
       "sslyth": {
         "id": "sslyth",
@@ -8501,7 +8607,9 @@
           "shardcarbine": "Shardcarbine",
           "splinter-pistol": "Splinter pistol",
           "sslyth-battle-blade": "Sslyth battle-blade"
-        }
+        },
+        "typeId": "sslyth",
+        "typeName": "Sslyth"
       },
       "medusae": {
         "id": "medusae",
@@ -8525,7 +8633,9 @@
         "wargearNames": {
           "eyeburst": "Eyeburst",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "medusae",
+        "typeName": "Medusae"
       },
       "ur-ghul": {
         "id": "ur-ghul",
@@ -8547,7 +8657,9 @@
         ],
         "wargearNames": {
           "ur-ghul-talons": "Ur-ghul Talons"
-        }
+        },
+        "typeId": "ur-ghul",
+        "typeName": "Ur-ghul"
       }
     },
     "pointTiers": [
@@ -8671,7 +8783,9 @@
         "wargearNames": {
           "spirit-syphon": "Spirit Syphon",
           "spirit-leech-tentacles": "Spirit-leech Tentacles"
-        }
+        },
+        "typeId": "cronos",
+        "typeName": "Cronos"
       }
     },
     "pointTiers": [
@@ -9432,7 +9546,9 @@
         "wargearNames": {
           "jesters-blade": "Jester's Blade",
           "shrieker-cannon": "Shrieker Cannon"
-        }
+        },
+        "typeId": "death-jester",
+        "typeName": "Death Jester"
       }
     },
     "pointTiers": [
@@ -9536,7 +9652,9 @@
         ],
         "wargearNames": {
           "the-executioners-demiklaives": "The Executioner's demiklaives"
-        }
+        },
+        "typeId": "drazhar",
+        "typeName": "Drazhar"
       }
     },
     "pointTiers": [
@@ -9916,7 +10034,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "flesh-crafter-crucible",
+        "typeName": "Flesh Crafter [Crucible]"
       }
     },
     "pointTiers": [
@@ -10032,7 +10152,9 @@
         ],
         "wargearNames": {
           "paired-monstrous-weapons": "Paired monstrous weapons"
-        }
+        },
+        "typeId": "grotesque",
+        "typeName": "Grotesque"
       },
       "grotesque-w-liquifier": {
         "id": "grotesque-w-liquifier",
@@ -10056,7 +10178,9 @@
         "wargearNames": {
           "liquifier-gun": "Liquifier Gun",
           "monstrous-weapons": "Monstrous weapons"
-        }
+        },
+        "typeId": "grotesque",
+        "typeName": "Grotesque"
       }
     },
     "pointTiers": [
@@ -10822,7 +10946,9 @@
         "wargearNames": {
           "haemonculus-tools-and-scissorhands": "Haemonculus tools and scissorhands",
           "stinger-pistol": "Stinger pistol"
-        }
+        },
+        "typeId": "haemonculus",
+        "typeName": "Haemonculus"
       }
     },
     "pointTiers": [
@@ -10979,7 +11105,9 @@
         "wargearNames": {
           "hellglaive": "Hellglaive",
           "splinter-pods": "Splinter Pods"
-        }
+        },
+        "typeId": "hellion",
+        "typeName": "Hellion"
       },
       "heliarch": {
         "id": "heliarch",
@@ -11048,7 +11176,9 @@
         "wargearNames": {
           "splinter-pods": "Splinter Pods",
           "hellglaive": "Hellglaive"
-        }
+        },
+        "typeId": "heliarch",
+        "typeName": "Heliarch"
       }
     },
     "pointTiers": [
@@ -11164,7 +11294,9 @@
         ],
         "wargearNames": {
           "klaive": "Klaive"
-        }
+        },
+        "typeId": "incubi",
+        "typeName": "Incubi"
       },
       "klaivex": {
         "id": "klaivex",
@@ -11209,7 +11341,9 @@
             "max": 1,
             "defaultOptionIds": []
           }
-        ]
+        ],
+        "typeId": "klaivex",
+        "typeName": "Klaivex"
       }
     },
     "pointTiers": [
@@ -11416,7 +11550,9 @@
         "wargearNames": {
           "shredder": "Shredder",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "kabalite-warrior",
+        "typeName": "Kabalite Warrior"
       },
       "kabalite-warrior": {
         "id": "kabalite-warrior",
@@ -11440,7 +11576,9 @@
         "wargearNames": {
           "splinter-rifle": "Splinter rifle",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "kabalite-warrior",
+        "typeName": "Kabalite Warrior"
       },
       "kabalite-warrior-with-blaster": {
         "id": "kabalite-warrior-with-blaster",
@@ -11464,7 +11602,9 @@
         "wargearNames": {
           "blaster": "Blaster",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "kabalite-warrior",
+        "typeName": "Kabalite Warrior"
       },
       "kabalite-warrior-with-splinter-cannon": {
         "id": "kabalite-warrior-with-splinter-cannon",
@@ -11488,7 +11628,9 @@
         "wargearNames": {
           "splinter-cannon": "Splinter cannon",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "kabalite-warrior",
+        "typeName": "Kabalite Warrior"
       },
       "kabalite-warrior-with-dark-lance": {
         "id": "kabalite-warrior-with-dark-lance",
@@ -11512,7 +11654,9 @@
         "wargearNames": {
           "dark-lance": "Dark lance",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "kabalite-warrior",
+        "typeName": "Kabalite Warrior"
       },
       "sybarite": {
         "id": "sybarite",
@@ -11636,7 +11780,9 @@
         "wargearNames": {
           "splinter-rifle": "Splinter Rifle",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "sybarite",
+        "typeName": "Sybarite"
       }
     },
     "pointTiers": [
@@ -12397,7 +12543,9 @@
         "wargearNames": {
           "dread-of-the-deep-void": "Dread of the Deep Void",
           "waystave": "Waystave"
-        }
+        },
+        "typeId": "kharseth",
+        "typeName": "Kharseth"
       }
     },
     "pointTiers": [
@@ -12506,7 +12654,9 @@
         ],
         "wargearNames": {
           "melee-weapons": "Melee Weapons"
-        }
+        },
+        "typeId": "lady-malys",
+        "typeName": "Lady Malys"
       }
     },
     "pointTiers": [
@@ -12602,7 +12752,9 @@
         ],
         "wargearNames": {
           "leliths-blades": "Lelith's blades"
-        }
+        },
+        "typeId": "lelith-hesperax",
+        "typeName": "Lelith Hesperax"
       }
     },
     "pointTiers": [
@@ -12714,7 +12866,9 @@
         "wargearNames": {
           "baleblast": "Baleblast",
           "glimmersteel-blade": "Glimmersteel Blade"
-        }
+        },
+        "typeId": "mandrake",
+        "typeName": "Mandrake"
       },
       "nightfiend": {
         "id": "nightfiend",
@@ -12738,7 +12892,9 @@
         "wargearNames": {
           "baleblast": "Baleblast",
           "glimmersteel-blade": "Glimmersteel Blade"
-        }
+        },
+        "typeId": "nightfiend",
+        "typeName": "Nightfiend"
       }
     },
     "pointTiers": [
@@ -13515,7 +13671,9 @@
           "the-eye-of-wrath": "The Eye of Wrath",
           "the-spear-of-twilight": "The Spear of Twilight",
           "shuriken-pistol": "Shuriken Pistol"
-        }
+        },
+        "typeId": "prince-yriel",
+        "typeName": "Prince Yriel"
       }
     },
     "pointTiers": [
@@ -13682,7 +13840,9 @@
         "wargearNames": {
           "bladevanes-and-chainsnares": "Bladevanes and chainsnares",
           "dark-lance": "Dark Lance"
-        }
+        },
+        "typeId": "raider",
+        "typeName": "Raider"
       }
     },
     "pointTiers": [
@@ -13829,7 +13989,9 @@
         "wargearNames": {
           "bladevanes": "Bladevanes",
           "dark-lance": "Dark Lance"
-        }
+        },
+        "typeId": "ravager",
+        "typeName": "Ravager"
       }
     },
     "pointTiers": [
@@ -13948,7 +14110,9 @@
           "bladed-wings": "Bladed wings",
           "dark-lance": "Dark lance",
           "splinterstorm-cannon": "Splinterstorm cannon"
-        }
+        },
+        "typeId": "raven-strike-fighter-legends",
+        "typeName": "Raven Strike Fighter [Legends]"
       }
     },
     "pointTiers": [
@@ -14204,7 +14368,9 @@
           "razorwing-missiles": "Razorwing missiles",
           "two-dark-lances": "Two dark lances",
           "twin-splinter-rifle": "Twin Splinter Rifle"
-        }
+        },
+        "typeId": "razorwing-jetfighter",
+        "typeName": "Razorwing Jetfighter"
       }
     },
     "pointTiers": [
@@ -14342,7 +14508,9 @@
           "bladevanes": "Bladevanes",
           "prow-blade": "Prow blade",
           "storm-vortex-projector": "Storm vortex projector"
-        }
+        },
+        "typeId": "reaper-legends",
+        "typeName": "Reaper [Legends]"
       }
     },
     "pointTiers": [
@@ -14519,7 +14687,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-with-blaster": {
         "id": "reaver-with-blaster",
@@ -14598,7 +14768,9 @@
               "value": 6
             }
           }
-        ]
+        ],
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "reaver-with-heat-lance": {
         "id": "reaver-with-heat-lance",
@@ -14677,7 +14849,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "reaver",
+        "typeName": "Reaver"
       },
       "arena-champion": {
         "id": "arena-champion",
@@ -14748,7 +14922,9 @@
           "splinter-pistol": "Splinter Pistol",
           "bladevanes": "Bladevanes",
           "splinter-rifle": "Splinter Rifle"
-        }
+        },
+        "typeId": "arena-champion",
+        "typeName": "Arena Champion"
       }
     },
     "pointTiers": [
@@ -15088,7 +15264,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "splinter-cannon": "Splinter Cannon"
-        }
+        },
+        "typeId": "scourge",
+        "typeName": "Scourge"
       },
       "solarite": {
         "id": "solarite",
@@ -15157,7 +15335,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "shardcarbine": "Shardcarbine"
-        }
+        },
+        "typeId": "solarite",
+        "typeName": "Solarite"
       }
     },
     "pointTiers": [
@@ -15376,7 +15556,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "shardcarbine": "Shardcarbine"
-        }
+        },
+        "typeId": "scourge",
+        "typeName": "Scourge"
       },
       "scourge": {
         "id": "scourge",
@@ -15432,7 +15614,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "scourge",
+        "typeName": "Scourge"
       },
       "solarite": {
         "id": "solarite",
@@ -15501,7 +15685,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "shardcarbine": "Shardcarbine"
-        }
+        },
+        "typeId": "solarite",
+        "typeName": "Solarite"
       }
     },
     "pointTiers": [
@@ -16316,7 +16502,9 @@
         "wargearNames": {
           "miststave": "Miststave",
           "shuriken-pistol": "Shuriken Pistol"
-        }
+        },
+        "typeId": "shadowseer",
+        "typeName": "Shadowseer"
       }
     },
     "pointTiers": [
@@ -16516,7 +16704,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-cannon": "Shuriken Cannon",
           "star-bolas": "Star Bolas"
-        }
+        },
+        "typeId": "skyweaver",
+        "typeName": "Skyweaver"
       }
     },
     "pointTiers": [
@@ -16624,7 +16814,9 @@
         ],
         "wargearNames": {
           "solitaire-weapons": "Solitaire Weapons"
-        }
+        },
+        "typeId": "solitaire",
+        "typeName": "Solitaire"
       }
     },
     "pointTiers": [
@@ -17374,7 +17566,9 @@
           "wraithbone-hull": "Wraithbone hull",
           "disintegrator-cannon": "Disintegrator Cannon",
           "starfang-grenade-launcher": "Starfang Grenade Launcher"
-        }
+        },
+        "typeId": "starfang",
+        "typeName": "Starfang"
       }
     },
     "pointTiers": [
@@ -17484,7 +17678,9 @@
         "wargearNames": {
           "shuriken-cannon": "Shuriken Cannon",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "starweaver",
+        "typeName": "Starweaver"
       }
     },
     "pointTiers": [
@@ -18220,7 +18416,9 @@
         ],
         "wargearNames": {
           "archite-glaive-and-agoniser": "Archite glaive and agoniser"
-        }
+        },
+        "typeId": "succubus",
+        "typeName": "Succubus"
       }
     },
     "pointTiers": [
@@ -18570,7 +18768,9 @@
         "wargearNames": {
           "macro-scalpel": "Macro-Scalpel",
           "twin-splinter-cannon": "Twin Splinter Cannon"
-        }
+        },
+        "typeId": "talos",
+        "typeName": "Talos"
       }
     },
     "pointTiers": [
@@ -18688,7 +18888,9 @@
         "wargearNames": {
           "dire-scythe-blades": "Dire Scythe Blades",
           "pulse-disintegrators": "Pulse Disintegrators"
-        }
+        },
+        "typeId": "tantalus-legends",
+        "typeName": "Tantalus [Legends]"
       }
     },
     "pointTiers": [
@@ -18847,7 +19049,9 @@
         "wargearNames": {
           "shuriken-pistol": "Shuriken Pistol",
           "harlequins-blade": "Harlequin's Blade"
-        }
+        },
+        "typeId": "player",
+        "typeName": "Player"
       },
       "player-with-harlequins-special-weapon": {
         "id": "player-with-harlequins-special-weapon",
@@ -18871,7 +19075,9 @@
         "wargearNames": {
           "shuriken-pistol": "Shuriken Pistol",
           "harlequins-special-weapon": "Harlequin's Special Weapon"
-        }
+        },
+        "typeId": "player",
+        "typeName": "Player"
       },
       "player-with-fusion-pistol": {
         "id": "player-with-fusion-pistol",
@@ -18928,7 +19134,9 @@
         "wargearNames": {
           "fusion-pistol": "Fusion Pistol",
           "harlequins-blade": "Harlequin's Blade"
-        }
+        },
+        "typeId": "player",
+        "typeName": "Player"
       },
       "player-with-neuro-disruptor": {
         "id": "player-with-neuro-disruptor",
@@ -18985,7 +19193,9 @@
         "wargearNames": {
           "neuro-disruptor": "Neuro Disruptor",
           "harlequins-blade": "Harlequin's Blade"
-        }
+        },
+        "typeId": "player",
+        "typeName": "Player"
       },
       "lead-player": {
         "id": "lead-player",
@@ -19096,7 +19306,9 @@
         "wargearNames": {
           "harlequins-blade": "Harlequin's Blade",
           "shuriken-pistol": "Shuriken Pistol"
-        }
+        },
+        "typeId": "lead-player",
+        "typeName": "Lead Player"
       }
     },
     "pointTiers": [
@@ -19981,7 +20193,9 @@
         "wargearNames": {
           "harlequins-special-weapon": "Harlequin's Special Weapon",
           "shuriken-pistol": "Shuriken Pistol"
-        }
+        },
+        "typeId": "troupe-master",
+        "typeName": "Troupe Master"
       }
     },
     "pointTiers": [
@@ -20093,7 +20307,9 @@
         "wargearNames": {
           "haemonculus-tools-and-scissorhands": "Haemonculus tools and scissorhands",
           "casket-of-flensing": "Casket of Flensing"
-        }
+        },
+        "typeId": "urien-rakarth-legends",
+        "typeName": "Urien Rakarth [Legends]"
       }
     },
     "pointTiers": [
@@ -20258,7 +20474,9 @@
           "bladevanes": "Bladevanes",
           "splinter-cannon": "Splinter Cannon",
           "twin-splinter-rifle": "Twin Splinter Rifle"
-        }
+        },
+        "typeId": "venom",
+        "typeName": "Venom"
       }
     },
     "pointTiers": [
@@ -20451,7 +20669,9 @@
         "wargearNames": {
           "bladed-wings": "Bladed wings",
           "2-void-lances": "2 Void Lances"
-        }
+        },
+        "typeId": "voidraven-bomber",
+        "typeName": "Voidraven Bomber"
       }
     },
     "pointTiers": [
@@ -20631,7 +20851,9 @@
           "shuriken-cannon": "Shuriken Cannon",
           "close-combat-weapon": "Close Combat Weapon",
           "voidweaver-haywire-cannon": "Voidweaver Haywire Cannon"
-        }
+        },
+        "typeId": "voidweaver",
+        "typeName": "Voidweaver"
       }
     },
     "pointTiers": [
@@ -20847,7 +21069,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "wrack",
+        "typeName": "Wrack"
       },
       "wrack-with-hexrifle": {
         "id": "wrack-with-hexrifle",
@@ -20871,7 +21095,9 @@
         "wargearNames": {
           "torturers-tool": "Torturer's tool",
           "hexrifle": "Hexrifle"
-        }
+        },
+        "typeId": "wrack",
+        "typeName": "Wrack"
       },
       "wrack-with-liquifier-gun": {
         "id": "wrack-with-liquifier-gun",
@@ -20895,7 +21121,9 @@
         "wargearNames": {
           "torturers-tool": "Torturer's tool",
           "liquifier-gun": "Liquifier gun"
-        }
+        },
+        "typeId": "wrack",
+        "typeName": "Wrack"
       },
       "wrack-with-ossefactor": {
         "id": "wrack-with-ossefactor",
@@ -20919,7 +21147,9 @@
         "wargearNames": {
           "torturers-tool": "Torturer's tool",
           "ossefactor": "Ossefactor"
-        }
+        },
+        "typeId": "wrack",
+        "typeName": "Wrack"
       },
       "wrack-with-stinger-pistol": {
         "id": "wrack-with-stinger-pistol",
@@ -20943,7 +21173,9 @@
         "wargearNames": {
           "torturers-tool": "Torturer's tool",
           "stinger-pistol": "Stinger pistol"
-        }
+        },
+        "typeId": "wrack",
+        "typeName": "Wrack"
       },
       "acothyst": {
         "id": "acothyst",
@@ -21060,7 +21292,9 @@
         ],
         "wargearNames": {
           "twin-torturers-tools": "Twin torturer's tools"
-        }
+        },
+        "typeId": "acothyst",
+        "typeName": "Acothyst"
       }
     },
     "pointTiers": [
@@ -21225,7 +21459,9 @@
         "wargearNames": {
           "splinter-pistol": "Splinter Pistol",
           "hekatarii-blade": "Hekatarii Blade"
-        }
+        },
+        "typeId": "wych",
+        "typeName": "Wych"
       },
       "wych-w-gladiatorial-weapons": {
         "id": "wych-w-gladiatorial-weapons",
@@ -21247,7 +21483,9 @@
         ],
         "wargearNames": {
           "gladiatorial-weapons": "Gladiatorial weapons"
-        }
+        },
+        "typeId": "wych",
+        "typeName": "Wych"
       },
       "hekatrix": {
         "id": "hekatrix",
@@ -21334,7 +21572,9 @@
         "wargearNames": {
           "splinter-pistol": "Splinter Pistol",
           "hekatarii-blade": "Hekatarii Blade"
-        }
+        },
+        "typeId": "hekatrix",
+        "typeName": "Hekatrix"
       }
     },
     "pointTiers": [

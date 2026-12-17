@@ -465,7 +465,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "brother-captain",
+        "typeName": "Brother-Captain"
       }
     },
     "pointTiers": [
@@ -571,7 +573,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "nemesis-force-sword": "Nemesis force sword"
-        }
+        },
+        "typeId": "brother-captain-stern-legends",
+        "typeName": "Brother-Captain Stern [Legends]"
       }
     },
     "pointTiers": [
@@ -947,7 +951,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "nemesis-force-weapon": "Nemesis force weapon"
-        }
+        },
+        "typeId": "brotherhood-champion",
+        "typeName": "Brotherhood Champion"
       }
     },
     "pointTiers": [
@@ -1320,7 +1326,9 @@
         "wargearNames": {
           "crozius-arcanum": "Crozius arcanum",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "brotherhood-chaplain",
+        "typeName": "Brotherhood Chaplain"
       }
     },
     "pointTiers": [
@@ -1758,7 +1766,9 @@
         "wargearNames": {
           "vortex-of-doom": "Vortex of Doom",
           "nemesis-force-weapon": "Nemesis force weapon"
-        }
+        },
+        "typeId": "brotherhood-librarian",
+        "typeName": "Brotherhood Librarian"
       }
     },
     "pointTiers": [
@@ -2162,7 +2172,9 @@
           "omnissian-power-axe": "Omnissian power axe",
           "grav-pistol": "Grav-pistol",
           "forge-bolter": "Forge bolter"
-        }
+        },
+        "typeId": "brotherhood-techmarine",
+        "typeName": "Brotherhood Techmarine"
       }
     },
     "pointTiers": [
@@ -2347,7 +2359,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "terminator-with-ancients-banner": {
         "id": "terminator-with-ancients-banner",
@@ -2430,7 +2444,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "terminator-with-narthecium": {
         "id": "terminator-with-narthecium",
@@ -2452,7 +2468,9 @@
         ],
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon"
-        }
+        },
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "terminator-with-heavy-weapon": {
         "id": "terminator-with-heavy-weapon",
@@ -2540,7 +2558,9 @@
               "value": 5
             }
           }
-        ]
+        ],
+        "typeId": "terminator",
+        "typeName": "Terminator"
       },
       "justicar": {
         "id": "justicar",
@@ -2564,7 +2584,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "justicar",
+        "typeName": "Justicar"
       }
     },
     "pointTiers": [
@@ -2723,7 +2745,9 @@
           "storm-bolter": "Storm bolter",
           "purifying-flame": "Purifying Flame",
           "black-blade-of-antwyr": "Black Blade of Antwyr"
-        }
+        },
+        "typeId": "castellan-crowe",
+        "typeName": "Castellan Crowe"
       }
     },
     "pointTiers": [
@@ -3289,7 +3313,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "champion-of-titan-crucible",
+        "typeName": "Champion of Titan [Crucible]"
       }
     },
     "pointTiers": [
@@ -3859,7 +3885,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "dreadknight-champion-crucible",
+        "typeName": "Dreadknight Champion [Crucible]"
       }
     },
     "pointTiers": [
@@ -4337,7 +4365,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "grand-master",
+        "typeName": "Grand Master"
       }
     },
     "pointTiers": [
@@ -4972,7 +5002,9 @@
         ],
         "wargearNames": {
           "dreadfists": "Dreadfists"
-        }
+        },
+        "typeId": "grand-master-in-nemesis-dreadknight",
+        "typeName": "Grand Master in Nemesis Dreadknight"
       }
     },
     "pointTiers": [
@@ -5095,7 +5127,9 @@
           "storm-bolter": "Storm bolter",
           "malleus-argyrum": "Malleus Argyrum",
           "searing-purity": "Searing Purity"
-        }
+        },
+        "typeId": "grand-master-voldus",
+        "typeName": "Grand Master Voldus"
       }
     },
     "pointTiers": [
@@ -5395,7 +5429,9 @@
         ],
         "wargearNames": {
           "assault-cannon-storm-bolter-and-dreadnought-combat-weapon": "Assault cannon, storm bolter and Dreadnought combat weapon"
-        }
+        },
+        "typeId": "grey-knights-dreadnought-legends",
+        "typeName": "Grey Knights Dreadnought [Legends]"
       }
     },
     "pointTiers": [
@@ -5673,7 +5709,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "grey-knights-relic-razorback-legends",
+        "typeName": "Grey Knights Relic Razorback [Legends]"
       }
     },
     "pointTiers": [
@@ -5897,7 +5935,9 @@
           "armoured-hull": "Armoured Hull",
           "thunderhawk-heavy-cannon": "Thunderhawk heavy cannon",
           "thunderhawk-cluster-bombs": "Thunderhawk cluster bombs"
-        }
+        },
+        "typeId": "grey-knights-thunderhawk-gunship",
+        "typeName": "Grey Knights Thunderhawk Gunship"
       }
     },
     "pointTiers": [
@@ -6047,7 +6087,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "interceptor",
+        "typeName": "Interceptor"
       },
       "interceptor-w-incinerator": {
         "id": "interceptor-w-incinerator",
@@ -6071,7 +6113,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "incinerator": "Incinerator"
-        }
+        },
+        "typeId": "interceptor",
+        "typeName": "Interceptor"
       },
       "interceptor-w-psilencer": {
         "id": "interceptor-w-psilencer",
@@ -6095,7 +6139,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "psilencer": "Psilencer"
-        }
+        },
+        "typeId": "interceptor",
+        "typeName": "Interceptor"
       },
       "interceptor-w-psycannon": {
         "id": "interceptor-w-psycannon",
@@ -6119,7 +6165,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "psycannon": "Psycannon"
-        }
+        },
+        "typeId": "interceptor",
+        "typeName": "Interceptor"
       },
       "justicar": {
         "id": "justicar",
@@ -6143,7 +6191,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "justicar",
+        "typeName": "Justicar"
       }
     },
     "pointTiers": [
@@ -6286,7 +6336,9 @@
           "storm-bolter": "Storm bolter",
           "scourging": "Scourging",
           "the-titansword": "The Titansword"
-        }
+        },
+        "typeId": "kaldor-draigo-legends",
+        "typeName": "Kaldor Draigo [Legends]"
       }
     },
     "pointTiers": [
@@ -6480,7 +6532,9 @@
           "twin-heavy-bolter": "Twin heavy bolter",
           "armoured-tracks": "Armoured tracks",
           "godhammer-lascannon": "Godhammer lascannon"
-        }
+        },
+        "typeId": "land-raider",
+        "typeName": "Land Raider"
       }
     },
     "pointTiers": [
@@ -6681,7 +6735,9 @@
           "heavy-incinerator": "Heavy incinerator",
           "armoured-tracks": "Armoured tracks",
           "twin-psycannon": "Twin psycannon"
-        }
+        },
+        "typeId": "land-raider-banisher",
+        "typeName": "Land Raider Banisher"
       }
     },
     "pointTiers": [
@@ -6878,7 +6934,9 @@
           "twin-assault-cannon": "Twin assault cannon",
           "armoured-tracks": "Armoured tracks",
           "hurricane-bolter": "Hurricane bolter"
-        }
+        },
+        "typeId": "land-raider-crusader",
+        "typeName": "Land Raider Crusader"
       }
     },
     "pointTiers": [
@@ -7074,7 +7132,9 @@
           "twin-assault-cannon": "Twin assault cannon",
           "armoured-tracks": "Armoured tracks",
           "flamestorm-cannon": "Flamestorm cannon"
-        }
+        },
+        "typeId": "land-raider-redeemer",
+        "typeName": "Land Raider Redeemer"
       }
     },
     "pointTiers": [
@@ -7324,7 +7384,9 @@
         ],
         "wargearNames": {
           "dreadfists": "Dreadfists"
-        }
+        },
+        "typeId": "nemesis-dreadknight",
+        "typeName": "Nemesis Dreadknight"
       }
     },
     "pointTiers": [
@@ -7509,7 +7571,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "paladin",
+        "typeName": "Paladin"
       },
       "paladin-with-ancients-banner": {
         "id": "paladin-with-ancients-banner",
@@ -7585,7 +7649,9 @@
         ],
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon"
-        }
+        },
+        "typeId": "paladin",
+        "typeName": "Paladin"
       },
       "paladin-with-heavy-weapon": {
         "id": "paladin-with-heavy-weapon",
@@ -7673,7 +7739,9 @@
               "value": 5
             }
           }
-        ]
+        ],
+        "typeId": "paladin",
+        "typeName": "Paladin"
       },
       "paladin-with-narthecium": {
         "id": "paladin-with-narthecium",
@@ -7695,7 +7763,9 @@
         ],
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon"
-        }
+        },
+        "typeId": "paladin",
+        "typeName": "Paladin"
       },
       "paragon": {
         "id": "paragon",
@@ -7719,7 +7789,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "paragon",
+        "typeName": "Paragon"
       }
     },
     "pointTiers": [
@@ -7931,7 +8003,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "purgator",
+        "typeName": "Purgator"
       },
       "purgator-w-incinerator": {
         "id": "purgator-w-incinerator",
@@ -7955,7 +8029,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "incinerator": "Incinerator"
-        }
+        },
+        "typeId": "purgator",
+        "typeName": "Purgator"
       },
       "purgator-w-psilencer": {
         "id": "purgator-w-psilencer",
@@ -7979,7 +8055,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "psilencer": "Psilencer"
-        }
+        },
+        "typeId": "purgator",
+        "typeName": "Purgator"
       },
       "purgator-w-psycannon": {
         "id": "purgator-w-psycannon",
@@ -8003,7 +8081,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "psycannon": "Psycannon"
-        }
+        },
+        "typeId": "purgator",
+        "typeName": "Purgator"
       },
       "justicar": {
         "id": "justicar",
@@ -8027,7 +8107,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "justicar",
+        "typeName": "Justicar"
       }
     },
     "pointTiers": [
@@ -8209,7 +8291,9 @@
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter",
           "purifying-flame": "Purifying Flame"
-        }
+        },
+        "typeId": "purifier",
+        "typeName": "Purifier"
       },
       "purifier-w-incinerator": {
         "id": "purifier-w-incinerator",
@@ -8235,7 +8319,9 @@
           "close-combat-weapon": "Close combat weapon",
           "incinerator": "Incinerator",
           "purifying-flame": "Purifying Flame"
-        }
+        },
+        "typeId": "purifier",
+        "typeName": "Purifier"
       },
       "purifier-w-psilencer": {
         "id": "purifier-w-psilencer",
@@ -8261,7 +8347,9 @@
           "close-combat-weapon": "Close combat weapon",
           "psilencer": "Psilencer",
           "purifying-flame": "Purifying Flame"
-        }
+        },
+        "typeId": "purifier",
+        "typeName": "Purifier"
       },
       "purifier-w-psycannon": {
         "id": "purifier-w-psycannon",
@@ -8287,7 +8375,9 @@
           "close-combat-weapon": "Close combat weapon",
           "psycannon": "Psycannon",
           "purifying-flame": "Purifying Flame"
-        }
+        },
+        "typeId": "purifier",
+        "typeName": "Purifier"
       },
       "knight-of-the-flame": {
         "id": "knight-of-the-flame",
@@ -8313,7 +8403,9 @@
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter",
           "purifying-flame": "Purifying Flame"
-        }
+        },
+        "typeId": "knight-of-the-flame",
+        "typeName": "Knight of the Flame"
       }
     },
     "pointTiers": [
@@ -8509,7 +8601,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "twin-heavy-bolter": "Twin heavy bolter"
-        }
+        },
+        "typeId": "razorback",
+        "typeName": "Razorback"
       }
     },
     "pointTiers": [
@@ -8632,7 +8726,9 @@
         "wargearNames": {
           "storm-bolter": "Storm bolter",
           "armoured-tracks": "Armoured tracks"
-        }
+        },
+        "typeId": "rhino",
+        "typeName": "Rhino"
       }
     },
     "pointTiers": [
@@ -8781,7 +8877,9 @@
         ],
         "wargearNames": {
           "servo-arm": "Servo-arm"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       },
       "servitor-with-heavy-bolter": {
         "id": "servitor-with-heavy-bolter",
@@ -8805,7 +8903,9 @@
         "wargearNames": {
           "servitors-tools": "Servitor's tools",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       },
       "servitor-with-multi-melta": {
         "id": "servitor-with-multi-melta",
@@ -8829,7 +8929,9 @@
         "wargearNames": {
           "servitors-tools": "Servitor's tools",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       },
       "servitor-with-plasma-cannon": {
         "id": "servitor-with-plasma-cannon",
@@ -8853,7 +8955,9 @@
         "wargearNames": {
           "servitors-tools": "Servitor's tools",
           "plasma-cannon": "Plasma cannon"
-        }
+        },
+        "typeId": "servitor",
+        "typeName": "Servitor"
       }
     },
     "pointTiers": [
@@ -9109,7 +9213,9 @@
           "armoured-hull": "Armoured hull",
           "skyhammer-missile-launcher": "Skyhammer missile launcher",
           "las-talon": "Las-talon"
-        }
+        },
+        "typeId": "stormhawk-interceptor",
+        "typeName": "Stormhawk Interceptor"
       }
     },
     "pointTiers": [
@@ -9439,7 +9545,9 @@
           "stormstrike-missile-launcher": "Stormstrike missile launcher",
           "twin-assault-cannon": "Twin assault cannon",
           "typhoon-missile-launcher": "Typhoon missile launcher"
-        }
+        },
+        "typeId": "stormraven-gunship",
+        "typeName": "Stormraven Gunship"
       }
     },
     "pointTiers": [
@@ -9662,7 +9770,9 @@
           "twin-assault-cannon": "Twin assault cannon",
           "armoured-hull": "Armoured hull",
           "skyhammer-missile-launcher": "Skyhammer missile launcher"
-        }
+        },
+        "typeId": "stormtalon-gunship",
+        "typeName": "Stormtalon Gunship"
       }
     },
     "pointTiers": [
@@ -9816,7 +9926,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "grey-knight",
+        "typeName": "Grey Knight"
       },
       "grey-knight-with-heavy-weapon": {
         "id": "grey-knight-with-heavy-weapon",
@@ -9892,7 +10004,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "grey-knight",
+        "typeName": "Grey Knight"
       },
       "justicar": {
         "id": "justicar",
@@ -9916,7 +10030,9 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "justicar",
+        "typeName": "Justicar"
       }
     },
     "pointTiers": [
@@ -10480,7 +10596,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "venerable-daemon-slayer-crucible",
+        "typeName": "Venerable Daemon Slayer [Crucible]"
       }
     },
     "pointTiers": [
@@ -10993,7 +11111,9 @@
           "assault-cannon-storm-bolter-and-dreadnought-combat-weapon": "Assault cannon, storm bolter and Dreadnought combat weapon",
           "assault-cannon": "Assault cannon",
           "storm-bolter-and-dreadnought-combat-weapon": "Storm bolter and Dreadnought combat weapon"
-        }
+        },
+        "typeId": "venerable-dreadnought",
+        "typeName": "Venerable Dreadnought"
       }
     },
     "pointTiers": [

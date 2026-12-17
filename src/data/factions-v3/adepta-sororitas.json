@@ -95,7 +95,9 @@
         "wargearNames": {
           "blade-of-vigil": "Blade of Vigil",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "aestred-thurga",
+        "typeName": "Aestred Thurga"
       },
       "agathae-dolan": {
         "id": "agathae-dolan",
@@ -117,7 +119,9 @@
         ],
         "wargearNames": {
           "scribes-staff": "Scribe's staff"
-        }
+        },
+        "typeId": "agathae-dolan",
+        "typeName": "Agathae Dolan"
       }
     },
     "pointTiers": [
@@ -200,7 +204,9 @@
         ],
         "wargearNames": {
           "arco-flails": "Arco-flails"
-        }
+        },
+        "typeId": "arco-flagellant",
+        "typeName": "Arco-Flagellant"
       }
     },
     "pointTiers": [
@@ -268,7 +274,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "battle-sanctum-legends",
+        "typeName": "Battle Sanctum [Legends]"
       }
     },
     "pointTiers": [
@@ -724,7 +732,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "sister-superior",
+        "typeName": "Sister Superior"
       },
       "battle-sister": {
         "id": "battle-sister",
@@ -750,7 +760,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "battle-sister",
+        "typeName": "Battle Sister"
       },
       "battle-sister-w-simulacrum-imperialis": {
         "id": "battle-sister-w-simulacrum-imperialis",
@@ -778,7 +790,9 @@
           "boltgun": "Boltgun",
           "simulacrum-imperialis": "Simulacrum Imperialis",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "battle-sister",
+        "typeName": "Battle Sister"
       },
       "battle-sister-w-special-or-heavy-weapon": {
         "id": "battle-sister-w-special-or-heavy-weapon",
@@ -890,7 +904,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "battle-sister",
+        "typeName": "Battle Sister"
       },
       "battle-sister-w-special-weapon": {
         "id": "battle-sister-w-special-weapon",
@@ -954,7 +970,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "battle-sister",
+        "typeName": "Battle Sister"
       }
     },
     "pointTiers": [
@@ -1553,7 +1571,9 @@
         ],
         "wargearNames": {
           "bolt-pistol": "Bolt Pistol"
-        }
+        },
+        "typeId": "canoness",
+        "typeName": "Canoness"
       }
     },
     "pointTiers": [
@@ -1904,7 +1924,9 @@
         ],
         "wargearNames": {
           "blessed-halberd": "Blessed Halberd"
-        }
+        },
+        "typeId": "canoness",
+        "typeName": "Canoness"
       }
     },
     "pointTiers": [
@@ -2125,7 +2147,9 @@
           "armoured-tracks": "Armoured tracks",
           "heavy-bolter": "Heavy bolter",
           "castigator-autocannons": "Castigator autocannons"
-        }
+        },
+        "typeId": "castigator",
+        "typeName": "Castigator"
       }
     },
     "pointTiers": [
@@ -2330,7 +2354,9 @@
         "wargearNames": {
           "null-mace": "Null mace",
           "condemnor-bolt-pistol": "Condemnor bolt pistol"
-        }
+        },
+        "typeId": "celestian-insidiant-superior",
+        "typeName": "Celestian Insidiant Superior"
       },
       "insidiant": {
         "id": "insidiant",
@@ -2411,7 +2437,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "insidiant",
+        "typeName": "Insidiant"
       },
       "insidiant-w-hand-flamer": {
         "id": "insidiant-w-hand-flamer",
@@ -2435,7 +2463,9 @@
         "wargearNames": {
           "ministorum-hand-flamer": "Ministorum hand flamer",
           "null-mace": "Null mace"
-        }
+        },
+        "typeId": "insidiant",
+        "typeName": "Insidiant"
       },
       "insidiant-w-blessed-sword": {
         "id": "insidiant-w-blessed-sword",
@@ -2457,7 +2487,9 @@
         ],
         "wargearNames": {
           "blessed-sword": "Blessed sword"
-        }
+        },
+        "typeId": "insidiant",
+        "typeName": "Insidiant"
       },
       "insidiant-w-virge-of-admonition": {
         "id": "insidiant-w-virge-of-admonition",
@@ -2479,7 +2511,9 @@
         ],
         "wargearNames": {
           "virge-of-admonition": "Virge of admonition"
-        }
+        },
+        "typeId": "insidiant",
+        "typeName": "Insidiant"
       },
       "insidiant-w-denuncia": {
         "id": "insidiant-w-denuncia",
@@ -2501,7 +2535,9 @@
         ],
         "wargearNames": {
           "null-mace": "Null mace"
-        }
+        },
+        "typeId": "insidiant",
+        "typeName": "Insidiant"
       },
       "insidiant-w-simulacrum": {
         "id": "insidiant-w-simulacrum",
@@ -2525,7 +2561,9 @@
         "wargearNames": {
           "null-mace": "Null mace",
           "condemnor-bolt-pistol": "Condemnor bolt pistol"
-        }
+        },
+        "typeId": "insidiant",
+        "typeName": "Insidiant"
       }
     },
     "pointTiers": [
@@ -2636,7 +2674,9 @@
         "wargearNames": {
           "ministorum-hand-flamer": "Ministorum hand flamer",
           "the-thorn-of-the-white-rose": "The Thorn of the White Rose"
-        }
+        },
+        "typeId": "celestian-sacresant-aveline-legends",
+        "typeName": "Celestian Sacresant Aveline [Legends]"
       }
     },
     "pointTiers": [
@@ -2916,7 +2956,9 @@
         "wargearNames": {
           "hallowed-mace": "Hallowed Mace",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "sacresant-superior",
+        "typeName": "Sacresant Superior"
       },
       "celestian-sacresant-anointed-halberd": {
         "id": "celestian-sacresant-anointed-halberd",
@@ -2940,7 +2982,9 @@
         "wargearNames": {
           "anointed-halberd": "Anointed Halberd",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "celestian-sacresant",
+        "typeName": "Celestian Sacresant"
       },
       "celestian-sacresant-hallowed-mace": {
         "id": "celestian-sacresant-hallowed-mace",
@@ -2964,7 +3008,9 @@
         "wargearNames": {
           "hallowed-mace": "Hallowed Mace",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "celestian-sacresant",
+        "typeName": "Celestian Sacresant"
       }
     },
     "pointTiers": [
@@ -3046,7 +3092,9 @@
         ],
         "wargearNames": {
           "power-weapon": "Power Weapon"
-        }
+        },
+        "typeId": "crusader",
+        "typeName": "Crusader"
       }
     },
     "pointTiers": [
@@ -3177,7 +3225,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "sanctity": "Sanctity"
-        }
+        },
+        "typeId": "ephrael-stern",
+        "typeName": "Ephrael Stern"
       },
       "kyganil-of-the-bloody-tears": {
         "id": "kyganil-of-the-bloody-tears",
@@ -3199,7 +3249,9 @@
         ],
         "wargearNames": {
           "the-outcasts-blades": "The Outcast's Blades"
-        }
+        },
+        "typeId": "kyganil-of-the-bloody-tears",
+        "typeName": "Kyganil of the Bloody Tears"
       }
     },
     "pointTiers": [
@@ -3290,7 +3342,9 @@
         ],
         "wargearNames": {
           "death-cult-power-blades": "Death Cult power blades"
-        }
+        },
+        "typeId": "death-cult-assassin",
+        "typeName": "Death Cult Assassin"
       }
     },
     "pointTiers": [
@@ -3573,7 +3627,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "dialogus-staff": "Dialogus Staff"
-        }
+        },
+        "typeId": "dialogus",
+        "typeName": "Dialogus"
       }
     },
     "pointTiers": [
@@ -3850,7 +3906,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "mace-of-the-righteous": "Mace of the Righteous"
-        }
+        },
+        "typeId": "dogmata",
+        "typeName": "Dogmata"
       }
     },
     "pointTiers": [
@@ -4273,7 +4331,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "dominion-superior",
+        "typeName": "Dominion Superior"
       },
       "dominion": {
         "id": "dominion",
@@ -4299,7 +4359,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "dominion",
+        "typeName": "Dominion"
       },
       "dominion-w-simulacrum-imperialis": {
         "id": "dominion-w-simulacrum-imperialis",
@@ -4327,7 +4389,9 @@
           "boltgun": "Boltgun",
           "simulacrum-imperialis": "Simulacrum Imperialis",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "dominion",
+        "typeName": "Dominion"
       },
       "dominion-w-special-weapon": {
         "id": "dominion-w-special-weapon",
@@ -4398,7 +4462,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "artificer-crafted-storm-bolter": "Artificer-crafted storm bolter"
-        }
+        },
+        "typeId": "dominion",
+        "typeName": "Dominion"
       }
     },
     "pointTiers": [
@@ -4594,7 +4660,9 @@
           "armoured-tracks": "Armoured tracks",
           "heavy-bolter": "Heavy Bolter",
           "exorcist-missile-launcher": "Exorcist Missile Launcher"
-        }
+        },
+        "typeId": "exorcist",
+        "typeName": "Exorcist"
       }
     },
     "pointTiers": [
@@ -4871,7 +4939,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "chirugeons-tools": "Chirugeon's tools"
-        }
+        },
+        "typeId": "hospitaller",
+        "typeName": "Hospitaller"
       }
     },
     "pointTiers": [
@@ -5164,7 +5234,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "imagifier",
+        "typeName": "Imagifier"
       }
     },
     "pointTiers": [
@@ -5383,7 +5455,9 @@
           "armoured-tracks": "Armoured tracks",
           "heavy-bolter": "Heavy Bolter",
           "immolation-flamers": "Immolation Flamers"
-        }
+        },
+        "typeId": "immolator",
+        "typeName": "Immolator"
       }
     },
     "pointTiers": [
@@ -5885,7 +5959,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "inspiring-devotee-crucible",
+        "typeName": "Inspiring Devotee [Crucible]"
       }
     },
     "pointTiers": [
@@ -6039,7 +6115,9 @@
           "melta-missile-array": "Melta missile array",
           "mace-of-saint-praxedes": "Mace of Saint Praxedes",
           "throne-of-blame": "Throne of Blame"
-        }
+        },
+        "typeId": "intranzia-fraye",
+        "typeName": "Intranzia Fraye"
       }
     },
     "pointTiers": [
@@ -6140,7 +6218,9 @@
         "wargearNames": {
           "twin-ministorum-heavy-flamer": "Twin Ministorum Heavy Flamer",
           "mace-of-castigation": "Mace of Castigation"
-        }
+        },
+        "typeId": "junith-eruita",
+        "typeName": "Junith Eruita"
       }
     },
     "pointTiers": [
@@ -6642,7 +6722,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "militant-commander-crucible",
+        "typeName": "Militant Commander [Crucible]"
       }
     },
     "pointTiers": [
@@ -6968,7 +7050,9 @@
         ],
         "wargearNames": {
           "zealots-vindictor": "Zealot's vindictor"
-        }
+        },
+        "typeId": "ministorum-priest",
+        "typeName": "Ministorum Priest"
       }
     },
     "pointTiers": [
@@ -7231,7 +7315,9 @@
         "wargearNames": {
           "twin-penitent-buzz-blades": "Twin Penitent Buzz-Blades",
           "2-heavy-bolters": "2 Heavy Bolters"
-        }
+        },
+        "typeId": "mortifier",
+        "typeName": "Mortifier"
       }
     },
     "pointTiers": [
@@ -7383,7 +7469,9 @@
           "lance-of-illumination": "Lance of Illumination",
           "fidelis": "Fidelis",
           "paragon-missile-launcher": "Paragon missile launcher"
-        }
+        },
+        "typeId": "morvenn-vahl",
+        "typeName": "Morvenn Vahl"
       }
     },
     "pointTiers": [
@@ -7722,7 +7810,9 @@
         "wargearNames": {
           "palatine-blade": "Palatine blade",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "palatine",
+        "typeName": "Palatine"
       }
     },
     "pointTiers": [
@@ -8006,7 +8096,9 @@
           "paragon-storm-bolters": "Paragon Storm Bolters",
           "paragon-war-blade": "Paragon War Blade",
           "heavy-bolter": "Heavy Bolter"
-        }
+        },
+        "typeId": "paragon-warsuit",
+        "typeName": "Paragon Warsuit"
       },
       "paragon-superior": {
         "id": "paragon-superior",
@@ -8139,7 +8231,9 @@
           "paragon-storm-bolters": "Paragon Storm Bolters",
           "paragon-war-blade": "Paragon War Blade",
           "heavy-bolter": "Heavy Bolter"
-        }
+        },
+        "typeId": "paragon-superior",
+        "typeName": "Paragon Superior"
       }
     },
     "pointTiers": [
@@ -8333,7 +8427,9 @@
         "wargearNames": {
           "penitent-flamers": "Penitent Flamers",
           "twin-penitent-buzz-blades": "Twin Penitent Buzz-Blades"
-        }
+        },
+        "typeId": "penitent-engine",
+        "typeName": "Penitent Engine"
       }
     },
     "pointTiers": [
@@ -8841,7 +8937,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "reliquant-knight-crucible",
+        "typeName": "Reliquant Knight [Crucible]"
       }
     },
     "pointTiers": [
@@ -8951,7 +9049,9 @@
         ],
         "wargearNames": {
           "penitent-eviscerator": "Penitent Eviscerator"
-        }
+        },
+        "typeId": "sister-repentia",
+        "typeName": "Sister Repentia"
       },
       "repentia-superior": {
         "id": "repentia-superior",
@@ -8975,7 +9075,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "neural-whips": "Neural Whips"
-        }
+        },
+        "typeId": "repentia-superior",
+        "typeName": "Repentia Superior"
       }
     },
     "pointTiers": [
@@ -9191,7 +9293,9 @@
           "storm-bolter": "Storm bolter",
           "dozer-ram": "Dozer Ram",
           "repressor-twin-heavy-flamer": "Repressor twin heavy flamer"
-        }
+        },
+        "typeId": "repressor-legends",
+        "typeName": "Repressor [Legends]"
       }
     },
     "pointTiers": [
@@ -9601,7 +9705,9 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun"
-        }
+        },
+        "typeId": "retributor-superior",
+        "typeName": "Retributor Superior"
       },
       "retributor": {
         "id": "retributor",
@@ -9672,7 +9778,9 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "heavy-bolter": "Heavy bolter"
-        }
+        },
+        "typeId": "retributor",
+        "typeName": "Retributor"
       }
     },
     "pointTiers": [
@@ -9789,7 +9897,9 @@
         ],
         "wargearNames": {
           "the-ardent-blade": "The Ardent Blade"
-        }
+        },
+        "typeId": "saint-celestine",
+        "typeName": "Saint Celestine"
       },
       "geminae-superia": {
         "id": "geminae-superia",
@@ -9813,7 +9923,9 @@
         "wargearNames": {
           "power-weapon": "Power Weapon",
           "bolt-pistol": "Bolt Pistol"
-        }
+        },
+        "typeId": "geminae-superia",
+        "typeName": "Geminae Superia"
       }
     },
     "pointTiers": [
@@ -10043,7 +10155,9 @@
         "wargearNames": {
           "ministorum-hand-flamer": "Ministorum hand flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sanctifier",
+        "typeName": "Sanctifier"
       },
       "sanctifier-w-two-hand-flamers": {
         "id": "sanctifier-w-two-hand-flamers",
@@ -10067,7 +10181,9 @@
         "wargearNames": {
           "ministorum-hand-flamer": "Ministorum hand flamer",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "sanctifier",
+        "typeName": "Sanctifier"
       },
       "missionary-w-plasma-gun": {
         "id": "missionary-w-plasma-gun",
@@ -10124,7 +10240,9 @@
         "wargearNames": {
           "sanctifier-melee-weapon": "Sanctifier melee weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "typeId": "missionary",
+        "typeName": "Missionary"
       },
       "sanctifier-w-hand-flamer": {
         "id": "sanctifier-w-hand-flamer",
@@ -10194,7 +10312,9 @@
               ]
             }
           }
-        ]
+        ],
+        "typeId": "sanctifier",
+        "typeName": "Sanctifier"
       },
       "miraculist": {
         "id": "miraculist",
@@ -10218,7 +10338,9 @@
         "wargearNames": {
           "holy-fire": "Holy fire",
           "burning-hands": "Burning hands"
-        }
+        },
+        "typeId": "miraculist",
+        "typeName": "Miraculist"
       },
       "death-cult-assassin": {
         "id": "death-cult-assassin",
@@ -10240,7 +10362,9 @@
         ],
         "wargearNames": {
           "death-cult-blades": "Death Cult blades"
-        }
+        },
+        "typeId": "death-cult-assassin",
+        "typeName": "Death Cult Assassin"
       },
       "missionary-w-flamer": {
         "id": "missionary-w-flamer",
@@ -10264,7 +10388,9 @@
         "wargearNames": {
           "sanctifier-melee-weapon": "Sanctifier melee weapon",
           "ministorum-flamer": "Ministorum flamer"
-        }
+        },
+        "typeId": "missionary",
+        "typeName": "Missionary"
       },
       "salvationist": {
         "id": "salvationist",
@@ -10286,7 +10412,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "salvationist",
+        "typeName": "Salvationist"
       }
     },
     "pointTiers": [
@@ -10565,7 +10693,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "2-bolt-pistols": "2 Bolt Pistols"
-        }
+        },
+        "typeId": "seraphim-superior",
+        "typeName": "Seraphim Superior"
       },
       "seraphim": {
         "id": "seraphim",
@@ -10587,7 +10717,9 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "seraphim",
+        "typeName": "Seraphim"
       },
       "seraphim-with-special-weapons": {
         "id": "seraphim-with-special-weapons",
@@ -10658,7 +10790,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "seraphim",
+        "typeName": "Seraphim"
       }
     },
     "pointTiers": [
@@ -10924,7 +11058,9 @@
         ],
         "wargearNames": {
           "bolt-pistol-and-boltgun": "Bolt Pistol and Boltgun"
-        }
+        },
+        "typeId": "novitiate-superior",
+        "typeName": "Novitiate Superior"
       },
       "novitiate-with-sacred-banner": {
         "id": "novitiate-with-sacred-banner",
@@ -10948,7 +11084,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "autopistol": "Autopistol"
-        }
+        },
+        "typeId": "sister-novitiate",
+        "typeName": "Sister Novitiate"
       },
       "novitiate-with-simulacrum-imperialis": {
         "id": "novitiate-with-simulacrum-imperialis",
@@ -10974,7 +11112,9 @@
           "simulacrum-imperialis": "Simulacrum Imperialis",
           "close-combat-weapon": "Close combat weapon",
           "autopistol": "Autopistol"
-        }
+        },
+        "typeId": "sister-novitiate",
+        "typeName": "Sister Novitiate"
       },
       "novitiate-with-ministorum-flamer": {
         "id": "novitiate-with-ministorum-flamer",
@@ -11000,7 +11140,9 @@
           "ministorum-flamer": "Ministorum flamer",
           "close-combat-weapon": "Close combat weapon",
           "autopistol": "Autopistol"
-        }
+        },
+        "typeId": "sister-novitiate",
+        "typeName": "Sister Novitiate"
       },
       "sister-novitiate-autogun": {
         "id": "sister-novitiate-autogun",
@@ -11026,7 +11168,9 @@
           "close-combat-weapon": "Close combat weapon",
           "autopistol": "Autopistol",
           "novitiate-autogun": "Novitiate autogun"
-        }
+        },
+        "typeId": "sister-novitiate",
+        "typeName": "Sister Novitiate"
       },
       "sister-novitiate-melee-weapon": {
         "id": "sister-novitiate-melee-weapon",
@@ -11050,7 +11194,9 @@
         "wargearNames": {
           "autopistol": "Autopistol",
           "novitiate-melee-weapon": "Novitiate melee weapon"
-        }
+        },
+        "typeId": "sister-novitiate",
+        "typeName": "Sister Novitiate"
       }
     },
     "pointTiers": [
@@ -11190,7 +11336,9 @@
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "typeId": "sororitas-rhino",
+        "typeName": "Sororitas Rhino"
       }
     },
     "pointTiers": [
@@ -11314,7 +11462,9 @@
         "wargearNames": {
           "bolt-pistols": "Bolt Pistols",
           "relic-weapons": "Relic Weapons"
-        }
+        },
+        "typeId": "triumph-of-saint-katherine",
+        "typeName": "Triumph of Saint Katherine"
       }
     },
     "pointTiers": [
@@ -11476,7 +11626,9 @@
         "wargearNames": {
           "power-weapon": "Power Weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "typeId": "zephyrim-superior",
+        "typeName": "Zephyrim Superior"
       },
       "zephyrim": {
         "id": "zephyrim",
@@ -11500,7 +11652,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "power-weapon": "Power Weapon"
-        }
+        },
+        "typeId": "zephyrim",
+        "typeName": "Zephyrim"
       }
     },
     "pointTiers": [

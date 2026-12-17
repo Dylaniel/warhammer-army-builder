@@ -89,7 +89,9 @@
         "wargearNames": {
           "artisan-plasma-pistol": "Artisan Plasma Pistol",
           "talassarian-tempest-blade": "Talassarian Tempest Blade"
-        }
+        },
+        "typeId": "captain-sicarius",
+        "typeName": "Captain Sicarius"
       }
     },
     "pointTiers": [
@@ -212,7 +214,9 @@
           "bolt-pistol": "Bolt pistol",
           "master-crafted-chainsword": "Master-crafted Chainsword",
           "master-crafted-bolter": "Master-crafted Bolter"
-        }
+        },
+        "typeId": "captain-titus",
+        "typeName": "Captain Titus"
       }
     },
     "pointTiers": [
@@ -342,7 +346,9 @@
         "wargearNames": {
           "artisan-plasma-pistol": "Artisan Plasma Pistol",
           "talassarian-tempest-blade": "Talassarian Tempest Blade"
-        }
+        },
+        "typeId": "cato-sicarius",
+        "typeName": "Cato Sicarius"
       }
     },
     "pointTiers": [
@@ -444,7 +450,9 @@
         "wargearNames": {
           "infernus": "Infernus",
           "artificer-crozius": "Artificer Crozius"
-        }
+        },
+        "typeId": "chaplain-cassius-legends",
+        "typeName": "Chaplain Cassius [Legends]"
       }
     },
     "pointTiers": [
@@ -579,7 +587,9 @@
           "bolt-pistol": "Bolt pistol",
           "storm-of-the-emperors-wrath": "Storm of the Emperor’s Wrath",
           "rod-of-tigurius": "Rod of Tigurius"
-        }
+        },
+        "typeId": "chief-librarian-tigurius",
+        "typeName": "Chief Librarian Tigurius"
       }
     },
     "pointTiers": [
@@ -681,7 +691,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "typeId": "lieutenant-titus",
+        "typeName": "Lieutenant Titus"
       }
     },
     "pointTiers": [
@@ -784,7 +796,9 @@
         ],
         "wargearNames": {
           "gauntlets-of-ultramar": "Gauntlets of Ultramar"
-        }
+        },
+        "typeId": "marneus-calgar",
+        "typeName": "Marneus Calgar"
       },
       "victrix-honour-guard": {
         "id": "victrix-honour-guard",
@@ -806,7 +820,9 @@
         ],
         "wargearNames": {
           "victrix-power-sword": "Victrix Power Sword"
-        }
+        },
+        "typeId": "victrix-honour-guard",
+        "typeName": "Victrix Honour Guard"
       }
     },
     "pointTiers": [
@@ -898,7 +914,9 @@
         ],
         "wargearNames": {
           "gauntlets-of-ultramar": "Gauntlets of Ultramar"
-        }
+        },
+        "typeId": "marneus-calgar-in-armour-of-antilochus",
+        "typeName": "Marneus Calgar in Armour of Antilochus"
       }
     },
     "pointTiers": [
@@ -1006,7 +1024,9 @@
           "warlord": "Warlord",
           "hand-of-dominion": "Hand of Dominion",
           "the-emperors-sword": "The Emperor's Sword"
-        }
+        },
+        "typeId": "roboute-guilliman",
+        "typeName": "Roboute Guilliman"
       }
     },
     "pointTiers": [
@@ -1098,7 +1118,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "chronus-servo-arm": "Chronus' Servo-Arm"
-        }
+        },
+        "typeId": "sergeant-chronus-legends",
+        "typeName": "Sergeant Chronus [Legends]"
       }
     },
     "pointTiers": [
@@ -1222,7 +1244,9 @@
           "bolt-pistol": "Bolt pistol",
           "combat-knife": "Combat Knife",
           "quietus": "Quietus"
-        }
+        },
+        "typeId": "sergeant-telion-legends",
+        "typeName": "Sergeant Telion [Legends]"
       }
     },
     "pointTiers": [
@@ -1329,7 +1353,9 @@
           "bolt-pistol": "Bolt Pistol",
           "boltgun": "Boltgun",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "tyrannic-war-veteran",
+        "typeName": "Tyrannic War Veteran"
       },
       "veteran-sergeant": {
         "id": "veteran-sergeant",
@@ -1355,7 +1381,9 @@
           "close-combat-weapon": "Close Combat Weapon",
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt Pistol"
-        }
+        },
+        "typeId": "veteran-sergeant",
+        "typeName": "Veteran Sergeant"
       }
     },
     "pointTiers": [
@@ -1470,7 +1498,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "company-ancient",
+        "typeName": "Company Ancient"
       },
       "company-champion": {
         "id": "company-champion",
@@ -1496,7 +1526,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "company-champion",
+        "typeName": "Company Champion"
       },
       "honour-guard": {
         "id": "honour-guard",
@@ -1522,7 +1554,9 @@
           "bolt-pistol": "Bolt pistol",
           "boltgun": "Boltgun",
           "power-weapon": "Power weapon"
-        }
+        },
+        "typeId": "honour-guard",
+        "typeName": "Honour Guard"
       }
     },
     "pointTiers": [
@@ -1640,7 +1674,9 @@
           "bolt-pistol": "Bolt pistol",
           "invictus": "Invictus",
           "sword-of-idaeus": "Sword of Idaeus"
-        }
+        },
+        "typeId": "uriel-ventris",
+        "typeName": "Uriel Ventris"
       }
     },
     "pointTiers": [
@@ -1753,7 +1789,9 @@
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted power weapon",
           "master-crafted-bolt-carbine": "Master-crafted Bolt Carbine"
-        }
+        },
+        "typeId": "victrix-honour-guard",
+        "typeName": "Victrix Honour Guard"
       },
       "chapter-champion": {
         "id": "chapter-champion",
@@ -1775,7 +1813,9 @@
         ],
         "wargearNames": {
           "blades-of-honour": "Blades of Honour"
-        }
+        },
+        "typeId": "chapter-champion",
+        "typeName": "Chapter Champion"
       },
       "chapter-ancient": {
         "id": "chapter-ancient",
@@ -1797,7 +1837,9 @@
         ],
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted power weapon"
-        }
+        },
+        "typeId": "chapter-ancient",
+        "typeName": "Chapter Ancient"
       }
     },
     "pointTiers": [
@@ -1989,7 +2031,9 @@
         "wargearNames": {
           "bolt-rifle": "Bolt Rifle",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "ancient-gadriel",
+        "typeName": "Ancient Gadriel"
       },
       "veteran-sergeant-metaurus": {
         "id": "veteran-sergeant-metaurus",
@@ -2013,7 +2057,9 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "master-crafted-power-weapon": "Master-crafted power weapon"
-        }
+        },
+        "typeId": "veteran-sergeant-metaurus",
+        "typeName": "Veteran Sergeant Metaurus"
       },
       "gaius-silva": {
         "id": "gaius-silva",
@@ -2037,7 +2083,9 @@
         "wargearNames": {
           "archeotech-laspistol": "Archeotech Laspistol",
           "power-weapon": "Power Weapon"
-        }
+        },
+        "typeId": "gaius-silva",
+        "typeName": "Gaius Silva"
       },
       "aemelia-minervas": {
         "id": "aemelia-minervas",
@@ -2061,7 +2109,9 @@
         "wargearNames": {
           "archeotech-laspistol": "Archeotech Laspistol",
           "power-weapon": "Power Weapon"
-        }
+        },
+        "typeId": "aemelia-minervas",
+        "typeName": "Aemelia Minervas"
       },
       "dainal-kornelius": {
         "id": "dainal-kornelius",
@@ -2085,7 +2135,9 @@
         "wargearNames": {
           "astropathic-blast": "Astropathic Blast",
           "force-stave": "Force Stave"
-        }
+        },
+        "typeId": "dainal-kornelius",
+        "typeName": "Dainal Kornelius"
       },
       "lucia-vestha": {
         "id": "lucia-vestha",
@@ -2109,7 +2161,9 @@
         "wargearNames": {
           "archeotech-laspistol": "Archeotech Laspistol",
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "typeId": "lucia-vestha",
+        "typeName": "Lucia Vestha"
       }
     },
     "pointTiers": [

@@ -466,7 +466,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "champion-of-excess-crucible",
+        "typeName": "Champion of Excess [Crucible]"
       }
     },
     "pointTiers": [
@@ -663,7 +665,9 @@
           "twin-heavy-bolter": "Twin heavy bolter",
           "armoured-tracks": "Armoured tracks",
           "soulshatter-lascannon": "Soulshatter lascannon"
-        }
+        },
+        "typeId": "chaos-land-raider",
+        "typeName": "Chaos Land Raider"
       }
     },
     "pointTiers": [
@@ -831,7 +835,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "armoured-tracks": "Armoured tracks"
-        }
+        },
+        "typeId": "chaos-rhino",
+        "typeName": "Chaos Rhino"
       }
     },
     "pointTiers": [
@@ -907,7 +913,9 @@
         ],
         "wargearNames": {
           "hideous-mutations": "Hideous Mutations"
-        }
+        },
+        "typeId": "chaos-spawn",
+        "typeName": "Chaos Spawn"
       }
     },
     "pointTiers": [
@@ -1200,7 +1208,9 @@
         ],
         "wargearNames": {
           "accursed-weapon-and-combi-bolter": "Accursed weapon and combi-bolter"
-        }
+        },
+        "typeId": "terminator-champion",
+        "typeName": "Terminator Champion"
       },
       "accursed-weapon-and-combi-bolter": {
         "id": "accursed-weapon-and-combi-bolter",
@@ -1224,7 +1234,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "accursed-weapon": "Accursed weapon"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       },
       "accursed-weapon-and-combi-weapon": {
         "id": "accursed-weapon-and-combi-weapon",
@@ -1248,7 +1260,9 @@
         "wargearNames": {
           "accursed-weapon": "Accursed weapon",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       },
       "power-fist-and-combi-weapon": {
         "id": "power-fist-and-combi-weapon",
@@ -1272,7 +1286,9 @@
         "wargearNames": {
           "power-fist": "Power fist",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       },
       "chainfist-and-combi-bolter": {
         "id": "chainfist-and-combi-bolter",
@@ -1296,7 +1312,9 @@
         "wargearNames": {
           "chainfist": "Chainfist",
           "combi-bolter": "Combi-bolter"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       },
       "heavy-weapon": {
         "id": "heavy-weapon",
@@ -1390,7 +1408,9 @@
         ],
         "wargearNames": {
           "accursed-weapon": "Accursed weapon"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       },
       "power-fist-and-combi-bolter": {
         "id": "power-fist-and-combi-bolter",
@@ -1414,7 +1434,9 @@
         "wargearNames": {
           "combi-bolter": "Combi-bolter",
           "power-fist": "Power fist"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       },
       "chainfist-and-combi-weapon": {
         "id": "chainfist-and-combi-weapon",
@@ -1438,7 +1460,9 @@
         "wargearNames": {
           "chainfist": "Chainfist",
           "combi-weapon": "Combi-weapon"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       },
       "paired-accursed-weapons": {
         "id": "paired-accursed-weapons",
@@ -1460,7 +1484,9 @@
         ],
         "wargearNames": {
           "paired-accursed-weapons": "Paired accursed weapons"
-        }
+        },
+        "typeId": "chaos-terminators",
+        "typeName": "Chaos Terminators"
       }
     },
     "pointTiers": [
@@ -1835,7 +1861,9 @@
         "wargearNames": {
           "hellforged-weapons": "Hellforged weapons",
           "infernal-cannon": "Infernal cannon"
-        }
+        },
+        "typeId": "daemon-prince-of-slaanesh",
+        "typeName": "Daemon Prince of Slaanesh"
       }
     },
     "pointTiers": [
@@ -2202,7 +2230,9 @@
         "wargearNames": {
           "hellforged-weapons": "Hellforged weapons",
           "infernal-cannon": "Infernal cannon"
-        }
+        },
+        "typeId": "daemon-prince-of-slaanesh",
+        "typeName": "Daemon Prince of Slaanesh"
       }
     },
     "pointTiers": [
@@ -2292,7 +2322,9 @@
         ],
         "wargearNames": {
           "slashing-claws": "Slashing claws"
-        }
+        },
+        "typeId": "daemonette",
+        "typeName": "Daemonette"
       },
       "alluress": {
         "id": "alluress",
@@ -2314,7 +2346,9 @@
         ],
         "wargearNames": {
           "slashing-claws": "Slashing claws"
-        }
+        },
+        "typeId": "alluress",
+        "typeName": "Alluress"
       }
     },
     "pointTiers": [
@@ -2820,7 +2854,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "daemonic-charioteer-crucible",
+        "typeName": "Daemonic Charioteer [Crucible]"
       }
     },
     "pointTiers": [
@@ -3325,7 +3361,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "daemonic-herald-crucible",
+        "typeName": "Daemonic Herald [Crucible]"
       }
     },
     "pointTiers": [
@@ -3748,7 +3786,9 @@
           "hades-battle-cannon": "Hades battle cannon",
           "heavy-baleflamer": "Heavy baleflamer",
           "two-excruciator-cannons": "Two excruciator cannons"
-        }
+        },
+        "typeId": "defiler",
+        "typeName": "Defiler"
       }
     },
     "pointTiers": [
@@ -4227,7 +4267,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "excruciator-crucible",
+        "typeName": "Excruciator [Crucible]"
       }
     },
     "pointTiers": [
@@ -4305,7 +4347,9 @@
         ],
         "wargearNames": {
           "barbed-tail-and-dissecting-claws": "Barbed tail and dissecting claws"
-        }
+        },
+        "typeId": "fiends",
+        "typeName": "Fiends"
       },
       "blissbringer": {
         "id": "blissbringer",
@@ -4327,7 +4371,9 @@
         ],
         "wargearNames": {
           "barbed-tail-and-dissecting-claws": "Barbed tail and dissecting claws"
-        }
+        },
+        "typeId": "blissbringer",
+        "typeName": "Blissbringer"
       }
     },
     "pointTiers": [
@@ -4427,7 +4473,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "blissblade": "Blissblade"
-        }
+        },
+        "typeId": "flawless-blade",
+        "typeName": "Flawless Blade"
       }
     },
     "pointTiers": [
@@ -4924,7 +4972,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "flawless-champion-crucible",
+        "typeName": "Flawless Champion [Crucible]"
       }
     },
     "pointTiers": [
@@ -5074,7 +5124,9 @@
           "malefic-lash": "Malefic lash",
           "serpentine-tail": "Serpentine tail",
           "daemonic-blades": "Daemonic blades"
-        }
+        },
+        "typeId": "fulgrim",
+        "typeName": "Fulgrim"
       }
     },
     "pointTiers": [
@@ -5226,7 +5278,9 @@
         "wargearNames": {
           "heldrake-claws": "Heldrake claws",
           "hades-autocannon": "Hades autocannon"
-        }
+        },
+        "typeId": "heldrake",
+        "typeName": "Heldrake"
       }
     },
     "pointTiers": [
@@ -5739,7 +5793,9 @@
         "minQuantity": 1,
         "maxQuantity": 1,
         "availableOptions": [],
-        "equippedWargear": []
+        "equippedWargear": [],
+        "typeId": "immortal-champion-crucible",
+        "typeName": "Immortal Champion [Crucible]"
       }
     },
     "pointTiers": [
@@ -5953,7 +6009,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "power-sword": "Power sword"
-        }
+        },
+        "typeId": "obsessionist",
+        "typeName": "Obsessionist"
       },
       "infractor": {
         "id": "infractor",
@@ -5977,7 +6035,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "duelling-sabre": "Duelling sabre"
-        }
+        },
+        "typeId": "infractor",
+        "typeName": "Infractor"
       }
     },
     "pointTiers": [
@@ -6448,7 +6508,9 @@
           "phantasmagoria": "Phantasmagoria",
           "snapping-claws": "Snapping claws",
           "witstealer-sword": "Witstealer sword"
-        }
+        },
+        "typeId": "keeper-of-secrets",
+        "typeName": "Keeper of Secrets"
       }
     },
     "pointTiers": [
@@ -6994,7 +7056,9 @@
           "close-combat-weapon": "Close combat weapon",
           "plasma-pistol": "Plasma pistol",
           "phoenix-power-spear": "Phoenix power spear"
-        }
+        },
+        "typeId": "lord-exultant",
+        "typeName": "Lord Exultant"
       }
     },
     "pointTiers": [
@@ -7393,7 +7457,9 @@
         "wargearNames": {
           "screamer-pistol": "Screamer pistol",
           "power-sword": "Power sword"
-        }
+        },
+        "typeId": "lord-kakophonist",
+        "typeName": "Lord Kakophonist"
       }
     },
     "pointTiers": [
@@ -7503,7 +7569,9 @@
         "wargearNames": {
           "blade-of-the-laer": "Blade of the Laer",
           "lash-of-torment": "Lash of Torment"
-        }
+        },
+        "typeId": "lucius-the-eternal",
+        "typeName": "Lucius the Eternal"
       }
     },
     "pointTiers": [
@@ -7650,7 +7718,9 @@
         "wargearNames": {
           "maulerfiend-fists": "Maulerfiend fists",
           "lasher-tendrils": "Lasher tendrils"
-        }
+        },
+        "typeId": "maulerfiend",
+        "typeName": "Maulerfiend"
       }
     },
     "pointTiers": [
@@ -7826,7 +7896,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "sonic-blaster": "Sonic blaster"
-        }
+        },
+        "typeId": "disharmonist",
+        "typeName": "Disharmonist"
       },
       "noise-marine-w-sonic-blaster": {
         "id": "noise-marine-w-sonic-blaster",
@@ -7850,7 +7922,9 @@
         "wargearNames": {
           "sonic-blaster": "Sonic blaster",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "typeId": "noise-marine",
+        "typeName": "Noise Marine"
       },
       "noise-marine-w-blastmaster": {
         "id": "noise-marine-w-blastmaster",
@@ -7874,7 +7948,9 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "blastmaster": "Blastmaster"
-        }
+        },
+        "typeId": "noise-marine",
+        "typeName": "Noise Marine"
       }
     },
     "pointTiers": [
@@ -7983,7 +8059,9 @@
         "wargearNames": {
           "lashing-tongues": "Lashing tongues",
           "slashing-claws": "Slashing claws"
-        }
+        },
+        "typeId": "seeker",
+        "typeName": "Seeker"
       }
     },
     "pointTiers": [
@@ -8142,7 +8220,9 @@
           "pavane-of-slaanesh": "Pavane of Slaanesh",
           "snapping-claws": "Snapping claws",
           "soulpiercer": "Soulpiercer"
-        }
+        },
+        "typeId": "shalaxi-helbane",
+        "typeName": "Shalaxi Helbane"
       }
     },
     "pointTiers": [
@@ -8525,7 +8605,9 @@
           "bolt-pistol": "Bolt pistol",
           "agonising-energies": "Agonising Energies",
           "force-weapon": "Force weapon"
-        }
+        },
+        "typeId": "sorcerer",
+        "typeName": "Sorcerer"
       }
     },
     "pointTiers": [
@@ -8797,7 +8879,9 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "power-sword": "Power sword"
-        }
+        },
+        "typeId": "obsessionist",
+        "typeName": "Obsessionist"
       },
       "tormentor": {
         "id": "tormentor",
@@ -8875,7 +8959,9 @@
               "value": 1
             }
           }
-        ]
+        ],
+        "typeId": "tormentor",
+        "typeName": "Tormentor"
       },
       "tormentor-w-plasma-gun": {
         "id": "tormentor-w-plasma-gun",
@@ -8913,7 +8999,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "tormentor",
+        "typeName": "Tormentor"
       },
       "tormentor-w-meltagun": {
         "id": "tormentor-w-meltagun",
@@ -8951,7 +9039,9 @@
               "value": 10
             }
           }
-        ]
+        ],
+        "typeId": "tormentor",
+        "typeName": "Tormentor"
       }
     },
     "pointTiers": [
