@@ -97,7 +97,7 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 ## Batch 5 (owner-approved 2026-12-17; in progress, started 2026-12-17 to run to the end)
 
 Order:
-1. 8.00, alone: ~~8.01~~ → ~~8.02~~ → 8.03 → 8.04 (re-split by the design, 2026-12-17).
+1. 8.00, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → 8.04 (re-split by the design, 2026-12-17).
 2. 8.10 (8.11 → 8.12) straight after it, with 8.20 and 8.30 running alongside (different files).
 3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
 4. 8.50 last.
@@ -106,12 +106,14 @@ Order:
   - Today the screen follows BSData's split of a squad into loadout groups ("Sternguard Veteran w/ Bolt Rifle", "… w/ Special Weapon"; "Battle Sister", "… w/ Special or Heavy Weapon"). Each group has its own model counter and wargear block, so items repeat across blocks, and changing a weapon means moving models between groups (8.40's problem).
   - Target (Product decisions, "Wargear uses counters", refined): one block per model type, the leader and the main models. Each wargear item, defaults included, is listed once with a counter of how many models of that type carry it. A one-model leader keeps checkboxes, as in the official app. Points are unchanged, since 10th edition wargear is free.
   - **Design:** `tasks/designs/8.00-wargear-by-model-type.md` (8.01, archived), with the orchestrator's review at its top. In short: a model type is the ModelGroups with the same BSData profile and model name (2,887 groups become 2,067 types). The saved format stays schema v3, with no conversion: the type screen is a view over today's per-loadout state, and an item's "+" or "−" moves one model between a type's loadout groups, so the type's total and the price never change. The 6.9c limit engine stays the only judge.
-- [ ] **8.03 Model-type logic** *(utils; High: review, then QA; on 8.02's data)*
-  - `src/utils/modelTypes.ts` (types, `getModelTypeKind`, the base member; with no `typeId`, one type per group) and `typeWargear.ts` (the type view, item and header changes as moves, label pseudo-items, warnings by type name), plus `moveModel` in `unitUtils.ts` (design §3.5, §4). The old group functions stay until 8.04.
-  - Tests next to the code, including 8.40's cases (Battle Sisters Squad and Sternguard at 10 models), v3 save and import round trips, and a property test over every real unit: item actions never change the type total or the price and never add a warning, and "+" is enabled exactly when the click changes the state.
 - [ ] **8.04 The wargear screen by model type** *(UI; review, then QA with screenshots)*
   - One "Models and Wargear" section, with a block per model type: the model counter in the header, then every item once with a counter, and checkboxes for a one-model type (design §6). The group counters go in the same change. Depends on the owner's answers to Q1 and Q2 (Waiting on the owner). Screenshots for the owner in light and dark.
   - From 8.02: one unit, Indomitor Kill Team [Legends], has two types with the same `typeName` ("Kill Team Heavy Intercessor"; different `typeId`s and profiles). Tell the two blocks apart on screen, e.g. by a member's full group name. Also from 8.02 QA: 13 type names keep a loadout tail because the BSData profile name has it (Custodian Guard "(Guardian Spear)", "Assault Terminator w/ Thunder Hammer & Storm Shield"); decide whether the header shows them as they are.
+  - From 8.03 (logic merged; `src/utils/README.md` describes it): build the screen on `getUnitTypeView` and the `applyType*` wrappers.
+    - **Side effects:** a click that must bring another item along lists it in `addEffects` / `removeEffects` / `increaseEffects` / `decreaseEffects` ("also adds a Flamer"). Show it before or on the click. The header "+" lands on a variant carrier when the plain models are full (38 types, e.g. Aquilon Custodians' first "+"); its effects say so.
+    - **One-model types:** the header effects can name items that sit in `groups`, not `items` (Wolf Guard Headtakers). Read them from there or leave them out.
+    - **Speed:** one view takes up to about 11 ms in Node on a heavily edited Command Squad [Legends]. Build it once per click and per type (`getTypeViews` takes a `typeId`), not per row.
+    - **Names:** Death Korps of Krieg has two near-identical Medi-pack item names; check how they read.
 
 - [ ] **8.10 Leader wargear follows the datasheet rules** *(was 6.9e; owner 2026-12-17, straight after 8.00)*
   - With 8.00 a one-model leader gets checkboxes. So for every leader, the data must say which items lock out others and which may be taken together, as its datasheet's wargear options do.
@@ -187,6 +189,7 @@ Order:
   - Known oddities (pre-existing; the Sister Superior one moved to 8.11):
     - Grot Tanks [Legends] `grot-tank-w-additional-weapon` has `maxQuantity` 1 where BSData allows 2.
     - Strike Squad (Grey Knights) has a single point tier.
+    - **Raptors (Chaos Space Marines and Chaos Daemons): the 10-model tier lists 9 Raptors plus 4 "w/ plasma pistol", 14 models**, so today's screen prices up to 14 Raptors at 210 points with no warning (found by the orchestrator during 8.03 QA). Check every unit whose tier compositions sum past the datasheet's size; fixes go to the parser.
     - Model type names from BSData profile names differ across factions: "Chaos Terminators" (World Eaters, Emperor's Children) against "Chaos Terminator" (Chaos Space Marines, Chaos Daemons), and similar (from 8.02 QA).
 
 ## Batch 7: 11th edition research
@@ -226,6 +229,9 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 ---
 
 ## Parking Lot
+
+- **Stacked limit modifiers in `getPotentialBounds`** *(from 8.03, 2026-12-17)*: two "+1 max" modifiers on one group take the larger, not the sum, so a group's potential maximum can be lower than its effective one (Sword Brethren: a second pair of twin lightning claws at 10 models is legal by the effective bounds, but load clamps it). `moveModel` refuses such moves; `applyModelGroupDelta` and `normalizeModelGroupComposition` still have the gap. Logic fix with tests, review then QA.
+- **Junk stored `wargear` passes through some clicks** *(from 8.03 QA, minor)*: a non-object or malformed `unit.wargear` survives a header or one-model click unchanged, and `null` throws in `ownEntry`, in the old and the new wargear views alike. Not reachable from the app, since load runs `sanitizeWargear`; a guard in the wrappers would close it.
 
 Ideas that came up but need more discussion before committing to. + above marks worthy of addition to Phase 4 of primary tasks. Number next to plust indicates recommended sub task number eg. 4.x.:
 
