@@ -114,6 +114,7 @@ Order:
   - Tests next to the code, including 8.40's cases (Battle Sisters Squad and Sternguard at 10 models), v3 save and import round trips, and a property test over every real unit: item actions never change the type total or the price and never add a warning, and "+" is enabled exactly when the click changes the state.
 - [ ] **8.04 The wargear screen by model type** *(UI; review, then QA with screenshots)*
   - One "Models and Wargear" section, with a block per model type: the model counter in the header, then every item once with a counter, and checkboxes for a one-model type (design §6). The group counters go in the same change. Depends on the owner's answers to Q1 and Q2 (Waiting on the owner). Screenshots for the owner in light and dark.
+  - From 8.02: one unit, Indomitor Kill Team [Legends], has two types with the same `typeName` ("Kill Team Heavy Intercessor"; different `typeId`s and profiles). Tell the two blocks apart on screen, e.g. by a member's full group name.
 
 - [ ] **8.10 Leader wargear follows the datasheet rules** *(was 6.9e; owner 2026-12-17, straight after 8.00)*
   - With 8.00 a one-model leader gets checkboxes. So for every leader, the data must say which items lock out others and which may be taken together, as its datasheet's wargear options do.
