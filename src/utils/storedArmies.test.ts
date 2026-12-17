@@ -5,6 +5,8 @@ import type { StoredArmiesEnvelope } from '../types/storedArmy';
 import {
   ARMIES_BACKUP_PREFIX,
   ARMIES_KEY,
+  NEWER_VERSION_NOTICE,
+  blockedOutcome,
   deleteBackup,
   deleteLegacyArmies,
   finishRefusedMigration,
@@ -23,6 +25,7 @@ import type { LoadOutcome } from './storedArmies';
 import { createRosterLoader } from './rosterLoader';
 import { FakeStorage } from './fakeStorage';
 import { getStorageUsageNotice } from './storageUsage';
+import { STORAGE_UNAVAILABLE_NOTICE } from './browserStorage';
 import { serializeArmy } from './armyIO';
 import { importArmy } from './armyImport';
 import { createArmyUnit } from './unitUtils';
@@ -375,6 +378,7 @@ describe('loadArmiesFromStorage: order of the keys', () => {
       armies: [],
       notice: null,
       saveBlocked: false,
+      readOnly: false,
       oldCopyKept: false,
       saveError: null,
       pendingOldCopyRemoval: null,
@@ -795,6 +799,48 @@ describe('migration: legacy text that is unreadable', () => {
   });
 });
 
+describe('blockedOutcome (storage unavailable)', () => {
+  it('is empty, saveBlocked, not read-only, and carries the notice as given', () => {
+    expect(blockedOutcome(STORAGE_UNAVAILABLE_NOTICE)).toEqual({
+      armies: [],
+      notice: STORAGE_UNAVAILABLE_NOTICE,
+      saveBlocked: true,
+      readOnly: false,
+      oldCopyKept: false,
+      saveError: null,
+      pendingOldCopyRemoval: null,
+    });
+  });
+});
+
+describe('migration: lossy legacy text whose backup cannot be made (8.31)', () => {
+  it('returns the readable armies read-only and writes nothing (no armies-v2, armies untouched)', async () => {
+    const storage = newStorage();
+    const text = JSON.stringify([army({ armyName: 'Good' }), 'junk']);
+    storage.setItem(ARMIES_KEY, text);
+    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.readOnly).toBe(true);
+    expect(outcome.armies.map((a) => a.armyName)).toEqual(['Good']);
+    expect(outcome.notice).toContain('a backup could not be made');
+    expect(storage.getItem(ARMIES_V2_KEY)).toBeNull();
+    expect(storage.getItem(ARMIES_KEY)).toBe(text);
+    expect(storage.writes.every((w) => w.key?.startsWith(ARMIES_BACKUP_PREFIX))).toBe(true);
+  });
+
+  it('is not read-only for unreadable legacy text whose backup fails (unchanged)', async () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_KEY, '{broken');
+    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.readOnly).toBe(false);
+    expect(outcome.armies).toEqual([]);
+  });
+});
+
 describe('reading armies-v2', () => {
   const v2Of = (armies: unknown[], schemaVersion: unknown = 2): string =>
     JSON.stringify({ schemaVersion, armies });
@@ -952,6 +998,69 @@ describe('reading armies-v2', () => {
     expect(storage.getItem(ARMIES_V2_KEY)).toBe('{broken');
   });
 
+  it('returns the readable armies, read-only, when a partly readable envelope cannot be backed up (8.31)', async () => {
+    const storage = newStorage();
+    const text = v2Of([storedArmy(), 'junk', storedArmy({ id: 'a2', armyName: 'Second' })]);
+    storage.setItem(ARMIES_V2_KEY, text);
+    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.readOnly).toBe(true);
+    expect(outcome.armies.map((a) => a.armyName)).toEqual(['Stored', 'Second']);
+    expect(outcome.armies[0].battleline[0].totalPoints).toBeGreaterThan(0); // hydrated
+    expect(outcome.notice).toContain('a backup could not be made');
+    expect(outcome.notice).toContain('nothing will be saved');
+    // Nothing but the refused backup attempt, and the stored text is untouched.
+    expect(storage.writes.every((w) => w.key?.startsWith(ARMIES_BACKUP_PREFIX))).toBe(true);
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
+    expect(backupKeys(storage)).toEqual([]);
+  });
+
+  it('keeps the failed-roster note next to the backup notice in the read-only case', async () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, v2Of([storedArmy(), 'junk']));
+    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
+    const failing = (): Promise<Unit[]> => Promise.reject(new Error('offline'));
+    const outcome = await loadArmiesFromStorage(storage, failing);
+    expect(outcome.readOnly).toBe(true);
+    expect(outcome.armies).toHaveLength(1);
+    expect(outcome.notice).toContain('a backup could not be made');
+    expect(outcome.notice).toContain('Orks');
+  });
+
+  it('is not read-only when the backup is made (a partly readable envelope)', async () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, v2Of([storedArmy(), 'junk']));
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.readOnly).toBe(false);
+    expect(outcome.saveBlocked).toBe(false);
+  });
+
+  it('is not read-only for unreadable text whose backup fails: same empty blocked outcome as before', async () => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, '{broken');
+    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.readOnly).toBe(false);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.armies).toEqual([]);
+    expect(outcome.notice).toContain('could not be read and could not be backed up');
+  });
+
+  it('keeps newer-version data exactly as before: empty, blocked, not read-only, notice unchanged', async () => {
+    const storage = newStorage();
+    const text = v2Of([storedArmy()], 99);
+    storage.setItem(ARMIES_V2_KEY, text);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.readOnly).toBe(false);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.armies).toEqual([]);
+    expect(outcome.notice).toBe(NEWER_VERSION_NOTICE);
+    expect(storage.writes).toEqual([]);
+  });
+
   it('blocks saving, with a notice, for a schemaVersion above ours, and writes nothing', async () => {
     const storage = newStorage();
     const text = v2Of([storedArmy()], 99);
@@ -973,7 +1082,11 @@ describe('reading armies-v2', () => {
     };
     const outcome = await loadArmiesFromStorage(storage, load);
     expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.readOnly).toBe(false);
     expect(outcome.armies).toEqual([]);
+    expect(outcome.notice).toBe(
+      'Your stored armies could not be read. Nothing will be saved until you reload.'
+    );
   });
 
   it('blocks saving, rather than returning an empty saveable list, if loading throws unexpectedly', async () => {

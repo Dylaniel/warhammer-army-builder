@@ -5,6 +5,7 @@ import { getBrowserStorage } from '../utils/browserStorage';
 import { backupFileName, formatBackupSize } from '../utils/backupDisplay';
 import { deleteBackup, listBackups, readBackup } from '../utils/storedArmies';
 import type { BackupInfo } from '../utils/storedArmies';
+import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
 
 const buttonClass =
   'px-3 py-1 rounded text-xs font-bold text-white transition-colors disabled:opacity-60';
@@ -38,9 +39,12 @@ const saveTextFile = (name: string, text: string): void => {
 interface BackupsSectionProps {
   /** Changes when stored data may have changed (another tab replaced the armies): the list is read again. */
   refreshOn: unknown;
+  /** The list is read-only (task 8.31): Download stays, Delete is off. */
+  readOnly: boolean;
 }
 
-export default function BackupsSection({ refreshOn }: BackupsSectionProps) {
+export default function BackupsSection({ refreshOn, readOnly }: BackupsSectionProps) {
+  const { canDeleteStored } = listPermissions(readOnly);
   const [backups, setBackups] = useState<BackupInfo[]>([]);
   const [confirmKey, setConfirmKey] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +74,7 @@ export default function BackupsSection({ refreshOn }: BackupsSectionProps) {
   };
 
   const handleDelete = (key: string) => {
+    if (!canDeleteStored) return;
     const storage = getBrowserStorage(window);
     setError(storage === null ? 'Storage is not available.' : deleteBackup(storage, key));
     setConfirmKey(null);
@@ -100,7 +105,7 @@ export default function BackupsSection({ refreshOn }: BackupsSectionProps) {
                   : new Date(backup.savedAt).toLocaleString()}
               </div>
               <div className="mb-2">{formatBackupSize(backup.size)}</div>
-              {confirmKey === backup.key ? (
+              {confirmKey === backup.key && canDeleteStored ? (
                 <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-md">
                   <p className="text-sm text-red-800 dark:text-red-200 mb-2">
                     Delete this backup? This cannot be undone.
@@ -130,6 +135,8 @@ export default function BackupsSection({ refreshOn }: BackupsSectionProps) {
                   </button>
                   <button
                     onClick={() => setConfirmKey(backup.key)}
+                    disabled={!canDeleteStored}
+                    title={canDeleteStored ? undefined : READ_ONLY_REASON}
                     className={`${buttonClass} bg-red-600 hover:bg-red-700`}
                   >
                     Delete
