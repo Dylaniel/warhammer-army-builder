@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Header from './Header';
 import ReferenceTab from './ReferenceTab';
 import OpenForgeTab from './OpenForgeTab';
@@ -17,6 +17,7 @@ import {
   shouldReloadForStorageEvent,
 } from '../utils/storedArmies';
 import { SaveTracker, runSave, trackerAfterLoad } from '../utils/saveOutcome';
+import { guardArmiesSetter } from '../utils/readOnlyList';
 import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
 
@@ -43,6 +44,10 @@ export default function OpenForgeApp() {
   // True while a lossy migration's notice offers "Delete old copy" (the old `armies` key kept).
   const [oldCopyKept, setOldCopyKept] = useState(false);
   const [saveBlocked, setSaveBlocked] = useState(false);
+  // True while the list is shown but read-only (the backup a lossy load needed could not be
+  // made, task 8.31). State for the screens; the ref is what `setArmiesGuarded` reads at call time.
+  const [readOnly, setReadOnly] = useState(false);
+  const readOnlyRef = useRef(false);
   const [replaceToken, setReplaceToken] = useState(0);
   // Only the newest load may apply its result: loads are async, so a slow older one can finish late.
   const latestLoad = useRef(createLatestRequest()).current;
@@ -66,6 +71,8 @@ export default function OpenForgeApp() {
     setLoadNotice(outcome.notice);
     setOldCopyKept(outcome.oldCopyKept);
     setSaveBlocked(outcome.saveBlocked);
+    readOnlyRef.current = outcome.readOnly;
+    setReadOnly(outcome.readOnly);
     // A load never clears a save warning (6.20: only a later save or a dismiss does).
     if (outcome.saveError !== null) setSaveError(outcome.saveError);
     setIsLoaded(true);
@@ -149,7 +156,15 @@ export default function OpenForgeApp() {
     }
   }, [armies, isLoaded, saveBlocked, reloading]);
 
+  // What the screens get instead of `setArmies`: while read-only every change is dropped.
+  // (The load and the save effect's revert use the raw `setArmies`.)
+  const setArmiesGuarded = useMemo(
+    () => guardArmiesSetter(setArmies, () => readOnlyRef.current),
+    []
+  );
+
   const handleDeleteOldCopy = () => {
+    if (readOnlyRef.current) return;
     const storage = typeof window === 'undefined' ? null : getBrowserStorage(window);
     const failure = storage === null ? STORAGE_UNAVAILABLE_NOTICE : deleteLegacyArmies(storage);
     if (failure !== null) {
@@ -173,13 +188,15 @@ export default function OpenForgeApp() {
         }}
         loadNotice={loadNotice}
         onDismissLoad={() => setLoadNotice(null)}
-        onDeleteOldCopy={oldCopyKept ? handleDeleteOldCopy : null}
+        onDeleteOldCopy={oldCopyKept && !readOnly ? handleDeleteOldCopy : null}
+        readOnly={readOnly}
         viewNotice={viewNotice}
         onDismissView={() => setViewNotice(null)}
       />
       <OpenForgeTab
         armies={armies}
-        setArmies={setArmies}
+        setArmies={setArmiesGuarded}
+        readOnly={readOnly}
         replaceToken={replaceToken}
         onNotice={setViewNotice}
       />
@@ -201,7 +218,7 @@ export default function OpenForgeApp() {
       case 'openForge':
         return armiesTab;
       case 'profile':
-        return <ProfileTab armies={armies} setArmies={setArmies} />;
+        return <ProfileTab armies={armies} setArmies={setArmiesGuarded} readOnly={readOnly} />;
       default:
         return armiesTab;
     }

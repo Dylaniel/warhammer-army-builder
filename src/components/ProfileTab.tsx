@@ -4,13 +4,17 @@ import BackupsSection from './BackupsSection';
 import { Army } from '../types/army';
 import { getBrowserStorage } from '../utils/browserStorage';
 import { deleteLegacyArmies, retainedLegacyCopySize } from '../utils/storedArmies';
+import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
 
 interface ProfileTabProps {
   armies: Army[];
   setArmies: React.Dispatch<React.SetStateAction<Army[]>>;
+  /** The list is read-only (task 8.31): nothing that deletes stored data may run. */
+  readOnly: boolean;
 }
 
-export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
+export default function ProfileTab({ armies, setArmies, readOnly }: ProfileTabProps) {
+  const { canDeleteStored } = listPermissions(readOnly);
   const { theme, toggleTheme } = useTheme();
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -29,6 +33,7 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
   }, [armies, refreshOldCopy]);
 
   const handleDeleteOldCopy = () => {
+    if (!canDeleteStored) return;
     const storage = getBrowserStorage(window);
     setDeleteError(storage === null ? null : deleteLegacyArmies(storage));
     refreshOldCopy();
@@ -37,6 +42,7 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
   // "Delete all" also removes a retained old-format copy (`armies`), or it would outlive the
   // request (task 6.19d). The list itself is saved by the save effect, as for any change.
   const handleClearArmies = () => {
+    if (!canDeleteStored) return;
     const storage = getBrowserStorage(window);
     const failure = storage === null ? null : deleteLegacyArmies(storage);
     setDeleteError(failure);
@@ -46,7 +52,7 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
   };
 
   // An old copy still counts as something to clear, even with no armies.
-  const nothingToClear = armies.length === 0 && oldCopySize === null;
+  const nothingToClear = !canDeleteStored || (armies.length === 0 && oldCopySize === null);
 
   return (
     <section className="mx-4 mt-4 mb-20">
@@ -98,14 +104,16 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
             </p>
             <button
               onClick={handleDeleteOldCopy}
-              className="px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-sm font-bold rounded"
+              disabled={!canDeleteStored}
+              title={canDeleteStored ? undefined : READ_ONLY_REASON}
+              className="px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-sm font-bold rounded disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Delete old copy
             </button>
           </div>
         )}
 
-        {showConfirm ? (
+        {showConfirm && canDeleteStored ? (
           <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-md">
             <p className="text-sm text-red-800 dark:text-red-200 mb-3">
               Are you sure you want to delete all armies? This action cannot be undone.
@@ -135,6 +143,7 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
             <button
               onClick={() => setShowConfirm(true)}
               disabled={nothingToClear}
+              title={canDeleteStored ? undefined : READ_ONLY_REASON}
               className={`px-4 py-2 rounded text-sm font-bold ${
                 nothingToClear
                   ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'
@@ -147,7 +156,7 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
         )}
       </div>
 
-      <BackupsSection refreshOn={armies} />
+      <BackupsSection refreshOn={armies} readOnly={readOnly} />
     </section>
   );
 }

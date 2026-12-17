@@ -1,6 +1,7 @@
 'use client';
 
 import DismissibleNotice from './DismissibleNotice';
+import { READ_ONLY_LIST_NOTICE } from '../utils/readOnlyList';
 
 interface ArmiesNoticesProps {
   /** A save the browser refused (or a failed "Delete old copy"). */
@@ -16,6 +17,8 @@ interface ArmiesNoticesProps {
   /** The army view or edit closed because another tab changed the army. */
   viewNotice: string | null;
   onDismissView: () => void;
+  /** The list is read-only (task 8.31): one line says why, and it stays while that is true. */
+  readOnly: boolean;
 }
 
 /**
@@ -33,9 +36,18 @@ export default function ArmiesNotices({
   onDeleteOldCopy,
   viewNotice,
   onDismissView,
+  readOnly,
 }: ArmiesNoticesProps) {
   return (
     <>
+      {readOnly && (
+        <p
+          role="status"
+          className="mx-4 mt-4 p-3 rounded-md text-sm bg-yellow-100 text-yellow-900 border border-yellow-400 dark:bg-yellow-900/30 dark:text-yellow-100 dark:border-yellow-700"
+        >
+          {READ_ONLY_LIST_NOTICE}
+        </p>
+      )}
       {saveError !== null && (
         <DismissibleNotice message={saveError} onDismiss={onDismissSaveError} />
       )}
