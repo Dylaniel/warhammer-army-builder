@@ -1,6 +1,7 @@
 import React from 'react';
 import { Unit } from '../types/army';
 import { describeUnitComposition, getSafeUnitPoints } from '../utils/unitUtils';
+import { getUnitWarnings } from '../utils/unitWarnings';
 
 interface ArmyUnitRowProps {
   unit: Unit;
@@ -25,6 +26,7 @@ export default function ArmyUnitRow({
   onMakeWarlord,
   onDelete,
 }: ArmyUnitRowProps) {
+  const warnings = getUnitWarnings(unit);
   return (
     <div
       key={unit.id}
@@ -51,6 +53,18 @@ export default function ArmyUnitRow({
         ) : (
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
             {describeUnitComposition(unit)}
+          </div>
+        )}
+        {warnings.length > 0 && (
+          // A non-blocking heads-up: a required wargear choice is unpicked, or something is over a
+          // limit. The unit screen's wargear section lists each one.
+          <div className="mt-1">
+            <span
+              title={warnings.join('\n')}
+              className="px-1.5 py-0.5 bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100 text-[10px] font-bold rounded"
+            >
+              {warnings.length === 1 ? '1 thing to check' : `${warnings.length} things to check`}
+            </span>
           </div>
         )}
       </div>

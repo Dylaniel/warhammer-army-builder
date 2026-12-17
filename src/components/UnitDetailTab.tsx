@@ -5,14 +5,15 @@ import {
   applyModelGroupDelta,
   calculateUnitPoints,
   getSafeUnitPoints,
-  getUnitMinModels,
-  getUnitModelCeiling,
   normalizeModelGroupComposition,
 } from '../utils/unitUtils';
 import UnitStatsCard from './UnitStatsCard';
 import UnitCompositionSection from './UnitCompositionSection';
 import UnitWargearSection from './UnitWargearSection';
 import UnitAbilitiesSection from './UnitAbilitiesSection';
+import { getUnitWarnings } from '../utils/unitWarnings';
+import { applyWargearChange, getUnitWargearView } from '../utils/unitWargear';
+import type { WargearAction } from '../utils/wargearSelection';
 
 interface UnitDetailTabProps {
   unit: Unit;
@@ -62,18 +63,6 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
     ? normalizeModelGroupComposition(unit, unit.composition)
     : {};
 
-  // Defect 3 fix: the unit's true model ceiling (from `pointTiers`, not the
-  // uncapped sum of each group's own `maxQuantity`) and whether the current
-  // composition has already reached it, so every group's [+] disables once
-  // the unit-wide total is maxed — see `getUnitModelCeiling`.
-  const modelCeiling = modelGroups ? getUnitModelCeiling(unit) : undefined;
-  const currentTotalModels = modelGroups
-    ? Object.values(modelGroupComposition).reduce((sum, count) => sum + count, 0)
-    : 0;
-  const atUnitCeiling = modelCeiling !== undefined && currentTotalModels >= modelCeiling;
-
-  const atUnitFloor = modelGroups ? currentTotalModels <= getUnitMinModels(unit) : false;
-
   // Legacy fallback composition, keyed by Profile name (pre Task 6.4 data).
   // A copy: the legacy fallback below fills in missing profiles, and writing into `unit.composition`
   // itself would write into the unit's state during render (and, for an added unit that still
@@ -114,6 +103,11 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
     });
   };
 
+  // Wargear changes never reprice (points come from `pointTiers` only), so no totalPoints here.
+  const handleWargearChange = (modelGroupId: string, optionId: string, action: WargearAction) => {
+    onUpdate((prevUnit) => applyWargearChange(prevUnit, modelGroupId, optionId, action));
+  };
+
   const handleLegacyQuantityChange = (delta: number) => {
     onUpdate((prevUnit) => {
       const current = prevUnit.quantity || 1;
@@ -150,15 +144,17 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
           modelGroups={modelGroups}
           modelGroupComposition={modelGroupComposition}
           legacyComposition={legacyComposition}
-          atUnitCeiling={atUnitCeiling}
-          atUnitFloor={atUnitFloor}
           onModelGroupChange={handleModelGroupChange}
           onCompositionChange={handleCompositionChange}
           onLegacyQuantityChange={handleLegacyQuantityChange}
         />
 
         {/* Wargear Options Accordion */}
-        <UnitWargearSection />
+        <UnitWargearSection
+          view={getUnitWargearView(unit)}
+          warnings={getUnitWarnings(unit)}
+          onChange={handleWargearChange}
+        />
 
         {/* Abilities Accordion */}
         {unit.abilities && unit.abilities.length > 0 && (
