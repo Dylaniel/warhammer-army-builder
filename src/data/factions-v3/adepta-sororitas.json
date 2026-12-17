@@ -9278,7 +9278,12 @@
             "name": "Storm bolter",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "storm-bolter"
+            ],
+            "replaces": [
+              "storm-bolter"
+            ]
           },
           {
             "id": "heavy-flamer",
