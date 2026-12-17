@@ -13,8 +13,11 @@ import {
   applyTypeItemChange,
   applyTypeWargearChange,
   getUnitTypeView,
+  getUnitTypeWarnings,
 } from './unitTypeWargear';
+import { applyWargearChange } from './unitWargear';
 import { calculateUnitPoints, createArmyUnit } from './unitUtils';
+import { getUnitWarnings } from './unitWarnings';
 
 // Every block below builds real units from `factions-v3`; they run in about a second alone, but the
 // blocks carry an explicit timeout so a loaded suite cannot trip Vitest's 5 s default.
@@ -217,12 +220,27 @@ describe('Sternguard Veteran Squad by type', { timeout: 30_000 }, () => {
     expect('wargear' in bolt).toBe(false);
   });
 
-  it('refuses the Sergeant a combi-weapon while a melee pick is held (no new violation)', () => {
+  it('takes the Sergeant a combi-weapon while a melee pick is held, and warns (a cascade is warned)', () => {
     const unit = applyTypeWargearChange(squadAt(10), SGT, 'melee-option-power-fist', 'select');
     expect(unit.wargear).toEqual({ [SGT]: { 'melee-option-power-fist': 1 } });
-    expect(applyTypeWargearChange(unit, SGT, 'weapon-option-combi-weapon', 'select')).toBe(unit);
     const combi = typeOf(unit, SGT).groups?.[0].options.find((o) => o.id.endsWith('combi-weapon'));
-    expect(combi?.canAdd).toBe(false);
+    expect(combi?.canAdd).toBe(true);
+    const taken = applyTypeWargearChange(unit, SGT, 'weapon-option-combi-weapon', 'select');
+    // Exactly what today's checkbox does on that group.
+    expect(taken).not.toBe(unit);
+    expect(taken.wargear).toEqual(
+      applyWargearChange(unit, SGT, 'weapon-option-combi-weapon', 'select').wargear
+    );
+    expect(taken.wargear?.[SGT]).toMatchObject({
+      'melee-option-power-fist': 1,
+      'weapon-option-combi-weapon': 1,
+    });
+    // The melee pick stays and is warned, in the old wording and the type wording alike.
+    expect(getUnitWarnings(taken).join('|')).toContain('over its limit of 0');
+    expect(getUnitTypeWarnings(taken).join('|')).toContain('over its limit of 0');
+    // The one-model view follows: nothing else is refused beyond changeWargear's own limits.
+    const remove = typeOf(taken, SGT).groups?.[1].options.find((o) => o.id.endsWith('power-fist'));
+    expect(remove?.canRemove).toBe(true);
   });
 
   it('a one-model type refuses header clicks and item clicks', () => {
@@ -648,3 +666,65 @@ describe('hostile input', { timeout: 30_000 }, () => {
     expect(typeOf(thin, 'sternguard-veteran').models).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe(
+  'one-model types follow today’s checkbox, cascades are warned',
+  { timeout: 30_000 },
+  () => {
+    it('Relic Contemptor Dreadnought: an arm weapon is taken and the newly required fist choice is warned', () => {
+      const id = 'relic-contemptor-dreadnought-legends';
+      const unit = createArmyUnit(realUnit(spaceMarines, id));
+      const taken = applyTypeWargearChange(unit, id, 'arm-weapons-dreadnought-chainfist', 'select');
+      expect(taken).not.toBe(unit);
+      expect(taken.wargear).toEqual(
+        applyWargearChange(unit, id, 'arm-weapons-dreadnought-chainfist', 'select').wargear
+      );
+      expect(getUnitWarnings(taken)).toEqual([
+        'Choose fist weapons for Relic Contemptor Dreadnought [Legends]',
+      ]);
+      expect(getUnitTypeWarnings(taken).join('|')).toContain('Choose fist weapons');
+      const option = typeOf(unit, id)
+        .groups?.flatMap((g) => g.options)
+        .find((o) => o.id.endsWith('chainfist'));
+      expect(option?.canAdd).toBe(true);
+    });
+  }
+);
+
+describe(
+  'item "+" from a member other than the base (found by the brute-force search)',
+  { timeout: 30_000 },
+  () => {
+    it('a model of another variant is swapped when the base cannot give one and nothing visible is lost', () => {
+      const id = 'militarum-tempestus-command-squad';
+      const sheet = createArmyUnit(realUnit(astraMilitarum, id));
+      const unit: Unit = {
+        ...sheet,
+        composition: {
+          'tempestus-scion': 3,
+          'tempestus-scion-w-regimental-standard': 0,
+          'tempestus-scion-w-master-vox': 0,
+          'tempestus-scion-w-medi-pack': 1,
+          'tempestor-prime': 1,
+        },
+        wargear: {
+          'tempestus-scion': {
+            'hot-shot-lasgun-hot-shot-volley-gun': 1,
+            'hot-shot-lasgun-meltagun': 1,
+            'hot-shot-lasgun-plasma-gun': 1,
+          },
+        },
+      };
+      // Every base model carries a special weapon, so none can become the vox carrier; the
+      // Medi-pack model (no item of its own) does.
+      const next = applyTypeItemChange(unit, 'tempestus-scion', 'master vox', 'add');
+      expect(next).not.toBe(unit);
+      expect(next.composition).toMatchObject({
+        'tempestus-scion': 3,
+        'tempestus-scion-w-master-vox': 1,
+        'tempestus-scion-w-medi-pack': 0,
+      });
+      expect(next.wargear).toEqual(unit.wargear);
+    });
+  }
+);

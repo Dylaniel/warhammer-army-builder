@@ -10,9 +10,10 @@
  *   The header "+" / "-" changes the total, always on a plain member (`getMemberPriority`).
  * - **The engine is the judge.** Every click is built as a candidate per-group state and asked
  *   of `changeWargear`, `moveModel` and `applyModelGroupDelta`, which stay the only judges of
- *   limits. On top, a click is refused when its after-state has any model count, choice group,
- *   option or unit-wide cap over its effective limit that was not already over (`typeFindings.ts`),
- *   and an item click never leaves a required choice newly unpicked.
+ *   limits. On top, a multi-model item or header click is refused when its after-state has any
+ *   model count, choice group, option or unit-wide cap over its effective limit that was not
+ *   already over (`typeFindings.ts`), and an item click never leaves a required choice newly
+ *   unpicked. An item "+" also never takes a copy of another option or label item away.
  * - **Stale picks are pruned.** Picks stored on a member that has no models are invisible in
  *   the type view. Before any click on a type, the picks on its 0-model members are dropped
  *   (never on other types), so a model moved into an empty "w/ Special Weapon" group takes the
@@ -22,7 +23,8 @@
  *
  * A one-model type (min = max = 1, or an optional single, with one member) is drawn with
  * checkboxes: its view carries the per-group choice view (`getWargearView`) and its clicks are
- * `changeWargear`, judged like the others (`changeTypeWargear`). Pure, no React.
+ * `changeWargear` (`changeTypeWargear`), with no extra refusal: a cascade is warned, not
+ * prevented, as today. Pure, no React.
  */
 
 import type { ModelGroup, Unit } from '@/types/army';
@@ -174,38 +176,64 @@ interface ItemClick {
   start: TypeState;
   judge: Judge;
   countBefore: number;
+  /** The count of every item (aligned with `items`) in the start state. */
+  allBefore: number[];
 }
-
-const countIn = (item: ItemModel, unit: Unit, s: TypeState): number =>
-  countItem(item, s.composition, effectiveWargear(unit, s.composition, s.wargear));
 
 /** Whether the candidate is a legal outcome of the click: item moved the right way, nothing worse. */
 const legal = (c: ItemClick, s: TypeState, direction: 1 | -1): boolean => {
   const effective = effectiveWargear(c.unit, s.composition, s.wargear);
   const now = countItem(c.item, s.composition, effective);
   if (direction > 0 ? now <= c.countBefore : now >= c.countBefore) return false;
+  // A "+" never takes away a copy of another option or label item (a swap that drops a visible
+  // weapon is not an add).
+  if (direction > 0) {
+    for (let i = 0; i < c.items.length; i += 1) {
+      const other = c.items[i];
+      if (other === c.item || (other.itemClass !== 'option' && other.itemClass !== 'label'))
+        continue;
+      if (countItem(other, s.composition, effective) < c.allBefore[i]) return false;
+    }
+  }
   return passes(c.judge, s, false, effective);
+};
+
+/**
+ * The first result of `accept` over the ways to move one model into `to`: out of the base
+ * member first, then out of any other member of the type that has models (a swap of one variant
+ * for another, which `legal` allows only when no other visible item loses a copy).
+ */
+const moveInto = (
+  c: ItemClick,
+  s: TypeState,
+  to: ModelGroup,
+  accept: (moved: TypeState) => TypeState | null
+): TypeState | null => {
+  const donors = [c.base].concat(c.type.members.filter((m) => m !== c.base && m !== to));
+  for (let i = 0; i < donors.length; i += 1) {
+    if (donors[i] === to || modelsOf(s.composition, donors[i].id) < 1) continue;
+    const moved = stepMove(c.unit, s, donors[i], to);
+    const result = moved === null ? null : accept(moved);
+    if (result !== null) return result;
+  }
+  return null;
 };
 
 /** The first legal way to take one more copy of the item from one provider, from state `s`. */
 const addVia = (c: ItemClick, s: TypeState, p: ItemProvider): TypeState | null => {
   if (p.kind === 'move') {
-    if (p.member === c.base) return null;
-    const moved = stepMove(c.unit, s, c.base, p.member);
-    return moved !== null && legal(c, moved, 1) ? moved : null;
+    return moveInto(c, s, p.member, (moved) => (legal(c, moved, 1) ? moved : null));
   }
   // The member has models: a pick onto one of them (a default swapped, or an unpicked slot).
   if (modelsOf(s.composition, p.member.id) > 0) {
     const direct = stepPick(c.unit, s, p.member, p.option.id, 'add');
     if (direct !== null && legal(c, direct, 1)) return direct;
   }
-  // Otherwise a model comes from the base first, and takes the pick.
-  if (p.member !== c.base) {
-    const moved = stepMove(c.unit, s, c.base, p.member);
-    const picked = moved === null ? null : stepPick(c.unit, moved, p.member, p.option.id, 'add');
-    if (picked !== null && legal(c, picked, 1)) return picked;
-  }
-  return null;
+  // Otherwise a model comes from the base first (then from another member), and takes the pick.
+  return moveInto(c, s, p.member, (moved) => {
+    const picked = stepPick(c.unit, moved, p.member, p.option.id, 'add');
+    return picked !== null && legal(c, picked, 1) ? picked : null;
+  });
 };
 
 const addFromProviders = (c: ItemClick, s: TypeState): TypeState | null => {
@@ -291,6 +319,8 @@ const clickOn = (
   item: ItemModel
 ): ItemClick => {
   const start = pruneStale(state, type);
+  const effective = effectiveWargear(unit, start.composition, start.wargear);
+  const allBefore = items.map((it) => countItem(it, start.composition, effective));
   return {
     unit,
     type,
@@ -299,7 +329,8 @@ const clickOn = (
     item,
     start,
     judge: judgeFor(unit, start),
-    countBefore: countIn(item, unit, start),
+    countBefore: allBefore[items.indexOf(item)],
+    allBefore,
   };
 };
 
@@ -398,11 +429,12 @@ const applyCount = (
 // ---------------------------------------------------------------------------
 
 /**
- * A pick on a one-model type's ModelGroup: `changeWargear` (including `select`), refused too
- * when it would put a limit further over (taking a Sternguard Sergeant's combi-weapon while a
- * melee pick is held, which would take that group's maximum to 0) or when it would make a choice
- * required that is not yet picked (a conditional minimum). Removing a required pick leaves the
- * choice unpicked and is warned, never blocked. `state` itself when refused.
+ * A pick on a one-model type's ModelGroup: exactly what `changeWargear` returns for that group,
+ * as on today's screen (design section 4, "a cascade is warned, not prevented"; section 10). A
+ * pick that takes another choice's maximum to 0 (a Sternguard Sergeant's combi-weapon while a
+ * melee pick is held) or makes a choice required that is not yet picked (a conditional minimum)
+ * is taken and the warnings say so; only `changeWargear`'s own limits refuse. The type's stale
+ * picks are pruned first (design section 3.5). `state` itself when refused.
  */
 export const changeTypeWargear = (
   unit: Unit,
@@ -423,8 +455,7 @@ export const changeTypeWargear = (
     action
   );
   if (sameWargear(next, start.wargear)) return state;
-  const result: TypeState = { composition: start.composition, wargear: next };
-  return passes(judgeFor(unit, start), result, action === 'remove') ? result : state;
+  return { composition: start.composition, wargear: next };
 };
 
 // ---------------------------------------------------------------------------
