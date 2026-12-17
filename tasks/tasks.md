@@ -79,7 +79,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **6.9c leave-outs (reported 2026-12-16, not blocking):** some BSData wargear modifiers can't be evaluated from a unit's own state, so 6.9c leaves them out and counts them in the parser report: army-level conditions (detachment, Warlord, other units; 80 modifiers, 177 units), Legends identity checks (8, 18 units), limits on loadout entries the parser doesn't emit as options (58, 31 units), unit-size pools (17, 18 units) and a few one-offs. Details: `tasks/designs/6.9c-wargear-limit-modifiers.md` §6 and §9. The owner may ask for any of them to become its own task.
-- **8.00 display questions (asked 2026-12-17; design §10).** Work goes on meanwhile: Q1 and Q2 shape only 8.04, and Q3 is a data override that 8.02 can flip. **Q1:** should an item nothing can change (Infernus bolt pistol) show as a counter with both buttons off (recommended, as in the official app), as a plain count, or not at all? **Q2:** should a default item's own buttons be read-only, with the count following the other picks (recommended), or should "+" undo the latest swap? **Q3:** should named models that share one statline (Cadian Command Squad's four veterans, Missionaries; 13 types) be one fixed-size type with item counts (recommended; the design's rule), or one block each?
+- **8.00 display questions (asked 2026-12-17; design §10).** 8.00 shipped on the recommended answers (2026-12-17); a different answer is a small change in one place: Q1 and Q2 in `ITEM_PRESENTATION` (`src/components/WargearItemRow.tsx`), Q3 in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`), each a new task. **Q1:** should an item nothing can change (Infernus bolt pistol) show as a counter with both buttons off (recommended, as in the official app), as a plain count, or not at all? **Q2:** should a default item's own buttons be read-only, with the count following the other picks (recommended), or should "+" undo the latest swap? **Q3:** should named models that share one statline (Cadian Command Squad's four veterans, Missionaries; 13 types) be one fixed-size type with item counts (recommended; the design's rule), or one block each?
 - **BSData backup (2026-12-17):** a secondary report says a Games Workshop DMCA notice (2026-11-12) took down BSData's repositories, `wh40k-10e` included. Not verified. If true, our local `raw-data/` (a shallow clone of `wh40k-10e` at `52914f2`, 2026-06-24) may be the only copy the parser can use, and `scripts/fetch-data.js` deletes it before re-cloning. Owner: keep a copy of `raw-data/` somewhere safe, and don't run `fetch-data.js`. See 9.31.
 
 ---
@@ -97,23 +97,10 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 ## Batch 5 (owner-approved 2026-12-17; in progress, started 2026-12-17 to run to the end)
 
 Order:
-1. 8.00, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → 8.04 (re-split by the design, 2026-12-17).
+1. ~~8.00~~, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → ~~8.04~~ (done 2026-12-17, archived).
 2. 8.10 (8.11 → 8.12) straight after it, with 8.20 and 8.30 running alongside (different files).
 3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
 4. 8.50 last.
-
-- [/] **8.00 Wargear by model type, every item a counter** *(was 6.9d; owner 2026-12-17, the next task; High tier: each code subtask gets review, then QA)*
-  - Today the screen follows BSData's split of a squad into loadout groups ("Sternguard Veteran w/ Bolt Rifle", "… w/ Special Weapon"; "Battle Sister", "… w/ Special or Heavy Weapon"). Each group has its own model counter and wargear block, so items repeat across blocks, and changing a weapon means moving models between groups (8.40's problem).
-  - Target (Product decisions, "Wargear uses counters", refined): one block per model type, the leader and the main models. Each wargear item, defaults included, is listed once with a counter of how many models of that type carry it. A one-model leader keeps checkboxes, as in the official app. Points are unchanged, since 10th edition wargear is free.
-  - **Design:** `tasks/designs/8.00-wargear-by-model-type.md` (8.01, archived), with the orchestrator's review at its top. In short: a model type is the ModelGroups with the same BSData profile and model name (2,887 groups become 2,067 types). The saved format stays schema v3, with no conversion: the type screen is a view over today's per-loadout state, and an item's "+" or "−" moves one model between a type's loadout groups, so the type's total and the price never change. The 6.9c limit engine stays the only judge.
-- [ ] **8.04 The wargear screen by model type** *(UI; review, then QA with screenshots)*
-  - One "Models and Wargear" section, with a block per model type: the model counter in the header, then every item once with a counter, and checkboxes for a one-model type (design §6). The group counters go in the same change. Depends on the owner's answers to Q1 and Q2 (Waiting on the owner). Screenshots for the owner in light and dark.
-  - From 8.02: one unit, Indomitor Kill Team [Legends], has two types with the same `typeName` ("Kill Team Heavy Intercessor"; different `typeId`s and profiles). Tell the two blocks apart on screen, e.g. by a member's full group name. Also from 8.02 QA: 13 type names keep a loadout tail because the BSData profile name has it (Custodian Guard "(Guardian Spear)", "Assault Terminator w/ Thunder Hammer & Storm Shield"); decide whether the header shows them as they are.
-  - From 8.03 (logic merged; `src/utils/README.md` describes it): build the screen on `getUnitTypeView` and the `applyType*` wrappers.
-    - **Side effects:** a click that must bring another item along lists it in `addEffects` / `removeEffects` / `increaseEffects` / `decreaseEffects` ("also adds a Flamer"). Show it before or on the click. The header "+" lands on a variant carrier when the plain models are full (38 types, e.g. Aquilon Custodians' first "+"); its effects say so.
-    - **One-model types:** the header effects can name items that sit in `groups`, not `items` (Wolf Guard Headtakers). Read them from there or leave them out.
-    - **Speed:** one view takes up to about 11 ms in Node on a heavily edited Command Squad [Legends]. Build it once per click and per type (`getTypeViews` takes a `typeId`), not per row.
-    - **Names:** Death Korps of Krieg has two near-identical Medi-pack item names; check how they read.
 
 - [ ] **8.10 Leader wargear follows the datasheet rules** *(was 6.9e; owner 2026-12-17, straight after 8.00)*
   - With 8.00 a one-model leader gets checkboxes. So for every leader, the data must say which items lock out others and which may be taken together, as its datasheet's wargear options do.
@@ -121,6 +108,7 @@ Order:
 - [ ] **8.11 Leader wargear audit** *(read-only, Standard, with the `data-audit` scripts; output `tasks/designs/8.10-leader-wargear-rules.md`)*
   - Check each leader against BSData's constraints in `raw-data/`, plus a sample for the owner to check against the official datasheets. Cover lockouts inside a choice group, items allowed together, and lockouts across groups (a Sternguard Sergeant's Combi-weapon removes the melee option: a 6.9c modifier).
   - Known case: Battle Sisters' Sister Superior lists "Bolt pistol" as default wargear while it is also a choice option; check how the parser matches loadout entries to choice groups. 8.01 found 86 such pairs (an item both equipped and offered as an option) in 45 units; with 8.00 their counts can exceed the model count (design §3.2, §11).
+  - Known case (from 8.04): a fresh Cadian Command Squad (Astra Militarum and Genestealer Cults) warns "Choose a laspistol for 1 Cadian Veteran Guardsman": a required choice with no default. The pre-8.00 screen gave the same warning, so it is data.
 - [ ] **8.12 Leader wargear fixes** *(parser or data; implementer and review, with the `data-audit` checks)*
   - Fix what 8.11 finds, with tests (parser tests, or `wargearSelection.test.ts` on real data).
 
@@ -173,7 +161,7 @@ Order:
   - The tab bar, header, banner and notices in the new look. This drops the tab bar's inline colour styles and mouse handlers.
 - [ ] **9.14 The screens**
   - Army list, army screen, unit screen (including 8.04's wargear screen), the pop-up forms, Profile and Reference, all in both themes.
-  - This takes in the old light-theme task: the unit screen's accordions (Unit Composition, Wargear Options, Abilities) use fixed dark colours, so they stay dark in the light theme.
+  - This takes in the old light-theme task: the unit screen's accordions (Models and Wargear since 8.04, the legacy Unit Composition, Abilities) use fixed dark colours, so they stay dark in the light theme. 8.04's QA screenshots of Infernus, Sternguard and Battle Sisters were byte-identical in light and dark.
   - Also the disabled-control contrast in light (about 1.9:1 and 3.7:1).
 - [ ] **9.20 Soft army composition warnings** *(was 6.26; Parking Lot; rules logic, so review then QA)*
   - Non-blocking warnings, as a banner or badge:
@@ -191,6 +179,7 @@ Order:
     - Strike Squad (Grey Knights) has a single point tier.
     - **Raptors (Chaos Space Marines and Chaos Daemons): the 10-model tier lists 9 Raptors plus 4 "w/ plasma pistol", 14 models**, so today's screen prices up to 14 Raptors at 210 points with no warning (found by the orchestrator during 8.03 QA). Check every unit whose tier compositions sum past the datasheet's size; fixes go to the parser.
     - Model type names from BSData profile names differ across factions: "Chaos Terminators" (World Eaters, Emperor's Children) against "Chaos Terminator" (Chaos Space Marines, Chaos Daemons), and similar (from 8.02 QA).
+    - Five model types no click can ever reach, shown dimmed since 8.04 (`isUnavailableType`): Talonstrike Kill Team's Heavy Intercessor, Crusader Squad's Neophyte, Jakhals' Dishonoured, Death Korps Grenadier Squad [Legends]' Heavy Weapons Team, and the Deathwatch Indomitor Kill Team's "w/ heavy bolter". Each unit's other types are fixed-size, so the tiers or group bounds probably leave no room; check them against the datasheets (from 8.04 QA).
 
 ## Batch 7: 11th edition research
 
@@ -232,6 +221,7 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 
 - **Stacked limit modifiers in `getPotentialBounds`** *(from 8.03, 2026-12-17)*: two "+1 max" modifiers on one group take the larger, not the sum, so a group's potential maximum can be lower than its effective one (Sword Brethren: a second pair of twin lightning claws at 10 models is legal by the effective bounds, but load clamps it). `moveModel` refuses such moves; `applyModelGroupDelta` and `normalizeModelGroupComposition` still have the gap. Logic fix with tests, review then QA.
 - **Junk stored `wargear` passes through some clicks** *(from 8.03 QA, minor)*: a non-object or malformed `unit.wargear` survives a header or one-model click unchanged, and `null` throws in `ownEntry`, in the old and the new wargear views alike. Not reachable from the app, since load runs `sanitizeWargear`; a guard in the wrappers would close it.
+- **Unused per-group wargear code** *(from 8.04 review, 2026-12-17)*: since 8.04 `unitWargear.ts`, `unitWarnings.ts` and `getModelGroupCounterState` (`unitUtils.ts`) have no screen caller; only tests and each other use them. The type layer copies some of their helpers (`typeFindings.ts`), and `typeFindings.parity.test.ts` compares against `unitWarnings.ts`, so removing them means moving that baseline first. Small refactor with review.
 
 Ideas that came up but need more discussion before committing to. + above marks worthy of addition to Phase 4 of primary tasks. Number next to plust indicates recommended sub task number eg. 4.x.:
 
