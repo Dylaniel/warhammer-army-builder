@@ -110,7 +110,6 @@ describe('type actions over every real unit (random walks)', () => {
           const random = rng(hash(`${file}|${sheet.id}|${index}`));
           const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)];
           let unit = createArmyUnit(sheet);
-          const startPoints = unit.totalPoints;
           const min = getUnitMinModels(unit);
           const ceiling = getUnitModelCeiling(unit);
 
@@ -237,9 +236,6 @@ describe('type actions over every real unit (random walks)', () => {
             ) {
               fail(unit, step, 'choose warnings differ');
             }
-          }
-          if (unit.totalPoints !== startPoints && unit.wargear === undefined) {
-            // Header clicks may reprice; nothing to check without picks.
           }
         });
       });
