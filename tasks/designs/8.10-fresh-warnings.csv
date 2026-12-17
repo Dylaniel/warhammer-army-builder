@@ -1,0 +1,100 @@
+faction,unit,unitId,typeKind,group,choiceGroup,min,max,nOpts,missing,cause,groupNameEqualsAnOption,where
+Adepta Sororitas,Canoness,canoness,oneModel/single,canoness,Melee Weapon,1,1,3,1,default id dangles (resolves to nothing),false,Imperium - Adepta Sororitas.cat:1060
+Agents of the Imperium,Aquila Kill Team,aquila-kill-team,oneModel/multi,gravis-veteran-w-infernus-heavy-bolter,Weapon,1,1,3,1,default id dangles (resolves to nothing),false,Imperium - Agents of the Imperium.cat:16319
+Astra Militarum,Arkurian Stormhammer [Legends],arkurian-stormhammer-legends,oneModel/single,arkurian-stormhammer-legends,Multi-laser,1,1,4,1,BSData group has no defaultSelectionEntryId,false,Imperium - Astra Militarum - Library.cat:28820
+Astra Militarum,Baneblade,baneblade,oneModel/single,baneblade,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Astra Militarum,Banehammer,banehammer,oneModel/single,banehammer,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Astra Militarum,Banesword,banesword,oneModel/single,banesword,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Astra Militarum,Basilisk,basilisk,oneModel/single,basilisk,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Astra Militarum,Cadian Command Squad,cadian-command-squad,fixed/multi,cadian-veteran-guardsman,Laspistol,1,1,3,1,BSData group has no defaultSelectionEntryId,true,Imperium - Astra Militarum - Library.cat:2500
+Astra Militarum,Deathstrike,deathstrike,oneModel/single,deathstrike,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Astra Militarum,Doomhammer,doomhammer,oneModel/single,doomhammer,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Astra Militarum,Griffon Mortar Carrier [Legends],griffon-mortar-carrier-legends,oneModel/single,griffon-mortar-carrier-legends,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:27419
+Astra Militarum,Hellhammer,hellhammer,oneModel/single,hellhammer,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Astra Militarum,Hydra,hydra,oneModel/single,hydra,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Astra Militarum,Manticore,manticore,oneModel/single,manticore,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Astra Militarum,Munitorum Servitors [Legends],munitorum-servitors-legends,fixed/single,munitorum-servitor-w-special-weapon,Special Weapon,1,1,3,2,BSData group has no defaultSelectionEntryId,false,Imperium - Astra Militarum - Library.cat:9416
+Astra Militarum,Ogryn Bodyguard,ogryn-bodyguard,oneModel/single,ogryn-bodyguard,Ripper Gun,1,1,3,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:9880
+Astra Militarum,Rogal Dorn Battle Tank,rogal-dorn-battle-tank,oneModel/single,rogal-dorn-battle-tank,Twin Battle Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:11301
+Astra Militarum,Rogal Dorn Battle Tank,rogal-dorn-battle-tank,oneModel/single,rogal-dorn-battle-tank,Castigator Gatling Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:11338
+Astra Militarum,Rogal Dorn Commander,rogal-dorn-commander,oneModel/single,rogal-dorn-commander,Castigator Gatling Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:32265
+Astra Militarum,Rogal Dorn Commander,rogal-dorn-commander,oneModel/single,rogal-dorn-commander,Twin Battle Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:32349
+Astra Militarum,Shadowsword,shadowsword,oneModel/single,shadowsword,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Astra Militarum,Stormlord,stormlord,oneModel/single,stormlord,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Astra Militarum,Stormsword,stormsword,oneModel/single,stormsword,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:12708
+Astra Militarum,Wyvern,wyvern,oneModel/single,wyvern,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Black Templars,Crusader Squad,crusader-squad,oneModel/multi,sword-brother,Pistol,1,1,2,1,BSData group has no defaultSelectionEntryId,false,Imperium - Black Templars.cat:401
+Black Templars,Crusader Squad [Legends],crusader-squad-legends,oneModel/multi,sword-brother,Weapon Option 1,1,1,9,1,default id dangles (resolves to nothing),false,Imperium - Black Templars.cat:1741
+Black Templars,Crusader Squad [Legends],crusader-squad-legends,oneModel/multi,sword-brother,Weapon Option 2,1,1,7,1,default id dangles (resolves to nothing),false,Imperium - Black Templars.cat:1818
+Black Templars,Sternguard Veteran Squad,sternguard-veteran-squad,oneModel/multi,sternguard-veteran-sergeant,Weapon Option,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Black Templars.cat:4654
+Blood Angels,Baal Predator,baal-predator,oneModel/single,baal-predator,Turret Weapon,1,1,2,1,BSData group has no defaultSelectionEntryId,false,Imperium - Blood Angels.cat:270
+Blood Angels,Death Company Dreadnought,death-company-dreadnought,oneModel/single,death-company-dreadnought,Melee Weapon Option,1,1,2,1,"default id names an entry outside the group (""Brutalis Fists & Brutalis Bolt Rifles"")",false,Imperium - Blood Angels.cat:5485
+Blood Angels,Furioso Dreadnought [Legends],furioso-dreadnought-legends,oneModel/single,furioso-dreadnought-legends,Weapon Options,1,1,3,1,BSData group has no defaultSelectionEntryId,false,Imperium - Blood Angels.cat:2295
+Blood Angels,Sanguinary Guard,sanguinary-guard,pool/single,sanguinary-guard,Ranged Weapon,1,1,2,3,BSData group has no defaultSelectionEntryId,false,Imperium - Blood Angels.cat:3240
+Chaos Daemons,Chaos Lord with Jump Pack,chaos-lord-with-jump-pack,oneModel/single,chaos-lord-with-jump-pack,Accursed weapon,1,1,3,1,BSData group has no defaultSelectionEntryId,true,Chaos - Chaos Space Marines.cat:24806
+Chaos Daemons,Cultist Mob with Firearms [Legends],cultist-mob-with-firearms-legends,oneModel/multi,cultist-champion,Wargear,1,1,3,1,"default id names an entry outside the group (""Autopistol"")",false,Chaos - Chaos Space Marines.cat:25255
+Chaos Knights,Cultist Mob with Firearms [Legends],cultist-mob-with-firearms-legends,oneModel/multi,cultist-champion,Wargear,1,1,3,1,"default id names an entry outside the group (""Autopistol"")",false,Chaos - Chaos Space Marines.cat:25255
+Chaos Space Marines,Chaos Lord with Jump Pack,chaos-lord-with-jump-pack,oneModel/single,chaos-lord-with-jump-pack,Accursed weapon,1,1,3,1,BSData group has no defaultSelectionEntryId,true,Chaos - Chaos Space Marines.cat:24806
+Chaos Space Marines,Cultist Mob with Firearms [Legends],cultist-mob-with-firearms-legends,oneModel/multi,cultist-champion,Wargear,1,1,3,1,"default id names an entry outside the group (""Autopistol"")",false,Chaos - Chaos Space Marines.cat:25255
+Deathwatch,Talonstrike Kill Team,talonstrike-kill-team,oneModel/multi,kill-team-sergeant-w-jump-pack,Melee option,1,1,3,1,BSData group has no defaultSelectionEntryId,false,Imperium - Deathwatch.cat:5330
+Drukhari,Incubi,incubi,oneModel/multi,klaivex,Wargear,1,1,2,1,BSData group has no defaultSelectionEntryId,false,Aeldari - Aeldari Library.cat:18838
+Genestealer Cults,Arkurian Stormhammer [Legends],arkurian-stormhammer-legends,oneModel/single,arkurian-stormhammer-legends,Multi-laser,1,1,4,1,BSData group has no defaultSelectionEntryId,false,Imperium - Astra Militarum - Library.cat:28820
+Genestealer Cults,Baneblade,baneblade,oneModel/single,baneblade,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Genestealer Cults,Banehammer,banehammer,oneModel/single,banehammer,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Genestealer Cults,Banesword,banesword,oneModel/single,banesword,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Genestealer Cults,Basilisk,basilisk,oneModel/single,basilisk,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Genestealer Cults,Cadian Command Squad,cadian-command-squad,fixed/multi,cadian-veteran-guardsman,Laspistol,1,1,3,1,BSData group has no defaultSelectionEntryId,true,Imperium - Astra Militarum - Library.cat:2500
+Genestealer Cults,Deathstrike,deathstrike,oneModel/single,deathstrike,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Genestealer Cults,Doomhammer,doomhammer,oneModel/single,doomhammer,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Genestealer Cults,Griffon Mortar Carrier [Legends],griffon-mortar-carrier-legends,oneModel/single,griffon-mortar-carrier-legends,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:27419
+Genestealer Cults,Hellhammer,hellhammer,oneModel/single,hellhammer,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Genestealer Cults,Hydra,hydra,oneModel/single,hydra,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Genestealer Cults,Manticore,manticore,oneModel/single,manticore,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Genestealer Cults,Rogal Dorn Battle Tank,rogal-dorn-battle-tank,oneModel/single,rogal-dorn-battle-tank,Twin Battle Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:11301
+Genestealer Cults,Rogal Dorn Battle Tank,rogal-dorn-battle-tank,oneModel/single,rogal-dorn-battle-tank,Castigator Gatling Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:11338
+Genestealer Cults,Rogal Dorn Commander,rogal-dorn-commander,oneModel/single,rogal-dorn-commander,Castigator Gatling Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:32265
+Genestealer Cults,Rogal Dorn Commander,rogal-dorn-commander,oneModel/single,rogal-dorn-commander,Twin Battle Cannon,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:32349
+Genestealer Cults,Shadowsword,shadowsword,oneModel/single,shadowsword,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Genestealer Cults,Stormlord,stormlord,oneModel/single,stormlord,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:39696
+Genestealer Cults,Stormsword,stormsword,oneModel/single,stormsword,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Astra Militarum - Library.cat:12708
+Genestealer Cults,Wyvern,wyvern,oneModel/single,wyvern,Heavy Bolter,1,1,2,1,default id dangles (resolves to nothing),true,Imperium - Astra Militarum - Library.cat:39663
+Grey Knights,Strike Squad,strike-squad,fixed/multi,grey-knight-with-heavy-weapon,Weapon Choice,1,1,3,1,default id dangles (resolves to nothing),false,Imperium - Grey Knights.cat:6379
+Leagues of Votann,Cthonian Earthshakers,cthonian-earthshakers,fixed/single,cthonian-earthshaker,Main weapon,1,1,2,2,BSData group has no defaultSelectionEntryId,false,Leagues of Votann.cat:7075
+Orks,Big Mek,big-mek,oneModel/single,big-mek,Kustom Mega-blasta,1,1,2,1,default id dangles (resolves to nothing),true,Orks.cat:21083
+Orks,Big Mek on Warbike [Legends],big-mek-on-warbike-legends,oneModel/single,big-mek-on-warbike-legends,Choppa,1,1,8,1,default id dangles (resolves to nothing),true,Orks.cat:20368
+Orks,Breaka Boyz,breaka-boyz,oneModel/multi,boss-nob,Wargear Options,2,2,2,1,"default present but fewer than min (min 2, defaults 1)",false,Orks.cat:21801
+Orks,Deff Dread,deff-dread,oneModel/single,deff-dread,Wargear Options,4,4,5,4,BSData group has no defaultSelectionEntryId,false,Orks.cat:4118
+Orks,Deff Rolla Battle Fortress [Legends],deff-rolla-battle-fortress-legends,oneModel/single,deff-rolla-battle-fortress-legends,Big Gunz,3,3,3,3,default id dangles (resolves to nothing),false,Orks.cat:18795
+Orks,Nobz on Warbikes [Legends],nobz-on-warbikes-legends,fixed/single,nobz-on-warbikes,Choppa,1,1,6,3,default id dangles (resolves to nothing),true,Orks.cat:16590
+Orks,Tankbustas,tankbustas,oneModel/multi,boss-nob,Wargear Options,2,2,2,2,default id dangles (resolves to nothing),false,Orks.cat:12002
+Space Marines,Assault Squad [Legends],assault-squad-legends,fixed/multi,assault-marine-w-special-weapon,Weapon Option,1,1,4,2,BSData group has no defaultSelectionEntryId,false,Imperium - Space Marines.cat:13468
+Space Marines,Assault Squad with Jump Packs [Legends],assault-squad-with-jump-packs-legends,fixed/multi,assault-marine-with-jump-pack-w-special-weapon,Weapon Option,1,1,4,2,BSData group has no defaultSelectionEntryId,false,Imperium - Space Marines.cat:13879
+Space Marines,Astartes Servitors [Legends],astartes-servitors-legends,fixed/single,astartes-servitor-w-heavy-weapon,Heavy Weapon,1,1,3,2,BSData group has no defaultSelectionEntryId,false,Imperium - Space Marines.cat:26879
+Space Marines,Centurion Assault Squad,centurion-assault-squad,oneModel/multi,assault-centurion-sergeant,Weapon Option,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:10870
+Space Marines,Centurion Assault Squad,centurion-assault-squad,pool/multi,assault-centurion,Weapon Option,1,1,2,2,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:10943
+Space Marines,Champion of the Chapter [Crucible],champion-of-the-chapter-crucible,oneModel/single,champion-of-the-chapter-crucible,Melee Weapons,1,2,17,1,"defaultSelectionEntryId = ""none""",false,Imperium - Space Marines.cat:53398
+Space Marines,Chaplain Venerable Dreadnought [Legends],chaplain-venerable-dreadnought-legends,oneModel/single,chaplain-venerable-dreadnought-legends,Left Arm Weapon,1,1,6,1,BSData group has no defaultSelectionEntryId,false,Imperium - Space Marines.cat:31002
+Space Marines,Chaplain with Jump Pack,chaplain-with-jump-pack,oneModel/single,chaplain-with-jump-pack,Weapon,1,1,9,1,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:26428
+Space Marines,Command Squad [Legends],command-squad-legends,fixed/multi,company-veterans,Weapon Option 2,1,1,19,2,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:28762
+Space Marines,Dreadnought,dreadnought,oneModel/single,dreadnought,Dreadnought Arm Weapons,1,1,3,1,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:11729
+Space Marines,Dreadnought,dreadnought,oneModel/single,dreadnought,Dreadnought Heavy Weapons,1,1,4,1,BSData group has no defaultSelectionEntryId,false,Imperium - Space Marines.cat:11803
+Space Marines,Gladiator Lancer,gladiator-lancer,oneModel/single,gladiator-lancer,Sponson Weapons,1,1,2,1,"default id names an entry outside the group (""Storm bolter"")",false,Imperium - Space Marines.cat:20241
+Space Marines,Hammerfall Bunker,hammerfall-bunker,oneModel/single,hammerfall-bunker,Weapon Option,1,1,2,1,BSData group has no defaultSelectionEntryId,false,Imperium - Space Marines.cat:23941
+Space Marines,Hellblaster Squad,hellblaster-squad,oneModel/multi,hellblaster-sergeant,Pistol Option,1,1,2,1,BSData group has no defaultSelectionEntryId,false,Imperium - Space Marines.cat:17183
+Space Marines,Impulsor,impulsor,oneModel/single,impulsor,Sponsons,1,1,2,1,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:22697
+Space Marines,Librarius Adept [Crucible],librarius-adept-crucible,oneModel/single,librarius-adept-crucible,Melee Weapons,1,2,17,1,"defaultSelectionEntryId = ""none""",false,Imperium - Space Marines.cat:53398
+Space Marines,Relic Terminator Squad [Legends],relic-terminator-squad-legends,oneModel/multi,relic-terminator-sergeant,Ranged Weapon Option,1,1,3,1,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:10354
+Space Marines,Stormtalon Gunship,stormtalon-gunship,oneModel/single,stormtalon-gunship,Weapon Option,1,1,4,1,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:23458
+Space Marines,Techmarine on Bike [Legends],techmarine-on-bike-legends,oneModel/single,techmarine-on-bike-legends,Servo Harness,1,1,3,1,BSData group has no defaultSelectionEntryId,true,Imperium - Space Marines.cat:34454
+Space Marines,Vanguard Veteran Squad [Legends],vanguard-veteran-squad-legends,pool/multi,vanguard-veterans,Pistol Option,1,1,6,4,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:8431
+Space Marines,Vanguard Veteran Squad with Jump Packs,vanguard-veteran-squad-with-jump-packs,pool/multi,vanguard-veterans-with-jump-packs,Pistol Option,1,1,6,4,default id dangles (resolves to nothing),false,Imperium - Space Marines.cat:8172
+Space Marines,Venerable Battle-Brother [Crucible],venerable-battle-brother-crucible,oneModel/single,venerable-battle-brother-crucible,Weapon Arm 1,1,1,5,1,"defaultSelectionEntryId = ""none""",false,Imperium - Space Marines.cat:37844
+Space Marines,Venerable Battle-Brother [Crucible],venerable-battle-brother-crucible,oneModel/single,venerable-battle-brother-crucible,Weapon Arm 2,1,1,3,1,"defaultSelectionEntryId = ""none""",false,Imperium - Space Marines.cat:38077
+Space Marines,Venerable Battle-Brother [Crucible],venerable-battle-brother-crucible,oneModel/single,venerable-battle-brother-crucible,Aux Weapons,1,1,4,1,"defaultSelectionEntryId = ""none""",false,Imperium - Space Marines.cat:38222
+Space Wolves,Iron Priest on Thunderwolf [Legends],iron-priest-on-thunderwolf-legends,oneModel/single,iron-priest-on-thunderwolf-legends,Boltgun Options,1,1,3,1,BSData group has no defaultSelectionEntryId,false,Imperium - Space Wolves.cat:9371
+T'au Empire,AX-1-0 Tiger Shark,ax-1-0-tiger-shark,oneModel/single,ax-1-0-tiger-shark,Burst Cannons,1,1,2,1,default id dangles (resolves to nothing),false,T'au Empire.cat:11932
+T'au Empire,Commander in Crisis Battlesuit [Legends],commander-in-crisis-battlesuit-legends,oneModel/single,commander-in-crisis-battlesuit-legends,Support Systems (1-4),1,4,10,1,default id dangles (resolves to nothing),false,T'au Empire.cat:530
+T'au Empire,Commander in Enforcer Battlesuit,commander-in-enforcer-battlesuit,oneModel/single,commander-in-enforcer-battlesuit,Support Systems (1-4),1,4,10,1,default id dangles (resolves to nothing),false,T'au Empire.cat:841
+T'au Empire,Crisis Battlesuits [Legends],crisis-battlesuits-legends,pool/multi,crisis-shasui,Support Systems (1-4),1,3,10,2,default id dangles (resolves to nothing),false,T'au Empire.cat:3799
+T'au Empire,Crisis Battlesuits [Legends],crisis-battlesuits-legends,oneModel/multi,crisis-shasvre,Support Systems (1-4),1,3,10,1,default id dangles (resolves to nothing),false,T'au Empire.cat:3931
+T'au Empire,Sky Ray Gunship,sky-ray-gunship,oneModel/single,sky-ray-gunship,Twin Pulse Carbines,1,1,3,1,default id dangles (resolves to nothing),false,T'au Empire.cat:7677

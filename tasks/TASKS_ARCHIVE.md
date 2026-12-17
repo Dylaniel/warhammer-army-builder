@@ -50,6 +50,8 @@
 | 8.02 Model types in the data | `2eaad43` | Review APPROVE (Sonnet, high; a strict variant of the loadout-name rule re-run through the parser changed 0 partitions and gave worse names, so the code stays and its comment was fixed with a test); QA Pass 1 PASS (Sonnet; only the two keys changed over all 1,653 units, repro byte-identical, stored and exported armies byte-identical, browser smoke); CI green on `c74cc47`. A `rosterLoader` real-data test timed out once under load after the merge (passes alone in 1.7 s); timeouts routed to 8.03. |
 | 8.03 Model-type logic | `91b29e8` | Review REQUEST_CHANGES (Sonnet, high: item clicks silently changed other items; a parity test the comment claimed was missing; direct tests; weaker property checks), fixed with "clean first" and listed side effects, then APPROVE (mutation-checked). QA Pass 1 (Sonnet): pass with minor defects; fix loop 1 (a "−" moves a model to any sibling; a Kataphron Destroyers loadout became reachable) re-verified PASS. CI green on `1bc89a4`. |
 | 8.04 The wargear screen by model type | `8c99da4` | Review APPROVE (Sonnet, high; every real unit's view, labels, warnings and roster line computed without error, slowest 23 ms). QA Pass 1 (Sonnet): PASS with minor findings (no reason on cap-disabled buttons; dead "− 0 +" blocks for unreachable types); fix loop 1 re-verified PASS with one new minor (unreferenced reason text on optional-single checkboxes); fix loop 2 re-verified PASS. CI green on `4ef6638`. |
+| 8.11 Leader wargear audit | no merge: read-only; design committed 2026-12-17 | General-purpose agent (Sonnet, high) design `tasks/designs/8.10-leader-wargear-rules.md`. The parser ran only in a scratch copy, with output byte-identical. The orchestrator confirmed the Cadian and Space Wolves BSData lines and re-counted the fresh-unit warnings (89 units, 99 warnings, 68 names: same). |
+| 8.20 Unit picker lists identical datasheets once | `8a923f7` | Review APPROVE (Sonnet, high; consumers grepped, canonical form checked, about 60 ms for the largest roster, once per load; three lows: a data README clause, fixed in the archive commit; a nested `Date`/`Map` would compare equal, unreachable with JSON data; one more `undefined`-key test, accepted). QA not required. CI green on `dfb381c`. |
 | 8.40 Swap models in a fixed-size unit | no merge: absorbed by 8.00, 2026-12-17 | Not built on its own: 8.00's design makes every item change a move between loadout groups, which is this swap. Its cases are 8.03 tests and 8.04 QA checks. |
 
 ---
@@ -424,6 +426,20 @@
   - Q1 and Q2 were still open: built on the recommended answers (fixed and default items as counters with both buttons disabled and a reason), mapped in one place (`ITEM_PRESENTATION` in `WargearItemRow.tsx`).
   - QA covered Infernus, Sternguard at 5, 9 and 10, Battle Sisters, Storm Guardians' bundled Flamer, Corsair Voidscarred's Shade Runner, vehicles, characters, old per-loadout saves (shown unclamped, warnings matching the badge), keyboard and accessible names, 390 px, export and import, duplicate, warlord and the datasheet-unavailable stand-in. Screenshots for the owner (Infernus, Sternguard, Battle Sisters with picks): light and dark are identical because the unit screen stays dark in the light theme (9.10).
   - Follow-ups: Cadian Command Squad's fresh "Choose a laspistol" warning, pre-existing in the old engine too (8.11); five types no click can reach, which look like tier or composition data (9.32); `unitWargear.ts`, `unitWarnings.ts` and `getModelGroupCounterState` have no screen caller left (Parking Lot).
+
+- [x] **8.11 Leader wargear audit** *(read-only; design committed 2026-12-17)*
+  - `tasks/designs/8.10-leader-wargear-rules.md`, with CSVs next to it. **The parser reads every one-model type's group `min` / `max`, option caps and BSData defaults faithfully:** 0 of 1,227 groups and 0 of 3,767 options disagree.
+  - **Where the data differs from what a player expects:**
+    - 99 required choices with no usable default in 89 fresh units, Cadian Command Squad among them: BSData gives the group no default;
+    - option bundles whose inner choices aren't offered (Captain, Lieutenant, Watch Sergeant; 19 one-model rows);
+    - cross-group lockouts inside bundles and per-model item caps the data can't express (Hive Tyrant cannons, Necrons Overlord orb and arrow, Chaos champions);
+    - 59 equipped-and-offered pairs: 33 slot-crossing by design, 13 wrong (an in-group `min 1` read as carried gear), 5 optional-addition duplicates, 4 Sister Superior bolt pistols (owner).
+  - 8.12 takes changes A, C and D. B, E and F, the Sister Superior pairs and the 14-leader sample wait for the owner.
+
+- [x] **8.20 Unit picker lists identical datasheets once** *(was 6.11d; owner decision 2026-12-17, option b of 6.11c; merged 2026-12-17)*
+  - `dedupeIdenticalDatasheets` (`src/utils/uniqueDatasheets.ts`), memoised per roster in `useFactionUnits`, leaves out a datasheet identical to an earlier one apart from its top-level `id`. Space Wolves' Wolf Guard Headtakers shows once. The roster, saves, hydration and export are unchanged, so either id still loads.
+  - A census test over all 34 rosters pins the one pair and fails if new data adds another (deliberately: a new pair should be noticed).
+  - Docs: `src/utils/README.md` and `src/components/README.md` on the branch; `src/data/README.md` "Known data issues" in the archive commit.
 
 - [x] **8.40 Swap models in a fixed-size unit** *(was 6.23; owner decision 2026-12-17 on the automatic swap; absorbed by 8.00, 2026-12-17)*
   - The problem: in Battle Sisters Squad (10 models, one tier) and Sternguard at 10 models, the special and heavy weapon models can't be reached, because "−" stops at the unit minimum and "+" stops at the ceiling (`applyModelGroupDelta`).
