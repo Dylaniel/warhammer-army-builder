@@ -69,12 +69,13 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Order of work (owner-approved 2026-12-15)
 
-~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then the 6.9b UI on 6.9c's data, and last 6.11c (read-only investigation; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
+~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then the 6.9b UI on 6.9c's data, and last ~~6.11c~~ (read-only investigation, done 2026-12-16; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
 
 ## Waiting on the owner
 
 - **6.9c leave-outs (reported 2026-12-16, not blocking):** some BSData wargear modifiers can't be evaluated from a unit's own state, so 6.9c leaves them out and counts them in the parser report: army-level conditions (detachment, Warlord, other units; 80 modifiers, 177 units), Legends identity checks (8, 18 units), limits on loadout entries the parser doesn't emit as options (58, 31 units), unit-size pools (17, 18 units) and a few one-offs. Details: `tasks/designs/6.9c-wargear-limit-modifiers.md` §6 and §9. The owner may ask for any of them to become its own task.
-- 6.11c ends with options for the owner to choose from.
+- **6.11c: how to show the duplicate Headtakers (investigation done 2026-12-16).** Space Wolves has the only identical pair of datasheets in the app ("Wolf Guard Headtakers"; the second is BSData's hidden Crusade variant). Options: (a) the parser drops the copy, and saves holding it re-link by name with a "relinked" note; (b) the unit picker lists identical datasheets once, with no data or save change; (c) label both; (d) an alias map. Recommended: (b), the smallest and fully reversible; (a) only if you want a single datasheet in the data. Details: `tasks/designs/6.11c-duplicate-datasheets.md`.
+- **6.23 (new, from 6.9b QA): how a fixed-size unit swaps models.** See the task entry; recommended approach there. Not blocking.
 
 ---
 
@@ -87,10 +88,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 ## Phase 6 — Data Serialization & Portability (open work)
 
 > List sharing and JSON ecosystem integration.
-
-- [ ] **6.11c Duplicate datasheets shown once (investigation)** *(owner, 2026-12-16; small and read-only: no code until the owner chooses)*
-  - Space Wolves has two "Wolf Guard Headtakers" datasheets, identical in our data apart from the id (BSData's root link to the second is commented "Crusade variant"). Both stay for now. Find friendlier ways to offer one, e.g. the parser drops a datasheet identical to another, or the picker lists identical datasheets once, and check all factions for other identical pairs.
-  - Saved armies reference a datasheet by id, so every option must keep armies that hold a removed id loading (hydration re-links by name only when exactly one datasheet has that name). Report the options and a recommendation to the owner.
 
 - [/] **6.9b Per-Model Wargear — UI** *(6.9a merged 2026-12-15; builds on 6.9c's data)*
   - **Limits from 6.9c:** the composition and wargear counters use `src/utils/wargearLimits.ts` (`effectiveModelBounds`, `effectiveGroupBounds`, `effectiveOptionLimits`) with the unit's composition and wargear counts, never the raw `minQuantity`/`maxQuantity`/`max`/`unitMax`. Points still price by `pointTiers`. Three units carry an unconditional modifier on a model-group min (Scout Squad `scouts-w-boltgun` set 0; Kroot Farstalkers add -1; Pathfinder Team add -3), so the raw min is wrong for them. Conditions count default selections too (Desolation Squad's sergeant Superfrag is hidden unless the Marines carry Superfrag, which is their default). An option `max: 0` raised by a modifier is unavailable until its condition holds (Cthonian Beserks). Also clamp a negative base in `effectiveLimit` (6.9c QA, latent).
@@ -110,6 +107,10 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - **Two identical alerts** at 10 armies when an import error is showing and the create form is then submitted (6.18 QA, cosmetic): clear one when the other shows (`NewArmyModal.tsx`, `ImportArmyPanel.tsx`).
   - `NewArmyModal` doesn't use `getArmyFormError`, so a whitespace-only army name passes (pre-existing; review low).
   - `src/styles/globals.css` styles `body.dark`/`body.light`, but the theme class is on `<html>`: check whether those rules are dead and remove or retarget them.
+
+- [ ] **6.23 Swap models in a fixed-size unit** *(from 6.9b QA, 2026-12-16; points and composition logic, so review then QA)*
+  - A unit whose only point tier is its full size (Battle Sisters Squad: 10 models, one tier) can't change its mix: "−" on Battle Sister stops at the unit minimum (10) and "+" on "Battle Sister w/ Special or Heavy Weapon" stops at the ceiling (10). So the special and heavy weapon sisters, and their wargear (6.9b), can't be reached from the screen. This predates 6.9b (`applyModelGroupDelta`, same on `main`); found by 6.9b QA. The same holds for any unit at its top tier whose groups trade models (Sternguard at 10 models can't turn a bolt-rifle veteran into a special-weapon one in one step).
+  - Recommended: when "+" on a group is blocked only by the unit ceiling, take one model from another group that is above its own minimum (the unit's "plain" group: the largest count above its min, ties by data order), so the total stays the same and the price is unchanged; "+" stays disabled when no group can give one. Show the swap in the counter state (`getModelGroupCounterState`) so button and click agree. Alternative: a separate "swap" control per group (more UI, clearer). Tests next to the logic (`unitUtils.test.ts`), including Battle Sisters and Sternguard at 10.
 
 ---
 
@@ -150,7 +151,7 @@ Ideas that came up but need more discussion before committing to. + above marks 
 
 - **10th edition data check-up**
   - Confirm our data matches the final state of 10th edition (the last points update and datasheet changes before 11th), and list what differs. The BSData `wh40k-10e` catalogues we parse may themselves lag or have stopped at some point.
-  - Known oddities to include (from 6.9c QA, pre-existing): Grot Tanks [Legends] `grot-tank-w-additional-weapon` has `maxQuantity` 1 where the BSData group allows 2 (so its limit modifiers can never apply); Strike Squad (Grey Knights) has a single point tier.
+  - Known oddities to include (from 6.9c QA, pre-existing): Grot Tanks [Legends] `grot-tank-w-additional-weapon` has `maxQuantity` 1 where the BSData group allows 2 (so its limit modifiers can never apply); Strike Squad (Grey Knights) has a single point tier. From 6.9b QA: Battle Sisters Squad's Sister Superior lists "Bolt pistol" as default wargear while "Bolt pistol" is also an option in its Ranged Weapons choice (where Boltgun is the default), so the default line names an item a choice could replace; check how the parser matches loadout entries to choice groups.
 
 - **Edition Picker**
   - With 11th edition, points and stats follow the official updates as they're published. Saved armies already follow the data (decision 2026-12-14), so an update reaches existing armies on its own.
