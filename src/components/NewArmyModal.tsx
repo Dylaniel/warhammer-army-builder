@@ -5,7 +5,7 @@ import { Unit } from '../types/army';
 import FactionSelects from './FactionSelects';
 import ImportFileControl from './ImportFileControl';
 import { importArmy } from '../utils/armyImport';
-import { getPointsLimitError } from '../utils/armyLimits';
+import { getPointsTextError, parsePointsText } from '../utils/armyForm';
 
 interface NewArmyModalProps {
   isOpen: boolean;
@@ -30,8 +30,9 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
     faction: '',
     subFaction: undefined as string | undefined,
     detachment: '',
-    points: 2000,
   });
+  // The raw text of the points field, checked on Create (see EditArmyModal).
+  const [pointsText, setPointsText] = useState('2000');
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
@@ -50,18 +51,20 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const problem = getPointsLimitError(formData.points);
+    const problem = getPointsTextError(pointsText);
     setPointsError(problem);
     if (problem !== null) return;
     onSubmit({
       ...formData,
+      points: parsePointsText(pointsText),
       characters: [],
       battleline: [],
       dedicatedTransports: [],
       otherDatasheets: [],
       alliedUnits: [],
     });
-    setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '', points: 2000 });
+    setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '' });
+    setPointsText('2000');
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -69,16 +72,7 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
 
     if (name === 'points') {
       setPointsError(null);
-      // Only allow positive integers
-      const numValue = parseInt(value);
-      if (isNaN(numValue) || numValue < 1) {
-        // If invalid input, don't update the state
-        return;
-      }
-      setFormData((prev) => ({
-        ...prev,
-        [name]: numValue,
-      }));
+      setPointsText(value);
     } else {
       setFormData((prev) => ({
         ...prev,
@@ -171,14 +165,12 @@ export default function NewArmyModal({ isOpen, onClose, onSubmit }: NewArmyModal
           <input
             id="points"
             name="points"
-            type="number"
-            min="1"
-            step="1"
-            value={formData.points}
+            type="text"
+            inputMode="numeric"
+            value={pointsText}
             onChange={handleInputChange}
             className="flex-1 px-3 py-2 rounded bg-gray-700 dark:bg-gray-700 bg-gray-100 focus:outline-none focus:ring text-white dark:text-white text-gray-900"
             placeholder="2000"
-            required
           />
         </div>
         {pointsError && (
