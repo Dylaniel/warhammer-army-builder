@@ -509,9 +509,15 @@ const sanitizeLegacyComposition = (unit: Unit): Record<string, number> => {
 };
 
 /**
- * Build a human-readable "1x Sergeant, 4x Marine" summary of a unit's
- * current composition, resolving each key against `modelGroups` (falling
- * back to legacy `composition`/`quantity` for unmigrated data).
+ * Build a human-readable "4x Sternguard Veteran, 1x Sternguard Veteran Sergeant" summary of a
+ * unit's current composition, counted by model type (task 8.04, as the unit screen shows it) and
+ * resolving each key against `modelGroups` (falling back to legacy `composition`/`quantity` for
+ * unmigrated data).
+ *
+ * Types are grouped here by `typeId` / `typeName` directly, not through `getModelTypes`:
+ * `modelTypes.ts` imports this file, and an import back would be a cycle. A group without
+ * `typeId` (a fixture, old data) is its own type under its own name, as `getModelTypes` has it.
+ * Types are listed in the order their first group appears in the data.
  *
  * When a unit HAS `modelGroups`, that branch is authoritative and always
  * returns from within it — it must never fall through to the legacy
@@ -527,13 +533,27 @@ const sanitizeLegacyComposition = (unit: Unit): Record<string, number> => {
 export const describeUnitComposition = (unit: Unit): string => {
   if (unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
     const composition = normalizeModelGroupComposition(unit, unit.composition);
-    const parts = Object.entries(composition)
-      .filter(([, count]) => count > 0)
-      .map(([groupId, count]) => `${count}x ${unit.modelGroups?.[groupId]?.name ?? groupId}`);
+    const byType = new Map<string, { name: string; count: number }>();
+    for (const [groupId, count] of Object.entries(composition)) {
+      const group = unit.modelGroups[groupId];
+      const typeId = typeof group?.typeId === 'string' && group.typeId !== '' ? group.typeId : '';
+      const typeName =
+        typeId !== '' && typeof group?.typeName === 'string' && group.typeName !== ''
+          ? group.typeName
+          : undefined;
+      // The prefixes keep a real type id from meeting a group id of the same text.
+      const key = typeId !== '' ? `type:${typeId}` : `group:${groupId}`;
+      const found = byType.get(key);
+      if (found) found.count += count;
+      else byType.set(key, { name: typeName ?? group?.name ?? groupId, count });
+    }
+    const parts = Array.from(byType.values())
+      .filter((type) => type.count > 0)
+      .map((type) => `${type.count}x ${type.name}`);
     if (parts.length > 0) return parts.join(', ');
 
-    const groupNames = Object.values(unit.modelGroups).map((g) => g.name);
-    return `No models selected (choose from: ${groupNames.join(', ')})`;
+    const typeNames = Array.from(byType.values()).map((type) => type.name);
+    return `No models selected (choose from: ${typeNames.join(', ')})`;
   }
 
   // Legacy fallback: keys are display names. A corrupted `composition`

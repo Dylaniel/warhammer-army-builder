@@ -1,18 +1,23 @@
-import React from 'react';
-import { ModelGroup, Unit } from '../types/army';
+import React, { useMemo } from 'react';
+import { Unit } from '../types/army';
 import {
   applyLegacyProfileDelta,
-  applyModelGroupDelta,
   calculateUnitPoints,
   getSafeUnitPoints,
-  normalizeModelGroupComposition,
 } from '../utils/unitUtils';
 import UnitStatsCard from './UnitStatsCard';
 import UnitCompositionSection from './UnitCompositionSection';
-import UnitWargearSection from './UnitWargearSection';
+import UnitModelsSection from './UnitModelsSection';
 import UnitAbilitiesSection from './UnitAbilitiesSection';
-import { getUnitWarnings } from '../utils/unitWarnings';
-import { applyWargearChange, getUnitWargearView } from '../utils/unitWargear';
+import { getTypeLabels } from '../utils/typeLabels';
+import { getHeaderReasons } from '../utils/typeReasons';
+import {
+  applyTypeCountChange,
+  applyTypeItemChange,
+  applyTypeWargearChange,
+  getUnitTypeView,
+  getUnitTypeWarnings,
+} from '../utils/unitTypeWargear';
 import type { WargearAction } from '../utils/wargearSelection';
 
 interface UnitDetailTabProps {
@@ -26,6 +31,14 @@ interface UnitDetailTabProps {
 }
 
 export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabProps) {
+  // The type screen's data, built once per unit object and shared by every block (one view can
+  // take ~11 ms on a heavily edited unit, so rows never build their own). Before the early return:
+  // hooks run on every render. A stand-in or legacy unit gets empty results.
+  const typeViews = useMemo(() => getUnitTypeView(unit), [unit]);
+  const typeLabels = useMemo(() => getTypeLabels(unit), [unit]);
+  const typeWarnings = useMemo(() => getUnitTypeWarnings(unit), [unit]);
+  const typeReasons = useMemo(() => getHeaderReasons(unit, typeViews), [unit, typeViews]);
+
   // A stand-in for a datasheet that is not available (task 6.19): there are no stats or
   // composition to show or edit. Its stored choices are kept; Back, delete and duplicate still work.
   if (unit.missingDatasheet === true) {
@@ -55,14 +68,6 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   const modelGroups =
     unit.modelGroups && Object.keys(unit.modelGroups).length > 0 ? unit.modelGroups : null;
 
-  // Task 6.4 schema: composition normalized against this unit's modelGroups.
-  // normalizeModelGroupComposition defensively drops unknown/stale keys
-  // (e.g. an older army saved with composition keyed by legacy Profile name)
-  // so a mismatched localStorage army can never crash this screen.
-  const modelGroupComposition = modelGroups
-    ? normalizeModelGroupComposition(unit, unit.composition)
-    : {};
-
   // Legacy fallback composition, keyed by Profile name (pre Task 6.4 data).
   // A copy: the legacy fallback below fills in missing profiles, and writing into `unit.composition`
   // itself would write into the unit's state during render (and, for an added unit that still
@@ -73,19 +78,6 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
       legacyComposition[p.name] = p.minQuantity;
     });
   }
-
-  const handleModelGroupChange = (group: ModelGroup, delta: number) => {
-    // Derive from the latest committed unit (prevUnit), not this render's
-    // `unit` prop, so clicks that land before a re-render aren't dropped.
-    onUpdate((prevUnit) => {
-      const updatedUnit: Unit = {
-        ...prevUnit,
-        composition: applyModelGroupDelta(prevUnit, group, delta),
-      };
-      updatedUnit.totalPoints = calculateUnitPoints(updatedUnit, updatedUnit.selectedOptions);
-      return updatedUnit;
-    });
-  };
 
   const handleCompositionChange = (
     profileName: string,
@@ -103,10 +95,15 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
     });
   };
 
-  // Wargear changes never reprice (points come from `pointTiers` only), so no totalPoints here.
-  const handleWargearChange = (modelGroupId: string, optionId: string, action: WargearAction) => {
-    onUpdate((prevUnit) => applyWargearChange(prevUnit, modelGroupId, optionId, action));
-  };
+  // Clicks go through the type wrappers, derived from the latest committed unit (prevUnit), never
+  // this render's `unit`, so clicks that land before a re-render aren't dropped. An item or
+  // choice click keeps the price; the header counter reprices (the wrappers set totalPoints).
+  const handleItemChange = (typeId: string, itemKey: string, action: 'add' | 'remove') =>
+    onUpdate((prevUnit) => applyTypeItemChange(prevUnit, typeId, itemKey, action));
+  const handleCountChange = (typeId: string, delta: number) =>
+    onUpdate((prevUnit) => applyTypeCountChange(prevUnit, typeId, delta));
+  const handleGroupChange = (typeId: string, optionId: string, action: WargearAction) =>
+    onUpdate((prevUnit) => applyTypeWargearChange(prevUnit, typeId, optionId, action));
 
   const handleLegacyQuantityChange = (delta: number) => {
     onUpdate((prevUnit) => {
@@ -136,25 +133,27 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
       </div>
 
       <div className="px-4 relative z-10 space-y-4">
-        <UnitStatsCard unit={unit} modelGroups={modelGroups} />
+        <UnitStatsCard unit={unit} modelGroups={modelGroups} typeLabels={typeLabels} />
 
-        {/* Unit Composition Accordion */}
-        <UnitCompositionSection
-          unit={unit}
-          modelGroups={modelGroups}
-          modelGroupComposition={modelGroupComposition}
-          legacyComposition={legacyComposition}
-          onModelGroupChange={handleModelGroupChange}
-          onCompositionChange={handleCompositionChange}
-          onLegacyQuantityChange={handleLegacyQuantityChange}
-        />
-
-        {/* Wargear Options Accordion */}
-        <UnitWargearSection
-          view={getUnitWargearView(unit)}
-          warnings={getUnitWarnings(unit)}
-          onChange={handleWargearChange}
-        />
+        {modelGroups ? (
+          <UnitModelsSection
+            views={typeViews}
+            labels={typeLabels}
+            reasons={typeReasons}
+            warnings={typeWarnings}
+            totalPoints={getSafeUnitPoints(unit)}
+            onItemChange={handleItemChange}
+            onCountChange={handleCountChange}
+            onGroupChange={handleGroupChange}
+          />
+        ) : (
+          <UnitCompositionSection
+            unit={unit}
+            legacyComposition={legacyComposition}
+            onCompositionChange={handleCompositionChange}
+            onLegacyQuantityChange={handleLegacyQuantityChange}
+          />
+        )}
 
         {/* Abilities Accordion */}
         {unit.abilities && unit.abilities.length > 0 && (
