@@ -1058,7 +1058,39 @@
         "wargearNames": {
           "claws": "Claws",
           "tesla-caster": "Tesla caster"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "canoptek-macrocyte-w-atomiser-beam"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "canoptek-macrocyte-w-accelerator-mandible"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "canoptek-macrocyte-w-accelerator-mandible": {
         "id": "canoptek-macrocyte-w-accelerator-mandible",
@@ -1104,7 +1136,39 @@
         "wargearNames": {
           "claws": "Claws",
           "gauss-scalpel": "Gauss scalpel"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "canoptek-macrocyte-w-atomiser-beam"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "canoptek-macrocyte-w-accelerator-mandible"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

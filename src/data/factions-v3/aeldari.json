@@ -8458,7 +8458,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "corsair-blaster": "Corsair blaster"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "skyreaver-w-flamer": {
         "id": "skyreaver-w-flamer",
@@ -8482,7 +8496,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "flamer": "Flamer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "skyreaver-w-fusion-gun": {
         "id": "skyreaver-w-fusion-gun",
@@ -8506,7 +8534,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "fusion-gun": "Fusion gun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "skyreaver-w-shredder": {
         "id": "skyreaver-w-shredder",
@@ -8530,7 +8572,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "shredder": "Shredder"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -9411,7 +9467,21 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "voidreaver-with-shuriken-rifle": {
         "id": "voidreaver-with-shuriken-rifle",
@@ -10676,7 +10746,21 @@
           "close-combat-weapon": "Close Combat Weapon",
           "shuriken-pistol": "Shuriken Pistol",
           "fusion-pistol": "Fusion pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "voidscarred-with-heavy-weapon": {
         "id": "voidscarred-with-heavy-weapon",
@@ -10726,7 +10810,21 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "voidscarred-with-ranger-long-rifle": {
         "id": "voidscarred-with-ranger-long-rifle",
@@ -10750,7 +10848,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon",
           "long-rifle": "Long rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "voidscarred-with-special-weapon": {
         "id": "voidscarred-with-special-weapon",
@@ -10800,7 +10912,21 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close Combat Weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "voidscarred-felarch": {
         "id": "voidscarred-felarch",
@@ -29032,60 +29158,35 @@
           {
             "id": "heavy-weapons-shuriken-cannon",
             "description": "Heavy Weapons: Shuriken Cannon",
-            "exclusiveWith": [
-              "heavy-weapons-missile-launcher",
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-scatter-laser",
-              "heavy-weapons-starcannon"
-            ],
+            "exclusiveWith": [],
             "name": "Shuriken Cannon",
             "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-missile-launcher",
             "description": "Heavy Weapons: Missile Launcher",
-            "exclusiveWith": [
-              "heavy-weapons-shuriken-cannon",
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-scatter-laser",
-              "heavy-weapons-starcannon"
-            ],
+            "exclusiveWith": [],
             "name": "Missile Launcher",
             "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-bright-lance",
             "description": "Heavy Weapons: Bright Lance",
-            "exclusiveWith": [
-              "heavy-weapons-shuriken-cannon",
-              "heavy-weapons-missile-launcher",
-              "heavy-weapons-scatter-laser",
-              "heavy-weapons-starcannon"
-            ],
+            "exclusiveWith": [],
             "name": "Bright Lance",
             "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-scatter-laser",
             "description": "Heavy Weapons: Scatter Laser",
-            "exclusiveWith": [
-              "heavy-weapons-shuriken-cannon",
-              "heavy-weapons-missile-launcher",
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-starcannon"
-            ],
+            "exclusiveWith": [],
             "name": "Scatter Laser",
             "groupId": "heavy-weapons"
           },
           {
             "id": "heavy-weapons-starcannon",
             "description": "Heavy Weapons: Starcannon",
-            "exclusiveWith": [
-              "heavy-weapons-shuriken-cannon",
-              "heavy-weapons-missile-launcher",
-              "heavy-weapons-bright-lance",
-              "heavy-weapons-scatter-laser"
-            ],
+            "exclusiveWith": [],
             "name": "Starcannon",
             "groupId": "heavy-weapons"
           }
@@ -29098,8 +29199,8 @@
           {
             "id": "heavy-weapons",
             "name": "Heavy Weapons",
-            "min": 1,
-            "max": 1,
+            "min": 2,
+            "max": 2,
             "defaultOptionIds": [
               "heavy-weapons-shuriken-cannon"
             ],
@@ -34496,7 +34597,38 @@
           "splinter-rifle": "Splinter Rifle",
           "splinter-pistol": "Splinter Pistol",
           "bladevanes": "Bladevanes"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "any": [
+                {
+                  "count": {
+                    "kind": "models",
+                    "modelGroupIds": [
+                      "reaver-with-blaster"
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                },
+                {
+                  "count": {
+                    "kind": "models",
+                    "modelGroupIds": [
+                      "reaver-with-heat-lance"
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              ]
+            }
+          }
+        ]
       },
       "reaver-with-blaster": {
         "id": "reaver-with-blaster",
@@ -34522,7 +34654,60 @@
           "blaster": "Blaster",
           "splinter-pistol": "Splinter Pistol",
           "bladevanes": "Bladevanes"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "reaver-with-heat-lance"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "option",
+              "refs": [
+                {
+                  "modelGroupId": "arena-champion",
+                  "optionId": "bike-weapon-blaster"
+                }
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "option",
+              "refs": [
+                {
+                  "modelGroupId": "arena-champion",
+                  "optionId": "bike-weapon-heat-lance"
+                }
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 6
+            }
+          }
+        ]
       },
       "reaver-with-heat-lance": {
         "id": "reaver-with-heat-lance",
@@ -34548,7 +34733,60 @@
           "splinter-pistol": "Splinter Pistol",
           "heat-lance": "Heat Lance",
           "bladevanes": "Bladevanes"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 6
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "reaver-with-blaster"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "option",
+              "refs": [
+                {
+                  "modelGroupId": "arena-champion",
+                  "optionId": "bike-weapon-blaster"
+                }
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "option",
+              "refs": [
+                {
+                  "modelGroupId": "arena-champion",
+                  "optionId": "bike-weapon-heat-lance"
+                }
+              ]
+            }
+          }
+        ]
       },
       "arena-champion": {
         "id": "arena-champion",

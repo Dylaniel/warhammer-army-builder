@@ -2547,7 +2547,21 @@
         ],
         "wargearNames": {
           "deathwatch-thunder-hammer": "Deathwatch thunder hammer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-frag-cannon-and-ccw": {
         "id": "veteran-w-frag-cannon-and-ccw",
@@ -2571,7 +2585,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "frag-cannon": "Frag cannon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-infernus-heavy-bolter-and-ccw": {
         "id": "veteran-w-infernus-heavy-bolter-and-ccw",
@@ -2595,7 +2623,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "infernus-heavy-bolter": "Infernus heavy bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-astartes-shield-and-boltgun": {
         "id": "veteran-w-astartes-shield-and-boltgun",
@@ -2619,7 +2661,21 @@
         "wargearNames": {
           "boltgun": "Boltgun",
           "astartes-shield": "Astartes shield"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-astartes-shield-and-power-weapon": {
         "id": "veteran-w-astartes-shield-and-power-weapon",
@@ -2643,7 +2699,21 @@
         "wargearNames": {
           "power-weapon": "Power weapon",
           "astartes-shield": "Astartes shield"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-stalker-pattern-boltgun-and-ccw": {
         "id": "veteran-w-stalker-pattern-boltgun-and-ccw",
@@ -2667,7 +2737,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "stalker-pattern-boltgun": "Stalker-pattern boltgun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-deathwatch-shotgun-and-ccw": {
         "id": "veteran-w-deathwatch-shotgun-and-ccw",
@@ -2691,7 +2775,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-shotgun": "Deathwatch shotgun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-black-shield-blades": {
         "id": "veteran-w-black-shield-blades",
@@ -2758,7 +2856,21 @@
             ],
             "name": "Deathwatch thunder hammer",
             "groupId": "wargear",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "wargear-boltgun-and-power-weapon",
@@ -4892,7 +5004,21 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "long-vigil-ranged-weapon": "Long Vigil ranged weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "kill-team-intercessor-w-heavy-bolt-pistol": {
         "id": "kill-team-intercessor-w-heavy-bolt-pistol",
@@ -6164,7 +6290,21 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "heavy-bolter": "Heavy Bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets": {
         "id": "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets",
@@ -6240,7 +6380,24 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "melta-rifle": "Melta rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "kill-team-heavy-intercessor-w-multi-melta"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "kill-team-heavy-intercessor-w-multi-melta": {
         "id": "kill-team-heavy-intercessor-w-multi-melta",
@@ -6266,7 +6423,24 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "multi-melta": "Multi-melta"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "kill-team-heavy-intercessor-w-melta-rifle"
+                ]
+              },
+              "op": "equalTo",
+              "value": 2
+            }
+          }
+        ]
       },
       "kill-team-heavy-intercessor-w-jump-pack-assault-bolters": {
         "id": "kill-team-heavy-intercessor-w-jump-pack-assault-bolters",
@@ -6641,7 +6815,28 @@
               "melee-weapon-inquisitorial-melee-weapon"
             ],
             "name": "Force weapon",
-            "groupId": "melee-weapon"
+            "groupId": "melee-weapon",
+            "max": 0,
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "inquisitor",
+                        "optionId": "wargear-psychic-gifts"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "ranged-weapon-bolt-pistol",
@@ -7564,7 +7759,28 @@
               "melee-weapon-inquisitorial-melee-weapon"
             ],
             "name": "Force weapon",
-            "groupId": "melee-weapon"
+            "groupId": "melee-weapon",
+            "max": 1,
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "inquisitor-in-terminator-armour-legends",
+                        "optionId": "wargear-psychic-gifts"
+                      }
+                    ]
+                  },
+                  "op": "lessThan",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "ranged-weapon-storm-bolter",
@@ -7594,7 +7810,28 @@
               "ranged-weapon-combi-weapon"
             ],
             "name": "Psycannon",
-            "groupId": "ranged-weapon"
+            "groupId": "ranged-weapon",
+            "max": 1,
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "inquisitor-in-terminator-armour-legends",
+                        "optionId": "wargear-psychic-gifts"
+                      }
+                    ]
+                  },
+                  "op": "lessThan",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "wargear-psychic-gifts",
@@ -7626,7 +7863,27 @@
             "name": "Psychic shock wave",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "inquisitor-in-terminator-armour-legends",
+                        "optionId": "wargear-psychic-gifts"
+                      }
+                    ]
+                  },
+                  "op": "lessThan",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon",
@@ -8292,7 +8549,27 @@
           "agent-melee-weapon": "Agent melee weapon",
           "agent-firearm": "Agent firearm",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "agent",
+                  "agent-w-plasma-pistol",
+                  "agent-w-eviscerator",
+                  "agent-w-mystic-stave"
+                ]
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "agent-w-eviscerator": {
         "id": "agent-w-eviscerator",
@@ -8318,7 +8595,27 @@
           "agent-melee-weapon": "Agent melee weapon",
           "agent-firearm": "Agent firearm",
           "eviscerator": "Eviscerator"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "agent",
+                  "agent-w-plasma-pistol",
+                  "agent-w-eviscerator",
+                  "agent-w-mystic-stave"
+                ]
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "agent-w-mystic-stave": {
         "id": "agent-w-mystic-stave",
@@ -8344,7 +8641,27 @@
           "agent-melee-weapon": "Agent melee weapon",
           "agent-firearm": "Agent firearm",
           "mystic-stave": "Mystic stave"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "agent",
+                  "agent-w-plasma-pistol",
+                  "agent-w-eviscerator",
+                  "agent-w-mystic-stave"
+                ]
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "servitor-w-heavy-bolter": {
         "id": "servitor-w-heavy-bolter",
@@ -11383,7 +11700,20 @@
         ],
         "wargearNames": {
           "power-fist-storm-bolter": "Power Fist & Storm Bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "kill-team-terminator-w-heavy-weapon"
+              ]
+            }
+          }
+        ]
       },
       "kill-team-terminator-w-heavy-weapon": {
         "id": "kill-team-terminator-w-heavy-weapon",
@@ -11775,7 +12105,21 @@
         ],
         "wargearNames": {
           "deathwatch-thunder-hammer": "Deathwatch thunder hammer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "kill-team-veteran-w-heavy-weapon": {
         "id": "kill-team-veteran-w-heavy-weapon",
@@ -11819,6 +12163,20 @@
             "min": 1,
             "max": 1,
             "defaultOptionIds": []
+          }
+        ],
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
           }
         ]
       }
@@ -12604,7 +12962,53 @@
         "wargearNames": {
           "sanctifier-melee-weapon": "Sanctifier melee weapon",
           "ministorum-hand-flamer": "Ministorum hand flamer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-simulacrum-imperialis"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-two-hand-flamers"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-simulacrum-imperialis"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-two-hand-flamers"
+              ]
+            }
+          }
+        ]
       },
       "sanctifier-w-two-hand-flamers": {
         "id": "sanctifier-w-two-hand-flamers",

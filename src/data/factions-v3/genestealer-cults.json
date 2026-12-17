@@ -1165,7 +1165,21 @@
         ],
         "wargearNames": {
           "heavy-mining-tool": "Heavy mining tool"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 3,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "acolyte-leader": {
         "id": "acolyte-leader",
@@ -1408,7 +1422,21 @@
         "wargearNames": {
           "cult-claws-and-knife": "Cult claws and knife",
           "demolition-charge": "Demolition charge"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "acolyte-leader": {
         "id": "acolyte-leader",
@@ -4000,7 +4028,27 @@
           "close-combat-weapon": "Close combat weapon",
           "atalan-small-arms": "Atalan small arms",
           "heavy-stubber": "Heavy stubber"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "atalan-jackal-w-grenade-launcher",
+                  "atalan-jackal",
+                  "atalan-jackal-w-atalan-power-weapon",
+                  "atalan-jackal-w-grenade-launcher-power-weapon"
+                ]
+              },
+              "op": "atLeast",
+              "value": 8
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -4404,7 +4452,21 @@
             ],
             "name": "Goad lance",
             "groupId": "hunting-lance",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "hunting-lance-hunting-lance",
@@ -15209,7 +15271,24 @@
         "wargearNames": {
           "hot-shot-lasgun": "Hot-shot lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 7,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "heavy-weapons-team"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "heavy-weapons-team": {
         "id": "heavy-weapons-team",
@@ -25508,7 +25587,27 @@
             ],
             "name": "Bolt pistol",
             "groupId": "laspistol",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "veteran-guardsman-w-chainsword",
+                        "optionId": "laspistol-plasma-pistol"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "laspistol-laspistol",
@@ -25529,7 +25628,27 @@
             ],
             "name": "Plasma pistol",
             "groupId": "laspistol",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "veteran-guardsman-w-chainsword",
+                        "optionId": "laspistol-bolt-pistol"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -36193,7 +36312,21 @@
             ],
             "name": "Heavy stubber",
             "groupId": "heavy-weapon-selection",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 20
+                }
+              }
+            ]
           },
           {
             "id": "heavy-weapon-selection-mining-laser",
@@ -36204,7 +36337,21 @@
             ],
             "name": "Mining laser",
             "groupId": "heavy-weapon-selection",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 20
+                }
+              }
+            ]
           },
           {
             "id": "heavy-weapon-selection-seismic-cannon",
@@ -36215,7 +36362,21 @@
             ],
             "name": "Seismic cannon",
             "groupId": "heavy-weapon-selection",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 20
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -36260,7 +36421,21 @@
             ],
             "name": "Webber",
             "groupId": "special-weapon-selection",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "equalTo",
+                  "value": 20
+                }
+              }
+            ]
           },
           {
             "id": "special-weapon-selection-flamer",
@@ -36271,7 +36446,21 @@
             ],
             "name": "Flamer",
             "groupId": "special-weapon-selection",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "equalTo",
+                  "value": 20
+                }
+              }
+            ]
           },
           {
             "id": "special-weapon-selection-grenade-launcher",
@@ -36282,7 +36471,21 @@
             ],
             "name": "Grenade launcher",
             "groupId": "special-weapon-selection",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "equalTo",
+                  "value": 20
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [

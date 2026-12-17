@@ -3508,7 +3508,32 @@
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "power-fist": "Power fist",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 4,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 20
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "initiate-w-pyreblaster"
+              ]
+            }
+          }
+        ]
       },
       "initiate-w-pyreblaster": {
         "id": "initiate-w-pyreblaster",
@@ -3534,7 +3559,32 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "pyreblaster": "Pyreblaster"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 4,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 20
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "initiate-w-power-fist-heavy-bolt-pistol"
+              ]
+            }
+          }
+        ]
       },
       "neophyte-w-firearm": {
         "id": "neophyte-w-firearm",
@@ -9299,7 +9349,27 @@
             "name": "Master-crafted Power Weapon",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "execrator",
+                        "optionId": "pistol-pyre-pistol"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "pistol",
@@ -13225,7 +13295,27 @@
             "name": "Melee Option",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "sternguard-veteran-sergeant",
+                        "optionId": "weapon-option-combi-weapon"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {
@@ -13283,7 +13373,21 @@
         "wargearNames": {
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       },
       "sternguard-veteran-w-combi-weapon": {
         "id": "sternguard-veteran-w-combi-weapon",
@@ -13513,7 +13617,33 @@
             ],
             "name": "Plasma pistol",
             "groupId": "pistol-option",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 5
+                }
+              }
+            ]
           },
           {
             "id": "pistol-option-pyre-pistol",
@@ -13524,7 +13654,33 @@
             ],
             "name": "Pyre Pistol",
             "groupId": "pistol-option",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 4,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 5
+                }
+              }
+            ]
           },
           {
             "id": "melee-option-thunder-hammer",
@@ -13534,7 +13690,33 @@
               "melee-option-astartes-chainsword"
             ],
             "name": "Thunder Hammer",
-            "groupId": "melee-option"
+            "groupId": "melee-option",
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 5
+                }
+              }
+            ]
           },
           {
             "id": "melee-option-master-crafted-power-weapon",
@@ -13590,7 +13772,24 @@
         "wargearNames": {
           "heavy-bolt-pistol": "Heavy Bolt Pistol",
           "astartes-chainsword": "Astartes Chainsword"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "set",
+            "value": 3,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "sword-brother-w-twin-lightning-claws"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "sword-brother-w-twin-lightning-claws": {
         "id": "sword-brother-w-twin-lightning-claws",
@@ -13612,7 +13811,33 @@
         ],
         "wargearNames": {
           "twin-lightning-claws": "Twin Lightning Claws"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 5
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -13974,6 +14199,20 @@
             "min": 1,
             "max": 1,
             "defaultOptionIds": []
+          }
+        ],
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
           }
         ]
       }

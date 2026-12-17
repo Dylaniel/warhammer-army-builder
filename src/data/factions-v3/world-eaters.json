@@ -8210,7 +8210,53 @@
           "autopistol": "Autopistol",
           "chainblade": "Chainblade",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "goremonger-w-blood-harpoon"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "goremonger-w-2-pistols"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "goremonger-w-blood-harpoon"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "goremonger-w-2-pistols"
+              ]
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -14114,7 +14160,65 @@
             "name": "Fist weapons",
             "min": 0,
             "max": 0,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {

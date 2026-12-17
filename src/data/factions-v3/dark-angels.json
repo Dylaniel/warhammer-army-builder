@@ -797,7 +797,21 @@
         ],
         "wargearNames": {
           "power-fist": "Power Fist"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       },
       "deathwing-command-terminator-w-power-weapon": {
         "id": "deathwing-command-terminator-w-power-weapon",
@@ -2743,6 +2757,26 @@
             ],
             "replaces": [
               "storm-bolter"
+            ],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "deathwing-strikemaster-legends",
+                        "optionId": "wargear-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -3135,7 +3169,21 @@
         ],
         "wargearNames": {
           "power-fist": "Power Fist"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -4190,7 +4238,24 @@
           "plasma-talon": "Plasma talon",
           "bolt-pistol": "Bolt Pistol",
           "black-knight-combat-weapon": "Black Knight combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "ravenwing-black-knight-w-grenade-launcher"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "ravenwing-black-knight-w-grenade-launcher": {
         "id": "ravenwing-black-knight-w-grenade-launcher",
@@ -4216,7 +4281,21 @@
           "astartes-grenade-launcher": "Astartes grenade launcher",
           "black-knight-combat-weapon": "Black Knight combat weapon",
           "bolt-pistol": "Bolt Pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 6
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

@@ -2279,7 +2279,21 @@
             ],
             "name": "Goad lance",
             "groupId": "hunting-lance",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "hunting-lance-hunting-lance",
@@ -11300,7 +11314,24 @@
         "wargearNames": {
           "hot-shot-lasgun": "Hot-shot lasgun",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 7,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "heavy-weapons-team"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "heavy-weapons-team": {
         "id": "heavy-weapons-team",
@@ -20089,7 +20120,27 @@
             ],
             "name": "Bolt pistol",
             "groupId": "laspistol",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "veteran-guardsman-w-chainsword",
+                        "optionId": "laspistol-plasma-pistol"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "laspistol-laspistol",
@@ -20110,7 +20161,27 @@
             ],
             "name": "Plasma pistol",
             "groupId": "laspistol",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "veteran-guardsman-w-chainsword",
+                        "optionId": "laspistol-bolt-pistol"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -32439,7 +32510,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "tankstopper-rifle": "Tankstopper rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

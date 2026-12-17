@@ -600,7 +600,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "thump-gun": "Thump gun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 20
+            }
+          }
+        ]
       },
       "beast-snagga-boy": {
         "id": "beast-snagga-boy",
@@ -10600,7 +10614,39 @@
         "wargearNames": {
           "grot-tank-shoota": "Grot tank shoota",
           "ramshackle-hull": "Ramshackle hull"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 1
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -2,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 2
+            }
+          }
+        ]
       },
       "grot-tank-w-grotzooka": {
         "id": "grot-tank-w-grotzooka",
@@ -10624,7 +10670,39 @@
         "wargearNames": {
           "grotzooka": "Grotzooka",
           "ramshackle-hull": "Ramshackle hull"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 1
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -2,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 2
+            }
+          }
+        ]
       },
       "grot-tank-w-kustom-mega-blasta": {
         "id": "grot-tank-w-kustom-mega-blasta",
@@ -10648,7 +10726,39 @@
         "wargearNames": {
           "kustom-mega-blasta": "Kustom mega-blasta",
           "ramshackle-hull": "Ramshackle hull"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 1
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -2,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 2
+            }
+          }
+        ]
       },
       "grot-tank-w-rokkit-launcha": {
         "id": "grot-tank-w-rokkit-launcha",
@@ -10672,7 +10782,39 @@
         "wargearNames": {
           "ramshackle-hull": "Ramshackle hull",
           "rokkit-launcha": "Rokkit launcha"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 1
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -2,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 2
+            }
+          }
+        ]
       },
       "grot-tank-w-skorcha": {
         "id": "grot-tank-w-skorcha",
@@ -10696,7 +10838,39 @@
         "wargearNames": {
           "skorcha": "Skorcha",
           "ramshackle-hull": "Ramshackle hull"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 1
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -2,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "grot-tank-w-additional-weapon"
+                ]
+              },
+              "op": "equalTo",
+              "value": 2
+            }
+          }
+        ]
       },
       "grot-tank-w-additional-weapon": {
         "id": "grot-tank-w-additional-weapon",

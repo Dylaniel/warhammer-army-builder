@@ -7547,6 +7547,26 @@
             ],
             "replaces": [
               "assault-cannon"
+            ],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "venerable-dreadnought",
+                        "optionId": "fenrisian-great-axe-and-blizzard-shield"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -11227,6 +11247,44 @@
             ],
             "replaces": [
               "storm-bolter"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-battle-leader-in-terminator-armour-legends",
+                        "optionId": "replace-power-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-battle-leader-in-terminator-armour-legends",
+                        "optionId": "replace-power-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -13065,6 +13123,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-battle-leader-on-thunderwolf-legends",
+                        "optionId": "relic-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-battle-leader-on-thunderwolf-legends",
+                        "optionId": "relic-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -13757,14 +13853,54 @@
             "name": "Pistols",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-pack-leader-legends",
+                        "optionId": "melee-weapons-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "ranged-weapons",
             "name": "Ranged weapons",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-pack-leader-legends",
+                        "optionId": "melee-weapons-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapons",
@@ -14068,7 +14204,58 @@
               "melee-weapons-twin-lightning-claws"
             ],
             "name": "Power weapon",
-            "groupId": "melee-weapons"
+            "groupId": "melee-weapons",
+            "max": 1,
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "group",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "groupId": "heavy-weapons"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "group",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "groupId": "melee-weapons"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 2
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "optionId": "storm-shield"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapons-chainfist",
@@ -14104,7 +14291,45 @@
               "melee-weapons-thunder-hammer"
             ],
             "name": "Twin lightning claws",
-            "groupId": "melee-weapons"
+            "groupId": "melee-weapons",
+            "max": 1,
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "optionId": "storm-shield"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "group",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "groupId": "heavy-weapons"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -14124,21 +14349,146 @@
             "name": "Heavy weapons",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                        "optionId": "melee-weapons-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "bolters",
             "name": "Bolters",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "optionId": "heavy-weapons-assault-cannon"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "optionId": "heavy-weapons-heavy-flamer"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "optionId": "melee-weapons-twin-lightning-claws"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                        "optionId": "heavy-weapons-cyclone-missile-launcher"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapons",
             "name": "Melee weapons",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "optionId": "melee-weapons-twin-lightning-claws"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "wolf-guard-pack-leader-in-terminator-armour-legends",
+                            "optionId": "heavy-weapons-cyclone-missile-launcher"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {
@@ -14478,14 +14828,54 @@
             "name": "Pistols",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-pack-leader-with-jump-pack-legends",
+                        "optionId": "melee-weapons-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "ranged-weapons",
             "name": "Ranged weapons",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-guard-pack-leader-with-jump-pack-legends",
+                        "optionId": "melee-weapons-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapons",
@@ -14734,7 +15124,20 @@
         "wargearNames": {
           "master-crafted-power-weapon": "Master-crafted Power Weapon",
           "storm-bolter": "Storm Bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-guard-terminator-w-assault-cannon"
+              ]
+            }
+          }
+        ]
       },
       "wolf-guard-terminator-w-assault-cannon": {
         "id": "wolf-guard-terminator-w-assault-cannon",
@@ -14758,7 +15161,21 @@
         "wargearNames": {
           "power-fist": "Power fist",
           "assault-cannon": "Assault Cannon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "wolf-guard-terminator-w-storm-shield": {
         "id": "wolf-guard-terminator-w-storm-shield",
@@ -14782,7 +15199,20 @@
         "wargearNames": {
           "storm-shield": "Storm shield",
           "master-crafted-power-weapon": "Master-crafted Power Weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-guard-terminator-w-assault-cannon"
+              ]
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -16628,6 +17058,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-lord-on-thunderwolf-legends",
+                        "optionId": "replace-relic-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-lord-on-thunderwolf-legends",
+                        "optionId": "replace-relic-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -18501,7 +18969,97 @@
         "wargearNames": {
           "plasma-pistol": "Plasma pistol",
           "combat-blade": "Combat Blade"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-plasma-gun"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-haywire-mine"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-runic-stave-and-thunderclap"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-instigator-bolt-carbine"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-plasma-gun"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-haywire-mine"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-runic-stave-and-thunderclap"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "wolf-scout-w-instigator-bolt-carbine"
+              ]
+            }
+          }
+        ]
       },
       "hunting-wolf-2": {
         "id": "hunting-wolf-2",
@@ -19087,6 +19645,26 @@
             ],
             "replaces": [
               "boltgun"
+            ],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-scout-pack-leader",
+                        "optionId": "melee-weapons-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -19099,6 +19677,26 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "wolf-scout-pack-leader",
+                        "optionId": "melee-weapons-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {

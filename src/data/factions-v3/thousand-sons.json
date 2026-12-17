@@ -2198,6 +2198,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-disc-of-tzeentch-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-disc-of-tzeentch-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -13766,7 +13804,65 @@
             "name": "Fist weapons",
             "min": 0,
             "max": 0,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {
@@ -14297,7 +14393,21 @@
         "wargearNames": {
           "inferno-combi-bolter": "Inferno combi-bolter",
           "prosperine-khopesh": "Prosperine khopesh"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "scarab-occult-terminator-w-heavy-warpflamer",
+                "scarab-occult-terminator-w-soulreaper-cannon"
+              ]
+            }
+          }
+        ]
       },
       "scarab-occult-terminator-w-heavy-warpflamer": {
         "id": "scarab-occult-terminator-w-heavy-warpflamer",

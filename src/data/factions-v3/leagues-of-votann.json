@@ -1453,7 +1453,21 @@
         ],
         "wargearNames": {
           "twin-concussion-gauntlets": "Twin concussion gauntlets"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "beserk-w-mole-grenade-launcher": {
         "id": "beserk-w-mole-grenade-launcher",
@@ -1477,7 +1491,46 @@
               "weapon-heavy-plasma-axe"
             ],
             "name": "Concussion maul",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "beserk",
+                        "optionId": "squad-weapon-choice-concussion-maul"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "beserk",
+                        "optionId": "squad-weapon-choice-concussion-maul"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              }
+            ],
+            "max": 0
           },
           {
             "id": "weapon-heavy-plasma-axe",
@@ -1486,7 +1539,46 @@
               "weapon-concussion-maul"
             ],
             "name": "Heavy plasma axe",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "beserk",
+                        "optionId": "squad-weapon-choice-heavy-plasma-axe"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "beserk",
+                        "optionId": "squad-weapon-choice-heavy-plasma-axe"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              }
+            ],
+            "max": 0
           }
         ],
         "equippedWargear": [
@@ -1510,7 +1602,21 @@
         "wargearNames": {
           "mole-grenade-launcher": "Mole grenade launcher",
           "heavy-plasma-axe": "Heavy plasma axe"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -2267,7 +2373,46 @@
               "ranged-weapon-volkanite-disintegrator"
             ],
             "name": "EtaCarn plasma gun",
-            "groupId": "ranged-weapon"
+            "groupId": "ranged-weapon",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "einhyr-hearthguard",
+                        "optionId": "squad-ranged-weapon-etacarn-plasma-gun"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "einhyr-hearthguard",
+                        "optionId": "squad-ranged-weapon-etacarn-plasma-gun"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              }
+            ],
+            "max": 0
           },
           {
             "id": "ranged-weapon-volkanite-disintegrator",
@@ -2276,7 +2421,46 @@
               "ranged-weapon-etacarn-plasma-gun"
             ],
             "name": "Volkanite disintegrator",
-            "groupId": "ranged-weapon"
+            "groupId": "ranged-weapon",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "einhyr-hearthguard",
+                        "optionId": "squad-ranged-weapon-volkanite-disintegrator"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "einhyr-hearthguard",
+                        "optionId": "squad-ranged-weapon-volkanite-disintegrator"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              }
+            ],
+            "max": 0
           },
           {
             "id": "exchange-melee-weapon-for-hammer-concussion-gauntlet",
@@ -2286,7 +2470,80 @@
               "exchange-melee-weapon-for-hammer-graviton-hammer"
             ],
             "name": "Concussion gauntlet",
-            "groupId": "exchange-melee-weapon-for-hammer"
+            "groupId": "exchange-melee-weapon-for-hammer",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "hesyr",
+                            "optionId": "exchange-melee-weapon-for-hammer-graviton-hammer"
+                          }
+                        ]
+                      },
+                      "op": "equalTo",
+                      "value": 0
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "einhyr-hearthguard",
+                            "optionId": "squad-melee-weapon-concussion-gauntlet"
+                          }
+                        ]
+                      },
+                      "op": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "hesyr",
+                            "optionId": "exchange-melee-weapon-for-hammer-graviton-hammer"
+                          }
+                        ]
+                      },
+                      "op": "equalTo",
+                      "value": 0
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "einhyr-hearthguard",
+                            "optionId": "squad-melee-weapon-concussion-gauntlet"
+                          }
+                        ]
+                      },
+                      "op": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "max": 0
           },
           {
             "id": "exchange-melee-weapon-for-hammer-plasma-blade-gauntlet",
@@ -2296,7 +2553,80 @@
               "exchange-melee-weapon-for-hammer-graviton-hammer"
             ],
             "name": "Plasma blade gauntlet",
-            "groupId": "exchange-melee-weapon-for-hammer"
+            "groupId": "exchange-melee-weapon-for-hammer",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "hesyr",
+                            "optionId": "exchange-melee-weapon-for-hammer-graviton-hammer"
+                          }
+                        ]
+                      },
+                      "op": "equalTo",
+                      "value": 0
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "einhyr-hearthguard",
+                            "optionId": "squad-melee-weapon-plasma-blade-gauntlet"
+                          }
+                        ]
+                      },
+                      "op": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "hesyr",
+                            "optionId": "exchange-melee-weapon-for-hammer-graviton-hammer"
+                          }
+                        ]
+                      },
+                      "op": "equalTo",
+                      "value": 0
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "einhyr-hearthguard",
+                            "optionId": "squad-melee-weapon-plasma-blade-gauntlet"
+                          }
+                        ]
+                      },
+                      "op": "greaterThan",
+                      "value": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "max": 0
           },
           {
             "id": "exchange-melee-weapon-for-hammer-graviton-hammer",
@@ -3219,7 +3549,35 @@
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "autoch-pattern-bolter": "Autoch-pattern bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hearthkyn-warrior-w-plasma-knife"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hearthkyn-warrior-w-hylas-rotary-cannon",
+                "hearthkyn-warrior-w-hylas-auto-rifle",
+                "hearthkyn-warrior-w-l7-missile-launcher",
+                "hearthkyn-warrior-w-magna-rail-rifle",
+                "hearthkyn-warrior-w-etacarn-plasma-beamer"
+              ]
+            }
+          }
+        ]
       },
       "hearthkyn-warrior-w-ion-blaster": {
         "id": "hearthkyn-warrior-w-ion-blaster",
@@ -3245,7 +3603,35 @@
           "autoch-pattern-bolt-pistol": "Autoch-pattern bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "ion-blaster": "Ion blaster"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hearthkyn-warrior-w-plasma-knife"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hearthkyn-warrior-w-hylas-rotary-cannon",
+                "hearthkyn-warrior-w-hylas-auto-rifle",
+                "hearthkyn-warrior-w-l7-missile-launcher",
+                "hearthkyn-warrior-w-magna-rail-rifle",
+                "hearthkyn-warrior-w-etacarn-plasma-beamer"
+              ]
+            }
+          }
+        ]
       },
       "hearthkyn-warrior-w-plasma-knife": {
         "id": "hearthkyn-warrior-w-plasma-knife",
@@ -4192,7 +4578,31 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "bolt-shotgun": "Bolt shotgun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hernkyn-yaegir-w-apm-launcher"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hernkyn-yaegir-w-magna-coil-rifle"
+              ]
+            }
+          }
+        ]
       },
       "hernkyn-yaegir-w-apm-launcher": {
         "id": "hernkyn-yaegir-w-apm-launcher",
@@ -4262,7 +4672,31 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hernkyn-yaegir-w-apm-launcher"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "hernkyn-yaegir-w-magna-coil-rifle"
+              ]
+            }
+          }
+        ]
       },
       "yaegir-theyn": {
         "id": "yaegir-theyn",
@@ -4286,7 +4720,39 @@
               "weapon-bolt-shotgun"
             ],
             "name": "Bolt revolver and plasma knife",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models",
+                    "modelGroupIds": [
+                      "hernkyn-yaegir-w-revolver-and-knife"
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "models",
+                    "modelGroupIds": [
+                      "hernkyn-yaegir-w-bolt-shotgun"
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "weapon-bolt-shotgun",
@@ -4295,7 +4761,39 @@
               "weapon-bolt-revolver-and-plasma-knife"
             ],
             "name": "Bolt shotgun",
-            "groupId": "weapon"
+            "groupId": "weapon",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models",
+                    "modelGroupIds": [
+                      "hernkyn-yaegir-w-bolt-shotgun"
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "models",
+                    "modelGroupIds": [
+                      "hernkyn-yaegir-w-revolver-and-knife"
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [

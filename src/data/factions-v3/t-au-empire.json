@@ -4870,7 +4870,57 @@
             "name": "Support Systems (1-4)",
             "min": 1,
             "max": 3,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "crisis-shasui",
+                            "optionId": "support-systems-1-4-shield-generator"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "crisis-shasui",
+                            "optionId": "support-systems-1-4-weapon-support-system"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "crisis-shasui",
+                            "optionId": "support-systems-1-4-battlesuit-support-system"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "drones-0-2",
@@ -5019,7 +5069,57 @@
             "name": "Support Systems (1-4)",
             "min": 1,
             "max": 3,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "crisis-shasvre",
+                            "optionId": "support-systems-1-4-shield-generator"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "crisis-shasvre",
+                            "optionId": "support-systems-1-4-weapon-support-system"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "crisis-shasvre",
+                            "optionId": "support-systems-1-4-battlesuit-support-system"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "drones-0-2",
@@ -8886,7 +8986,21 @@
         "wargearNames": {
           "tanglebomb-launcher": "Tanglebomb launcher",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 20
+            }
+          }
+        ]
       },
       "long-quill": {
         "id": "long-quill",
@@ -9149,7 +9263,14 @@
           "farstalker-firearm": "Farstalker firearm",
           "kroot-pistol": "Kroot pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1
+          }
+        ]
       },
       "kroot-farstalker-w-farstalker-firearm-and-pechra": {
         "id": "kroot-farstalker-w-farstalker-firearm-and-pechra",
@@ -12108,7 +12229,29 @@
           "pulse-pistol": "Pulse pistol",
           "close-combat-weapon": "Close combat weapon",
           "pulse-carbine": "Pulse carbine"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -3
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "pathfinders-w-pulse-carbine-and-grenade-launcher"
+                ]
+              },
+              "op": "greaterThan",
+              "value": 0
+            }
+          }
+        ]
       },
       "pathfinders-w-pulse-carbine-and-grenade-launcher": {
         "id": "pathfinders-w-pulse-carbine-and-grenade-launcher",
@@ -16911,7 +17054,21 @@
             "description": "Wargear: Oversight Drone",
             "exclusiveWith": [],
             "name": "Oversight Drone",
-            "groupId": "oversight-drone"
+            "groupId": "oversight-drone",
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 10
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -16924,7 +17081,21 @@
             "name": "Oversight Drone",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 10
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {
@@ -16978,7 +17149,21 @@
         "wargearNames": {
           "tau-flamer": "T'au flamer",
           "stingwing-claws": "Stingwing claws"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "vespid-stingwings-w-neutron-grenade-launcher": {
         "id": "vespid-stingwings-w-neutron-grenade-launcher",
@@ -17002,7 +17187,21 @@
         "wargearNames": {
           "stingwing-claws": "Stingwing claws",
           "neutron-grenade-launcher": "Neutron grenade launcher"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "vespid-stingwings-w-neutron-rail-rifle": {
         "id": "vespid-stingwings-w-neutron-rail-rifle",
@@ -17026,7 +17225,21 @@
         "wargearNames": {
           "stingwing-claws": "Stingwing claws",
           "neutron-rail-rifle": "Neutron rail rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

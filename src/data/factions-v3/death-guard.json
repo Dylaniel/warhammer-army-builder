@@ -1970,6 +1970,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-palanquin-of-nurgle-legends",
+                        "optionId": "replace-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-palanquin-of-nurgle-legends",
+                        "optionId": "replace-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -5294,6 +5332,44 @@
             ],
             "replaces": [
               "astartes-chainsword"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "death-guard-chaos-lord-legends",
+                        "optionId": "replace-pistol-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "death-guard-chaos-lord-legends",
+                        "optionId": "replace-pistol-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "greaterThan",
+                  "value": 0
+                }
+              }
             ]
           },
           {
@@ -5813,6 +5889,44 @@
             ],
             "replaces": [
               "combi-bolter"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "death-guard-chaos-lord-in-terminator-armour-legends",
+                        "optionId": "replace-exalted-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "equalTo",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "death-guard-chaos-lord-in-terminator-armour-legends",
+                        "optionId": "replace-exalted-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "equalTo",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -5995,7 +6109,42 @@
         "wargearNames": {
           "brutal-assault-weapon": "Brutal assault weapon",
           "cultist-firearm": "Cultist firearm"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "cultist-w-flamer"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "cultist-w-grenade-launcher"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "cultist-w-heavy-stubber"
+              ]
+            }
+          }
+        ]
       },
       "cultist-w-flamer": {
         "id": "cultist-w-flamer",
@@ -6728,6 +6877,44 @@
             ],
             "replaces": [
               "combi-bolter"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "death-guard-sorcerer-in-terminator-armour-legends",
+                        "optionId": "replace-force-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "equalTo",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "death-guard-sorcerer-in-terminator-armour-legends",
+                        "optionId": "replace-force-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "equalTo",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -16974,7 +17161,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "bubotic-weapons": "Bubotic weapons"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-heavy-plague-weapon": {
         "id": "plague-marine-w-heavy-plague-weapon",
@@ -16998,7 +17199,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "heavy-plague-weapon": "Heavy plague weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-blight-launcher": {
         "id": "plague-marine-w-blight-launcher",
@@ -17022,7 +17237,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "blight-launcher": "Blight launcher"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-boltgun": {
         "id": "plague-marine-w-boltgun",
@@ -17070,7 +17299,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "plague-spewer": "Plague spewer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-icon-of-despair": {
         "id": "plague-marine-w-icon-of-despair",
@@ -19244,7 +19487,65 @@
             "name": "Fist weapons",
             "min": 0,
             "max": 0,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {

@@ -973,7 +973,21 @@
         ],
         "wargearNames": {
           "deathwatch-thunder-hammer": "Deathwatch thunder hammer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-frag-cannon-and-ccw": {
         "id": "veteran-w-frag-cannon-and-ccw",
@@ -997,7 +1011,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "frag-cannon": "Frag cannon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-infernus-heavy-bolter-and-ccw": {
         "id": "veteran-w-infernus-heavy-bolter-and-ccw",
@@ -1021,7 +1049,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "infernus-heavy-bolter": "Infernus heavy bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-astartes-shield-and-boltgun": {
         "id": "veteran-w-astartes-shield-and-boltgun",
@@ -1047,7 +1089,21 @@
           "boltgun": "Boltgun",
           "astartes-shield": "Astartes shield",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-astartes-shield-and-power-weapon": {
         "id": "veteran-w-astartes-shield-and-power-weapon",
@@ -1071,7 +1127,21 @@
         "wargearNames": {
           "power-weapon": "Power weapon",
           "astartes-shield": "Astartes shield"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-stalker-pattern-boltgun-and-ccw": {
         "id": "veteran-w-stalker-pattern-boltgun-and-ccw",
@@ -1095,7 +1165,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "stalker-pattern-boltgun": "Stalker-pattern boltgun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-deathwatch-shotgun-and-ccw": {
         "id": "veteran-w-deathwatch-shotgun-and-ccw",
@@ -1119,7 +1203,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-shotgun": "Deathwatch shotgun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "veteran-w-black-shield-blades": {
         "id": "veteran-w-black-shield-blades",
@@ -2415,7 +2513,20 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-bolt-rifle": "Deathwatch bolt rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "kill-team-intercessor-w-grenade-launcher"
+              ]
+            }
+          }
+        ]
       },
       "kill-team-intercessor-w-grenade-launcher": {
         "id": "kill-team-intercessor-w-grenade-launcher",
@@ -2984,7 +3095,21 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-heavy-bolter": "Deathwatch heavy bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -3743,7 +3868,24 @@
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon",
           "deathwatch-marksman-bolt-carbine": "Deathwatch marksman bolt carbine"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "kill-team-infiltrator-w-wargear"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "kill-team-infiltrator-w-occulus-bolt-carbine": {
         "id": "kill-team-infiltrator-w-occulus-bolt-carbine",
@@ -4294,7 +4436,20 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "intercessor-w-plasma-pistol-and-jump-pack"
+              ]
+            }
+          }
+        ]
       },
       "heavy-intercessor-w-jump-pack": {
         "id": "heavy-intercessor-w-jump-pack",
@@ -4375,7 +4530,21 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

@@ -167,7 +167,27 @@
               "weapon-option-flamestorm-gauntlets"
             ],
             "name": "Auto Boltstorm Gauntlets & Fragstorm Grenade Launcher",
-            "groupId": "weapon-option"
+            "groupId": "weapon-option",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "aggressors",
+                        "optionId": "weapon-option-auto-boltstorm-gauntlets-fragstorm-grenade-launcher"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "weapon-option-flamestorm-gauntlets",
@@ -176,7 +196,27 @@
               "weapon-option-auto-boltstorm-gauntlets-fragstorm-grenade-launcher"
             ],
             "name": "Flamestorm Gauntlets",
-            "groupId": "weapon-option"
+            "groupId": "weapon-option",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "aggressors",
+                        "optionId": "weapon-option-flamestorm-gauntlets"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -10236,7 +10276,21 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -10598,7 +10652,25 @@
               "melee-option-astartes-chainsword"
             ],
             "name": "Eviscerator",
-            "groupId": "melee-option"
+            "groupId": "melee-option",
+            "max": 1,
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "models",
+                    "modelGroupIds": [
+                      "assault-marine-w-eviscerator"
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 2
+                }
+              }
+            ]
           },
           {
             "id": "melee-option-power-fist",
@@ -10682,6 +10754,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -10694,6 +10804,44 @@
             ],
             "replaces": [
               "astartes-chainsword"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -10764,7 +10912,21 @@
         "wargearNames": {
           "eviscerator": "Eviscerator",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       },
       "assault-marine-w-special-weapon": {
         "id": "assault-marine-w-special-weapon",
@@ -11302,6 +11464,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant-with-jump-pack",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant-with-jump-pack",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -11314,6 +11514,44 @@
             ],
             "replaces": [
               "astartes-chainsword"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant-with-jump-pack",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "assault-sergeant-with-jump-pack",
+                        "optionId": "options-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -11384,7 +11622,21 @@
         "wargearNames": {
           "eviscerator": "Eviscerator",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       },
       "assault-marine-with-jump-pack-w-special-weapon": {
         "id": "assault-marine-with-jump-pack-w-special-weapon",
@@ -23490,7 +23742,44 @@
             "name": "Twin lightning claws",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "group",
+                        "refs": [
+                          {
+                            "modelGroupId": "captain-on-bike-legends",
+                            "groupId": "replace-bolt-pistol"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "group",
+                        "refs": [
+                          {
+                            "modelGroupId": "captain-on-bike-legends",
+                            "groupId": "replace-astartes-chainsword"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "replace-bolt-pistol",
@@ -23502,6 +23791,26 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "captain-on-bike-legends",
+                        "optionId": "twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -23514,6 +23823,26 @@
             ],
             "replaces": [
               "astartes-chainsword"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "captain-on-bike-legends",
+                        "optionId": "twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -39300,7 +39629,27 @@
               "weapon-option-superkrak-rocket-launcher"
             ],
             "name": "Superfrag Rocket Launcher",
-            "groupId": "weapon-option"
+            "groupId": "weapon-option",
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "desolation-marine",
+                        "optionId": "weapon-option-superfrag-rocket-launcher"
+                      }
+                    ]
+                  },
+                  "op": "lessThan",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "weapon-option-superkrak-rocket-launcher",
@@ -39310,7 +39659,27 @@
               "weapon-option-superfrag-rocket-launcher"
             ],
             "name": "Superkrak Rocket Launcher",
-            "groupId": "weapon-option"
+            "groupId": "weapon-option",
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "desolation-marine",
+                        "optionId": "weapon-option-superkrak-rocket-launcher"
+                      }
+                    ]
+                  },
+                  "op": "lessThan",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -40906,7 +41275,21 @@
           "multi-melta": "Multi-melta",
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "greaterThan",
+              "value": 5
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -43208,7 +43591,21 @@
           "heavy-bolter": "Heavy Bolter",
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -45586,7 +45983,27 @@
               "weapon-option-plasma-exterminators"
             ],
             "name": "Assault Bolters",
-            "groupId": "weapon-option"
+            "groupId": "weapon-option",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "inceptor",
+                        "optionId": "weapon-option-assault-bolters"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "weapon-option-plasma-exterminators",
@@ -45595,7 +46012,27 @@
               "weapon-option-assault-bolters"
             ],
             "name": "Plasma Exterminators",
-            "groupId": "weapon-option"
+            "groupId": "weapon-option",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "inceptor",
+                        "optionId": "weapon-option-plasma-exterminators"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [
@@ -46557,7 +46994,35 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "bolt-rifle": "Bolt Rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "intercessor-w-grenade-launcher"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "intercessor-w-grenade-launcher"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "intercessor-w-grenade-launcher": {
         "id": "intercessor-w-grenade-launcher",
@@ -46585,7 +47050,21 @@
           "bolt-pistol": "Bolt pistol",
           "bolt-rifle": "Bolt Rifle",
           "astartes-grenade-launcher": "Astartes grenade launcher"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -72675,7 +73154,65 @@
             "name": "Fist weapons",
             "min": 0,
             "max": 0,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {
@@ -73456,7 +73993,21 @@
         ],
         "wargearNames": {
           "power-fist": "Power fist"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -75254,7 +75805,24 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "scout-sniper-rifle": "Scout Sniper Rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "scout-sniper-w-missile-launcher"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "scout-sniper-w-missile-launcher": {
         "id": "scout-sniper-w-missile-launcher",
@@ -75501,7 +76069,14 @@
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "set",
+            "value": 0
+          }
+        ]
       },
       "scout-sergeant": {
         "id": "scout-sergeant",
@@ -75690,7 +76265,21 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "scout-w-scout-sniper-rifle": {
         "id": "scout-w-scout-sniper-rifle",
@@ -75716,7 +76305,21 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "scout-sniper-rifle": "Scout Sniper Rifle"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -77765,7 +78368,27 @@
             "name": "Melee Option",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "sternguard-veteran-sergeant",
+                        "optionId": "weapon-option-combi-weapon"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {
@@ -77824,7 +78447,21 @@
         "wargearNames": {
           "sternguard-bolt-pistol": "Sternguard Bolt Pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
+        ]
       },
       "sternguard-veteran-w-combi-weapon": {
         "id": "sternguard-veteran-w-combi-weapon",
@@ -84649,6 +85286,20 @@
             "max": 1,
             "defaultOptionIds": []
           }
+        ],
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 10
+            }
+          }
         ]
       }
     },
@@ -87427,7 +88078,79 @@
             "name": "Weapon Arm 2",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "venerable-battle-brother-crucible",
+                            "optionId": "weapon-arm-1-brutalis-fists-brutalis-bolt-rifles"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "venerable-battle-brother-crucible",
+                            "optionId": "weapon-arm-1-brutalis-talons"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "venerable-battle-brother-crucible",
+                            "optionId": "weapon-arm-1-brutalis-fists-brutalis-bolt-rifles"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "venerable-battle-brother-crucible",
+                            "optionId": "weapon-arm-1-brutalis-talons"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "aux-weapons",
@@ -87441,7 +88164,44 @@
             "name": "Icarus rocket pod",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "venerable-battle-brother-crucible",
+                            "optionId": "aux-weapons-twin-heavy-bolter-and-twin-icarus-ironhail-heavy-stubber"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "venerable-battle-brother-crucible",
+                            "optionId": "aux-weapons-twin-multi-melta-and-twin-icarus-ironhail-heavy-stubber"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ]
       }
