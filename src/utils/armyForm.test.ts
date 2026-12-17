@@ -1,5 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { getArmyFormError, type ArmyFormValues } from './armyForm';
+import {
+  getArmyFormError,
+  getPointsTextError,
+  parsePointsText,
+  type ArmyFormValues,
+} from './armyForm';
 
 const valid: ArmyFormValues = {
   armyName: 'Test Army',
@@ -38,5 +43,47 @@ describe('getArmyFormError', () => {
     expect(getArmyFormError({ ...valid, points: 4001 })).toBe(
       'Points limit must be at most 4,000.'
     );
+  });
+});
+
+describe('parsePointsText and getPointsTextError', () => {
+  const WHOLE = 'Points must be a whole number of at least 1.';
+
+  it('accepts plain whole numbers in range, with surrounding spaces', () => {
+    expect(parsePointsText('2000')).toBe(2000);
+    expect(parsePointsText(' 1 ')).toBe(1);
+    expect(getPointsTextError('2000')).toBeNull();
+    expect(getPointsTextError('4000')).toBeNull();
+    expect(getPointsTextError('007')).toBeNull();
+  });
+
+  it('refuses a fraction, an exponent, zero, a negative and an empty value, with the whole-number message', () => {
+    for (const text of [
+      '1.5',
+      '1e3',
+      '0',
+      '-5',
+      '',
+      '   ',
+      'abc',
+      '12abc',
+      '1,000',
+      '+5',
+      '0x10',
+    ]) {
+      expect(getPointsTextError(text), JSON.stringify(text)).toBe(WHOLE);
+    }
+  });
+
+  it('refuses a value above the ceiling with the ceiling message, however long', () => {
+    expect(getPointsTextError('4001')).toBe('Points limit must be at most 4,000.');
+    expect(getPointsTextError('5000000000')).toBe('Points limit must be at most 4,000.');
+    expect(getPointsTextError('9'.repeat(400))).toBe('Points limit must be at most 4,000.');
+  });
+
+  it('gives NaN, never a quietly changed number, for text that is not whole digits', () => {
+    expect(parsePointsText('1.5')).toBeNaN();
+    expect(parsePointsText('1e3')).toBeNaN();
+    expect(parsePointsText('')).toBeNaN();
   });
 });

@@ -194,7 +194,7 @@ describe('importArmy: the round trip over real armies (design section 4)', () =>
     const imported = expectOk(result);
     expect(warningOf(result)).toContain('Ghost Mob');
     expect(warningOf(result)).toContain('no datasheet');
-    expect(warningOf(result)).toContain('count 0 points');
+    expect(warningOf(result)).toContain('an unavailable placeholder that counts 0 points');
     const back = imported.battleline[imported.battleline.length - 1];
     expect(back.missingDatasheet).toBe(true);
     expect(back.totalPoints).toBe(0);
@@ -551,7 +551,7 @@ describe('importArmy: untrusted roster names (task 6.19e)', () => {
       expect(army.battleline[0].totalPoints).toBe(0);
       expect(army.battleline[1].missingDatasheet).toBeUndefined();
       expect(warningOf(result)).toContain("a faction OpenForge doesn't know");
-      expect(warningOf(result)).toContain('count 0 points');
+      expect(warningOf(result)).toContain('an unavailable placeholder that counts 0 points');
       // A hostile name is shown clipped, never in full.
       expect((warningOf(result) ?? '').length).toBeLessThan(1500);
     }
@@ -637,7 +637,7 @@ describe('importArmy: losses are warnings, not errors', () => {
     const warning = warningOf(result) ?? '';
     expect(warning).toContain('2 units have no datasheet in the current data');
     expect(warning).toContain('"Vanished Mob" and "Gone Boys"');
-    expect(warning).toContain('count 0 points');
+    expect(warning).toContain('unavailable placeholders that count 0 points');
     expect(army.battleline[1].totalPoints).toBe(0);
   });
 
@@ -648,6 +648,55 @@ describe('importArmy: losses are warnings, not errors', () => {
     const warning = warningOf(await importArmy(referenceFile(gone), fake)) ?? '';
     expect(warning).toContain('"Gone 0", "Gone 1", "Gone 2" and 5 more');
     expect(warning).not.toContain('Gone 7');
+  });
+
+  it('words the placeholder warning for one unit and for several, for both causes', async () => {
+    const one = warningOf(
+      await importArmy(
+        referenceFile([refUnit(0), refUnit(1, { datasheetId: 'gone-1', name: 'Gone 1' })]),
+        fake
+      )
+    );
+    expect(one).toContain('1 unit has no datasheet in the current data, so it was kept as');
+    expect(one).toContain('an unavailable placeholder that counts 0 points');
+    expect(one).not.toContain('placeholders');
+
+    const several = warningOf(
+      await importArmy(
+        referenceFile([
+          refUnit(0, { datasheetId: 'gone-1', name: 'Gone 1' }),
+          refUnit(1, { datasheetId: 'gone-2', name: 'Gone 2' }),
+        ]),
+        fake
+      )
+    );
+    expect(several).toContain(
+      '2 units have no datasheet in the current data, so they were kept as'
+    );
+    expect(several).toContain('unavailable placeholders that count 0 points');
+    expect(several).not.toContain('an unavailable placeholder');
+
+    const unknownOne = warningOf(
+      await importArmy(referenceFile([refUnit(0, { roster: 'Made Up Faction' })]), fake)
+    );
+    expect(unknownOne).toContain("1 unit names a faction OpenForge doesn't know");
+    expect(unknownOne).toContain(
+      'so it was kept as an unavailable placeholder that counts 0 points'
+    );
+
+    const unknownMany = warningOf(
+      await importArmy(
+        referenceFile([
+          refUnit(0, { roster: 'Made Up Faction' }),
+          refUnit(1, { roster: 'Made Up Faction' }),
+        ]),
+        fake
+      )
+    );
+    expect(unknownMany).toContain("2 units name a faction OpenForge doesn't know");
+    expect(unknownMany).toContain(
+      'so they were kept as unavailable placeholders that count 0 points'
+    );
   });
 
   it('re-links a unit by its name when the datasheet id changed, without a warning', async () => {

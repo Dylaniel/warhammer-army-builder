@@ -491,6 +491,81 @@ export const saveArmiesToStorage = (storage: Storage, armies: Army[]): string | 
   }
 };
 
+/** One backup of unreadable stored armies (`armies-unreadable-backup-<time>`), as the Profile tab lists it. */
+export interface BackupInfo {
+  /** The storage key. */
+  key: string;
+  /** When the backup was made, as an ISO time read from the key, or null if the key has none. */
+  savedAt: string | null;
+  /** The length of the backed-up text, in characters. */
+  size: number;
+}
+
+const BACKUP_KEY_TIME =
+  /^armies-unreadable-backup-(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z)(?:-\d+)?$/;
+
+const isBackupKey = (key: string): boolean => key.startsWith(ARMIES_BACKUP_PREFIX);
+
+/** The time in a backup key (see `newBackupKey`), or null when the key has none or it is not a real date. */
+const backupTime = (key: string): string | null => {
+  const iso = BACKUP_KEY_TIME.exec(key)?.[1];
+  return iso !== undefined && !Number.isNaN(Date.parse(iso)) ? iso : null;
+};
+
+/**
+ * Every backup in storage, newest first (a key with no readable time goes last, by key).
+ * Never throws: storage that can't be read gives an empty list. Backups are never pruned
+ * automatically (owner decision 2026-12-16); the Profile tab lists them for download or delete.
+ */
+export const listBackups = (storage: Storage): BackupInfo[] => {
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key !== null && isBackupKey(key)) keys.push(key);
+    }
+    return keys
+      .map((key: string): BackupInfo => {
+        const savedAt = backupTime(key);
+        return { key, savedAt, size: (storage.getItem(key) ?? '').length };
+      })
+      .sort((a: BackupInfo, b: BackupInfo) => {
+        if (a.savedAt !== null && b.savedAt !== null && a.savedAt !== b.savedAt) {
+          return a.savedAt < b.savedAt ? 1 : -1;
+        }
+        if ((a.savedAt === null) !== (b.savedAt === null)) return a.savedAt === null ? 1 : -1;
+        return a.key < b.key ? -1 : a.key > b.key ? 1 : 0;
+      });
+  } catch {
+    return [];
+  }
+};
+
+/** The raw text of one backup, for the Download button; null if the key is not a backup or can't be read. */
+export const readBackup = (storage: Storage, key: string): string | null => {
+  if (!isBackupKey(key)) return null;
+  try {
+    return storage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Removes one backup. Refuses any key that is not a backup (so it can never remove the armies or
+ * the theme) and returns a message instead of throwing; null means it was removed.
+ */
+export const deleteBackup = (storage: Storage, key: string): string | null => {
+  if (!isBackupKey(key)) return 'That is not a backup, so it was not deleted.';
+  try {
+    storage.removeItem(key);
+    return null;
+  } catch (error) {
+    console.error('Failed to remove a backup:', error);
+    return 'The backup could not be deleted (storage may be blocked).';
+  }
+};
+
 /**
  * Removes the legacy `armies` key: the "Delete old copy" button, and "delete all armies".
  * Returns an error message if the browser refused, otherwise null. Never touches `armies-v2`.

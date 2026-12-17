@@ -11,11 +11,11 @@ interface ArmyHeaderCardProps {
 export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
   return (
     <div
-      className="bg-gray-800 dark:bg-gray-800 bg-gray-100 rounded-lg p-4 mb-4"
+      className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4 mb-4"
       style={{ boxShadow: '0 0 0 2px #000' }}
     >
       <div className="flex flex-wrap justify-between items-start gap-x-2 gap-y-2 mb-1">
-        <h2 className="text-lg font-bold uppercase text-white pr-2 min-w-[8rem] flex-1 break-words">
+        <h2 className="text-lg font-bold uppercase text-gray-900 dark:text-white pr-2 min-w-[8rem] flex-1 break-words">
           {army.armyName}
         </h2>
         <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -28,8 +28,12 @@ export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
           </button>
         </div>
       </div>
-      <div className="text-sm mb-1 text-gray-300">Faction: {formatFactionLabel(army)}</div>
-      <div className="text-sm mb-1 text-gray-300">Detachment: {army.detachment}</div>
+      <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
+        Faction: {formatFactionLabel(army)}
+      </div>
+      <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
+        Detachment: {army.detachment}
+      </div>
     </div>
   );
 }

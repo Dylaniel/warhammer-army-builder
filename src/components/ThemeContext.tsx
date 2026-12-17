@@ -14,6 +14,9 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
   const [theme, setTheme] = useState<Theme>('dark');
+  // True once the stored theme has been read. Until then the effect below must not write: it would
+  // store the default over the saved choice and flip the `<html>` class the layout script set.
+  const [themeRead, setThemeRead] = useState(false);
 
   useEffect(() => {
     // Blocked storage (reading `localStorage` throws): keep the default theme.
@@ -27,9 +30,11 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
     if (stored === 'light' || stored === 'dark') {
       setTheme(stored);
     }
+    setThemeRead(true);
   }, []);
 
   useEffect(() => {
+    if (!themeRead) return;
     if (typeof window !== 'undefined') {
       try {
         getBrowserStorage(window)?.setItem('theme', theme);
@@ -39,7 +44,7 @@ export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
       document.documentElement.classList.remove('light', 'dark');
       document.documentElement.classList.add(theme);
     }
-  }, [theme]);
+  }, [theme, themeRead]);
 
   const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
 

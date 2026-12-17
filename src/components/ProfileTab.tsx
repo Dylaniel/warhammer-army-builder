@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTheme } from './ThemeContext';
+import BackupsSection from './BackupsSection';
 import { Army } from '../types/army';
 import { getBrowserStorage } from '../utils/browserStorage';
 import { deleteLegacyArmies, retainedLegacyCopySize } from '../utils/storedArmies';
@@ -145,6 +146,8 @@ export default function ProfileTab({ armies, setArmies }: ProfileTabProps) {
           </>
         )}
       </div>
+
+      <BackupsSection refreshOn={armies} />
     </section>
   );
 }

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Army } from '../types/army';
 import FactionSelects from './FactionSelects';
-import { getArmyFormError } from '../utils/armyForm';
+import { getArmyFormError, parsePointsText } from '../utils/armyForm';
 
 interface EditArmyModalProps {
   isOpen: boolean;
@@ -21,16 +21,19 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     faction: army.faction,
     subFaction: army.subFaction,
     detachment: army.detachment,
-    points: army.points,
   });
+  // The raw text of the points field: kept as typed and checked on save (a number state would
+  // swallow "1.5", "0" or an empty field without telling the user).
+  const [pointsText, setPointsText] = useState(String(army.points));
 
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const problem = getArmyFormError(formData);
+    const points = parsePointsText(pointsText);
+    const problem = getArmyFormError({ ...formData, points });
     setError(problem);
-    if (problem === null) onSubmit(formData);
+    if (problem === null) onSubmit({ ...formData, points });
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -38,14 +41,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     setError(null);
 
     if (name === 'points') {
-      const numValue = parseInt(value);
-      if (isNaN(numValue) || numValue < 1) {
-        return;
-      }
-      setFormData((prev) => ({
-        ...prev,
-        [name]: numValue,
-      }));
+      setPointsText(value);
     } else {
       setFormData((prev) => ({
         ...prev,
@@ -102,10 +98,9 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
             <input
               id="points"
               name="points"
-              type="number"
-              min="1"
-              step="1"
-              value={formData.points}
+              type="text"
+              inputMode="numeric"
+              value={pointsText}
               onChange={handleInputChange}
               className="flex-1 px-3 py-2 rounded bg-gray-100 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white"
               required

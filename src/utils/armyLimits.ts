@@ -11,6 +11,15 @@ export const ARMY_POINTS_CEILING = 4000;
 
 const CEILING_LABEL = ARMY_POINTS_CEILING.toLocaleString('en-US');
 
+/** The most armies the list can hold (the Create button says so at this count). */
+export const MAX_ARMIES = 10;
+
+/** What the user is told when a create or import is refused because the list is full. */
+export const ARMY_LIMIT_MESSAGE = `Army limit reached (${MAX_ARMIES}). Delete an army to make room.`;
+
+/** Whether the list already holds `MAX_ARMIES` armies, so nothing more may be added. */
+export const isArmyListFull = (armyCount: number): boolean => armyCount >= MAX_ARMIES;
+
 /** Every unit in an army, across the five categories. */
 export const getArmyUnits = (army: Army): Unit[] => [
   ...(army.characters || []),

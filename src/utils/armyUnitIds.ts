@@ -17,9 +17,10 @@ export const CATEGORIES: UnitCategory[] = [
 ];
 
 /**
- * Gives every unit whose `id` was already used earlier in the same army a fresh
- * unique id (same format as units added through the UI). The first occurrence keeps
- * its id. Returns the same army object when nothing is duplicated.
+ * Gives every unit whose `id` is empty or only whitespace (it can't be opened: the army screen
+ * treats "" as no selection), or was already used earlier in the same army, a fresh unique id
+ * (same format as units added through the UI). The first occurrence of a usable id keeps it.
+ * Returns the same army object when nothing needed changing.
  */
 export const ensureUniqueUnitIds = (army: Army): Army => {
   const seen = new Set<string>();
@@ -28,12 +29,15 @@ export const ensureUniqueUnitIds = (army: Army): Army => {
 
   for (const category of CATEGORIES) {
     fixed[category] = army[category].map((unit) => {
-      if (!seen.has(unit.id)) {
+      const usable = typeof unit.id === 'string' && unit.id.trim() !== '';
+      if (usable && !seen.has(unit.id)) {
         seen.add(unit.id);
         return unit;
       }
-      let id = generateArmyUnitId(unit.id);
-      while (seen.has(id)) id = generateArmyUnitId(unit.id);
+      // A blank id has nothing to build on: use the datasheet's id (or a plain word).
+      const base = usable ? unit.id : unit.datasheetId || 'unit';
+      let id = generateArmyUnitId(base);
+      while (seen.has(id)) id = generateArmyUnitId(base);
       seen.add(id);
       changed = true;
       return { ...unit, id };
