@@ -316,7 +316,7 @@ const hasUnpickedModel = (unit: Unit, s: TypeState, member: ModelGroup): boolean
   );
 };
 
-/** "-" from the last provider that holds the item; a variant model left with no pick goes back to the base. */
+/** The bundled "-" (the fallback): from the last provider that holds the item; a variant model left with no pick goes back to the base. */
 const removeOne = (c: ItemClick): TypeState | null => {
   for (let i = c.item.providers.length - 1; i >= 0; i -= 1) {
     const p = c.item.providers[i];
@@ -331,6 +331,59 @@ const removeOne = (c: ItemClick): TypeState | null => {
       next = stepMove(c.unit, c.start, p.member, c.base);
     }
     if (next !== null && legal(c, next, -1)) return next;
+  }
+  return null;
+};
+
+/** The members that hold a copy of the item now: through a pick, as equipment, or as its label. */
+const holdersOf = (c: ItemClick): ModelGroup[] => {
+  const holders: ModelGroup[] = [];
+  const add = (m: ModelGroup): void => {
+    if (holders.indexOf(m) < 0 && modelsOf(c.start.composition, m.id) > 0) holders.push(m);
+  };
+  // Providers narrowest first (the model that has the least besides the item goes first), then
+  // the other holders.
+  c.item.providers.forEach((p) => add(p.member));
+  c.item.equippedBy.forEach(add);
+  c.item.options.forEach(({ member }) => add(member));
+  if (c.item.labelOf !== undefined) add(c.item.labelOf);
+  return holders;
+};
+
+/**
+ * The clean "-": a copy of the item goes from any member that holds it, and the model that held
+ * it moves to the base or to any other member of the type, so a model that carries the item and
+ * another one can become a sibling that keeps the other one (Storm Guardians: the Fusion gun and
+ * Power sword model goes back to "w/ Fusion gun" when the Power sword is taken off). Candidates
+ * per holder: the pick removed and the model left in place; the pick removed and the model
+ * moved; the model moved with nothing else changed (the target does not carry the item). Each
+ * is judged by `legal`, which in the clean pass requires no other option or label item to change.
+ */
+const removeClean = (c: ItemClick): TypeState | null => {
+  const holders = holdersOf(c);
+  const targets = [c.base].concat(c.type.members.filter((m) => m !== c.base));
+  for (let h = 0; h < holders.length; h += 1) {
+    const from = holders[h];
+    const moves = (s: TypeState): TypeState | null => {
+      for (let t = 0; t < targets.length; t += 1) {
+        if (targets[t] === from) continue;
+        const moved = stepMove(c.unit, s, from, targets[t]);
+        if (moved !== null && legal(c, moved, -1)) return moved;
+      }
+      return null;
+    };
+    const picks = c.item.options.filter((o) => o.member === from);
+    for (let i = 0; i < picks.length; i += 1) {
+      const { option } = picks[i];
+      if (countAt(c.start.wargear, from.id, option.id) < 1) continue;
+      const lifted = stepPick(c.unit, c.start, from, option.id, 'remove');
+      if (lifted === null) continue;
+      if (legal(c, lifted, -1)) return lifted;
+      const moved = moves(lifted);
+      if (moved !== null) return moved;
+    }
+    const pure = moves(c.start);
+    if (pure !== null) return pure;
   }
   return null;
 };
@@ -370,14 +423,19 @@ const applyItem = (
   if (item.providers.length === 0) return state;
   const c = clickOn(unit, state, type, items, item);
   const run = (pass: ItemClick): TypeState | null =>
-    action === 'add' ? (addFromProviders(pass, pass.start) ?? addAugmented(pass)) : removeOne(pass);
+    action === 'add'
+      ? (addFromProviders(pass, pass.start) ?? addAugmented(pass))
+      : pass.strict
+        ? removeClean(pass)
+        : removeOne(pass);
   // Clean first: every way (providers, donors, the augmenting step; for a "-" every member that
   // holds the item) that changes nothing else; only then the bundle.
   const others = items.some(
     (it) => it !== item && (it.itemClass === 'option' || it.itemClass === 'label')
   );
-  // With no other option or label item the two passes are the same: run one.
-  return (others ? run({ ...c, strict: true }) : null) ?? run(c) ?? state;
+  // With no other option or label item the two "+" passes are the same: run one.
+  // (A "-" always runs the clean pass: it is the one that moves a model to a sibling.)
+  return (others || action === 'remove' ? run({ ...c, strict: true }) : null) ?? run(c) ?? state;
 };
 
 /**
