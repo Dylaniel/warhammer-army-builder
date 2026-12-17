@@ -6,7 +6,8 @@
  * `getWargearWarnings` (a model count over its effective maximum or below its minimum, not
  * counting a count some priced tier has itself; a required choice unpicked; a group, option or
  * unit-wide option cap over its effective limit; only ModelGroups with models read for
- * wargear); `typeWarnings.test.ts` checks the two stay in step over every real unit. The limit
+ * wargear); `typeFindings.parity.test.ts` checks the findings and the type warnings against
+ * the per-group engine's numbers over 50,000 random over-limit states of every real unit. The limit
  * helpers repeat the private ones of `wargearSelection.ts` on purpose: that file is the
  * per-group engine and stays untouched until the screen moves to types (8.04).
  */
