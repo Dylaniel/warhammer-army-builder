@@ -286,3 +286,73 @@ describe('effectiveOptionLimits', () => {
     });
   });
 });
+
+describe('hostile state and ids', () => {
+  const perModel = (id: string): LimitModifier => ({
+    field: 'max',
+    op: 'add',
+    value: -1,
+    perCount: { kind: 'models', modelGroupIds: [id] },
+  });
+
+  it('counts a negative or non-finite count as 0', () => {
+    expect(effectiveLimit(9, [perModel('p')], 'max', envOf({ p: -5 }))).toBe(9);
+    expect(effectiveLimit(9, [perModel('p')], 'max', envOf({ p: NaN }))).toBe(9);
+    expect(effectiveLimit(9, [perModel('p')], 'max', envOf({ p: 3 }))).toBe(6);
+    const option = {
+      count: { kind: 'option' as const, refs: [{ modelGroupId: 'a', optionId: 'x' }] },
+      op: 'lessThan' as const,
+      value: 1,
+    };
+    expect(holds(option, envOf({}, { a: { x: -2 } }))).toBe(true); // -2 counts as 0, which is below 1
+    expect(countOf(option.count, envOf({}, { a: { x: -2 } }))).toBe(0);
+    expect(countOf({ kind: 'models' }, envOf({ a: -3, b: 4 }))).toBe(4);
+  });
+
+  it('reads ids as own properties only', () => {
+    const hostile = ['constructor', '__proto__', 'toString', 'hasOwnProperty'];
+    hostile.forEach((id) => {
+      expect(countOf({ kind: 'models', modelGroupIds: [id] }, envOf({ a: 3 }))).toBe(0);
+      expect(
+        countOf(
+          { kind: 'option', refs: [{ modelGroupId: id, optionId: id }] },
+          envOf({}, { a: { x: 1 } })
+        )
+      ).toBe(0);
+      expect(
+        countOf(
+          { kind: 'option', refs: [{ modelGroupId: 'a', optionId: id }] },
+          envOf({}, { a: { x: 1 } })
+        )
+      ).toBe(0);
+      expect(
+        countOf(
+          { kind: 'group', refs: [{ modelGroupId: id, groupId: 'g' }] },
+          envOf({}, {}, { a: group('a', [{ id: 'x', groupId: 'g' }]) })
+        )
+      ).toBe(0);
+    });
+  });
+
+  it('returns undefined for a model group, group or option id that is not an own property', () => {
+    const unit: Pick<Unit, 'modelGroups'> = {
+      modelGroups: { a: group('a', [{ id: 'x', groupId: 'g' }]) },
+    };
+    const ctx = { composition: { a: 1 }, wargear: {} };
+    expect(effectiveModelBounds(unit, 'a', ctx)).toEqual({ min: 0, max: 9 });
+    expect(effectiveModelBounds(unit, 'constructor', ctx)).toBeUndefined();
+    expect(effectiveModelBounds(unit, '__proto__', ctx)).toBeUndefined();
+    expect(effectiveGroupBounds(unit, 'constructor', 'g', ctx)).toBeUndefined();
+    expect(effectiveOptionLimits(unit, 'constructor', 'x', ctx)).toBeUndefined();
+    expect(effectiveOptionLimits(unit, 'a', 'constructor', ctx)).toBeUndefined();
+  });
+
+  it('treats a non-finite base as no limit', () => {
+    expect(effectiveLimit(NaN, [], 'max', envOf({}))).toBeNull();
+    expect(effectiveLimit(Infinity, [], 'max', envOf({}))).toBeNull();
+    expect(
+      effectiveLimit(NaN, [{ field: 'max', op: 'add', value: 1 }], 'max', envOf({}))
+    ).toBeNull();
+    expect(effectiveLimit(NaN, [{ field: 'max', op: 'set', value: 2 }], 'max', envOf({}))).toBe(2);
+  });
+});

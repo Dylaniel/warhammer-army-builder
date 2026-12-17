@@ -31,11 +31,16 @@ export interface LimitEnv extends LimitContext {
   modelGroups: Record<string, Pick<ModelGroup, 'availableOptions'>>;
 }
 
-const countOptions = (env: LimitEnv, modelGroupId: string, optionId: string): number => {
-  const counts = env.wargear[modelGroupId];
-  const n = counts === undefined ? 0 : counts[optionId];
-  return typeof n === 'number' && Number.isFinite(n) ? n : 0;
-};
+/** `record[id]` for an own property only: ids like "constructor" or "__proto__" find nothing. */
+const own = <T>(record: Record<string, T> | undefined, id: string): T | undefined =>
+  record !== undefined && Object.prototype.hasOwnProperty.call(record, id) ? record[id] : undefined;
+
+/** A count from the state: anything not a finite number at or above 0 counts as 0. */
+const countValue = (n: unknown): number =>
+  typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : 0;
+
+const countOptions = (env: LimitEnv, modelGroupId: string, optionId: string): number =>
+  countValue(own(own(env.wargear, modelGroupId), optionId));
 
 /** The number a `LimitCount` stands for in the given state. Unknown ids count as 0. */
 export const countOf = (count: LimitCount, env: LimitEnv): number => {
@@ -44,8 +49,7 @@ export const countOf = (count: LimitCount, env: LimitEnv): number => {
       count.modelGroupIds === undefined ? Object.keys(env.composition) : count.modelGroupIds;
     let total = 0;
     for (let i = 0; i < ids.length; i += 1) {
-      const n = env.composition[ids[i]];
-      if (typeof n === 'number' && Number.isFinite(n)) total += n;
+      total += countValue(own(env.composition, ids[i]));
     }
     return total;
   }
@@ -57,7 +61,7 @@ export const countOf = (count: LimitCount, env: LimitEnv): number => {
   }
   let total = 0;
   for (let i = 0; i < count.refs.length; i += 1) {
-    const group = env.modelGroups[count.refs[i].modelGroupId];
+    const group = own(env.modelGroups, count.refs[i].modelGroupId);
     if (group === undefined) continue;
     for (let o = 0; o < group.availableOptions.length; o += 1) {
       if (group.availableOptions[o].groupId === count.refs[i].groupId) {
@@ -105,7 +109,7 @@ export const effectiveLimit = (
   field: LimitModifier['field'],
   env: LimitEnv
 ): number | null => {
-  let value: number | null = base === undefined ? null : base;
+  let value: number | null = typeof base === 'number' && Number.isFinite(base) ? base : null;
   if (modifiers !== undefined) {
     for (let i = 0; i < modifiers.length; i += 1) {
       const mod = modifiers[i];
@@ -134,7 +138,7 @@ export const effectiveModelBounds = (
   modelGroupId: string,
   ctx: LimitContext
 ): { min: number; max: number } | undefined => {
-  const group = unit.modelGroups === undefined ? undefined : unit.modelGroups[modelGroupId];
+  const group = own(unit.modelGroups, modelGroupId);
   if (group === undefined) return undefined;
   const env = limitEnvOf(unit, ctx);
   const min = effectiveLimit(group.minQuantity, group.limitModifiers, 'min', env);
@@ -152,7 +156,7 @@ export const effectiveGroupBounds = (
   groupId: string,
   ctx: LimitContext
 ): { min: number; max: number | null } | undefined => {
-  const modelGroup = unit.modelGroups === undefined ? undefined : unit.modelGroups[modelGroupId];
+  const modelGroup = own(unit.modelGroups, modelGroupId);
   const group =
     modelGroup === undefined || modelGroup.wargearGroups === undefined
       ? undefined
@@ -177,7 +181,7 @@ export const effectiveOptionLimits = (
   optionId: string,
   ctx: LimitContext
 ): { min: number; max: number | null; unitMax: number | null } | undefined => {
-  const modelGroup = unit.modelGroups === undefined ? undefined : unit.modelGroups[modelGroupId];
+  const modelGroup = own(unit.modelGroups, modelGroupId);
   const option =
     modelGroup === undefined
       ? undefined
