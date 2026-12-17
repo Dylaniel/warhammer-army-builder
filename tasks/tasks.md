@@ -74,8 +74,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **6.9c leave-outs (reported 2026-12-16, not blocking):** some BSData wargear modifiers can't be evaluated from a unit's own state, so 6.9c leaves them out and counts them in the parser report: army-level conditions (detachment, Warlord, other units; 80 modifiers, 177 units), Legends identity checks (8, 18 units), limits on loadout entries the parser doesn't emit as options (58, 31 units), unit-size pools (17, 18 units) and a few one-offs. Details: `tasks/designs/6.9c-wargear-limit-modifiers.md` §6 and §9. The owner may ask for any of them to become its own task.
-- **6.11c: how to show the duplicate Headtakers (investigation done 2026-12-16).** Space Wolves has the only identical pair of datasheets in the app ("Wolf Guard Headtakers"; the second is BSData's hidden Crusade variant). Options: (a) the parser drops the copy, and saves holding it re-link by name with a "relinked" note; (b) the unit picker lists identical datasheets once, with no data or save change; (c) label both; (d) an alias map. Recommended: (b), the smallest and fully reversible; (a) only if you want a single datasheet in the data. Details: `tasks/designs/6.11c-duplicate-datasheets.md`.
-- **6.23 (new, from 6.9b QA): how a fixed-size unit swaps models.** See the task entry; recommended approach there. Not blocking.
+- **Batch 5 (owner-approved 2026-12-17, not started: the owner asked to discuss the Parking Lot first):** 6.23 and 6.22 in parallel, then 6.11d, the light-theme item, and 7.9.
 
 ---
 
@@ -98,7 +97,10 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 - [ ] **6.23 Swap models in a fixed-size unit** *(from 6.9b QA, 2026-12-16; points and composition logic, so review then QA)*
   - A unit whose only point tier is its full size (Battle Sisters Squad: 10 models, one tier) can't change its mix: "−" on Battle Sister stops at the unit minimum (10) and "+" on "Battle Sister w/ Special or Heavy Weapon" stops at the ceiling (10). So the special and heavy weapon sisters, and their wargear (6.9b), can't be reached from the screen. This predates 6.9b (`applyModelGroupDelta`, same on `main`); found by 6.9b QA. The same holds for any unit at its top tier whose groups trade models (Sternguard at 10 models can't turn a bolt-rifle veteran into a special-weapon one in one step).
-  - Recommended: when "+" on a group is blocked only by the unit ceiling, take one model from another group that is above its own minimum (the unit's "plain" group: the largest count above its min, ties by data order), so the total stays the same and the price is unchanged; "+" stays disabled when no group can give one. Show the swap in the counter state (`getModelGroupCounterState`) so button and click agree. Alternative: a separate "swap" control per group (more UI, clearer). Tests next to the logic (`unitUtils.test.ts`), including Battle Sisters and Sternguard at 10.
+  - **Owner decision 2026-12-17: the recommended automatic swap below.** When "+" on a group is blocked only by the unit ceiling, take one model from another group that is above its own minimum (the unit's "plain" group: the largest count above its min, ties by data order), so the total stays the same and the price is unchanged; "+" stays disabled when no group can give one. Show the swap in the counter state (`getModelGroupCounterState`) so button and click agree. Alternative: a separate "swap" control per group (more UI, clearer). Tests next to the logic (`unitUtils.test.ts`), including Battle Sisters and Sternguard at 10.
+
+- [ ] **6.11d Unit picker lists identical datasheets once** *(owner decision 2026-12-17: option (b) of 6.11c; UI plus a small pure helper, so implementer and review)*
+  - Collapse units whose datasheet is equal apart from `id`, keeping the first, in the picker only (`useFactionUnits.ts` or `CategorySection.tsx`). No data or save change: both Headtakers ids stay in the roster, so saved armies holding either still load by id. Generic (deep compare minus id), not a Headtakers special case. Tests next to the helper, including the real Space Wolves roster (one Headtakers row) and a roster with no duplicates (unchanged). Details: `tasks/designs/6.11c-duplicate-datasheets.md` §2b.
 
 ---
 
