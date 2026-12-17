@@ -10,6 +10,7 @@ import {
   compareArmyChoices,
   hydrateArmies,
   hydrateArmy,
+  hydrateArmyWithRosters,
   hydrateUnit,
   legacyArmyToStored,
   toStoredArmy,
@@ -988,6 +989,179 @@ describe('compareArmyChoices', () => {
       expect(compareArmyChoices(legacy, lost).map((l: ChoiceLoss) => l.kind)).toEqual([
         'unit-lost',
       ]);
+    });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Wargear (task 6.9b)
+// ---------------------------------------------------------------------------
+describe('wargear', () => {
+  /** The fixture squad with a choice group on its boss: `fist` or `hammer`. */
+  const withChoices = (spec: FixtureSpec = SQUAD_V1): Unit => {
+    const sheet: Unit = fixtureUnit(spec);
+    const boss: ModelGroup = (sheet.modelGroups as Record<string, ModelGroup>).boss;
+    return {
+      ...sheet,
+      modelGroups: {
+        ...sheet.modelGroups,
+        boss: {
+          ...boss,
+          availableOptions: [
+            { id: 'weapon-fist', description: 'Fist', groupId: 'weapon', name: 'Fist' },
+            { id: 'weapon-hammer', description: 'Hammer', groupId: 'weapon', name: 'Hammer' },
+          ],
+          wargearGroups: [{ id: 'weapon', name: 'Weapon', min: 1, max: 1, defaultOptionIds: [] }],
+        },
+      },
+    };
+  };
+
+  const savedWith = (wargear: StoredUnit['wargear']): StoredArmy =>
+    storedArmy({
+      battleline: [
+        storedUnit({
+          instanceId: 's-1',
+          datasheetId: 'squad',
+          name: 'Squad',
+          composition: { grunt: 5, boss: 1 },
+          ...(wargear === undefined ? {} : { wargear }),
+        }),
+      ],
+    });
+
+  const hydrated = async (stored: StoredArmy, sheet: Unit): Promise<Unit> =>
+    (await hydrateArmy(stored, fixtureLoad({ Orks: [sheet] }))).army.battleline[0];
+
+  it('stores a unit’s wargear and leaves the field out when there is none', () => {
+    const unit: Unit = {
+      ...createArmyUnit(withChoices()),
+      wargear: { boss: { 'weapon-fist': 1 } },
+    };
+    expect(toStoredUnit(unit).wargear).toEqual({ boss: { 'weapon-fist': 1 } });
+    expect('wargear' in toStoredUnit({ ...unit, wargear: undefined })).toBe(false);
+    expect('wargear' in toStoredUnit({ ...unit, wargear: {} })).toBe(false);
+    expect('wargear' in toStoredUnit({ ...unit, wargear: { boss: { x: 0 } } })).toBe(false);
+  });
+
+  it('puts the stored wargear on the unit and saves it back unchanged', async () => {
+    const stored: StoredArmy = savedWith({ boss: { 'weapon-hammer': 1 } });
+    const result = await hydrateArmy(stored, fixtureLoad({ Orks: [withChoices()] }));
+    expect(result.army.battleline[0].wargear).toEqual({ boss: { 'weapon-hammer': 1 } });
+    expect(toStoredArmy(result.army)).toEqual(stored);
+  });
+
+  it('round-trips a real unit’s wargear (Sternguard sergeant, combi-weapon)', async () => {
+    const roster: Unit[] = await real.loadRoster('Space Marines');
+    const sheet: Unit = roster.find((u) => u.id === 'sternguard-veteran-squad') as Unit;
+    const unit: Unit = {
+      ...createArmyUnit(sheet),
+      wargear: { 'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 } },
+    };
+    const stored: StoredArmy = toStoredArmy({
+      ...emptyArmy('a', 'Space Marines'),
+      battleline: [unit],
+    });
+    const back = await hydrateArmy(stored, real.loadRoster);
+    expect(back.army.battleline[0].wargear).toEqual(unit.wargear);
+    expect(JSON.stringify(toStoredArmy(back.army))).toBe(JSON.stringify(stored));
+  });
+
+  it('drops a pick for an option or a model group the datasheet no longer has, and keeps the rest', async () => {
+    const stored: StoredArmy = savedWith({
+      boss: { 'weapon-fist': 1, 'weapon-gone': 2 },
+      'gone-group': { 'weapon-fist': 1 },
+    });
+    const unit: Unit = await hydrated(stored, withChoices());
+    expect(unit.wargear).toEqual({ boss: { 'weapon-fist': 1 } });
+    expect(
+      toStoredArmy({ ...emptyArmy('a', 'Orks'), battleline: [unit] }).battleline[0].wargear
+    ).toEqual({
+      boss: { 'weapon-fist': 1 },
+    });
+  });
+
+  it('leaves no wargear when every pick is gone, and none when a unit never had any', async () => {
+    const gone: Unit = await hydrated(savedWith({ boss: { 'weapon-gone': 1 } }), withChoices());
+    expect('wargear' in gone).toBe(false);
+    const none: Unit = await hydrated(savedWith(undefined), withChoices());
+    expect('wargear' in none).toBe(false);
+    // The plain datasheet has no options at all: every pick is dropped.
+    const plain: Unit = await hydrated(
+      savedWith({ boss: { 'weapon-fist': 1 } }),
+      fixtureUnit(SQUAD_V1)
+    );
+    expect('wargear' in plain).toBe(false);
+  });
+
+  it('keeps counts above the current limits: they are warned about, not clamped', async () => {
+    const unit: Unit = await hydrated(savedWith({ boss: { 'weapon-fist': 5 } }), withChoices());
+    expect(unit.wargear).toEqual({ boss: { 'weapon-fist': 5 } });
+  });
+
+  it('does not let a datasheet’s own wargear leak into the unit', async () => {
+    const dirty: Unit = { ...withChoices(), wargear: { boss: { 'weapon-hammer': 1 } } };
+    const unit: Unit = await hydrated(savedWith(undefined), dirty);
+    expect('wargear' in unit).toBe(false);
+  });
+
+  it('never reads a hostile model group id off the prototype', async () => {
+    const stored: StoredArmy = savedWith(
+      JSON.parse('{"constructor":{"weapon-fist":1},"toString":{"x":1},"boss":{"weapon-fist":1}}')
+    );
+    const unit: Unit = await hydrated(stored, withChoices());
+    expect(unit.wargear).toEqual({ boss: { 'weapon-fist': 1 } });
+  });
+
+  it('a stub saves back its stored wargear exactly, byte for byte', async () => {
+    const wargear = { b: { z: 2, a: 1 }, a: { q: 3 } };
+    const ghostRecord: StoredUnit = storedUnit({
+      instanceId: 'ghost-1',
+      datasheetId: 'no-such-unit',
+      name: 'Nonexistent Squad',
+      wargear,
+    });
+    const stored: StoredArmy = storedArmy({ characters: [ghostRecord] });
+    const { army } = await hydrateArmy(stored, real.loadRoster);
+    expect(army.characters[0].missingDatasheet).toBe(true);
+    expect(army.characters[0].wargear).toEqual(wargear);
+    expect(JSON.stringify(toStoredArmy(army))).toBe(JSON.stringify(stored));
+    // A failed roster gives the same stub.
+    const failed = await hydrateArmy(stored, fixtureLoad({}));
+    expect(JSON.stringify(toStoredArmy(failed.army))).toBe(JSON.stringify(stored));
+    // The stub holds its own copy: editing it cannot change the stored record.
+    expect(army.characters[0].wargear).not.toBe(ghostRecord.wargear);
+  });
+
+  describe('compareArmyChoices', () => {
+    it('reports picks the data no longer has, once per pick, and nothing when all carried over', async () => {
+      const stored: StoredArmy = savedWith({
+        boss: { 'weapon-fist': 1, 'weapon-gone': 2 },
+        'gone-group': { a: 1 },
+      });
+      const result = await hydrateArmies([stored], fixtureLoad({ Orks: [withChoices()] }));
+      const before: Army = hydrateArmyWithRosters(stored, new Map()).army;
+      const losses: ChoiceLoss[] = compareArmyChoices(before, result.armies[0], []);
+      expect(losses).toHaveLength(1);
+      expect(losses[0]).toMatchObject({ kind: 'wargear', unitName: 'Squad' });
+      expect(losses[0].reason).toBe(
+        '2 wargear choices are no longer available and went back to the default'
+      );
+
+      const kept: StoredArmy = savedWith({ boss: { 'weapon-fist': 4 } });
+      const ok = await hydrateArmies([kept], fixtureLoad({ Orks: [withChoices()] }));
+      expect(
+        compareArmyChoices(hydrateArmyWithRosters(kept, new Map()).army, ok.armies[0], [])
+      ).toEqual([]);
+    });
+
+    it('says "choice is" for one', async () => {
+      const stored: StoredArmy = savedWith({ boss: { 'weapon-gone': 1 } });
+      const result = await hydrateArmies([stored], fixtureLoad({ Orks: [withChoices()] }));
+      const before: Army = hydrateArmyWithRosters(stored, new Map()).army;
+      expect(compareArmyChoices(before, result.armies[0], [])[0].reason).toBe(
+        '1 wargear choice is no longer available and went back to the default'
+      );
     });
   });
 });

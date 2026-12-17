@@ -452,7 +452,7 @@ describe('migration: every choice carried over (lossless)', () => {
     expect(text).not.toContain('weapons');
     expect(text).not.toContain('totalPoints');
     expect(text.length).toBeLessThan(5_000);
-    expect(JSON.parse(text).schemaVersion).toBe(2);
+    expect(JSON.parse(text).schemaVersion).toBe(3);
     expect(text).not.toContain('\n');
   });
 
@@ -830,6 +830,80 @@ describe('reading armies-v2', () => {
     expect(storage.writes).toEqual([]);
   });
 
+  it('loads a version 2 envelope unchanged, with no write, and the next save writes version 3', async () => {
+    const storage = newStorage();
+    const text = v2Of([storedArmy()], 2);
+    storage.setItem(ARMIES_V2_KEY, text);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.notice).toBeNull();
+    expect(outcome.saveBlocked).toBe(false);
+    expect(outcome.armies).toHaveLength(1);
+    expect(storage.writes).toEqual([]);
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
+    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
+    const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
+    expect(saved.schemaVersion).toBe(3);
+    expect(saved.armies[0].battleline[0].name).toBe('Beast Snagga Boyz');
+    expect('wargear' in saved.armies[0].battleline[0]).toBe(false);
+    // And what the next load sees is the same army.
+    const again = await loadArmiesFromStorage(storage, load);
+    expect(again.armies).toEqual(outcome.armies);
+  });
+
+  it('keeps a unit’s wargear through load and save, in a version 3 envelope', async () => {
+    const storage = newStorage();
+    const wargear = {
+      'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
+      'no-such-group': { a: 1 },
+    };
+    storage.setItem(
+      ARMIES_V2_KEY,
+      v2Of(
+        [
+          storedArmy({
+            faction: 'Space Marines',
+            battleline: [
+              {
+                instanceId: 'u1',
+                datasheetId: 'sternguard-veteran-squad',
+                roster: 'Space Marines',
+                name: 'Sternguard Veteran Squad',
+                wargear,
+              },
+            ],
+          }),
+        ],
+        3
+      )
+    );
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.notice).toBeNull();
+    // The model group the datasheet lacks is dropped (back to the default); the pick stays.
+    expect(outcome.armies[0].battleline[0].wargear).toEqual({
+      'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
+    });
+    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
+    const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
+    expect(saved.schemaVersion).toBe(3);
+    expect(saved.armies[0].battleline[0].wargear).toEqual({
+      'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
+    });
+  });
+
+  it('refuses a version 4 envelope with the newer-version notice and writes nothing', async () => {
+    const storage = newStorage();
+    const text = v2Of([storedArmy()], 4);
+    storage.setItem(ARMIES_V2_KEY, text);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.armies).toEqual([]);
+    expect(outcome.notice).toContain('newer version of OpenForge');
+    expect(storage.writes).toEqual([]);
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
+  });
+
   it('backs up unreadable armies-v2 text to a new key before anything can overwrite it', async () => {
     for (const text of [
       '{broken',
@@ -933,7 +1007,7 @@ describe('saveArmiesToStorage', () => {
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
     const text = storage.getItem(ARMIES_V2_KEY) as string;
-    expect(text).toBe(JSON.stringify({ schemaVersion: 2, armies: [JSON.parse(text).armies[0]] }));
+    expect(text).toBe(JSON.stringify({ schemaVersion: 3, armies: [JSON.parse(text).armies[0]] }));
     expect(JSON.parse(text).armies[0]).toMatchObject({ id: 'legacy-0', armyName: 'Test Army' });
   });
 

@@ -4,36 +4,31 @@ import { ModelGroup } from '../types/army';
 interface ModelGroupCounterProps {
   group: ModelGroup;
   current: number;
-  atUnitCeiling: boolean;
-  atUnitFloor: boolean;
+  /** The group's effective limits in this unit and whether each click would change anything (`getModelGroupCounterState`). */
+  state: { min: number; max: number; canDecrease: boolean; canIncrease: boolean };
   onChange: (delta: number) => void;
 }
 
 /**
- * Independent [-]/count/[+] counter for a single ModelGroup, clamped to its
- * own min/max AND to the unit-wide total model ceiling derived from
- * `pointTiers` (see `getUnitModelCeiling`) — `atUnitCeiling` disables
- * further increments on every group once the unit's total model count has
- * reached that ceiling, regardless of any individual group's own
- * `maxQuantity` headroom. Likewise `atUnitFloor` disables decrements once the
- * unit is at its minimum size (see `getUnitMinModels`), so a unit never has 0 models.
+ * Independent [-]/count/[+] counter for a single ModelGroup. Its limits are the group's
+ * effective ones (`getModelGroupCounterState` in `unitUtils`: min/max after any BSData limit
+ * modifier, the unit-wide model ceiling from `pointTiers` and the unit minimum), so the buttons
+ * can never disagree with what a click does.
  */
 export default function ModelGroupCounter({
   group,
   current,
-  atUnitCeiling,
-  atUnitFloor,
+  state,
   onChange,
 }: ModelGroupCounterProps) {
-  const canDecrease = current > group.minQuantity && !atUnitFloor;
-  const canIncrease = current < group.maxQuantity && !atUnitCeiling;
+  const { canDecrease, canIncrease } = state;
 
   return (
     <div className="flex items-center justify-between">
       <div>
         <div className="font-medium text-sm">{group.name}</div>
         <div className="text-xs text-gray-400">
-          Min: {group.minQuantity} | Max: {group.maxQuantity}
+          Min: {state.min} | Max: {state.max}
         </div>
       </div>
       <div className="flex items-center space-x-3 bg-gray-900 rounded-lg p-1 border border-gray-700">

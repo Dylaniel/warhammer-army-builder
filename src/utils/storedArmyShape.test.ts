@@ -80,7 +80,7 @@ describe('real-shaped stored data is not lossy on read (task 6.19e quantity rule
 describe('constants', () => {
   it('names the v2 key and version', () => {
     expect(ARMIES_V2_KEY).toBe('armies-v2');
-    expect(ARMIES_SCHEMA_VERSION).toBe(2);
+    expect(ARMIES_SCHEMA_VERSION).toBe(3);
   });
 });
 
@@ -196,13 +196,11 @@ describe('sanitizeStoredUnit', () => {
   });
 
   it('drops unknown fields and counts them as lossy (the choice made in 6.19c)', () => {
-    const { unit: out, ctx } = run(
-      unit({ totalPoints: 999, wargear: { a: 1 }, modelGroups: {}, enhancement: 'x' })
-    );
+    const { unit: out, ctx } = run(unit({ totalPoints: 999, modelGroups: {}, enhancement: 'x' }));
     expect(out).toEqual(unit());
     expect(ctx.lossy).toBe(1);
     expect(ctx.warnings[0]).toContain('totalPoints');
-    expect(ctx.warnings[0]).toContain('wargear');
+    expect(ctx.warnings[0]).toContain('enhancement');
   });
 
   it('is not fooled by a hostile __proto__ key', () => {
@@ -346,7 +344,7 @@ describe('parseStoredEnvelope', () => {
   });
 
   it('reports a newer version without parsing anything', () => {
-    for (const version of [3, 99, 1_000_000]) {
+    for (const version of [4, 99, 1_000_000]) {
       expect(parseStoredEnvelope(envelope([army()], version))).toEqual({
         status: 'newer',
         schemaVersion: version,
@@ -458,5 +456,112 @@ describe('the sanitizer on what toStoredArmy writes', () => {
     const ctx: ShapeContext = newShapeContext();
     expect(sanitizeStoredUnit(toStoredUnit(made), ctx)).toEqual(toStoredUnit(made));
     expect(ctx.lossy).toBe(0);
+  });
+});
+
+describe('stored wargear (task 6.9b)', () => {
+  const run = (value: unknown): { unit: StoredUnit | null; ctx: ShapeContext } => {
+    const ctx: ShapeContext = newShapeContext();
+    return { unit: sanitizeStoredUnit(value, ctx), ctx };
+  };
+
+  it('keeps well-formed wargear exactly, without loss', () => {
+    const wargear = { sergeant: { 'weapon-option-combi-weapon': 1 }, boys: { a: 2, b: 7 } };
+    const { unit: out, ctx } = run(unit({ wargear }));
+    expect(out?.wargear).toEqual(wargear);
+    expect(ctx).toEqual({ warnings: [], lossy: 0 });
+  });
+
+  it('is not part of a unit that has none', () => {
+    expect('wargear' in (run(unit()).unit as StoredUnit)).toBe(false);
+  });
+
+  it('drops negative, fractional, NaN, non-number and huge counts, and counts them as lossy', () => {
+    const { unit: out, ctx } = run(
+      unit({
+        wargear: {
+          g: { neg: -1, frac: 1.5, str: '2', nul: null, huge: 1e300, inf: 1e999, ok: 3 },
+        },
+      })
+    );
+    expect(out?.wargear).toEqual({ g: { ok: 3 } });
+    expect(ctx.lossy).toBe(1);
+    expect(ctx.warnings).toEqual(['Unit "Boyz": dropped 6 invalid wargear count(s).']);
+  });
+
+  it('treats a count of 0, and the empty records it leaves, as absent without a loss', () => {
+    const { unit: out, ctx } = run(unit({ wargear: { g: { a: 0 }, h: {} } }));
+    expect(out).toEqual(unit());
+    expect(ctx.lossy).toBe(0);
+  });
+
+  it('drops a group that is not a record, and wargear that is not a record', () => {
+    const inner = run(unit({ wargear: { g: 3, h: [1], k: { a: 1 } } }));
+    expect(inner.unit?.wargear).toEqual({ k: { a: 1 } });
+    expect(inner.ctx.lossy).toBe(1);
+    for (const bad of [5, 'x', [], [{ a: { b: 1 } }], null, true]) {
+      const { unit: out, ctx } = run(unit({ wargear: bad }));
+      expect(out, JSON.stringify(bad)).toEqual(unit());
+      expect(ctx.lossy, JSON.stringify(bad)).toBe(1);
+      expect(ctx.warnings[0]).toContain('wargear was not a record');
+    }
+  });
+
+  it('is not fooled by __proto__, constructor and other hostile keys', () => {
+    const hostile: unknown = JSON.parse(
+      '{"instanceId":"u","datasheetId":"d","roster":"r","name":"n","wargear":{"__proto__":{"polluted":1},"constructor":{"prototype":2,"__proto__":3},"toString":{"hasOwnProperty":1}}}'
+    );
+    const { unit: out, ctx } = run(hostile);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(Object.getPrototypeOf(out?.wargear)).toBe(Object.prototype);
+    expect(Object.keys(out?.wargear ?? {}).sort()).toEqual(['constructor', 'toString']);
+    expect(out?.wargear?.constructor).toEqual({ prototype: 2 });
+    expect(out?.wargear?.toString).toEqual({ hasOwnProperty: 1 });
+    expect(ctx.lossy).toBe(1);
+  });
+
+  it('reads the same wargear back from what toStoredUnit writes', () => {
+    const made = {
+      ...createArmyUnit({
+        id: 'boyz',
+        name: 'Boyz',
+        faction: 'Orks',
+        role: 'TROOPS',
+        basePoints: 80,
+        stats: {
+          movement: 6,
+          toughness: 5,
+          save: '5+',
+          wounds: 1,
+          leadership: '7+',
+          objectiveControl: 2,
+        },
+        options: [],
+        weapons: [],
+        abilities: [],
+      }),
+      wargear: { boy: { choppa: 2 }, zero: { x: 0 }, bad: { y: -1 } },
+    };
+    const stored = toStoredUnit(made);
+    expect(stored.wargear).toEqual({ boy: { choppa: 2 } });
+    const ctx: ShapeContext = newShapeContext();
+    expect(sanitizeStoredUnit(stored, ctx)).toEqual(stored);
+    expect(ctx.lossy).toBe(0);
+  });
+
+  it('parses a version 2 envelope as it is and a version 3 one with its wargear', () => {
+    const v2 = okArmies(parseStoredEnvelope(envelope([army()], 2)));
+    expect(v2[0].battleline[0]).toEqual(unit());
+    const v3 = okArmies(
+      parseStoredEnvelope(envelope([army({ battleline: [unit({ wargear: { g: { a: 1 } } })] })], 3))
+    );
+    expect(v3[0].battleline[0].wargear).toEqual({ g: { a: 1 } });
+  });
+
+  it('refuses version 4 as newer, so an older build never drops the choices', () => {
+    expect(parseStoredEnvelope(envelope([army()], 4))).toEqual({
+      status: 'newer',
+      schemaVersion: 4,
+    });
   });
 });

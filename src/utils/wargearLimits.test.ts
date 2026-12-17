@@ -356,3 +356,29 @@ describe('hostile state and ids', () => {
     expect(effectiveLimit(NaN, [{ field: 'max', op: 'set', value: 2 }], 'max', envOf({}))).toBe(2);
   });
 });
+
+describe('a negative base (6.9c QA, latent)', () => {
+  it('clamps a negative base to 0, with and without modifiers', () => {
+    expect(effectiveLimit(-1, undefined, 'max', envOf({}))).toBe(0);
+    expect(effectiveLimit(-1, [], 'max', envOf({}))).toBe(0);
+    const add: LimitModifier = { field: 'max', op: 'add', value: 1 };
+    expect(effectiveLimit(-3, [add], 'max', envOf({}))).toBe(0); // -2 -> 0, never 1 less than nothing
+    const unrelated: LimitModifier = { field: 'min', op: 'add', value: 2 };
+    expect(effectiveLimit(-1, [unrelated], 'max', envOf({}))).toBe(0);
+  });
+
+  it('keeps a negative result from a modifier at 0 too', () => {
+    const sub: LimitModifier = { field: 'max', op: 'add', value: -5 };
+    expect(effectiveLimit(2, [sub], 'max', envOf({}))).toBe(0);
+  });
+
+  it('keeps the model bounds a number when the base is negative', () => {
+    const unit = {
+      modelGroups: { a: { ...group('a'), minQuantity: -2, maxQuantity: -1 } },
+    } as Pick<Unit, 'modelGroups'>;
+    expect(effectiveModelBounds(unit, 'a', { composition: {}, wargear: {} })).toEqual({
+      min: 0,
+      max: 0,
+    });
+  });
+});

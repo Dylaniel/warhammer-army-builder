@@ -6,6 +6,7 @@ import {
   calculateArmyPoints,
   calculateUnitPoints,
   createArmyUnit,
+  getModelGroupBounds,
   getSafeUnitPoints,
   getUnitModelCeiling,
   getUnitMinModels,
@@ -454,5 +455,130 @@ describe('createArmyUnit', () => {
     const before = JSON.stringify(catalogue);
     createArmyUnit(catalogue, ['x'], 2);
     expect(JSON.stringify(catalogue)).toBe(before);
+  });
+});
+
+describe('composition bounds with limit modifiers (task 6.9b)', () => {
+  const sternguardSheet = (spaceMarines as unknown as Unit[]).find(
+    (u) => u.id === 'sternguard-veteran-squad'
+  ) as Unit;
+  const scoutSheet = (spaceMarines as unknown as Unit[]).find(
+    (u) => u.id === 'scout-squad'
+  ) as Unit;
+  const SPECIAL = 'sternguard-veteran-w-special-weapon';
+  const BOLT = 'sternguard-veteran-w-bolt-rifle';
+  const sgt = 'sternguard-veteran-sergeant';
+  const COMBI = 'sternguard-veteran-w-combi-weapon';
+
+  /** The squad at `models` models with `specials` special weapon veterans. */
+  const squadOf = (models: number, specials: number, extra: Partial<Unit> = {}): Unit => ({
+    ...sternguardSheet,
+    composition: {
+      [sgt]: 1,
+      [BOLT]: models - 1 - specials,
+      [SPECIAL]: specials,
+      [COMBI]: 0,
+    },
+    ...extra,
+  });
+  const special = (unit: Unit): ModelGroup => unit.modelGroups![SPECIAL];
+  const boundsAt = (models: number, specials = 1) => {
+    const unit = squadOf(models, specials);
+    return getModelGroupBounds(unit, special(unit), unit.composition!);
+  };
+
+  it('reads the special weapon veteran maximum as 1 at 9 models, 2 at exactly 10, 1 at 11', () => {
+    expect(boundsAt(9).max).toBe(1);
+    expect(boundsAt(10).max).toBe(2);
+    expect(boundsAt(11).max).toBe(1);
+    expect(boundsAt(10).min).toBe(0);
+  });
+
+  it('reads the raw bounds for a group without modifiers', () => {
+    const unit = squadOf(10, 1);
+    expect(getModelGroupBounds(unit, unit.modelGroups![BOLT], unit.composition!)).toEqual({
+      min: 0,
+      max: 9,
+    });
+  });
+
+  it('allows a second special weapon veteran when the click reaches 10 models', () => {
+    const nine = squadOf(9, 1);
+    const next = applyModelGroupDelta(nine, special(nine), 1);
+    expect(next[SPECIAL]).toBe(2);
+    expect(Object.values(next).reduce((a, b) => a + b, 0)).toBe(10);
+  });
+
+  it('refuses the second special weapon veteran at 6 models (the maximum stays 1)', () => {
+    const six = squadOf(6, 1);
+    expect(applyModelGroupDelta(six, special(six), 1)[SPECIAL]).toBe(1);
+  });
+
+  it('refuses it at the ceiling, where the total of 10 is already reached', () => {
+    const ten = squadOf(10, 1);
+    expect(applyModelGroupDelta(ten, special(ten), 1)[SPECIAL]).toBe(1);
+  });
+
+  it('keeps two special weapon veterans when another group drops the squad to 9, and lets them be removed', () => {
+    const ten = squadOf(10, 2);
+    const nine = applyModelGroupDelta(ten, ten.modelGroups![BOLT], -1);
+    expect(nine[SPECIAL]).toBe(2);
+    expect(nine[BOLT]).toBe(6);
+    const stored = { ...ten, composition: nine };
+    expect(applyModelGroupDelta(stored, special(stored), 1)[SPECIAL]).toBe(2); // not above the limit
+    expect(applyModelGroupDelta(stored, special(stored), -1)[SPECIAL]).toBe(1); // coming back is allowed
+  });
+
+  it('does not clamp the second special weapon veteran away at load, at 10 models or at 9', () => {
+    expect(
+      normalizeModelGroupComposition(squadOf(10, 2), squadOf(10, 2).composition)[SPECIAL]
+    ).toBe(2);
+    expect(normalizeModelGroupComposition(squadOf(9, 2), squadOf(9, 2).composition)[SPECIAL]).toBe(
+      2
+    );
+    expect(
+      normalizeModelGroupComposition(squadOf(10, 2), {
+        ...squadOf(10, 2).composition,
+        [SPECIAL]: 40,
+      })[SPECIAL]
+    ).toBe(2);
+  });
+
+  it('uses the effective minimum: Scout Squad boltgun scouts may go to 0', () => {
+    const base = normalizeModelGroupComposition(scoutSheet, undefined);
+    const scouts = { ...scoutSheet, composition: { ...base, 'scouts-w-astartes-shotgun': 4 } };
+    const boltguns = scouts.modelGroups!['scouts-w-boltgun'];
+    expect(getModelGroupBounds(scouts, boltguns, scouts.composition).min).toBe(0);
+    expect(applyModelGroupDelta(scouts, boltguns, -1)['scouts-w-boltgun']).toBe(3);
+    // The unit floor still holds: the squad is never below its smallest tier (5 models).
+    const floor = { ...scoutSheet, composition: { ...base, 'scouts-w-boltgun': 4 } };
+    expect(
+      applyModelGroupDelta(floor, floor.modelGroups!['scouts-w-boltgun'], -1)['scouts-w-boltgun']
+    ).toBe(4);
+  });
+
+  it('keeps a unit without modifiers exactly as before: counters stop at min and max', () => {
+    const unit = squad();
+    expect(
+      applyModelGroupDelta(
+        { ...unit, composition: { boss: 1, grunt: 9 } },
+        unit.modelGroups!.grunt,
+        1
+      ).grunt
+    ).toBe(9);
+    expect(
+      applyModelGroupDelta(
+        { ...unit, composition: { boss: 1, grunt: 4 } },
+        unit.modelGroups!.grunt,
+        -1
+      ).grunt
+    ).toBe(4);
+  });
+
+  it('prices by pointTiers only, whatever the effective bounds', () => {
+    const ten = squadOf(10, 2);
+    expect(resolveModelGroupPoints(ten, ten.composition!)).toBe(200);
+    expect(resolveModelGroupPoints(squadOf(9, 2), squadOf(9, 2).composition!)).toBe(200);
+    expect(resolveModelGroupPoints(squadOf(5, 0), squadOf(5, 0).composition!)).toBe(100);
   });
 });

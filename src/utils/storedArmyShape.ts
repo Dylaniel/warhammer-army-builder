@@ -50,6 +50,36 @@ const isUsableId = (value: unknown): value is string =>
 export const isValidQuantity = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 1;
 
+/**
+ * A stored `wargear` read from untrusted text (task 6.9b): per ModelGroup id, per option id, a
+ * whole number of at least 1. Kept as it is when well formed. A count that is not (negative,
+ * fractional, NaN, not a number, above the safe-integer range), an inner value that is not a
+ * record and the key `__proto__` (it can't be stored as a key on a plain object) are dropped and
+ * counted in `dropped`. A count of 0 is the same as absent: dropped silently, as are the empty
+ * records it leaves. Used by `sanitizeStoredUnit` and `toStoredUnit`, so what is stored and what
+ * is read back follow one rule. `wargear` is undefined when nothing is left.
+ */
+export const sanitizeWargear = (
+  value: unknown
+): { wargear: Record<string, Record<string, number>> | undefined; dropped: number } => {
+  if (!isRecord(value)) return { wargear: undefined, dropped: value === undefined ? 0 : 1 };
+  const wargear: Record<string, Record<string, number>> = {};
+  let dropped = 0;
+  for (const [groupId, counts] of Object.entries(value)) {
+    if (groupId === '__proto__' || !isRecord(counts)) {
+      dropped += 1;
+      continue;
+    }
+    const kept: Record<string, number> = {};
+    for (const [optionId, count] of Object.entries(counts)) {
+      if (optionId !== '__proto__' && isValidQuantity(count)) kept[optionId] = count;
+      else if (count !== 0) dropped += 1;
+    }
+    if (Object.keys(kept).length > 0) wargear[groupId] = kept;
+  }
+  return { wargear: Object.keys(wargear).length > 0 ? wargear : undefined, dropped };
+};
+
 /** The fields a stored unit may have; anything else is unknown. */
 const STORED_UNIT_FIELDS: readonly string[] = [
   'instanceId',
@@ -58,6 +88,7 @@ const STORED_UNIT_FIELDS: readonly string[] = [
   'name',
   'composition',
   'selectedOptions',
+  'wargear',
   'quantity',
   'isWarlord',
 ];
@@ -80,7 +111,7 @@ export const KNOWN_ARMY_FIELDS: readonly string[] = [
  * blank one into a guess, so a stub keeping it could not give its stored record back byte for byte.
  *
  * Optional fields are checked and canonicalised: `composition` keeps its finite non-negative
- * counts, `selectedOptions` its strings, `quantity` only when a whole number above 1
+ * counts, `selectedOptions` its strings, `wargear` its whole-number counts (`sanitizeWargear`), `quantity` only when a whole number above 1
  * (`isValidQuantity`), `isWarlord` only when true. A bad optional field is dropped and counted as
  * lossy; `quantity: 1` and `isWarlord: false` are the same as absent and change nothing.
  *
@@ -147,6 +178,17 @@ export const sanitizeStoredUnit = (value: unknown, ctx: ShapeContext): StoredUni
         );
       }
       unit.selectedOptions = options;
+    }
+  }
+
+  if (value.wargear !== undefined) {
+    if (!isRecord(value.wargear)) {
+      noteLoss(ctx, `${label}: wargear was not a record and was dropped.`);
+    } else {
+      const read = sanitizeWargear(value.wargear);
+      if (read.dropped > 0)
+        noteLoss(ctx, `${label}: dropped ${read.dropped} invalid wargear count(s).`);
+      if (read.wargear !== undefined) unit.wargear = read.wargear;
     }
   }
 
@@ -297,7 +339,10 @@ export const readStoredEnvelope = (
   return { status: 'ok', ...sanitizeStoredArmies(parsed.armies, assignIds) };
 };
 
-/** Parses envelope text into a result. Never throws. Per-version steps for lower versions: none yet. */
+/**
+ * Parses envelope text into a result. Never throws. Per-version steps for lower versions: version 2
+ * to 3 (task 6.9b) is a no-op, since `wargear` is optional: a version 2 file simply has none.
+ */
 export const parseStoredEnvelope = (raw: string, assignIds?: AssignIds): StoredEnvelopeResult => {
   let parsed: unknown;
   try {

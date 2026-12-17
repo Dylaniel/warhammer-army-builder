@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ModelGroup, Unit } from '../types/army';
-import { getSafeUnitPoints } from '../utils/unitUtils';
+import { getModelGroupCounterState, getSafeUnitPoints } from '../utils/unitUtils';
 import ModelGroupCounter from './ModelGroupCounter';
 
 interface UnitCompositionSectionProps {
@@ -8,8 +8,6 @@ interface UnitCompositionSectionProps {
   modelGroups: Record<string, ModelGroup> | null;
   modelGroupComposition: Record<string, number>;
   legacyComposition: Record<string, number>;
-  atUnitCeiling: boolean;
-  atUnitFloor: boolean;
   onModelGroupChange: (group: ModelGroup, delta: number) => void;
   onCompositionChange: (profileName: string, delta: number, min: number, max: number) => void;
   onLegacyQuantityChange: (delta: number) => void;
@@ -20,8 +18,6 @@ export default function UnitCompositionSection({
   modelGroups,
   modelGroupComposition,
   legacyComposition,
-  atUnitCeiling,
-  atUnitFloor,
   onModelGroupChange,
   onCompositionChange,
   onLegacyQuantityChange,
@@ -46,8 +42,7 @@ export default function UnitCompositionSection({
                   key={group.id}
                   group={group}
                   current={modelGroupComposition[group.id] ?? group.minQuantity}
-                  atUnitCeiling={atUnitCeiling}
-                  atUnitFloor={atUnitFloor}
+                  state={getModelGroupCounterState(unit, group)}
                   onChange={(delta) => onModelGroupChange(group, delta)}
                 />
               ))}

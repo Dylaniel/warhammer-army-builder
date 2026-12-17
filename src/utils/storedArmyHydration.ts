@@ -3,7 +3,7 @@ import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { CATEGORIES, ensureUniqueUnitIds } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
 import { isKnownRoster, loadRoster } from './rosterLoader';
-import { KNOWN_ARMY_FIELDS, isValidQuantity } from './storedArmyShape';
+import { KNOWN_ARMY_FIELDS, isValidQuantity, sanitizeWargear } from './storedArmyShape';
 import { getRosterName } from './subFactions';
 import { normalizeStoredUnit } from './unitNormalize';
 import { compositionsMatch, stripUniqueSuffix } from './unitUtils';
@@ -43,6 +43,9 @@ const buildStoredUnit = (unit: Unit, datasheetId: string, roster: string): Store
       (id: unknown): id is string => typeof id === 'string'
     );
   }
+  // Same rule as `sanitizeStoredUnit`: wargear it would drop is not stored (task 6.9b).
+  const wargear = sanitizeWargear(unit.wargear).wargear;
+  if (wargear !== undefined) stored.wargear = wargear;
   // Same rule as `sanitizeStoredUnit`: a quantity it would drop is not stored (it reads as 1).
   if (isValidQuantity(unit.quantity) && unit.quantity !== 1) stored.quantity = unit.quantity;
   if (unit.isWarlord === true) stored.isWarlord = true;
@@ -60,7 +63,7 @@ const datasheetIdOf = (unit: Unit): string =>
  * from the unit. A unit saved before 6.19a lacks them, so the datasheet id falls back to the
  * instance id without its suffix and the roster to the unit's `faction` (`legacyArmyToStored`
  * applies the fuller rule for those). `composition` and `selectedOptions` are kept as they are,
- * `quantity` only when it is not 1 and `isWarlord` only when true. Nothing derived is stored: no
+ * `wargear` as `sanitizeWargear` reads it (task 6.9b), `quantity` only when it is not 1 and `isWarlord` only when true. Nothing derived is stored: no
  * price and no datasheet content. A `missingDatasheet` stand-in gives back the record it was
  * made from.
  */
@@ -174,6 +177,7 @@ const buildStub = (stored: StoredUnit, category: UnitCategory): Unit => {
   };
   if (stored.composition !== undefined) stub.composition = { ...stored.composition };
   if (stored.selectedOptions !== undefined) stub.selectedOptions = [...stored.selectedOptions];
+  if (stored.wargear !== undefined) stub.wargear = structuredClone(stored.wargear);
   if (stored.quantity !== undefined) stub.quantity = stored.quantity;
   if (stored.isWarlord === true) stub.isWarlord = true;
   return stub;
@@ -196,6 +200,7 @@ const applyStoredState = (stored: StoredUnit, sheet: Unit): Unit => {
   const unit: Unit = { ...sheet };
   delete unit.composition;
   delete unit.selectedOptions;
+  delete unit.wargear;
   delete unit.totalPoints;
   delete unit.quantity;
   delete unit.isWarlord;
@@ -210,6 +215,24 @@ const applyStoredState = (stored: StoredUnit, sheet: Unit): Unit => {
       (Array.isArray(sheet.options) ? sheet.options : []).map((o) => o.id)
     );
     unit.selectedOptions = stored.selectedOptions.filter((id: string) => known.has(id));
+  }
+  if (stored.wargear !== undefined) {
+    // A pick for a model group or option the datasheet no longer has goes back to the default
+    // (or to unpicked); counts above the current limits are kept and warned about, not clamped.
+    const kept: Record<string, Record<string, number>> = {};
+    Object.entries(stored.wargear).forEach(([groupId, counts]) => {
+      const group = Object.prototype.hasOwnProperty.call(sheet.modelGroups ?? {}, groupId)
+        ? sheet.modelGroups?.[groupId]
+        : undefined;
+      if (group === undefined || !Array.isArray(group.availableOptions)) return;
+      const known = new Set<string>(group.availableOptions.map((o) => o.id));
+      const present: Record<string, number> = {};
+      Object.entries(counts).forEach(([optionId, count]) => {
+        if (known.has(optionId)) present[optionId] = count;
+      });
+      if (Object.keys(present).length > 0) kept[groupId] = present;
+    });
+    if (Object.keys(kept).length > 0) unit.wargear = kept;
   }
   unit.quantity = stored.quantity ?? 1;
   if (stored.isWarlord === true) unit.isWarlord = true;
@@ -402,6 +425,8 @@ export type ChoiceLossKind =
   | 'roster-unavailable'
   | 'model-counts'
   | 'options'
+  /** A wargear pick whose model group or option the datasheet no longer has. */
+  | 'wargear'
   | 'warlord'
   /** The unit has no counterpart in the hydrated army. */
   | 'unit-lost';
@@ -431,6 +456,23 @@ const legacyOptionName = (legacy: Unit, id: string): string => {
     ? options.find((option: unknown) => isRecord(option) && option.id === id)
     : undefined;
   return isRecord(found) && typeof found.name === 'string' ? found.name : id;
+};
+
+/** How many (model group, option) picks `before` has that `after` lacks (counts are not compared). */
+const countLostWargear = (before: unknown, after: unknown): number => {
+  if (!isRecord(before)) return 0;
+  let lost = 0;
+  Object.entries(before).forEach(([groupId, counts]) => {
+    if (!isRecord(counts)) return;
+    const kept: unknown = isRecord(after)
+      ? Object.getOwnPropertyDescriptor(after, groupId)?.value
+      : undefined;
+    Object.keys(counts).forEach((optionId: string) => {
+      const found = isRecord(kept) && Object.prototype.hasOwnProperty.call(kept, optionId);
+      if (!found) lost += 1;
+    });
+  });
+  return lost;
 };
 
 /** Compares one legacy unit with its hydrated counterpart. Prices are not choices and are not compared. */
@@ -470,6 +512,15 @@ const compareUnitChoices = (
     .filter((id: unknown): id is string => typeof id === 'string' && !kept.has(id))
     .map((id: string) => legacyOptionName(legacy, id));
   if (gone.length > 0) losses.push(loss('options', `no longer available: ${gone.join(', ')}`));
+  const goneWargear: number = countLostWargear(legacy.wargear, hydrated.wargear);
+  if (goneWargear > 0) {
+    losses.push(
+      loss(
+        'wargear',
+        `${goneWargear} wargear ${goneWargear === 1 ? 'choice is' : 'choices are'} no longer available and went back to the default`
+      )
+    );
+  }
   if (legacy.isWarlord === true && hydrated.isWarlord !== true) {
     losses.push(loss('warlord', 'it is no longer the Warlord'));
   }
