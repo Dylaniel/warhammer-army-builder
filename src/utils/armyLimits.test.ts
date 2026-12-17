@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import type { Army, Unit } from '../types/army';
 import {
+  ARMY_LIMIT_MESSAGE,
   ARMY_POINTS_CEILING,
+  MAX_ARMIES,
+  isArmyListFull,
   getArmyTotalPoints,
   getCeilingGrowthError,
   getPointsLimitError,
@@ -130,5 +133,19 @@ describe('keepWithinCeiling', () => {
     const same = army(4500);
     expect(keepWithinCeiling(prev, same)).toBe(same);
     expect(keepWithinCeiling(prev, army(4500, 1))).toBe(prev);
+  });
+});
+
+describe('isArmyListFull', () => {
+  it('is false below the maximum and true at and above it', () => {
+    expect(MAX_ARMIES).toBe(10);
+    expect(isArmyListFull(0)).toBe(false);
+    expect(isArmyListFull(MAX_ARMIES - 1)).toBe(false);
+    expect(isArmyListFull(MAX_ARMIES)).toBe(true);
+    expect(isArmyListFull(MAX_ARMIES + 1)).toBe(true);
+  });
+
+  it('has a message that starts with the wording the Create button uses', () => {
+    expect(ARMY_LIMIT_MESSAGE).toMatch(/^Army limit reached \(10\)/);
   });
 });

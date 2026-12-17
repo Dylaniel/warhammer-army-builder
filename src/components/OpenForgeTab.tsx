@@ -10,6 +10,7 @@ import EditArmyModal from './EditArmyModal';
 import DismissibleNotice from './DismissibleNotice';
 import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
+import { MAX_ARMIES } from '../utils/armyLimits';
 
 interface OpenForgeTabProps {
   armies: Army[];
@@ -101,7 +102,6 @@ export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenFo
     notice: editNotice,
     setNotice: setEditNotice,
   } = useArmyViewState(armies, replaceToken);
-  const MAX_ARMIES = 10;
 
   const handleCreateArmy = (formData: {
     armyName: string;
@@ -178,6 +178,7 @@ export default function OpenForgeTab({ armies, setArmies, replaceToken }: OpenFo
         <NewArmyModal
           isOpen={true}
           onClose={() => setIsModalOpen(false)}
+          armyCount={armies.length}
           onSubmit={handleCreateArmy}
         />
       )}
