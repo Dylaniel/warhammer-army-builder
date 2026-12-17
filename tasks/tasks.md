@@ -73,7 +73,8 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Waiting on the owner
 
-- Nothing at the moment. 6.11c ends with options for the owner to choose from.
+- **6.9c leave-outs (reported 2026-12-16, not blocking):** some BSData wargear modifiers can't be evaluated from a unit's own state, so 6.9c leaves them out and counts them in the parser report: army-level conditions (detachment, Warlord, other units; 80 modifiers, 177 units), Legends identity checks (8, 18 units), limits on loadout entries the parser doesn't emit as options (58, 31 units), unit-size pools (17, 18 units) and a few one-offs. Details: `tasks/designs/6.9c-wargear-limit-modifiers.md` §6 and §9. The owner may ask for any of them to become its own task.
+- 6.11c ends with options for the owner to choose from.
 
 ---
 
