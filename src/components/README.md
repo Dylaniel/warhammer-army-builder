@@ -61,14 +61,14 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Army | `DownloadArmyButton` | Download JSON button | `ExportArmyControl` |
 | Army | `WarlordWarningBanner` | advisory when no Warlord is set | `ArmyDetailTab` |
 | Army | `CategorySection` | one category: its units, the add button, the picker | `ArmyDetailTab` |
-| Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu; a `missingDatasheet` stub shows a "datasheet unavailable; not counted in points" badge | `CategorySection` |
+| Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu; a `missingDatasheet` stub shows a "datasheet unavailable; not counted in points" badge; a unit with warnings (`getUnitWarnings`) shows an amber "N things to check" badge, the sentences in its `title` | `CategorySection` |
 | Army | `AvailableUnitRow` | a pickable unit with price and Add | `CategorySection` |
 | Unit | `UnitDetailTab` | the unit screen, composition handlers; a stub shows a message instead | `ArmyDetailTab` |
 | Unit | `UnitStatsCard` | name, stats, weapons | `UnitDetailTab` |
 | Unit | `StatGrid` | six-stat grid | `UnitStatsCard` |
 | Unit | `UnitCompositionSection` | accordion of model counters | `UnitDetailTab` |
-| Unit | `ModelGroupCounter` | one group's [-] count [+] | `UnitCompositionSection` |
-| Unit | `UnitWargearSection` | wargear accordion (placeholder text) | `UnitDetailTab` |
+| Unit | `ModelGroupCounter` | one group's [-] count [+], limits and buttons from `getModelGroupCounterState` | `UnitCompositionSection` |
+| Unit | `UnitWargearSection` | wargear accordion: the unit's warnings, then per model group (`WargearModelGroupBlock`: Default Wargear line, then `WargearGroupBlock` per choice group: radio/checkbox rows for a pick-one group on one model, a counter per option otherwise); renders nothing when there is nothing to choose or warn about. All data from `getUnitWargearView` / `getUnitWarnings` | `UnitDetailTab` |
 | Unit | `UnitAbilitiesSection` | abilities accordion | `UnitDetailTab` |
 | Battle | `BattleModeTab` | rules grouped by phase; also exports `useBattleModeRules` | `ArmyDetailTab` |
 
@@ -97,7 +97,7 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 - **Inline errors:** `role="alert"` text under the form: `ImportArmyPanel` (`importError`), `NewArmyModal` (`formError`: points and the army limit), `EditArmyModal` (`error`), `DownloadArmyButton`. A change refused by the army points ceiling uses `CeilingAlert` (`ArmyDetailTab`, `ceilingError`); the check is `getCeilingGrowthError` in `armyLimits.ts`.
 - **Dismissible notice:** `DismissibleNotice` with `message` and `onDismiss`. Used by `ArmiesNotices` for every notice about saved armies, including the view-state one (state in `OpenForgeApp`).
 - **⋮ menu:** `ArmyUnitRow`. A button calls `e.stopPropagation()` so the row doesn't open. While open, a `fixed inset-0` overlay closes it, also with `stopPropagation()`. The open id lives in `ArmyDetailTab` (`openMenuId`), so only one menu is open.
-- **Floor and ceiling counters:** `ModelGroupCounter` disables [-] at the group min or `atUnitFloor`, and [+] at the group max or `atUnitCeiling`. `UnitDetailTab` computes the unit-wide flags.
+- **Counters:** `ModelGroupCounter` takes its min, max and button state from `getModelGroupCounterState(unit, group)`, which asks `applyModelGroupDelta` whether the click would change anything (effective group limits, the unit ceiling and floor), so a button and its click never disagree. Wargear counters and rows work the same way: `WargearGroupBlock` renders what `getWargearView` says (`canAdd`, `canRemove`), and `UnitDetailTab` sends a click to `applyWargearChange`. Warnings never block; they show in the wargear section and as the amber badge on `ArmyUnitRow` (`getUnitWarnings`).
 - **Import file picker:** `ImportFileControl` checks size, reads the file and calls `onText`, which fills the paste box (`importText`) so the user can review it. It never imports by itself.
 - **Import button:** `ImportArmyPanel` awaits `importArmy` (async: it loads the faction data). The button is disabled and reads "Importing…" while it runs; a result that arrives after the modal was closed is ignored, so Cancel creates nothing. `importArmy` never rejects (the try/catch is a last resort), and its `warning` is shown with `window.alert` before the army is created.
 - **Download button:** `DownloadArmyButton` (Blob and temporary link). Shows a self-clearing `role="alert"` error on failure. `ExportArmyControl` is the clipboard path.
