@@ -123,16 +123,16 @@ git add .
 git commit -m "stuff"
 ```
 
-### What needs a pull request
+### What needs a task branch
 
 | Change | Route |
 |---|---|
 | Docs only: `.md` files (`AGENTS.md`, `tasks.md`, the archive, READMEs, folder `CLAUDE.md` files, `.claude/rules/`), and agent or skill markdown under `.claude/` with no scripts | Commit directly to `main`; no PR |
 | Anything touching code, data, scripts, dependencies or config (`src/` apart from its `.md` files, `src/data/`, `scripts/`, scripts under `.claude/`, `package.json` and lockfile, `tsconfig.json`, `.gitattributes`, lint or build config), including moving, renaming or deleting such files: a move can change what the build compiles | A sub-agent implements it on a task branch, and it merges through the review gate in `ORCHESTRATOR.md` §7 |
 
-- **The orchestrator plans and coordinates; it does not implement.** It never authors code changes or opens pull requests as part of its own work.
+- **The orchestrator plans and coordinates; it does not implement.** It never authors code changes as part of its own work.
 - **Case-by-case exception:** the owner may tell the orchestrator in chat to make a specific small change itself instead of spawning a sub-agent. That permission covers only the change named, does not carry over to later changes, and the change still follows the routing in the table above.
-- **Until PR enforcement is set up** (task 7.2: branch protection), code changes still go through a task branch and the review gate (`ORCHESTRATOR.md` §7), and the orchestrator merges locally once the gate passes.
+- **No pull requests or branch protection** (owner decision 2026-12-16; task 7.2 dropped). Code changes go through a task branch and the review gate (`ORCHESTRATOR.md` §7), and the orchestrator merges locally and pushes once the gate passes. The GitHub CLI isn't needed.
 
 ---
 

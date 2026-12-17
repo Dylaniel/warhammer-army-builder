@@ -32,6 +32,16 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **A stored unit is identified by its datasheet id and keeps its name.** The id, the name in a fixed form such as `intercessor-squad`, is the key: names alone aren't unique (Space Wolves has two datasheets called "Wolf Guard Headtakers"). The name stays as the readable label, and to re-find a unit if a parser change alters its id. Prices are never stored; they come from the data. *(2026-12-14, from 6.19)*
 - **Unit tests use Vitest.** *(2026-12-14, from 6.19; task 7.11)*
 - **Every task that introduces or changes logic ships tests for it** (pure functions in `src/utils/`, parser and import logic, points maths), next to the code. A change without them doesn't pass review. UI-only and docs-only changes are exempt. *(2026-12-15; set up by 7.11)*
+- **Duplicate datasheets stay for now.** Space Wolves keeps both "Wolf Guard Headtakers" datasheets, as BSData has them; 6.11c looks for a friendlier way to show one. *(2026-12-16, from 6.11b)*
+- **A required wargear choice with no default stays unpicked**, with a warning on the unit that never blocks anything (Battle Sisters Squad's weapon is one). A chosen option that later disappears from the data also goes back to unpicked. *(2026-12-16, from 6.9b)*
+- **Wargear limits BSData expresses as modifiers come into the data** (e.g. a second special weapon at 10 models, an option lost once another is taken), and the wargear counters respect them like any other limit. This is 6.9c, done before the 6.9b UI. *(2026-12-16)*
+- **Notices stay until dismissed**, never expiring, and each shows only on the app tab it concerns, not on every tab. *(2026-12-16, from 6.18)*
+- **Backups of unreadable saves get a Backups section on the Profile tab**: download or delete each one. Never pruned automatically. *(2026-12-16, from 6.18)*
+
+### Process decisions
+
+- **No pull requests or branch protection.** Code goes through a task branch and the review gate, and the orchestrator merges locally and pushes. Task 7.2 is dropped and the GitHub CLI isn't needed. *(2026-12-16)*
+- **Each batch ends with the orchestrator's proposal for the next batch**, plus an assessment of how much open work is left and whether the list is running out, for the owner to approve. *(2026-12-16)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -53,19 +63,17 @@ Context that shapes decisions but isn't a task. Keep it current.
 - **The GitHub repository is public** (`Dylaniel/warhammer-army-builder`). Anything committed, including these docs, is world-readable.
 - **Licensed under GPLv3 or later** (owner's choice, 2026-12-13; full text in `LICENSE`, notice in `README.md`). Anyone may reuse and modify the code, but anything they distribute from it must also be GPL. Because the app runs entirely in the browser, its code is distributed to every user, so the share-alike terms apply without needing the AGPL. The licence covers only the project's own code, never Games Workshop material or BSData-derived data.
 - **The app ships Games Workshop rules text and BSData-derived datasheets.** That content is Games Workshop's intellectual property. Weigh this before promoting the app publicly or monetising it.
-- **Not yet deployed.** Vercel isn't connected. The app is static, with no backend or environment variables, so it needs no special configuration when it is. Vercel's free Hobby plan is for non-commercial use only.
+- **Not yet deployed.** Vercel isn't connected (low priority, owner 2026-12-16). The app is static, with no backend or environment variables, so it needs no special configuration when it is. Vercel's free Hobby plan is for non-commercial use only.
 - **10th edition data is final.** The game has moved to 11th edition, so 10th-edition points and stats no longer change upstream. Supporting 11th is a Parking Lot item.
 - **No accounts or server.** Armies live in each user's browser `localStorage`; moving between devices relies on 6.7's import and export.
 
 ## Order of work (owner-approved 2026-12-15)
 
-~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside; then batch 4: 6.18 and the 6.9b UI. From 7.11 on, each task's brief includes its tests.
+~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): 6.18 and 6.9c in parallel (different files), then the 6.9b UI on 6.9c's data; 6.11c (read-only investigation) fits in anywhere. Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
 
 ## Waiting on the owner
 
-- **Install the GitHub CLI and sign in:** unblocks PR enforcement (7.2).
-- **Connect Vercel** when ready to deploy.
-- **Space Wolves "Wolf Guard Headtakers" twice** (from 6.11b, 2026-12-15): BSData has two separate datasheets, identical in our data apart from the id; the root link to the second carries the comment "Crusade variant". Both are kept for now. Keep both (recommended: it matches BSData), or have the parser skip root links commented "Crusade variant" (it may hide other Crusade-only entries, so it needs a check across all factions first).
+- Nothing at the moment. 6.11c ends with options for the owner to choose from.
 
 ---
 
@@ -79,21 +87,32 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 > List sharing and JSON ecosystem integration.
 
-- [ ] **6.9b Per-Model Wargear — UI** *(6.9a merged 2026-12-15)*
+- [ ] **6.11c Duplicate datasheets shown once (investigation)** *(owner, 2026-12-16; small and read-only: no code until the owner chooses)*
+  - Space Wolves has two "Wolf Guard Headtakers" datasheets, identical in our data apart from the id (BSData's root link to the second is commented "Crusade variant"). Both stay for now. Find friendlier ways to offer one, e.g. the parser drops a datasheet identical to another, or the picker lists identical datasheets once, and check all factions for other identical pairs.
+  - Saved armies reference a datasheet by id, so every option must keep armies that hold a removed id loading (hydration re-links by name only when exactly one datasheet has that name). Report the options and a recommendation to the owner.
+
+- [ ] **6.9c Wargear limits from BSData modifiers (parser)** *(owner decision 2026-12-16; High tier: parser and data regeneration; before the 6.9b UI)*
+  - BSData expresses some wargear limits as modifiers that our data drops: Sternguard Veteran Squad's second Special Weapon veteran at 10 models, and its sergeant losing the melee option once a combi-weapon is taken. Carry them into `factions-v3` so the 6.9b counters can respect them.
+  - First a read-only survey of every modifier on wargear and model-group entries across all factions (kinds, counts, examples) and a proposed data shape; then the parser change and regeneration, with tests and the data-audit checks. If a kind proves impractical to carry, report it to the owner before leaving it out.
+  - Data only: limits come from the data and are never stored, so no stored-army change.
+
+- [ ] **6.9b Per-Model Wargear — UI** *(6.9a merged 2026-12-15; builds on 6.9c's data)*
+  - **Owner inspection (2026-12-16):** no mock-up before building. When it's done, send the owner screenshots of the wargear section for Sternguard Veteran Squad and Battle Sisters Squad (weapon unpicked and picked), in light and dark, with SendUserFile, so they can inspect it without running the app.
+  - **No default:** a required choice with no default (Battle Sisters Squad's weapon) stays unpicked, with a non-blocking warning on the unit (Decisions).
   - **Parser fixes done** (merged `1046037`, 2026-12-16): helpers in `scripts/bsdata/` with tests; capped groups follow group links (Battle Sisters Squad "Weapon" now lists its 6 real weapons; min 1, no default, so the UI must make the user pick); case-insensitive default match (4 groups); optional additions have bare ids (373 ids, 272 units). Review APPROVE, data QA PASS. Left to the UI: the 21 groups with `min` > 1 and one default, which the UI fills with copies of the default (no new data field). Choice-group option ids keep the `<group>-<choice>` form by design.
   - Also: store each unit's wargear selections. Since 6.19 armies are stored and exported as references, so this means adding `wargear` (counts per model group and option) to `StoredUnit` in `src/types/storedArmy.ts`, `sanitizeStoredUnit`, `toStoredUnit` and `hydrateUnit`, and bumping `ARMIES_SCHEMA_VERSION` to 3 with a no-op step for 2, so an older build blocks instead of dropping selections. Import shares that shape; 6.9a's datasheet fields come from data. Selections the data no longer has reset to the default (owner decision). See `tasks/designs/6.19-stored-army-references.md`, the paragraph on 6.9b.
   - Reference behaviour, from the official GW app (owner-supplied screenshots): wargear is shown **per model group**, and the widget shape follows the group's size — **checkboxes when the group is a single model** (e.g. Infernus Sergeant), **counters when it has several** (e.g. "Bolt pistol ×4" across 4 Infernus Marines). A "Default Wargear" heading separates the carried loadout from any swaps.
   - Owner's stated concern is clutter — repeating identical rows across five model groups. Mitigations to apply: render nothing for groups with no options; keep the loadout inside the existing collapsed "Wargear Options" accordion rather than expanding every group; surface swap options only where they exist.
   - **DECIDED (2026-08-05): use counters, not per-model checklists.** Owner confirmed after reviewing Sternguard Veteran Squad, which has genuinely complex options ("Any number of models can each have their Sternguard bolt rifle replaced with 1 combi-weapon"; "For every 5 models in this unit, 1 Sternguard bolt rifle can be replaced with one of the following"). A counter per option scales to those "any number" / "1 per 5 models" rules and stays compact; a checklist repeated per model would not. Keep checkboxes only where the group is a single model (the Sergeant), matching the official app.
   - Note the earlier Infernus Squad screenshots were a unit with **no** real options — its three entries are simply its full fixed loadout. Sternguard is the correct reference for what the UI must handle.
-  - **From 6.9a QA (read before designing):** choose the widget per wargear group, not per model count: 80 single-model groups are "pick N" choices (Wraithknight secondary weapons 0–2, Telemon arms 2–2) that need a counter even though the model group is one model; only 9 have every option capped at 1. Sternguard's real choices are mostly *model-group quantities* (Bolt Rifle vs Combi-weapon veterans, 0–9 each, plus a 0–1 Special Weapon veteran), so the "counter per option" the owner chose maps onto those model-group counts; nothing in the data ties them to the 5–10 unit size except `pointTiers`, so the UI must keep the total. The data doesn't express BSData modifiers: the second Special Weapon veteran at 10 models, the sergeant losing the melee option once a combi-weapon is chosen. Wargear selections must be stored per unit (see the bullet above).
+  - **From 6.9a QA (read before designing):** choose the widget per wargear group, not per model count: 80 single-model groups are "pick N" choices (Wraithknight secondary weapons 0–2, Telemon arms 2–2) that need a counter even though the model group is one model; only 9 have every option capped at 1. Sternguard's real choices are mostly *model-group quantities* (Bolt Rifle vs Combi-weapon veterans, 0–9 each, plus a 0–1 Special Weapon veteran), so the "counter per option" the owner chose maps onto those model-group counts; nothing in the data ties them to the 5–10 unit size except `pointTiers`, so the UI must keep the total. BSData modifiers (the second Special Weapon veteran at 10 models, the sergeant losing the melee option once a combi-weapon is chosen) come into the data with 6.9c, and the counters respect them. Wargear selections must be stored per unit (see the bullet above).
 
 - [ ] **6.18 Army list polish** *(minor; follow-ups from 6.16 review and QA)*
   - **Theme (from 7.10, 2026-12-16):** `ArmyHeaderCard.tsx` (~14) has `bg-gray-800 dark:bg-gray-800 bg-gray-100` and white text, so it stays dark in light mode; fix it as `ArmyCard` was. `Header.tsx` and the app shell pick classes with `useTheme()` because the `dark` class is set on `<html>` by an effect after first paint; setting it before paint (an init script in `layout.tsx`) would let them use `dark:` variants.
-  - Notices never expire: a stale "changed elsewhere" notice stays until dismissed.
+  - **Notices (owner decision 2026-12-16):** notices stay until dismissed, and each shows only on the app tab it concerns, not on every tab. Today the save, storage and load notices render in `OpenForgeApp` above whichever tab is open; they concern armies, so they belong on the Armies tab (`OpenForgeTab`) and stay there while the user visits other tabs.
   - **Import polish (from 6.19e QA, minor):** an import into a full list (10 armies, reachable from a second tab or a stale panel) shows the file's warning alert, then creates nothing with no error; show "Army limit reached" instead. The stub warning reads "kept as unavailable placeholder that count 0 points" (fix the article and verb agreement in `armyImport.ts` ~83/~88). The textarea and file picker stay editable while "Importing…".
   - **One notice for two closes (from 6.19b QA):** when the Edit modal is open inside the army view and that army changes in another tab, both close but only the view's notice shows. Cosmetic.
-  - Two app tabs loading the same unreadable value can each make an identical backup (a check-then-create race; harmless clutter). Backup keys are never pruned, and there's no way in the app to restore or delete one.
+  - Two app tabs loading the same unreadable value can each make an identical backup (a check-then-create race; harmless clutter). Backup keys are never pruned, and there's no way in the app to restore or delete one. **Owner decision (2026-12-16):** add a Backups section to the Profile tab listing each backup with Download and Delete; no automatic pruning. Backup keys are read and removed only through `storedArmies.ts` (persistence rules).
   - While saving is blocked (a backup couldn't be made), the list shows empty even though some stored armies were readable; showing them read-only would be clearer.
   - A unit with `id: ""` keeps it, on load and (since 6.15 keeps imported ids) on import, and then can't be opened: `ArmyDetailTab.tsx` treats `selectedUnitId` `""` as no selection. Re-id empty or whitespace ids in `ensureUniqueUnitIds`.
   - Hand-edited stored units can still crash the app after a safe load (6.15 QA): a point tier with `composition: null` or a non-array `pointTiers` crashes `getUnitModelCeiling` when the unit opens, and `modelGroups: {x: null}` crashes `normalizeModelGroupComposition` in the army list. Load keeps any unit with a string `id` and `name`; sanitise model groups and tiers on load the way import does.
@@ -104,10 +123,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 ## Phase 7 — Process & Infrastructure
 
-> From the agent-context and PR audit (2026-12). Code-side items follow the PR rules in AGENTS.md §5.
-
-- [ ] **7.2 PR enforcement on `main`** *(needs the owner: install the GitHub CLI and sign in)*
-  - Protect `main`: require a pull request, require the 7.1 check (`CI / check`), block force-pushes. Docs-only commits are exempt by policy, but GitHub can't exempt by file type, so the owner account keeps bypass and the code/docs split stays a convention. Required approvals stay off: every agent works under the owner's login (see `ORCHESTRATOR.md` §7).
+> From the agent-context and PR audit (2026-12). Code-side items follow the task-branch rules in AGENTS.md §5.
 
 - [ ] **7.9 Doc-check script for `orchestrator-doc-sync`** *(low priority; code, so implementer and review)*
   - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:

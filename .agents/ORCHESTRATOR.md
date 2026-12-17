@@ -217,7 +217,7 @@ If QA passes at any loop, the orchestrator merges the branch into `main` automat
 
 ## 7. Code Review Gate
 
-Every code change (see `AGENTS.md` §5, "What needs a pull request") is reviewed by an independent agent before it merges. Until PR enforcement exists (task 7.2), the gate applies to task branches in the same way. Procedure: `orchestrator-review-gate`.
+Every code change (see `AGENTS.md` §5, "What needs a task branch") is reviewed by an independent agent on its task branch before it merges. There are no pull requests or branch protection (owner decision 2026-12-16). Procedure: `orchestrator-review-gate`.
 
 ### When it applies
 
@@ -239,6 +239,6 @@ Every code change (see `AGENTS.md` §5, "What needs a pull request") is reviewed
 
 ### What happens next
 
-*   **APPROVE:** the change proceeds to QA (High tier) or to merge. The orchestrator merges only on an APPROVE with checks passing. This is enforced by convention: every agent works under the owner's login, and GitHub doesn't count an author's approval of their own pull request.
+*   **APPROVE:** the change proceeds to QA (High tier) or to merge. The orchestrator merges only on an APPROVE with checks passing. This is enforced by convention, not by GitHub: every agent works under the owner's login.
 *   **REQUEST_CHANGES:** a **fresh fix sub-agent** (not the author, not the reviewer) makes the changes, given the review artifact, the diff, the acceptance criteria and a scope note; then a **fresh reviewer** reviews again. Each task gets one review revision round, separate from QA's two-loop budget; a second REQUEST_CHANGES is treated as a BLOCK.
 *   **BLOCK:** the task stops. The orchestrator marks it blocked in `tasks.md`, writes its own assessment of the artifact, and either resolves it within its scope (re-scoping the brief, splitting the task, or commissioning one fresh re-review if the reviewer plainly misread the task) or escalates to the owner. Nothing merges over a BLOCK.
