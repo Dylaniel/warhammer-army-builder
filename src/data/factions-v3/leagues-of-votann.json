@@ -1453,7 +1453,21 @@
         ],
         "wargearNames": {
           "twin-concussion-gauntlets": "Twin concussion gauntlets"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "beserk-w-mole-grenade-launcher": {
         "id": "beserk-w-mole-grenade-launcher",
@@ -1588,7 +1602,21 @@
         "wargearNames": {
           "mole-grenade-launcher": "Mole grenade launcher",
           "heavy-plasma-axe": "Heavy plasma axe"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

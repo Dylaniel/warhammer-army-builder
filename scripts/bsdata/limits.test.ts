@@ -325,8 +325,8 @@ describe('attachLimits: error messages read as a cap', () => {
     expect(statOf(r.diagnostics.limits.carried, 'error message')).toBe(1);
   });
 
-  it('leaves a near miss alone: equalTo is not "more than K", and a lone test is not the pattern', () => {
-    const equal = run(addition(test('equalTo', 2, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model')), 'd701-0001', [{ groupId: 'trooper', nodeId: 'd701-0001', min: 1, max: 9 }]);
+  it('leaves a near miss alone: equalTo below the base max is a tier, and a lone test is not the pattern', () => {
+    const equal = run(addition(test('equalTo', 1, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model')), 'd701-0001', [{ groupId: 'trooper', nodeId: 'd701-0001', min: 1, max: 9 }]);
     expect(optionOf(equal)).toBeUndefined();
     expect(statOf(equal.diagnostics.limits.notCarried, 'tiered or nested condition')).toBe(1);
     const lone = run(addition(test('greaterThan', 1, 'unit', 'bb01-0001')), 'd701-0001', [{ groupId: 'trooper', nodeId: 'd701-0001', min: 1, max: 9 }]);
@@ -338,7 +338,7 @@ describe('attachLimits: error messages read as a cap', () => {
   const notCarried = (r: ReturnType<typeof run>, label: string): number => statOf(r.diagnostics.limits.notCarried, label);
 
   it('labels a per-N cap in a form it cannot express (tiered) apart from free text', () => {
-    const r = run(addition(test('equalTo', 2, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model')), 'd701-0001', SMALL);
+    const r = run(addition(test('equalTo', 1, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model')), 'd701-0001', SMALL);
     expect(notCarried(r, 'per-N-models cap not expressible: tiered or nested condition')).toBe(1);
     expect(notCarried(r, 'free text')).toBe(0);
   });
@@ -365,9 +365,31 @@ describe('attachLimits: error messages read as a cap', () => {
   });
 
   it('keeps a message that is no per-N cap as free text', () => {
-    const r = run(addition(test('equalTo', 2, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model'), 'All models must have the same weapon'), 'd701-0001', SMALL);
+    const r = run(addition(test('equalTo', 1, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model'), 'All models must have the same weapon'), 'd701-0001', SMALL);
     expect(notCarried(r, 'free text, not a per-N-models cap')).toBe(1);
     expect(notCarried(r, 'per-N-models cap not expressible')).toBe(0);
+  });
+
+  it('reads "exactly K" of something whose own max is K as "more than K - 1" (the count cannot pass K)', () => {
+    // Plasma gun's unit max is 2: "equalTo 2" is reached only at the cap, so it is "more than 1".
+    const r = run(addition(test('equalTo', 2, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model')), 'd701-0001', SMALL);
+    expect(optionOf(r)).toEqual([{ field: 'unitMax', op: 'set', value: 1, when: { count: { kind: 'models' }, op: 'lessThan', value: 10 } }]);
+    expect(statOf(r.diagnostics.limits.carried, 'error message')).toBe(1);
+    expect(notCarried(r, 'per-N-models cap')).toBe(0);
+  });
+
+  it('reads the same "exactly K" of a model type whose max is K, and leaves one below its max', () => {
+    const errorOn = (equal: number): string =>
+      STERNGUARD.replace(
+        '</modifiers></selectionEntry>',
+        mod('add', 'error', 'Max 8 veterans per 5 models', '<conditionGroups><conditionGroup type="and"><conditions>' + test('equalTo', equal, 'unit', 'd501-0010') + test('lessThan', 10, 'unit', 'model') + '</conditions></conditionGroup></conditionGroups>') +
+          '</modifiers></selectionEntry>'
+      );
+    const atMax = run(errorOn(9), 'd501-0001', STERNGUARD_MODELS);
+    expect(atMax.groups.veteran.limitModifiers).toEqual([{ field: 'max', op: 'set', value: 8, when: { count: { kind: 'models' }, op: 'lessThan', value: 10 } }]);
+    const below = run(errorOn(8), 'd501-0001', STERNGUARD_MODELS);
+    expect(below.groups.veteran.limitModifiers).toBeUndefined();
+    expect(notCarried(below, 'per-N-models cap not expressible: tiered or nested condition')).toBe(1);
   });
 
   it('does not read a cap that is not tighter than the base', () => {

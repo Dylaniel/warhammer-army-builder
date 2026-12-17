@@ -737,10 +737,27 @@ export const attachLimits = (
       else plain = false;
     };
     flat(converted.value);
+    // The constraints a cap on this count would set.
+    const targetsOf = (count: LimitCount): Slot[] => {
+      const out: Slot[] = [];
+      if (count.kind === 'option') {
+        count.refs.forEach((r) => out.push({ modelGroupId: r.modelGroupId, kind: 'option', field: 'unitMax', optionId: r.optionId }));
+      } else if (count.kind === 'models' && count.modelGroupIds !== undefined && count.modelGroupIds.length === 1) {
+        count.modelGroupIds.forEach((id) => out.push({ modelGroupId: id, kind: 'model', field: 'max' }));
+      }
+      return out;
+    };
+    // "Exactly K" of something whose own max is K is "more than K - 1": the count cannot go above
+    // K, so reaching K is the only way to break the cap. (An equalTo below the max is a real tier.)
+    const reachesBase = (t: LimitTest): boolean => {
+      if (t.op !== 'equalTo') return false;
+      const slots = targetsOf(t.count);
+      return slots.length > 0 && slots.every((slot) => baseOf(slot) === t.value);
+    };
     // "at least K + 1" is "more than K".
     const greater = tests
-      .filter((t) => t.op === 'greaterThan' || (t.op === 'atLeast' && t.value >= 1))
-      .map((t): LimitTest => (t.op === 'atLeast' ? { count: t.count, op: 'greaterThan', value: t.value - 1 } : t));
+      .filter((t) => t.op === 'greaterThan' || (t.op === 'atLeast' && t.value >= 1) || (t.value >= 1 && reachesBase(t)))
+      .map((t): LimitTest => (t.op === 'greaterThan' ? t : { count: t.count, op: 'greaterThan', value: t.value - 1 }));
     const less = tests.filter((t) => t.op === 'lessThan' && t.count.kind === 'models');
     if (!plain || tests.length !== 2 || greater.length !== 1 || less.length !== 1) {
       dropped('error message: ' + notCap('tiered or nested condition'), mod.node);
@@ -748,12 +765,7 @@ export const attachLimits = (
     }
     const cap = greater[0];
     const when: LimitWhen = less[0];
-    const targets: Slot[] = [];
-    if (cap.count.kind === 'option') {
-      cap.count.refs.forEach((r) => targets.push({ modelGroupId: r.modelGroupId, kind: 'option', field: 'unitMax', optionId: r.optionId }));
-    } else if (cap.count.kind === 'models' && cap.count.modelGroupIds !== undefined && cap.count.modelGroupIds.length === 1) {
-      cap.count.modelGroupIds.forEach((id) => targets.push({ modelGroupId: id, kind: 'model', field: 'max' }));
-    }
+    const targets = targetsOf(cap.count);
     if (targets.length === 0) {
       dropped('error message: ' + (cap.count.kind === 'models' ? notCap('several model types') : cap.count.kind === 'group' ? notCap('group picks') : notCap('tiered or nested condition')), mod.node);
       return;
