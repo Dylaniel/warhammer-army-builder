@@ -61,21 +61,24 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Army | `DownloadArmyButton` | Download JSON button | `ExportArmyControl` |
 | Army | `WarlordWarningBanner` | advisory when no Warlord is set | `ArmyDetailTab` |
 | Army | `CategorySection` | one category: its units, the add button, the picker | `ArmyDetailTab` |
-| Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu; a `missingDatasheet` stub shows a "datasheet unavailable; not counted in points" badge; a unit with warnings (`getUnitWarnings`) shows an amber "N things to check" badge, the sentences in its `title` | `CategorySection` |
+| Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu; a `missingDatasheet` stub shows a "datasheet unavailable; not counted in points" badge; a unit with warnings (`getUnitTypeWarnings`, the same list the unit screen shows) shows an amber "N things to check" badge, the sentences in its `title` | `CategorySection` |
 | Army | `AvailableUnitRow` | a pickable unit with price and Add | `CategorySection` |
-| Unit | `UnitDetailTab` | the unit screen, composition handlers; a stub shows a message instead | `ArmyDetailTab` |
-| Unit | `UnitStatsCard` | name, stats, weapons | `UnitDetailTab` |
+| Unit | `UnitDetailTab` | the unit screen; builds the type view, labels and warnings once per unit object (`useMemo`) and sends clicks through the `applyType*` wrappers; a stub shows a message instead | `ArmyDetailTab` |
+| Unit | `UnitStatsCard` | name, one statline per model type (`getModelTypes`, labelled by `getTypeLabels`), weapons; a legacy unit shows its profiles | `UnitDetailTab` |
 | Unit | `StatGrid` | six-stat grid | `UnitStatsCard` |
-| Unit | `UnitCompositionSection` | accordion of model counters | `UnitDetailTab` |
-| Unit | `ModelGroupCounter` | one group's [-] count [+], limits and buttons from `getModelGroupCounterState` | `UnitCompositionSection` |
-| Unit | `UnitWargearSection` | wargear accordion: the unit's warnings, then per model group (`WargearModelGroupBlock`: Default Wargear line, then `WargearGroupBlock` per choice group: radio/checkbox rows for a pick-one group on one model, a counter per option otherwise); renders nothing when there is nothing to choose or warn about. All data from `getUnitWargearView` / `getUnitWarnings` | `UnitDetailTab` |
+| Unit | `UnitModelsSection` | the "Models and Wargear" accordion of a unit with `modelGroups` (task 8.04): the unit's type warnings, a `WargearTypeBlock` per model type, the total cost. Replaces the old Unit Composition counters and Wargear Options section | `UnitDetailTab` |
+| Unit | `WargearTypeBlock` | one model type: header (name and model counter: `- n +` for a pool type, `n` for a fixed one, a checkbox for an optional single, nothing for a one-model type), "Default Wargear", then a `WargearItemRow` per item, or for a one-model type its fixed items and `WargearGroupBlock` choice groups. Header side effects shown by `WargearEffectNote`. Draws a `TypeView` (`getUnitTypeView`) and nothing else | `UnitModelsSection` |
+| Unit | `WargearItemRow` | one item: name, count, `-` / `+` (`canRemove` / `canAdd`), an effects note and a reason on a disabled button. `ITEM_PRESENTATION` there is the one place the owner's Q1 (fixed items) and Q2 (default items) decide how a class is drawn | `WargearTypeBlock` |
+| Unit | `WargearEffectNote` | the muted "+ also adds 1 Flamer" / "- also removes 1 Power sword" line, from a view's effects lists | `WargearItemRow`, `WargearTypeBlock` |
+| Unit | `WargearGroupBlock` | one choice group of a one-model type: radio/checkbox rows for a pick-one group, a counter per option otherwise, "Not available with the current choices". From `getWargearView`'s group view, with the type-judged `canAdd` / `canRemove` | `WargearTypeBlock` |
+| Unit | `UnitCompositionSection` | the composition accordion of a **legacy** unit (no `modelGroups`): a counter per profile, or one quantity | `UnitDetailTab` |
 | Unit | `UnitAbilitiesSection` | abilities accordion | `UnitDetailTab` |
 | Battle | `BattleModeTab` | rules grouped by phase; also exports `useBattleModeRules` | `ArmyDetailTab` |
 
 ## UI rules
 
 - **Default exports.** Use `export default function Name`. Small helpers used by one file stay unexported (`ArmyCard` in `OpenForgeTab`). Don't convert existing files. (`BattleModeTab` also has a named hook export.)
-- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-16): `ArmyDetailTab.tsx` 338, `OpenForgeTab.tsx` 230, `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 276 (6.19d, async load and the migration notice; 6.18 moved the notice markup into `ArmiesNotices`, the state stays), `UnitDetailTab.tsx` 166 (was 170; 6.9b put the wargear UI in new files), `ProfileTab.tsx` 153. `NewArmyModal.tsx` is back to 150 since the import panel moved out (6.18). Don't grow them. Put new sub-components in new files.
+- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-16): `ArmyDetailTab.tsx` 338, `OpenForgeTab.tsx` 230, `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 276 (6.19d, async load and the migration notice; 6.18 moved the notice markup into `ArmiesNotices`, the state stays), `UnitDetailTab.tsx` 162 (was 170; 6.9b put the wargear UI in new files; 8.04 moved the screen into `UnitModelsSection` and the type blocks), `ProfileTab.tsx` 153. `NewArmyModal.tsx` is back to 150 since the import panel moved out (6.18). Don't grow them. Put new sub-components in new files.
 - **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
 - **Styling.** Tailwind utilities only. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and body theme vars).
 - **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
@@ -97,12 +100,22 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 - **Inline errors:** `role="alert"` text under the form: `ImportArmyPanel` (`importError`), `NewArmyModal` (`formError`: points and the army limit), `EditArmyModal` (`error`), `DownloadArmyButton`. A change refused by the army points ceiling uses `CeilingAlert` (`ArmyDetailTab`, `ceilingError`); the check is `getCeilingGrowthError` in `armyLimits.ts`.
 - **Dismissible notice:** `DismissibleNotice` with `message` and `onDismiss`. Used by `ArmiesNotices` for every notice about saved armies, including the view-state one (state in `OpenForgeApp`).
 - **⋮ menu:** `ArmyUnitRow`. A button calls `e.stopPropagation()` so the row doesn't open. While open, a `fixed inset-0` overlay closes it, also with `stopPropagation()`. The open id lives in `ArmyDetailTab` (`openMenuId`), so only one menu is open.
-- **Counters:** `ModelGroupCounter` takes its min, max and button state from `getModelGroupCounterState(unit, group)`, which asks `applyModelGroupDelta` whether the click would change anything (effective group limits, the unit ceiling and floor), so a button and its click never disagree. Wargear counters and rows work the same way: `WargearGroupBlock` renders what `getWargearView` says (`canAdd`, `canRemove`), and `UnitDetailTab` sends a click to `applyWargearChange`. Warnings never block; they show in the wargear section and as the amber badge on `ArmyUnitRow` (`getUnitWarnings`).
+- **Counters (the type screen, task 8.04):** every button draws a flag the view computed by running the click (`canIncrease`, `canDecrease`, an item's `canAdd`, `canRemove`), so a button and its click never disagree. `WargearTypeBlock` and `WargearItemRow` render a `TypeView` from `getUnitTypeView`; `UnitDetailTab` sends each click to `applyTypeCountChange`, `applyTypeItemChange` or `applyTypeWargearChange` from `prevUnit`. Warnings never block; they show in `UnitModelsSection` and as the amber badge on `ArmyUnitRow` (`getUnitTypeWarnings`, so the count matches).
 - **Import file picker:** `ImportFileControl` checks size, reads the file and calls `onText`, which fills the paste box (`importText`) so the user can review it. It never imports by itself.
 - **Import button:** `ImportArmyPanel` awaits `importArmy` (async: it loads the faction data). The button is disabled and reads "Importing…" while it runs; a result that arrives after the modal was closed is ignored, so Cancel creates nothing. `importArmy` never rejects (the try/catch is a last resort), and its `warning` is shown with `window.alert` before the army is created.
 - **Download button:** `DownloadArmyButton` (Blob and temporary link). Shows a self-clearing `role="alert"` error on failure. `ExportArmyControl` is the clipboard path.
 - **Warlord banner:** `WarlordWarningBanner` takes a `WarlordStatus` from `getWarlordStatus(army)` and renders nothing when `ok`. Advisory (`role="status"`), never blocks.
-- **Collapsible sections:** `UnitCompositionSection`, `UnitWargearSection` and `UnitAbilitiesSection` share one accordion look.
+- **Collapsible sections:** `UnitCompositionSection` (legacy units), `UnitModelsSection` and `UnitAbilitiesSection` share one accordion look.
+
+## Before you change the unit screen (task 8.04)
+
+- **One view per render.** `UnitDetailTab` builds `getUnitTypeView(unit)`, `getTypeLabels(unit)` and `getUnitTypeWarnings(unit)` once (`useMemo` on the unit) and passes slices down. One view can take ~7 ms (Command Squad [Legends], measured in Node) and about 11 ms on a heavily edited one, so a block or row must never build its own.
+- **Clicks derive from `prevUnit`** inside `onUpdate((prevUnit) => ...)`, never from this render's `unit`, so fast clicks are not dropped. The wrappers return the same object when nothing changes, and set `totalPoints` themselves: an item click keeps the price, a header click reprices.
+- **Item class to presentation** is `ITEM_PRESENTATION` in `WargearItemRow.tsx` (owner questions Q1 and Q2 in `tasks/tasks.md`). Change the answer there, not in the block.
+- **Two types with one name** are told apart by `getTypeLabels` (" (2)"); use its label, never `view.name`, in anything the user reads.
+- **One-model types** (`groups` in the view) draw their fixed items, then `WargearGroupBlock`s. Header effects of an optional single are shown by item name, including items that sit in a choice group.
+- **The accessible names** of the buttons name the item and the type ("Add Pyrecannon to Sternguard Veteran"); QA and tests find buttons by them.
+- The legacy path (a unit without `modelGroups`) still uses `UnitCompositionSection`'s profile and quantity counters, and a `missingDatasheet` stand-in shows only its message.
 
 ## Coupling notes
 
