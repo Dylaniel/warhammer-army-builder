@@ -8,7 +8,7 @@ import { sanitizeWargear } from './storedArmyShape';
 import { collectFindings, introducesUnpicked, introducesViolation } from './typeFindings';
 import { buildItems, countItem } from './typeItems';
 import type { ItemModel } from './typeItems';
-import type { TypeView } from './typeWargear';
+import type { ItemEffect, TypeView } from './typeWargear';
 import {
   applyTypeCountChange,
   applyTypeItemChange,
@@ -43,9 +43,9 @@ import type { WargearCounts } from './wargearSelection';
 
 const DATA = join(process.cwd(), 'src', 'data', 'factions-v3');
 /** Steps of a walk; units with a type of several loadouts get more, and visit those types more. */
-const STEPS_PER_UNIT = 25;
-const STEPS_MULTI = 40;
-const STEPS_MANY = 60;
+const STEPS_PER_UNIT = 18;
+const STEPS_MULTI = 28;
+const STEPS_MANY = 40;
 /** Share of live steps that leave out the header clicks, to reach states with several variants. */
 const SKIP_HEADER = 0.85;
 const MULTI_SHARE = 0.8;
@@ -74,31 +74,27 @@ const hash = (text: string): number => {
   return h >>> 0;
 };
 
-/** A warning without its numbers, so a count that changed is still the same warning. */
-const mask = (warning: string): string => warning.replace(/ \(\d+ more\)/, '').replace(/\d+/g, 'N');
-
-const newOnes = (before: string[], after: string[]): string[] => {
-  const known = new Set(before.map(mask));
-  return after.filter((w) => !known.has(mask(w)));
-};
-
 const OVER = /(\d+)(?: models| in the unit| chosen)?,? over its limit of (\d+)/;
 const UNDER = /(\d+) models, below its minimum of (\d+)/;
+const MISSING = / \((\d+) more\)/;
 
-/** How far each limit warning is past its limit (or below its minimum), keyed by the warning with its numbers cut out. */
-const excessOf = (warnings: string[]): Record<string, number> => {
-  const excess: Record<string, number> = {};
+/**
+ * How far each limit warning is past its limit (or below its minimum), per warning text with its
+ * numbers cut out: a list per text, largest first, so two groups with the same name are two
+ * entries and never net out.
+ */
+const excessOf = (warnings: string[]): Record<string, number[]> => {
+  const excess: Record<string, number[]> = {};
+  const push = (key: string, value: number): void => {
+    (excess[key] = excess[key] ?? []).push(value);
+  };
   warnings.forEach((w) => {
     const over = OVER.exec(w);
     const under = UNDER.exec(w);
-    if (over !== null) {
-      const key = w.replace(OVER, '#over');
-      excess[key] = (excess[key] ?? 0) + Number(over[1]) - Number(over[2]);
-    } else if (under !== null) {
-      const key = w.replace(UNDER, '#under');
-      excess[key] = (excess[key] ?? 0) + Number(under[2]) - Number(under[1]);
-    }
+    if (over !== null) push(w.replace(OVER, '#over'), Number(over[1]) - Number(over[2]));
+    else if (under !== null) push(w.replace(UNDER, '#under'), Number(under[2]) - Number(under[1]));
   });
+  Object.keys(excess).forEach((key) => excess[key].sort((x, y) => y - x));
   return excess;
 };
 
@@ -106,7 +102,42 @@ const excessOf = (warnings: string[]): Record<string, number> => {
 const worsened = (before: string[], after: string[]): string | undefined => {
   const was = excessOf(before);
   const now = excessOf(after);
-  return Object.keys(now).find((key) => now[key] > 0 && now[key] > (was[key] ?? 0));
+  return Object.keys(now).find((key) =>
+    now[key].some((value, i) => value > 0 && value > ((was[key] ?? [])[i] ?? 0))
+  );
+};
+
+/** Unpicked choices per "Choose ..." warning (its "(N more)" counted), keyed by the text without it. */
+const missingOf = (warnings: string[]): Record<string, number> => {
+  const missing: Record<string, number> = {};
+  warnings
+    .filter((w) => w.startsWith('Choose'))
+    .forEach((w) => {
+      const n = MISSING.exec(w);
+      const key = w.replace(MISSING, '');
+      missing[key] = (missing[key] ?? 0) + (n === null ? 1 : Number(n[1]));
+    });
+  return missing;
+};
+
+/** The first choice that is newly unpicked or more unpicked than before, or undefined. */
+const moreMissing = (before: string[], after: string[]): string | undefined => {
+  const was = missingOf(before);
+  const now = missingOf(after);
+  return Object.keys(now).find((key) => now[key] > (was[key] ?? 0));
+};
+
+/** The count of each option and label item of a type in a unit's state (cheap: no click is run). */
+const itemCountsOf = (unit: Unit, typeId: string): Record<string, number> => {
+  const type = findModelType(unit, typeId);
+  if (type === undefined) return {};
+  const composition = normalizeModelGroupComposition(unit, unit.composition);
+  const effective = effectiveWargear(unit, composition, unit.wargear);
+  const result: Record<string, number> = {};
+  buildItems(unit, type).forEach((item) => {
+    result[`${item.itemClass}|${item.key}`] = countItem(item, composition, effective);
+  });
+  return result;
 };
 
 const totalOf = (unit: Unit): number =>
@@ -139,6 +170,12 @@ interface Coverage {
   itemRemoves: number;
   /** Accepted item "+" that changed the picks of two or more groups (a re-homed pick). */
   rehomed: number;
+  /** Accepted item or header clicks that brought other items along (the bundle fallback). */
+  bundledClicks: number;
+  /** Accepted item or header clicks that were clean (nothing else changed). */
+  cleanClicks: number;
+  /** Distinct (unit, type) pairs that needed the bundle in the walks. */
+  bundledTypes: number;
   searched: number;
   searchEligible: number;
   searchCandidates: number;
@@ -331,6 +368,8 @@ interface Click {
   itemKey?: string;
   action?: string;
   optionId?: string;
+  /** What the view said this click does to the type's other option and label items. */
+  effects: ItemEffect[];
   run: () => Unit;
 }
 
@@ -342,6 +381,7 @@ const clicksOf = (unit: Unit, view: TypeView): Click[] => {
       flag: delta > 0 ? view.canIncrease : view.canDecrease,
       what: `header ${delta}`,
       delta,
+      effects: delta > 0 ? view.increaseEffects : view.decreaseEffects,
       run: () => applyTypeCountChange(unit, view.id, delta),
     })
   );
@@ -355,6 +395,7 @@ const clicksOf = (unit: Unit, view: TypeView): Click[] => {
             flag: action === 'remove' ? option.canRemove : option.canAdd,
             what: `${action} ${option.id}`,
             delta: 0,
+            effects: [],
             action,
             optionId: option.id,
             run: () =>
@@ -376,6 +417,7 @@ const clicksOf = (unit: Unit, view: TypeView): Click[] => {
           flag: action === 'add' ? item.canAdd : item.canRemove,
           what: `${action} ${item.key}`,
           delta: 0,
+          effects: action === 'add' ? item.addEffects : item.removeEffects,
           itemKey: item.key,
           action,
           run: () => applyTypeItemChange(unit, view.id, item.key, action),
@@ -436,6 +478,9 @@ describe('type actions over every real unit (random walks)', () => {
       itemAdds: 0,
       itemRemoves: 0,
       rehomed: 0,
+      bundledClicks: 0,
+      cleanClicks: 0,
+      bundledTypes: 0,
       searched: 0,
       searchEligible: 0,
       searchCandidates: 0,
@@ -445,6 +490,7 @@ describe('type actions over every real unit (random walks)', () => {
       skipped: [],
     };
     const failures: string[] = [];
+    const bundled = new Set<string>();
     const fail = (unit: Unit, step: number, what: string): void => {
       if (failures.length < 20) failures.push(`${unit.faction}/${unit.id} step ${step}: ${what}`);
     };
@@ -492,6 +538,7 @@ describe('type actions over every real unit (random walks)', () => {
             const before = unit;
             const beforeTotals = typeTotals(unit);
             const beforeWarnings = getUnitWarnings(before);
+            const beforeItems = click.kind === 'oneModel' ? {} : itemCountsOf(before, view.id);
             const after = click.run();
             coverage.steps += 1;
             if (view.memberIds.length >= 2) coverage.multiSteps += 1;
@@ -537,6 +584,34 @@ describe('type actions over every real unit (random walks)', () => {
             }
             coverage.accepted += 1;
             unit = after;
+            if (click.kind !== 'oneModel') {
+              // The clicked item moved by exactly one; every other option and label item moved exactly
+              // as the view said beforehand (the side effects are all listed, and only those).
+              const afterItems = itemCountsOf(unit, view.id);
+              const said: Record<string, number> = {};
+              click.effects.forEach((e) => {
+                said[e.key] = e.delta;
+              });
+              Object.keys(afterItems).forEach((k) => {
+                const [itemClass, key] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)];
+                const d = afterItems[k] - (beforeItems[k] ?? 0);
+                if (click.kind === 'item' && key === click.itemKey) {
+                  if (d !== (click.action === 'add' ? 1 : -1))
+                    fail(unit, step, `${click.what} changed it by ${d}`);
+                } else if (itemClass === 'option' || itemClass === 'label') {
+                  if (d !== (said[key] ?? 0))
+                    fail(
+                      unit,
+                      step,
+                      `${click.what}: ${key} changed by ${d}, the view said ${said[key] ?? 0}`
+                    );
+                }
+              });
+              if (click.effects.length > 0) {
+                coverage.bundledClicks += 1;
+                bundled.add(`${file}/${sheet.id}/${view.id}`);
+              } else coverage.cleanClicks += 1;
+            }
             if (click.kind === 'item')
               coverage[click.action === 'add' ? 'itemAdds' : 'itemRemoves'] += 1;
             if (click.kind === 'item' && click.action === 'add') {
@@ -603,10 +678,8 @@ describe('type actions over every real unit (random walks)', () => {
                   `limit worse: ${worse} [${click.what} on ${view.id}] BEFORE ${JSON.stringify(before.composition)} ${JSON.stringify(before.wargear)} AFTER ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)}`
                 );
               }
-              const addedChoose = newOnes(beforeWarnings, afterWarnings).filter((w) =>
-                w.startsWith('Choose')
-              );
-              if (addedChoose.length > 0) {
+              const addedChoose = moreMissing(beforeWarnings, afterWarnings);
+              if (addedChoose !== undefined) {
                 const grew = Object.keys(unit.composition ?? {}).filter(
                   (id) => (unit.composition?.[id] ?? 0) > (before.composition?.[id] ?? 0)
                 );
@@ -618,7 +691,7 @@ describe('type actions over every real unit (random walks)', () => {
                   fail(
                     unit,
                     step,
-                    `new warning ${addedChoose[0]} [${click.what} on ${view.id} ${view.kind}] BEFORE ${JSON.stringify(before.composition)} ${JSON.stringify(before.wargear)} AFTER ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)}`
+                    `more unpicked: ${addedChoose} [${click.what} on ${view.id} ${view.kind}] BEFORE ${JSON.stringify(before.composition)} ${JSON.stringify(before.wargear)} AFTER ${JSON.stringify(unit.composition)} ${JSON.stringify(unit.wargear)}`
                   );
                 }
               }
@@ -641,13 +714,22 @@ describe('type actions over every real unit (random walks)', () => {
         });
       });
 
+    coverage.bundledTypes = bundled.size;
     // eslint-disable-next-line no-console
     console.log(`type walk coverage: ${JSON.stringify(coverage)}`);
     expect(failures).toEqual([]);
     expect(coverage.units).toBe(1653);
     expect(coverage.skipped).toEqual([]);
     expect(coverage.accepted).toBeGreaterThan(15000);
+    // The walks must reach the deep states, not only the easy ones.
+    expect(coverage.oldSaveStarts).toBeGreaterThan(700);
+    expect(coverage.multiSteps).toBeGreaterThan(6000);
+    expect(coverage.variantSteps).toBeGreaterThan(2500);
+    expect(coverage.itemAdds).toBeGreaterThan(2000);
+    expect(coverage.itemRemoves).toBeGreaterThan(2000);
+    expect(coverage.searched).toBeGreaterThan(150);
+    expect(coverage.cleanClicks).toBeGreaterThan(coverage.bundledClicks);
   }, 300_000);
-  // The 5 s default would be far too tight on a loaded machine: 1,653 units x 25 to 60 steps, each with
+  // The 5 s default would be far too tight on a loaded machine: 1,653 units x 18 to 40 steps, each with
   // a type view built before the click, plus the brute-force search on refused item "+".
 });
