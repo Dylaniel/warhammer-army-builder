@@ -19,6 +19,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 - Don't edit `tasks/`, `.agents/`, `CLAUDE.md` or `.claude/` unless your brief says to, and don't spawn other agents.
 - **Keep the area docs true.** If your change makes something in the `README.md` of a folder you changed untrue (a file map, an invariant, a coupling), fix that README in the same branch. If a rule in `.claude/rules/` or this file is now wrong, don't edit it: name it and say what changed in your report.
 - If you believe the task needs a heavier model (the Heavy tier: a provider's flagship, such as Opus), stop and say why; the orchestrator decides (ORCHESTRATOR.md §1a).
+- **Never delete through a junction.** Worktrees link the main checkout's `node_modules` and `raw-data` as junctions. Never run `git worktree add` or `remove` yourself (the orchestrator manages worktrees), and never `rm -rf`, `git worktree remove --force` or otherwise recursively delete a folder that holds one: the delete follows the link into the main checkout (a 6.9c reviewer wiped half of its `node_modules` that way, 2026-12-16). For a scratch parser run use `data-audit`'s `repro-check.mjs`, which manages its own temp folder.
 - Report honestly: what you changed, the evidence, check results verbatim, and what you could not verify. Never claim a result you didn't observe.
 
 ---
