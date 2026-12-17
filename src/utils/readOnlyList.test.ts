@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Army } from '../types/army';
-import { guardArmiesSetter, listPermissions, READ_ONLY_LIST_NOTICE } from './readOnlyList';
+import {
+  guardArmiesSetter,
+  listPermissions,
+  READ_ONLY_LIST_NOTICE,
+  shouldCloseScreens,
+} from './readOnlyList';
 
 describe('listPermissions', () => {
   it('allows everything when the list is not read-only', () => {
@@ -19,6 +24,18 @@ describe('listPermissions', () => {
       canView: false,
       canDeleteStored: false,
     });
+  });
+});
+
+describe('shouldCloseScreens', () => {
+  it('closes the screens only when read-only turns on', () => {
+    expect(shouldCloseScreens(false, true)).toBe(true);
+  });
+
+  it('leaves them alone when read-only stays on, stays off, or turns off', () => {
+    expect(shouldCloseScreens(true, true)).toBe(false);
+    expect(shouldCloseScreens(false, false)).toBe(false);
+    expect(shouldCloseScreens(true, false)).toBe(false);
   });
 });
 

@@ -65,3 +65,18 @@ export const runSave = (storage: Storage, armies: Army[], tracker: SaveTracker):
     message: saveRefusedMessage(reason),
   };
 };
+
+/**
+ * What a save step means for a pending "Clear All Armies" that also asks for the retained old
+ * `armies` copy to go (task 8.32). The old copy may be removed only once the cleared list is
+ * really saved: if the browser refused the write the armies come back, and the old copy must too
+ * (it may be the only other copy). Whatever the step, the request is spent: a refused or skipped
+ * save never leaves it pending to fire after some later, unrelated save.
+ */
+export const settleOldCopyRequest = (
+  step: SaveStep,
+  requested: boolean
+): { removeOldCopy: boolean; requested: false } => ({
+  removeOldCopy: requested && step.kind === 'saved',
+  requested: false,
+});

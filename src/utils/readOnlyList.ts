@@ -34,6 +34,14 @@ export const listPermissions = (readOnly: boolean): ListPermissions => ({
 });
 
 /**
+ * Whether the open army screen, Edit modal and Create card must be closed after `readOnly`
+ * changed from `wasReadOnly`. Only turning read-only on closes them: they cannot be used then,
+ * and left set they would reappear on screen when a later reload turned read-only off (task 8.32).
+ */
+export const shouldCloseScreens = (wasReadOnly: boolean, readOnly: boolean): boolean =>
+  !wasReadOnly && readOnly;
+
+/**
  * Wraps the armies setter so that, while `isReadOnly()` is true, a call changes nothing. A button
  * that is stale or reached some way not thought of still cannot change the list. `isReadOnly` is
  * read at call time, so the guard follows a reload that turns read-only on or off.

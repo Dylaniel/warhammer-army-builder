@@ -4,16 +4,27 @@ import BackupsSection from './BackupsSection';
 import { Army } from '../types/army';
 import { getBrowserStorage } from '../utils/browserStorage';
 import { deleteLegacyArmies, retainedLegacyCopySize } from '../utils/storedArmies';
-import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
+import { READ_ONLY_LIST_NOTICE, READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
 
 interface ProfileTabProps {
   armies: Army[];
-  setArmies: React.Dispatch<React.SetStateAction<Army[]>>;
+  /**
+   * Empties the list. `OpenForgeApp` then removes a retained old-format copy only once the empty
+   * list is really saved (task 8.32), so a refused save loses nothing.
+   */
+  onClearAll: () => void;
+  /** Changes when the app removed the old copy after a save, so this tab reads storage again. */
+  oldCopyRemovals: number;
   /** The list is read-only (task 8.31): nothing that deletes stored data may run. */
   readOnly: boolean;
 }
 
-export default function ProfileTab({ armies, setArmies, readOnly }: ProfileTabProps) {
+export default function ProfileTab({
+  armies,
+  onClearAll,
+  oldCopyRemovals,
+  readOnly,
+}: ProfileTabProps) {
   const { canDeleteStored } = listPermissions(readOnly);
   const { theme, toggleTheme } = useTheme();
   const [showConfirm, setShowConfirm] = useState(false);
@@ -27,10 +38,11 @@ export default function ProfileTab({ armies, setArmies, readOnly }: ProfileTabPr
     setOldCopySize(storage === null ? null : retainedLegacyCopySize(storage));
   }, []);
 
-  // On mount, and whenever the list changes (another tab's change, or a clear).
+  // On mount, and whenever the list changes (another tab's change, or a clear) or the app removed
+  // the old copy after saving a clear.
   useEffect(() => {
     refreshOldCopy();
-  }, [armies, refreshOldCopy]);
+  }, [armies, oldCopyRemovals, refreshOldCopy]);
 
   const handleDeleteOldCopy = () => {
     if (!canDeleteStored) return;
@@ -40,14 +52,11 @@ export default function ProfileTab({ armies, setArmies, readOnly }: ProfileTabPr
   };
 
   // "Delete all" also removes a retained old-format copy (`armies`), or it would outlive the
-  // request (task 6.19d). The list itself is saved by the save effect, as for any change.
+  // request (task 6.19d), but not from here: the app removes it after the empty list is saved.
   const handleClearArmies = () => {
     if (!canDeleteStored) return;
-    const storage = getBrowserStorage(window);
-    const failure = storage === null ? null : deleteLegacyArmies(storage);
-    setDeleteError(failure);
-    refreshOldCopy();
-    setArmies([]);
+    setDeleteError(null);
+    onClearAll();
     setShowConfirm(false);
   };
 
@@ -57,6 +66,16 @@ export default function ProfileTab({ armies, setArmies, readOnly }: ProfileTabPr
   return (
     <section className="mx-4 mt-4 mb-20">
       <h2 className="text-2xl font-bold uppercase mb-4 dark:text-white text-gray-900">Profile</h2>
+
+      {/* The disabled buttons below explain themselves only by `title`, which touch screens don't show. */}
+      {readOnly && (
+        <p
+          role="status"
+          className="mb-4 p-3 rounded-lg text-sm bg-yellow-100 text-yellow-900 border border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-100 dark:border-yellow-700"
+        >
+          {READ_ONLY_LIST_NOTICE}
+        </p>
+      )}
 
       {/* Settings section */}
       <div className="mb-6 p-4 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">

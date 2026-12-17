@@ -12,10 +12,10 @@ Tests: a UI-only change needs none. Logic doesn't belong in a component; move it
 OpenForgeApp          owns armies state, async load/save effects, active tab, the notices' state ("Loading armies" until loaded)
   Header, BottomNavigation (tabs: reference | openForge | profile)
   ReferenceTab        static rules text, no props
-  ProfileTab          theme toggle, "Clear All Armies" (calls setArmies), a kept-old-copy line with "Delete old copy" (read from storage via `retainedLegacyCopySize`)
+  ProfileTab          theme toggle, "Clear All Armies" (calls `onClearAll`; the app removes the old copy after the save), a kept-old-copy line with "Delete old copy" (read from storage via `retainedLegacyCopySize`)
     BackupsSection    the backups of unreadable saves, each with Download and Delete (via `listBackups`, `readBackup`, `deleteBackup`)
   ArmiesNotices       save, storage, load/migration and closed-view notices; rendered only above OpenForgeTab
-  OpenForgeTab        army list; owns the New modal flag
+  OpenForgeTab        army list; owns the New modal flag; closes its screens when read-only turns on (8.32)
     useArmyViewState  which army is viewed or edited (by army id)
     NewArmyModal      create form (rendered in the list screen)
       ImportArmyPanel import from JSON; refuses a full list; locks while importing
@@ -47,7 +47,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Shell | `ArmiesNotices` | the notices about saved armies; they stay until dismissed and show only with the Armies tab (their state lives in `OpenForgeApp`, so no tab switch loses one) | `OpenForgeApp` |
 | Reference | `ReferenceTab` | collapsible rules cheat sheet | `OpenForgeApp` |
 | Profile | `BackupsSection` | lists the backups of unreadable saves (date, size), Download and Delete with a confirm (Delete off while the list is read-only); never pruned automatically | `ProfileTab` |
-| Profile | `ProfileTab` | theme switch (while the list is read-only, 8.31: Clear All and Delete old copy are off), clear-all with confirm (also removes a retained old-format `armies` copy; enabled while one exists, even at zero armies) | `OpenForgeApp` |
+| Profile | `ProfileTab` | theme switch (while the list is read-only, 8.31: Clear All and Delete old copy are off, and a visible line says why), clear-all with confirm (also removes a retained old-format `armies` copy; enabled while one exists, even at zero armies) | `OpenForgeApp` |
 | List | `OpenForgeTab` | Create button, `ArmyCard` (unexported helper), modals; with `readOnly` (8.31) every button that changes or opens an army is disabled with a reason | `OpenForgeApp` |
 | Modals | `NewArmyModal` | create form, with the import panel (inline card, not an overlay) | `OpenForgeTab` |
 | Modals | `ImportArmyPanel` | import-from-JSON panel: paste box, file picker, Import button | `NewArmyModal` |

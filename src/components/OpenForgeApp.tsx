@@ -16,7 +16,7 @@ import {
   loadArmiesFromStorage,
   shouldReloadForStorageEvent,
 } from '../utils/storedArmies';
-import { SaveTracker, runSave, trackerAfterLoad } from '../utils/saveOutcome';
+import { SaveTracker, runSave, settleOldCopyRequest, trackerAfterLoad } from '../utils/saveOutcome';
 import { guardArmiesSetter } from '../utils/readOnlyList';
 import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
@@ -61,12 +61,18 @@ export default function OpenForgeApp() {
   const firstLoad = useRef<Promise<LoadOutcome> | null>(null);
   // Text of the old `armies` copy still to remove once a later save has written `armies-v2`.
   const pendingOldCopy = useRef<string | null>(null);
+  // Set by "Clear All Armies": the retained old `armies` copy goes only once the cleared list is
+  // really saved (the save effect), never ahead of it (task 8.32). Any load drops the request.
+  const clearOldCopyAfterSave = useRef(false);
+  // Counts removals of the old copy made by the save effect, so Profile re-reads storage after it.
+  const [oldCopyRemovals, setOldCopyRemovals] = useState(0);
 
   // Stable (only refs and state setters inside), so the effects below can list it as their
   // one dependency and still run once. Applies a load and, only then, marks armies as loaded.
   const applyLoaded = useCallback((outcome: LoadOutcome) => {
     tracker.current = trackerAfterLoad(outcome.armies, outcome.saveError !== null);
     pendingOldCopy.current = outcome.pendingOldCopyRemoval;
+    clearOldCopyAfterSave.current = false;
     setArmies(outcome.armies);
     setLoadNotice(outcome.notice);
     setOldCopyKept(outcome.oldCopyKept);
@@ -141,6 +147,14 @@ export default function OpenForgeApp() {
     if (storage === null) return;
     const step = runSave(storage, armies, tracker.current);
     tracker.current = step.tracker;
+    const oldCopy = settleOldCopyRequest(step, clearOldCopyAfterSave.current);
+    clearOldCopyAfterSave.current = oldCopy.requested;
+    if (oldCopy.removeOldCopy) {
+      // The cleared list is saved: the old copy goes with it.
+      const failure = deleteLegacyArmies(storage);
+      if (failure !== null) setSaveError(failure);
+      setOldCopyRemovals((n) => n + 1);
+    }
     if (step.kind === 'reverted') {
       setSaveError(step.message);
       setArmies(step.armies);
@@ -162,6 +176,13 @@ export default function OpenForgeApp() {
     () => guardArmiesSetter(setArmies, () => readOnlyRef.current),
     []
   );
+
+  // "Clear All Armies": empty the list; the save effect then removes the old copy, if the save worked.
+  const handleClearAll = () => {
+    if (readOnlyRef.current) return;
+    clearOldCopyAfterSave.current = true;
+    setArmiesGuarded([]);
+  };
 
   const handleDeleteOldCopy = () => {
     if (readOnlyRef.current) return;
@@ -218,7 +239,14 @@ export default function OpenForgeApp() {
       case 'openForge':
         return armiesTab;
       case 'profile':
-        return <ProfileTab armies={armies} setArmies={setArmiesGuarded} readOnly={readOnly} />;
+        return (
+          <ProfileTab
+            armies={armies}
+            onClearAll={handleClearAll}
+            readOnly={readOnly}
+            oldCopyRemovals={oldCopyRemovals}
+          />
+        );
       default:
         return armiesTab;
     }
