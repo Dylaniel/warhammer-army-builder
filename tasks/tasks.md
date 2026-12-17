@@ -74,12 +74,11 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then ~~6.9b~~ (merged 2026-12-16) on 6.9c's data, and last ~~6.11c~~ (read-only investigation, done 2026-12-16; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
 
-**Batch 5** (owner-approved 2026-12-17; on hold until the owner says start): **8.00 first, alone** (owner: fix the wargear screen before anything else), then **8.10 straight after** (owner: leader wargear rules), with 8.20 and 8.30 alongside (different files), then 8.40 if 8.00's design doesn't absorb it, then 8.50. **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7:** the 11th edition research tasks 10.00–10.40, then 10.50, which writes batch 8. **Batch 8:** the 11th edition implementation as 10.50 writes it, numbered from 11.00; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
+**Batch 5** (owner-approved 2026-12-17; in progress since the owner's go, 2026-12-17): **8.00 first, alone** (owner: fix the wargear screen before anything else), then **8.10 straight after** (owner: leader wargear rules), with 8.20 and 8.30 alongside (different files), then 8.40 if 8.00's design doesn't absorb it, then 8.50. **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7:** the 11th edition research tasks 10.00–10.40, then 10.50, which writes batch 8. **Batch 8:** the 11th edition implementation as 10.50 writes it, numbered from 11.00; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
 
 ## Waiting on the owner
 
 - **6.9c leave-outs (reported 2026-12-16, not blocking):** some BSData wargear modifiers can't be evaluated from a unit's own state, so 6.9c leaves them out and counts them in the parser report: army-level conditions (detachment, Warlord, other units; 80 modifiers, 177 units), Legends identity checks (8, 18 units), limits on loadout entries the parser doesn't emit as options (58, 31 units), unit-size pools (17, 18 units) and a few one-offs. Details: `tasks/designs/6.9c-wargear-limit-modifiers.md` §6 and §9. The owner may ask for any of them to become its own task.
-- **Starting batch 5:** approved, but the owner asked to hold implementation (2026-12-17). Start on the owner's go.
 - **BSData backup (2026-12-17):** a secondary report says a Games Workshop DMCA notice (2026-11-12) took down BSData's repositories, `wh40k-10e` included. Not verified. If true, our local `raw-data/` (a shallow clone of `wh40k-10e` at `52914f2`, 2026-06-24) may be the only copy the parser can use, and `scripts/fetch-data.js` deletes it before re-cloning. Owner: keep a copy of `raw-data/` somewhere safe, and don't run `fetch-data.js`. See 9.31.
 
 ---
@@ -94,7 +93,7 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17): always two decimal places. Each batch has a whole number (batch 5 is 8, batch 6 is 9, batch 7 is 10, batch 8 is 11). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a large primary task (8.01–8.04). Subtasks are listed straight after their primary task. Each primary task gives its old number ("was 6.9d") for the history.
 
-## Batch 5 (owner-approved 2026-12-17; on hold until the owner says start)
+## Batch 5 (owner-approved 2026-12-17; in progress, started 2026-12-17 to run to the end)
 
 Order:
 1. 8.00, alone: 8.01 → 8.02 → 8.03 → 8.04.
@@ -102,10 +101,10 @@ Order:
 3. 8.40, only if 8.01's design doesn't absorb it.
 4. 8.50 last.
 
-- [ ] **8.00 Wargear by model type, every item a counter** *(was 6.9d; owner 2026-12-17, the next task; High tier: each code subtask gets review, then QA)*
+- [/] **8.00 Wargear by model type, every item a counter** *(was 6.9d; owner 2026-12-17, the next task; High tier: each code subtask gets review, then QA)*
   - Today the screen follows BSData's split of a squad into loadout groups ("Sternguard Veteran w/ Bolt Rifle", "… w/ Special Weapon"; "Battle Sister", "… w/ Special or Heavy Weapon"). Each group has its own model counter and wargear block, so items repeat across blocks, and changing a weapon means moving models between groups (8.40's problem).
   - Target (Product decisions, "Wargear uses counters", refined): one block per model type, the leader and the main models. Each wargear item, defaults included, is listed once with a counter of how many models of that type carry it. A one-model leader keeps checkboxes, as in the official app. Points are unchanged, since 10th edition wargear is free.
-- [ ] **8.01 Design for wargear by model type** *(Plan agent, Standard; read-only; output `tasks/designs/8.00-wargear-by-model-type.md`)*
+- [/] **8.01 Design for wargear by model type** *(Plan agent, Standard; read-only; output `tasks/designs/8.00-wargear-by-model-type.md`)*
   - How loadout groups merge into model types across all 1,653 units.
   - How option limits and 6.9c modifiers carry over (e.g. 1 special weapon, 2 at 10 models).
   - How defaults and replacements add up to the model count (Boltgun 9 + Meltagun 1 = 10).
