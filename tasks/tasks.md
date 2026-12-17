@@ -154,6 +154,7 @@ Ideas that came up but need more discussion before committing to. + above marks 
 
 - **10th edition data check-up**
   - Confirm our data matches the final state of 10th edition (the last points update and datasheet changes before 11th), and list what differs. The BSData `wh40k-10e` catalogues we parse may themselves lag or have stopped at some point.
+  - Known oddities to include (from 6.9c QA, pre-existing): Grot Tanks [Legends] `grot-tank-w-additional-weapon` has `maxQuantity` 1 where the BSData group allows 2 (so its limit modifiers can never apply); Strike Squad (Grey Knights) has a single point tier.
 
 - **Edition Picker**
   - With 11th edition, points and stats follow the official updates as they're published. Saved armies already follow the data (decision 2026-12-14), so an update reaches existing armies on its own.
