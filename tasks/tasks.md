@@ -71,7 +71,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then ~~6.9b~~ (merged 2026-12-16) on 6.9c's data, and last ~~6.11c~~ (read-only investigation, done 2026-12-16; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
 
-**Batch 5** (owner-approved 2026-12-17; on hold until the owner says start): **6.9d first, alone** (owner: fix the wargear screen before anything else), then 6.22 and 6.11d in parallel (different files), plus 6.23 if 6.9d's design doesn't absorb it, then 7.9. **Batch 6** (owner's order, 2026-12-17): 6.24 → 6.25 → 6.26 → 6.27. **Batch 7:** the 11th edition research tasks 8.1–8.5, then 8.6, which writes batch 8. **Batch 8:** the 11th edition implementation as 8.6 writes it; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17).
+**Batch 5** (owner-approved 2026-12-17; on hold until the owner says start): **6.9d first, alone** (owner: fix the wargear screen before anything else), then **6.9e straight after** (owner: leader wargear rules), with 6.11d and 6.22 alongside (different files), then 6.23 if 6.9d's design doesn't absorb it, then 7.9. **Batch 6** (owner's order, 2026-12-17): 6.24 → 6.25 → 6.26 → 6.27. **Batch 7:** the 11th edition research tasks 8.1–8.5, then 8.6, which writes batch 8. **Batch 8:** the 11th edition implementation as 8.6 writes it; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17).
 
 ## Waiting on the owner
 
@@ -87,9 +87,17 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 
 ---
 
-## Phase 6 — Data Serialization & Portability (open work)
+## Open work, by batch
 
-> List sharing and JSON ecosystem integration.
+Tasks are listed in the order they run. A task's number keeps its phase: 6 for data and portability, 7 for process and infrastructure, 8 for 11th edition. A letter marks a follow-up to an earlier task of the same number (6.9d follows 6.9a–c, 6.11d follows 6.11c).
+
+## Batch 5 (owner-approved 2026-12-17; on hold until the owner says start)
+
+Order:
+1. 6.9d, alone.
+2. 6.9e straight after it, with 6.11d and 6.22 running alongside (different files).
+3. 6.23, only if 6.9d's design doesn't absorb it.
+4. 7.9 last.
 
 - [ ] **6.9d Wargear by model type, every item a counter** *(owner 2026-12-17, the next task; High tier: design, then implementer, review and QA)*
   - Today the screen follows BSData's split of a squad into loadout groups ("Sternguard Veteran w/ Bolt Rifle", "… w/ Special Weapon"; "Battle Sister", "… w/ Special or Heavy Weapon"). Each group has its own model counter and wargear block, so items repeat across blocks, and changing a weapon means moving models between groups (6.23's problem).
@@ -103,6 +111,16 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - Tests next to the logic.
   - 6.23 is probably absorbed, since a swap becomes a counter change. Re-check it after the design.
 
+- [ ] **6.9e Leader wargear follows the datasheet rules** *(owner 2026-12-17, straight after 6.9d; data audit first, then parser or data fixes through implementer and review, with the `data-audit` checks)*
+  - With 6.9d a one-model leader gets checkboxes. So for every leader, the data must say which items lock out others and which may be taken together, as its datasheet's wargear options do.
+  - Check each leader against BSData's constraints in `raw-data/`, plus a sample the owner checks against the official datasheets. Cover lockouts inside a choice group, items allowed together, and lockouts across groups (a Sternguard Sergeant's Combi-weapon removes the melee option: a 6.9c modifier).
+  - Today 642 model groups are `category: 'leader'`: 233 have options, and 72 have more than one choice group, which is where combinations arise. No `exclusiveWith` crosses groups. `category: 'leader'` also covers some non-leaders (Sternguard Veteran w/ Special Weapon), so use 6.9d's leader/main-model split.
+  - Known case (from 6.27): Battle Sisters' Sister Superior lists "Bolt pistol" as default wargear while it is also a choice option; check how the parser matches loadout entries to choice groups.
+  - Output: a mismatch report (`tasks/designs/6.9e-…md`), then fixes with tests (parser tests, or `wargearSelection.test.ts` on real data).
+
+- [ ] **6.11d Unit picker lists identical datasheets once** *(owner decision 2026-12-17: option (b) of 6.11c; UI plus a small pure helper, so implementer and review)*
+  - Collapse units whose datasheet is equal apart from `id`, keeping the first, in the picker only (`useFactionUnits.ts` or `CategorySection.tsx`). No data or save change: both Headtakers ids stay in the roster, so saved armies holding either still load by id. Generic (deep compare minus id), not a Headtakers special case. Tests next to the helper, including the real Space Wolves roster (one Headtakers row) and a roster with no duplicates (unchanged). Details: `tasks/designs/6.11c-duplicate-datasheets.md` §2b.
+
 - [ ] **6.22 Storage and form follow-ups** *(from 6.18, 2026-12-16; persistence, so review then QA)*
   - **Read-only list while saving is blocked** (left from 6.18): today a load that sets `saveBlocked` because a backup couldn't be made returns before hydrating, so the list shows empty although some armies were readable. It needs a `readOnly` field on `LoadOutcome` (`saveBlocked` also covers unavailable storage and newer-version data, which must stay as they are), hydration before the blocked return, and the flag passed down. Recommended: start list-only (cards shown, Create/Edit/Delete/Import off, "View Army" disabled, one line saying why) rather than threading read-only through the army and unit screens (about ten components).
   - **Clear All removes the old copy even when the save is refused** (6.18 QA, predates 6.18): with a quota-refused `armies-v2` write, "Clear All Armies" still deleted the retained legacy `armies` key while the armies were reverted. Remove the old copy only after the cleared list was saved (`ProfileTab.tsx`, `deleteLegacyArmies`).
@@ -114,10 +132,15 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - A unit whose only point tier is its full size (Battle Sisters Squad: 10 models, one tier) can't change its mix: "−" on Battle Sister stops at the unit minimum (10) and "+" on "Battle Sister w/ Special or Heavy Weapon" stops at the ceiling (10). So the special and heavy weapon sisters, and their wargear (6.9b), can't be reached from the screen. This predates 6.9b (`applyModelGroupDelta`, same on `main`); found by 6.9b QA. The same holds for any unit at its top tier whose groups trade models (Sternguard at 10 models can't turn a bolt-rifle veteran into a special-weapon one in one step).
   - **Owner decision 2026-12-17: the recommended automatic swap below.** When "+" on a group is blocked only by the unit ceiling, take one model from another group that is above its own minimum (the unit's "plain" group: the largest count above its min, ties by data order), so the total stays the same and the price is unchanged; "+" stays disabled when no group can give one. Show the swap in the counter state (`getModelGroupCounterState`) so button and click agree. Alternative: a separate "swap" control per group (more UI, clearer). Tests next to the logic (`unitUtils.test.ts`), including Battle Sisters and Sternguard at 10.
 
-- [ ] **6.11d Unit picker lists identical datasheets once** *(owner decision 2026-12-17: option (b) of 6.11c; UI plus a small pure helper, so implementer and review)*
-  - Collapse units whose datasheet is equal apart from `id`, keeping the first, in the picker only (`useFactionUnits.ts` or `CategorySection.tsx`). No data or save change: both Headtakers ids stay in the roster, so saved armies holding either still load by id. Generic (deep compare minus id), not a Headtakers special case. Tests next to the helper, including the real Space Wolves roster (one Headtakers row) and a roster with no duplicates (unchanged). Details: `tasks/designs/6.11c-duplicate-datasheets.md` §2b.
+- [ ] **7.9 Doc-check script for `orchestrator-doc-sync`** *(low priority; code, so implementer and review)*
+  - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
+    - `refs`: backticked paths and function names in docs that no longer exist (paths relative to the repo or the doc's folder; history mentions can be allow-listed);
+    - `rules`: `paths:` patterns that match no file;
+    - `map <files>`: which docs cover each changed file (folder README, rules, docs naming it or its exports);
+    - `sizes`: docs over their size target.
+  - A shell prototype of `refs` from the 2026-12-14 audit worked but was noisy on relative paths.
 
-**Batch 6** (from the Parking Lot, owner's order 2026-12-17):
+## Batch 6 (from the Parking Lot, owner's order 2026-12-17)
 
 - [ ] **6.24 Army source field and all-armies file** *(Parking Lot "Import/Export Extended"; storage and import, so review then QA)*
   - An optional "source" on an army (who made the list, plain text; no accounts), kept by storage, export and import. A new stored army field: follow the stored-shape rules in `src/utils/README.md`.
@@ -135,29 +158,12 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
   - 10th edition rules (`.agents/TABLETOP_RULES.md`). The logic goes in `src/utils/`, with tests.
 - [ ] **6.27 10th edition data check-up** *(Parking Lot; data audit, read-only first, fixes as their own tasks)*
   - Confirm our data matches the final 10th edition (the last points and datasheet changes before 11th), and list what differs.
-  - Known oddities (pre-existing):
+  - Known oddities (pre-existing; the Sister Superior one moved to 6.9e):
     - Grot Tanks [Legends] `grot-tank-w-additional-weapon` has `maxQuantity` 1 where BSData allows 2.
     - Strike Squad (Grey Knights) has a single point tier.
-    - Battle Sisters' Sister Superior lists "Bolt pistol" as default wargear while it is also a choice option; check how the parser matches loadout entries to choice groups.
   - Source risk (see "Waiting on the owner", BSData backup): `raw-data/` is a 2026-06-24 snapshot. Record its commit in the parser docs, and make `scripts/fetch-data.js` refuse to delete `raw-data/` unless the clone succeeded first.
 
----
-
-## Phase 7 — Process & Infrastructure
-
-> From the agent-context and PR audit (2026-12). Code-side items follow the task-branch rules in AGENTS.md §5.
-
-- [ ] **7.9 Doc-check script for `orchestrator-doc-sync`** *(low priority; code, so implementer and review)*
-  - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
-    - `refs`: backticked paths and function names in docs that no longer exist (paths relative to the repo or the doc's folder; history mentions can be allow-listed);
-    - `rules`: `paths:` patterns that match no file;
-    - `map <files>`: which docs cover each changed file (folder README, rules, docs naming it or its exports);
-    - `sizes`: docs over their size target.
-  - A shell prototype of `refs` from the 2026-12-14 audit worked but was noisy on relative paths.
-
----
-
-## Phase 8 — 11th Edition
+## Batch 7: 11th edition research (Phase 8)
 
 > Batch 7 is research: it works out what 11th edition changes for the app and writes the implementation tasks, which batch 8 carries out (owner 2026-12-17).
 >
@@ -186,6 +192,11 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 - [ ] **8.6 Write batch 8** *(orchestrator, after 8.1–8.5)*
   - Turn the five design docs into implementation tasks with acceptance criteria, tiers, tests and order, and put the owner questions to the owner. The owner approves batch 8 before it starts.
   - The last task of batch 8 is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17).
+
+## Batch 8: 11th edition implementation
+
+Written by 8.6 and numbered from 8.7. Its last task is datasheet and wargear hydration for the 11th edition rules.
+
 ---
 
 ## Parking Lot
