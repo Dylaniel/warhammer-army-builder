@@ -3516,10 +3516,7 @@
             "value": 4,
             "when": {
               "count": {
-                "kind": "models",
-                "modelGroupIds": [
-                  "sword-brother"
-                ]
+                "kind": "models"
               },
               "op": "atLeast",
               "value": 20
@@ -3570,10 +3567,7 @@
             "value": 4,
             "when": {
               "count": {
-                "kind": "models",
-                "modelGroupIds": [
-                  "sword-brother"
-                ]
+                "kind": "models"
               },
               "op": "atLeast",
               "value": 20

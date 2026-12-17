@@ -223,6 +223,25 @@ describe('real Sternguard Veteran Squad data', () => {
   });
 });
 
+describe('real Crusader Squad (Black Templars) data', () => {
+  const unit = unitsOf(blackTemplars).find((u) => u.name === 'Crusader Squad') as Unit;
+  const fist = 'initiate-w-power-fist-heavy-bolt-pistol';
+  const pyre = 'initiate-w-pyreblaster';
+  const squad = (total: number): Record<string, number> => ({
+    'sword-brother': 1,
+    'initiate-w-bolt-rifle': total - 1 - 8,
+    'neophyte-w-firearm': 8,
+  });
+
+  it('caps the Initiates at 2 below 20 models and 4 at 20 (the wrapper counts models in nested groups)', () => {
+    [fist, pyre].forEach((id) => {
+      expect(effectiveModelBounds(unit, id, { composition: squad(10), wargear: {} })?.max).toBe(2);
+      expect(effectiveModelBounds(unit, id, { composition: squad(19), wargear: {} })?.max).toBe(2);
+      expect(effectiveModelBounds(unit, id, { composition: squad(20), wargear: {} })?.max).toBe(4);
+    });
+  });
+});
+
 describe('effectiveOptionLimits', () => {
   it('starts min at 0 and reads max and unitMax from the option', () => {
     const unit = {

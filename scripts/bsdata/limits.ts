@@ -153,6 +153,8 @@ export interface LimitModelInput {
   linkNode?: XmlNode;
   /** Id of the selectionEntryGroup that wraps the model entries ('' when ungrouped). */
   wrapperId: string;
+  /** Ids of every selectionEntryGroup above the model, outermost first (default: just `wrapperId`). */
+  wrapperPath?: string[];
   build: WargearBuild;
 }
 
@@ -181,7 +183,7 @@ interface Slot {
 
 interface UnitContext {
   datasheetId: string | undefined;
-  models: { modelGroupId: string; ids: string[]; wrapperId: string }[];
+  models: { modelGroupId: string; ids: string[]; wrapperId: string; wrapperPath: string[] }[];
   options: Map<string, { modelGroupId: string; optionId: string }[]>;
   groups: Map<string, { modelGroupId: string; groupId: string }[]>;
   /**
@@ -223,7 +225,7 @@ const scopeModels = (
     if (host.kind === 'unit' || host.kind === 'wrapper') return { ok: true, value: undefined };
     return { ok: true, value: [host.modelGroupId] };
   }
-  const named = ctx.models.filter((m) => m.ids.indexOf(scope) !== -1 || m.wrapperId === scope);
+  const named = ctx.models.filter((m) => m.ids.indexOf(scope) !== -1 || m.wrapperPath.indexOf(scope) !== -1);
   if (named.length > 0) return { ok: true, value: named.map((m) => m.modelGroupId) };
   return { ok: false, reason: 'unresolved' };
 };
@@ -245,7 +247,8 @@ const countOf = (
   if (childId === 'model') return { ok: true, value: { kind: 'models', modelGroupIds: allOrIds(ctx, within) } };
   if (!/^[0-9a-f]{3,4}-/.test(childId)) return { ok: false, reason: 'unsupported' };
   if (childId === ctx.datasheetId) return { ok: true, value: { kind: 'models' } };
-  const models = ctx.models.filter((m) => m.ids.indexOf(childId) !== -1 || m.wrapperId === childId);
+  // A wrapper group counts every model below it, however deeply nested.
+  const models = ctx.models.filter((m) => m.ids.indexOf(childId) !== -1 || m.wrapperPath.indexOf(childId) !== -1);
   if (models.length > 0) {
     return { ok: true, value: { kind: 'models', modelGroupIds: allOrIds(ctx, models.map((m) => m.modelGroupId)) } };
   }
@@ -379,7 +382,8 @@ export const attachLimits = (
       if (id !== undefined) ids.push(id);
       if (targetId !== undefined) ids.push(targetId);
     });
-    ctx.models.push({ modelGroupId: models[m].group.id, ids, wrapperId: models[m].wrapperId });
+    const wrapperPath = models[m].wrapperPath !== undefined ? (models[m].wrapperPath as string[]) : models[m].wrapperId === '' ? [] : [models[m].wrapperId];
+    ctx.models.push({ modelGroupId: models[m].group.id, ids, wrapperId: models[m].wrapperId, wrapperPath });
     const sources = models[m].build.sources;
     Object.keys(sources.options).forEach((optionId) => {
       sources.options[optionId].refIds.forEach((ref) => {

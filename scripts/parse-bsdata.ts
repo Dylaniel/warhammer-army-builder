@@ -443,6 +443,8 @@ interface RawModelEntry {
   bounds: Bounds;
   /** id of the selectionEntryGroup that wraps this model ('' when ungrouped). */
   wrapperId: string;
+  /** ids of every selectionEntryGroup above this model, outermost first (the last is `wrapperId`). */
+  wrapperPath: string[];
   /** Constraints of the selectionEntryGroup that wraps this model, if any. */
   wrapperBounds: Bounds;
   /** `pts` declared on the model entry itself (BSData's per-model pricing form). */
@@ -484,7 +486,8 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
     depth: number,
     wrapperId: string,
     wrapperBounds: Bounds,
-    inherited: UnitStats | undefined
+    inherited: UnitStats | undefined,
+    wrapperPath: string[]
   ): void => {
     if (depth > 4) return;
     const name = attr(node, 'name');
@@ -495,7 +498,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
     const links = listOf(node, 'entryLinks', 'entryLink');
 
     for (let i = 0; i < children.length; i += 1) {
-      consider(children[i], depth + 1, wrapperId, wrapperBounds, inherited);
+      consider(children[i], depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath);
     }
     for (let i = 0; i < links.length; i += 1) {
       const linkName = attr(links[i], 'name');
@@ -509,7 +512,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       // Constraints declared on the link override the shared entry's own.
       const merged: XmlNode = { ...target };
       if (isNode(links[i].constraints)) merged.constraints = links[i].constraints;
-      consider(merged, depth + 1, wrapperId, wrapperBounds, inherited, links[i]);
+      consider(merged, depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath, links[i]);
     }
     for (let i = 0; i < groups.length; i += 1) {
       const groupName = attr(groups[i], 'name');
@@ -522,7 +525,8 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
         depth + 1,
         attr(groups[i], 'id') || '',
         selectionBounds(groups[i]),
-        groupStats === undefined ? inherited : groupStats
+        groupStats === undefined ? inherited : groupStats,
+        wrapperPath.concat(attr(groups[i], 'id') || '')
       );
     }
   };
@@ -533,16 +537,17 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
     wrapperId: string,
     wrapperBounds: Bounds,
     inherited: UnitStats | undefined,
+    wrapperPath: string[],
     linkNode?: XmlNode
   ): void => {
     if (attr(node, 'type') !== 'model') {
-      descend(node, depth, wrapperId, wrapperBounds, inherited);
+      descend(node, depth, wrapperId, wrapperBounds, inherited, wrapperPath);
       return;
     }
     const declared = ownStats(node);
     const stats = declared === undefined ? inherited : declared;
     if (stats === undefined) {
-      descend(node, depth, wrapperId, wrapperBounds, inherited);
+      descend(node, depth, wrapperId, wrapperBounds, inherited, wrapperPath);
       return;
     }
     const id = attr(node, 'id');
@@ -555,6 +560,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       stats,
       bounds: selectionBounds(node),
       wrapperId,
+      wrapperPath,
       wrapperBounds,
       ownCost: ptsCostOf(node),
     };
@@ -570,12 +576,13 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
         stats,
         bounds: { min: 1, max: 1 },
         wrapperId: '',
+        wrapperPath: [],
         wrapperBounds: {},
         ownCost: 0,
       });
     }
   }
-  descend(datasheet, 0, '', {}, ownProfile === undefined ? undefined : statsFromProfile(ownProfile));
+  descend(datasheet, 0, '', {}, ownProfile === undefined ? undefined : statsFromProfile(ownProfile), []);
 
   // A unit-typed datasheet with no nested model entries but its own Unit profile
   // (e.g. most vehicles) is a single implicit model group.
@@ -587,6 +594,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
         stats,
         bounds: { min: 1, max: 1 },
         wrapperId: '',
+        wrapperPath: [],
         wrapperBounds: {},
         ownCost: 0,
       });
@@ -789,7 +797,7 @@ const buildUnit = (
     if (wargear.equipped.length > 0) group.wargearNames = wargear.names;
     modelGroups[id] = group;
     orderedGroups.push(group);
-    const limitInput: LimitModelInput = { group, node: entry.node, wrapperId: entry.wrapperId, build: wargear };
+    const limitInput: LimitModelInput = { group, node: entry.node, wrapperId: entry.wrapperId, wrapperPath: entry.wrapperPath, build: wargear };
     if (entry.linkNode !== undefined) limitInput.linkNode = entry.linkNode;
     limitInputs.push(limitInput);
   }

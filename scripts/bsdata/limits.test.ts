@@ -46,6 +46,8 @@ interface ModelFixture {
   min?: number;
   max?: number;
   wrapperId?: string;
+  /** Every group above the model, outermost first (default: just `wrapperId`). */
+  wrapperPath?: string[];
 }
 
 const STATS = { movement: 6, toughness: 4, save: '3+', wounds: 2, leadership: '6+', objectiveControl: 1 };
@@ -77,7 +79,9 @@ const run = (
     if (build.groups.length > 0) group.wargearGroups = build.groups;
     groups[m.groupId] = group;
     builds[m.groupId] = build;
-    return { group, node, wrapperId: m.wrapperId === undefined ? '' : m.wrapperId, build };
+    const input: LimitModelInput = { group, node, wrapperId: m.wrapperId === undefined ? '' : m.wrapperId, build };
+    if (m.wrapperPath !== undefined) input.wrapperPath = m.wrapperPath;
+    return input;
   });
   attachLimits(index, datasheet, { name: 'Test unit', faction: 'Test' }, inputs, diagnostics);
   return { groups, builds, diagnostics };
@@ -395,5 +399,46 @@ describe('attachLimits: hidden entries', () => {
     const r = run(hideWhenPistol('true', 'false'), 'd601-0001', TROOPER);
     expect(r.groups.trooper.availableOptions.find((o) => o.id === 'special-plasma-gun')?.limitModifiers).toBeUndefined();
     expect(statOf(r.diagnostics.limits.notCarried, 'hidden by default, un-hidden')).toBe(1);
+  });
+});
+
+describe('attachLimits: a wrapper group counts the models at any depth below it', () => {
+  /** Unit > wrapper group (model A, and a sub-group holding models B and C) and model D outside it. */
+  const NESTED =
+    '<selectionEntry type="unit" id="d801-0001" name="Nested Squad">' +
+    '<selectionEntryGroups><selectionEntryGroup id="d801-0002" name="Crusaders">' +
+    '<selectionEntries><selectionEntry type="model" id="d801-0010" name="A"/></selectionEntries>' +
+    '<selectionEntryGroups><selectionEntryGroup id="d801-0003" name="Initiates"><selectionEntries>' +
+    '<selectionEntry type="model" id="d801-0011" name="B"/><selectionEntry type="model" id="d801-0012" name="C"/>' +
+    '</selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntryGroup></selectionEntryGroups>' +
+    '<selectionEntries><selectionEntry type="model" id="d801-0013" name="D"><constraints>' + cons('c801-0013', 'max', 2) + '</constraints>' +
+    '<modifiers>' + mod('set', 'c801-0013', '4', '<conditions>' + test('atLeast', 20, 'd801-0001', 'd801-0002') + '</conditions>') + '</modifiers>' +
+    '</selectionEntry></selectionEntries></selectionEntry>';
+  const inWrapper: ModelFixture[] = [
+    { groupId: 'a', nodeId: 'd801-0010', max: 1, wrapperId: 'd801-0002', wrapperPath: ['d801-0002'] },
+    { groupId: 'b', nodeId: 'd801-0011', max: 5, wrapperId: 'd801-0003', wrapperPath: ['d801-0002', 'd801-0003'] },
+    { groupId: 'c', nodeId: 'd801-0012', max: 5, wrapperId: 'd801-0003', wrapperPath: ['d801-0002', 'd801-0003'] },
+  ];
+  const outside: ModelFixture = { groupId: 'd', nodeId: 'd801-0013', max: 2 };
+
+  it('counts all three model groups, direct and nested, for a test of the wrapper', () => {
+    const r = run(NESTED, 'd801-0001', inWrapper.concat(outside));
+    expect(r.groups.d.limitModifiers).toEqual([
+      { field: 'max', op: 'set', value: 4, when: { count: { kind: 'models', modelGroupIds: ['a', 'b', 'c'] }, op: 'atLeast', value: 20 } },
+    ]);
+  });
+
+  it('is the whole unit when the wrapper covers every model group', () => {
+    const r = run(NESTED, 'd801-0001', inWrapper.concat({ ...outside, wrapperId: 'd801-0002', wrapperPath: ['d801-0002'] }));
+    expect(r.groups.d.limitModifiers).toEqual([
+      { field: 'max', op: 'set', value: 4, when: { count: { kind: 'models' }, op: 'atLeast', value: 20 } },
+    ]);
+  });
+
+  it('reads a wrapper path left out as just the nearest wrapper', () => {
+    const r = run(NESTED, 'd801-0001', inWrapper.map((m): ModelFixture => ({ ...m, wrapperPath: undefined })).concat(outside));
+    expect(r.groups.d.limitModifiers).toEqual([
+      { field: 'max', op: 'set', value: 4, when: { count: { kind: 'models', modelGroupIds: ['a'] }, op: 'atLeast', value: 20 } },
+    ]);
   });
 });
