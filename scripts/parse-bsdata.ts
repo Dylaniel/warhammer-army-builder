@@ -1622,6 +1622,11 @@ const run = (): void => {
   console.log('  per-N limits not emitted   : ' + String(diagnostics.perModelsSkipped.length));
   for (let i = 0; i < diagnostics.perModelsSkipped.length; i += 1) console.log('    - ' + diagnostics.perModelsSkipped[i]);
   console.log('  defaults matched by name   : ' + String(diagnostics.defaultsMatchedByName));
+  console.log('  defaults from the group name: ' + String(diagnostics.defaultsMatchedByGroupName));
+  console.log('  group links not carried     : ' + String(diagnostics.groupLinksNotCarried.length));
+  for (let i = 0; i < diagnostics.groupLinksNotCarried.length; i += 1) console.log('    - ' + diagnostics.groupLinksNotCarried[i]);
+  console.log('  carried items made defaults : ' + String(diagnostics.carriedItemDefaults.length));
+  for (let i = 0; i < diagnostics.carriedItemDefaults.length; i += 1) console.log('    - ' + diagnostics.carriedItemDefaults[i]);
   console.log('  defaultAmount options      : ' + String(diagnostics.defaultAmountOptions.total) + ' (above 1: ' + String(diagnostics.defaultAmountOptions.above1.length) + ')');
   for (let i = 0; i < diagnostics.defaultAmountOptions.above1.length; i += 1) console.log('    - above 1: ' + diagnostics.defaultAmountOptions.above1[i]);
   console.log('  defaultAmount vs id default conflicts: ' + String(diagnostics.defaultConflicts.length));

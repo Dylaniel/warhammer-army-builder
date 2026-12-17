@@ -129,6 +129,12 @@ export interface RunDiagnostics {
   unusableDefaults: string[];
   /** Defaults whose id sits outside the group but whose name matches exactly one choice. */
   defaultsMatchedByName: number;
+  /** Required groups (min >= 1) with no other default whose one option is named like the group (task 8.12, change A). */
+  defaultsMatchedByGroupName: number;
+  /** Carried items of a group-level mandatory link left out because the group carries them (task 8.12, change C). */
+  groupLinksNotCarried: string[];
+  /** Optional additions or options that stand in for a carried item of the same name and became its default (task 8.12, change D). */
+  carriedItemDefaults: string[];
   /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
   defaultAmountOptions: { total: number; above1: string[]; list: string[] };
   /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
@@ -170,6 +176,9 @@ export const newDiagnostics = (): RunDiagnostics => ({
   perModelsSkipped: [],
   unusableDefaults: [],
   defaultsMatchedByName: 0,
+  defaultsMatchedByGroupName: 0,
+  groupLinksNotCarried: [],
+  carriedItemDefaults: [],
   defaultAmountOptions: { total: 0, above1: [], list: [] },
   defaultConflicts: [],
   defaultsOverMax: [],
