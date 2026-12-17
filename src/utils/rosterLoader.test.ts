@@ -200,7 +200,9 @@ describe('loadRoster with the real faction files', () => {
     }
     console.log(`loadRoster real-data check: ${checked} rosters compared, all matched`);
     expect(checked).toBe(rosters.length);
-  });
+    // Real data: about 1.7 s alone, but it timed out at Vitest's 5 s default once, with the whole
+    // suite running in parallel (2026-12-17). A generous limit keeps the suite from flaking.
+  }, 60_000);
 });
 
 describe('isKnownRoster and the guard on loadRoster (task 6.19e)', () => {
