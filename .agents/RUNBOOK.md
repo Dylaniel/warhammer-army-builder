@@ -16,8 +16,8 @@ How to run, check and test the app in this environment. Read it before running t
 
 ## Test data
 
-- Armies live in `localStorage['armies']`. Seed test armies there with `javascript_tool` and reload.
-- When you finish, remove the test armies (`localStorage.removeItem('armies')`, or restore what was there). Leave the `theme` key alone; it's the owner's preference.
+- Armies live in `localStorage['armies-v2']` (`{schemaVersion, armies}`, units stored as references; see `.claude/rules/persistence.md`). The legacy `armies` key is read only to migrate when no `armies-v2` exists, so seeding full armies there (the QA harness's `seed()`) works after removing `armies-v2`; reload after seeding.
+- When you finish, restore what was there (the QA harness's `snapshot()`/`restore()`), or remove the test armies (`armies-v2`, `armies` and any `armies-unreadable-backup…` keys you made). Leave the `theme` key alone; it's the owner's preference.
 
 ## Sharing the runtime with other agents
 
