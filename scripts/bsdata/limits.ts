@@ -710,13 +710,17 @@ export const attachLimits = (
     seenFor.add(dedupe);
     seenPairs.set(mod.node, seenFor);
     const tree = conditionOf(mod);
+    // A message that reads "Max N X per M models" is a per-N cap the shape may not express; any
+    // other message is free text. The run report labels the two apart.
+    const perN = /per\s+\d+\s+models?/i.test(attr(mod.node, 'value') || '');
+    const notCap = (kind: string): string => (perN ? 'per-N-models cap not expressible: ' + kind : 'free text, not a per-N-models cap');
     if (mod.type !== 'add' || tree === undefined) {
       dropped('error message: free text, no condition', mod.node);
       return;
     }
     const converted = whenOf(ctx, host, tree);
     if (!converted.ok) {
-      dropped('error message: ' + (converted.reason === 'army' ? 'army-level' : converted.reason === 'identity' ? 'identity test' : converted.reason === 'unresolved' ? 'names an entry the unit does not emit' : 'not a per-N-models cap (free text)'), mod.node);
+      dropped('error message: ' + (converted.reason === 'army' ? 'army-level' : converted.reason === 'identity' ? 'identity test' : converted.reason === 'unresolved' ? 'names an entry the unit does not emit' : notCap('tiered or nested condition')), mod.node);
       return;
     }
     // The one pattern read: "more than K of X, and fewer than N models" is a cap of K on X while
@@ -735,7 +739,7 @@ export const attachLimits = (
       .map((t): LimitTest => (t.op === 'atLeast' ? { count: t.count, op: 'greaterThan', value: t.value - 1 } : t));
     const less = tests.filter((t) => t.op === 'lessThan' && t.count.kind === 'models');
     if (!plain || tests.length !== 2 || greater.length !== 1 || less.length !== 1) {
-      dropped('error message: not a per-N-models cap (free text)', mod.node);
+      dropped('error message: ' + notCap('tiered or nested condition'), mod.node);
       return;
     }
     const cap = greater[0];
@@ -747,7 +751,7 @@ export const attachLimits = (
       cap.count.modelGroupIds.forEach((id) => targets.push({ modelGroupId: id, kind: 'model', field: 'max' }));
     }
     if (targets.length === 0) {
-      dropped('error message: not a per-N-models cap (free text)', mod.node);
+      dropped('error message: ' + (cap.count.kind === 'models' ? notCap('several model types') : cap.count.kind === 'group' ? notCap('group picks') : notCap('tiered or nested condition')), mod.node);
       return;
     }
     let any = false;

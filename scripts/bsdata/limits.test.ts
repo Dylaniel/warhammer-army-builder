@@ -300,7 +300,7 @@ describe('attachLimits: static modifiers', () => {
 
 describe('attachLimits: error messages read as a cap', () => {
   /** A model with an optional addition, "Plasma gun", capped at 2 per unit and 1 per model. */
-  const addition = (errorConditions: string): string =>
+  const addition = (errorConditions: string, message = 'Max 1 {this} per 5 models'): string =>
     weapon('bb01-0001', 'Plasma gun') +
     '<selectionEntry type="model" id="d701-0001" name="Trooper"><selectionEntryGroups><selectionEntryGroup name="Wargear" id="d701-0010"><entryLinks>' +
     link(
@@ -308,7 +308,7 @@ describe('attachLimits: error messages read as a cap', () => {
       'Plasma gun',
       'bb01-0001',
       '<constraints>' + cons('c701-0001', 'max', 1) + cons('c701-0002', 'max', 2, 'unit') + '</constraints><modifiers>' +
-        mod('add', 'error', 'Max 1 {this} per 5 models', '<conditionGroups><conditionGroup type="and"><conditions>' + errorConditions + '</conditions></conditionGroup></conditionGroups>') +
+        mod('add', 'error', message, '<conditionGroups><conditionGroup type="and"><conditions>' + errorConditions + '</conditions></conditionGroup></conditionGroups>') +
         '</modifiers>'
     ) +
     '</entryLinks></selectionEntryGroup></selectionEntryGroups></selectionEntry>';
@@ -324,10 +324,46 @@ describe('attachLimits: error messages read as a cap', () => {
   it('leaves a near miss alone: equalTo is not "more than K", and a lone test is not the pattern', () => {
     const equal = run(addition(test('equalTo', 2, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model')), 'd701-0001', [{ groupId: 'trooper', nodeId: 'd701-0001', min: 1, max: 9 }]);
     expect(optionOf(equal)).toBeUndefined();
-    expect(statOf(equal.diagnostics.limits.notCarried, 'free text')).toBe(1);
+    expect(statOf(equal.diagnostics.limits.notCarried, 'tiered or nested condition')).toBe(1);
     const lone = run(addition(test('greaterThan', 1, 'unit', 'bb01-0001')), 'd701-0001', [{ groupId: 'trooper', nodeId: 'd701-0001', min: 1, max: 9 }]);
     expect(optionOf(lone)).toBeUndefined();
-    expect(statOf(lone.diagnostics.limits.notCarried, 'free text')).toBe(1);
+    expect(statOf(lone.diagnostics.limits.notCarried, 'tiered or nested condition')).toBe(1);
+  });
+
+  const SMALL: ModelFixture[] = [{ groupId: 'trooper', nodeId: 'd701-0001', min: 1, max: 9 }];
+  const notCarried = (r: ReturnType<typeof run>, label: string): number => statOf(r.diagnostics.limits.notCarried, label);
+
+  it('labels a per-N cap in a form it cannot express (tiered) apart from free text', () => {
+    const r = run(addition(test('equalTo', 2, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model')), 'd701-0001', SMALL);
+    expect(notCarried(r, 'per-N-models cap not expressible: tiered or nested condition')).toBe(1);
+    expect(notCarried(r, 'free text')).toBe(0);
+  });
+
+  it('labels a per-N cap that counts several model types', () => {
+    const body = STERNGUARD.replace(
+      '</modifiers></selectionEntry>',
+      mod('add', 'error', 'Max 1 special weapon per 5 models', '<conditionGroups><conditionGroup type="and"><conditions>' + test('greaterThan', 1, 'unit', 'd501-0002') + test('lessThan', 10, 'unit', 'model') + '</conditions></conditionGroup></conditionGroups>') +
+        '</modifiers></selectionEntry>'
+    );
+    const r = run(body, 'd501-0001', STERNGUARD_MODELS);
+    expect(notCarried(r, 'per-N-models cap not expressible: several model types')).toBe(1);
+    expect(notCarried(r, 'free text')).toBe(0);
+  });
+
+  it('labels a per-N cap that counts the picks of a group', () => {
+    const inner =
+      '<modifiers>' +
+      mod('add', 'error', 'Max 1 Special weapon per 5 models', '<conditionGroups><conditionGroup type="and"><conditions>' + test('greaterThan', 1, 'unit', 'd601-0010') + test('lessThan', 10, 'unit', 'model') + '</conditions></conditionGroup></conditionGroups>') +
+      '</modifiers>';
+    const r = run(oneModel(inner), 'd601-0001', TROOPER);
+    expect(notCarried(r, 'per-N-models cap not expressible: group picks')).toBe(1);
+    expect(notCarried(r, 'free text')).toBe(0);
+  });
+
+  it('keeps a message that is no per-N cap as free text', () => {
+    const r = run(addition(test('equalTo', 2, 'unit', 'bb01-0001') + test('lessThan', 10, 'unit', 'model'), 'All models must have the same weapon'), 'd701-0001', SMALL);
+    expect(notCarried(r, 'free text, not a per-N-models cap')).toBe(1);
+    expect(notCarried(r, 'per-N-models cap not expressible')).toBe(0);
   });
 
   it('does not read a cap that is not tighter than the base', () => {
