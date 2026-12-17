@@ -74,11 +74,12 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then ~~6.9b~~ (merged 2026-12-16) on 6.9c's data, and last ~~6.11c~~ (read-only investigation, done 2026-12-16; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
 
-**Batch 5** (owner-approved 2026-12-17; in progress since the owner's go, 2026-12-17): **8.00 first, alone** (owner: fix the wargear screen before anything else), then **8.10 straight after** (owner: leader wargear rules), with 8.20 and 8.30 alongside (different files), then 8.40 if 8.00's design doesn't absorb it, then 8.50. **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7:** the 11th edition research tasks 10.00–10.40, then 10.50, which writes batch 8. **Batch 8:** the 11th edition implementation as 10.50 writes it, numbered from 11.00; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
+**Batch 5** (owner-approved 2026-12-17; in progress since the owner's go, 2026-12-17): **8.00 first, alone** (owner: fix the wargear screen before anything else), then **8.10 straight after** (owner: leader wargear rules), with 8.20 and 8.30 alongside (different files), then 8.50 (8.40 was absorbed by 8.00's design, 2026-12-17). **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7:** the 11th edition research tasks 10.00–10.40, then 10.50, which writes batch 8. **Batch 8:** the 11th edition implementation as 10.50 writes it, numbered from 11.00; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
 
 ## Waiting on the owner
 
 - **6.9c leave-outs (reported 2026-12-16, not blocking):** some BSData wargear modifiers can't be evaluated from a unit's own state, so 6.9c leaves them out and counts them in the parser report: army-level conditions (detachment, Warlord, other units; 80 modifiers, 177 units), Legends identity checks (8, 18 units), limits on loadout entries the parser doesn't emit as options (58, 31 units), unit-size pools (17, 18 units) and a few one-offs. Details: `tasks/designs/6.9c-wargear-limit-modifiers.md` §6 and §9. The owner may ask for any of them to become its own task.
+- **8.00 display questions (asked 2026-12-17; design §10).** Work goes on meanwhile: Q1 and Q2 shape only 8.04, and Q3 is a data override that 8.02 can flip. **Q1:** should an item nothing can change (Infernus bolt pistol) show as a counter with both buttons off (recommended, as in the official app), as a plain count, or not at all? **Q2:** should a default item's own buttons be read-only, with the count following the other picks (recommended), or should "+" undo the latest swap? **Q3:** should named models that share one statline (Cadian Command Squad's four veterans, Missionaries; 13 types) be one fixed-size type with item counts (recommended; the design's rule), or one block each?
 - **BSData backup (2026-12-17):** a secondary report says a Games Workshop DMCA notice (2026-11-12) took down BSData's repositories, `wh40k-10e` included. Not verified. If true, our local `raw-data/` (a shallow clone of `wh40k-10e` at `52914f2`, 2026-06-24) may be the only copy the parser can use, and `scripts/fetch-data.js` deletes it before re-cloning. Owner: keep a copy of `raw-data/` somewhere safe, and don't run `fetch-data.js`. See 9.31.
 
 ---
@@ -96,32 +97,30 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 ## Batch 5 (owner-approved 2026-12-17; in progress, started 2026-12-17 to run to the end)
 
 Order:
-1. 8.00, alone: 8.01 → 8.02 → 8.03 → 8.04.
+1. 8.00, alone: ~~8.01~~ → 8.02 → 8.03 → 8.04 (re-split by the design, 2026-12-17).
 2. 8.10 (8.11 → 8.12) straight after it, with 8.20 and 8.30 running alongside (different files).
-3. 8.40, only if 8.01's design doesn't absorb it.
+3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
 4. 8.50 last.
 
 - [/] **8.00 Wargear by model type, every item a counter** *(was 6.9d; owner 2026-12-17, the next task; High tier: each code subtask gets review, then QA)*
   - Today the screen follows BSData's split of a squad into loadout groups ("Sternguard Veteran w/ Bolt Rifle", "… w/ Special Weapon"; "Battle Sister", "… w/ Special or Heavy Weapon"). Each group has its own model counter and wargear block, so items repeat across blocks, and changing a weapon means moving models between groups (8.40's problem).
   - Target (Product decisions, "Wargear uses counters", refined): one block per model type, the leader and the main models. Each wargear item, defaults included, is listed once with a counter of how many models of that type carry it. A one-model leader keeps checkboxes, as in the official app. Points are unchanged, since 10th edition wargear is free.
-- [/] **8.01 Design for wargear by model type** *(Plan agent, Standard; read-only; output `tasks/designs/8.00-wargear-by-model-type.md`)*
-  - How loadout groups merge into model types across all 1,653 units.
-  - How option limits and 6.9c modifiers carry over (e.g. 1 special weapon, 2 at 10 models).
-  - How defaults and replacements add up to the model count (Boltgun 9 + Meltagun 1 = 10).
-  - The storage change, whether 8.02–8.04 should be split differently, and whether 8.40 is absorbed.
-- [ ] **8.02 Model-type wargear logic** *(utils; tests next to the code)*
-  - The merged model types, per-item counts, limits and warnings in `src/utils/` (today `wargearSelection.ts`, `unitWargear.ts`, `unitUtils.ts`), as 8.01 specifies.
-- [ ] **8.03 Saved armies and files in the new shape** *(persistence)*
-  - Composition and wargear are keyed by today's group ids, so likely schema v4, converting v3 saves on load and importing v3 files. Tests in the storage, hydration and import test files.
-- [ ] **8.04 The wargear screen by model type** *(UI)*
-  - One block per model type, each item once with a counter; a one-model leader keeps checkboxes. Screenshots for the owner, light and dark.
+  - **Design:** `tasks/designs/8.00-wargear-by-model-type.md` (8.01, archived), with the orchestrator's review at its top. In short: a model type is the ModelGroups with the same BSData profile and model name (2,887 groups become 2,067 types). The saved format stays schema v3, with no conversion: the type screen is a view over today's per-loadout state, and an item's "+" or "−" moves one model between a type's loadout groups, so the type's total and the price never change. The 6.9c limit engine stays the only judge.
+- [ ] **8.02 Model types in the data** *(parser and data regeneration; High: review, then QA with the `data-audit` scripts)*
+  - The type rule (design §1) in a new `scripts/bsdata/modelTypes.ts` with an override table, emitting optional `typeId` and `typeName` on every ModelGroup (`src/types/army.ts`), and the 34 regenerated files. Nothing else in the data changes: `category` stays as it is (`getDisplayStats` reads it).
+  - Tests: `scripts/bsdata/modelTypes.test.ts`, with fixtures per rule step and a real-data test (2,067 types, the named cases, unique `typeId` per unit). `repro-check` byte-identical, and `diff-units --outside modelGroups` shows only the two new keys.
+- [ ] **8.03 Model-type logic** *(utils; High: review, then QA; on 8.02's data)*
+  - `src/utils/modelTypes.ts` (types, `getModelTypeKind`, the base member; with no `typeId`, one type per group) and `typeWargear.ts` (the type view, item and header changes as moves, label pseudo-items, warnings by type name), plus `moveModel` in `unitUtils.ts` (design §3.5, §4). The old group functions stay until 8.04.
+  - Tests next to the code, including 8.40's cases (Battle Sisters Squad and Sternguard at 10 models), v3 save and import round trips, and a property test over every real unit: item actions never change the type total or the price and never add a warning, and "+" is enabled exactly when the click changes the state.
+- [ ] **8.04 The wargear screen by model type** *(UI; review, then QA with screenshots)*
+  - One "Models and Wargear" section, with a block per model type: the model counter in the header, then every item once with a counter, and checkboxes for a one-model type (design §6). The group counters go in the same change. Depends on the owner's answers to Q1 and Q2 (Waiting on the owner). Screenshots for the owner in light and dark.
 
 - [ ] **8.10 Leader wargear follows the datasheet rules** *(was 6.9e; owner 2026-12-17, straight after 8.00)*
   - With 8.00 a one-model leader gets checkboxes. So for every leader, the data must say which items lock out others and which may be taken together, as its datasheet's wargear options do.
-  - Today 642 model groups are `category: 'leader'`: 233 have options, and 72 have more than one choice group, which is where combinations arise. No `exclusiveWith` crosses groups. `category: 'leader'` also covers some non-leaders (Sternguard Veteran w/ Special Weapon), so use 8.00's leader/main-model split.
+  - Today 642 model groups are `category: 'leader'`: 233 have options, and 72 have more than one choice group, which is where combinations arise. No `exclusiveWith` crosses groups. `category: 'leader'` also covers some non-leaders (359 of the 642, e.g. Sternguard Veteran w/ Special Weapon), so use 8.03's `getModelTypeKind`: 1,524 one-model types, 387 of them in units with several types (design §2).
 - [ ] **8.11 Leader wargear audit** *(read-only, Standard, with the `data-audit` scripts; output `tasks/designs/8.10-leader-wargear-rules.md`)*
   - Check each leader against BSData's constraints in `raw-data/`, plus a sample for the owner to check against the official datasheets. Cover lockouts inside a choice group, items allowed together, and lockouts across groups (a Sternguard Sergeant's Combi-weapon removes the melee option: a 6.9c modifier).
-  - Known case: Battle Sisters' Sister Superior lists "Bolt pistol" as default wargear while it is also a choice option; check how the parser matches loadout entries to choice groups.
+  - Known case: Battle Sisters' Sister Superior lists "Bolt pistol" as default wargear while it is also a choice option; check how the parser matches loadout entries to choice groups. 8.01 found 86 such pairs (an item both equipped and offered as an option) in 45 units; with 8.00 their counts can exceed the model count (design §3.2, §11).
 - [ ] **8.12 Leader wargear fixes** *(parser or data; implementer and review, with the `data-audit` checks)*
   - Fix what 8.11 finds, with tests (parser tests, or `wargearSelection.test.ts` on real data).
 
@@ -137,10 +136,6 @@ Order:
   - **Two identical alerts** at 10 armies when an import error is showing and the create form is then submitted (6.18 QA, cosmetic): clear one when the other shows (`NewArmyModal.tsx`, `ImportArmyPanel.tsx`).
   - `NewArmyModal` doesn't use `getArmyFormError`, so a whitespace-only army name passes (pre-existing; review low).
   - `src/styles/globals.css` styles `body.dark`/`body.light`, but the theme class is on `<html>`: check whether those rules are dead and remove or retarget them.
-
-- [ ] **8.40 Swap models in a fixed-size unit** *(was 6.23; from 6.9b QA, 2026-12-16; points and composition logic, so review then QA; **likely absorbed by 8.00**, re-check after 8.01)*
-  - A unit whose only point tier is its full size (Battle Sisters Squad: 10 models, one tier) can't change its mix: "−" on Battle Sister stops at the unit minimum (10) and "+" on "Battle Sister w/ Special or Heavy Weapon" stops at the ceiling (10). So the special and heavy weapon sisters, and their wargear (6.9b), can't be reached from the screen. This predates 6.9b (`applyModelGroupDelta`, same on `main`); found by 6.9b QA. The same holds for any unit at its top tier whose groups trade models (Sternguard at 10 models can't turn a bolt-rifle veteran into a special-weapon one in one step).
-  - **Owner decision 2026-12-17: the recommended automatic swap below.** When "+" on a group is blocked only by the unit ceiling, take one model from another group that is above its own minimum (the unit's "plain" group: the largest count above its min, ties by data order), so the total stays the same and the price is unchanged; "+" stays disabled when no group can give one. Show the swap in the counter state (`getModelGroupCounterState`) so button and click agree. Alternative: a separate "swap" control per group (more UI, clearer). Tests next to the logic (`unitUtils.test.ts`), including Battle Sisters and Sternguard at 10.
 
 - [ ] **8.50 Doc-check script for `orchestrator-doc-sync`** *(was 7.9; low priority; code, so implementer and review)*
   - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:

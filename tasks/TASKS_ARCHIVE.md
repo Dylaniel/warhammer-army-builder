@@ -44,6 +44,8 @@
 | 7.8 Parser docs next to the parser | docs only, 2026-12-15 | Orchestrator; every function named in `scripts/README.md` checked to exist in `parse-bsdata.ts`; READMEs 71 and 79 lines; no code, so no review or QA. |
 | 7.10 Code comments and small gaps found by the doc audit | `f8ec99c` | Review APPROVE (Sonnet; prices and model ceilings identical on all 1,653 units, 10,562 comparisons); in-app checks by a Haiku tester and the orchestrator (card colours both themes, negative-points import, banner clears on delete and Make Warlord, theme toggle); CI green on `0d17053`. |
 | 7.11 Unit tests with Vitest | `9104259` | Review APPROVE (Sonnet; 3 low findings accepted; mutation checks failed a test in each of the three modules); first CI run failed at `npm ci` (Vitest's `@types/node` peer), fixed by raising `@types/node` to `^22`; QA not required; CI green on `fd20177`. |
+| 8.01 Design for wargear by model type | no merge: read-only; design committed 2026-12-17 | Plan agent (Sonnet, high) design `tasks/designs/8.00-wargear-by-model-type.md`; the orchestrator re-ran its scripts over all 1,653 units (counts reproduce, extraction byte-identical, join 0 mismatches) and checked tiers and modifiers with its own script; corrected one claim (`category` is read by `getDisplayStats`) and the data-audit skill's 134 → 133. |
+| 8.40 Swap models in a fixed-size unit | no merge: absorbed by 8.00, 2026-12-17 | Not built on its own: 8.00's design makes every item change a move between loadout groups, which is this swap. Its cases are 8.03 tests and 8.04 QA checks. |
 | 7.11b Strengthen the 7.11 tests | `4087303` | Full-read review REQUEST_CHANGES (Haiku: 4 medium, 7 low), fixed (Haiku), re-review APPROVE (Haiku; mutations on `isSafeKey`, each key guard and `newBackupKey` each failed a test; 1 low routed to 7.10); QA not required; CI green on `68d4083`. |
 
 ---
@@ -387,3 +389,15 @@
   - Now: exact own keys and prototypes for sanitised `composition` and `modelGroups`; a valid file of exactly `MAX_IMPORT_JSON_LENGTH`; a fake-timer test that a colliding backup goes to `-2`; an ordered write log in the fake `Storage` (also recording `removeItem` and `clear`, so `theme` is checked against all writes); raw `1e999`, error messages, points 0, 1.5 and `MAX_SAFE_INTEGER + 1`, malformed `modelGroups`, `pointTiers`, `composition` and `abilities`. Test files only: 89 tests, 3 todo.
   - Found along the way: import keeps a negative unit `basePoints` (routed to 7.10).
   - Docs: no change needed.
+
+## Batch 5 — tasks 8.xx (completed tasks)
+
+- [x] **8.01 Design for wargear by model type** *(owner 2026-12-17; read-only, design committed 2026-12-17)*
+  - `tasks/designs/8.00-wargear-by-model-type.md`. A model type is the ModelGroups that share a BSData Unit profile and a model name once the loadout tail is removed, plus two refinements. That turns 2,887 groups into 2,067 types: 244 units merge something, and 328 have several types. The rule goes in the parser as optional `typeId` and `typeName` fields. Saved armies stay schema v3, and the screen is a view over the per-loadout state that edits by moving models. 8.40 is absorbed. The subtasks became 8.02 data, 8.03 logic and 8.04 screen.
+  - Why: the owner wants the official app's screen, one block per model type with every item once (Decisions, "Wargear uses counters", refined 2026-12-17). A schema v4 would not be unique for 42 types, and 6.9c limit refs cross types in 14 units, so keeping the group state as the truth is both safer and smaller.
+  - Checks: the orchestrator re-ran every count, and found two errors. The design said `category` is read by no app logic, but `getDisplayStats` reads it, so it isn't re-derived. The skill's 134 units with modifiers was really 133 at every commit since 6.9c. Three display questions went to the owner (Waiting on the owner, Q1 to Q3).
+  - Docs: `.claude/skills/data-audit/SKILL.md` (133).
+
+- [x] **8.40 Swap models in a fixed-size unit** *(was 6.23; owner decision 2026-12-17 on the automatic swap; absorbed by 8.00, 2026-12-17)*
+  - The problem: in Battle Sisters Squad (10 models, one tier) and Sternguard at 10 models, the special and heavy weapon models can't be reached, because "−" stops at the unit minimum and "+" stops at the ceiling (`applyModelGroupDelta`).
+  - Absorbed: under 8.00 an item's "+" moves one model from the type's plain loadout group into the item's group (design §3.5, §8). That is the owner's automatic swap, and the group counters go away with 8.04. Battle Sisters at 10 and Sternguard at 10 are 8.03's tests and 8.04's QA cases.
