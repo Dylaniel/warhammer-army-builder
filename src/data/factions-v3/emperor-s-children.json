@@ -8821,7 +8821,61 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "boltgun": "Boltgun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "tormentor-w-meltagun"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "tormentor-w-plasma-gun"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "tormentor-w-meltagun"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "tormentor-w-plasma-gun"
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       },
       "tormentor-w-plasma-gun": {
         "id": "tormentor-w-plasma-gun",
@@ -8845,7 +8899,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "tormentor-w-meltagun": {
         "id": "tormentor-w-meltagun",
@@ -8869,7 +8937,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "meltagun": "Meltagun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

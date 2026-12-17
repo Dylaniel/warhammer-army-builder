@@ -6523,7 +6523,27 @@
               "pistol-option-heavy-bolt-pistol"
             ],
             "name": "Bolt pistol",
-            "groupId": "pistol-option"
+            "groupId": "pistol-option",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "death-company-intercessor",
+                        "optionId": "weapon-option-bolt-rifle-bolt-pistol-close-combat-weapon"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "pistol-option-heavy-bolt-pistol",
@@ -6532,7 +6552,44 @@
               "pistol-option-bolt-pistol"
             ],
             "name": "Heavy Bolt Pistol",
-            "groupId": "pistol-option"
+            "groupId": "pistol-option",
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-intercessor",
+                            "optionId": "weapon-option-astartes-chainsword-heavy-bolt-pistol"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "group",
+                        "refs": [
+                          {
+                            "modelGroupId": "intercessor-w-melee-weapon",
+                            "groupId": "special-pistol"
+                          }
+                        ]
+                      },
+                      "op": "equalTo",
+                      "value": 0
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "special-pistol-hand-flamer",
@@ -6576,7 +6633,45 @@
             "name": "Special Pistol",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "intercessor-w-melee-weapon",
+                        "optionId": "pistol-option-heavy-bolt-pistol"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "intercessor-w-melee-weapon",
+                        "optionId": "pistol-option-bolt-pistol"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {
@@ -6633,7 +6728,27 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "group",
+                "refs": [
+                  {
+                    "modelGroupId": "intercessor-w-melee-weapon",
+                    "groupId": "special-pistol"
+                  }
+                ]
+              },
+              "op": "atLeast",
+              "value": 1
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -6913,7 +7028,21 @@
         "wargearNames": {
           "eviscerator": "Eviscerator",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "death-company-marine": {
         "id": "death-company-marine",
@@ -7369,7 +7498,21 @@
         "wargearNames": {
           "eviscerator": "Eviscerator",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "death-company-marine-w-alternate-weapons": {
         "id": "death-company-marine-w-alternate-weapons",
@@ -8289,7 +8432,20 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes Chainsword",
           "heavy-bolt-pistol": "Heavy Bolt Pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "death-company-marine-w-alternate-weapons"
+              ]
+            }
+          }
+        ]
       },
       "death-company-marine-w-alternate-weapons": {
         "id": "death-company-marine-w-alternate-weapons",
@@ -8327,7 +8483,49 @@
             ],
             "name": "Plasma pistol",
             "groupId": "pistol-weapon",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "death-company-marine-w-alternate-weapons",
+                      "optionId": "pistol-weapon-hand-flamer"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "death-company-marine-w-alternate-weapons",
+                      "optionId": "pistol-weapon-inferno-pistol"
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "pistol-weapon-hand-flamer",
@@ -8339,7 +8537,288 @@
             ],
             "name": "Hand flamer",
             "groupId": "pistol-weapon",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "death-company-marine-w-alternate-weapons",
+                      "optionId": "pistol-weapon-inferno-pistol"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-fist"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-weapon"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "pistol-weapon-hand-flamer"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "any": [
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-fist"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 2
+                        },
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-weapon"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 2
+                        },
+                        {
+                          "all": [
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-fist"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            },
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-weapon"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "models"
+                      },
+                      "op": "atLeast",
+                      "value": 10
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-fist"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-weapon"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "pistol-weapon-hand-flamer"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "any": [
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-fist"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 3
+                        },
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-weapon"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 3
+                        },
+                        {
+                          "all": [
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-fist"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 2
+                            },
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-weapon"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            }
+                          ]
+                        },
+                        {
+                          "all": [
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-fist"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            },
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-weapon"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "pistol-weapon-inferno-pistol",
@@ -8351,7 +8830,288 @@
             ],
             "name": "Inferno Pistol",
             "groupId": "pistol-weapon",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "death-company-marine-w-alternate-weapons",
+                      "optionId": "pistol-weapon-hand-flamer"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-fist"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-weapon"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "pistol-weapon-inferno-pistol"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "any": [
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-fist"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 2
+                        },
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-weapon"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 2
+                        },
+                        {
+                          "all": [
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-fist"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            },
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-weapon"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "when": {
+                  "all": [
+                    {
+                      "count": {
+                        "kind": "models"
+                      },
+                      "op": "atLeast",
+                      "value": 10
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-fist"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "melee-weapon-power-weapon"
+                          }
+                        ]
+                      },
+                      "op": "lessThan",
+                      "value": 1
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "death-company-marine-w-alternate-weapons",
+                            "optionId": "pistol-weapon-inferno-pistol"
+                          }
+                        ]
+                      },
+                      "op": "atLeast",
+                      "value": 1
+                    },
+                    {
+                      "any": [
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-fist"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 3
+                        },
+                        {
+                          "count": {
+                            "kind": "option",
+                            "refs": [
+                              {
+                                "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                "optionId": "melee-weapon-power-weapon"
+                              }
+                            ]
+                          },
+                          "op": "atLeast",
+                          "value": 3
+                        },
+                        {
+                          "all": [
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-fist"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 2
+                            },
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-weapon"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            }
+                          ]
+                        },
+                        {
+                          "all": [
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-fist"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 1
+                            },
+                            {
+                              "count": {
+                                "kind": "option",
+                                "refs": [
+                                  {
+                                    "modelGroupId": "death-company-marine-w-alternate-weapons",
+                                    "optionId": "melee-weapon-power-weapon"
+                                  }
+                                ]
+                              },
+                              "op": "atLeast",
+                              "value": 2
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon-power-weapon",
@@ -8363,7 +9123,35 @@
             ],
             "name": "Power weapon",
             "groupId": "melee-weapon",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "death-company-marine-w-alternate-weapons",
+                      "optionId": "melee-weapon-power-fist"
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon-power-fist",
@@ -8375,7 +9163,35 @@
             ],
             "name": "Power fist",
             "groupId": "melee-weapon",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              },
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": -1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "death-company-marine-w-alternate-weapons",
+                      "optionId": "melee-weapon-power-weapon"
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon-eviscerator",
@@ -8387,7 +9203,21 @@
             ],
             "name": "Eviscerator",
             "groupId": "melee-weapon",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "add",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon-astartes-chainsword",

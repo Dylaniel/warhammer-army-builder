@@ -5688,7 +5688,24 @@
         ],
         "wargearNames": {
           "chitinous-claws-and-teeth": "Chitinous claws and teeth"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "neurogaunt"
+                ]
+              },
+              "op": "atLeast",
+              "value": 20
+            }
+          }
+        ]
       },
       "neurogaunt": {
         "id": "neurogaunt",
@@ -12673,7 +12690,21 @@
             ],
             "name": "Venom cannon",
             "groupId": "wargear",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 6
+                }
+              }
+            ]
           },
           {
             "id": "wargear-barbed-strangler",
@@ -12686,7 +12717,21 @@
             ],
             "name": "Barbed strangler",
             "groupId": "wargear",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 6
+                }
+              }
+            ]
           },
           {
             "id": "wargear-devourer",
@@ -12774,7 +12819,21 @@
             ],
             "name": "Venom cannon",
             "groupId": "wargear",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 6
+                }
+              }
+            ]
           },
           {
             "id": "wargear-devourer",
@@ -12799,7 +12858,21 @@
             ],
             "name": "Barbed strangler",
             "groupId": "wargear",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 6
+                }
+              }
+            ]
           }
         ],
         "equippedWargear": [

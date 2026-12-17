@@ -1346,7 +1346,27 @@
               "may-have-rod-of-office"
             ],
             "name": "Null Rod",
-            "groupId": "may-have"
+            "groupId": "may-have",
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "canoness",
+                        "optionId": "melee-weapon-hallowed-chainsword"
+                      }
+                    ]
+                  },
+                  "op": "equalTo",
+                  "value": 0
+                }
+              }
+            ]
           },
           {
             "id": "may-have-brazier-of-holy-fire",
@@ -1356,7 +1376,27 @@
               "may-have-rod-of-office"
             ],
             "name": "Brazier of Holy Fire",
-            "groupId": "may-have"
+            "groupId": "may-have",
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "canoness",
+                        "optionId": "melee-weapon-hallowed-chainsword"
+                      }
+                    ]
+                  },
+                  "op": "equalTo",
+                  "value": 0
+                }
+              }
+            ]
           },
           {
             "id": "may-have-rod-of-office",
@@ -1366,7 +1406,44 @@
               "may-have-brazier-of-holy-fire"
             ],
             "name": "Rod of Office",
-            "groupId": "may-have"
+            "groupId": "may-have",
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "any": [
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "canoness",
+                            "optionId": "ranged-weapon-plasma-pistol"
+                          }
+                        ]
+                      },
+                      "op": "equalTo",
+                      "value": 0
+                    },
+                    {
+                      "count": {
+                        "kind": "option",
+                        "refs": [
+                          {
+                            "modelGroupId": "canoness",
+                            "optionId": "melee-weapon-power-weapon"
+                          }
+                        ]
+                      },
+                      "op": "equalTo",
+                      "value": 0
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon-blessed-blade",
@@ -2277,7 +2354,64 @@
         "wargearNames": {
           "condemnor-bolt-pistol": "Condemnor bolt pistol",
           "null-mace": "Null mace"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "insidiant-w-hand-flamer"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "insidiant-w-blessed-sword"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "insidiant-w-virge-of-admonition"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "insidiant-w-denuncia"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "insidiant-w-simulacrum"
+              ]
+            }
+          }
+        ]
       },
       "insidiant-w-hand-flamer": {
         "id": "insidiant-w-hand-flamer",
@@ -10014,7 +10148,53 @@
         "wargearNames": {
           "sanctifier-melee-weapon": "Sanctifier melee weapon",
           "ministorum-hand-flamer": "Ministorum hand flamer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-simulacrum-imperialis"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-two-hand-flamers"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-simulacrum-imperialis"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "sanctifier-w-two-hand-flamers"
+              ]
+            }
+          }
+        ]
       },
       "miraculist": {
         "id": "miraculist",
@@ -10464,7 +10644,21 @@
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
           "2x-ministorum-hand-flamers": "2x Ministorum Hand Flamers"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 4,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [

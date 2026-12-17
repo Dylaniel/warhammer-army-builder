@@ -3444,6 +3444,44 @@
             ],
             "replaces": [
               "combi-bolter"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-in-terminator-armour",
+                        "optionId": "exalted-weapon-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-in-terminator-armour",
+                        "optionId": "exalted-weapon-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           },
           {
@@ -4403,6 +4441,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-bike-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-bike-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -5335,6 +5411,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-disc-of-tzeentch-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-disc-of-tzeentch-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -6282,6 +6396,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-juggernaut-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-juggernaut-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -7229,6 +7381,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-palanquin-of-nurgle-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-palanquin-of-nurgle-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -8178,6 +8368,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-steed-of-slaanesh-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-on-steed-of-slaanesh-legends",
+                        "optionId": "astartes-chainsword-paired-accursed-weapons"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -8962,6 +9190,44 @@
             ],
             "replaces": [
               "bolt-pistol"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-with-jump-pack",
+                        "optionId": "accursed-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 0,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "chaos-lord-with-jump-pack",
+                        "optionId": "accursed-weapon-twin-lightning-claws"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -10054,7 +10320,21 @@
             ],
             "name": "Chainfist",
             "groupId": "melee-weapon",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon-power-fist",
@@ -10065,7 +10345,21 @@
             ],
             "name": "Power fist",
             "groupId": "melee-weapon",
-            "unitMax": 6
+            "unitMax": 6,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 3,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "lessThan",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "melee-weapon-accursed-weapon",
@@ -10104,7 +10398,21 @@
         ],
         "wargearNames": {
           "accursed-weapon": "Accursed weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "power-fist-and-combi-bolter": {
         "id": "power-fist-and-combi-bolter",
@@ -10199,7 +10507,21 @@
             ],
             "name": "Paired accursed weapons",
             "groupId": "wargear",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "wargear-combi-bolter-and-accursed-weapon",
@@ -11079,7 +11401,21 @@
             ],
             "name": "Plasma pistol",
             "groupId": "bolt-pistol",
-            "unitMax": 2
+            "unitMax": 2,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 4,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "boltgun-and-accursed-weapon-paired-accursed-weapons",
@@ -11089,7 +11425,21 @@
             ],
             "name": "Paired accursed weapons",
             "groupId": "boltgun-and-accursed-weapon",
-            "unitMax": 1
+            "unitMax": 1,
+            "limitModifiers": [
+              {
+                "field": "unitMax",
+                "op": "set",
+                "value": 2,
+                "when": {
+                  "count": {
+                    "kind": "models"
+                  },
+                  "op": "atLeast",
+                  "value": 10
+                }
+              }
+            ]
           },
           {
             "id": "boltgun-and-accursed-weapon-boltgun-and-accursed-weapon",
@@ -13909,7 +14259,28 @@
             "description": "Wargear: Decimator butcher cannon",
             "exclusiveWith": [],
             "name": "Decimator butcher cannon",
-            "groupId": "wargear"
+            "groupId": "wargear",
+            "max": 2,
+            "limitModifiers": [
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "decimator-legends",
+                        "optionId": "wargear-twin-decimator-claws-and-two-hellflamers"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
+            ]
           },
           {
             "id": "wargear-decimator-conversion-beamer",
@@ -13963,6 +14334,44 @@
             ],
             "replaces": [
               "decimator-butcher-cannon"
+            ],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "decimator-legends",
+                        "optionId": "wargear-twin-decimator-claws-and-two-hellflamers"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              },
+              {
+                "field": "max",
+                "op": "set",
+                "value": 1,
+                "when": {
+                  "count": {
+                    "kind": "option",
+                    "refs": [
+                      {
+                        "modelGroupId": "decimator-legends",
+                        "optionId": "wargear-twin-decimator-claws-and-two-hellflamers"
+                      }
+                    ]
+                  },
+                  "op": "atLeast",
+                  "value": 1
+                }
+              }
             ]
           }
         ],
@@ -21533,7 +21942,22 @@
         "wargearNames": {
           "chainblade": "Chainblade",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "berzerker-w-chainblade-and-plasma-pistol",
+                "berzerker-w-eviscerator-and-plasma-pistol",
+                "berzerker-w-eviscerator-and-bolt-pistol"
+              ]
+            }
+          }
+        ]
       },
       "berzerker-w-chainblade-and-plasma-pistol": {
         "id": "berzerker-w-chainblade-and-plasma-pistol",
@@ -24078,7 +24502,21 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -28117,7 +28555,31 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models",
+                "modelGroupIds": [
+                  "legionary-w-boltgun",
+                  "legionary-w-chainsword",
+                  "legionary-w-heavy-weapon",
+                  "legionary-w-special-weapon",
+                  "legionary-w-accursed-weapon",
+                  "legionary-w-nostraman-chainglaive",
+                  "legionary-w-paired-accursed-weapons",
+                  "legionary-w-voice-eater"
+                ]
+              },
+              "op": "lessThan",
+              "value": 9
+            }
+          }
+        ]
       },
       "legionary-w-special-weapon": {
         "id": "legionary-w-special-weapon",
@@ -29157,7 +29619,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "bubotic-weapons": "Bubotic weapons"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-heavy-plague-weapon": {
         "id": "plague-marine-w-heavy-plague-weapon",
@@ -29181,7 +29657,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "heavy-plague-weapon": "Heavy plague weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-blight-launcher": {
         "id": "plague-marine-w-blight-launcher",
@@ -29205,7 +29695,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "blight-launcher": "Blight launcher"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-boltgun": {
         "id": "plague-marine-w-boltgun",
@@ -29253,7 +29757,21 @@
         "wargearNames": {
           "plague-knives": "Plague knives",
           "plague-spewer": "Plague spewer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "plague-marine-w-icon-of-despair": {
         "id": "plague-marine-w-icon-of-despair",
@@ -30062,7 +30580,55 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "astartes-chainsword": "Astartes chainsword"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "raptor-w-meltagun",
+                "raptor-w-plasma-gun",
+                "raptor-w-flamer"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "raptor-w-heavy-melee-weapon"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "raptor-w-mutations"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "raptor-w-plasma-pistol"
+              ]
+            }
+          }
+        ]
       },
       "raptor-w-plasma-pistol": {
         "id": "raptor-w-plasma-pistol",
@@ -30086,7 +30652,21 @@
         "wargearNames": {
           "astartes-chainsword": "Astartes chainsword",
           "plasma-pistol": "Plasma pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "raptor-w-heavy-melee-weapon": {
         "id": "raptor-w-heavy-melee-weapon",
@@ -30110,7 +30690,21 @@
         "wargearNames": {
           "heavy-melee-weapon": "Heavy melee weapon",
           "bolt-pistol": "Bolt pistol"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "raptor-w-mutations": {
         "id": "raptor-w-mutations",
@@ -30134,7 +30728,21 @@
         "wargearNames": {
           "bolt-pistol": "Bolt pistol",
           "mutations": "Mutations"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "raptor-w-meltagun": {
         "id": "raptor-w-meltagun",
@@ -30160,7 +30768,21 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "meltagun": "Meltagun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "raptor-w-plasma-gun": {
         "id": "raptor-w-plasma-gun",
@@ -30186,7 +30808,21 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "plasma-gun": "Plasma gun"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "raptor-w-flamer": {
         "id": "raptor-w-flamer",
@@ -30212,7 +30848,21 @@
           "close-combat-weapon": "Close combat weapon",
           "bolt-pistol": "Bolt pistol",
           "flamer": "Flamer"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
@@ -30458,7 +31108,22 @@
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt pistol",
           "reavers-blade": "Reaver's blade"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "red-corsairs-raider-w-meltagun",
+                "red-corsairs-raider-w-power-fist",
+                "red-corsairs-raider-w-power-fist-and-meltagun"
+              ]
+            }
+          }
+        ]
       },
       "red-corsairs-raider-w-meltagun": {
         "id": "red-corsairs-raider-w-meltagun",
@@ -30510,7 +31175,21 @@
           "boltgun": "Boltgun",
           "bolt-pistol": "Bolt pistol",
           "power-fist": "Power fist"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ]
       },
       "red-corsairs-raider-w-power-fist-and-meltagun": {
         "id": "red-corsairs-raider-w-power-fist-and-meltagun",
@@ -31761,7 +32440,65 @@
             "name": "Fist weapons",
             "min": 0,
             "max": 0,
-            "defaultOptionIds": []
+            "defaultOptionIds": [],
+            "limitModifiers": [
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "min",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-chainfist"
+                    }
+                  ]
+                }
+              },
+              {
+                "field": "max",
+                "op": "add",
+                "value": 1,
+                "perCount": {
+                  "kind": "option",
+                  "refs": [
+                    {
+                      "modelGroupId": "relic-contemptor-dreadnought-legends",
+                      "optionId": "arm-weapons-dreadnought-combat-weapon"
+                    }
+                  ]
+                }
+              }
+            ]
           }
         ],
         "wargearNames": {

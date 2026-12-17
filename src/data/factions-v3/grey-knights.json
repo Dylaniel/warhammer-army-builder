@@ -2312,7 +2312,42 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "terminator-with-heavy-weapon"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "terminator-with-narthecium"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "terminator-with-ancients-banner"
+              ]
+            }
+          }
+        ]
       },
       "terminator-with-ancients-banner": {
         "id": "terminator-with-ancients-banner",
@@ -2479,7 +2514,33 @@
         ],
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          },
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 5
+            }
+          }
+        ]
       },
       "justicar": {
         "id": "justicar",
@@ -7413,7 +7474,42 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "paladin-with-ancients-banner"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "paladin-with-heavy-weapon"
+              ]
+            }
+          },
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "paladin-with-narthecium"
+              ]
+            }
+          }
+        ]
       },
       "paladin-with-ancients-banner": {
         "id": "paladin-with-ancients-banner",
@@ -7551,7 +7647,33 @@
         ],
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 4,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          },
+          {
+            "field": "max",
+            "op": "set",
+            "value": 0,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 5
+            }
+          }
+        ]
       },
       "paladin-with-narthecium": {
         "id": "paladin-with-narthecium",
@@ -7781,7 +7903,35 @@
         "wargearNames": {
           "nemesis-force-weapon": "Nemesis force weapon",
           "storm-bolter": "Storm bolter"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "purgator-w-incinerator",
+                "purgator-w-psilencer",
+                "purgator-w-psycannon"
+              ]
+            }
+          },
+          {
+            "field": "min",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "purgator-w-incinerator",
+                "purgator-w-psilencer",
+                "purgator-w-psycannon"
+              ]
+            }
+          }
+        ]
       },
       "purgator-w-incinerator": {
         "id": "purgator-w-incinerator",
@@ -9728,7 +9878,21 @@
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "atLeast",
+              "value": 10
+            }
+          }
+        ]
       },
       "justicar": {
         "id": "justicar",

@@ -5516,7 +5516,21 @@
           "phosphor-blast-carbine": "Phosphor blast carbine",
           "phosphor-pistol": "Phosphor pistol",
           "clawed-limbs": "Clawed limbs"
-        }
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "equalTo",
+              "value": 6
+            }
+          }
+        ]
       }
     },
     "pointTiers": [
