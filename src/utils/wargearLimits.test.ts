@@ -1,0 +1,269 @@
+import { describe, expect, it } from 'vitest';
+
+import type { LimitModifier, ModelGroup, Unit } from '@/types/army';
+import blackTemplars from '../data/factions-v3/black-templars.json';
+import spaceMarines from '../data/factions-v3/space-marines.json';
+import {
+  countOf,
+  effectiveGroupBounds,
+  effectiveLimit,
+  effectiveModelBounds,
+  effectiveOptionLimits,
+  holds,
+} from './wargearLimits';
+import type { LimitEnv } from './wargearLimits';
+
+const STATS = {
+  movement: 6,
+  toughness: 4,
+  save: '3+',
+  wounds: 2,
+  leadership: '6+',
+  objectiveControl: 1,
+};
+
+/** A model group with the given options (id, groupId). */
+const group = (id: string, options: { id: string; groupId: string }[] = []): ModelGroup => ({
+  id,
+  name: id,
+  category: 'follower',
+  stats: STATS,
+  minQuantity: 0,
+  maxQuantity: 9,
+  availableOptions: options.map((o) => ({ id: o.id, description: o.id, groupId: o.groupId })),
+  equippedWargear: [],
+});
+
+const envOf = (
+  composition: Record<string, number>,
+  wargear: Record<string, Record<string, number>> = {},
+  groups: Record<string, ModelGroup> = {}
+): LimitEnv => ({ composition, wargear, modelGroups: groups });
+
+const unitsOf = (list: unknown): Unit[] => list as Unit[];
+
+describe('effectiveLimit', () => {
+  const at10: LimitModifier = {
+    field: 'max',
+    op: 'add',
+    value: 1,
+    when: { count: { kind: 'models' }, op: 'equalTo', value: 10 },
+  };
+
+  it('applies equalTo 10 only at exactly 10 models', () => {
+    expect(effectiveLimit(1, [at10], 'max', envOf({ a: 4, b: 5 }))).toBe(1); // 9
+    expect(effectiveLimit(1, [at10], 'max', envOf({ a: 5, b: 5 }))).toBe(2); // 10
+    expect(effectiveLimit(1, [at10], 'max', envOf({ a: 5, b: 6 }))).toBe(1); // 11
+  });
+
+  it('applies modifiers in order: set then add differs from add then set', () => {
+    const set: LimitModifier = { field: 'max', op: 'set', value: 4 };
+    const add: LimitModifier = { field: 'max', op: 'add', value: 1 };
+    expect(effectiveLimit(1, [set, add], 'max', envOf({}))).toBe(5);
+    expect(effectiveLimit(1, [add, set], 'max', envOf({}))).toBe(4);
+  });
+
+  it('only reads the modifiers of the asked field', () => {
+    const mods: LimitModifier[] = [
+      { field: 'min', op: 'set', value: 3 },
+      { field: 'unitMax', op: 'set', value: 7 },
+    ];
+    expect(effectiveLimit(2, mods, 'max', envOf({}))).toBe(2);
+    expect(effectiveLimit(2, mods, 'min', envOf({}))).toBe(3);
+    expect(effectiveLimit(2, mods, 'unitMax', envOf({}))).toBe(7);
+  });
+
+  it('treats a modifier with no `when` as always applying', () => {
+    expect(effectiveLimit(2, [{ field: 'max', op: 'add', value: -1 }], 'max', envOf({}))).toBe(1);
+  });
+
+  it('combines tests with all and any', () => {
+    const env = envOf({ a: 3 }, { a: { x: 1, y: 0 } });
+    const x = {
+      count: { kind: 'option' as const, refs: [{ modelGroupId: 'a', optionId: 'x' }] },
+      op: 'atLeast' as const,
+      value: 1,
+    };
+    const y = {
+      count: { kind: 'option' as const, refs: [{ modelGroupId: 'a', optionId: 'y' }] },
+      op: 'atLeast' as const,
+      value: 1,
+    };
+    expect(holds({ all: [x, y] }, env)).toBe(false);
+    expect(holds({ any: [x, y] }, env)).toBe(true);
+    expect(
+      holds(
+        { all: [x, { any: [y, { count: { kind: 'models' }, op: 'lessThan', value: 5 }] }] },
+        env
+      )
+    ).toBe(true);
+    expect(holds({ any: [] }, env)).toBe(false);
+    expect(holds({ all: [] }, env)).toBe(true);
+  });
+
+  it('adds value once per counted selection with perCount', () => {
+    const per: LimitModifier = {
+      field: 'max',
+      op: 'add',
+      value: -1,
+      perCount: { kind: 'option', refs: [{ modelGroupId: 'a', optionId: 'gl' }] },
+    };
+    expect(effectiveLimit(9, [per], 'max', envOf({ a: 9 }, { a: { gl: 0 } }))).toBe(9);
+    expect(effectiveLimit(9, [per], 'max', envOf({ a: 9 }, { a: { gl: 3 } }))).toBe(6);
+  });
+
+  it('never goes below 0', () => {
+    expect(effectiveLimit(1, [{ field: 'max', op: 'add', value: -5 }], 'max', envOf({}))).toBe(0);
+    expect(effectiveLimit(1, [{ field: 'max', op: 'set', value: -1 }], 'max', envOf({}))).toBe(0);
+  });
+
+  it('ignores add on an absent base, but set creates a limit', () => {
+    const add: LimitModifier = { field: 'max', op: 'add', value: 2 };
+    const set: LimitModifier = { field: 'max', op: 'set', value: 2 };
+    expect(effectiveLimit(null, [add], 'max', envOf({}))).toBeNull();
+    expect(effectiveLimit(undefined, [add], 'max', envOf({}))).toBeNull();
+    expect(effectiveLimit(undefined, [add, set, add], 'max', envOf({}))).toBe(4);
+  });
+
+  it('returns the base with no modifiers', () => {
+    expect(effectiveLimit(3, undefined, 'max', envOf({}))).toBe(3);
+    expect(effectiveLimit(3, [], 'max', envOf({}))).toBe(3);
+  });
+});
+
+describe('countOf', () => {
+  it('derives a group count from the options whose groupId is that group', () => {
+    const groups = {
+      a: group('a', [
+        { id: 'g1-x', groupId: 'g1' },
+        { id: 'g1-y', groupId: 'g1' },
+        { id: 'g2-z', groupId: 'g2' },
+      ]),
+    };
+    const env = envOf({ a: 5 }, { a: { 'g1-x': 2, 'g1-y': 1, 'g2-z': 4 } }, groups);
+    expect(countOf({ kind: 'group', refs: [{ modelGroupId: 'a', groupId: 'g1' }] }, env)).toBe(3);
+    expect(countOf({ kind: 'group', refs: [{ modelGroupId: 'a', groupId: 'g2' }] }, env)).toBe(4);
+    expect(countOf({ kind: 'group', refs: [{ modelGroupId: 'a', groupId: 'g3' }] }, env)).toBe(0);
+    expect(
+      countOf({ kind: 'group', refs: [{ modelGroupId: 'missing', groupId: 'g1' }] }, env)
+    ).toBe(0);
+  });
+
+  it('counts models of listed groups or all of them, and treats unknown ids as 0', () => {
+    const env = envOf({ a: 2, b: 3 });
+    expect(countOf({ kind: 'models' }, env)).toBe(5);
+    expect(countOf({ kind: 'models', modelGroupIds: ['b'] }, env)).toBe(3);
+    expect(countOf({ kind: 'models', modelGroupIds: ['zzz'] }, env)).toBe(0);
+    expect(countOf({ kind: 'option', refs: [{ modelGroupId: 'a', optionId: 'nope' }] }, env)).toBe(
+      0
+    );
+  });
+});
+
+describe('real Sternguard Veteran Squad data', () => {
+  const cases: [string, Unit[]][] = [
+    ['Space Marines', unitsOf(spaceMarines)],
+    ['Black Templars', unitsOf(blackTemplars)],
+  ];
+
+  cases.forEach(([name, units]) => {
+    const unit = units.find((u) => u.name === 'Sternguard Veteran Squad') as Unit;
+    const special = 'sternguard-veteran-w-special-weapon';
+    const rifle = 'sternguard-veteran-w-bolt-rifle';
+
+    it(name + ': the special weapon veteran has max 1 at 9 models and 2 at 10', () => {
+      expect(unit.modelGroups?.[special].maxQuantity).toBe(1);
+      const nine = effectiveModelBounds(unit, special, {
+        composition: { [rifle]: 7, [special]: 1, 'sternguard-veteran-sergeant': 1 },
+        wargear: {},
+      });
+      const ten = effectiveModelBounds(unit, special, {
+        composition: { [rifle]: 8, [special]: 1, 'sternguard-veteran-sergeant': 1 },
+        wargear: {},
+      });
+      const eleven = effectiveModelBounds(unit, special, {
+        composition: { [rifle]: 9, [special]: 1, 'sternguard-veteran-sergeant': 1 },
+        wargear: {},
+      });
+      expect(nine?.max).toBe(1);
+      expect(ten?.max).toBe(2);
+      expect(eleven?.max).toBe(1);
+    });
+
+    it(name + ": the sergeant's melee group has max 0 once a combi-weapon is taken", () => {
+      const composition = { [rifle]: 4, [special]: 1, 'sternguard-veteran-sergeant': 1 };
+      const none = effectiveGroupBounds(unit, 'sternguard-veteran-sergeant', 'melee-option', {
+        composition,
+        wargear: {},
+      });
+      const combi = effectiveGroupBounds(unit, 'sternguard-veteran-sergeant', 'melee-option', {
+        composition,
+        wargear: { 'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 } },
+      });
+      expect(none?.max).toBe(1);
+      expect(combi?.max).toBe(0);
+    });
+  });
+
+  it('answers undefined for ids the unit does not have', () => {
+    const unit = unitsOf(spaceMarines).find((u) => u.name === 'Sternguard Veteran Squad') as Unit;
+    expect(effectiveModelBounds(unit, 'nope', { composition: {}, wargear: {} })).toBeUndefined();
+    expect(
+      effectiveGroupBounds(unit, 'sternguard-veteran-sergeant', 'nope', {
+        composition: {},
+        wargear: {},
+      })
+    ).toBeUndefined();
+    expect(
+      effectiveOptionLimits(unit, 'sternguard-veteran-sergeant', 'nope', {
+        composition: {},
+        wargear: {},
+      })
+    ).toBeUndefined();
+  });
+});
+
+describe('effectiveOptionLimits', () => {
+  it('starts min at 0 and reads max and unitMax from the option', () => {
+    const unit = {
+      modelGroups: {
+        a: {
+          ...group('a', [{ id: 'x', groupId: 'g' }]),
+          availableOptions: [
+            {
+              id: 'x',
+              description: 'x',
+              groupId: 'g',
+              max: 1,
+              unitMax: 2,
+              limitModifiers: [
+                {
+                  field: 'unitMax' as const,
+                  op: 'set' as const,
+                  value: 1,
+                  when: { count: { kind: 'models' as const }, op: 'lessThan' as const, value: 10 },
+                },
+                {
+                  field: 'min' as const,
+                  op: 'set' as const,
+                  value: 1,
+                  when: { count: { kind: 'models' as const }, op: 'atLeast' as const, value: 10 },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    };
+    expect(effectiveOptionLimits(unit, 'a', 'x', { composition: { a: 5 }, wargear: {} })).toEqual({
+      min: 0,
+      max: 1,
+      unitMax: 1,
+    });
+    expect(effectiveOptionLimits(unit, 'a', 'x', { composition: { a: 10 }, wargear: {} })).toEqual({
+      min: 1,
+      max: 1,
+      unitMax: 2,
+    });
+  });
+});
