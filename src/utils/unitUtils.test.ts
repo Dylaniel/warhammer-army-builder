@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ModelGroup, Unit } from '../types/army';
+import blackTemplars from '../data/factions-v3/black-templars.json';
 import spaceMarines from '../data/factions-v3/space-marines.json';
 import {
   applyModelGroupDelta,
@@ -10,6 +11,7 @@ import {
   getSafeUnitPoints,
   getUnitModelCeiling,
   getUnitMinModels,
+  moveModel,
   normalizeModelGroupComposition,
   resolveModelGroupPoints,
 } from './unitUtils';
@@ -580,5 +582,95 @@ describe('composition bounds with limit modifiers (task 6.9b)', () => {
     expect(resolveModelGroupPoints(ten, ten.composition!)).toBe(200);
     expect(resolveModelGroupPoints(squadOf(9, 2), squadOf(9, 2).composition!)).toBe(200);
     expect(resolveModelGroupPoints(squadOf(5, 0), squadOf(5, 0).composition!)).toBe(100);
+  });
+});
+
+describe('moveModel (task 8.03)', () => {
+  const sternguard = (spaceMarines as unknown as Unit[]).find(
+    (u) => u.id === 'sternguard-veteran-squad'
+  ) as Unit;
+  const SGT = 'sternguard-veteran-sergeant';
+  const BOLT = 'sternguard-veteran-w-bolt-rifle';
+  const SPECIAL = 'sternguard-veteran-w-special-weapon';
+  const COMBI = 'sternguard-veteran-w-combi-weapon';
+  const at = (models: number, specials: number): Record<string, number> => ({
+    [SGT]: 1,
+    [BOLT]: models - 1 - specials,
+    [SPECIAL]: specials,
+    [COMBI]: 0,
+  });
+  const total = (c: Record<string, number>): number => Object.values(c).reduce((a, b) => a + b, 0);
+
+  it('moves one model inside a type and keeps the total', () => {
+    const before = at(10, 0);
+    const after = moveModel(sternguard, before, BOLT, COMBI);
+    expect(after).toEqual({ ...before, [BOLT]: 8, [COMBI]: 1 });
+    expect(total(after)).toBe(total(before));
+    expect(before[BOLT]).toBe(9);
+  });
+
+  it('reads the effective maximum before or after the move: a second special weapon at exactly 10', () => {
+    const one = at(10, 1);
+    expect(moveModel(sternguard, one, BOLT, SPECIAL)[SPECIAL]).toBe(2);
+    const two = at(10, 2);
+    expect(moveModel(sternguard, two, BOLT, SPECIAL)).toBe(two);
+  });
+
+  it('refuses a second special weapon at 9 models, where the maximum is 1', () => {
+    const nine = at(9, 1);
+    expect(moveModel(sternguard, nine, BOLT, SPECIAL)).toBe(nine);
+  });
+
+  it('refuses a move into a group that is full or out of a group with no model', () => {
+    const full = at(10, 0);
+    const combiFull = { ...full, [BOLT]: 0, [COMBI]: 9 };
+    expect(moveModel(sternguard, combiFull, BOLT, COMBI)).toBe(combiFull);
+    expect(moveModel(sternguard, combiFull, SPECIAL, COMBI)).toBe(combiFull);
+  });
+
+  it('refuses a move out of a group at its minimum', () => {
+    const squadSheet = squad();
+    const withTypes: Unit = {
+      ...squadSheet,
+      modelGroups: {
+        boss: { ...squadSheet.modelGroups!.boss, typeId: 'a' },
+        grunt: { ...squadSheet.modelGroups!.grunt, typeId: 'a' },
+      },
+    };
+    const atMin = { boss: 1, grunt: 4 };
+    expect(moveModel(withTypes, atMin, 'boss', 'grunt')).toBe(atMin);
+    expect(moveModel(withTypes, atMin, 'grunt', 'boss')).toBe(atMin);
+  });
+
+  it('refuses a move between types, to the same group, with unknown ids, or without typeId', () => {
+    const c = at(10, 0);
+    expect(moveModel(sternguard, c, BOLT, SGT)).toBe(c);
+    expect(moveModel(sternguard, c, BOLT, BOLT)).toBe(c);
+    expect(moveModel(sternguard, c, BOLT, 'nope')).toBe(c);
+    expect(moveModel(sternguard, c, 'constructor', COMBI)).toBe(c);
+    const plain = squad();
+    const sc = { boss: 1, grunt: 6 };
+    expect(moveModel(plain, sc, 'grunt', 'boss')).toBe(sc);
+    expect(moveModel({ ...sternguard, modelGroups: undefined }, c, BOLT, COMBI)).toBe(c);
+  });
+
+  it('refuses a move past the range a group can ever take (Sword Brethren second claws)', () => {
+    // Two stacked "+1" maximums make the effective limit 2 at 10 models, but the potential
+    // maximum, which load clamps to, is 1: a count of 2 would not survive a save.
+    const sword = (blackTemplars as unknown as Unit[]).find(
+      (u) => u.id === 'sword-brethren-squad'
+    ) as Unit;
+    const c = { 'sword-brother': 9, 'sword-brother-w-twin-lightning-claws': 1 };
+    expect(moveModel(sword, c, 'sword-brother', 'sword-brother-w-twin-lightning-claws')).toBe(c);
+    const none = { 'sword-brother': 10, 'sword-brother-w-twin-lightning-claws': 0 };
+    expect(moveModel(sword, none, 'sword-brother', 'sword-brother-w-twin-lightning-claws')).toEqual(
+      { 'sword-brother': 9, 'sword-brother-w-twin-lightning-claws': 1 }
+    );
+  });
+
+  it('never throws on hostile counts', () => {
+    const hostile = { [SGT]: 1, [BOLT]: NaN, [SPECIAL]: -3, [COMBI]: Infinity };
+    expect(() => moveModel(sternguard, hostile, BOLT, COMBI)).not.toThrow();
+    expect(moveModel(sternguard, hostile, BOLT, COMBI)).toBe(hostile);
   });
 });

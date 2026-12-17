@@ -18,6 +18,12 @@ import {
 } from './storedArmyHydration';
 import type { ChoiceLoss, HydrationResult } from './storedArmyHydration';
 import {
+  applyTypeCountChange,
+  applyTypeItemChange,
+  getUnitTypeView,
+  getUnitTypeWarnings,
+} from './unitTypeWargear';
+import {
   calculateArmyPoints,
   calculateUnitPoints,
   createArmyUnit,
@@ -1165,3 +1171,113 @@ describe('wargear', () => {
     });
   });
 });
+
+// ---------------------------------------------------------------------------
+// Units edited through the type layer (task 8.03, design 8.00 section 7)
+// ---------------------------------------------------------------------------
+describe(
+  'units edited by model type store and load as the same version 3 state',
+  { timeout: 30_000 },
+  () => {
+    const sheetOf = async (roster: string, id: string): Promise<Unit> =>
+      ((await real.loadRoster(roster)) as Unit[]).find((u) => u.id === id) as Unit;
+
+    /** Sternguard at 10 models with a Heavy bolter, a Pyrecannon and a Combi-weapon. */
+    const editedSternguard = async (): Promise<Unit> => {
+      let unit: Unit = createArmyUnit(await sheetOf('Space Marines', 'sternguard-veteran-squad'));
+      for (let i = 0; i < 5; i += 1) unit = applyTypeCountChange(unit, 'sternguard-veteran', 1);
+      unit = applyTypeItemChange(unit, 'sternguard-veteran', 'sternguard heavy bolter', 'add');
+      unit = applyTypeItemChange(unit, 'sternguard-veteran', 'pyrecannon', 'add');
+      return applyTypeItemChange(unit, 'sternguard-veteran', 'combi weapon', 'add');
+    };
+
+    /** Battle Sisters with a Meltagun and a Heavy bolter. */
+    const editedSisters = async (): Promise<Unit> => {
+      let unit: Unit = createArmyUnit(await sheetOf('Adepta Sororitas', 'battle-sisters-squad'));
+      unit = applyTypeItemChange(unit, 'battle-sister', 'meltagun', 'add');
+      return applyTypeItemChange(unit, 'battle-sister', 'heavy bolter', 'add');
+    };
+
+    const roundTrip = async (
+      unit: Unit,
+      faction: string
+    ): Promise<{ stored: string; back: Unit }> => {
+      const army: Army = { ...emptyArmy('t', faction), battleline: [unit] };
+      const stored: string = JSON.stringify(toStoredArmy(army));
+      const result = await hydrateArmy(JSON.parse(stored) as StoredArmy, real.loadRoster);
+      return { stored, back: result.army.battleline[0] };
+    };
+
+    it('Sternguard with a special weapon, a second one and a combi-weapon comes back identical', async () => {
+      const edited = await editedSternguard();
+      expect(edited.composition).toMatchObject({
+        'sternguard-veteran-w-bolt-rifle': 6,
+        'sternguard-veteran-w-special-weapon': 2,
+        'sternguard-veteran-w-combi-weapon': 1,
+      });
+      const { stored, back } = await roundTrip(edited, 'Space Marines');
+      expect(back.composition).toEqual(edited.composition);
+      expect(back.wargear).toEqual(edited.wargear);
+      expect(back.totalPoints).toBe(edited.totalPoints);
+      expect(getUnitTypeView(back)).toEqual(getUnitTypeView(edited));
+      expect(getUnitTypeWarnings(back)).toEqual([]);
+      expect(
+        JSON.stringify(toStoredArmy({ ...emptyArmy('t', 'Space Marines'), battleline: [back] }))
+      ).toBe(stored);
+    });
+
+    it('Battle Sisters with a Meltagun and a Heavy bolter come back identical, at the same price', async () => {
+      const edited = await editedSisters();
+      expect(edited.totalPoints).toBe(105);
+      const { stored, back } = await roundTrip(edited, 'Adepta Sororitas');
+      expect(back.composition).toEqual(edited.composition);
+      expect(back.wargear).toEqual(edited.wargear);
+      expect(back.totalPoints).toBe(105);
+      expect(getUnitTypeView(back)).toEqual(getUnitTypeView(edited));
+      expect(
+        JSON.stringify(toStoredArmy({ ...emptyArmy('t', 'Adepta Sororitas'), battleline: [back] }))
+      ).toBe(stored);
+    });
+
+    it('a version 3 save from before types (by loadout group, with a stale pick) shows the right type view', async () => {
+      const saved: StoredArmy = storedArmy({
+        faction: 'Adepta Sororitas',
+        battleline: [
+          storedUnit({
+            instanceId: 'old-1',
+            datasheetId: 'battle-sisters-squad',
+            roster: 'Adepta Sororitas',
+            name: 'Battle Sisters Squad',
+            composition: {
+              'sister-superior': 1,
+              'battle-sister': 8,
+              'battle-sister-w-special-weapon': 1,
+            },
+            wargear: {
+              'battle-sister-w-special-weapon': { 'special-weapons-meltagun': 1 },
+              // A pick left on a group that has no models (a Heavy bolter taken and given back).
+              'battle-sister-w-special-or-heavy-weapon': { 'weapon-heavy-bolter': 1 },
+            },
+          }),
+        ],
+      });
+      const unit: Unit = (await hydrateArmy(saved, real.loadRoster)).army.battleline[0];
+      // The stale pick is kept in the state (nothing is lost at load) but is invisible by type.
+      expect(unit.wargear?.['battle-sister-w-special-or-heavy-weapon']).toEqual({
+        'weapon-heavy-bolter': 1,
+      });
+      const view = getUnitTypeView(unit).find((t) => t.id === 'battle-sister');
+      const counts = Object.fromEntries((view?.items ?? []).map((i) => [i.key, i.count]));
+      expect(view?.models).toBe(9);
+      expect(counts).toMatchObject({ boltgun: 8, meltagun: 1, 'heavy bolter': 0 });
+      expect(getUnitTypeWarnings(unit)).toEqual([]);
+      expect(unit.totalPoints).toBe(105);
+      // The next type click prunes the stale pick and takes the new weapon.
+      const next = applyTypeItemChange(unit, 'battle-sister', 'multi melta', 'add');
+      expect(next.wargear).toEqual({
+        'battle-sister-w-special-weapon': { 'special-weapons-meltagun': 1 },
+        'battle-sister-w-special-or-heavy-weapon': { 'weapon-multi-melta': 1 },
+      });
+    });
+  }
+);
