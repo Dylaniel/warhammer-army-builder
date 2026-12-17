@@ -158,10 +158,28 @@ Order:
   - An optional "source" on an army (who made the list, plain text; no accounts), kept by storage, export and import. A new stored army field: follow the stored-shape rules in `src/utils/README.md`. Tests in the `storedArmyShape` and `armyIO` test files.
 - [ ] **9.02 All armies in one file**
   - Export and import of all armies in one file, to move everything between devices: the Parking Lot's simpler alternative to accounts. Tests in the `armyIO` and `armyImport` test files.
-- [ ] **9.10 Light theme on the unit screen** *(was 6.25; Parking Lot; UI only, implementer and review)*
-  - The unit screen's accordions (Unit Composition, Wargear Options, Abilities) use fixed dark colours, so they stay dark in the light theme. Give them `dark:` variants.
-  - Optional: the disabled-control contrast in light (about 1.9:1 and 3.7:1; outside WCAG 1.4.3).
-  - Check against 8.04's new wargear screen.
+- [ ] **9.10 UI refresh: a more appealing, less blocky look** *(owner 2026-12-17; takes in the light-theme fix, was 6.25; UI only, so no tests required; each code subtask gets review plus a light and dark screenshot check, with screenshots to the owner)*
+  - Today the tab bar (`BottomNavigation.tsx`) is three solid blocks whose colours are hard-coded in inline styles and mouse handlers, so they ignore the theme. `tailwind.config.js` has no shared colours, so each component picks its own.
+  - Keep:
+    - the 390×844 phone shell (Out-of-Scope: responsive layout);
+    - the category names (Out-of-Scope: category name overhaul);
+    - Tailwind only, no new CSS file or packages;
+    - the size limit for files already over it (`src/components/README.md`);
+    - no Games Workshop branding.
+- [ ] **9.11 Choose a look** *(design only; the owner picks before anything is built)*
+  - Screenshots of every screen today, light and dark.
+  - Two or three directions as mock-ups covering: tabs (e.g. a rounded bar with an active highlight, or tabs along the top), cards, collapsible sections, buttons, counters, spacing, colours, fonts.
+  - Owner questions: which direction; tabs at the bottom or the top; keep the yellow and blue or not; how close to the official app.
+  - Write up the chosen direction in `tasks/designs/9.10-ui-refresh.md`, and say whether 9.12–9.14 should be split differently.
+- [ ] **9.12 Shared styles**
+  - One set of colours, radii, shadows and spacing for light and dark in the Tailwind theme.
+  - A few shared pieces (card, collapsible section, button, counter), so screens stop choosing their own colours.
+- [ ] **9.13 Tabs and app frame**
+  - The tab bar, header, banner and notices in the new look. This drops the tab bar's inline colour styles and mouse handlers.
+- [ ] **9.14 The screens**
+  - Army list, army screen, unit screen (including 8.04's wargear screen), the pop-up forms, Profile and Reference, all in both themes.
+  - This takes in the old light-theme task: the unit screen's accordions (Unit Composition, Wargear Options, Abilities) use fixed dark colours, so they stay dark in the light theme.
+  - Also the disabled-control contrast in light (about 1.9:1 and 3.7:1).
 - [ ] **9.20 Soft army composition warnings** *(was 6.26; Parking Lot; rules logic, so review then QA)*
   - Non-blocking warnings, as a banner or badge:
     - more than 3 of one datasheet (6 for Battleline and Dedicated Transport);
