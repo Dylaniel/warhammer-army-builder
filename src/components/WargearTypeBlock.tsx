@@ -49,10 +49,13 @@ export default function WargearTypeBlock({
   const hasBody = view.models > 0 || view.items.some((item) => item.count > 0);
   const increaseNote = view.canIncrease && view.increaseEffects.length > 0;
   const decreaseNote = view.canDecrease && view.decreaseEffects.length > 0;
-  // Only a header with buttons (a pool counter, an optional single's checkbox) has anything to explain.
-  const hasButtons = view.kind === 'pool' || view.kind === 'optionalOne';
-  const increaseReason = hasButtons && !view.canIncrease ? reasons?.increase : undefined;
-  const decreaseReason = hasButtons && !view.canDecrease ? reasons?.decrease : undefined;
+  // A pool header has both buttons; an optional single's checkbox has one action at a time (on when
+  // it is off, off when it is on), so only that direction's reason exists. A reason text is
+  // rendered only when some control's `aria-describedby` points at it.
+  const wantsIncrease = view.kind === 'pool' || (view.kind === 'optionalOne' && view.models === 0);
+  const wantsDecrease = view.kind === 'pool' || (view.kind === 'optionalOne' && view.models > 0);
+  const increaseReason = wantsIncrease && !view.canIncrease ? reasons?.increase : undefined;
+  const decreaseReason = wantsDecrease && !view.canDecrease ? reasons?.decrease : undefined;
   const increaseReasonId = `${baseId}-inc-reason`;
   const decreaseReasonId = `${baseId}-dec-reason`;
   const describe = (ids: Array<string | false>): string | undefined => {

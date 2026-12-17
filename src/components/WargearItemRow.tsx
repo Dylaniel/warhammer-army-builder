@@ -53,8 +53,10 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
   const addReasonId = `${baseId}-add-reason`;
   const removeReasonId = `${baseId}-remove-reason`;
   // A disabled button says why: the class's own reason (fixed, default) or the item reason helper.
-  const addReason = item.canAdd ? undefined : (reason ?? getItemReason(item, 'add'));
-  const removeReason = item.canRemove ? undefined : (reason ?? getItemReason(item, 'remove'));
+  const hasButtons = control === 'counter'; // a plain count has no button to describe
+  const addReason = hasButtons && !item.canAdd ? (reason ?? getItemReason(item, 'add')) : undefined;
+  const removeReason =
+    hasButtons && !item.canRemove ? (reason ?? getItemReason(item, 'remove')) : undefined;
   // One hidden text when both buttons give the same reason (a fixed item).
   const sameReason = addReason !== undefined && addReason === removeReason;
   const hasAddNote = item.canAdd && item.addEffects.length > 0;
