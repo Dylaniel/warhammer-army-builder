@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Unit } from '../types/army';
 import { describeUnitComposition, getSafeUnitPoints } from '../utils/unitUtils';
-import { getUnitWarnings } from '../utils/unitWarnings';
+import { getUnitTypeWarnings } from '../utils/unitTypeWargear';
 
 interface ArmyUnitRowProps {
   unit: Unit;
@@ -26,7 +26,8 @@ export default function ArmyUnitRow({
   onMakeWarlord,
   onDelete,
 }: ArmyUnitRowProps) {
-  const warnings = getUnitWarnings(unit);
+  // The same type warnings the unit screen lists, so the badge count matches (task 8.04).
+  const warnings = useMemo(() => getUnitTypeWarnings(unit), [unit]);
   return (
     <div
       key={unit.id}
@@ -57,7 +58,7 @@ export default function ArmyUnitRow({
         )}
         {warnings.length > 0 && (
           // A non-blocking heads-up: a required wargear choice is unpicked, or something is over a
-          // limit. The unit screen's wargear section lists each one.
+          // limit. The unit screen's Models and Wargear section lists each one.
           <div className="mt-1">
             <span
               title={warnings.join('\n')}
