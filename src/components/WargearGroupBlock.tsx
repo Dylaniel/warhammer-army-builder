@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import type { WargearAction, WargearGroupView } from '../utils/wargearSelection';
 
 interface WargearGroupBlockProps {
@@ -15,6 +15,9 @@ const STEP_BUTTON = 'w-8 h-8 flex items-center justify-center rounded font-bold'
  */
 export default function WargearGroupBlock({ group, onChange }: WargearGroupBlockProps) {
   const over = group.limit !== null && group.total > group.limit;
+  // One radio name per rendered choice group: group ids repeat across model groups (`weapon-option`
+  // on two veteran rows), and a shared name makes the browser uncheck the other group's pick.
+  const radioName = `${useId()}-${group.id}`;
   return (
     <div className={group.unavailable ? 'opacity-60' : undefined}>
       <div className="flex items-baseline justify-between text-xs mb-1">
@@ -38,7 +41,7 @@ export default function WargearGroupBlock({ group, onChange }: WargearGroupBlock
               >
                 <input
                   type={group.options.length > 1 ? 'radio' : 'checkbox'}
-                  name={group.id}
+                  name={radioName}
                   checked={option.count > 0}
                   disabled={option.count === 0 && !option.canAdd}
                   onClick={() => {

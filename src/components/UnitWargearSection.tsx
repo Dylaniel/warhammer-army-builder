@@ -34,8 +34,8 @@ export default function UnitWargearSection({ view, warnings, onChange }: UnitWar
               role="status"
               className="rounded border border-amber-400 bg-amber-100 text-amber-900 dark:border-amber-600 dark:bg-amber-900/40 dark:text-amber-100 p-2 text-xs space-y-1"
             >
-              {warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
+              {warnings.map((warning, index) => (
+                <li key={`${index}-${warning}`}>{warning}</li>
               ))}
             </ul>
           )}
