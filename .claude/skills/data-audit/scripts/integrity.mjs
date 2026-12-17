@@ -121,7 +121,9 @@ for (const { file, units } of factions) {
             if (defaults.length > w.max) hit('defaultsAboveGroupMax', file, u, gid, `${w.id}: ${defaults.length}>${w.max}`);
             for (const o of members)
               if (typeof o.max === 'number' && o.max > w.max) hit('optionMaxAboveGroupMax', file, u, gid, `${o.id}: ${o.max}>${w.max}`);
-            const caps = members.map((o) => (typeof o.max === 'number' ? Math.min(o.max, w.max) : w.max));
+            // An option whose max a modifier can raise counts at the group's cap (matches scripts/parse-bsdata.ts).
+            const raisable = (o) => (o.limitModifiers ?? []).some((m) => m.field === 'max' && (m.op === 'add' || m.op === 'set') && m.value > 0);
+            const caps = members.map((o) => (typeof o.max === 'number' && !raisable(o) ? Math.min(o.max, w.max) : w.max));
             const sum = caps.reduce((a, b) => a + b, 0);
             if (members.length > 0 && w.min > sum) hit('groupMinAboveOptionCaps', file, u, gid, `${w.id}: min ${w.min} > caps ${sum}`);
           }
