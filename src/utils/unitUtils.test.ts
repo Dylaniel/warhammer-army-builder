@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import type { ModelGroup, Unit } from '../types/army';
 import blackTemplars from '../data/factions-v3/black-templars.json';
+import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
 import spaceMarines from '../data/factions-v3/space-marines.json';
 import {
   applyModelGroupDelta,
   calculateArmyPoints,
   calculateUnitPoints,
   createArmyUnit,
+  describeUnitComposition,
   getModelGroupBounds,
   getSafeUnitPoints,
   getUnitModelCeiling,
@@ -672,5 +674,118 @@ describe('moveModel (task 8.03)', () => {
     const hostile = { [SGT]: 1, [BOLT]: NaN, [SPECIAL]: -3, [COMBI]: Infinity };
     expect(() => moveModel(sternguard, hostile, BOLT, COMBI)).not.toThrow();
     expect(moveModel(sternguard, hostile, BOLT, COMBI)).toBe(hostile);
+  });
+});
+
+describe('describeUnitComposition (task 8.04: counted by model type)', () => {
+  const real = (roster: unknown, id: string): Unit =>
+    (roster as Unit[]).find((u) => u.id === id) as Unit;
+  const sternguard = createArmyUnit(real(spaceMarines, 'sternguard-veteran-squad'));
+  const BOLT = 'sternguard-veteran-w-bolt-rifle';
+  const SGT = 'sternguard-veteran-sergeant';
+  const SPECIAL = 'sternguard-veteran-w-special-weapon';
+  const COMBI = 'sternguard-veteran-w-combi-weapon';
+
+  it('sums the loadout groups of one type (Sternguard at 5, 9 and 10)', () => {
+    expect(describeUnitComposition(sternguard)).toBe(
+      '4x Sternguard Veteran, 1x Sternguard Veteran Sergeant'
+    );
+    const nine: Unit = {
+      ...sternguard,
+      composition: { [BOLT]: 6, [SGT]: 1, [SPECIAL]: 1, [COMBI]: 1 },
+    };
+    expect(describeUnitComposition(nine)).toBe(
+      '8x Sternguard Veteran, 1x Sternguard Veteran Sergeant'
+    );
+    const ten: Unit = {
+      ...sternguard,
+      composition: { [BOLT]: 5, [SGT]: 1, [SPECIAL]: 2, [COMBI]: 2 },
+    };
+    expect(describeUnitComposition(ten)).toBe(
+      '9x Sternguard Veteran, 1x Sternguard Veteran Sergeant'
+    );
+  });
+
+  it('leaves out a type whose models are all zero', () => {
+    const unit: Unit = {
+      ...sternguard,
+      composition: { [BOLT]: 0, [SGT]: 1, [SPECIAL]: 0, [COMBI]: 4 },
+    };
+    expect(describeUnitComposition(unit)).toBe(
+      '4x Sternguard Veteran, 1x Sternguard Veteran Sergeant'
+    );
+  });
+
+  it('counts Battle Sisters by type over their four loadout groups', () => {
+    const sisters = createArmyUnit(real(adeptaSororitas, 'battle-sisters-squad'));
+    const composition: Record<string, number> = {
+      'sister-superior': 1,
+      'battle-sister': 5,
+      'battle-sister-w-simulacrum-imperialis': 1,
+      'battle-sister-w-special-or-heavy-weapon': 2,
+      'battle-sister-w-special-weapon': 1,
+    };
+    expect(describeUnitComposition({ ...sisters, composition })).toBe(
+      '1x Sister Superior, 9x Battle Sister'
+    );
+  });
+
+  it('treats a group without typeId as its own type, under its own name', () => {
+    const unit = makeUnit({
+      composition: { boss: 1, grunt: 4 },
+      modelGroups: {
+        boss: group('boss', 1, 1),
+        grunt: { ...group('grunt', 0, 9), typeId: 'grunt', typeName: 'Grunt' },
+        grunt2: {
+          ...group('grunt2', 0, 5),
+          name: 'Grunt w/ Axe',
+          typeId: 'grunt',
+          typeName: 'Grunt',
+        },
+        loner: { ...group('loner', 0, 5), name: 'Loner' },
+      },
+    });
+    expect(
+      describeUnitComposition({ ...unit, composition: { boss: 1, grunt: 3, grunt2: 2, loner: 1 } })
+    ).toBe('1x boss, 5x Grunt, 1x Loner');
+  });
+
+  it('does not merge a typeId with a group id of the same text', () => {
+    const unit = makeUnit({
+      modelGroups: {
+        boss: group('boss', 1, 1),
+        grunt: { ...group('grunt', 0, 9), name: 'Plain Grunt' },
+        other: { ...group('other', 0, 9), typeId: 'grunt', typeName: 'Typed Grunt' },
+      },
+    });
+    expect(describeUnitComposition({ ...unit, composition: { boss: 1, grunt: 2, other: 3 } })).toBe(
+      '1x boss, 2x Plain Grunt, 3x Typed Grunt'
+    );
+  });
+
+  it('names the types when no models are selected', () => {
+    const unit = makeUnit({
+      modelGroups: {
+        a: { ...group('a', 0, 0), name: 'A w/ Axe', typeId: 't', typeName: 'Tough' },
+        b: { ...group('b', 0, 0), name: 'B w/ Bat', typeId: 't', typeName: 'Tough' },
+        c: { ...group('c', 0, 0), name: 'Cee' },
+      },
+      composition: {},
+    });
+    // No group has room, so the unit minimum cannot raise any count.
+    expect(describeUnitComposition(unit)).toBe('No models selected (choose from: Tough, Cee)');
+  });
+
+  it('keeps the legacy fallbacks', () => {
+    expect(
+      describeUnitComposition(
+        makeUnit({ composition: { Sergeant: 1, Marine: 4, Gone: 0, Bad: -2, Frac: 2.9 } })
+      )
+    ).toBe('1x Sergeant, 4x Marine, 2x Frac');
+    expect(describeUnitComposition(makeUnit({ quantity: 3 }))).toBe('3x Test Unit Models');
+    expect(describeUnitComposition(makeUnit())).toBe('1x Test Unit Models');
+    expect(describeUnitComposition(makeUnit({ composition: { Gone: 0 }, quantity: 2 }))).toBe(
+      '2x Test Unit Models'
+    );
   });
 });
