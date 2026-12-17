@@ -214,7 +214,7 @@ describe('parseAndValidateArmyJson: rejected input', () => {
 
 describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', () => {
   it('refuses a schemaVersion above the known one as made by a newer version', () => {
-    for (const schemaVersion of [3, 4, 99, 2.5e9]) {
+    for (const schemaVersion of [4, 5, 99, 2.5e9]) {
       expectRejected(
         parse(referenceFile({ schemaVersion })),
         'made by a newer version of OpenForge'
@@ -238,8 +238,8 @@ describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', (
     expectRejected(parseAndValidateArmyJson(infinite), '"schemaVersion" must be');
   });
 
-  it('reads schemaVersion 1 and 2', () => {
-    for (const schemaVersion of [1, 2]) {
+  it('reads schemaVersion 1, 2 and 3', () => {
+    for (const schemaVersion of [1, 2, 3]) {
       expect(parse(referenceFile({ schemaVersion })).ok).toBe(true);
     }
   });
@@ -635,7 +635,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = fullArmy();
     const text = serializeArmy(army);
     expect(text).toBe(
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 2, ...toStoredArmy(army) }, null, 2)
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 3, ...toStoredArmy(army) }, null, 2)
     );
     expect(Object.keys(JSON.parse(text)).slice(0, 2)).toEqual(['format', 'schemaVersion']);
     expect(text).toContain('\n  "format"');
@@ -670,7 +670,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = { ...makeArmy(), format: 'hacked', schemaVersion: 99, extra: 'x' } as Army;
     const parsed = JSON.parse(serializeArmy(army));
     expect(parsed.format).toBe('openforge-army');
-    expect(parsed.schemaVersion).toBe(2);
+    expect(parsed.schemaVersion).toBe(3);
     expect('extra' in parsed).toBe(false);
   });
 
@@ -860,5 +860,80 @@ describe('parseAndValidateArmyJson: the 4,000-point limit on the points field (t
       expectRejected(parse(makeArmy({ points })), '4,000-point limit');
       expectRejected(parse(referenceFile({ points })), '4,000-point limit');
     }
+  });
+});
+
+describe('wargear in export and import files (task 6.9b)', () => {
+  const withWargear = (): Army =>
+    makeArmy({
+      battleline: [
+        squad('squad-1-1700000000000-1', {
+          datasheetId: 'squad-1',
+          roster: 'Orks',
+          wargear: { boss: { 'weapon-fist': 1 }, grunt: { 'weapon-axe': 2 } },
+        }),
+        squad('squad-2-1700000000000-2', { datasheetId: 'squad-2', roster: 'Orks' }),
+      ],
+    });
+
+  it('writes schemaVersion 3 and a unit’s wargear, and leaves the field out of a unit without', () => {
+    const parsed = JSON.parse(serializeArmy(withWargear()));
+    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.battleline[0].wargear).toEqual({
+      boss: { 'weapon-fist': 1 },
+      grunt: { 'weapon-axe': 2 },
+    });
+    expect('wargear' in parsed.battleline[1]).toBe(false);
+  });
+
+  it('reads the wargear of a version 3 file back, and a version 2 file as having none', () => {
+    const v3 = expectOk(parseAndValidateArmyJson(serializeArmy(withWargear())));
+    expect(v3.battleline[0].wargear).toEqual({
+      boss: { 'weapon-fist': 1 },
+      grunt: { 'weapon-axe': 2 },
+    });
+    expect(warningOf(parseAndValidateArmyJson(serializeArmy(withWargear())))).toBeUndefined();
+    const v2 = expectOk(
+      parse(
+        referenceFile({
+          schemaVersion: 2,
+          battleline: [referenceUnit({ composition: { a: 1 } })],
+        })
+      )
+    );
+    expect(v2.battleline[0]).toEqual(referenceUnit({ composition: { a: 1 } }));
+  });
+
+  it('keeps export, import and export identical', () => {
+    const first = serializeArmy(withWargear());
+    const army = expectOk(parseAndValidateArmyJson(first));
+    const second = JSON.stringify({ format: 'openforge-army', schemaVersion: 3, ...army }, null, 2);
+    expect(JSON.parse(second).battleline).toEqual(JSON.parse(first).battleline);
+  });
+
+  it('drops bad wargear counts with a warning, and never through a hostile key', () => {
+    const result = parse(
+      referenceFile({
+        battleline: [
+          referenceUnit({ wargear: { g: { good: 2, neg: -1, frac: 0.5, nan: 'x' }, h: 'no' } }),
+        ],
+      })
+    );
+    expect(expectOk(result).battleline[0].wargear).toEqual({ g: { good: 2 } });
+    expect(warningOf(result)).toContain('invalid wargear count');
+    const hostile = parseAndValidateArmyJson(
+      '{"format":"openforge-army","schemaVersion":3,"armyName":"A","faction":"Orks","detachment":"","points":10,' +
+        '"battleline":[{"instanceId":"u","datasheetId":"d","roster":"Orks","name":"U",' +
+        '"wargear":{"__proto__":{"polluted":1},"constructor":{"__proto__":2,"ok":1}}}]}'
+    );
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(expectOk(hostile).battleline[0].wargear).toEqual({ constructor: { ok: 1 } });
+  });
+
+  it('refuses version 4 as made by a newer version, so no choice is dropped silently', () => {
+    expectRejected(
+      parse(referenceFile({ schemaVersion: 4 })),
+      'made by a newer version of OpenForge'
+    );
   });
 });

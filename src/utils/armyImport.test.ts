@@ -484,7 +484,7 @@ describe('importArmy: refusals never reach the loader', () => {
     ['empty text', '   ', 'Paste an exported army JSON string'],
     [
       'a newer version',
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 3, armyName: 'x' }),
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 4, armyName: 'x' }),
       'made by a newer version of OpenForge',
     ],
     [
@@ -990,5 +990,137 @@ describe('a stored army from importArmy is what storage reads', () => {
       format: undefined,
       schemaVersion: undefined,
     });
+  });
+});
+
+describe('importArmy: wargear choices (task 6.9b)', () => {
+  const sheetOf = async (roster: string, id: string): Promise<Unit> =>
+    (await load(roster)).find((u: Unit) => u.id === id) as Unit;
+
+  /** A Space Marines army with a Sternguard squad (sergeant combi-weapon, two special weapon veterans) and Battle Sisters. */
+  const armyWithPicks = async (): Promise<Army> => {
+    const sternguard: Unit = {
+      ...createArmyUnit(await sheetOf('Space Marines', 'sternguard-veteran-squad')),
+      composition: {
+        'sternguard-veteran-w-bolt-rifle': 7,
+        'sternguard-veteran-sergeant': 1,
+        'sternguard-veteran-w-special-weapon': 2,
+        'sternguard-veteran-w-combi-weapon': 0,
+      },
+      wargear: {
+        'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
+        'sternguard-veteran-w-special-weapon': {
+          'weapon-option-pyrecannon': 1,
+          'weapon-option-sternguard-heavy-bolter': 1,
+        },
+      },
+    };
+    sternguard.totalPoints = calculateUnitPoints(sternguard, []);
+    return {
+      id: 'army-picks',
+      armyName: 'Picks',
+      faction: 'Space Marines',
+      detachment: 'Some Detachment',
+      points: 2000,
+      characters: [],
+      battleline: [sternguard],
+      dedicatedTransports: [],
+      otherDatasheets: [],
+      alliedUnits: [],
+    };
+  };
+
+  it('exports schemaVersion 3, and export, import, export is identical with the wargear kept', async () => {
+    const army = await armyWithPicks();
+    const first = serializeArmy(army);
+    expect(JSON.parse(first).schemaVersion).toBe(3);
+    expect(JSON.parse(first).battleline[0].wargear).toEqual(army.battleline[0].wargear);
+    const result = await importArmy(first, load);
+    const imported = expectOk(result);
+    expect(warningOf(result)).toBeUndefined();
+    expect(imported.battleline[0].wargear).toEqual(army.battleline[0].wargear);
+    expect(withoutId(serializeArmy(imported))).toBe(withoutId(first));
+    expect(getArmyTotalPoints(imported)).toBe(getArmyTotalPoints(army));
+  });
+
+  it('imports a version 2 file (no wargear) and a version 3 file alike', async () => {
+    const army = await armyWithPicks();
+    const plain: Army = {
+      ...army,
+      battleline: [{ ...army.battleline[0], wargear: undefined }],
+    };
+    for (const schemaVersion of [1, 2, 3]) {
+      const text = JSON.stringify({ ...JSON.parse(serializeArmy(plain)), schemaVersion });
+      const result = await importArmy(text, load);
+      expect(expectOk(result).battleline[0].wargear).toBeUndefined();
+      expect(warningOf(result)).toBeUndefined();
+    }
+    const v3 = JSON.parse(serializeArmy(army));
+    const imported = expectOk(await importArmy(JSON.stringify({ ...v3, schemaVersion: 3 }), load));
+    expect(imported.battleline[0].wargear).toBeDefined();
+  });
+
+  it('refuses a version 4 file as made by a newer version', async () => {
+    const text = JSON.stringify({
+      ...JSON.parse(serializeArmy(await armyWithPicks())),
+      schemaVersion: 4,
+    });
+    const result = await importArmy(text, load);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('newer version of OpenForge');
+  });
+
+  it('warns about a pick the data lacks, drops it, and keeps the others', async () => {
+    const army = await armyWithPicks();
+    const text = serializeArmy({
+      ...army,
+      battleline: [
+        {
+          ...army.battleline[0],
+          wargear: {
+            ...army.battleline[0].wargear,
+            'sternguard-veteran-sergeant': {
+              'weapon-option-combi-weapon': 1,
+              'weapon-option-retired': 1,
+            },
+            'retired-group': { x: 2 },
+          },
+        },
+      ],
+    });
+    const result = await importArmy(text, load);
+    const imported = expectOk(result);
+    expect(imported.battleline[0].wargear?.['sternguard-veteran-sergeant']).toEqual({
+      'weapon-option-combi-weapon': 1,
+    });
+    expect(imported.battleline[0].wargear?.['retired-group']).toBeUndefined();
+    expect(warningOf(result)).toContain('Sternguard Veteran Squad');
+    expect(warningOf(result)).toContain(
+      '2 wargear choices are no longer available and went back to the default'
+    );
+    // What is left exports cleanly.
+    expect(JSON.parse(serializeArmy(imported)).battleline[0].wargear).toEqual({
+      'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
+      'sternguard-veteran-w-special-weapon':
+        army.battleline[0].wargear?.['sternguard-veteran-w-special-weapon'],
+    });
+  });
+
+  it('keeps a count above the current limits, to be warned about on the unit', async () => {
+    const army = await armyWithPicks();
+    const over: Army = {
+      ...army,
+      battleline: [
+        {
+          ...army.battleline[0],
+          wargear: { 'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 4 } },
+        },
+      ],
+    };
+    const result = await importArmy(serializeArmy(over), load);
+    expect(expectOk(result).battleline[0].wargear).toEqual({
+      'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 4 },
+    });
+    expect(warningOf(result)).toBeUndefined();
   });
 });
