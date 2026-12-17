@@ -8,7 +8,8 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
 |---|---|
 | `parse-bsdata.ts` | The parser (task 6.6, extended by 6.8, 6.9a, 6.12) and its entry point: it calls `main()` on load, so tests can't import it. Reads `raw-data/`, writes the live data. |
 | `bsdata/common.ts` | Helpers shared by the parser and its modules, with no side effects: XML plumbing (`attr`, `listOf`), `slug`, `uniqueId`, the index types and `resolve`, `RunDiagnostics`, `selectionBounds`. |
-| `bsdata/wargear.ts` | `buildWargear` and what it needs (`wargearGroupsOf`, `classifyContainerEntry`, defaults, per-N limits). Importable by tests. |
+| `bsdata/wargear.ts` | `buildWargear` and what it needs (`wargearGroupsOf`, `classifyContainerEntry`, defaults, per-N limits). Also returns the BSData source nodes of every group and option it emits (`sources`). Importable by tests. |
+| `bsdata/limits.ts` | Limit modifiers (task 6.9c): `bakeStaticBounds` (called while a group is built) and `attachLimits` (called once per unit, after every model group exists). Importable by tests. |
 | `fetch-data.js` | Deletes `raw-data/` and shallow-clones BSData `wh40k-10e` into it (`node scripts/fetch-data.js`). `raw-data/` is gitignored. |
 | `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
 
@@ -27,21 +28,28 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
 4. **Units** (`buildUnit`), per datasheet:
    - stats, weapons and abilities from profiles (`statsFromProfile`, `collectWeapons`, `collectAbilities`). Ability text is verbatim. Walks stop at `META_SUBTREES` (Crusade, Weapon Modifications, Experience Points, Battle Honours);
    - model groups and their bounds (`collectModelEntries`, `selectionBounds`);
-   - wargear per model group (`buildWargear`; below);
+   - wargear per model group (`buildWargear`; below), then the limit modifiers of the whole unit (`attachLimits`; below);
    - point tiers from the base cost plus cost modifiers (`readCostModifiers`, `costAtTotal`, `compositionFor`);
    - role from categories (`roleFor`); an id unique within the faction (`slug`, `uniqueId`).
 5. **Write** each faction's units, sorted by name, to `factions-v3/<faction>.json` (`factionFileName`).
 6. **Chapter overlays** (`buildChapterOverlays`): for each chapter catalogue that `catalogueLink`s the Space Marines catalogue with `importRootEntries="true"`, the base units hidden for that chapter (a `hidden` modifier conditioned on the chapter's catalogue id, on the unit entry or on every root `entryLink` to it). Ambiguous conditions are not excluded; the report lists them.
-7. **Report** (`printReports`, then `PARSER DIAGNOSTICS`): per-faction counts, unresolved links, unsupported cost modifiers, weapon-type fallbacks, defaults matched by name, `defaultAmount` values, scoped constraints, nested choice options, unusable defaults, unmapped catalogues.
+7. **Report** (`printReports`, then `PARSER DIAGNOSTICS`): per-faction counts, unresolved links, unsupported cost modifiers, weapon-type fallbacks, defaults matched by name, `defaultAmount` values, scoped constraints, limit modifiers carried and not carried (by kind), nested choice options, unusable defaults, unmapped catalogues.
 
 ## What it models, and what it doesn't
 
-- **Modifiers.** Only three kinds are read:
+- **Modifiers.** Four kinds are read:
   - point-cost `set` / `increment` / `decrement` gated by a single `atLeast` / `greaterThan` `selections` condition. Anything else is counted as UNSUPPORTED, never guessed;
   - `hidden` modifiers conditioned on a chapter catalogue, for overlays;
-  - an `increment` with a `repeat` on a max constraint, for `perModels`.
-  
-  Everything else is not evaluated: modifiers that raise a group's cap (hence `max: 0` groups), the Sternguard second special weapon at 10 models, a sergeant losing an option once another is chosen.
+  - an `increment` with a `repeat` on a max constraint, for `perModels`;
+  - **limit modifiers** (task 6.9c), below.
+- **Limit modifiers** (`bsdata/limits.ts`). A modifier that sets, increments or decrements a `selections` min/max constraint of a model entry, a wargear group or a wargear option becomes a `LimitModifier` in `limitModifiers` on the matching `ModelGroup`, `WargearChoiceGroup` or `WargearOption` (shape and evaluation: `src/data/README.md`; `src/utils/wargearLimits.ts`). The Sternguard second special weapon at 10 models and the sergeant losing the melee group once a combi-weapon is taken are two of them.
+  - **Gates read:** conditions and `modifierGroup`/`conditionGroup` nesting (`and`/`or`) made of `selections` counts over the unit's own entries: the models of the unit or of one model entry, the picks of an option or a group. A `repeat` once per selection (step 1) becomes `perCount`. Entries a condition names are resolved to ids the unit emits (an option, a group, a model group, the unit itself, or an entry every model carries exactly once, which counts that model group's models); anything else drops the modifier and counts it.
+  - **Static modifiers** (no condition, no repeat): applied to a group's bounds while the group is built (`bakeStaticBounds`; War Walkers' "Heavy Weapons" 1 -> 2); kept as an unconditional modifier for a model count (the point tiers use the base) or an option's unit cap; skipped and counted when they only restate what the data has (option `min` 0, BSData's -1 "no limit").
+  - **Option `max`:** when a modifier changes an option's own max, the option carries the constraint's value as `max` (also 0) so the modifier has a base.
+  - **`error` messages** read as caps: an `add error` whose conditions are exactly "more than K of X" (or "at least K+1") and "fewer than N models" becomes `set` K (option `unitMax`, or the model group's `max`) while the unit has fewer than N models ("Max 1 {this} per 5 models"), when K is tighter than the base. Every other error message is counted.
+  - **`hidden`** on a wargear option or group that is shown by default, gated by unit state, becomes `set max 0` under the same condition. Entries hidden by default and un-hidden by a modifier are counted.
+  - **Counted, never read** (the run report lists each by kind): conditions that need army state (force type, detachment, roster, catalogue, entries outside the unit), `instanceOf` identity tests, constraints scoped `roster` / `force` / `model` / another entry, modifiers on loadout entries (direct model entries the data does not emit as options), on unit-size pools (the wrapper group of model entries), `floor` / `ceil`, repeats with a step above 1, errors that are free text, army-level or a tiered form, `hidden` on models and loadout entries, and conditions that name an entry the unit does not emit.
+  - Not wired into composition or points: a ModelGroup's `minQuantity` / `maxQuantity` and the point tiers keep their base values. Dynamic bounds are for the evaluator's callers (task 6.9b).
 - **`catalogueLink`** is read only for chapter overlays (not Agents of the Imperium or the Imperial Knights library).
 - **Wargear defaults** (`buildWargear`):
   - the group's `defaultSelectionEntryId`, matched by id. If that id sits outside the group but exactly one choice has the same name, that choice is used (`defaultEntryName`). The comparison ignores letter case (Immolator "Turret weapon": 'Immolation Flamers' against 'Immolation flamers'), and a name that matches two choices gives no default;
@@ -72,4 +80,4 @@ Validate over all the data, not a sample. Also run `--validate`, `npx tsc --noEm
 
 ## Tests
 
-Parser changes ship tests (`AGENTS.md` §6), as `scripts/<name>.test.ts` next to the code. The parser's entry point, `parse-bsdata.ts`, can't be imported by a test: it calls `main()` when loaded, which runs a full parse. Logic that needs tests lives in `scripts/bsdata/`, which has no side effects; a parser task that touches logic still in `parse-bsdata.ts` moves it there first, as its own commit. Tests so far: `bsdata/wargear.test.ts` (hand-written XML fragments through `buildWargear`: group links in a capped group, defaults matched by name, optional-addition ids). A move must not change the output, which `repro-check.mjs` proves (it copies the whole `scripts/` folder, so the modules come along). Checks over the whole generated data stay in `data-audit`, not in `npm test`.
+Parser changes ship tests (`AGENTS.md` §6), as `scripts/<name>.test.ts` next to the code. The parser's entry point, `parse-bsdata.ts`, can't be imported by a test: it calls `main()` when loaded, which runs a full parse. Logic that needs tests lives in `scripts/bsdata/`, which has no side effects; a parser task that touches logic still in `parse-bsdata.ts` moves it there first, as its own commit. Tests so far: `bsdata/wargear.test.ts` (hand-written XML fragments through `buildWargear`: group links in a capped group, defaults matched by name, optional-addition ids) and `bsdata/limits.test.ts` (hand-written XML through `buildWargear` and `attachLimits`: the two Sternguard rules, `and`/`or` groups, repeats, static modifiers, the error pattern and a near miss, hidden entries, unresolvable and army-level conditions). A move must not change the output, which `repro-check.mjs` proves (it copies the whole `scripts/` folder, so the modules come along). Checks over the whole generated data stay in `data-audit`, not in `npm test`.
