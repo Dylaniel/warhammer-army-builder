@@ -215,6 +215,13 @@ interface Unit {
   composition?: Record<string, number>; // Dictionary mapping Profile name -> current active quantity
   isWarlord?: boolean; // Indicates if this unit is the army's Warlord (for army units)
   /**
+   * Army units only (task 6.9b): the wargear the user chose beyond the defaults, per ModelGroup id,
+   * per option id, how many models took the option. Omitted when empty; zero counts are not kept.
+   * Defaults are derived from the datasheet and the model counts, never stored (see
+   * `src/utils/wargearSelection.ts`).
+   */
+  wargear?: Record<string, Record<string, number>>;
+  /**
    * Army units only (task 6.19a): the catalogue datasheet id this unit was created from. `id`
    * is replaced by a fresh instance id when a unit joins an army, so this keeps the original.
    * Absent on armies saved or imported before 6.19a.
