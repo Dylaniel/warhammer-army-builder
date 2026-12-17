@@ -31,6 +31,17 @@ Types live in `src/types/army.ts`. In `factions-v3`, each unit has:
 
 `stats`, `profiles`, `pointsTiers` and name-keyed compositions are deprecated legacy fields. Points follow `.agents/TABLETOP_RULES.md`: tier-based by total model count, never per model. Ability and rules text must be verbatim from the source.
 
+### Model types (task 8.02)
+
+BSData builds one model entry per *loadout* (`Sternguard Veteran w/ Bolt Rifle`, `... w/ Special Weapon`), so one printed model can be several `modelGroups`. A **model type** is the set of a unit's groups that are one model on the datasheet; the parser writes it on every `ModelGroup` as two optional fields:
+
+- `typeId`: identical for every group of a type, unique per type within the unit (a slug of `typeName`, suffixed `-2` on a clash).
+- `typeName`: the type's display name, identical for every member (`Sternguard Veteran`, `Battle Sister`).
+
+Every group of the generated data has both: 2,887 groups form 2,067 types over 1,653 units (a one-group unit is one type, 1,325 units have a single type, 328 have two to eleven). Groups are one type when they carry the same BSData Unit profile (name and M, T, SV, W, LD, OC) and the same model name once the loadout tail (`w/ ...`, `with ...`, a trailing `(...)`) is removed; the rule, its refinements and the hand-made override table are in `scripts/bsdata/modelTypes.ts` and the reasoning in `tasks/designs/8.00-wargear-by-model-type.md` (section 1). A two-type squad is usually leader and main models (`Sister Superior` and `Battle Sister`); when two types would share a name (Terminator Assault Squad's two Assault Terminators) the type is named by its group's full name. A one-group unit's `typeName` is the rule's name for it, so it can drop a tail the group name has (36 units: `Captain with Jump Pack` is the type `Captain`).
+
+The fields are additive: group ids, `pointTiers`, limits and `category` are unchanged (`category` is *not* the type's leader/main kind and is not derived from it; `getDisplayStats` reads it). Nothing in the app reads `typeId` / `typeName` yet; a reader treats a group without them (fixtures, old data) as its own type. Saved armies and exported files are unaffected: units are rebuilt from the datasheet, so the fields come from the data, not from a file (`import-roundtrip.ts` reports the same lost fields as before).
+
 ### Wargear on a model group (task 6.9a)
 
 Each `ModelGroup` carries its default loadout and its choices. The parser keys on BSData selection entries, never on item names.
