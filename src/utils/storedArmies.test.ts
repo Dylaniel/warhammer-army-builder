@@ -26,6 +26,7 @@ import { getStorageUsageNotice } from './storageUsage';
 import { serializeArmy } from './armyIO';
 import { importArmy } from './armyImport';
 import { createArmyUnit } from './unitUtils';
+import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from './unitTypeWargear';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 
 /** The real faction files, as the app loads them, with no browser. */
@@ -1523,5 +1524,73 @@ describe('backups: list, read and delete (task 6.18)', () => {
 
   it('deleting a backup that is already gone is not an error', () => {
     expect(deleteBackup(withBackups(), `${ARMIES_BACKUP_PREFIX}-gone`)).toBeNull();
+  });
+});
+
+describe('units edited by model type (task 8.03)', { timeout: 30_000 }, () => {
+  const sheetOf = async (roster: string, id: string): Promise<Unit> =>
+    ((await load(roster)) as Unit[]).find((u) => u.id === id) as Unit;
+
+  const editedUnits = async (): Promise<Unit[]> => {
+    let sternguard: Unit = createArmyUnit(
+      await sheetOf('Space Marines', 'sternguard-veteran-squad')
+    );
+    for (let i = 0; i < 5; i += 1) {
+      sternguard = applyTypeCountChange(sternguard, 'sternguard-veteran', 1);
+    }
+    sternguard = applyTypeItemChange(sternguard, 'sternguard-veteran', 'pyrecannon', 'add');
+    sternguard = applyTypeItemChange(sternguard, 'sternguard-veteran', 'combi weapon', 'add');
+    let sisters: Unit = createArmyUnit(await sheetOf('Adepta Sororitas', 'battle-sisters-squad'));
+    sisters = applyTypeItemChange(sisters, 'battle-sister', 'meltagun', 'add');
+    sisters = applyTypeItemChange(sisters, 'battle-sister', 'heavy bolter', 'add');
+    return [sternguard, sisters];
+  };
+
+  const armyOf = (faction: string, unit: Unit): Army => ({
+    id: `a-${faction}`,
+    armyName: faction,
+    faction,
+    detachment: 'D',
+    points: 2000,
+    characters: [],
+    battleline: [unit],
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+  });
+
+  it('saves a version 3 envelope and loads the same units back, with the same type view', async () => {
+    const [sternguard, sisters] = await editedUnits();
+    const armies: Army[] = [
+      armyOf('Space Marines', sternguard),
+      armyOf('Adepta Sororitas', sisters),
+    ];
+    const storage = newStorage();
+    expect(saveArmiesToStorage(storage, armies)).toBeNull();
+    const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
+    expect(saved.schemaVersion).toBe(3);
+    // Stored as per-group composition and picks: no type-level field exists.
+    expect(Object.keys(saved.armies[0].battleline[0]).sort()).toEqual(
+      [
+        'composition',
+        'datasheetId',
+        'instanceId',
+        'name',
+        'roster',
+        'selectedOptions',
+        'wargear',
+      ].sort()
+    );
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.notice).toBeNull();
+    const back = [outcome.armies[0].battleline[0], outcome.armies[1].battleline[0]];
+    [sternguard, sisters].forEach((edited, i) => {
+      expect(back[i].composition).toEqual(edited.composition);
+      expect(back[i].wargear).toEqual(edited.wargear);
+      expect(back[i].totalPoints).toBe(edited.totalPoints);
+      expect(getUnitTypeView(back[i])).toEqual(getUnitTypeView(edited));
+    });
+    // Saving what was loaded writes the same text.
+    expect(serializeStoredArmies(outcome.armies)).toBe(storage.getItem(ARMIES_V2_KEY));
   });
 });

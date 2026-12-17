@@ -8,6 +8,7 @@ import type { UnitCategory } from './armyUnitIds';
 import { createRosterLoader } from './rosterLoader';
 import { hydrateUnit, buildRosterIndex, toStoredArmy } from './storedArmyHydration';
 import type { RosterLoad } from './storedArmyHydration';
+import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from './unitTypeWargear';
 import { calculateUnitPoints, createArmyUnit } from './unitUtils';
 import { getArmyTotalPoints } from './armyLimits';
 
@@ -1122,5 +1123,55 @@ describe('importArmy: wargear choices (task 6.9b)', () => {
       'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 4 },
     });
     expect(warningOf(result)).toBeUndefined();
+  });
+});
+
+describe('importArmy: units edited by model type (task 8.03)', { timeout: 30_000 }, () => {
+  const sheetOf = async (roster: string, id: string): Promise<Unit> =>
+    ((await load(roster)) as Unit[]).find((u) => u.id === id) as Unit;
+
+  const armyWith = (faction: string, unit: Unit): Army => ({
+    id: 'original-army-id',
+    armyName: 'Typed',
+    faction,
+    detachment: 'D',
+    points: 2000,
+    characters: [],
+    battleline: [unit],
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+  });
+
+  it('an exported file of a Sternguard squad with special weapons and a combi-weapon imports back identical', async () => {
+    let unit: Unit = createArmyUnit(await sheetOf('Space Marines', 'sternguard-veteran-squad'));
+    for (let i = 0; i < 5; i += 1) unit = applyTypeCountChange(unit, 'sternguard-veteran', 1);
+    unit = applyTypeItemChange(unit, 'sternguard-veteran', 'sternguard heavy bolter', 'add');
+    unit = applyTypeItemChange(unit, 'sternguard-veteran', 'pyrecannon', 'add');
+    unit = applyTypeItemChange(unit, 'sternguard-veteran', 'combi weapon', 'add');
+    const army = armyWith('Space Marines', unit);
+    const first = serializeArmy(army);
+    const result = await importArmy(first, load);
+    const imported = expectOk(result);
+    expect(warningOf(result)).toBeUndefined();
+    expect(imported.battleline[0].composition).toEqual(unit.composition);
+    expect(imported.battleline[0].wargear).toEqual(unit.wargear);
+    expect(imported.battleline[0].totalPoints).toBe(unit.totalPoints);
+    expect(getUnitTypeView(imported.battleline[0])).toEqual(getUnitTypeView(unit));
+    expect(withoutId(serializeArmy(imported))).toBe(withoutId(first));
+  });
+
+  it('an exported file of Battle Sisters with a Meltagun and a Heavy bolter imports back identical', async () => {
+    let unit: Unit = createArmyUnit(await sheetOf('Adepta Sororitas', 'battle-sisters-squad'));
+    unit = applyTypeItemChange(unit, 'battle-sister', 'meltagun', 'add');
+    unit = applyTypeItemChange(unit, 'battle-sister', 'heavy bolter', 'add');
+    const first = serializeArmy(armyWith('Adepta Sororitas', unit));
+    const result = await importArmy(first, load);
+    const imported = expectOk(result);
+    expect(warningOf(result)).toBeUndefined();
+    expect(imported.battleline[0].wargear).toEqual(unit.wargear);
+    expect(imported.battleline[0].totalPoints).toBe(105);
+    expect(getUnitTypeView(imported.battleline[0])).toEqual(getUnitTypeView(unit));
+    expect(withoutId(serializeArmy(imported))).toBe(withoutId(first));
   });
 });
