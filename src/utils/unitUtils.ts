@@ -365,10 +365,9 @@ export const applyModelGroupDelta = (
  * respects both groups' effective bounds by the rule `applyModelGroupDelta` uses: the new count
  * of `from` is at least the lower of its minimum before and after the move, the new count of
  * `to` is at most the higher of its maximum before and after. The bounds read the picks stored on
- * `unit.wargear` (pass a unit that carries the picks you mean). A move that would leave either count
- * outside the range a group can ever take (`getPotentialBounds`, which load clamps to) is refused too.
- * Otherwise `composition` itself
- * comes back, unchanged. Never throws.
+ * `unit.wargear` (pass a unit that carries the picks you mean). A move that would leave either
+ * count outside the range a group can ever take (`getPotentialBounds`, which load clamps to) is
+ * refused too. Otherwise `composition` itself comes back, unchanged. Never throws.
  */
 export const moveModel = (
   unit: Unit,
