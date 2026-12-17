@@ -1,4 +1,6 @@
 import { Army, ModelGroup, Unit, UnitOption, UnitPointTier, UnitStats } from '../types/army';
+import { effectiveLimit, limitEnvOf } from './wargearLimits';
+import { effectiveWargear } from './wargearSelection';
 
 /**
  * Official supported factions for dropdowns and lazy loading
@@ -155,6 +157,48 @@ const raiseToUnitMinimum = (
 };
 
 /**
+ * The widest range a ModelGroup's count can take in any state (task 6.9b): its own
+ * `minQuantity` / `maxQuantity`, widened by its `limitModifiers` (a `set` value, a positive
+ * `add`; a lowering modifier lets the minimum fall to 0). Load-time clamping uses this, so a
+ * count the app itself allowed (a second special weapon at exactly 10 models) is not clamped
+ * away by the base maximum. The live limits are `getModelGroupBounds`.
+ */
+const getPotentialBounds = (group: ModelGroup): { min: number; max: number } => {
+  let min = group.minQuantity;
+  let max = group.maxQuantity;
+  (group.limitModifiers ?? []).forEach((mod) => {
+    if (mod.field === 'max') {
+      if (mod.op === 'set') max = Math.max(max, mod.value);
+      else if (mod.value > 0 && mod.perCount === undefined)
+        max = Math.max(max, group.maxQuantity + mod.value);
+    } else if (mod.field === 'min') {
+      if (mod.op === 'set' ? mod.value < group.minQuantity : mod.value < 0) min = 0;
+    }
+  });
+  return { min: Math.max(0, min), max };
+};
+
+/**
+ * A ModelGroup's limits in a given composition (task 6.9b): `minQuantity` / `maxQuantity` after
+ * its modifiers (`effectiveModelBounds` in `wargearLimits.ts`), read with the wargear the unit
+ * carries in that composition. Counters use these, never the raw fields. Units without modifiers
+ * get the raw fields back.
+ */
+export const getModelGroupBounds = (
+  unit: Unit,
+  group: ModelGroup,
+  composition: Record<string, number>
+): { min: number; max: number } => {
+  const env = limitEnvOf(unit, {
+    composition,
+    wargear: effectiveWargear(unit, composition, unit.wargear),
+  });
+  const min = effectiveLimit(group.minQuantity, group.limitModifiers, 'min', env);
+  const max = effectiveLimit(group.maxQuantity, group.limitModifiers, 'max', env);
+  return { min: min ?? group.minQuantity, max: max ?? group.maxQuantity };
+};
+
+/**
  * Normalize a (possibly stale or legacy) composition map against a unit's
  * current `modelGroups`. Armies persisted in localStorage before Task 6.4
  * may carry a `composition` keyed by legacy Profile *name* rather than
@@ -174,13 +218,16 @@ export const normalizeModelGroupComposition = (
   for (const groupId of Object.keys(groups)) {
     const group = groups[groupId];
     const raw = composition ? composition[groupId] : undefined;
-    // Counts are whole models: floor fractional values, then clamp into the
-    // group's [minQuantity, maxQuantity] (which also rejects negatives and
-    // absurdly large values such as 1e9). A missing or non-numeric count
-    // starts at the group's own minimum.
+    // Counts are whole models: floor fractional values, then clamp into the range the group
+    // can ever take (`getPotentialBounds`: its own [minQuantity, maxQuantity], widened by any
+    // limit modifier), which also rejects negatives and absurdly large values such as 1e9. A
+    // missing or non-numeric count starts at the group's own minimum. A count that is outside
+    // the group's limits only in the current state (nine models with two special weapons) is
+    // kept and warned about, never clamped (task 6.9b).
     const value =
       typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : group.minQuantity;
-    normalized[groupId] = Math.max(group.minQuantity, Math.min(group.maxQuantity, value));
+    const range = getPotentialBounds(group);
+    normalized[groupId] = Math.max(range.min, Math.min(range.max, value));
   }
   // Many units have groups that each allow 0 (Necron Warriors' two loadout
   // groups, or a mandatory Boss Nob plus all-optional followers), so the
@@ -259,10 +306,27 @@ export const getUnitModelCeiling = (unit: Unit): number | undefined => {
 };
 
 /**
+ * The most models of one ModelGroup that any of the unit's priced tiers has. A datasheet's own
+ * priced compositions are legal whatever a limit modifier says (Sanctifiers' hand flamers: 4 in
+ * the tier, 2 by the modifiers), so `getUnitWarnings` does not warn up to this count.
+ */
+export const getTierGroupMax = (unit: Unit, groupId: string): number =>
+  getUsableTiers(unit).reduce((max, tier) => {
+    const count = tier.composition[groupId];
+    return typeof count === 'number' ? Math.max(max, count) : max;
+  }, 0);
+
+/**
  * The composition after one +/- click on a model group's counter. Starts from
  * the unit's normalised composition and keeps the new count inside the
- * group's own [min, max], the unit-wide ceiling (increments) and the unit
- * minimum (decrements), so no click can take a unit below its smallest tier.
+ * group's effective [min, max] (`getModelGroupBounds`), the unit-wide ceiling
+ * (increments) and the unit minimum (decrements), so no click can take a unit
+ * below its smallest tier.
+ *
+ * A click never moves a count toward a limit it is outside of already (a count another change
+ * left over its maximum can still go down; it is warned about, not forced). The limits are
+ * read in the composition before the click or the one after it, whichever allows the move:
+ * Sternguard's second special weapon only exists at 10 models, which the click itself reaches.
  */
 export const applyModelGroupDelta = (
   unit: Unit,
@@ -272,12 +336,17 @@ export const applyModelGroupDelta = (
   const prev = normalizeModelGroupComposition(unit, unit.composition);
   const current = prev[group.id] ?? group.minQuantity;
   const total = sumCounts(prev);
-  let next = Math.max(group.minQuantity, Math.min(group.maxQuantity, current + delta));
+  const wanted = Math.max(0, current + delta);
+  const before = getModelGroupBounds(unit, group, prev);
+  const after = getModelGroupBounds(unit, group, { ...prev, [group.id]: wanted });
+  let next = current;
 
-  if (next < current) {
+  if (wanted < current) {
+    next = Math.min(current, Math.max(wanted, Math.min(before.min, after.min)));
     // Never go below the unit minimum (e.g. a unit whose groups all allow 0).
     next = Math.max(next, current - Math.max(0, total - getUnitMinModels(unit)));
-  } else if (next > current) {
+  } else if (wanted > current) {
+    next = Math.max(current, Math.min(wanted, Math.max(before.max, after.max)));
     // Never let an increment push the TOTAL above the `pointTiers` ceiling,
     // even when this group's own `maxQuantity` would allow it.
     const ceiling = getUnitModelCeiling(unit);
