@@ -13,7 +13,12 @@
  *   limits. On top, a multi-model item or header click is refused when its after-state has any
  *   model count, choice group, option or unit-wide cap over its effective limit that was not
  *   already over (`typeFindings.ts`), and an item click never leaves a required choice newly
- *   unpicked. An item "+" also never takes a copy of another option or label item away.
+ *   unpicked. An item click is **clean first**: it tries every way (providers, the base and then
+ *   every other member as the donor, the augmenting step; for a "-" every member holding the
+ *   item) that changes no other option or label item; only when the data allows nothing else
+ *   does it bundle (a "+" may bring another item along but never takes one away; a "-" may
+ *   take the model's other equipment with it). The view lists those side effects (`addEffects`,
+ *   `removeEffects`, `increaseEffects`, `decreaseEffects`) so the screen can show them.
  * - **Stale picks are pruned.** Picks stored on a member that has no models are invisible in
  *   the type view. Before any click on a type, the picks on its 0-model members are dropped
  *   (never on other types), so a model moved into an empty "w/ Special Weapon" group takes the
@@ -62,6 +67,14 @@ export interface TypeState {
   wargear: WargearCounts | undefined;
 }
 
+/** Another item's count change that a click brings with it ("also adds a Flamer"). */
+export interface ItemEffect {
+  key: string;
+  name: string;
+  /** The change in the item's count: positive (it also appears) or negative (it also goes). */
+  delta: number;
+}
+
 export interface TypeItemView {
   /** The item's identity inside its type: its normalised display name. */
   key: string;
@@ -72,6 +85,13 @@ export interface TypeItemView {
   /** Whether the click would change the unit (false for `fixed` and `default` items). */
   canAdd: boolean;
   canRemove: boolean;
+  /**
+   * What the click does to the type's other `option` and `label` items, each as a count change;
+   * empty when the click is clean (or not possible). A click is clean whenever the data has a way
+   * to do it alone; otherwise it brings a variant model's other equipment along ("bundled").
+   */
+  addEffects: ItemEffect[];
+  removeEffects: ItemEffect[];
 }
 
 export interface TypeView {
@@ -85,6 +105,9 @@ export interface TypeView {
   /** Whether the header "+" / "-" would change the unit. */
   canIncrease: boolean;
   canDecrease: boolean;
+  /** What the header click does to the type's `option` and `label` items (empty when clean). */
+  increaseEffects: ItemEffect[];
+  decreaseEffects: ItemEffect[];
   /** Every item once. For a one-model type only the `fixed` items (the rest is in `groups`). */
   items: TypeItemView[];
   /** One-model types only: the choice groups of its one ModelGroup, drawn as checkboxes or counters. */
@@ -178,22 +201,23 @@ interface ItemClick {
   countBefore: number;
   /** The count of every item (aligned with `items`) in the start state. */
   allBefore: number[];
+  /** Clean pass: no other option or label item may change its count at all. */
+  strict: boolean;
 }
 
 /** Whether the candidate is a legal outcome of the click: item moved the right way, nothing worse. */
 const legal = (c: ItemClick, s: TypeState, direction: 1 | -1): boolean => {
   const effective = effectiveWargear(c.unit, s.composition, s.wargear);
   const now = countItem(c.item, s.composition, effective);
-  if (direction > 0 ? now <= c.countBefore : now >= c.countBefore) return false;
-  // A "+" never takes away a copy of another option or label item (a swap that drops a visible
-  // weapon is not an add).
-  if (direction > 0) {
-    for (let i = 0; i < c.items.length; i += 1) {
-      const other = c.items[i];
-      if (other === c.item || (other.itemClass !== 'option' && other.itemClass !== 'label'))
-        continue;
-      if (countItem(other, s.composition, effective) < c.allBefore[i]) return false;
-    }
+  if (now !== c.countBefore + direction) return false;
+  // The clean pass takes a way that changes no other option or label item. The fallback pass
+  // (only when the data allows nothing clean) never takes a copy of another such item away on a
+  // "+" (a swap that drops a visible weapon is not an add); on a "-" the bundle is allowed.
+  for (let i = 0; i < c.items.length; i += 1) {
+    const other = c.items[i];
+    if (other === c.item || (other.itemClass !== 'option' && other.itemClass !== 'label')) continue;
+    const n = countItem(other, s.composition, effective);
+    if (c.strict ? n !== c.allBefore[i] : direction > 0 && n < c.allBefore[i]) return false;
   }
   return passes(c.judge, s, false, effective);
 };
@@ -331,6 +355,7 @@ const clickOn = (
     judge: judgeFor(unit, start),
     countBefore: allBefore[items.indexOf(item)],
     allBefore,
+    strict: false,
   };
 };
 
@@ -344,9 +369,15 @@ const applyItem = (
 ): TypeState => {
   if (item.providers.length === 0) return state;
   const c = clickOn(unit, state, type, items, item);
-  const result =
-    action === 'add' ? (addFromProviders(c, c.start) ?? addAugmented(c)) : removeOne(c);
-  return result ?? state;
+  const run = (pass: ItemClick): TypeState | null =>
+    action === 'add' ? (addFromProviders(pass, pass.start) ?? addAugmented(pass)) : removeOne(pass);
+  // Clean first: every way (providers, donors, the augmenting step; for a "-" every member that
+  // holds the item) that changes nothing else; only then the bundle.
+  const others = items.some(
+    (it) => it !== item && (it.itemClass === 'option' || it.itemClass === 'label')
+  );
+  // With no other option or label item the two passes are the same: run one.
+  return (others ? run({ ...c, strict: true }) : null) ?? run(c) ?? state;
 };
 
 /**
@@ -472,6 +503,29 @@ const hiddenProvider = (unit: Unit, ctx: LimitContext, p: ItemProvider): boolean
   return effectiveOptionLimits(unit, p.member.id, p.option.id, ctx)?.max === 0;
 };
 
+const itemCounts = (unit: Unit, s: TypeState, items: ItemModel[]): number[] => {
+  const effective = effectiveWargear(unit, s.composition, s.wargear);
+  return items.map((it) => countItem(it, s.composition, effective));
+};
+
+/** The count changes of the option and label items (but `self`) between two states of the type. */
+const effectsBetween = (
+  unit: Unit,
+  items: ItemModel[],
+  before: number[],
+  after: TypeState,
+  self?: ItemModel
+): ItemEffect[] => {
+  const now = itemCounts(unit, after, items);
+  const effects: ItemEffect[] = [];
+  items.forEach((it, i) => {
+    if (it === self || (it.itemClass !== 'option' && it.itemClass !== 'label')) return;
+    if (now[i] !== before[i])
+      effects.push({ key: it.key, name: it.name, delta: now[i] - before[i] });
+  });
+  return effects;
+};
+
 const typeViewOf = (
   unit: Unit,
   state: TypeState,
@@ -483,6 +537,7 @@ const typeViewOf = (
   const items = buildItems(unit, type);
   const effective = effectiveWargear(unit, state.composition, state.wargear);
   const itemViews: TypeItemView[] = [];
+  const before = items.map((it) => countItem(it, state.composition, effective));
   items.forEach((item) => {
     if (single && item.itemClass !== 'fixed') return;
     const count = countItem(item, state.composition, effective);
@@ -495,25 +550,37 @@ const typeViewOf = (
     ) {
       return;
     }
-    const changes = (action: 'add' | 'remove'): boolean =>
-      applyItem(unit, state, type, items, item, action) !== state;
+    const click = (action: 'add' | 'remove'): { ok: boolean; effects: ItemEffect[] } => {
+      if (single) return { ok: false, effects: [] };
+      const next = applyItem(unit, state, type, items, item, action);
+      if (next === state) return { ok: false, effects: [] };
+      return { ok: true, effects: effectsBetween(unit, items, before, next, item) };
+    };
+    const add = click('add');
+    const remove = click('remove');
     itemViews.push({
       key: item.key,
       name: item.name,
       count,
       itemClass: item.itemClass,
-      canAdd: !single && changes('add'),
-      canRemove: !single && changes('remove'),
+      canAdd: add.ok,
+      canRemove: remove.ok,
+      addEffects: add.effects,
+      removeEffects: remove.effects,
     });
   });
+  const up = applyCount(unit, state, type, 1, items);
+  const down = applyCount(unit, state, type, -1, items);
   const view: TypeView = {
     id: type.id,
     name: type.name,
     kind,
     memberIds: type.members.map((m) => m.id),
     models: type.members.reduce((sum, m) => sum + modelsOf(state.composition, m.id), 0),
-    canIncrease: applyCount(unit, state, type, 1, items) !== state,
-    canDecrease: applyCount(unit, state, type, -1, items) !== state,
+    canIncrease: up !== state,
+    canDecrease: down !== state,
+    increaseEffects: up === state ? [] : effectsBetween(unit, items, before, up),
+    decreaseEffects: down === state ? [] : effectsBetween(unit, items, before, down),
     items: itemViews,
   };
   if (single) {

@@ -5,6 +5,9 @@ import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
 import astraMilitarum from '../data/factions-v3/astra-militarum.json';
 import chaosSpaceMarines from '../data/factions-v3/chaos-space-marines.json';
 import spaceMarines from '../data/factions-v3/space-marines.json';
+import aeldari from '../data/factions-v3/aeldari.json';
+import adeptusCustodes from '../data/factions-v3/adeptus-custodes.json';
+import adeptusMechanicus from '../data/factions-v3/adeptus-mechanicus.json';
 import tyranids from '../data/factions-v3/tyranids.json';
 import { changeTypeCount, changeTypeItem, getTypeViews } from './typeWargear';
 import type { TypeItemView, TypeView } from './typeWargear';
@@ -728,3 +731,87 @@ describe(
     });
   }
 );
+
+describe('clean first, bundle only when the data allows nothing else', { timeout: 30_000 }, () => {
+  const effects = (list: { key: string; delta: number }[]): Record<string, number> =>
+    Object.fromEntries(list.map((e) => [e.key, e.delta]));
+
+  it('Storm Guardians: a clean power sword while one exists, the bundled one only after, listed', () => {
+    const id = 'storm-guardian';
+    let unit = createArmyUnit(realUnit(aeldari, 'storm-guardians'));
+    expect(itemOf(unit, id, 'power sword').addEffects).toEqual([]);
+    unit = add(unit, id, 'power sword');
+    expect(itemOf(unit, id, 'power sword').addEffects).toEqual([]);
+    unit = add(unit, id, 'power sword');
+    expect(unit.composition).toMatchObject({ 'storm-guardian-with-power-sword': 2 });
+    // The two plain sword models are used; the third has to be the flamer-and-sword model.
+    const third = itemOf(unit, id, 'power sword');
+    expect(third.canAdd).toBe(true);
+    expect(effects(third.addEffects)).toEqual({ flamer: 1 });
+    expect(third.addEffects[0].name).toBe('Flamer');
+    const bundled = add(unit, id, 'power sword');
+    expect(bundled.composition).toMatchObject({ 'storm-guardian-with-flamer-power-sword': 1 });
+    expect(counts(bundled, id)).toMatchObject({ flamer: 1, 'power sword': 3 });
+    // Taking the Flamer back also takes the sword, and says so beforehand.
+    expect(effects(itemOf(bundled, id, 'flamer').removeEffects)).toEqual({ 'power sword': -1 });
+    // Clean items and fixed items carry no effects.
+    expect(
+      itemOf(createArmyUnit(realUnit(aeldari, 'storm-guardians')), id, 'flamer').addEffects
+    ).toEqual([]);
+  });
+
+  it('Storm Guardians: "- Fusion gun" keeps the sword when a sibling model carries the gun alone', () => {
+    const id = 'storm-guardian';
+    const base = createArmyUnit(realUnit(aeldari, 'storm-guardians'));
+    const withBoth: Unit = {
+      ...base,
+      composition: {
+        ...base.composition,
+        'storm-guardian': 8,
+        'storm-guardian-with-fusion-gun': 1,
+        'storm-guardian-with-fusion-gun-power-sword': 1,
+      },
+    };
+    const fusion = itemOf(withBoth, id, 'fusion gun');
+    expect(fusion.count).toBe(2);
+    expect(fusion.removeEffects).toEqual([]);
+    const after = remove(withBoth, id, 'fusion gun');
+    expect(after.composition).toMatchObject({
+      'storm-guardian-with-fusion-gun': 0,
+      'storm-guardian-with-fusion-gun-power-sword': 1,
+    });
+    expect(counts(after, id)).toMatchObject({ 'fusion gun': 1, 'power sword': 1 });
+  });
+
+  it('Kataphron Breachers: "- Torsion cannon" is clean while a sibling exists and bundles after', () => {
+    const id = 'kataphron-breacher';
+    let unit = createArmyUnit(realUnit(adeptusMechanicus, 'kataphron-breachers'));
+    ['torsion cannon', 'hydraulic claw', 'torsion cannon', 'hydraulic claw'].forEach((key) => {
+      unit = add(unit, id, key);
+    });
+    expect(counts(unit, id)).toMatchObject({ 'torsion cannon': 2, 'hydraulic claw': 2 });
+    expect(itemOf(unit, id, 'torsion cannon').removeEffects).toEqual([]);
+    unit = remove(unit, id, 'torsion cannon');
+    expect(counts(unit, id)).toMatchObject({ 'torsion cannon': 1, 'hydraulic claw': 2 });
+    // The last torsion cannon sits on a model with a hydraulic claw: it goes along, listed.
+    const last = itemOf(unit, id, 'torsion cannon');
+    expect(effects(last.removeEffects)).toEqual({ 'hydraulic claw': -1 });
+    unit = remove(unit, id, 'torsion cannon');
+    expect(counts(unit, id)).toMatchObject({ 'torsion cannon': 0, 'hydraulic claw': 1 });
+  });
+
+  it('Aquilon Custodians: the header "+" lands on a variant carrier and lists what comes with it', () => {
+    const id = 'aquilon-custodian';
+    const unit = createArmyUnit(realUnit(adeptusCustodes, 'aquilon-custodians'));
+    const view = typeOf(unit, id);
+    expect(view.canIncrease).toBe(true);
+    expect(effects(view.increaseEffects)).toEqual({
+      'infernus firepike': 1,
+      'solerite power talon': 1,
+    });
+    expect(view.decreaseEffects).toEqual([]);
+    const next = applyTypeCountChange(unit, id, 1);
+    expect(typeOf(next, id).models).toBe(4);
+    expect(counts(next, id)).toMatchObject({ 'infernus firepike': 2, 'solerite power talon': 1 });
+  });
+});
