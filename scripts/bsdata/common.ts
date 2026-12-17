@@ -141,6 +141,17 @@ export interface RunDiagnostics {
   unitMaxOptions: number;
   /** Options that carry choice groups of their own (not emitted), with the count of such groups. */
   nestedChoiceOptions: string[];
+  /** Limit modifiers (task 6.9c): what was carried or baked, and what was counted and left out, by kind. */
+  limits: { carried: Map<string, LimitStat>; notCarried: Map<string, LimitStat>; baked: string[] };
+}
+
+/** Distinct BSData modifiers of one kind, with the units and factions they reach. */
+export interface LimitStat {
+  mods: Set<XmlNode>;
+  units: Set<string>;
+  factions: Set<string>;
+  /** The first few modifiers seen, as "unit | type field value", for the report. */
+  examples: string[];
 }
 
 export const newDiagnostics = (): RunDiagnostics => ({
@@ -165,6 +176,7 @@ export const newDiagnostics = (): RunDiagnostics => ({
   scopedConstraints: new Map<string, number>(),
   unitMaxOptions: 0,
   nestedChoiceOptions: [],
+  limits: { carried: new Map<string, LimitStat>(), notCarried: new Map<string, LimitStat>(), baked: [] },
 });
 
 /**

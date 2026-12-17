@@ -51,6 +51,8 @@ import {
   uniqueId,
 } from './bsdata/common';
 import type { Bounds, Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
+import { attachLimits } from './bsdata/limits';
+import type { LimitModelInput } from './bsdata/limits';
 import { buildWargear } from './bsdata/wargear';
 
 /* ------------------------------------------------------------------ */
@@ -445,6 +447,8 @@ interface RawModelEntry {
   wrapperBounds: Bounds;
   /** `pts` declared on the model entry itself (BSData's per-model pricing form). */
   ownCost: number;
+  /** The entryLink that reached the model entry, when it was found through one (`node` is then a merged copy). */
+  linkNode?: XmlNode;
 }
 
 const ptsCostOf = (node: XmlNode): number => {
@@ -505,7 +509,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       // Constraints declared on the link override the shared entry's own.
       const merged: XmlNode = { ...target };
       if (isNode(links[i].constraints)) merged.constraints = links[i].constraints;
-      consider(merged, depth + 1, wrapperId, wrapperBounds, inherited);
+      consider(merged, depth + 1, wrapperId, wrapperBounds, inherited, links[i]);
     }
     for (let i = 0; i < groups.length; i += 1) {
       const groupName = attr(groups[i], 'name');
@@ -528,7 +532,8 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
     depth: number,
     wrapperId: string,
     wrapperBounds: Bounds,
-    inherited: UnitStats | undefined
+    inherited: UnitStats | undefined,
+    linkNode?: XmlNode
   ): void => {
     if (attr(node, 'type') !== 'model') {
       descend(node, depth, wrapperId, wrapperBounds, inherited);
@@ -545,14 +550,16 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       if (seen.has(id)) return;
       seen.add(id);
     }
-    entries.push({
+    const entry: RawModelEntry = {
       node,
       stats,
       bounds: selectionBounds(node),
       wrapperId,
       wrapperBounds,
       ownCost: ptsCostOf(node),
-    });
+    };
+    if (linkNode !== undefined) entry.linkNode = linkNode;
+    entries.push(entry);
   };
 
   if (datasheetType === 'model' && ownProfile !== undefined) {
@@ -758,6 +765,7 @@ const buildUnit = (
 
   const modelGroups: Record<string, ModelGroup> = {};
   const orderedGroups: ModelGroup[] = [];
+  const limitInputs: LimitModelInput[] = [];
   for (let i = 0; i < bareGroups.length; i += 1) {
     const { entry, id, name: groupName } = bareGroups[i];
     const min = entry.bounds.min === undefined ? (bareGroups.length === 1 ? 1 : 0) : entry.bounds.min;
@@ -781,7 +789,11 @@ const buildUnit = (
     if (wargear.equipped.length > 0) group.wargearNames = wargear.names;
     modelGroups[id] = group;
     orderedGroups.push(group);
+    const limitInput: LimitModelInput = { group, node: entry.node, wrapperId: entry.wrapperId, build: wargear };
+    if (entry.linkNode !== undefined) limitInput.linkNode = entry.linkNode;
+    limitInputs.push(limitInput);
   }
+  attachLimits(index, datasheet, { name, faction }, limitInputs, diagnostics);
 
   const stats =
     orderedGroups.length > 0
@@ -1556,6 +1568,23 @@ const run = (): void => {
   Array.from(diagnostics.scopedConstraints.keys()).sort().forEach((k) => console.log('    ' + k + ' = ' + String(diagnostics.scopedConstraints.get(k))));
   console.log('  options holding nested choice groups (not exposed): ' + String(diagnostics.nestedChoiceOptions.length));
   for (let i = 0; i < diagnostics.nestedChoiceOptions.length; i += 1) console.log('    - ' + diagnostics.nestedChoiceOptions[i]);
+  const printLimitStats = (title: string, map: Map<string, { mods: Set<unknown>; units: Set<string>; factions: Set<string>; examples: string[] }>): void => {
+    let mods = 0;
+    map.forEach((v) => (mods += v.mods.size));
+    console.log('  ' + title + ': ' + String(mods) + ' distinct modifiers');
+    Array.from(map.keys())
+      .sort()
+      .forEach((k) => {
+        const v = map.get(k);
+        if (v === undefined) return;
+        console.log('    ' + k + ' = ' + String(v.mods.size) + ' mods, ' + String(v.units.size) + ' units, ' + String(v.factions.size) + ' factions');
+        if (process.env.LIMIT_EXAMPLES === '1') v.examples.forEach((e) => console.log('        e.g. ' + e));
+      });
+  };
+  printLimitStats('limit modifiers carried (limitModifiers) or baked', diagnostics.limits.carried);
+  console.log('  group bounds with a static modifier baked in: ' + String(diagnostics.limits.baked.length));
+  for (let i = 0; i < diagnostics.limits.baked.length; i += 1) console.log('    - ' + diagnostics.limits.baked[i]);
+  printLimitStats('limit modifiers not carried (counted, by kind)', diagnostics.limits.notCarried);
   console.log('  groups with unusable default: ' + String(diagnostics.unusableDefaults.length));
   for (let i = 0; i < diagnostics.unusableDefaults.length; i += 1) console.log('    - ' + diagnostics.unusableDefaults[i]);
 

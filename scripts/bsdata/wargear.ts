@@ -5,6 +5,7 @@
  */
 
 import type { WargearChoiceGroup, WargearOption } from '../../src/types/army';
+import { bakeStaticBounds } from './limits';
 import {
   META_SUBTREES,
   MELEE_PROFILE,
@@ -365,6 +366,8 @@ export interface WargearBuild {
   names: Record<string, string>;
   /** Source nodes by emitted option id and by emitted group id. */
   sources: { options: Record<string, WargearSource>; groups: Record<string, WargearSource> };
+  /** Unconditional modifiers already applied to group bounds (`bakeStaticBounds`); the limits step skips them. */
+  baked: XmlNode[];
 }
 
 const defaultEntryName = (index: SourceIndex, group: XmlNode): string | undefined => {
@@ -395,6 +398,7 @@ export const buildWargear = (
   const usedOptionIds = new Set<string>();
   const usedGroupIds = new Set<string>();
   const sources: WargearBuild['sources'] = { options: {}, groups: {} };
+  const baked: XmlNode[] = [];
   const idsOf = (nodes: XmlNode[]): string[] => {
     const ids: string[] = [];
     for (let n = 0; n < nodes.length; n += 1) {
@@ -468,7 +472,9 @@ export const buildWargear = (
         // of this model group already has it, the container's name goes back in front.
         const bareId = slug(name);
         const optionId = uniqueId(usedOptionIds.has(bareId) ? slug(groupName + '-' + name) : bareId, usedOptionIds);
-        const bounds = entryBoundsOf(index, entries[i]);
+        const bakedBounds = bakeStaticBounds(entryNodesOf(index, entries[i]), entryBoundsOf(index, entries[i]), diagnostics, context + ' / ' + groupName + ' / ' + name);
+        baked.push(...bakedBounds.baked);
+        const bounds = bakedBounds.bounds;
         const choiceGroup: WargearChoiceGroup = {
           id: uniqueId(optionId, usedGroupIds),
           name,
@@ -574,9 +580,12 @@ export const buildWargear = (
     };
     collectChoices(group);
     unitMaxOf(index, group, diagnostics, 'group', unitId);
-    const groupMin = refs[g].bounds.min;
+    const groupNodesForBounds = refs[g].via === undefined ? [group] : [refs[g].via as XmlNode, group];
+    const bakedBounds = bakeStaticBounds(groupNodesForBounds, refs[g].bounds, diagnostics, context + ' / ' + groupName);
+    baked.push(...bakedBounds.baked);
+    const groupMin = bakedBounds.bounds.min;
     const min = groupMin !== undefined && groupMin > 0 ? groupMin : 0;
-    const groupMax = refs[g].bounds.max;
+    const groupMax = bakedBounds.bounds.max;
     const max: number = groupMax === undefined ? 1 : groupMax;
     // One alternative is no choice, unless the slot takes several of it (Dakkajet's
     // 'Twin Supa-shootas (2-3)' is one weapon, two to three times): that is a counter.
@@ -767,5 +776,5 @@ export const buildWargear = (
     }
   }
 
-  return { options, groups, equipped, names, sources };
+  return { options, groups, equipped, names, sources, baked };
 };

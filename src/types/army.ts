@@ -75,6 +75,50 @@ export interface Profile {
 }
 
 /**
+ * What a limit rule counts (task 6.9c). Ids are the unit's own: ModelGroup ids (the keys of
+ * `modelGroups`), WargearChoiceGroup ids and WargearOption ids, which are unique within a
+ * ModelGroup. Counts come from the unit's state: the model count per ModelGroup and, per
+ * ModelGroup, how many models took each option (see `src/utils/wargearLimits.ts`).
+ */
+export type LimitCount =
+  /** Models in the unit: the listed ModelGroups, or all of them when `modelGroupIds` is absent. */
+  | { kind: 'models'; modelGroupIds?: string[] }
+  /** Models that took the option, summed over the refs (the same item in several ModelGroups). */
+  | { kind: 'option'; refs: { modelGroupId: string; optionId: string }[] }
+  /** Picks made in the choice group: the sum of its options' counts. */
+  | { kind: 'group'; refs: { modelGroupId: string; groupId: string }[] };
+
+/** One comparison of a count with a number. */
+export interface LimitTest {
+  count: LimitCount;
+  op: 'atLeast' | 'atMost' | 'greaterThan' | 'lessThan' | 'equalTo' | 'notEqualTo';
+  value: number;
+}
+
+/** A condition: one test, or tests combined with AND (`all`) or OR (`any`). */
+export type LimitWhen = LimitTest | { all: LimitWhen[] } | { any: LimitWhen[] };
+
+/**
+ * A BSData modifier that changes a limit of the entry it sits on, read from the source (task 6.9c).
+ * Applied in array order to the limit's base value: `set` replaces it, `add` adds `value`
+ * (negative for a BSData decrement), times the `perCount` count when present. Skipped when `when`
+ * is false; absent `when` means always. Evaluate with `effectiveLimit` (src/utils/wargearLimits.ts).
+ */
+export interface LimitModifier {
+  /**
+   * Which limit it changes: `min` / `max` of the owner (a ModelGroup's `minQuantity` /
+   * `maxQuantity`, a choice group's `min` / `max`, an option's own `min` (base 0 when absent) /
+   * `max`), or `unitMax` (an option's cap across the whole unit).
+   */
+  field: 'min' | 'max' | 'unitMax';
+  op: 'set' | 'add';
+  value: number;
+  when?: LimitWhen;
+  /** `add` only: `value` is added once per counted selection (a BSData `repeat` with step 1). */
+  perCount?: LimitCount;
+}
+
+/**
  * A single wargear swap/addition available to a specific ModelGroup.
  */
 export interface WargearOption {
@@ -83,8 +127,9 @@ export interface WargearOption {
   exclusiveWith?: string[]; // Prevents conflicting selections
   name?: string; // Display name of the item chosen, e.g. "Combi-weapon" (always set on generated options)
   groupId?: string; // id of the WargearChoiceGroup (in the same ModelGroup.wargearGroups) this option belongs to
-  max?: number; // Cap on this one option when tighter than its group's (only set inside pick-N groups)
-  unitMax?: number; // BSData's plain `max` with scope="unit" (or the unit's own id): most copies of this option across the whole unit, whatever the per-model group max. Modifiers that raise it at runtime (e.g. at 6+ models) are not evaluated, so treat it as the base value. Absent when BSData sets none. Roster-, model- and other-entry-scoped caps are not expressed (see src/data/README.md)
+  max?: number; // Cap on this one option when tighter than its group's (only set inside pick-N groups), and whenever a BSData modifier changes the option's own max (then it is that constraint's base value, so `limitModifiers` can add to it)
+  unitMax?: number; // BSData's plain `max` with scope="unit" (or the unit's own id): most copies of this option across the whole unit, whatever the per-model group max. This is the base value: `limitModifiers` may raise or lower it with the model count or other choices (evaluate with `effectiveLimit`). Absent when BSData sets none. Roster-, model- and other-entry-scoped caps are not expressed (see src/data/README.md)
+  limitModifiers?: LimitModifier[]; // Modifiers of this option's `min` / `max` / `unitMax`; omitted when none
 }
 
 /**
@@ -97,10 +142,11 @@ export interface WargearChoiceGroup {
   id: string; // unique within the ModelGroup
   name: string; // BSData group name, or the item's name for a one-option group
   min: number; // selections required per model (0 if none)
-  max: number | null; // selections allowed per model; null = no cap; 0 = not selectable unless a BSData modifier enables it (the parser does not evaluate modifiers)
+  max: number | null; // selections allowed per model; null = no cap; 0 = not selectable unless a BSData modifier enables it (see `limitModifiers`)
   defaultOptionIds: string[]; // options selected by default, one copy each: BSData's default entry and any entry with `defaultAmount` >= 1; [] when BSData names no valid default (a dangling or foreign id, or "none")
   replaces?: string[]; // equippedWargear ids this group's default option(s) stand in for; set whenever the group has a known default, including a group with one option (a counter)
   perModels?: number; // when set, `max` applies once per this many models in the unit
+  limitModifiers?: LimitModifier[]; // Modifiers of this group's `min` / `max`; omitted when none
 }
 
 /**
@@ -119,6 +165,7 @@ export interface ModelGroup {
   equippedWargear: string[]; // Selected loadout IDs for this group; [] valid, never omit
   wargearGroups?: WargearChoiceGroup[]; // Choice slots behind availableOptions; omitted when there are none
   wargearNames?: Record<string, string>; // equippedWargear id -> display name; omitted when nothing is equipped
+  limitModifiers?: LimitModifier[]; // Modifiers of `minQuantity` / `maxQuantity` (field min / max), e.g. one more special weapon at 10 models; omitted when none
 }
 
 /**
