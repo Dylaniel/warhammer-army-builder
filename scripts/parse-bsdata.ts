@@ -53,6 +53,8 @@ import {
 import type { Bounds, Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
+import { assignModelTypes } from './bsdata/modelTypes';
+import type { ModelProfile } from './bsdata/modelTypes';
 import { buildWargear } from './bsdata/wargear';
 
 /* ------------------------------------------------------------------ */
@@ -437,9 +439,17 @@ const collectAbilities = (
 /* Model groups                                                        */
 /* ------------------------------------------------------------------ */
 
+/** A statline and the Unit profile node it was read from (the model-type rule needs the profile's name). */
+interface StatSource {
+  stats: UnitStats;
+  profile: XmlNode;
+}
+
 interface RawModelEntry {
   node: XmlNode;
   stats: UnitStats;
+  /** The BSData Unit profile `stats` came from: the entry's own, one inherited from a wrapper group, or the datasheet's. */
+  profile: XmlNode;
   bounds: Bounds;
   /** id of the selectionEntryGroup that wraps this model ('' when ungrouped). */
   wrapperId: string;
@@ -475,10 +485,12 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
   const ownProfile = profilesOf(datasheet, UNIT_PROFILE, index)[0];
   const datasheetType = attr(datasheet, 'type');
 
-  /** Statline declared on `node` itself, if any. */
-  const ownStats = (node: XmlNode): UnitStats | undefined => {
+  /** Statline declared on `node` itself, if any, with the profile it came from. */
+  const ownStats = (node: XmlNode): StatSource | undefined => {
     const profile = profilesOf(node, UNIT_PROFILE, index)[0];
-    return profile === undefined ? undefined : statsFromProfile(profile);
+    if (profile === undefined) return undefined;
+    const stats = statsFromProfile(profile);
+    return stats === undefined ? undefined : { stats, profile };
   };
 
   const descend = (
@@ -486,7 +498,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
     depth: number,
     wrapperId: string,
     wrapperBounds: Bounds,
-    inherited: UnitStats | undefined,
+    inherited: StatSource | undefined,
     wrapperPath: string[]
   ): void => {
     if (depth > 4) return;
@@ -536,7 +548,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
     depth: number,
     wrapperId: string,
     wrapperBounds: Bounds,
-    inherited: UnitStats | undefined,
+    inherited: StatSource | undefined,
     wrapperPath: string[],
     linkNode?: XmlNode
   ): void => {
@@ -545,8 +557,8 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       return;
     }
     const declared = ownStats(node);
-    const stats = declared === undefined ? inherited : declared;
-    if (stats === undefined) {
+    const source = declared === undefined ? inherited : declared;
+    if (source === undefined) {
       descend(node, depth, wrapperId, wrapperBounds, inherited, wrapperPath);
       return;
     }
@@ -557,7 +569,8 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
     }
     const entry: RawModelEntry = {
       node,
-      stats,
+      stats: source.stats,
+      profile: source.profile,
       bounds: selectionBounds(node),
       wrapperId,
       wrapperPath,
@@ -574,6 +587,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       entries.push({
         node: datasheet,
         stats,
+        profile: ownProfile,
         bounds: { min: 1, max: 1 },
         wrapperId: '',
         wrapperPath: [],
@@ -582,7 +596,15 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       });
     }
   }
-  descend(datasheet, 0, '', {}, ownProfile === undefined ? undefined : statsFromProfile(ownProfile), []);
+  const ownStatsOfDatasheet = ownProfile === undefined ? undefined : statsFromProfile(ownProfile);
+  descend(
+    datasheet,
+    0,
+    '',
+    {},
+    ownProfile === undefined || ownStatsOfDatasheet === undefined ? undefined : { stats: ownStatsOfDatasheet, profile: ownProfile },
+    []
+  );
 
   // A unit-typed datasheet with no nested model entries but its own Unit profile
   // (e.g. most vehicles) is a single implicit model group.
@@ -592,6 +614,7 @@ const collectModelEntries = (index: SourceIndex, datasheet: XmlNode, diagnostics
       entries.push({
         node: datasheet,
         stats,
+        profile: ownProfile,
         bounds: { min: 1, max: 1 },
         wrapperId: '',
         wrapperPath: [],
@@ -740,6 +763,21 @@ const roleFor = (categoryNames: string[]): UnitRole => {
 /* ------------------------------------------------------------------ */
 /* Datasheet -> Unit                                                   */
 /* ------------------------------------------------------------------ */
+
+/** The Unit profile of a model entry as the model-type rule reads it: the name and the six raw characteristics. */
+const modelProfileOf = (profile: XmlNode): ModelProfile => {
+  const c = characteristics(profile);
+  const text = (key: string): string => c.get(key) ?? '';
+  return {
+    name: attr(profile, 'name') ?? '',
+    M: text('M'),
+    T: text('T'),
+    SV: text('SV'),
+    W: text('W'),
+    LD: text('LD'),
+    OC: text('OC'),
+  };
+};
 
 const buildUnit = (
   index: SourceIndex,
@@ -895,6 +933,23 @@ const buildUnit = (
   const pointTiers: UnitPointTier[] = Array.from(byCost.entries())
     .map(([points, composition]) => ({ composition, points }))
     .sort((a, b) => a.points - b.points);
+
+  // --- model types (task 8.02) ----------------------------------------
+  // Which loadout groups are one model type on the printed datasheet; needs the tiers (rule R2).
+  // `typeId` / `typeName` are the ModelGroup fields; not BSData's profile attribute `typeName`.
+  const datasheetId = attr(datasheet, 'id');
+  if (datasheetId === undefined) throw new Error('datasheet without id: ' + faction + ' / ' + name);
+  const modelTypes = assignModelTypes(
+    datasheetId,
+    orderedGroups.map((group, i) => Object.assign({}, group, { profile: modelProfileOf(bareGroups[i].entry.profile) })),
+    pointTiers.map((tier) => tier.composition)
+  );
+  modelTypes.forEach((type) => {
+    type.groupIds.forEach((groupId) => {
+      modelGroups[groupId].typeId = type.typeId;
+      modelGroups[groupId].typeName = type.typeName;
+    });
+  });
 
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];
