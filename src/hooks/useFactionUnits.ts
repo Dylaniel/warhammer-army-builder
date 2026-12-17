@@ -1,10 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Unit } from '../types/army';
 import genericUnits from '../data/units.json';
 import { getRosterName } from '../utils/subFactions';
 import { loadRoster } from '../utils/rosterLoader';
+import { dedupeIdenticalDatasheets } from '../utils/uniqueDatasheets';
 
 interface UseFactionUnitsResult {
+  /**
+   * The picker's list: the roster with a datasheet identical to an earlier one (apart from `id`)
+   * left out (task 8.20, `dedupeIdenticalDatasheets`). The cached roster keeps both ids, so this
+   * is for choosing a unit to add, not for looking a unit up by id.
+   */
   units: Unit[];
   loading: boolean;
   error: Error | null;
@@ -57,7 +63,10 @@ export function useFactionUnits(armyFaction: string, subFaction?: string): UseFa
     };
   }, [faction]);
 
+  // Collapsed once per loaded roster, not on every render.
+  const pickerUnits: Unit[] = useMemo(() => dedupeIdenticalDatasheets(units), [units]);
+
   const isCurrent: boolean = loadedFor === faction;
   // A failed roster load is not an error state: the generic units are shown, as before.
-  return { units: isCurrent ? units : [], loading: loading || !isCurrent, error: null };
+  return { units: isCurrent ? pickerUnits : [], loading: loading || !isCurrent, error: null };
 }
