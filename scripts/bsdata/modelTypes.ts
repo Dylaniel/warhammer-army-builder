@@ -17,8 +17,10 @@
  *  1. they carry the same BSData Unit profile (profile name plus M, T, SV, W, LD, OC), and
  *  2. they have the same model name once the loadout tail is removed (`stemOf`; compared
  *     lower-cased, spaces collapsed, plural "s" of the last word folded), where
- *  3. an entry named only by its loadout ("Accursed weapon and Combi-bolter") counts as the
- *     profile's own name (`isLoadoutNamed`), and
+ *  3. an entry named only by its loadout ("Accursed weapon and Combi-bolter"; every part of the
+ *     stem is a choice-group name, a "...weapon(s)" phrase, an item name, or contains a
+ *     4+ character item name as a whole word) counts as the profile's own name
+ *     (`isLoadoutNamed`), and
  *  4. refinement R2: a type that no point tier uses (so it can never be the pool's base) merges
  *     into the same-profile type that has a pool member and whose name is a word-subset of its
  *     own (or the reverse).
@@ -114,8 +116,13 @@ const itemNamesOf = (group: ModelTypeGroup): string[] => {
 
 /**
  * Rule 3: the entry is named by its loadout, not by the model ("Accursed weapon and
- * Combi-bolter"). True when the stem, split on "and", "," and "&", is made only of the group's own
- * item names, its choice-group names, or ends in "weapon" / "weapons". Such an entry takes the
+ * Combi-bolter"). True when every part of the stem (split on "and", "," and "&") is one of: a
+ * choice-group name of the group, a phrase ending in "weapon" / "weapons", an item name of the
+ * group (equipped or option), or a phrase that contains an item name of 4+ characters as a whole
+ * word ("Burna Boy" counts because "Burna" is an item). The containment clause is kept on
+ * purpose: a strict "equals an item" test, re-run on the real data, changed no partition, only
+ * 11 units' type names, and gave worse names in 9 of them ("Heavy Mortar Team [Legends]" instead
+ * of "Heavy Mortar Team", "Burna Boy" instead of "Burna Boyz"). Such an entry takes the
  * profile's name as its model name. A name heuristic: it fires on 48 groups in 20 units today
  * (design appendix B2) and is not proven for data that doesn't exist yet.
  */

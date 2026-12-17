@@ -213,9 +213,19 @@ describe('assignModelTypes: rule 3, loadout-named entries', () => {
     expect(isLoadoutNamed(group('Terminator Champion', terminator, { equipped: ['Power fist'] }))).toBe(false);
   });
 
-  it('does not read a model name as a loadout just because one part names an item', () => {
-    // "Boltgun" is an item, "Veteran" is not: the whole name must be wargear.
+  it('is not loadout-named when one part of the stem has no item name in it', () => {
+    // "Boltgun" is an item, "Veteran" is not: every part must be wargear.
     expect(isLoadoutNamed(group('Veteran and Boltgun', terminator, { equipped: ['Boltgun'] }))).toBe(false);
+  });
+
+  it('counts a part that contains an item name of 4+ characters as a whole word', () => {
+    expect(isLoadoutNamed(group('Burna Boy', terminator, { equipped: ['Burna'] }))).toBe(true);
+  });
+
+  it('ignores a contained item name shorter than 4 characters', () => {
+    // "Axe" (3 characters) sits inside "Axe Boy" but is too short to count; "Boy" is no item.
+    expect(isLoadoutNamed(group('Axe Boy', terminator, { equipped: ['Axe'] }))).toBe(false);
+    expect(isLoadoutNamed(group('Axe', terminator, { equipped: ['Axe'] }))).toBe(true);
   });
 
   it('leaves a loadout-named entry with its own profile name apart from a different profile', () => {
