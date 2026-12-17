@@ -99,7 +99,7 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 Order:
 1. ~~8.00~~, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → ~~8.04~~ (done 2026-12-17, archived).
-2. 8.10 (~~8.11~~ → 8.12) straight after it, with ~~8.20~~ and 8.30 (8.31 → 8.32) running alongside (different files).
+2. 8.10 (~~8.11~~ → 8.12) straight after it, with ~~8.20~~ and 8.30 (~~8.31~~ → 8.32) running alongside (different files).
 3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
 4. 8.50 last.
 
@@ -112,10 +112,9 @@ Order:
 
 - [ ] **8.30 Storage and form follow-ups** *(was 6.22; from 6.18, 2026-12-16)*
   - Two parts: the read-only list is persistence work; the rest are small fixes.
-- [ ] **8.31 Read-only list while saving is blocked** *(persistence, so review then QA)*
-  - Left from 6.18. Today a load that sets `saveBlocked` because a backup couldn't be made returns before hydrating, so the list shows empty although some armies were readable. It needs a `readOnly` field on `LoadOutcome` (`saveBlocked` also covers unavailable storage and newer-version data, which must stay as they are), hydration before the blocked return, and the flag passed down. Recommended: start list-only (cards shown, Create/Edit/Delete/Import off, "View Army" disabled, one line saying why) rather than threading read-only through the army and unit screens (about ten components).
 - [ ] **8.32 Small storage and form fixes** *(review, then a short QA)*
-  - From the 8.31 review (lows): while read-only, Profile's disabled Clear All, Delete old copy and backup Delete explain themselves only by `title`, which touch screens don't show; add one visible line there. And an army screen or Create modal that was open when a reload turned read-only on comes back if a later reload clears it (`viewingArmyId`, `editingArmyId`, `isModalOpen` are kept): clear them when read-only turns on.
+  - From the 8.31 review (lows): while read-only, Profile's disabled Clear All, Delete old copy and backup Delete explain themselves only by `title`, which touch screens don't show; add one visible line there. And an army screen or Create modal that was open when a reload turned read-only on comes back if a later reload clears it (`viewingArmyId`, `editingArmyId`, `isModalOpen` are kept): clear them when read-only turns on (QA confirmed both come back).
+  - From 8.31 QA (minor): a store whose every entry is junk loads read-only with an empty list under "your armies are shown read-only"; with nothing readable it should be the old empty blocked load, as unreadable text is (`readOnlyOutcome` only when at least one army was read), with a test.
   - **Clear All removes the old copy even when the save is refused** (6.18 QA, predates 6.18): with a quota-refused `armies-v2` write, "Clear All Armies" still deleted the retained legacy `armies` key while the armies were reverted. Remove the old copy only after the cleared list was saved (`ProfileTab.tsx`, `deleteLegacyArmies`).
   - **Two identical alerts** at 10 armies when an import error is showing and the create form is then submitted (6.18 QA, cosmetic): clear one when the other shows (`NewArmyModal.tsx`, `ImportArmyPanel.tsx`).
   - `NewArmyModal` doesn't use `getArmyFormError`, so a whitespace-only army name passes (pre-existing; review low).
