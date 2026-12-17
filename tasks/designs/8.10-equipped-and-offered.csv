@@ -1,0 +1,60 @@
+class,faction,unit,modelGroup,typeKind,item,optionGroup,equippedFrom,groupDefault,bsdataLoadout,bsdataOption
+"D equipped and offered, not replaced",Adepta Sororitas,Battle Sisters Squad,sister-superior,oneModel/multi,Bolt pistol,Sister Superior Ranged Weapons,mandatory link (min>=1) on model,Boltgun,Imperium - Adepta Sororitas.cat:452,Imperium - Adepta Sororitas.cat:10822
+"D equipped and offered, not replaced",Adepta Sororitas,Dominion Squad,dominion-superior,oneModel/multi,Bolt pistol,Sister Superior Ranged Weapons,mandatory link (min>=1) on model,Boltgun,Imperium - Adepta Sororitas.cat:2546,Imperium - Adepta Sororitas.cat:10822
+"D equipped and offered, not replaced",Adepta Sororitas,Repressor [Legends],repressor-legends,oneModel/single,Storm bolter,Storm bolter,container entry classified equipped,,,Imperium - Adepta Sororitas.cat:8043
+"D equipped and offered, not replaced",Adepta Sororitas,Retributor Squad,retributor-superior,oneModel/multi,Bolt pistol,Sister Superior Ranged Weapons,mandatory link (min>=1) on model,Boltgun,Imperium - Adepta Sororitas.cat:6045,Imperium - Adepta Sororitas.cat:10822
+"C equipped here, offered in another slot",Aeldari,Falcon,falcon,oneModel/single,Shuriken Cannon,hull-weapon,,,,
+"C equipped here, offered in another slot",Aeldari,Phantom Titan,phantom-titan,oneModel/single,D-bombard,phantom-pulsar-replacement,,,,
+"C equipped here, offered in another slot",Aeldari,Revenant Titan,revenant-titan,oneModel/single,Revenant Pulsar,right-arm,,,,
+"C equipped here, offered in another slot",Aeldari,Revenant Titan,revenant-titan,oneModel/single,Sonic Lance,left-arm,,,,
+"C equipped here, offered in another slot",Aeldari,Skathach Wraithknight [Legends],skathach-wraithknight-legends,oneModel/single,Inferno Lance,left-arm,,,,
+"D equipped and offered, not replaced",Aeldari,Ynnari Venom,ynnari-venom,oneModel/single,Splinter Cannon,Weapon Option,container entry classified equipped,Twin Splinter Rifle,,Aeldari - Aeldari Library.cat:36117
+"C equipped here, offered in another slot",Agents of the Imperium,Inquisitorial Chimera,inquisitorial-chimera,oneModel/single,Heavy bolter,turret-weapon,,,,
+"D equipped and offered, not replaced",Agents of the Imperium,Sisters of Battle Squad,sister-superior,oneModel/multi,Bolt pistol,Ranged Weapon,mandatory link (min>=1) on model,Boltgun,Imperium - Agents of the Imperium.cat:7500,Imperium - Agents of the Imperium.cat:7564
+"C equipped here, offered in another slot",Astra Militarum,Chimera,chimera,oneModel/single,Heavy bolter,multi-laser,,,,
+"D equipped and offered, not replaced",Black Templars,Gladiator Valiant,gladiator-valiant,oneModel/single,Multi-melta,Pintle Mount Option,mandatory link (min>=1) on group,,,Imperium - Black Templars.cat:2630
+"D equipped and offered, not replaced",Chaos Space Marines,Chaos Lord on Bike [Legends],chaos-lord-on-bike-legends,oneModel/single,Combi-bolter,Bolt pistol,container entry classified equipped,Bolt pistol,,Chaos - Chaos Space Marines.cat:24297
+"C equipped here, offered in another slot",Chaos Space Marines,Chaos Lord on Bike [Legends],chaos-lord-on-bike-legends,oneModel/single,Bolt pistol,astartes-chainsword,,,,
+"C equipped here, offered in another slot",Chaos Space Marines,Chaos Lord on Disc of Tzeentch [Legends],chaos-lord-on-disc-of-tzeentch-legends,oneModel/single,Bolt pistol,astartes-chainsword,,,,
+"C equipped here, offered in another slot",Chaos Space Marines,Chaos Lord on Juggernaut [Legends],chaos-lord-on-juggernaut-legends,oneModel/single,Bolt pistol,astartes-chainsword,,,,
+"C equipped here, offered in another slot",Chaos Space Marines,Chaos Lord on Palanquin of Nurgle [Legends],chaos-lord-on-palanquin-of-nurgle-legends,oneModel/single,Bolt pistol,astartes-chainsword,,,,
+"D equipped and offered, not replaced",Chaos Space Marines,Chaos Lord on Steed of Slaanesh [Legends],chaos-lord-on-steed-of-slaanesh-legends,oneModel/single,Plasma pistol,Bolt pistol,mandatory link (min>=1) on group,Bolt pistol,,Chaos - Chaos Space Marines.cat:20998
+"D equipped and offered, not replaced",Chaos Space Marines,Chaos Lord on Steed of Slaanesh [Legends],chaos-lord-on-steed-of-slaanesh-legends,oneModel/single,Plasma pistol,Bolt pistol,mandatory link (min>=1) on group,Bolt pistol,,Chaos - Chaos Space Marines.cat:20998
+"C equipped here, offered in another slot",Chaos Space Marines,Chaos Lord on Steed of Slaanesh [Legends],chaos-lord-on-steed-of-slaanesh-legends,oneModel/single,Bolt pistol,astartes-chainsword,,,,
+"D equipped and offered, not replaced",Chaos Space Marines,Chaos Rhino,chaos-rhino,oneModel/single,Combi-bolter,Pintle weapon,container entry classified equipped,,,Chaos - Chaos Space Marines.cat:16178
+"C equipped here, offered in another slot",Chaos Space Marines,Mastodon [Legends],mastodon-legends,oneModel/single,Two heavy flamers,rear-sponsons,,,,
+"C equipped here, offered in another slot",Chaos Space Marines,Mastodon [Legends],mastodon-legends,oneModel/single,Two lascannons,front-sponsons,,,,
+"D equipped and offered, not replaced",Chaos Space Marines,Sorcerer on Bike [Legends],sorcerer-on-bike-legends,oneModel/single,Combi-bolter,Replace bolt pistol,container entry classified equipped,Bolt pistol,,Chaos - Chaos Space Marines.cat:23582
+"C equipped here, offered in another slot",Death Guard,Chaos Lord on Palanquin of Nurgle [Legends],chaos-lord-on-palanquin-of-nurgle-legends,oneModel/single,Bolt pistol,replace-chainsword,,,,
+"C equipped here, offered in another slot",Death Guard,Chaos Rhino,chaos-rhino,oneModel/single,Combi-bolter,pintle-weapon,,,,
+"C equipped here, offered in another slot",Death Guard,Death Guard Chaos Lord in Terminator Armour [Legends],death-guard-chaos-lord-in-terminator-armour-legends,oneModel/single,Plague-encrusted exalted weapon,replace-combi-bolter,,,,
+"C equipped here, offered in another slot",Death Guard,Helbrute,helbrute,oneModel/single,Helbrute fist with combi-bolter,replace-multi-melta,,,,
+"C equipped here, offered in another slot",Death Guard,Mastodon [Legends],mastodon-legends,oneModel/single,Two heavy flamers,rear-sponsons,,,,
+"C equipped here, offered in another slot",Death Guard,Mastodon [Legends],mastodon-legends,oneModel/single,Two lascannons,front-sponsons,,,,
+"D equipped and offered, not replaced",Drukhari,Venom,venom,oneModel/single,Splinter Cannon,Weapon Option,container entry classified equipped,Twin Splinter Rifle,,Aeldari - Aeldari Library.cat:22714
+"D equipped and offered, not replaced",Emperor's Children,Chaos Rhino,chaos-rhino,oneModel/single,Combi-bolter,Pintle weapon,container entry classified equipped,,,Chaos - Emperor's Children.cat:4490
+"C equipped here, offered in another slot",Genestealer Cults,Chimera,chimera,oneModel/single,Heavy bolter,multi-laser,,,,
+"D equipped and offered, not replaced",Orks,Breaka Boyz,boss-nob,oneModel/multi,Rokkit pistol,Wargear Options,mandatory link (min>=1) on group,Smash hammer,,Orks.cat:21807
+"D equipped and offered, not replaced",Orks,Deff Dread,deff-dread,oneModel/single,Big shoota,Wargear Options,mandatory link (min>=1) on group,,,Orks.cat:4124
+"D equipped and offered, not replaced",Orks,Deff Rolla Battle Fortress [Legends],deff-rolla-battle-fortress-legends,oneModel/single,Kannon,Big Gunz,mandatory link (min>=1) on group,,,Orks.cat:18801
+"D equipped and offered, not replaced",Orks,Tankbustas,boss-nob,oneModel/multi,Rokkit pistol,Wargear Options,mandatory link (min>=1) on group,,,Orks.cat:12016
+"C equipped here, offered in another slot",Space Marines,Mastodon [Legends],mastodon-legends,oneModel/single,Two heavy flamers,rear-sponsons,,,,
+"C equipped here, offered in another slot",Space Marines,Mastodon [Legends],mastodon-legends,oneModel/single,Two lascannons,front-sponsons,,,,
+"C equipped here, offered in another slot",Space Wolves,Wolf Guard Battle Leader in Terminator Armour [Legends],wolf-guard-battle-leader-in-terminator-armour-legends,oneModel/single,Power weapon,replace-storm-bolter,,,,
+"C equipped here, offered in another slot",Space Wolves,Wolf Guard Battle Leader on Thunderwolf [Legends],wolf-guard-battle-leader-on-thunderwolf-legends,oneModel/single,Relic weapon,bolt-pistol,,,,
+"D equipped and offered, not replaced",Space Wolves,Wolf Guard Pack Leader [Legends],wolf-guard-pack-leader-legends,oneModel/single,Bolt pistol,Pistols,mandatory link (min>=1) on group,,,Imperium - Space Wolves.cat:6911
+"D equipped and offered, not replaced",Space Wolves,Wolf Guard Pack Leader [Legends],wolf-guard-pack-leader-legends,oneModel/single,Boltgun,Ranged weapons,mandatory link (min>=1) on group,,,Imperium - Space Wolves.cat:6951
+"D equipped and offered, not replaced",Space Wolves,Wolf Guard Pack Leader in Terminator Armour [Legends],wolf-guard-pack-leader-in-terminator-armour-legends,oneModel/single,Storm bolter,Bolters,mandatory link (min>=1) on group,,,Imperium - Space Wolves.cat:7665
+"D equipped and offered, not replaced",Space Wolves,Wolf Guard Pack Leader in Terminator Armour [Legends],wolf-guard-pack-leader-in-terminator-armour-legends,oneModel/single,Power weapon,Melee weapons,mandatory link (min>=1) on group,,,Imperium - Space Wolves.cat:7724
+"D equipped and offered, not replaced",Space Wolves,Wolf Guard Pack Leader with Jump Pack [Legends],wolf-guard-pack-leader-with-jump-pack-legends,oneModel/single,Bolt pistol,Pistols,mandatory link (min>=1) on group,,,Imperium - Space Wolves.cat:7241
+"D equipped and offered, not replaced",Space Wolves,Wolf Guard Pack Leader with Jump Pack [Legends],wolf-guard-pack-leader-with-jump-pack-legends,oneModel/single,Astartes Chainsword,Melee weapons,mandatory link (min>=1) on group,,,Imperium - Space Wolves.cat:7322
+"C equipped here, offered in another slot",Space Wolves,Wolf Lord on Thunderwolf [Legends],wolf-lord-on-thunderwolf-legends,oneModel/single,Relic Weapon,replace-bolt-pistol,,,,
+"D equipped and offered, not replaced",T'au Empire,Ethereal,ethereal,oneModel/single,Hover Drone,Hover Drone,group defaultSelectionEntryId name,,,T'au Empire.cat:1647
+"C equipped here, offered in another slot",Thousand Sons,Chaos Lord on Disc of Tzeentch [Legends],chaos-lord-on-disc-of-tzeentch-legends,oneModel/single,Bolt pistol,astartes-chainsword,,,,
+"D equipped and offered, not replaced",Thousand Sons,Chaos Rhino,chaos-rhino,oneModel/single,Inferno combi-bolter,Pintle weapon,container entry classified equipped,,,Chaos - Thousand Sons.cat:3280
+"C equipped here, offered in another slot",Thousand Sons,Mastodon [Legends],mastodon-legends,oneModel/single,Two heavy flamers,rear-sponsons,,,,
+"C equipped here, offered in another slot",Thousand Sons,Mastodon [Legends],mastodon-legends,oneModel/single,Two lascannons,front-sponsons,,,,
+"C equipped here, offered in another slot",Tyranids,Hive Tyrant,hive-tyrant,oneModel/single,Monstrous scything talons,monstrous-bonesword-and-lash-whip,,,,
+"C equipped here, offered in another slot",World Eaters,Chaos Rhino,chaos-rhino,oneModel/single,Combi-bolter,pintle-weapon,,,,
+"C equipped here, offered in another slot",World Eaters,Mastodon [Legends],mastodon-legends,oneModel/single,Two heavy flamers,rear-sponsons,,,,
+"C equipped here, offered in another slot",World Eaters,Mastodon [Legends],mastodon-legends,oneModel/single,Two lascannons,front-sponsons,,,,
