@@ -19,12 +19,10 @@ import {
 import { SaveTracker, runSave, trackerAfterLoad } from '../utils/saveOutcome';
 import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
-import { useTheme } from './ThemeContext';
 
 type TabType = 'reference' | 'openForge' | 'profile';
 
 export default function OpenForgeApp() {
-  const { theme } = useTheme();
   const [activeTab, setActiveTab] = useState<TabType>('openForge');
   const [armies, setArmies] = useState<Army[]>([]);
   // Becomes true only after the initial load has been applied. The save effect
@@ -214,7 +212,9 @@ export default function OpenForgeApp() {
       {' '}
       {/* Always beige */}
       <div
-        className={`font-sans w-[390px] h-[844px] shadow-lg grid overflow-hidden ${theme === 'light' ? 'bg-gray-200 text-gray-900' : 'bg-gray-900 text-white'}`}
+        className={
+          'font-sans w-[390px] h-[844px] shadow-lg grid overflow-hidden bg-gray-200 text-gray-900 dark:bg-gray-900 dark:text-white'
+        }
         style={{
           borderRadius: '1.5rem',
           boxShadow: '0 0 0 1px #222',
