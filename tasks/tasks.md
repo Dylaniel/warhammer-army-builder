@@ -109,6 +109,13 @@ Order:
 - [ ] **8.12 Leader wargear fixes** *(parser; implementer and review, with the `data-audit` checks)*
   - Scope (8.11 design `tasks/designs/8.10-leader-wargear-rules.md` §6 and its review): changes **A** (a required group with no usable default defaults to the one option named like the group: 29 fresh warnings in 13 BSData groups, Cadian Command Squad among them), **C** (a link whose `min 1` an unconditional modifier cancels, or an in-group `min 1`, is not carried gear: 13 pairs) and **D** (an optional addition is de-duplicated against a carried item of the same name: Rhino x3, Repressor, Ethereal). Each with `scripts/bsdata/wargear.test.ts` fragments and a real-data check. Data diff only in `modelGroups`; `repro-check`, `integrity`, `import-roundtrip` clean.
   - Not in scope until the owner answers (Waiting on the owner): B (option `min` as a default copy), E (per-model item cap), F (option bundles), the Sister Superior bolt pistol.
+  - **Status (2026-12-17, handover):** implemented on `task-8.12-leader-wargear-fixes` (pushed, tip `985a9c0`, worktree `../openforge-wt2`), CI green. The orchestrator re-ran tsc, lint, `npm test` (946 passed), `integrity.mjs` (0) and `diff-units` (changes only in `modelGroups`, 37 faction-units). The implementer reports repro-check 35/35 identical and import-roundtrip 0 failures. Fresh units with warnings went from 89 to 64, and Cadian Command Squad is clean. **Next: a fresh review**, then merge (no QA required by the entry). Points for the reviewer:
+    - 11 of 13 C pairs fixed: Gladiator Valiant and Tankbustas Boss Nob keep a real `min 1` until B.
+    - D chose "carried item becomes the default of the 0/1 group" over dropping the option.
+    - A also defaults Rogal Dorn's two cannon groups. BSData's dangling defaults are named like the groups; the orchestrator checked this.
+    - The `typeFindings.parity.test.ts` "Choose" floor moved from states/25 to states/30.
+    - The Death Guard Chaos Rhino still shows Combi-bolter twice (not in scope; route it to 9.32).
+    - `.claude/skills/data-audit/SKILL.md` baseline facts were not re-checked.
 
 - [ ] **8.30 Storage and form follow-ups** *(was 6.22; from 6.18, 2026-12-16)*
   - Two parts: the read-only list is persistence work; the rest are small fixes.
@@ -119,6 +126,11 @@ Order:
   - **Two identical alerts** at 10 armies when an import error is showing and the create form is then submitted (6.18 QA, cosmetic): clear one when the other shows (`NewArmyModal.tsx`, `ImportArmyPanel.tsx`).
   - `NewArmyModal` doesn't use `getArmyFormError`, so a whitespace-only army name passes (pre-existing; review low).
   - `src/styles/globals.css` styles `body.dark`/`body.light`, but the theme class is on `<html>`: check whether those rules are dead and remove or retarget them.
+  - **Status (2026-12-17, handover):** all seven items are implemented on `task-8.32-storage-form-fixes` (pushed, tip `0cfd77e`, worktree `../openforge-wt3`, three commits), CI green, 936 tests pass. The review returned **REQUEST_CHANGES**; this is its one revision round, not yet done (the fixer stopped at a usage limit before changing anything). **Next: fix these, re-review, then a short browser QA:**
+    - **(medium)** In `OpenForgeApp.tsx`'s save effect, a failed `deleteLegacyArmies` after Clear All is swallowed: `setSaveError(failure)` is overwritten by the saved branch's `setSaveError(null)`, and `saveError` only shows on the Armies tab anyway. Keep the failure and show it on Profile (e.g. an `oldCopyError` state passed to `ProfileTab`). Put the after-save decision (remove or not, which error to set or clear) in a pure function in `saveOutcome.ts`, with a test that fails on the current wiring.
+    - **(low, fix)** Remove the old copy only if the saved list is still empty.
+    - **(low, fix)** With `saveBlocked` but not read-only, Clear All silently does nothing: disable it with a visible reason, or show a message.
+    - **(low, leave)** Neither army modal trims the name.
 
 - [ ] **8.50 Doc-check script for `orchestrator-doc-sync`** *(was 7.9; low priority; code, so implementer and review)*
   - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
