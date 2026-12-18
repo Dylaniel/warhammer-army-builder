@@ -16,6 +16,8 @@ paths:
   - "src/components/ArmyUnitRow.tsx"
   - "src/components/AvailableUnitRow.tsx"
   - "src/types/army.ts"
+  - "src/utils/storedArmies.ts"
+  - "src/utils/armyIO.ts"
 ---
 # Points, unit composition and minimum size
 

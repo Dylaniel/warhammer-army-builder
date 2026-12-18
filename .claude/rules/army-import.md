@@ -5,6 +5,7 @@ paths:
   - "src/utils/rosterLoader.ts"
   - "src/utils/armyId.ts"
   - "src/utils/armyFileName.ts"
+  - "src/utils/migrationNotice.ts"
   - "src/components/ImportFileControl.tsx"
   - "src/components/ExportArmyControl.tsx"
   - "src/components/DownloadArmyButton.tsx"

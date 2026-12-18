@@ -25,6 +25,7 @@ paths:
   - "src/components/ArmiesNotices.tsx"
   - "src/components/BackupsSection.tsx"
   - "src/utils/readOnlyList.ts"
+  - "src/utils/fakeStorage.ts"
 ---
 # Saved armies: storage rules
 
