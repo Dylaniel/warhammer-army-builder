@@ -7,6 +7,7 @@ import {
   newShapeContext,
   parseStoredEnvelope,
   readStoredEnvelope,
+  sanitizeArmySource,
   sanitizeStoredArmies,
   sanitizeStoredArmy,
   sanitizeStoredUnit,
@@ -80,7 +81,7 @@ describe('real-shaped stored data is not lossy on read (task 6.19e quantity rule
 describe('constants', () => {
   it('names the v2 key and version', () => {
     expect(ARMIES_V2_KEY).toBe('armies-v2');
-    expect(ARMIES_SCHEMA_VERSION).toBe(3);
+    expect(ARMIES_SCHEMA_VERSION).toBe(4);
   });
 });
 
@@ -344,7 +345,7 @@ describe('parseStoredEnvelope', () => {
   });
 
   it('reports a newer version without parsing anything', () => {
-    for (const version of [4, 99, 1_000_000]) {
+    for (const version of [5, 99, 1_000_000]) {
       expect(parseStoredEnvelope(envelope([army()], version))).toEqual({
         status: 'newer',
         schemaVersion: version,
@@ -558,10 +559,82 @@ describe('stored wargear (task 6.9b)', () => {
     expect(v3[0].battleline[0].wargear).toEqual({ g: { a: 1 } });
   });
 
-  it('refuses version 4 as newer, so an older build never drops the choices', () => {
-    expect(parseStoredEnvelope(envelope([army()], 4))).toEqual({
+  it('refuses version 5 as newer, so an older build never drops the choices', () => {
+    expect(parseStoredEnvelope(envelope([army()], 5))).toEqual({
       status: 'newer',
-      schemaVersion: 4,
+      schemaVersion: 5,
     });
+  });
+});
+
+describe('army source (task 9.01)', () => {
+  it('sanitizeArmySource trims strings, silently omits blank, and flags non-strings invalid', () => {
+    expect(sanitizeArmySource(undefined)).toEqual({ source: undefined, invalid: false });
+    expect(sanitizeArmySource('')).toEqual({ source: undefined, invalid: false });
+    expect(sanitizeArmySource('   \t ')).toEqual({ source: undefined, invalid: false });
+    expect(sanitizeArmySource('  Alice @ LVO  ')).toEqual({
+      source: 'Alice @ LVO',
+      invalid: false,
+    });
+    for (const bad of [null, 42, true, [], {}]) {
+      expect(sanitizeArmySource(bad)).toEqual({ source: undefined, invalid: true });
+    }
+  });
+
+  it('sanitizeStoredArmy trims source, omits blank silently, and drops non-string as lossy', () => {
+    const keptCtx = newShapeContext();
+    const kept = sanitizeStoredArmy(army({ source: '  Alice  ' }), 0, keptCtx);
+    expect(kept?.source).toBe('Alice');
+    expect(keptCtx.lossy).toBe(0);
+
+    for (const blank of [undefined, '', '   ']) {
+      const ctx = newShapeContext();
+      const out = sanitizeStoredArmy(army({ source: blank }), 0, ctx);
+      expect(out !== null && 'source' in out).toBe(false);
+      expect(ctx.lossy).toBe(0);
+    }
+
+    for (const bad of [null, 123, false, [], {}]) {
+      const ctx = newShapeContext();
+      const out = sanitizeStoredArmy(army({ source: bad }), 0, ctx);
+      expect(out !== null && 'source' in out).toBe(false);
+      expect(ctx.lossy).toBe(1);
+      expect(ctx.warnings[0]).toContain('invalid source dropped');
+    }
+  });
+
+  it('reads a v3 envelope losslessly, a v4 envelope with source, and refuses v5 as newer', () => {
+    const v3 = parseStoredEnvelope(envelope([army()], 3));
+    expect(v3.status).toBe('ok');
+    if (v3.status === 'ok') {
+      expect(v3.lossy).toBe(0);
+      expect('source' in v3.armies[0]).toBe(false);
+    }
+
+    const v4 = parseStoredEnvelope(envelope([army({ source: 'Grand Tournament' })], 4));
+    expect(v4.status).toBe('ok');
+    if (v4.status === 'ok') {
+      expect(v4.lossy).toBe(0);
+      expect(v4.armies[0].source).toBe('Grand Tournament');
+    }
+
+    expect(parseStoredEnvelope(envelope([army()], 5))).toEqual({
+      status: 'newer',
+      schemaVersion: 5,
+    });
+  });
+
+  it('round-trips through toStoredArmy cleanly with and without source', () => {
+    const base = { ...army(), characters: [], battleline: [] } as unknown as Army;
+    const withSource = toStoredArmy({ ...base, source: '  Bob  ' });
+    expect(withSource.source).toBe('Bob');
+    const blankSource = toStoredArmy({ ...base, source: '   ' });
+    expect('source' in blankSource).toBe(false);
+
+    const parsed = parseStoredEnvelope(
+      JSON.stringify({ schemaVersion: ARMIES_SCHEMA_VERSION, armies: [withSource, blankSource] })
+    );
+    expect(okArmies(parsed)).toEqual([withSource, blankSource]);
+    if (parsed.status === 'ok') expect(parsed.lossy).toBe(0);
   });
 });

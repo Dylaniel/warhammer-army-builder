@@ -1,10 +1,26 @@
 import { describe, it, expect } from 'vitest';
+import type { Army } from '../types/army';
 import {
+  applyArmyEdit,
   getArmyFormError,
   getPointsTextError,
   parsePointsText,
   type ArmyFormValues,
 } from './armyForm';
+
+const baseArmy = (extra: Partial<Army> = {}): Army => ({
+  id: 'army-1',
+  armyName: 'Test Army',
+  faction: 'Orks',
+  detachment: 'War Horde',
+  points: 2000,
+  characters: [],
+  battleline: [],
+  dedicatedTransports: [],
+  otherDatasheets: [],
+  alliedUnits: [],
+  ...extra,
+});
 
 const valid: ArmyFormValues = {
   armyName: 'Test Army',
@@ -85,5 +101,36 @@ describe('parsePointsText and getPointsTextError', () => {
     expect(parsePointsText('1.5')).toBeNaN();
     expect(parsePointsText('1e3')).toBeNaN();
     expect(parsePointsText('')).toBeNaN();
+  });
+});
+
+describe('applyArmyEdit', () => {
+  it('sets and trims source, and edits it cleanly', () => {
+    const added = applyArmyEdit(baseArmy(), { source: '  Alice @ GT  ' });
+    expect(added.source).toBe('Alice @ GT');
+
+    const updated = applyArmyEdit(added, { source: '  Bob  ', armyName: 'Renamed' });
+    expect(updated.source).toBe('Bob');
+    expect(updated.armyName).toBe('Renamed');
+  });
+
+  it('removes the source property completely when cleared, blank, or undefined', () => {
+    const prev = baseArmy({ source: 'Alice' });
+    for (const cleared of ['', '   ', undefined]) {
+      const next = applyArmyEdit(prev, { source: cleared });
+      expect('source' in next).toBe(false);
+    }
+  });
+
+  it('omits subFaction cleanly when undefined and always preserves prevArmy.id', () => {
+    const prev = baseArmy({ id: 'keep-id', faction: 'Space Marines', subFaction: 'Blood Angels' });
+    const next = applyArmyEdit(prev, {
+      id: 'evil-id',
+      faction: 'Orks',
+      subFaction: undefined,
+    });
+    expect(next.id).toBe('keep-id');
+    expect(next.faction).toBe('Orks');
+    expect('subFaction' in next).toBe(false);
   });
 });

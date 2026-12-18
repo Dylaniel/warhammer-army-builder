@@ -214,7 +214,7 @@ describe('parseAndValidateArmyJson: rejected input', () => {
 
 describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', () => {
   it('refuses a schemaVersion above the known one as made by a newer version', () => {
-    for (const schemaVersion of [4, 5, 99, 2.5e9]) {
+    for (const schemaVersion of [5, 99, 2.5e9]) {
       expectRejected(
         parse(referenceFile({ schemaVersion })),
         'made by a newer version of OpenForge'
@@ -238,8 +238,8 @@ describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', (
     expectRejected(parseAndValidateArmyJson(infinite), '"schemaVersion" must be');
   });
 
-  it('reads schemaVersion 1, 2 and 3', () => {
-    for (const schemaVersion of [1, 2, 3]) {
+  it('reads schemaVersion 1, 2, 3 and 4', () => {
+    for (const schemaVersion of [1, 2, 3, 4]) {
       expect(parse(referenceFile({ schemaVersion })).ok).toBe(true);
     }
   });
@@ -635,7 +635,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = fullArmy();
     const text = serializeArmy(army);
     expect(text).toBe(
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 3, ...toStoredArmy(army) }, null, 2)
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 4, ...toStoredArmy(army) }, null, 2)
     );
     expect(Object.keys(JSON.parse(text)).slice(0, 2)).toEqual(['format', 'schemaVersion']);
     expect(text).toContain('\n  "format"');
@@ -670,7 +670,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = { ...makeArmy(), format: 'hacked', schemaVersion: 99, extra: 'x' } as Army;
     const parsed = JSON.parse(serializeArmy(army));
     expect(parsed.format).toBe('openforge-army');
-    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.schemaVersion).toBe(4);
     expect('extra' in parsed).toBe(false);
   });
 
@@ -876,9 +876,9 @@ describe('wargear in export and import files (task 6.9b)', () => {
       ],
     });
 
-  it('writes schemaVersion 3 and a unit’s wargear, and leaves the field out of a unit without', () => {
+  it('writes schemaVersion 4 and a unit’s wargear, and leaves the field out of a unit without', () => {
     const parsed = JSON.parse(serializeArmy(withWargear()));
-    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.schemaVersion).toBe(4);
     expect(parsed.battleline[0].wargear).toEqual({
       boss: { 'weapon-fist': 1 },
       grunt: { 'weapon-axe': 2 },
@@ -907,7 +907,7 @@ describe('wargear in export and import files (task 6.9b)', () => {
   it('keeps export, import and export identical', () => {
     const first = serializeArmy(withWargear());
     const army = expectOk(parseAndValidateArmyJson(first));
-    const second = JSON.stringify({ format: 'openforge-army', schemaVersion: 3, ...army }, null, 2);
+    const second = JSON.stringify({ format: 'openforge-army', schemaVersion: 4, ...army }, null, 2);
     expect(JSON.parse(second).battleline).toEqual(JSON.parse(first).battleline);
   });
 
@@ -930,10 +930,72 @@ describe('wargear in export and import files (task 6.9b)', () => {
     expect(expectOk(hostile).battleline[0].wargear).toEqual({ constructor: { ok: 1 } });
   });
 
-  it('refuses version 4 as made by a newer version, so no choice is dropped silently', () => {
+  it('refuses version 5 as made by a newer version, so no choice is dropped silently', () => {
     expectRejected(
-      parse(referenceFile({ schemaVersion: 4 })),
+      parse(referenceFile({ schemaVersion: 5 })),
       'made by a newer version of OpenForge'
     );
+  });
+});
+
+describe('army source in export and import (task 9.01)', () => {
+  it('serializeArmy preserves trimmed source and omits blank or absent source', () => {
+    const withSource = JSON.parse(serializeArmy(makeArmy({ source: '  Event List  ' })));
+    expect(withSource.source).toBe('Event List');
+
+    const blankSource = JSON.parse(serializeArmy(makeArmy({ source: '   ' })));
+    expect('source' in blankSource).toBe(false);
+
+    const noSource = JSON.parse(serializeArmy(makeArmy()));
+    expect('source' in noSource).toBe(false);
+  });
+
+  it('reads valid, blank and invalid source in reference files without flagging source as unknown', () => {
+    const valid = parse(referenceFile({ schemaVersion: 4, source: '  Alice  ' }));
+    expect(expectOk(valid).source).toBe('Alice');
+    expect(warningOf(valid)).toBeUndefined();
+
+    const blank = parse(referenceFile({ schemaVersion: 4, source: '   ' }));
+    expect('source' in expectOk(blank)).toBe(false);
+    expect(warningOf(blank)).toBeUndefined();
+
+    for (const bad of [null, 42, true, []]) {
+      const result = parse(referenceFile({ schemaVersion: 4, source: bad }));
+      expect('source' in expectOk(result)).toBe(false);
+      expect(warningOf(result)).toContain('invalid source dropped');
+      expect(warningOf(result)).not.toContain('unknown field');
+    }
+  });
+
+  it('reads valid, blank and invalid source in legacy full-copy files', () => {
+    const valid = parse(makeArmy({ source: '  Legacy Author  ' }));
+    expect(expectOk(valid).source).toBe('Legacy Author');
+    expect(valid.ok && valid.legacy?.source).toBe('Legacy Author');
+    expect(warningOf(valid)).toBeUndefined();
+
+    const blank = parse(makeArmy({ source: '   ' }));
+    expect('source' in expectOk(blank)).toBe(false);
+    expect(blank.ok && 'source' in (blank.legacy ?? {})).toBe(false);
+    expect(warningOf(blank)).toBeUndefined();
+
+    for (const bad of [null, 99, {}]) {
+      const result = parse(makeArmy({ source: bad as unknown as string }));
+      expect('source' in expectOk(result)).toBe(false);
+      expect(result.ok && 'source' in (result.legacy ?? {})).toBe(false);
+      expect(warningOf(result)).toContain('"source" must be a string, so it was dropped.');
+    }
+  });
+
+  it('round-trips export -> import -> export byte-identically apart from id when source is set', () => {
+    const first = serializeArmy(makeArmy({ source: 'Regional GT' }));
+    const parsed = expectOk(parseAndValidateArmyJson(first));
+    const reExported = JSON.stringify(
+      { format: 'openforge-army', schemaVersion: 4, ...parsed },
+      null,
+      2
+    );
+    const stripId = (json: string): string =>
+      JSON.stringify({ ...JSON.parse(json), id: 'same' }, null, 2);
+    expect(stripId(reExported)).toBe(stripId(first));
   });
 });

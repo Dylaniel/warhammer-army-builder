@@ -100,9 +100,25 @@ export const KNOWN_ARMY_FIELDS: readonly string[] = [
   'faction',
   'subFaction',
   'detachment',
+  'source',
   'points',
   ...CATEGORIES,
 ];
+
+/**
+ * Sanitizes an optional army `source` field. Blank or whitespace-only strings canonicalize
+ * silently to absent (`undefined`); non-string values are flagged `invalid` and dropped.
+ */
+export const sanitizeArmySource = (
+  value: unknown
+): { source: string | undefined; invalid: boolean } => {
+  if (value === undefined) return { source: undefined, invalid: false };
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return { source: trimmed === '' ? undefined : trimmed, invalid: false };
+  }
+  return { source: undefined, invalid: true };
+};
 
 /**
  * A stored unit read from untrusted text, or null if it has no usable shape (it needs a
@@ -279,6 +295,9 @@ export const sanitizeStoredArmy = (
   } else if (entry.subFaction !== undefined) {
     noteLoss(ctx, `${label}: invalid subFaction dropped.`);
   }
+  const { source, invalid: invalidSource } = sanitizeArmySource(entry.source);
+  if (source !== undefined) army.source = source;
+  if (invalidSource) noteLoss(ctx, `${label}: invalid source dropped.`);
   return army;
 };
 
@@ -341,7 +360,8 @@ export const readStoredEnvelope = (
 
 /**
  * Parses envelope text into a result. Never throws. Per-version steps for lower versions: version 2
- * to 3 (task 6.9b) is a no-op, since `wargear` is optional: a version 2 file simply has none.
+ * to 3 (task 6.9b, optional `wargear`) and version 3 to 4 (task 9.01, optional `source`) are both
+ * no-ops, since an earlier version's file simply has neither.
  */
 export const parseStoredEnvelope = (raw: string, assignIds?: AssignIds): StoredEnvelopeResult => {
   let parsed: unknown;

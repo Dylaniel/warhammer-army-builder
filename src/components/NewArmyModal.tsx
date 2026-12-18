@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { Unit } from '../types/army';
+import { Army } from '../types/army';
+import ArmySourceField from './ArmySourceField';
 import FactionSelects from './FactionSelects';
 import ImportArmyPanel from './ImportArmyPanel';
 import { getArmyFormError, parsePointsText } from '../utils/armyForm';
@@ -12,18 +13,7 @@ interface NewArmyModalProps {
   onClose: () => void;
   /** How many armies the list holds now; at the maximum a create or import is refused. */
   armyCount: number;
-  onSubmit: (formData: {
-    armyName: string;
-    faction: string;
-    subFaction?: string;
-    detachment: string;
-    points: number;
-    characters: Unit[];
-    battleline: Unit[];
-    dedicatedTransports: Unit[];
-    otherDatasheets: Unit[];
-    alliedUnits: Unit[];
-  }) => void;
+  onSubmit: (formData: Omit<Army, 'id'>) => void;
 }
 
 export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: NewArmyModalProps) {
@@ -32,6 +22,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
     faction: '',
     subFaction: undefined as string | undefined,
     detachment: '',
+    source: '',
   });
   // The raw text of the points field, checked on Create (see EditArmyModal).
   const [pointsText, setPointsText] = useState('2000');
@@ -46,8 +37,11 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
       : getArmyFormError({ ...formData, points });
     setFormError(problem);
     if (problem !== null) return;
+    const { source, ...rest } = formData;
+    const trimmedSource = source.trim();
     onSubmit({
-      ...formData,
+      ...rest,
+      ...(trimmedSource === '' ? {} : { source: trimmedSource }),
       points,
       characters: [],
       battleline: [],
@@ -55,7 +49,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
       otherDatasheets: [],
       alliedUnits: [],
     });
-    setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '' });
+    setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '', source: '' });
     setPointsText('2000');
   };
 
@@ -126,6 +120,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
             placeholder="2000"
           />
         </div>
+        <ArmySourceField value={formData.source} onChange={handleInputChange} />
         {formError && (
           <div role="alert" className="text-sm text-red-400 dark:text-red-400">
             {formError}

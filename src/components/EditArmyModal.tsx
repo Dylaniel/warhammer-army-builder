@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Army } from '../types/army';
+import ArmySourceField from './ArmySourceField';
 import FactionSelects from './FactionSelects';
 import { getArmyFormError, parsePointsText } from '../utils/armyForm';
 
@@ -21,6 +22,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     faction: army.faction,
     subFaction: army.subFaction,
     detachment: army.detachment,
+    source: army.source ?? '',
   });
   // The raw text of the points field: kept as typed and checked on save (a number state would
   // swallow "1.5", "0" or an empty field without telling the user).
@@ -33,7 +35,10 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
     const points = parsePointsText(pointsText);
     const problem = getArmyFormError({ ...formData, points });
     setError(problem);
-    if (problem === null) onSubmit({ ...formData, points });
+    if (problem === null) {
+      const trimmed = formData.source.trim();
+      onSubmit({ ...formData, points, source: trimmed || undefined });
+    }
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -106,6 +111,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
               required
             />
           </div>
+          <ArmySourceField value={formData.source} onChange={handleInputChange} />
           {error && (
             <div role="alert" className="text-sm text-red-500">
               {error}

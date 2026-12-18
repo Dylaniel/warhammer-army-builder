@@ -7,10 +7,11 @@
 
 /**
  * Version of the `armies-v2` envelope. A higher number on disk is a newer build's data. History: 1 and 2
- * had no wargear; 3 (task 6.9b) adds a unit's `wargear`. Version 2 reads as it is (a no-op step), so
- * the next save writes 3 and an older build, which refuses 3, can no longer drop the choices.
+ * had no wargear; 3 (task 6.9b) adds a unit's `wargear`; 4 (task 9.01) adds an army's optional
+ * `source`. Versions 1–3 read cleanly as a no-op since `source` is optional; the next save/export
+ * writes 4 so an older v3 build refuses it instead of dropping `source`.
  */
-export const ARMIES_SCHEMA_VERSION = 3;
+export const ARMIES_SCHEMA_VERSION = 4;
 
 /** The `localStorage` key of the reference format. The legacy `armies` key is never edited. */
 export const ARMIES_V2_KEY = 'armies-v2';
@@ -47,6 +48,8 @@ export interface StoredArmy {
   faction: string;
   subFaction?: string;
   detachment: string;
+  /** Optional plain-text creator or event name; omitted when blank. */
+  source?: string;
   points: number;
   characters: StoredUnit[];
   battleline: StoredUnit[];

@@ -8,6 +8,7 @@ import {
   getWarlordStatus,
 } from '../utils/unitUtils';
 import { getCeilingGrowthError, keepWithinCeiling } from '../utils/armyLimits';
+import { applyArmyEdit } from '../utils/armyForm';
 import { getCategoryRoles, getUnitsForCategory } from '../utils/armyCategories';
 import { useFactionUnits } from '../hooks/useFactionUnits';
 import { unitMatchesArmy } from '../utils/subFactions';
@@ -246,7 +247,7 @@ export default function ArmyDetailTab({
   };
 
   const handleEditArmy = (updatedData: Partial<Army>) => {
-    onArmyUpdate((prevArmy) => ({ ...prevArmy, ...updatedData }));
+    onArmyUpdate((prevArmy) => applyArmyEdit(prevArmy, updatedData));
     onEditEnd();
   };
 
@@ -298,7 +299,6 @@ export default function ArmyDetailTab({
 
         <WarlordWarningBanner status={warlordStatus} />
 
-        {/* Unit categories */}
         <div className="space-y-3">
           {categories.map((category) => (
             <CategorySection

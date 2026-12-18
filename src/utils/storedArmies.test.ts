@@ -457,7 +457,7 @@ describe('migration: every choice carried over (lossless)', () => {
     expect(text).not.toContain('weapons');
     expect(text).not.toContain('totalPoints');
     expect(text.length).toBeLessThan(5_000);
-    expect(JSON.parse(text).schemaVersion).toBe(3);
+    expect(JSON.parse(text).schemaVersion).toBe(4);
     expect(text).not.toContain('\n');
   });
 
@@ -892,7 +892,7 @@ describe('reading armies-v2', () => {
     expect(storage.writes).toEqual([]);
   });
 
-  it('loads a version 2 envelope unchanged, with no write, and the next save writes version 3', async () => {
+  it('loads a version 2 envelope unchanged, with no write, and the next save writes version 4', async () => {
     const storage = newStorage();
     const text = v2Of([storedArmy()], 2);
     storage.setItem(ARMIES_V2_KEY, text);
@@ -905,7 +905,7 @@ describe('reading armies-v2', () => {
     expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(3);
+    expect(saved.schemaVersion).toBe(4);
     expect(saved.armies[0].battleline[0].name).toBe('Beast Snagga Boyz');
     expect('wargear' in saved.armies[0].battleline[0]).toBe(false);
     // And what the next load sees is the same army.
@@ -947,15 +947,15 @@ describe('reading armies-v2', () => {
     });
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(3);
+    expect(saved.schemaVersion).toBe(4);
     expect(saved.armies[0].battleline[0].wargear).toEqual({
       'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
     });
   });
 
-  it('refuses a version 4 envelope with the newer-version notice and writes nothing', async () => {
+  it('refuses a version 5 envelope with the newer-version notice and writes nothing', async () => {
     const storage = newStorage();
-    const text = v2Of([storedArmy()], 4);
+    const text = v2Of([storedArmy()], 5);
     storage.setItem(ARMIES_V2_KEY, text);
     storage.writes.length = 0;
     const outcome = await loadArmiesFromStorage(storage, load);
@@ -1151,7 +1151,7 @@ describe('saveArmiesToStorage', () => {
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
     const text = storage.getItem(ARMIES_V2_KEY) as string;
-    expect(text).toBe(JSON.stringify({ schemaVersion: 3, armies: [JSON.parse(text).armies[0]] }));
+    expect(text).toBe(JSON.stringify({ schemaVersion: 4, armies: [JSON.parse(text).armies[0]] }));
     expect(JSON.parse(text).armies[0]).toMatchObject({ id: 'legacy-0', armyName: 'Test Army' });
   });
 
@@ -1702,7 +1702,7 @@ describe('units edited by model type (task 8.03)', { timeout: 30_000 }, () => {
     alliedUnits: [],
   });
 
-  it('saves a version 3 envelope and loads the same units back, with the same type view', async () => {
+  it('saves a version 4 envelope and loads the same units back, with the same type view', async () => {
     const [sternguard, sisters] = await editedUnits();
     const armies: Army[] = [
       armyOf('Space Marines', sternguard),
@@ -1711,7 +1711,7 @@ describe('units edited by model type (task 8.03)', { timeout: 30_000 }, () => {
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(3);
+    expect(saved.schemaVersion).toBe(4);
     // Stored as per-group composition and picks: no type-level field exists.
     expect(Object.keys(saved.armies[0].battleline[0]).sort()).toEqual(
       [
@@ -1735,5 +1735,54 @@ describe('units edited by model type (task 8.03)', { timeout: 30_000 }, () => {
     });
     // Saving what was loaded writes the same text.
     expect(serializeStoredArmies(outcome.armies)).toBe(storage.getItem(ARMIES_V2_KEY));
+  });
+});
+
+describe('army source in storage and legacy migration (task 9.01)', () => {
+  const makeArmy = (id: string, source?: string): Army => ({
+    id,
+    armyName: `Army ${id}`,
+    faction: 'Orks',
+    detachment: 'War Horde',
+    points: 2000,
+    ...(source === undefined ? {} : { source }),
+    characters: [],
+    battleline: [],
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+  });
+
+  it('saves and loads trimmed source, and omits blank or absent source', async () => {
+    const storage = newStorage();
+    const withSource = makeArmy('a1', '  Jane @ Worlds  ');
+    const blankSource = makeArmy('a2', '   ');
+    expect(saveArmiesToStorage(storage, [withSource, blankSource])).toBeNull();
+
+    const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
+    expect(saved.armies[0].source).toBe('Jane @ Worlds');
+    expect('source' in saved.armies[1]).toBe(false);
+
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.notice).toBeNull();
+    expect(outcome.armies[0].source).toBe('Jane @ Worlds');
+    expect('source' in outcome.armies[1]).toBe(false);
+  });
+
+  it('migrates legacy armies with a valid source losslessly and drops an invalid source with backup', async () => {
+    const clean = newStorage();
+    clean.setItem(ARMIES_KEY, JSON.stringify([army({ id: 'a1', source: '  Legacy Player  ' })]));
+    const ok = await loadArmiesFromStorage(clean, load);
+    expect(ok.notice).toBeNull();
+    expect(ok.armies[0].source).toBe('Legacy Player');
+    expect(clean.getItem(ARMIES_KEY)).toBeNull();
+
+    const dirty = newStorage();
+    dirty.setItem(ARMIES_KEY, JSON.stringify([army({ id: 'a2', source: 123 })]));
+    const lossy = await loadArmiesFromStorage(dirty, load);
+    expect(lossy.notice).not.toBeNull();
+    expect('source' in lossy.armies[0]).toBe(false);
+    expect(backupKeys(dirty)).toHaveLength(1);
+    expect(dirty.getItem(ARMIES_KEY)).not.toBeNull();
   });
 });

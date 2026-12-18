@@ -34,6 +34,11 @@ export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
       <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
         Detachment: {army.detachment}
       </div>
+      {army.source && (
+        <div className="text-sm mb-1 text-gray-600 dark:text-gray-300 break-words">
+          Source: {army.source}
+        </div>
+      )}
     </div>
   );
 }
