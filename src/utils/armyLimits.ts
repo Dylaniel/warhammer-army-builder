@@ -45,12 +45,9 @@ export const getArmiesImportLimitError = (
  * Appends `incoming` armies to `prevArmies` when non-empty and within `MAX_ARMIES`; otherwise
  * returns `prevArmies` unchanged.
  */
-export const appendImportedArmies = (
-  prevArmies: readonly Army[],
-  incoming: readonly Army[]
-): Army[] => {
+export const appendImportedArmies = (prevArmies: Army[], incoming: readonly Army[]): Army[] => {
   if (incoming.length === 0 || prevArmies.length + incoming.length > MAX_ARMIES) {
-    return prevArmies as Army[];
+    return prevArmies;
   }
   return [...prevArmies, ...incoming];
 };

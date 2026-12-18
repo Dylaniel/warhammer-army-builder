@@ -1377,4 +1377,60 @@ describe('importAllArmies (task 9.02)', { timeout: 30_000 }, () => {
     );
     expect(safe.ok).toBe(false);
   });
+
+  it('omits empty quotes from Army #N prefix when armyName is blank or whitespace', async () => {
+    const orks = await buildRealArmy('Orks', 'Orks');
+    const heavySheet = (await load('Orks')).find(
+      (u: Unit) => (u.pointTiers ?? []).length > 0
+    ) as Unit;
+    const tooManyUnits = Array.from({ length: 60 }, (_, i) => ({
+      ...createArmyUnit(heavySheet),
+      id: `heavy-blank-${i}`,
+    }));
+
+    for (const blankName of ['', '   ']) {
+      const overCeiling: Army = {
+        ...orks,
+        id: 'blank-over',
+        armyName: blankName,
+        otherDatasheets: tooManyUnits,
+      };
+      const ceilingResult = await importAllArmies(serializeAllArmies([overCeiling]), load);
+      expect(ceilingResult.ok).toBe(false);
+      if (!ceilingResult.ok) {
+        expect(ceilingResult.error).toMatch(/^Army #1 totals /);
+        expect(ceilingResult.error).not.toContain('Army #1 (');
+      }
+
+      const warnedEnvelope = JSON.stringify({
+        format: ARMIES_FILE_FORMAT,
+        schemaVersion: 4,
+        armies: [
+          {
+            armyName: blankName,
+            faction: 'Orks',
+            detachment: 'War Horde',
+            points: 2000,
+            characters: [
+              {
+                instanceId: 'u-gone',
+                datasheetId: 'retired-datasheet',
+                roster: 'Orks',
+                name: 'Retired Boss',
+              },
+            ],
+            battleline: [],
+            dedicatedTransports: [],
+            otherDatasheets: [],
+            alliedUnits: [],
+          },
+        ],
+      });
+      const warnedResult = await importAllArmies(warnedEnvelope, load);
+      expectAllOk(warnedResult);
+      const warning = warnedResult.ok ? (warnedResult.warning ?? '') : '';
+      expect(warning).toMatch(/^Army #1: /);
+      expect(warning).not.toContain('Army #1 (');
+    }
+  });
 });

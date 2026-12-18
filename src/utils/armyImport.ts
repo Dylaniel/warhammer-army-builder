@@ -56,6 +56,9 @@ const MAX_LISTED_UNITS = 3;
 const clip = (text: string, max = 40): string =>
   text.length > max ? `${text.slice(0, max)}…` : text;
 
+const formatImportedArmyLabel = (index: number, armyName: string): string =>
+  armyName.trim() !== '' ? `Army #${index + 1} ("${clip(armyName)}")` : `Army #${index + 1}`;
+
 /** `"A", "B" and "C"`, or `"A", "B", "C" and 2 more`; empty for none. */
 const listNames = (names: readonly string[], max: number = MAX_LISTED_UNITS): string => {
   const quoted: string[] = names.slice(0, max).map((name: string) => `"${clip(name)}"`);
@@ -250,7 +253,7 @@ export const importAllArmies = async (
       if (total > ARMY_POINTS_CEILING) {
         return {
           ok: false,
-          error: `Army #${i + 1} ("${clip(army.armyName)}") totals ${total.toLocaleString('en-US')} points, above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Remove some units from the file and try again.`,
+          error: `${formatImportedArmyLabel(i, army.armyName)} totals ${total.toLocaleString('en-US')} points, above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Remove some units from the file and try again.`,
         };
       }
     }
@@ -265,7 +268,7 @@ export const importAllArmies = async (
         hydrated.failedRosters
       );
       if (armyWarnings.length > 0) {
-        warnings.push(`Army #${i + 1} ("${clip(army.armyName)}"): ${armyWarnings.join(' ')}`);
+        warnings.push(`${formatImportedArmyLabel(i, army.armyName)}: ${armyWarnings.join(' ')}`);
       }
     }
 
