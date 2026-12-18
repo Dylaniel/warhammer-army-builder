@@ -485,7 +485,7 @@ describe('importArmy: refusals never reach the loader', () => {
     ['empty text', '   ', 'Paste an exported army JSON string'],
     [
       'a newer version',
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 4, armyName: 'x' }),
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 5, armyName: 'x' }),
       'made by a newer version of OpenForge',
     ],
     [
@@ -1031,10 +1031,10 @@ describe('importArmy: wargear choices (task 6.9b)', () => {
     };
   };
 
-  it('exports schemaVersion 3, and export, import, export is identical with the wargear kept', async () => {
+  it('exports schemaVersion 4, and export, import, export is identical with the wargear kept', async () => {
     const army = await armyWithPicks();
     const first = serializeArmy(army);
-    expect(JSON.parse(first).schemaVersion).toBe(3);
+    expect(JSON.parse(first).schemaVersion).toBe(4);
     expect(JSON.parse(first).battleline[0].wargear).toEqual(army.battleline[0].wargear);
     const result = await importArmy(first, load);
     const imported = expectOk(result);
@@ -1050,21 +1050,21 @@ describe('importArmy: wargear choices (task 6.9b)', () => {
       ...army,
       battleline: [{ ...army.battleline[0], wargear: undefined }],
     };
-    for (const schemaVersion of [1, 2, 3]) {
+    for (const schemaVersion of [1, 2, 3, 4]) {
       const text = JSON.stringify({ ...JSON.parse(serializeArmy(plain)), schemaVersion });
       const result = await importArmy(text, load);
       expect(expectOk(result).battleline[0].wargear).toBeUndefined();
       expect(warningOf(result)).toBeUndefined();
     }
-    const v3 = JSON.parse(serializeArmy(army));
-    const imported = expectOk(await importArmy(JSON.stringify({ ...v3, schemaVersion: 3 }), load));
+    const v4 = JSON.parse(serializeArmy(army));
+    const imported = expectOk(await importArmy(JSON.stringify({ ...v4, schemaVersion: 4 }), load));
     expect(imported.battleline[0].wargear).toBeDefined();
   });
 
-  it('refuses a version 4 file as made by a newer version', async () => {
+  it('refuses a version 5 file as made by a newer version', async () => {
     const text = JSON.stringify({
       ...JSON.parse(serializeArmy(await armyWithPicks())),
-      schemaVersion: 4,
+      schemaVersion: 5,
     });
     const result = await importArmy(text, load);
     expect(result.ok).toBe(false);
@@ -1173,5 +1173,36 @@ describe('importArmy: units edited by model type (task 8.03)', { timeout: 30_000
     expect(imported.battleline[0].totalPoints).toBe(105);
     expect(getUnitTypeView(imported.battleline[0])).toEqual(getUnitTypeView(unit));
     expect(withoutId(serializeArmy(imported))).toBe(withoutId(first));
+  });
+});
+
+describe('importArmy: army source field (task 9.01)', () => {
+  it('preserves trimmed source through hydrated import and re-export in both formats', async () => {
+    const army: Army = {
+      id: 'orig',
+      armyName: 'Sourced',
+      faction: 'Orks',
+      detachment: 'War Horde',
+      source: '  Player One — Heat 2  ',
+      points: 2000,
+      characters: [],
+      battleline: [
+        createArmyUnit((await load('Orks')).find((u) => u.id === 'beast-snagga-boyz') as Unit),
+      ],
+      dedicatedTransports: [],
+      otherDatasheets: [],
+      alliedUnits: [],
+    };
+    const first = serializeArmy(army);
+    const refResult = await importArmy(first, load);
+    const refImported = expectOk(refResult);
+    expect(warningOf(refResult)).toBeUndefined();
+    expect(refImported.source).toBe('Player One — Heat 2');
+    expect(withoutId(serializeArmy(refImported))).toBe(withoutId(first));
+
+    const legacyResult = await importArmy(legacyFile([], { source: '  Legacy Author  ' }), fake);
+    const legacyImported = expectOk(legacyResult);
+    expect(warningOf(legacyResult)).toBeUndefined();
+    expect(legacyImported.source).toBe('Legacy Author');
   });
 });

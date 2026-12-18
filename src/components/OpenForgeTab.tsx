@@ -4,9 +4,10 @@ import { useState, Dispatch, SetStateAction } from 'react';
 import { useArmyViewState } from '../hooks/useArmyViewState';
 import { formatFactionLabel } from '../utils/subFactions';
 import NewArmyModal from './NewArmyModal';
-import { Army, Unit } from '../types/army';
+import { Army } from '../types/army';
 import ArmyDetailTab from './ArmyDetailTab';
 import EditArmyModal from './EditArmyModal';
+import { applyArmyEdit } from '../utils/armyForm';
 import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
 import { MAX_ARMIES } from '../utils/armyLimits';
@@ -69,6 +70,11 @@ function ArmyCard({
         <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
           Detachment: {army.detachment}
         </div>
+        {army.source && (
+          <div className="text-sm mb-1 text-gray-600 dark:text-gray-300 break-words">
+            Source: {army.source}
+          </div>
+        )}
         <div className="flex justify-between items-center mt-4">
           <button
             onClick={onDelete}
@@ -130,17 +136,7 @@ export default function OpenForgeTab({
     }
   }
 
-  const handleCreateArmy = (formData: {
-    armyName: string;
-    faction: string;
-    detachment: string;
-    points: number;
-    characters: Unit[];
-    battleline: Unit[];
-    dedicatedTransports: Unit[];
-    otherDatasheets: Unit[];
-    alliedUnits: Unit[];
-  }) => {
+  const handleCreateArmy = (formData: Omit<Army, 'id'>) => {
     if (armies.length < MAX_ARMIES) {
       // Functional updater — resolves against the latest committed armies
       // state rather than the `armies` prop closed over at render time, so
@@ -251,7 +247,7 @@ export default function OpenForgeTab({
             // (the id is kept: the form data has none); if it is gone, change nothing.
             const editedId = editingArmyId;
             setArmies((prevArmies) =>
-              prevArmies.map((a) => (a.id === editedId ? { ...a, ...updatedData, id: a.id } : a))
+              prevArmies.map((a) => (a.id === editedId ? applyArmyEdit(a, updatedData) : a))
             );
             setEditingArmyId(null);
           }}

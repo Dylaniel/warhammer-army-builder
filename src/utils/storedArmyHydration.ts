@@ -3,7 +3,12 @@ import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { CATEGORIES, ensureUniqueUnitIds } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
 import { isKnownRoster, loadRoster } from './rosterLoader';
-import { KNOWN_ARMY_FIELDS, isValidQuantity, sanitizeWargear } from './storedArmyShape';
+import {
+  KNOWN_ARMY_FIELDS,
+  isValidQuantity,
+  sanitizeArmySource,
+  sanitizeWargear,
+} from './storedArmyShape';
 import { getRosterName } from './subFactions';
 import { normalizeStoredUnit } from './unitNormalize';
 import { compositionsMatch, stripUniqueSuffix } from './unitUtils';
@@ -98,6 +103,8 @@ const storeArmy = (army: Army, storeUnit: (unit: Unit) => StoredUnit): StoredArm
     alliedUnits: army.alliedUnits.map(storeUnit),
   };
   if (army.subFaction !== undefined) stored.subFaction = army.subFaction;
+  const { source } = sanitizeArmySource(army.source);
+  if (source !== undefined) stored.source = source;
   return stored;
 };
 
@@ -319,6 +326,7 @@ export const hydrateArmyWithRosters = (
     alliedUnits: hydrateCategory('alliedUnits'),
   };
   if (stored.subFaction !== undefined) army.subFaction = stored.subFaction;
+  if (stored.source !== undefined) army.source = stored.source;
   // Stored instance ids are unique; this repairs a hand-edited duplicate (silent, like load).
   return { army: ensureUniqueUnitIds(army), missing, relinked };
 };
@@ -444,7 +452,14 @@ export interface ChoiceLoss {
 const totalModels = (counts: Record<string, number>): number =>
   Object.values(counts).reduce((sum: number, n: number) => sum + (Number.isFinite(n) ? n : 0), 0);
 
-const ARMY_DETAIL_FIELDS = ['armyName', 'faction', 'subFaction', 'detachment', 'points'] as const;
+const ARMY_DETAIL_FIELDS = [
+  'armyName',
+  'faction',
+  'subFaction',
+  'detachment',
+  'source',
+  'points',
+] as const;
 
 /**
  * The name of the option `id` on a legacy unit, or the id itself. The legacy unit comes from old

@@ -1,4 +1,6 @@
+import type { Army } from '../types/army';
 import { getPointsLimitError } from './armyLimits';
+import { sanitizeArmySource } from './storedArmyShape';
 
 export interface ArmyFormValues {
   armyName: string;
@@ -6,6 +8,21 @@ export interface ArmyFormValues {
   detachment: string;
   points: number;
 }
+
+/**
+ * Merges edited form fields onto `prevArmy`, keeping `prevArmy.id`, normalizing `source` via
+ * `sanitizeArmySource`, and removing `source` / `subFaction` properties completely when absent.
+ */
+export const applyArmyEdit = (prevArmy: Army, updatedData: Partial<Army>): Army => {
+  const merged = { ...prevArmy, ...updatedData, id: prevArmy.id };
+  const { source: rawSource, subFaction, ...rest } = merged;
+  const { source } = sanitizeArmySource(rawSource);
+  return {
+    ...rest,
+    ...(subFaction === undefined ? {} : { subFaction }),
+    ...(source === undefined ? {} : { source }),
+  };
+};
 
 /**
  * Reads what was typed in a points field. Plain digits (with an optional leading minus, so the

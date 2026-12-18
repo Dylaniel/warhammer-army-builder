@@ -10,7 +10,7 @@ import {
   toStoredArmy,
 } from './storedArmyHydration';
 import type { ChoiceLoss, HydrationResult, RosterLoad } from './storedArmyHydration';
-import { parseStoredEnvelope } from './storedArmyShape';
+import { parseStoredEnvelope, sanitizeArmySource } from './storedArmyShape';
 import { normalizeStoredUnit } from './unitNormalize';
 import { isSubFactionOf, migrateLegacyArmy } from './subFactions';
 
@@ -152,6 +152,7 @@ const sanitizeArmy = (
   // Start from the stored record so unknown fields survive, then apply the checked ones.
   const extra: Record<string, unknown> = { ...entry };
   delete extra.subFaction;
+  delete extra.source;
   if (!isValidPoints(entry.points)) {
     noteLoss(ctx, `${label}: points missing or invalid; defaulted to 0.`);
   }
@@ -170,6 +171,9 @@ const sanitizeArmy = (
   };
   if (typeof entry.subFaction === 'string') base.subFaction = entry.subFaction;
   else if (entry.subFaction !== undefined) noteLoss(ctx, `${label}: invalid subFaction dropped.`);
+  const { source, invalid: invalidSource } = sanitizeArmySource(entry.source);
+  if (source !== undefined) base.source = source;
+  if (invalidSource) noteLoss(ctx, `${label}: invalid source dropped.`);
 
   // Chapters used to be top-level factions: migrate to Space Marines + sub-faction.
   const migrated = migrateLegacyArmy(base);

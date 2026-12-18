@@ -24,6 +24,7 @@ import {
   KNOWN_ARMY_FIELDS,
   isValidQuantity,
   newShapeContext,
+  sanitizeArmySource,
   sanitizeStoredArmy,
 } from './storedArmyShape';
 import type { ShapeContext } from './storedArmyShape';
@@ -766,6 +767,11 @@ export const parseAndValidateArmyJson = (input: string): ParsedArmyResult => {
       unitsByField[field] = result.entries;
     }
 
+    const { source, invalid: invalidSource } = sanitizeArmySource(parsed.source);
+    if (invalidSource) {
+      warnings.push('"source" must be a string, so it was dropped.');
+    }
+
     let droppedNestedEntries = 0;
     const sanitizeUnitList = (entries: Record<string, unknown>[]): Unit[] =>
       entries.map((entry) => {
@@ -780,6 +786,7 @@ export const parseAndValidateArmyJson = (input: string): ParsedArmyResult => {
       faction: resolved.faction,
       ...(subFaction === undefined ? {} : { subFaction }),
       detachment,
+      ...(source === undefined ? {} : { source }),
       points: importedPoints,
       characters: sanitizeUnitList(unitsByField.characters),
       battleline: sanitizeUnitList(unitsByField.battleline),
