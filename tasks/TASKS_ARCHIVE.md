@@ -59,6 +59,7 @@
 | 8.32 Small storage and form fixes | `00d8ed8` | Review REQUEST_CHANGES (3 findings fixed in `d4043fc`), re-review APPROVE (Hydrogen, high; 1 low line-count note fixed in `7f8d67f`); QA Pass 1 (Hydrogen, headless Chrome CDP) PASS across all 7 scenarios (refused save, failing `removeItem`, `schemaVersion: 999` `saveBlocked`, all-junk stores, real quota `readOnly`, cross-tab screen close/reopen, 10-army single alert, blank name); 2 minor observations routed to Parking Lot; CI green on `d4043fc`. |
 | 8.40 Swap models in a fixed-size unit | no merge: absorbed by 8.00, 2026-12-17 | Not built on its own: 8.00's design makes every item change a move between loadout groups, which is this swap. Its cases are 8.03 tests and 8.04 QA checks. |
 | 8.50 Doc-check script for `orchestrator-doc-sync` | `b93d964` | Review APPROVE (Hydrogen, high; 2 low edge-case findings on `globToRegex` and `./` basename fallback, accepted); QA not required; CI green on `95678c8`. |
+| 9.01 Army source field | `b022345` | Review APPROVE (Hydrogen, high; 3 doc-sync lows deferred to post-9.02 doc-sync); QA Pass 1 PASS (Hydrogen, headless Chrome CDP: 66/66 + 6/6 checks across create/edit/clear, reload, export/import v3–v5 & legacy, migration, read-only, cross-tab, XSS, 390×844 overflow); CI green on `d5ca4a4`. |
 
 ---
 
@@ -488,3 +489,10 @@
   - Added 13 Vitest tests in `.claude/skills/orchestrator-doc-sync/scripts/doc-check.test.mjs`, wired `'.claude/skills/**/*.test.mjs'` into `vitest.config.mts`, and updated `.claude/skills/orchestrator-doc-sync/SKILL.md`.
   - Checks: review APPROVE (Hydrogen, high; `tsc`, `next lint --max-warnings 0`, forced ESLint on `.claude/` dotfiles + Prettier, and `npm test` 44 files / 992 passed; two low findings accepted: `globToRegex` `[!...]` / nested `{...}` globs, and `resolvePathCandidates` stripping `./` before bare-basename fallback); CI green on `95678c8`.
   - Docs: running `doc-check.mjs` after merge caught 1 broken test-example ref (`src/utils/README.md`) and 4 rule-body files missing from `paths:` (`army-import.md`, `persistence.md`, `points-and-unit-size.md`); all fixed in `4c9de98` (`refs`, `rules`, and `sizes` parity all exit 0).
+
+- [x] **9.01 Army source field** *(merged 2026-12-17)*
+  - Added optional plain-text `source?: string` on `Army` (`src/types/army.ts`) and `StoredArmy` (`src/types/storedArmy.ts`), bumped `ARMIES_SCHEMA_VERSION` from `3` to `4` (v1–v3 read cleanly as a no-op; v5 refused as newer), and added `sanitizeArmySource` + `'source'` in `KNOWN_ARMY_FIELDS` (`src/utils/storedArmyShape.ts`) with support across `storedArmyHydration.ts`, `storedArmies.ts`, `armyIO.ts`, and `armyImport.ts`.
+  - Added `applyArmyEdit` (`src/utils/armyForm.ts`, removing `source` cleanly when cleared), `src/components/ArmySourceField.tsx`, form wiring in `NewArmyModal.tsx` and `EditArmyModal.tsx`, and `Source:` display on `ArmyCard` (`OpenForgeTab.tsx`) and `ArmyHeaderCard.tsx`.
+  - Checks: review APPROVE (Hydrogen, high; 3 doc-sync lows deferred to post-9.02 doc-sync); `npm test` (44 files / 1,006 passed), `import-roundtrip.ts` (1,653 units / 0 failures); browser QA Pass 1 PASS (Hydrogen, headless Chrome CDP, 0 defects in scope).
+  - Follow-ups: `FactionSelects.tsx` disabled `#detachment` `<select>` lacks `min-w-0` (8px inner row overflow at 390×844 in `NewArmyModal`), routed to `9.14`.
+  - Docs: deferred to `9.00` doc-sync after `9.02` merges.

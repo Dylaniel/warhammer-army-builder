@@ -100,8 +100,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 - [ ] **9.00 Army source field and all-armies file** *(was 6.24; Parking Lot "Import/Export Extended"; storage and import, so review then QA for each subtask)*
   - Real accounts stay out (Project facts: no accounts or server) unless the owner reopens that.
-- [ ] **9.01 Army source field**
-  - An optional "source" on an army (who made the list, plain text; no accounts), kept by storage, export and import. A new stored army field: follow the stored-shape rules in `src/utils/README.md`. Tests in the `storedArmyShape` and `armyIO` test files.
 - [ ] **9.02 All armies in one file**
   - Export and import of all armies in one file, to move everything between devices: the Parking Lot's simpler alternative to accounts. Tests in the `armyIO` and `armyImport` test files.
 - [ ] **9.10 UI refresh: a more appealing, less blocky look** *(owner 2026-12-17; takes in the light-theme fix, was 6.25; UI only, so no tests required; each code subtask gets review plus a light and dark screenshot check, with screenshots to the owner)*
@@ -126,6 +124,7 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
   - Army list, army screen, unit screen (including 8.04's wargear screen), the pop-up forms, Profile and Reference, all in both themes.
   - This takes in the old light-theme task: the unit screen's accordions (Models and Wargear since 8.04, the legacy Unit Composition, Abilities) use fixed dark colours, so they stay dark in the light theme. 8.04's QA screenshots of Infernus, Sternguard and Battle Sisters were byte-identical in light and dark.
   - Also the disabled-control contrast in light (about 1.9:1 and 3.7:1).
+  - Also give `FactionSelects.tsx` `<select>` controls `min-w-0` so long disabled placeholder text does not overflow 8px horizontally inside 390×844 modals (from 9.01 QA).
 - [ ] **9.20 Soft army composition warnings** *(was 6.26; Parking Lot; rules logic, so review then QA)*
   - Non-blocking warnings, as a banner or badge:
     - more than 3 of one datasheet (6 for Battleline and Dedicated Transport);
