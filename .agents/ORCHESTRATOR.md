@@ -121,9 +121,16 @@ The names below are examples as of 2026-12, not definitions. Providers rename an
 #### Antigravity sessions (owner decision 2026-12-17)
 
 - **Sub-agent model defaults:** Standard sub-agents (implementation, review, QA) default to **Claude Sonnet 5.5**, as configured in the owner's Antigravity settings. This splits usage across the Gemini and Claude quota pools and uses Sonnet's strengths. If Claude quota runs out, the next default for implementation is **Gemini Hydrogen**. Purely mechanical Light-tier work uses Flash Lite (`flash_lite`). Heavy still needs the owner's explicit yes per task (§1a).
-- **Mapping to `invoke_subagent`:** its `Model` parameter accepts only `inherit` (default), `flash_lite`, `flash` and `pro`, not model names like "sonnet" or "hydrogen".
-  - For Standard sub-agents, omit `Model` or pass `inherit`, so they run on the sub-agent model set in Antigravity (Sonnet 5.5). Don't pass `flash` (it overrides Sonnet with a Gemini model) and don't pass `pro` without §1a approval.
-  - On Claude quota exhaustion: wait and resume a cut-off sub-agent if possible. Otherwise ask the owner to switch Antigravity's sub-agent model to Hydrogen, since `invoke_subagent` can't select it directly.
+- **Mapping to `invoke_subagent`:** its `Model` parameter accepts only `inherit` (default), `flash_lite`, `flash` and `pro`, not model names. Verified 2026-12-17 from the sub-agents' transcript logs (a sub-agent can't name its own model; read `"model"` in `<brain>/<conversation-id>/.system_generated/logs/transcript.jsonl`):
+
+  | `Model` | Runs on |
+  |---|---|
+  | omitted or `inherit` | Claude Sonnet 5.5 (`claude-sonnet-5-5-medium`): the Standard default |
+  | `flash` | Gemini 4 Hydrogen (`gemini-4-hydrogen-tiered-high`): the fallback when Claude quota runs out |
+  | `flash_lite` | Flash Lite: purely mechanical work |
+  | `pro` | the Heavy tier: only with the owner's yes (§1a) |
+
+  - On Claude quota exhaustion: wait and resume a cut-off sub-agent if possible; otherwise spawn the next Standard agent with `Model: "flash"` (Hydrogen). No owner action is needed, and reviews and QA stay private to each sub-agent (unlike `swarm`).
   - Use `invoke_subagent`, never `swarm`, unless the owner invokes `/swarm`.
 - **Manual context and role loading:** Antigravity doesn't auto-load Claude Code's folder `CLAUDE.md` imports, `.claude/rules/*.md` `paths:` rules or the `skills:` frontmatter of `.claude/agents/*.md`.
   - Before briefing a change, read the `README.md` of each folder it touches, every `.claude/rules/*.md` whose `paths:` lists a changed file, and the full `.claude/skills/<name>/SKILL.md` (not just the `.agents/skills/` stub).
