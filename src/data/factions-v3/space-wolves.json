@@ -13950,9 +13950,7 @@
           }
         ],
         "equippedWargear": [
-          "close-combat-weapon",
-          "bolt-pistol",
-          "boltgun"
+          "close-combat-weapon"
         ],
         "wargearGroups": [
           {
@@ -14025,9 +14023,7 @@
           }
         ],
         "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "bolt-pistol": "Bolt pistol",
-          "boltgun": "Boltgun"
+          "close-combat-weapon": "Close combat weapon"
         },
         "typeId": "wolf-guard-pack-leader-legends",
         "typeName": "Wolf Guard Pack Leader [Legends]"
@@ -14448,10 +14444,7 @@
             ]
           }
         ],
-        "equippedWargear": [
-          "storm-bolter",
-          "power-weapon"
-        ],
+        "equippedWargear": [],
         "wargearGroups": [
           {
             "id": "storm-shield",
@@ -14607,10 +14600,6 @@
             ]
           }
         ],
-        "wargearNames": {
-          "storm-bolter": "Storm bolter",
-          "power-weapon": "Power weapon"
-        },
         "typeId": "wolf-guard-pack-leader-in-terminator-armour-legends",
         "typeName": "Wolf Guard Pack Leader in Terminator Armour [Legends]"
       }
@@ -14929,9 +14918,7 @@
           }
         ],
         "equippedWargear": [
-          "close-combat-weapon",
-          "bolt-pistol",
-          "astartes-chainsword"
+          "close-combat-weapon"
         ],
         "wargearGroups": [
           {
@@ -15004,9 +14991,7 @@
           }
         ],
         "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "bolt-pistol": "Bolt pistol",
-          "astartes-chainsword": "Astartes Chainsword"
+          "close-combat-weapon": "Close combat weapon"
         },
         "typeId": "wolf-guard-pack-leader",
         "typeName": "Wolf Guard Pack Leader"

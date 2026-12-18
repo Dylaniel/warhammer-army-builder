@@ -85105,7 +85105,8 @@
         "equippedWargear": [
           "twin-boltgun",
           "omnissian-power-axe",
-          "bolt-pistol"
+          "bolt-pistol",
+          "servo-harness"
         ],
         "wargearGroups": [
           {
@@ -85137,13 +85138,19 @@
             "name": "Servo Harness",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "servo-harness-servo-harness"
+            ],
+            "replaces": [
+              "servo-harness"
+            ]
           }
         ],
         "wargearNames": {
           "twin-boltgun": "Twin boltgun",
           "omnissian-power-axe": "Omnissian power axe",
-          "bolt-pistol": "Bolt pistol"
+          "bolt-pistol": "Bolt pistol",
+          "servo-harness": "Servo Harness"
         },
         "typeId": "techmarine-on-bike-legends",
         "typeName": "Techmarine on Bike [Legends]"

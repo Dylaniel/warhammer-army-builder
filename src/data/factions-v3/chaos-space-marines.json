@@ -8382,7 +8382,6 @@
           "close-combat-weapon",
           "lashing-tongue",
           "astartes-chainsword",
-          "plasma-pistol",
           "bolt-pistol"
         ],
         "wargearGroups": [
@@ -8453,7 +8452,6 @@
           "close-combat-weapon": "Close combat weapon",
           "lashing-tongue": "Lashing tongue",
           "astartes-chainsword": "Astartes chainsword",
-          "plasma-pistol": "Plasma pistol",
           "bolt-pistol": "Bolt pistol"
         },
         "typeId": "chaos-lord-on-steed-of-slaanesh-legends",
@@ -9212,6 +9210,7 @@
           }
         ],
         "equippedWargear": [
+          "accursed-weapon",
           "bolt-pistol"
         ],
         "wargearGroups": [
@@ -9220,7 +9219,12 @@
             "name": "Accursed weapon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "accursed-weapon-accursed-weapon"
+            ],
+            "replaces": [
+              "accursed-weapon"
+            ]
           },
           {
             "id": "bolt-pistol",
@@ -9274,6 +9278,7 @@
           }
         ],
         "wargearNames": {
+          "accursed-weapon": "Accursed weapon",
           "bolt-pistol": "Bolt pistol"
         },
         "typeId": "chaos-lord",
@@ -9957,7 +9962,12 @@
             "name": "Pintle weapon",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "pintle-weapon-combi-bolter"
+            ],
+            "replaces": [
+              "combi-bolter"
+            ]
           }
         ],
         "wargearNames": {

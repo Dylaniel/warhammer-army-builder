@@ -254,3 +254,268 @@ describe('buildWargear: ids of optional additions from a container group', () =>
     expect(optionIds[0]).toBe('smoke-launcher');
   });
 });
+
+/* Task 8.12: the leader wargear fixes (changes A, C and D). */
+
+/** A shared weapon entry, and a link to it. */
+const weapon = (id: string, name: string): string => upgrade(id, name);
+const link = (id: string, name: string, targetId: string, inner = ''): string =>
+  '<entryLink id="' + id + '" name="' + name + '" type="selectionEntry" targetId="' + targetId + '">' + inner + '</entryLink>';
+const sharedWeapons = (items: [string, string][]): string =>
+  '<sharedSelectionEntries>' + items.map(([id, name]) => weapon(id, name)).join('') + '</sharedSelectionEntries>';
+/** A pick group with a name, limits, an optional default id and links to the named shared weapons. */
+const pickGroup = (
+  id: string,
+  name: string,
+  lim: string,
+  links: string,
+  defaultId?: string
+): string =>
+  '<selectionEntryGroup id="' +
+  id +
+  '" name="' +
+  name +
+  '"' +
+  (defaultId === undefined ? '' : ' defaultSelectionEntryId="' + defaultId + '"') +
+  '>' +
+  lim +
+  '<entryLinks>' +
+  links +
+  '</entryLinks></selectionEntryGroup>';
+const modelOf = (groupsXml: string, rest = ''): string =>
+  '<selectionEntry type="model" id="m" name="Model"><selectionEntryGroups>' + groupsXml + '</selectionEntryGroups>' + rest + '</selectionEntry>';
+const groupOf = (result: WargearBuild, id: string): WargearBuild['groups'][number] => {
+  const found = result.groups.find((g) => g.id === id);
+  if (found === undefined) throw new Error('no group ' + id);
+  return found;
+};
+
+describe('buildWargear: a required group with no default takes the option named like the group (change A)', () => {
+  const pistols: [string, string][] = [['bp', 'Bolt pistol'], ['lp', 'Laspistol'], ['pp', 'Plasma pistol']];
+  const pistolLinks = (names: string[]): string =>
+    names.map((n, i) => link('l' + String(i), n, pistols.find(([, name]) => name === n)?.[0] ?? 'lp')).join('');
+
+  it("gives the Cadian veteran's Laspistol group its default and replaces", () => {
+    // BSData: group "Laspistol" min 1 max 1, three links, no defaultSelectionEntryId.
+    const body = sharedWeapons(pistols) + modelOf(pickGroup('laspistol', 'Laspistol', limits(1, 1), pistolLinks(['Bolt pistol', 'Laspistol', 'Plasma pistol'])));
+    const { result, diagnostics } = build(body, 'm');
+    const group = groupOf(result, 'laspistol');
+    expect(group.defaultOptionIds).toEqual(['laspistol-laspistol']);
+    expect(group.replaces).toEqual(['laspistol']);
+    expect(group).toMatchObject({ min: 1, max: 1 });
+    expect(diagnostics.defaultsMatchedByGroupName).toBe(1);
+    // Like any default, it joins the carried loadout (its `replaces` id must be an equipped id).
+    expect(result.equipped).toEqual(['laspistol']);
+  });
+
+  it('also covers a dangling default id, and notes that the BSData default was unusable', () => {
+    const body = sharedWeapons(pistols) + modelOf(pickGroup('laspistol', 'Laspistol', limits(1, 1), pistolLinks(['Bolt pistol', 'Laspistol']), 'nowhere'));
+    const { result, diagnostics } = build(body, 'm');
+    expect(groupOf(result, 'laspistol').defaultOptionIds).toEqual(['laspistol-laspistol']);
+    expect(diagnostics.unusableDefaults).toHaveLength(1);
+    expect(diagnostics.unusableDefaults[0]).toContain('default by group name');
+  });
+
+  it('compares names the way slugs do: letter case and punctuation do not matter', () => {
+    const body =
+      sharedWeapons([['a', 'Plasma gun'], ['b', 'Ministorum hand-flamer']]) +
+      modelOf(pickGroup('g', 'Ministorum hand flamer', limits(1, 1), link('l1', 'Plasma gun', 'a') + link('l2', 'Ministorum hand-flamer', 'b')));
+    expect(groupOf(build(body, 'm').result, 'ministorum-hand-flamer').defaultOptionIds).toEqual(['ministorum-hand-flamer-ministorum-hand-flamer']);
+  });
+
+  it('gives no default when two options share the group name', () => {
+    const body = sharedWeapons(pistols) + modelOf(pickGroup('laspistol', 'Laspistol', limits(1, 1), pistolLinks(['Laspistol', 'Laspistol', 'Plasma pistol'])));
+    const { result, diagnostics } = build(body, 'm');
+    expect(groupOf(result, 'laspistol').defaultOptionIds).toEqual([]);
+    expect(groupOf(result, 'laspistol').replaces).toBeUndefined();
+    expect(diagnostics.defaultsMatchedByGroupName).toBe(0);
+  });
+
+  it('gives no default when no option has the group name', () => {
+    const body = sharedWeapons(pistols) + modelOf(pickGroup('sidearm', 'Sidearm', limits(1, 1), pistolLinks(['Bolt pistol', 'Laspistol'])));
+    expect(groupOf(build(body, 'm').result, 'sidearm').defaultOptionIds).toEqual([]);
+  });
+
+  it('leaves a group with min 0 alone', () => {
+    const body = sharedWeapons(pistols) + modelOf(pickGroup('laspistol', 'Laspistol', limits(0, 1), pistolLinks(['Bolt pistol', 'Laspistol', 'Plasma pistol'])));
+    const { result, diagnostics } = build(body, 'm');
+    expect(groupOf(result, 'laspistol').defaultOptionIds).toEqual([]);
+    expect(diagnostics.defaultsMatchedByGroupName).toBe(0);
+  });
+
+  it('leaves a group that already has a default alone, even when another option has the name', () => {
+    // The Drukhari Razorwing Jetfighter shape: group "Splinter cannon", default Twin Splinter Rifle.
+    const body =
+      sharedWeapons([['sc', 'Splinter Cannon'], ['tsr', 'Twin Splinter Rifle']]) +
+      modelOf(pickGroup('splinter-cannon', 'Splinter cannon', limits(1, 1), link('l1', 'Splinter Cannon', 'sc') + link('l2', 'Twin Splinter Rifle', 'tsr'), 'tsr'));
+    const { result, diagnostics } = build(body, 'm');
+    const group = groupOf(result, 'splinter-cannon');
+    expect(group.defaultOptionIds).toEqual(['splinter-cannon-twin-splinter-rifle']);
+    expect(group.replaces).toEqual(['twin-splinter-rifle']);
+    expect(diagnostics.defaultsMatchedByGroupName).toBe(0);
+  });
+
+  it('leaves a group whose default is "none" alone', () => {
+    const body = sharedWeapons(pistols) + modelOf(pickGroup('laspistol', 'Laspistol', limits(1, 1), pistolLinks(['Bolt pistol', 'Laspistol']), 'none'));
+    expect(groupOf(build(body, 'm').result, 'laspistol').defaultOptionIds).toEqual([]);
+  });
+});
+
+describe('buildWargear: a cancelled or in-group min 1 is not carried gear (change C)', () => {
+  const items: [string, string][] = [['bp', 'Bolt pistol'], ['pp', 'Plasma pistol'], ['cw', 'Close combat weapon']];
+  /** A link with its own min 1, plus whatever else goes inside the link. */
+  const mandatory = (id: string, name: string, target: string, extra = ''): string => link(id, name, target, limits(1, undefined).replace('</constraints>', '</constraints>') + extra);
+
+  it('does not carry a link whose min an unconditional modifier sets to 0 (Space Wolves "Pistols")', () => {
+    // Group max 1, default id that resolves to nothing, Bolt pistol min 1 with `set min 0`.
+    const cancel = '<modifiers><modifier type="set" value="0" field="c-min1"/></modifiers>';
+    const body =
+      sharedWeapons(items) +
+      modelOf(pickGroup('pistols', 'Pistols', limits(undefined, 1), mandatory('l1', 'Bolt pistol', 'bp', cancel) + link('l2', 'Plasma pistol', 'pp'), '715-e78d-37fc-f2b'));
+    const { result, diagnostics } = build(body, 'm');
+    expect(result.equipped).toEqual([]);
+    expect(groupOf(result, 'pistols')).toMatchObject({ min: 0, max: 1, defaultOptionIds: [] });
+    expect(result.options.map((o) => o.name)).toEqual(['Bolt pistol', 'Plasma pistol']);
+    expect(diagnostics.groupLinksNotCarried).toHaveLength(1);
+    expect(diagnostics.groupLinksNotCarried[0]).toContain('min cancelled');
+  });
+
+  it('still carries it when the modifier has a condition', () => {
+    const conditional =
+      '<modifiers><modifier type="set" value="0" field="c-min1"><conditions>' +
+      '<condition type="atLeast" value="1" field="selections" scope="parent" childId="pp" shared="true" id="cond"/>' +
+      '</conditions></modifier></modifiers>';
+    const body =
+      sharedWeapons(items) +
+      modelOf(pickGroup('pistols', 'Pistols', limits(undefined, 1), mandatory('l1', 'Bolt pistol', 'bp', conditional) + link('l2', 'Plasma pistol', 'pp')));
+    expect(build(body, 'm').result.equipped).toEqual(['bolt-pistol']);
+  });
+
+  it("does not carry an in-group min 1 when the group has a default (Chaos Lord on Steed's \"Bolt pistol\" group)", () => {
+    const body =
+      sharedWeapons(items) +
+      modelOf(pickGroup('bolt-pistol', 'Bolt pistol', limits(1, 1), link('l1', 'Bolt pistol', 'bp') + mandatory('l2', 'Plasma pistol', 'pp'), 'bp'));
+    const { result, diagnostics } = build(body, 'm');
+    expect(groupOf(result, 'bolt-pistol').defaultOptionIds).toEqual(['bolt-pistol-bolt-pistol']);
+    // The group's default is what is carried; the Plasma pistol is a pick only.
+    expect(result.equipped).toEqual(['bolt-pistol']);
+    expect(diagnostics.groupLinksNotCarried[0]).toContain('group has a default');
+  });
+
+  it('does not carry an in-group min 1 whose group takes it as the default by name (change A)', () => {
+    const body =
+      sharedWeapons(items) +
+      modelOf(pickGroup('bolt-pistol', 'Bolt pistol', limits(1, 1), mandatory('l1', 'Bolt pistol', 'bp') + link('l2', 'Plasma pistol', 'pp')));
+    const { result } = build(body, 'm');
+    expect(groupOf(result, 'bolt-pistol').defaultOptionIds).toEqual(['bolt-pistol-bolt-pistol']);
+    expect(result.equipped).toEqual(['bolt-pistol']);
+  });
+
+  it('keeps an in-group min 1 as carried gear when the group has no default (nothing else carries it)', () => {
+    // Tankbustas Boss Nob shape: "Wargear Options" 2/2, no default, Rokkit pistol min 1.
+    const body =
+      sharedWeapons([['sh', 'Smash hammer'], ['rp', 'Rokkit pistol']]) +
+      modelOf(pickGroup('wargear-options', 'Wargear Options', limits(2, 2), link('l1', 'Smash hammer', 'sh') + mandatory('l2', 'Rokkit pistol', 'rp')));
+    const { result, diagnostics } = build(body, 'm');
+    expect(groupOf(result, 'wargear-options').defaultOptionIds).toEqual([]);
+    expect(result.equipped).toEqual(['rokkit-pistol']);
+    expect(diagnostics.groupLinksNotCarried).toEqual([]);
+  });
+
+  it('keeps a mandatory link of a group that did not become a choice group', () => {
+    const body = sharedWeapons(items) + modelOf(pickGroup('single', 'Single', limits(undefined, 1), mandatory('l1', 'Close combat weapon', 'cw')));
+    const { result } = build(body, 'm');
+    expect(result.groups).toEqual([]);
+    expect(result.equipped).toEqual(['close-combat-weapon']);
+  });
+
+  it('keeps a mandatory link on the model itself', () => {
+    const body = sharedWeapons(items) + modelOf('', '<entryLinks>' + mandatory('l1', 'Close combat weapon', 'cw') + '</entryLinks>');
+    expect(build(body, 'm').result.equipped).toEqual(['close-combat-weapon']);
+  });
+});
+
+describe('buildWargear: an option that repeats a carried item is its default (change D)', () => {
+  const rhinoItems: [string, string][] = [['cb', 'Combi-bolter'], ['cw', 'Combi-weapon'], ['hl', 'Havoc launcher']];
+  /** The Chaos Rhino: a "Wargear" container with a carried Combi-bolter link and a nested "Pintle weapon" pick group. */
+  const rhino = (pintle: string): string =>
+    sharedWeapons(rhinoItems) +
+    '<selectionEntry type="model" id="m" name="Chaos Rhino"><selectionEntryGroups>' +
+    '<selectionEntryGroup id="wargear" name="Wargear"><entryLinks>' +
+    link('carried', 'Combi-bolter', 'cb', limits(1, undefined)) +
+    '</entryLinks><selectionEntryGroups>' +
+    pintle +
+    '</selectionEntryGroups></selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+  const pintleLinks = link('p1', 'Combi-bolter', 'cb') + link('p2', 'Combi-weapon', 'cw');
+
+  it('makes the carried Combi-bolter the default of the Rhino pintle group', () => {
+    const { result, diagnostics } = build(rhino(pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks)), 'm');
+    expect(result.equipped).toEqual(['combi-bolter']);
+    const group = groupOf(result, 'pintle-weapon');
+    expect(group).toMatchObject({ min: 0, max: 1, defaultOptionIds: ['pintle-weapon-combi-bolter'], replaces: ['combi-bolter'] });
+    // A swap stays a swap: the two options exclude each other.
+    expect(result.options.find((o) => o.id === 'pintle-weapon-combi-weapon')?.exclusiveWith).toEqual(['pintle-weapon-combi-bolter']);
+    expect(diagnostics.carriedItemDefaults).toHaveLength(1);
+  });
+
+  it('leaves a group with its own default alone (an item carried in another slot stays a second copy)', () => {
+    // The Venom shape: Combi-weapon swaps for the default Combi-bolter-less rifle; Combi-bolter is carried elsewhere.
+    const pintle = pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks + link('p3', 'Havoc launcher', 'hl'), 'hl');
+    const { result, diagnostics } = build(rhino(pintle), 'm');
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual(['pintle-weapon-havoc-launcher']);
+    expect(groupOf(result, 'pintle-weapon').replaces).toEqual(['havoc-launcher']);
+    expect(diagnostics.carriedItemDefaults).toEqual([]);
+  });
+
+  it('leaves a required group (min 1) alone', () => {
+    const { result } = build(rhino(pickGroup('pintle', 'Pintle weapon', limits(1, 1), pintleLinks)), 'm');
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
+  });
+
+  it('leaves a group that takes more than one pick alone', () => {
+    const { result } = build(rhino(pickGroup('pintle', 'Pintle weapon', limits(undefined, 2), pintleLinks)), 'm');
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
+    expect(groupOf(result, 'pintle-weapon').replaces).toBeUndefined();
+  });
+
+  it('leaves a group alone when no option has the carried item\'s name', () => {
+    const { result } = build(rhino(pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), link('p2', 'Combi-weapon', 'cw') + link('p3', 'Havoc launcher', 'hl'))), 'm');
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
+  });
+
+  it("makes BSData's own default the Ethereal's Hover Drone addition", () => {
+    // "Wargear" container, nested "Hover Drone" group (no limits, default = the drone) holding one entry, max 1.
+    const body =
+      '<selectionEntry type="model" id="m" name="Ethereal"><selectionEntryGroups>' +
+      '<selectionEntryGroup id="wargear" name="Wargear"><selectionEntryGroups>' +
+      '<selectionEntryGroup id="drone-group" name="Hover Drone" defaultSelectionEntryId="drone"><selectionEntries>' +
+      upgrade('drone', 'Hover Drone', 1) +
+      '</selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+    const { result } = build(body, 'm');
+    expect(result.equipped).toEqual(['hover-drone']);
+    expect(groupOf(result, 'hover-drone')).toMatchObject({ min: 0, max: 1, defaultOptionIds: ['hover-drone'], replaces: ['hover-drone'] });
+  });
+
+  it("makes a carried Storm bolter the default of the Repressor's storm bolter addition", () => {
+    // A carried link (min 1, max 1) and, in a container, the same item as an optional addition (max 1).
+    const body =
+      sharedWeapons([['sb', 'Storm bolter']]) +
+      '<selectionEntry type="model" id="m" name="Repressor"><selectionEntryGroups>' +
+      '<selectionEntryGroup id="wargear" name="Wargear"><entryLinks>' +
+      link('carried', 'Storm bolter', 'sb', limits(1, 1)) +
+      '</entryLinks><selectionEntryGroups>' +
+      '<selectionEntryGroup id="may" name="May be equipped with"><entryLinks>' +
+      link('extra', 'Storm bolter', 'sb', limits(undefined, 1)) +
+      '</entryLinks></selectionEntryGroup></selectionEntryGroups></selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+    const { result } = build(body, 'm');
+    expect(result.equipped).toEqual(['storm-bolter']);
+    expect(groupOf(result, 'storm-bolter')).toMatchObject({ defaultOptionIds: ['storm-bolter'], replaces: ['storm-bolter'] });
+  });
+
+  it('does not claim one carried item for two groups', () => {
+    const second = pickGroup('pintle-2', 'Second pintle', limits(undefined, 1), link('q1', 'Combi-bolter', 'cb') + link('q2', 'Havoc launcher', 'hl'));
+    const { result } = build(rhino(pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks) + second), 'm');
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual(['pintle-weapon-combi-bolter']);
+    expect(groupOf(result, 'second-pintle').defaultOptionIds).toEqual([]);
+  });
+});

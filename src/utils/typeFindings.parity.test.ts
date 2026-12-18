@@ -160,7 +160,9 @@ describe('findings and type warnings against the per-group warnings (real units)
     expect(states).toBeGreaterThan(49000);
     // The states must really carry warnings, or the comparison proves nothing.
     expect(withLimitWarnings).toBeGreaterThan(states / 4);
-    expect(withChoose).toBeGreaterThan(states / 25);
+    // The floor was states / 25 until task 8.12 gave 29 required groups a default: fewer states
+    // are missing a pick (1,885 of 49,590 now, 3.8%), so the floor is states / 30.
+    expect(withChoose).toBeGreaterThan(states / 30);
   }, 120_000);
   // The 5 s default is too tight: 1,653 units x 30 states, each judged three ways.
 });

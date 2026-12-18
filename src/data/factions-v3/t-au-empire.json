@@ -6926,7 +6926,12 @@
             "name": "Hover Drone",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "hover-drone"
+            ],
+            "replaces": [
+              "hover-drone"
+            ]
           },
           {
             "id": "drones-0-2",

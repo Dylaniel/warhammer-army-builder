@@ -2639,7 +2639,8 @@
           }
         ],
         "equippedWargear": [
-          "power-klaw"
+          "power-klaw",
+          "kustom-mega-blasta"
         ],
         "wargearGroups": [
           {
@@ -2659,11 +2660,17 @@
             "name": "Kustom Mega-blasta",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "kustom-mega-blasta-kustom-mega-blasta"
+            ],
+            "replaces": [
+              "kustom-mega-blasta"
+            ]
           }
         ],
         "wargearNames": {
-          "power-klaw": "Power klaw"
+          "power-klaw": "Power klaw",
+          "kustom-mega-blasta": "Kustom mega-blasta"
         },
         "typeId": "big-mek",
         "typeName": "Big Mek"
@@ -4297,7 +4304,8 @@
         "equippedWargear": [
           "twin-dakkagun",
           "close-combat-weapon",
-          "slugga"
+          "slugga",
+          "choppa"
         ],
         "wargearGroups": [
           {
@@ -4317,13 +4325,19 @@
             "name": "Choppa",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "choppa-choppa"
+            ],
+            "replaces": [
+              "choppa"
+            ]
           }
         ],
         "wargearNames": {
           "twin-dakkagun": "Twin dakkagun",
           "close-combat-weapon": "Close combat weapon",
-          "slugga": "Slugga"
+          "slugga": "Slugga",
+          "choppa": "Choppa"
         },
         "typeId": "big-mek-on-warbike-legends",
         "typeName": "Big Mek on Warbike [Legends]"
@@ -6773,7 +6787,6 @@
         ],
         "equippedWargear": [
           "choppa",
-          "rokkit-pistol",
           "smash-hammer"
         ],
         "wargearGroups": [
@@ -6792,7 +6805,6 @@
         ],
         "wargearNames": {
           "choppa": "Choppa",
-          "rokkit-pistol": "Rokkit pistol",
           "smash-hammer": "Smash hammer"
         },
         "typeId": "boss-nob",
@@ -8053,8 +8065,7 @@
           }
         ],
         "equippedWargear": [
-          "stompy-feet",
-          "big-shoota"
+          "stompy-feet"
         ],
         "wargearGroups": [
           {
@@ -8066,8 +8077,7 @@
           }
         ],
         "wargearNames": {
-          "stompy-feet": "Stompy feet",
-          "big-shoota": "Big shoota"
+          "stompy-feet": "Stompy feet"
         },
         "typeId": "deff-dread",
         "typeName": "Deff Dread"
@@ -8317,7 +8327,6 @@
         ],
         "equippedWargear": [
           "deff-rolla",
-          "kannon",
           "twin-big-shoota"
         ],
         "wargearGroups": [
@@ -8350,7 +8359,6 @@
         ],
         "wargearNames": {
           "deff-rolla": "Deff rolla",
-          "kannon": "Kannon",
           "twin-big-shoota": "Twin big shoota"
         },
         "typeId": "deff-rolla-battle-fortress-legends",
@@ -17199,7 +17207,8 @@
         ],
         "equippedWargear": [
           "close-combat-weapon",
-          "twin-dakkagun"
+          "twin-dakkagun",
+          "choppa"
         ],
         "wargearGroups": [
           {
@@ -17214,12 +17223,18 @@
             "name": "Choppa",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "choppa-choppa"
+            ],
+            "replaces": [
+              "choppa"
+            ]
           }
         ],
         "wargearNames": {
           "close-combat-weapon": "Close combat weapon",
-          "twin-dakkagun": "Twin dakkagun"
+          "twin-dakkagun": "Twin dakkagun",
+          "choppa": "Choppa"
         },
         "typeId": "nobz-on-warbikes",
         "typeName": "Nobz on Warbikes"

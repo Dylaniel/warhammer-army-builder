@@ -2889,7 +2889,12 @@
             "name": "Pintle weapon",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "pintle-weapon-inferno-combi-bolter"
+            ],
+            "replaces": [
+              "inferno-combi-bolter"
+            ]
           }
         ],
         "wargearNames": {

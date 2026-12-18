@@ -7028,7 +7028,8 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "earthshaker-cannon"
+          "earthshaker-cannon",
+          "heavy-bolter"
         ],
         "wargearGroups": [
           {
@@ -7043,12 +7044,18 @@
             "name": "Heavy Bolter",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "earthshaker-cannon": "Earthshaker cannon"
+          "earthshaker-cannon": "Earthshaker cannon",
+          "heavy-bolter": "Heavy bolter"
         },
         "typeId": "basilisk",
         "typeName": "Basilisk"
@@ -9724,7 +9731,8 @@
           }
         ],
         "equippedWargear": [
-          "chainsword"
+          "chainsword",
+          "laspistol"
         ],
         "wargearGroups": [
           {
@@ -9744,11 +9752,17 @@
             "name": "Laspistol",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "laspistol-laspistol"
+            ],
+            "replaces": [
+              "laspistol"
+            ]
           }
         ],
         "wargearNames": {
-          "chainsword": "Chainsword"
+          "chainsword": "Chainsword",
+          "laspistol": "Laspistol"
         },
         "typeId": "cadian-veteran-guardsman",
         "typeName": "Cadian Veteran Guardsman"
@@ -16915,7 +16929,8 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "deathstrike-missile"
+          "deathstrike-missile",
+          "heavy-bolter"
         ],
         "wargearGroups": [
           {
@@ -16930,12 +16945,18 @@
             "name": "Heavy Bolter",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "deathstrike-missile": "Deathstrike Missile"
+          "deathstrike-missile": "Deathstrike Missile",
+          "heavy-bolter": "Heavy bolter"
         },
         "typeId": "deathstrike",
         "typeName": "Deathstrike"
@@ -20622,7 +20643,8 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "griffon-heavy-mortar"
+          "griffon-heavy-mortar",
+          "heavy-bolter"
         ],
         "wargearGroups": [
           {
@@ -20630,7 +20652,12 @@
             "name": "Heavy Bolter",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
           },
           {
             "id": "pintle-mount",
@@ -20642,7 +20669,8 @@
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "griffon-heavy-mortar": "Griffon heavy mortar"
+          "griffon-heavy-mortar": "Griffon heavy mortar",
+          "heavy-bolter": "Heavy bolter"
         },
         "typeId": "griffon-mortar-carrier-legends",
         "typeName": "Griffon Mortar Carrier [Legends]"
@@ -22459,7 +22487,8 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "hydra-autocannon"
+          "hydra-autocannon",
+          "heavy-bolter"
         ],
         "wargearGroups": [
           {
@@ -22474,12 +22503,18 @@
             "name": "Heavy Bolter",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "hydra-autocannon": "Hydra autocannon"
+          "hydra-autocannon": "Hydra autocannon",
+          "heavy-bolter": "Heavy bolter"
         },
         "typeId": "hydra",
         "typeName": "Hydra"
@@ -35594,7 +35629,8 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "storm-eagle-rockets"
+          "storm-eagle-rockets",
+          "heavy-bolter"
         ],
         "wargearGroups": [
           {
@@ -35609,12 +35645,18 @@
             "name": "Heavy Bolter",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "storm-eagle-rockets": "Storm eagle rockets"
+          "storm-eagle-rockets": "Storm eagle rockets",
+          "heavy-bolter": "Heavy bolter"
         },
         "typeId": "manticore",
         "typeName": "Manticore"
@@ -43328,7 +43370,9 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "heavy-stubber"
+          "heavy-stubber",
+          "twin-battle-cannon",
+          "castigator-gatling-cannon"
         ],
         "wargearGroups": [
           {
@@ -43336,14 +43380,24 @@
             "name": "Twin Battle Cannon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "twin-battle-cannon-twin-battle-cannon"
+            ],
+            "replaces": [
+              "twin-battle-cannon"
+            ]
           },
           {
             "id": "castigator-gatling-cannon",
             "name": "Castigator Gatling Cannon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "castigator-gatling-cannon-castigator-gatling-cannon"
+            ],
+            "replaces": [
+              "castigator-gatling-cannon"
+            ]
           },
           {
             "id": "sponsons",
@@ -43362,7 +43416,9 @@
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "heavy-stubber": "Heavy stubber"
+          "heavy-stubber": "Heavy stubber",
+          "twin-battle-cannon": "Twin battle cannon",
+          "castigator-gatling-cannon": "Castigator gatling cannon"
         },
         "typeId": "rogal-dorn-battle-tank",
         "typeName": "Rogal Dorn Battle Tank"
@@ -44015,7 +44071,9 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "heavy-stubber"
+          "heavy-stubber",
+          "castigator-gatling-cannon",
+          "twin-battle-cannon"
         ],
         "wargearGroups": [
           {
@@ -44023,7 +44081,12 @@
             "name": "Castigator Gatling Cannon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "castigator-gatling-cannon-castigator-gatling-cannon"
+            ],
+            "replaces": [
+              "castigator-gatling-cannon"
+            ]
           },
           {
             "id": "hull-weapons",
@@ -44044,12 +44107,19 @@
             "name": "Twin Battle Cannon",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "twin-battle-cannon-twin-battle-cannon"
+            ],
+            "replaces": [
+              "twin-battle-cannon"
+            ]
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "heavy-stubber": "Heavy stubber"
+          "heavy-stubber": "Heavy stubber",
+          "castigator-gatling-cannon": "Castigator gatling cannon",
+          "twin-battle-cannon": "Twin battle cannon"
         },
         "typeId": "rogal-dorn-commander",
         "typeName": "Rogal Dorn Commander"
@@ -54071,7 +54141,8 @@
         ],
         "equippedWargear": [
           "armoured-tracks",
-          "wyvern-quad-stormshard-mortar"
+          "wyvern-quad-stormshard-mortar",
+          "heavy-bolter"
         ],
         "wargearGroups": [
           {
@@ -54086,12 +54157,18 @@
             "name": "Heavy Bolter",
             "min": 1,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "heavy-bolter-heavy-bolter"
+            ],
+            "replaces": [
+              "heavy-bolter"
+            ]
           }
         ],
         "wargearNames": {
           "armoured-tracks": "Armoured tracks",
-          "wyvern-quad-stormshard-mortar": "Wyvern quad stormshard mortar"
+          "wyvern-quad-stormshard-mortar": "Wyvern quad stormshard mortar",
+          "heavy-bolter": "Heavy bolter"
         },
         "typeId": "wyvern",
         "typeName": "Wyvern"

@@ -13,6 +13,7 @@ import {
   attr,
   listOf,
   mergeBounds,
+  newDiagnostics,
   profilesOf,
   resolve,
   selectionBounds,
@@ -410,12 +411,16 @@ export const buildWargear = (
     return ids;
   };
   const refs = wargearGroupsOf(index, modelNode);
+  /** The choice group each ref became, by index into `refs` (an entry inside one may be carried by its default, see addMandatoryLinks). */
+  const emittedRefs = new Map<number, WargearChoiceGroup>();
   /** Names of options that defaultAmount selects by default, per ref: they join the loadout. */
   /** The nested-choice note for an option, or '' when it has none. */
   const nestedNote = (entry: XmlNode, label: string): string => {
     const nested = nestedChoiceGroupNames(index, entry);
     return nested.length > 0 ? context + ' / ' + label + ' -> ' + nested.join(', ') : '';
   };
+  /** Per ref: the choice change A made the group's default by its name; it joins the loadout like any default. */
+  const nameDefaults = new Map<number, string>();
   const amountDefaults = new Map<number, string[]>();
   const noteAmountDefault = (g: number, name: string): void => {
     const list = amountDefaults.get(g) || [];
@@ -649,6 +654,7 @@ export const buildWargear = (
         diagnostics.defaultConflicts.push(context + ' / ' + groupName);
       }
     }
+    let unusableAt = -1;
     if (defaultId !== undefined) {
       const defaultName = defaultEntryName(index, group);
       if (choiceGroup.defaultOptionIds.length === 0 && defaultName !== undefined) {
@@ -670,7 +676,26 @@ export const buildWargear = (
         // "none" is BSData's own spelling of "nothing selected by default": not a fault.
         if (defaultId !== 'none') {
           diagnostics.unusableDefaults.push(context + ' / ' + groupName + (defaultName === undefined ? ' (dangling)' : ' (foreign: ' + defaultName + ')'));
+          unusableAt = diagnostics.unusableDefaults.length - 1;
         }
+      }
+    }
+    // Task 8.12, change A. A required group (min >= 1) that still has no default takes the
+    // one choice named like the group (Cadian veteran's "Laspistol" group: Bolt pistol,
+    // Laspistol, Plasma pistol, no default id). 211 of the 212 groups that already have both a
+    // default and such a choice agree. Two choices with the group's name, or none, gives no
+    // default; "none" is BSData saying nothing is selected by default, so it is left alone.
+    let nameDefault: string | undefined;
+    if (min >= 1 && choiceGroup.defaultOptionIds.length === 0 && defaultId !== 'none') {
+      const wantedName = slug(groupName);
+      const named: number[] = [];
+      for (let i = 0; i < choices.length; i += 1) if (slug(choices[i].name) === wantedName) named.push(i);
+      if (named.length === 1) {
+        choiceGroup.defaultOptionIds.push(ids[named[0]]);
+        nameDefault = choices[named[0]].name;
+        nameDefaults.set(g, nameDefault);
+        diagnostics.defaultsMatchedByGroupName += 1;
+        if (unusableAt !== -1) diagnostics.unusableDefaults[unusableAt] += ' -> default by group name: ' + nameDefault;
       }
     }
     // The equipped items this group's default stands in for, also in a group with a single
@@ -683,17 +708,33 @@ export const buildWargear = (
         if (defaultName !== undefined && idHit) replaced.push(slug(defaultName));
       }
       for (let i = 0; i < amountNames.length; i += 1) if (replaced.indexOf(slug(amountNames[i])) === -1) replaced.push(slug(amountNames[i]));
+      if (nameDefault !== undefined && replaced.indexOf(slug(nameDefault)) === -1) replaced.push(slug(nameDefault));
       if (replaced.length > 0) choiceGroup.replaces = replaced;
     }
     applyPerModels(choiceGroup, perModelsOf([group]), groupName);
     groups.push(choiceGroup);
+    emittedRefs.set(g, choiceGroup);
     const groupNodes = refs[g].via === undefined ? [group] : [refs[g].via as XmlNode, group];
     sources.groups[choiceGroup.id] = { nodes: groupNodes, refIds: idsOf(groupNodes), addition: false };
     for (let i = 0; i < choices.length; i += 1) if (choices[i].nested !== '') diagnostics.nestedChoiceOptions.push(choices[i].nested);
   }
 
   // --- default loadout ---------------------------------------------------
-  const addMandatoryLinks = (holder: XmlNode): void => {
+  /**
+   * Mandatory links (min >= 1) of a holder are carried gear. `ref` is given for a group's own
+   * links (task 8.12, change C), which are not carried when
+   *  - an unconditional modifier sets the link's min to 0 (Space Wolves Pack Leader "Pistols":
+   *    Bolt pistol min 1, cancelled by a `set 0`), so BSData means it is optional; or
+   *  - the group became a choice group of this model that has a default (after the id, name,
+   *    defaultAmount and group-name defaults): the group carries the slot, its default is what is
+   *    carried, and listing the link as fixed gear too shows it twice (Chaos Lord on Steed "Bolt
+   *    pistol" group: Plasma pistol min 1, default Bolt pistol).
+   * It stays carried when the group did not become a choice group (one entry, no counter), and
+   * when the group has no default and the min is real: nothing else in the data says the model
+   * has the item (Gladiator Valiant Multi-melta, Tankbustas Boss Nob Rokkit pistol). An option's
+   * own min as a default is a separate decision (8.12 change B), so those two pairs stay for now.
+   */
+  const addMandatoryLinks = (holder: XmlNode, ref?: number): void => {
     const links = listOf(holder, 'entryLinks', 'entryLink');
     for (let i = 0; i < links.length; i += 1) {
       const link = links[i];
@@ -707,6 +748,16 @@ export const buildWargear = (
       const own = selectionBounds(link);
       const min = own.min !== undefined ? own.min : selectionBounds(target).min;
       if (min === undefined || min < 1) continue;
+      if (ref !== undefined) {
+        const nodes = entryNodesOf(index, link);
+        const cancelled = bakeStaticBounds(nodes, entryBoundsOf(index, link), newDiagnostics(), name).bounds.min;
+        const emitted = emittedRefs.get(ref);
+        const cancelledMin = cancelled === undefined || cancelled < 1;
+        if (cancelledMin || (emitted !== undefined && emitted.defaultOptionIds.length > 0)) {
+          diagnostics.groupLinksNotCarried.push(context + ' / ' + (attr(holder, 'name') || '?') + ' / ' + name + (cancelledMin ? ' (min cancelled)' : ' (group has a default)'));
+          continue;
+        }
+      }
       add(name);
     }
   };
@@ -752,12 +803,43 @@ export const buildWargear = (
     } else {
       // A group with its own max is a pick-one choice: only its links that are
       // required outright count as loadout.
-      addMandatoryLinks(refs[g].node);
+      addMandatoryLinks(refs[g].node, g);
     }
     const defaultName = defaultEntryName(index, refs[g].node);
     if (defaultName !== undefined) add(defaultName);
+    const byName = nameDefaults.get(g);
+    if (byName !== undefined) add(byName);
     const byAmount = amountDefaults.get(g);
     if (byAmount !== undefined) for (let i = 0; i < byAmount.length; i += 1) add(byAmount[i]);
+  }
+
+  // Task 8.12, change D. An optional group (min 0) with no default that offers an item the model
+  // also carries, by name, is that item's own slot: the carried item becomes its default and the
+  // group's `replaces`, so the screen shows it once, as a pick that can be given up or (in a pick-one
+  // group) swapped. Chaos Rhino "Pintle weapon" (Combi-bolter | Combi-weapon, with a carried Combi-bolter),
+  // Repressor [Legends] "Storm bolter", Ethereal "Hover Drone" (BSData's own default). Dropping the
+  // option instead would lose the swap and let the model take the item on top of the carried one.
+  // Only a group that takes at most one pick: one carried item then fills it exactly. A bigger
+  // group says nothing about how many copies are carried (Gladiator Valiant "Pintle Mount Option",
+  // 0 to 3 with Multi-melta min 2, waits for change B).
+  // A group with a default is left alone: its other options are alternatives to that default, and an
+  // item carried in another slot stays a real second copy (Venom "Weapon Option").
+  const replacedSoFar = new Set<string>();
+  for (let g = 0; g < groups.length; g += 1) for (const id of groups[g].replaces ?? []) replacedSoFar.add(id);
+  for (let g = 0; g < groups.length; g += 1) {
+    const choiceGroup = groups[g];
+    if (choiceGroup.min !== 0 || choiceGroup.defaultOptionIds.length > 0 || choiceGroup.max !== 1 || choiceGroup.perModels !== undefined) continue;
+    const carried = options.filter((o) => {
+      if (o.groupId !== choiceGroup.id) return false;
+      const id = slug(o.name === undefined ? o.description : o.name);
+      return equipped.indexOf(id) !== -1 && !replacedSoFar.has(id);
+    });
+    if (carried.length !== 1) continue;
+    const itemId = slug(carried[0].name === undefined ? carried[0].description : carried[0].name);
+    choiceGroup.defaultOptionIds.push(carried[0].id);
+    choiceGroup.replaces = [itemId];
+    replacedSoFar.add(itemId);
+    diagnostics.carriedItemDefaults.push(context + ' / ' + choiceGroup.name + ' / ' + (carried[0].name === undefined ? carried[0].description : carried[0].name));
   }
 
   // Per-N limits on entries that are part of the loadout rather than options have
