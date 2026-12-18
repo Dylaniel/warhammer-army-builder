@@ -60,6 +60,7 @@
 | 8.40 Swap models in a fixed-size unit | no merge: absorbed by 8.00, 2026-12-17 | Not built on its own: 8.00's design makes every item change a move between loadout groups, which is this swap. Its cases are 8.03 tests and 8.04 QA checks. |
 | 8.50 Doc-check script for `orchestrator-doc-sync` | `b93d964` | Review APPROVE (Hydrogen, high; 2 low edge-case findings on `globToRegex` and `./` basename fallback, accepted); QA not required; CI green on `95678c8`. |
 | 9.01 Army source field | `b022345` | Review APPROVE (Hydrogen, high; 3 doc-sync lows deferred to post-9.02 doc-sync); QA Pass 1 PASS (Hydrogen, headless Chrome CDP: 66/66 + 6/6 checks across create/edit/clear, reload, export/import v3–v5 & legacy, migration, read-only, cross-tab, XSS, 390×844 overflow); CI green on `d5ca4a4`. |
+| 9.31 Keep the BSData snapshot safe | `751b378` | Review APPROVE (Hydrogen, high; 1 low 76-char commit-summary note accepted); QA Pass 1 PASS (Hydrogen, script/CLI: 19/19 temp-dir checks incl. junctions, read-only `.git` pack swaps, local bare repo clones, `EACCES`/`EPERM` recovery, and `repro-check` 35/35 identical); CI green on `e9aa3e3`. |
 
 ---
 
@@ -496,3 +497,9 @@
   - Checks: review APPROVE (Hydrogen, high; 3 doc-sync lows deferred to post-9.02 doc-sync); `npm test` (44 files / 1,006 passed), `import-roundtrip.ts` (1,653 units / 0 failures); browser QA Pass 1 PASS (Hydrogen, headless Chrome CDP, 0 defects in scope).
   - Follow-ups: `FactionSelects.tsx` disabled `#detachment` `<select>` lacks `min-w-0` (8px inner row overflow at 390×844 in `NewArmyModal`), routed to `9.14`.
   - Docs: deferred to `9.00` doc-sync after `9.02` merges.
+
+- [x] **9.31 Keep the BSData snapshot safe** *(merged 2026-12-17)*
+  - Refactored `scripts/fetch-data.js` to export `fetchData` and `hasBsdataFiles` (CLI behind `if (require.main === module)`), refuse symlink/junction `targetDir`, clone via `execFileSync` into a sibling `.raw-data-fetch-*` directory, verify `.cat`/`.gst` files exist before swapping via `.raw-data-old-*` (restoring backup on rename failure and warning rather than failing if backup cleanup hits locked files), and preserve existing `targetDir` untouched on any clone failure.
+  - Added 7 temp-dir tests in `scripts/fetch-data.test.ts` (including a real local `git init` clone and Windows junction refusal) and recorded the pinned `raw-data/` commit (`52914f259d4e509379fc653e3b13d2e38edb102e` / `52914f2`, 2026-06-24, `"Fixes #7405"`) in `scripts/README.md`.
+  - Checks: review APPROVE (Hydrogen, high; 1 low commit-length note accepted); QA Pass 1 PASS (Hydrogen, 19/19 adversarial temp-dir checks + `repro-check.mjs` 35/35 identical and 7 known validate errors); CI green on `e9aa3e3`.
+  - Docs: `scripts/README.md` updated on the branch; verified via `doc-check.mjs` after merge.

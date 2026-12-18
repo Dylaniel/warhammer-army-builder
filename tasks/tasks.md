@@ -133,8 +133,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
   - 10th edition rules (`.agents/TABLETOP_RULES.md`). The logic goes in `src/utils/`, with tests.
 - [ ] **9.30 10th edition data check-up** *(was 6.27; Parking Lot)*
   - Confirm our data matches the final 10th edition (the last points and datasheet changes before 11th), and list what differs. Fixes become their own tasks.
-- [ ] **9.31 Keep the BSData snapshot safe** *(script; implementer and review)*
-  - `raw-data/` is a 2026-06-24 snapshot (see "Waiting on the owner", BSData backup). Record its commit in the parser docs, and make `scripts/fetch-data.js` refuse to delete `raw-data/` unless the new clone succeeded first.
 - [ ] **9.32 The data audit** *(read-only, with the `data-audit` scripts)*
   - Known oddities (pre-existing; the Sister Superior one moved to 8.11):
     - Grot Tanks [Legends] `grot-tank-w-additional-weapon` has `maxQuantity` 1 where BSData allows 2.
