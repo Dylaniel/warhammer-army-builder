@@ -41,10 +41,12 @@ export default function ImportAllArmiesPanel(props: Props) {
   const [lastImport, setLastImport] = useState<{ count: number; minCount: number } | null>(null);
   const [importing, setImporting] = useState(false);
   const refs = useRef({ importing: false, mounted: true, count: armyCount, canCreate });
-  refs.current = { ...refs.current, count: armyCount, canCreate };
+  refs.current.count = armyCount;
+  refs.current.canCreate = canCreate;
   useEffect(() => {
-    refs.current.mounted = true;
-    return () => void (refs.current.mounted = false);
+    const current = refs.current;
+    current.mounted = true;
+    return () => void (current.mounted = false);
   }, []);
   useEffect(() => {
     if (canCreate) return;
@@ -64,31 +66,33 @@ export default function ImportAllArmiesPanel(props: Props) {
   };
 
   const handleImport = async () => {
-    const r = refs.current;
-    if (r.importing || !r.canCreate) return;
-    const preError = getArmiesImportLimitError(r.count, 1);
+    if (refs.current.importing || !refs.current.canCreate) return;
+    const preError = getArmiesImportLimitError(refs.current.count, 1);
     if (preError !== null) return setError(preError);
-    r.importing = true;
+    refs.current.importing = true;
     setImporting(true);
     setError(null);
     setLastImport(null);
     try {
       const result = await importAllArmies(text);
-      if (!r.mounted) return;
+      if (!refs.current.mounted) return;
       if (!result.ok) return setError(result.error);
-      if (!r.canCreate) return setError(READ_ONLY_REASON);
-      const postError = getArmiesImportLimitError(r.count, result.armies.length);
+      if (!refs.current.canCreate) return setError(READ_ONLY_REASON);
+      const postError = getArmiesImportLimitError(refs.current.count, result.armies.length);
       if (postError !== null) return setError(postError);
       if (result.warning) window.alert(result.warning);
       onImported(result.armies);
-      setLastImport({ count: result.armies.length, minCount: r.count + result.armies.length });
+      setLastImport({
+        count: result.armies.length,
+        minCount: refs.current.count + result.armies.length,
+      });
       setText('');
       setShowImport(false);
     } catch {
-      if (r.mounted) setError('Import failed. Please check the JSON and try again.');
+      if (refs.current.mounted) setError('Import failed. Please check the JSON and try again.');
     } finally {
-      r.importing = false;
-      if (r.mounted) setImporting(false);
+      refs.current.importing = false;
+      if (refs.current.mounted) setImporting(false);
     }
   };
 
