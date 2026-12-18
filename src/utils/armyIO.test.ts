@@ -1,7 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import type { Army, ModelGroup, Unit } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
-import { MAX_IMPORT_JSON_LENGTH, parseAndValidateArmyJson, serializeArmy } from './armyIO';
+import {
+  ARMIES_FILE_FORMAT,
+  ARMY_FILE_FORMAT,
+  MAX_IMPORT_JSON_LENGTH,
+  parseAndValidateArmiesJson,
+  parseAndValidateArmyJson,
+  serializeAllArmies,
+  serializeArmy,
+} from './armyIO';
 import { buildRosterIndex, hydrateUnit, toStoredArmy } from './storedArmyHydration';
 
 const stats = {
@@ -997,5 +1005,209 @@ describe('army source in export and import (task 9.01)', () => {
     const stripId = (json: string): string =>
       JSON.stringify({ ...JSON.parse(json), id: 'same' }, null, 2);
     expect(stripId(reExported)).toBe(stripId(first));
+  });
+});
+
+describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
+  const refArmyEntry = (extra: Record<string, unknown> = {}): Record<string, unknown> => {
+    const file = referenceFile({ schemaVersion: 4, ...extra });
+    delete file.format;
+    delete file.schemaVersion;
+    return file;
+  };
+
+  const armiesEnvelope = (
+    armies: unknown[] = [refArmyEntry()],
+    extra: Record<string, unknown> = {}
+  ): Record<string, unknown> => ({
+    format: ARMIES_FILE_FORMAT,
+    schemaVersion: 4,
+    armies,
+    ...extra,
+  });
+
+  it('serializeAllArmies writes openforge-armies header, schemaVersion 4, known fields, source and empty list', () => {
+    expect(JSON.parse(serializeAllArmies([]))).toEqual({
+      format: ARMIES_FILE_FORMAT,
+      schemaVersion: 4,
+      armies: [],
+    });
+
+    const first = makeArmy({
+      id: 'a1',
+      armyName: 'First',
+      source: '  GT Heat 1  ',
+      battleline: [
+        squad('squad-1-1', {
+          datasheetId: 'squad-1',
+          roster: 'Orks',
+          wargear: { boss: { 'weapon-fist': 1 } },
+        }),
+      ],
+    });
+    const dirty = {
+      ...first,
+      extraUnknownField: 'drop-me',
+      format: 'clobber-attempt',
+      schemaVersion: 99,
+    } as Army;
+    const second = makeArmy({ id: 'a2', armyName: 'Second', source: '   ' });
+
+    const text = serializeAllArmies([dirty, second]);
+    const parsed = JSON.parse(text);
+    expect(parsed.format).toBe('openforge-armies');
+    expect(parsed.schemaVersion).toBe(4);
+    expect(parsed.armies).toHaveLength(2);
+    expect(parsed.armies[0].source).toBe('GT Heat 1');
+    expect(parsed.armies[0].battleline[0].wargear).toEqual({ boss: { 'weapon-fist': 1 } });
+    expect('extraUnknownField' in parsed.armies[0]).toBe(false);
+    expect('format' in parsed.armies[0]).toBe(false);
+    expect('schemaVersion' in parsed.armies[0]).toBe(false);
+    expect('source' in parsed.armies[1]).toBe(false);
+  });
+
+  it('round-trips serialized armies with fresh ids', () => {
+    const a1 = makeArmy({
+      id: 'orig-1',
+      armyName: 'Orks One',
+      source: 'Bob',
+      battleline: [
+        squad('s-1', {
+          datasheetId: 'squad-1',
+          roster: 'Orks',
+          wargear: { boss: { 'weapon-fist': 1 } },
+        }),
+      ],
+    });
+    const a2 = makeArmy({
+      id: 'orig-2',
+      armyName: 'Marines Two',
+      faction: 'Space Marines',
+      subFaction: 'Blood Angels',
+    });
+    const json = serializeAllArmies([a1, a2]);
+    const result = parseAndValidateArmiesJson(json);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.warning).toBeUndefined();
+    expect(result.armies).toHaveLength(2);
+    expect(result.armies[0].id).not.toBe('orig-1');
+    expect(result.armies[1].id).not.toBe('orig-2');
+    expect(result.armies[0].id).not.toBe(result.armies[1].id);
+    expect(result.armies[0].source).toBe('Bob');
+    expect(result.armies[0].battleline[0].wargear).toEqual({ boss: { 'weapon-fist': 1 } });
+    expect(result.armies[1].subFaction).toBe('Blood Angels');
+  });
+
+  it('rejects empty, invalid JSON, non-object root, oversize, empty armies, and > MAX_ARMIES', () => {
+    expect(parseAndValidateArmiesJson('   ').ok).toBe(false);
+    expect(parseAndValidateArmiesJson('{').ok).toBe(false);
+    expect(parseAndValidateArmiesJson('[]').ok).toBe(false);
+
+    const tooLong = 'x'.repeat(MAX_IMPORT_JSON_LENGTH + 1);
+    const over = parseAndValidateArmiesJson(tooLong);
+    expect(over.ok).toBe(false);
+    if (!over.ok) {
+      expect(over.error).toContain('too large');
+      expect(over.error).not.toContain('not valid JSON');
+    }
+
+    const emptyArmies = parseAndValidateArmiesJson(JSON.stringify(armiesEnvelope([])));
+    expect(emptyArmies.ok).toBe(false);
+    if (!emptyArmies.ok) expect(emptyArmies.error).toContain('no armies to import');
+
+    const elevenMalformed = Array.from({ length: 11 }, () => null);
+    const tooMany = parseAndValidateArmiesJson(JSON.stringify(armiesEnvelope(elevenMalformed)));
+    expect(tooMany.ok).toBe(false);
+    if (!tooMany.ok) {
+      expect(tooMany.error).toContain('11 armies');
+      expect(tooMany.error).toContain('10-army limit');
+    }
+  });
+
+  it('refuses newer or invalid schemaVersion and gives clear cross-format errors', () => {
+    const newer = parseAndValidateArmiesJson(
+      JSON.stringify(armiesEnvelope(undefined, { schemaVersion: 5 }))
+    );
+    expect(newer.ok).toBe(false);
+    if (!newer.ok) expect(newer.error).toContain('made by a newer version of OpenForge');
+
+    for (const schemaVersion of [0, -1, 1.5, '4', null]) {
+      const bad = parseAndValidateArmiesJson(
+        JSON.stringify(armiesEnvelope(undefined, { schemaVersion }))
+      );
+      expect(bad.ok).toBe(false);
+    }
+
+    const singleInAll = parseAndValidateArmiesJson(serializeArmy(makeArmy()));
+    expect(singleInAll.ok).toBe(false);
+    if (!singleInAll.ok) {
+      expect(singleInAll.error).toContain(ARMY_FILE_FORMAT);
+      expect(singleInAll.error).toContain('Create Army');
+    }
+
+    const allInSingle = parseAndValidateArmyJson(serializeAllArmies([makeArmy()]));
+    expect(allInSingle.ok).toBe(false);
+    if (!allInSingle.ok) {
+      expect(allInSingle.error).toContain(`isn't "${ARMY_FILE_FORMAT}"`);
+      expect(allInSingle.error).toContain('Profile -> Import All Armies');
+    }
+  });
+
+  it('prefixes per-army errors and warnings with Army #N ("<clipped name>")', () => {
+    const longName = 'A'.repeat(50);
+    const badPoints = parseAndValidateArmiesJson(
+      JSON.stringify(
+        armiesEnvelope([refArmyEntry(), refArmyEntry({ armyName: longName, points: 4001 })])
+      )
+    );
+    expect(badPoints.ok).toBe(false);
+    if (!badPoints.ok) {
+      expect(badPoints.error).toContain(`Army #2 ("${'A'.repeat(40)}…")`);
+      expect(badPoints.error).toContain('4,000-point limit');
+    }
+
+    const nonObject = parseAndValidateArmiesJson(
+      JSON.stringify(armiesEnvelope([refArmyEntry(), 'bad']))
+    );
+    expect(nonObject.ok).toBe(false);
+    if (!nonObject.ok) expect(nonObject.error).toContain('Army #2:');
+
+    const warned = parseAndValidateArmiesJson(
+      JSON.stringify(
+        armiesEnvelope([
+          refArmyEntry({ armyName: 'Neg Army', points: -5 }),
+          refArmyEntry({
+            armyName: 'Dropped Unit Army',
+            battleline: [referenceUnit(), { bad: true }],
+          }),
+        ])
+      )
+    );
+    expect(warned.ok).toBe(true);
+    if (warned.ok) {
+      expect(warned.armies[0].points).toBe(0);
+      expect(warned.armies[1].battleline).toHaveLength(1);
+      expect(warned.warning).toContain('Army #1 ("Neg Army")');
+      expect(warned.warning).toContain('imported with 0 points');
+      expect(warned.warning).toContain('Army #2 ("Dropped Unit Army")');
+      expect(warned.warning).toContain('malformed unit');
+    }
+  });
+
+  it('warns on unknown envelope/army keys and handles hostile __proto__ without polluting Object.prototype', () => {
+    const raw =
+      `{"format":"${ARMIES_FILE_FORMAT}","schemaVersion":4,"extraEnvelope":true,"__proto__":{"polluted":1},` +
+      `"armies":[{"armyName":"Safe","faction":"Orks","detachment":"W","points":1000,"extraArmy":1,"__proto__":{"polluted":2},` +
+      `"battleline":[{"instanceId":"u","datasheetId":"d","roster":"Orks","name":"U","__proto__":{"polluted":3}}]}]}`;
+    const result = parseAndValidateArmiesJson(raw);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.warning).toContain('extraEnvelope');
+      expect(result.warning).toContain('Army #1 ("Safe")');
+      expect(result.warning).toContain('extraArmy');
+      expect(Object.getPrototypeOf(result.armies[0])).toBe(Object.prototype);
+    }
   });
 });

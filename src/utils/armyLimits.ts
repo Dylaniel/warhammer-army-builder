@@ -20,6 +20,41 @@ export const ARMY_LIMIT_MESSAGE = `Army limit reached (${MAX_ARMIES}). Delete an
 /** Whether the list already holds `MAX_ARMIES` armies, so nothing more may be added. */
 export const isArmyListFull = (armyCount: number): boolean => armyCount >= MAX_ARMIES;
 
+/**
+ * Reason `incomingCount` armies cannot be added to a list currently holding `currentCount`
+ * armies, or `null` when they fit within `MAX_ARMIES`.
+ */
+export const getArmiesImportLimitError = (
+  currentCount: number,
+  incomingCount: number
+): string | null => {
+  if (incomingCount > MAX_ARMIES) {
+    return `This file contains ${incomingCount} armies, above the ${MAX_ARMIES}-army limit.`;
+  }
+  if (currentCount >= MAX_ARMIES) {
+    return ARMY_LIMIT_MESSAGE;
+  }
+  if (currentCount + incomingCount > MAX_ARMIES) {
+    const remaining = MAX_ARMIES - currentCount;
+    return `Cannot import ${incomingCount} armies: you already have ${currentCount} of ${MAX_ARMIES} armies saved (${remaining} ${remaining === 1 ? 'slot' : 'slots'} remaining).`;
+  }
+  return null;
+};
+
+/**
+ * Appends `incoming` armies to `prevArmies` when non-empty and within `MAX_ARMIES`; otherwise
+ * returns `prevArmies` unchanged.
+ */
+export const appendImportedArmies = (
+  prevArmies: readonly Army[],
+  incoming: readonly Army[]
+): Army[] => {
+  if (incoming.length === 0 || prevArmies.length + incoming.length > MAX_ARMIES) {
+    return prevArmies as Army[];
+  }
+  return [...prevArmies, ...incoming];
+};
+
 /** Every unit in an army, across the five categories. */
 export const getArmyUnits = (army: Army): Unit[] => [
   ...(army.characters || []),

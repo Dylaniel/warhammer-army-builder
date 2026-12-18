@@ -24,3 +24,15 @@ export const toArmyFileName = (armyName: string): string => {
   if (!base || WINDOWS_RESERVED.test(base)) return FALLBACK_FILE_NAME;
   return `${base}.json`;
 };
+
+/**
+ * Download filename for an all-armies export (`openforge-armies-YYYY-MM-DD.json`),
+ * formatted consistently from UTC calendar components so a given `Date` is deterministic.
+ */
+export const toAllArmiesFileName = (now: Date = new Date()): string => {
+  const date = Number.isNaN(now.getTime()) ? new Date() : now;
+  const year = String(date.getUTCFullYear()).padStart(4, '0');
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  return `openforge-armies-${year}-${month}-${day}.json`;
+};
