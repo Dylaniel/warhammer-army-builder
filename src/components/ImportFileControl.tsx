@@ -11,6 +11,10 @@ interface ImportFileControlProps {
   onError: (message: string) => void;
   /** True while an import runs: the picker is locked so the text can't change underneath it. */
   disabled?: boolean;
+  /** Input element id (paired with the label's `htmlFor`). */
+  id?: string;
+  /** Label text displayed above the file input. */
+  label?: string;
 }
 
 /** File picker for army JSON (Task 6.17). Feeds the same paste box as manual input. */
@@ -18,6 +22,8 @@ export default function ImportFileControl({
   onText,
   onError,
   disabled = false,
+  id = 'importJsonFile',
+  label = 'Or choose an exported .json file',
 }: ImportFileControlProps) {
   // Latest-request counter: ignores stale reads and anything after unmount.
   const requestId = useRef(0);
@@ -65,12 +71,12 @@ export default function ImportFileControl({
     <div>
       <label
         className="block text-sm font-medium mb-1 dark:text-gray-300 text-gray-700"
-        htmlFor="importJsonFile"
+        htmlFor={id}
       >
-        Or choose an exported .json file
+        {label}
       </label>
       <input
-        id="importJsonFile"
+        id={id}
         type="file"
         accept=".json,application/json"
         onChange={handleChange}

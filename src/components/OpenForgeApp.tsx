@@ -24,6 +24,8 @@ import {
   trackerAfterLoad,
 } from '../utils/saveOutcome';
 import { guardArmiesSetter } from '../utils/readOnlyList';
+import { withNewArmyId } from '../utils/armyId';
+import { appendImportedArmies } from '../utils/armyLimits';
 import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
 
@@ -197,6 +199,10 @@ export default function OpenForgeApp() {
     setArmiesGuarded([]);
   };
 
+  const handleImportArmies = (imported: Army[]) => {
+    setArmiesGuarded((prev) => appendImportedArmies(prev, imported.map(withNewArmyId)));
+  };
+
   const handleDeleteOldCopy = () => {
     if (readOnlyRef.current) return;
     const storage = typeof window === 'undefined' ? null : getBrowserStorage(window);
@@ -262,6 +268,7 @@ export default function OpenForgeApp() {
             oldCopyRemovals={oldCopyRemovals}
             oldCopyError={oldCopyError}
             onClearOldCopyError={() => setOldCopyError(null)}
+            onImportArmies={handleImportArmies}
           />
         );
       default:
@@ -293,43 +300,23 @@ export default function OpenForgeApp() {
         {/* Spacer Banner - Row 1: Fixed height */}
         <div
           className="bg-yellow-500 text-gray-900 flex items-center justify-center"
-          style={{
-            gridArea: 'banner',
-          }}
+          style={{ gridArea: 'banner' }}
         ></div>
 
         {/* App Bar - Row 2: Fixed height */}
-        <div
-          style={{
-            gridArea: 'header',
-            height: '40px',
-          }}
-        >
+        <div style={{ gridArea: 'header', height: '40px' }}>
           <Header />
         </div>
 
         {/* Main Content Area - Row 3: Fixed height, scrollable */}
-        <div
-          style={{
-            gridArea: 'content',
-            position: 'relative',
-            minHeight: 0,
-            zIndex: 1,
-          }}
-        >
+        <div style={{ gridArea: 'content', position: 'relative', minHeight: 0, zIndex: 1 }}>
           <main className="no-scrollbar overflow-y-auto absolute inset-0 h-full w-full z-[1]">
             {renderActiveTab()}
           </main>
         </div>
 
         {/* Bottom Navigation - Row 4: Fixed height, anchored to bottom */}
-        <div
-          style={{
-            gridArea: 'navigation',
-            height: '64px',
-            zIndex: 2,
-          }}
-        >
+        <div style={{ gridArea: 'navigation', height: '64px', zIndex: 2 }}>
           <BottomNavigation activeTab={activeTab} onTabChange={setActiveTab} />
         </div>
       </div>

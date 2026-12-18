@@ -4,6 +4,8 @@ import BackupsSection from './BackupsSection';
 import { Army } from '../types/army';
 import { getBrowserStorage } from '../utils/browserStorage';
 import { deleteLegacyArmies, retainedLegacyCopySize } from '../utils/storedArmies';
+import ExportAllArmiesControl from './ExportAllArmiesControl';
+import ImportAllArmiesPanel from './ImportAllArmiesPanel';
 import {
   READ_ONLY_REASON,
   clearAllDisabledReason,
@@ -28,6 +30,8 @@ interface ProfileTabProps {
   oldCopyError: string | null;
   /** Clears `oldCopyError` when a manual "Delete old copy" succeeds. */
   onClearOldCopyError: () => void;
+  /** Appends armies imported from an all-armies JSON file. */
+  onImportArmies: (imported: Army[]) => void;
 }
 
 export default function ProfileTab({
@@ -38,6 +42,7 @@ export default function ProfileTab({
   saveBlocked,
   oldCopyError,
   onClearOldCopyError,
+  onImportArmies,
 }: ProfileTabProps) {
   const { canDeleteStored, canClearAll } = listPermissions(readOnly, saveBlocked);
   const lockNotice = profileLockNotice(readOnly, saveBlocked);
@@ -55,9 +60,7 @@ export default function ProfileTab({
 
   // On mount, and whenever the list changes (another tab's change, or a clear) or the app removed
   // the old copy after saving a clear.
-  useEffect(() => {
-    refreshOldCopy();
-  }, [armies, oldCopyRemovals, refreshOldCopy]);
+  useEffect(refreshOldCopy, [armies, oldCopyRemovals, refreshOldCopy]);
 
   const handleDeleteOldCopy = () => {
     if (!canDeleteStored) return;
@@ -79,6 +82,10 @@ export default function ProfileTab({
 
   // An old copy still counts as something to clear, even with no armies.
   const nothingToClear = !canClearAll || (armies.length === 0 && oldCopySize === null);
+  const grayBtn =
+    'px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-sm font-bold rounded';
+  const modeCls = (on: boolean, light: boolean) =>
+    `font-semibold transition-colors ${on ? (light ? 'text-gray-900' : 'text-gray-100') : 'text-gray-400'}`;
 
   return (
     <section className="mx-4 mt-4 mb-20">
@@ -98,11 +105,7 @@ export default function ProfileTab({
       <div className="mb-6 p-4 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
         <h3 className="text-lg font-semibold mb-4 dark:text-white text-gray-900">App Settings</h3>
         <div className="flex items-center space-x-4">
-          <span
-            className={`font-semibold transition-colors ${theme === 'dark' ? 'text-gray-100' : 'text-gray-400'}`}
-          >
-            DARK
-          </span>
+          <span className={modeCls(theme === 'dark', false)}>DARK</span>
           <button
             onClick={toggleTheme}
             aria-label="Toggle light/dark mode"
@@ -114,11 +117,7 @@ export default function ProfileTab({
               style={{ transform: theme === 'light' ? 'translateX(40px)' : 'translateX(0)' }}
             />
           </button>
-          <span
-            className={`font-semibold transition-colors ${theme === 'light' ? 'text-gray-900' : 'text-gray-400'}`}
-          >
-            LIGHT
-          </span>
+          <span className={modeCls(theme === 'light', true)}>LIGHT</span>
         </div>
       </div>
 
@@ -131,6 +130,13 @@ export default function ProfileTab({
           You currently have <strong>{armies.length}</strong>{' '}
           {armies.length === 1 ? 'army' : 'armies'} saved.
         </p>
+        <ExportAllArmiesControl armies={armies} />
+        <ImportAllArmiesPanel
+          armyCount={armies.length}
+          onImported={onImportArmies}
+          readOnly={readOnly}
+          saveBlocked={saveBlocked}
+        />
 
         {oldCopySize !== null && (
           <div className="mb-4 text-sm dark:text-gray-300 text-gray-700">
@@ -142,7 +148,7 @@ export default function ProfileTab({
               onClick={handleDeleteOldCopy}
               disabled={!canDeleteStored}
               title={canDeleteStored ? undefined : READ_ONLY_REASON}
-              className="px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-sm font-bold rounded disabled:opacity-50 disabled:cursor-not-allowed"
+              className={`${grayBtn} disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               Delete old copy
             </button>
@@ -161,10 +167,7 @@ export default function ProfileTab({
               >
                 Yes, Delete All
               </button>
-              <button
-                onClick={() => setShowConfirm(false)}
-                className="px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-sm font-bold rounded"
-              >
+              <button onClick={() => setShowConfirm(false)} className={grayBtn}>
                 Cancel
               </button>
             </div>
@@ -180,11 +183,7 @@ export default function ProfileTab({
               onClick={() => setShowConfirm(true)}
               disabled={nothingToClear}
               title={clearAllDisabledReason(readOnly, saveBlocked)}
-              className={`px-4 py-2 rounded text-sm font-bold ${
-                nothingToClear
-                  ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'
-                  : 'bg-red-600 hover:bg-red-700 text-white'
-              }`}
+              className={`px-4 py-2 rounded text-sm font-bold ${nothingToClear ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white'}`}
             >
               Clear All Armies
             </button>
