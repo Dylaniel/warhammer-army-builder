@@ -32,18 +32,12 @@ interface ProfileTabProps {
   onClearOldCopyError: () => void;
   /** Appends armies imported from an all-armies JSON file. */
   onImportArmies: (imported: Army[]) => void;
+  /** Save failure from `OpenForgeApp`, shown when an import is reverted. */
+  saveError: string | null;
 }
 
-export default function ProfileTab({
-  armies,
-  onClearAll,
-  oldCopyRemovals,
-  readOnly,
-  saveBlocked,
-  oldCopyError,
-  onClearOldCopyError,
-  onImportArmies,
-}: ProfileTabProps) {
+export default function ProfileTab(props: ProfileTabProps) {
+  const { armies, readOnly, saveBlocked } = props;
   const { canDeleteStored, canClearAll } = listPermissions(readOnly, saveBlocked);
   const lockNotice = profileLockNotice(readOnly, saveBlocked);
   const { theme, toggleTheme } = useTheme();
@@ -60,14 +54,14 @@ export default function ProfileTab({
 
   // On mount, and whenever the list changes (another tab's change, or a clear) or the app removed
   // the old copy after saving a clear.
-  useEffect(refreshOldCopy, [armies, oldCopyRemovals, refreshOldCopy]);
+  useEffect(refreshOldCopy, [armies, props.oldCopyRemovals, refreshOldCopy]);
 
   const handleDeleteOldCopy = () => {
     if (!canDeleteStored) return;
     const storage = getBrowserStorage(window);
     const failure = storage === null ? null : deleteLegacyArmies(storage);
     setDeleteError(failure);
-    if (failure === null) onClearOldCopyError();
+    if (failure === null) props.onClearOldCopyError();
     refreshOldCopy();
   };
 
@@ -76,7 +70,7 @@ export default function ProfileTab({
   const handleClearArmies = () => {
     if (!canClearAll) return;
     setDeleteError(null);
-    onClearAll();
+    props.onClearAll();
     setShowConfirm(false);
   };
 
@@ -133,9 +127,10 @@ export default function ProfileTab({
         <ExportAllArmiesControl armies={armies} />
         <ImportAllArmiesPanel
           armyCount={armies.length}
-          onImported={onImportArmies}
+          onImported={props.onImportArmies}
           readOnly={readOnly}
           saveBlocked={saveBlocked}
+          saveError={props.saveError}
         />
 
         {oldCopySize !== null && (
@@ -174,9 +169,9 @@ export default function ProfileTab({
           </div>
         ) : (
           <>
-            {(deleteError ?? oldCopyError) !== null && (
+            {(deleteError ?? props.oldCopyError) !== null && (
               <p role="alert" className="text-sm text-red-700 dark:text-red-300 mb-3">
-                {deleteError ?? oldCopyError}
+                {deleteError ?? props.oldCopyError}
               </p>
             )}
             <button

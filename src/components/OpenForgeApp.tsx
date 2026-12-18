@@ -269,6 +269,7 @@ export default function OpenForgeApp() {
             oldCopyError={oldCopyError}
             onClearOldCopyError={() => setOldCopyError(null)}
             onImportArmies={handleImportArmies}
+            saveError={saveError}
           />
         );
       default:

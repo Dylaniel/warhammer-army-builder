@@ -12,11 +12,16 @@ interface Props {
   onImported: (armies: Army[]) => void;
   readOnly: boolean;
   saveBlocked: boolean;
+  saveError: string | null;
 }
 
 const c = {
   link: 'text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline',
   area: 'w-full px-3 py-2 rounded bg-gray-200 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white text-xs font-mono disabled:opacity-60',
+  lbl: 'block text-sm font-medium dark:text-gray-300 text-gray-700',
+  err: 'mt-2 text-sm text-red-700 dark:text-red-400',
+  btnOn: 'bg-blue-600 hover:bg-blue-700 text-white',
+  btnOff: 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-400 cursor-not-allowed',
 };
 
 const note = (role: 'status' | 'alert', text: string | null, cls: string) =>
@@ -28,35 +33,34 @@ const note = (role: 'status' | 'alert', text: string | null, cls: string) =>
 
 /** Collapsible Profile panel that validates, hydrates, and appends an `openforge-armies` JSON export. */
 export default function ImportAllArmiesPanel(props: Props) {
-  const { armyCount, onImported, readOnly, saveBlocked } = props;
+  const { armyCount, onImported, readOnly, saveBlocked, saveError } = props;
   const { canCreate } = listPermissions(readOnly, saveBlocked);
   const [showImport, setShowImport] = useState(false);
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
+  const [lastImport, setLastImport] = useState<{ count: number; minCount: number } | null>(null);
   const [importing, setImporting] = useState(false);
   const refs = useRef({ importing: false, mounted: true, count: armyCount, canCreate });
-  refs.current.count = armyCount;
-  refs.current.canCreate = canCreate;
-
+  refs.current = { ...refs.current, count: armyCount, canCreate };
   useEffect(() => {
-    const r = refs.current;
-    r.mounted = true;
-    return () => void (r.mounted = false);
+    refs.current.mounted = true;
+    return () => void (refs.current.mounted = false);
   }, []);
-
-  useEffect(() => (!canCreate ? setShowImport(false) : undefined), [canCreate]);
+  useEffect(() => {
+    if (canCreate) return;
+    setShowImport(false);
+    setLastImport(null);
+  }, [canCreate]);
 
   const updateText = (value: string) => {
     setText(value);
     setError(null);
-    setStatus(null);
+    setLastImport(null);
   };
-
   const toggle = () => {
     if (!canCreate) return;
     setShowImport((p) => !p);
-    setStatus(null);
+    setLastImport(null);
   };
 
   const handleImport = async () => {
@@ -67,7 +71,7 @@ export default function ImportAllArmiesPanel(props: Props) {
     r.importing = true;
     setImporting(true);
     setError(null);
-    setStatus(null);
+    setLastImport(null);
     try {
       const result = await importAllArmies(text);
       if (!r.mounted) return;
@@ -77,9 +81,7 @@ export default function ImportAllArmiesPanel(props: Props) {
       if (postError !== null) return setError(postError);
       if (result.warning) window.alert(result.warning);
       onImported(result.armies);
-      setStatus(
-        `Imported ${result.armies.length} ${result.armies.length === 1 ? 'army' : 'armies'}.`
-      );
+      setLastImport({ count: result.armies.length, minCount: r.count + result.armies.length });
       setText('');
       setShowImport(false);
     } catch {
@@ -92,7 +94,10 @@ export default function ImportAllArmiesPanel(props: Props) {
 
   const canSubmit = canCreate && text.trim().length > 0 && !importing;
   const tip = canCreate ? undefined : READ_ONLY_REASON;
-  const submitCls = `w-full px-4 py-2 rounded text-sm font-bold transition-colors ${canSubmit ? 'bg-blue-600 hover:bg-blue-700 text-white' : 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-400 cursor-not-allowed'}`;
+  const status =
+    lastImport !== null && saveError === null && armyCount >= lastImport.minCount
+      ? `Imported ${lastImport.count} ${lastImport.count === 1 ? 'army' : 'armies'}.`
+      : null;
 
   return (
     <div className="mb-4">
@@ -100,12 +105,10 @@ export default function ImportAllArmiesPanel(props: Props) {
         {showImport ? 'Hide Import' : 'Import All Armies from JSON'}
       </button>
       {note('status', status, 'mt-2 text-sm text-green-700 dark:text-green-400')}
+      {note('alert', lastImport !== null ? saveError : null, c.err)}
       {showImport && canCreate && (
         <div className="mt-3 space-y-2">
-          <label
-            className="block text-sm font-medium dark:text-gray-300 text-gray-700"
-            htmlFor="importAllArmiesJson"
-          >
+          <label className={c.lbl} htmlFor="importAllArmiesJson">
             Paste an exported all-armies JSON string
           </label>
           <textarea
@@ -124,13 +127,13 @@ export default function ImportAllArmiesPanel(props: Props) {
             onError={setError}
             disabled={importing}
           />
-          {note('alert', error, 'text-sm text-red-700 dark:text-red-400')}
+          {note('alert', error, c.err)}
           <button
             type="button"
             onClick={() => void handleImport()}
             disabled={!canSubmit}
             title={tip}
-            className={submitCls}
+            className={`w-full px-4 py-2 rounded text-sm font-bold transition-colors ${canSubmit ? c.btnOn : c.btnOff}`}
           >
             {importing ? 'Importing…' : 'Import All Armies'}
           </button>
