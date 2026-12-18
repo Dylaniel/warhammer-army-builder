@@ -74,7 +74,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then ~~6.9b~~ (merged 2026-12-16) on 6.9c's data, and last ~~6.11c~~ (read-only investigation, done 2026-12-16; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
 
-**Batch 5** (owner-approved 2026-12-17; in progress since the owner's go, 2026-12-17): **8.00 first, alone** (owner: fix the wargear screen before anything else), then **8.10 straight after** (owner: leader wargear rules), with 8.20 and 8.30 alongside (different files), then 8.50 (8.40 was absorbed by 8.00's design, 2026-12-17). **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7:** the 11th edition research tasks 10.00–10.40, then 10.50, which writes batch 8. **Batch 8:** the 11th edition implementation as 10.50 writes it, numbered from 11.00; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
+**Batch 5** (owner-approved 2026-12-17; completed 2026-12-17): ~~8.00~~ (~~8.01~~–~~8.04~~; ~~8.40~~ absorbed), ~~8.10~~ (~~8.11~~–~~8.12~~), ~~8.20~~, ~~8.30~~ (~~8.31~~–~~8.32~~), and ~~8.50~~. **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7:** the 11th edition research tasks 10.00–10.40, then 10.50, which writes batch 8. **Batch 8:** the 11th edition implementation as 10.50 writes it, numbered from 11.00; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
 
 ## Waiting on the owner
 
@@ -94,22 +94,6 @@ Phases 0–5 and tasks 6.1, 6.2, 6.3, 6.4, 6.5, 6.6 and 6.10 are complete and ar
 ## Open work, by batch
 
 Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17): always two decimal places. Each batch has a whole number (batch 5 is 8, batch 6 is 9, batch 7 is 10, batch 8 is 11). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a large primary task (8.01–8.04). Subtasks are listed straight after their primary task. Each primary task gives its old number ("was 6.9d") for the history.
-
-## Batch 5 (owner-approved 2026-12-17; in progress, started 2026-12-17 to run to the end)
-
-Order:
-1. ~~8.00~~, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → ~~8.04~~ (done 2026-12-17, archived).
-2. ~~8.10 (~~8.11~~ → ~~8.12~~)~~ straight after it, with ~~8.20~~ and ~~8.30 (~~8.31~~ → ~~8.32~~)~~ running alongside (different files).
-3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
-4. 8.50 last.
-
-- [ ] **8.50 Doc-check script for `orchestrator-doc-sync`** *(was 7.9; low priority; code, so implementer and review)*
-  - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
-    - `refs`: backticked paths and function names in docs that no longer exist (paths relative to the repo or the doc's folder; history mentions can be allow-listed);
-    - `rules`: `paths:` patterns that match no file;
-    - `map <files>`: which docs cover each changed file (folder README, rules, docs naming it or its exports);
-    - `sizes`: docs over their size target.
-  - A shell prototype of `refs` from the 2026-12-14 audit worked but was noisy on relative paths.
 
 ## Batch 6 (from the Parking Lot, owner's order 2026-12-17)
 
