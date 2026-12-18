@@ -52,6 +52,7 @@
 | 8.04 The wargear screen by model type | `8c99da4` | Review APPROVE (Sonnet, high; every real unit's view, labels, warnings and roster line computed without error, slowest 23 ms). QA Pass 1 (Sonnet): PASS with minor findings (no reason on cap-disabled buttons; dead "− 0 +" blocks for unreachable types); fix loop 1 re-verified PASS with one new minor (unreferenced reason text on optional-single checkboxes); fix loop 2 re-verified PASS. CI green on `4ef6638`. |
 | 8.11 Leader wargear audit | no merge: read-only; design committed 2026-12-17 | General-purpose agent (Sonnet, high) design `tasks/designs/8.10-leader-wargear-rules.md`. The parser ran only in a scratch copy, with output byte-identical. The orchestrator confirmed the Cadian and Space Wolves BSData lines and re-counted the fresh-unit warnings (89 units, 99 warnings, 68 names: same). |
 | 8.20 Unit picker lists identical datasheets once | `8a923f7` | Review APPROVE (Sonnet, high; consumers grepped, canonical form checked, about 60 ms for the largest roster, once per load; three lows: a data README clause, fixed in the archive commit; a nested `Date`/`Map` would compare equal, unreachable with JSON data; one more `undefined`-key test, accepted). QA not required. CI green on `dfb381c`. |
+| 8.31 Read-only list while saving is blocked | `c6bd788` | Review APPROVE (Sonnet, high; every storage writer traced; five lows, two routed to 8.32). QA Pass 1 (Sonnet) PASS: real quota exhaustion; the readable v2 and legacy armies shown read-only; buttons forced enabled still changed nothing; storage byte-identical; the unchanged blocked cases held; leaving read-only resumed saving; 8.20 picker smoke passed. Three minor findings went to 8.32. CI green on `784b938`. |
 | 8.40 Swap models in a fixed-size unit | no merge: absorbed by 8.00, 2026-12-17 | Not built on its own: 8.00's design makes every item change a move between loadout groups, which is this swap. Its cases are 8.03 tests and 8.04 QA checks. |
 
 ---
@@ -440,6 +441,15 @@
   - `dedupeIdenticalDatasheets` (`src/utils/uniqueDatasheets.ts`), memoised per roster in `useFactionUnits`, leaves out a datasheet identical to an earlier one apart from its top-level `id`. Space Wolves' Wolf Guard Headtakers shows once. The roster, saves, hydration and export are unchanged, so either id still loads.
   - A census test over all 34 rosters pins the one pair and fails if new data adds another (deliberately: a new pair should be noticed).
   - Docs: `src/utils/README.md` and `src/components/README.md` on the branch; `src/data/README.md` "Known data issues" in the archive commit.
+
+- [x] **8.31 Read-only list while saving is blocked** *(from 6.18; merged 2026-12-17)*
+  - A load whose lossy data can't be backed up now returns the readable armies with `LoadOutcome.readOnly` and `saveBlocked` (`readOnlyOutcome` in `storedArmies.ts`), for `armies-v2` and legacy data. The list shows them with a status line. The four list actions and Profile's destructive actions are off, and `guardArmiesSetter` (`readOnlyList.ts`) drops every screen `setArmies`. Other blocked loads are unchanged.
+  - QA forced the state with real quota exhaustion and found no defect above minor. Storage unavailable couldn't be simulated in the browser; unit tests cover it.
+  - Follow-ups (8.32):
+    - an all-junk store shows the read-only line over an empty list;
+    - Profile's disabled buttons explain themselves only by tooltip;
+    - an army screen or modal open before read-only returns when read-only clears.
+  - Docs: `.claude/rules/persistence.md`, `src/utils/README.md` and `src/components/README.md` on the branch; no further change needed.
 
 - [x] **8.40 Swap models in a fixed-size unit** *(was 6.23; owner decision 2026-12-17 on the automatic swap; absorbed by 8.00, 2026-12-17)*
   - The problem: in Battle Sisters Squad (10 models, one tier) and Sternguard at 10 models, the special and heavy weapon models can't be reached, because "−" stops at the unit minimum and "+" stops at the ceiling (`applyModelGroupDelta`).

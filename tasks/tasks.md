@@ -99,7 +99,7 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 Order:
 1. ~~8.00~~, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → ~~8.04~~ (done 2026-12-17, archived).
-2. 8.10 (~~8.11~~ → 8.12) straight after it, with ~~8.20~~ and 8.30 (8.31 → 8.32) running alongside (different files).
+2. 8.10 (~~8.11~~ → 8.12) straight after it, with ~~8.20~~ and 8.30 (~~8.31~~ → 8.32) running alongside (different files).
 3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
 4. 8.50 last.
 
@@ -109,17 +109,28 @@ Order:
 - [ ] **8.12 Leader wargear fixes** *(parser; implementer and review, with the `data-audit` checks)*
   - Scope (8.11 design `tasks/designs/8.10-leader-wargear-rules.md` §6 and its review): changes **A** (a required group with no usable default defaults to the one option named like the group: 29 fresh warnings in 13 BSData groups, Cadian Command Squad among them), **C** (a link whose `min 1` an unconditional modifier cancels, or an in-group `min 1`, is not carried gear: 13 pairs) and **D** (an optional addition is de-duplicated against a carried item of the same name: Rhino x3, Repressor, Ethereal). Each with `scripts/bsdata/wargear.test.ts` fragments and a real-data check. Data diff only in `modelGroups`; `repro-check`, `integrity`, `import-roundtrip` clean.
   - Not in scope until the owner answers (Waiting on the owner): B (option `min` as a default copy), E (per-model item cap), F (option bundles), the Sister Superior bolt pistol.
+  - **Status (2026-12-17, handover):** implemented on `task-8.12-leader-wargear-fixes` (pushed, tip `985a9c0`, worktree `../openforge-wt2`), CI green. The orchestrator re-ran tsc, lint, `npm test` (946 passed), `integrity.mjs` (0) and `diff-units` (changes only in `modelGroups`, 37 faction-units). The implementer reports repro-check 35/35 identical and import-roundtrip 0 failures. Fresh units with warnings went from 89 to 64, and Cadian Command Squad is clean. **Next: a fresh review**, then merge (no QA required by the entry). Points for the reviewer:
+    - 11 of 13 C pairs fixed: Gladiator Valiant and Tankbustas Boss Nob keep a real `min 1` until B.
+    - D chose "carried item becomes the default of the 0/1 group" over dropping the option.
+    - A also defaults Rogal Dorn's two cannon groups. BSData's dangling defaults are named like the groups; the orchestrator checked this.
+    - The `typeFindings.parity.test.ts` "Choose" floor moved from states/25 to states/30.
+    - The Death Guard Chaos Rhino still shows Combi-bolter twice (not in scope; route it to 9.32).
+    - `.claude/skills/data-audit/SKILL.md` baseline facts were not re-checked.
 
 - [ ] **8.30 Storage and form follow-ups** *(was 6.22; from 6.18, 2026-12-16)*
   - Two parts: the read-only list is persistence work; the rest are small fixes.
-- [ ] **8.31 Read-only list while saving is blocked** *(persistence, so review then QA)*
-  - Left from 6.18. Today a load that sets `saveBlocked` because a backup couldn't be made returns before hydrating, so the list shows empty although some armies were readable. It needs a `readOnly` field on `LoadOutcome` (`saveBlocked` also covers unavailable storage and newer-version data, which must stay as they are), hydration before the blocked return, and the flag passed down. Recommended: start list-only (cards shown, Create/Edit/Delete/Import off, "View Army" disabled, one line saying why) rather than threading read-only through the army and unit screens (about ten components).
 - [ ] **8.32 Small storage and form fixes** *(review, then a short QA)*
-  - From the 8.31 review (lows): while read-only, Profile's disabled Clear All, Delete old copy and backup Delete explain themselves only by `title`, which touch screens don't show; add one visible line there. And an army screen or Create modal that was open when a reload turned read-only on comes back if a later reload clears it (`viewingArmyId`, `editingArmyId`, `isModalOpen` are kept): clear them when read-only turns on.
+  - From the 8.31 review (lows): while read-only, Profile's disabled Clear All, Delete old copy and backup Delete explain themselves only by `title`, which touch screens don't show; add one visible line there. And an army screen or Create modal that was open when a reload turned read-only on comes back if a later reload clears it (`viewingArmyId`, `editingArmyId`, `isModalOpen` are kept): clear them when read-only turns on (QA confirmed both come back).
+  - From 8.31 QA (minor): a store whose every entry is junk loads read-only with an empty list under "your armies are shown read-only"; with nothing readable it should be the old empty blocked load, as unreadable text is (`readOnlyOutcome` only when at least one army was read), with a test.
   - **Clear All removes the old copy even when the save is refused** (6.18 QA, predates 6.18): with a quota-refused `armies-v2` write, "Clear All Armies" still deleted the retained legacy `armies` key while the armies were reverted. Remove the old copy only after the cleared list was saved (`ProfileTab.tsx`, `deleteLegacyArmies`).
   - **Two identical alerts** at 10 armies when an import error is showing and the create form is then submitted (6.18 QA, cosmetic): clear one when the other shows (`NewArmyModal.tsx`, `ImportArmyPanel.tsx`).
   - `NewArmyModal` doesn't use `getArmyFormError`, so a whitespace-only army name passes (pre-existing; review low).
   - `src/styles/globals.css` styles `body.dark`/`body.light`, but the theme class is on `<html>`: check whether those rules are dead and remove or retarget them.
+  - **Status (2026-12-17, handover):** all seven items are implemented on `task-8.32-storage-form-fixes` (pushed, tip `0cfd77e`, worktree `../openforge-wt3`, three commits), CI green, 936 tests pass. The review returned **REQUEST_CHANGES**; this is its one revision round, not yet done (the fixer stopped at a usage limit before changing anything). **Next: fix these, re-review, then a short browser QA:**
+    - **(medium)** In `OpenForgeApp.tsx`'s save effect, a failed `deleteLegacyArmies` after Clear All is swallowed: `setSaveError(failure)` is overwritten by the saved branch's `setSaveError(null)`, and `saveError` only shows on the Armies tab anyway. Keep the failure and show it on Profile (e.g. an `oldCopyError` state passed to `ProfileTab`). Put the after-save decision (remove or not, which error to set or clear) in a pure function in `saveOutcome.ts`, with a test that fails on the current wiring.
+    - **(low, fix)** Remove the old copy only if the saved list is still empty.
+    - **(low, fix)** With `saveBlocked` but not read-only, Clear All silently does nothing: disable it with a visible reason, or show a message.
+    - **(low, leave)** Neither army modal trims the name.
 
 - [ ] **8.50 Doc-check script for `orchestrator-doc-sync`** *(was 7.9; low priority; code, so implementer and review)*
   - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:

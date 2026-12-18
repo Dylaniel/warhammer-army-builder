@@ -219,6 +219,13 @@ export interface LoadOutcome {
   /** True when stored data could not be used or backed up: the caller must not save over it. */
   saveBlocked: boolean;
   /**
+   * True only when `saveBlocked` is set because the backup a lossy load needed could not be
+   * made (task 8.31): `armies` then holds what was readable, shown but never changed or saved
+   * (`src/utils/readOnlyList.ts`). False for unavailable storage, newer-version data, unreadable
+   * text and every other blocked load, which return an empty list as before.
+   */
+  readOnly: boolean;
+  /**
    * True when the old `armies` copy was kept next to the new `armies-v2` because some choice
    * did not carry over: the notice then offers a "Delete old copy" button (`deleteLegacyArmies`).
    */
@@ -239,9 +246,26 @@ const emptyOutcome = (): LoadOutcome => ({
   armies: [],
   notice: null,
   saveBlocked: false,
+  readOnly: false,
   oldCopyKept: false,
   saveError: null,
   pendingOldCopyRemoval: null,
+});
+
+/**
+ * The outcome when a lossy load's backup could not be made: the readable armies are returned for
+ * display only. Saving stays blocked and nothing was written (task 8.31).
+ */
+const readOnlyOutcome = (
+  armies: Army[],
+  backupNotice: string,
+  failedRosters: HydrationResult['failedRosters']
+): LoadOutcome => ({
+  ...emptyOutcome(),
+  armies,
+  notice: joinNotices([backupNotice, describeFailedRosters(failedRosters)]),
+  saveBlocked: true,
+  readOnly: true,
 });
 
 /** An outcome with no armies that stops the app saving, with the reason shown to the user. */
@@ -342,7 +366,11 @@ const loadStoredV2 = async (
   let backupNotice: string | null = null;
   if (result.lossy > 0) {
     const backup = backUpStoredText(storage, text, true);
-    if (backup.saveBlocked) return blockedOutcome(backup.notice);
+    if (backup.saveBlocked) {
+      // Show what was readable, but read-only: nothing is written (task 8.31).
+      const readable: HydrationResult = await hydrateArmies(result.armies, load);
+      return readOnlyOutcome(readable.armies, backup.notice, readable.failedRosters);
+    }
     backupNotice = backup.notice;
   }
   const hydrated: HydrationResult = await hydrateArmies(result.armies, load);
@@ -379,7 +407,14 @@ const migrateLegacy = async (
   let backupNotice: string | null = null;
   if (parsed.lossy > 0) {
     const backup = backUpStoredText(storage, legacyText, true);
-    if (backup.saveBlocked) return blockedOutcome(backup.notice);
+    if (backup.saveBlocked) {
+      // Show what was readable, read-only; `armies-v2` is not written (task 8.31).
+      const readable: HydrationResult = await hydrateArmies(
+        parsed.armies.map(legacyArmyToStored),
+        load
+      );
+      return readOnlyOutcome(readable.armies, backup.notice, readable.failedRosters);
+    }
     backupNotice = backup.notice;
   }
 
@@ -425,6 +460,7 @@ const migrateLegacy = async (
     armies: hydrated.armies,
     notice: joinNotices([backupNotice, lossNotice]),
     saveBlocked: false,
+    readOnly: false,
     oldCopyKept: !lossless && !writeFailed,
     saveError: writeFailed ? MIGRATION_SAVE_FAILED_MESSAGE : null,
     pendingOldCopyRemoval: lossless && writeFailed ? legacyText : null,
@@ -465,7 +501,8 @@ const loadAttempt = async (
  * 1. `armies-v2` exists: read it (`parseStoredEnvelope`) and hydrate it from current faction
  *    data. `armies` is ignored completely. A `schemaVersion` above ours blocks saving; text that
  *    is unreadable or partly dropped is copied to a NEW backup key first (existing backups are
- *    never overwritten; an identical one is reused), and if that fails `saveBlocked` is set.
+ *    never overwritten; an identical one is reused), and if that fails `saveBlocked` and `readOnly` are set and the readable armies are returned
+ *    for display only (task 8.31).
  * 2. Else `armies` exists: migrate it (`migrateLegacy`).
  * 3. Else the list is empty.
  * `load` is the roster loader (the cached `loadRoster` by default); a test passes its own.

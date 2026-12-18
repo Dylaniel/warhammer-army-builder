@@ -10,6 +10,7 @@ import EditArmyModal from './EditArmyModal';
 import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
 import { MAX_ARMIES } from '../utils/armyLimits';
+import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
 
 interface OpenForgeTabProps {
   armies: Army[];
@@ -18,6 +19,8 @@ interface OpenForgeTabProps {
   replaceToken: number;
   /** Shows a notice on this tab (the army view or edit closed because another tab changed the army). */
   onNotice: (message: string) => void;
+  /** The list is shown but nothing may change (task 8.31). */
+  readOnly: boolean;
 }
 
 function ArmyCard({
@@ -25,12 +28,15 @@ function ArmyCard({
   onDelete,
   onView,
   onEdit,
+  readOnly,
 }: {
   army: Army;
   onDelete: () => void;
   onView: () => void;
   onEdit: () => void;
+  readOnly: boolean;
 }) {
+  const { canChange, canView } = listPermissions(readOnly);
   const allArmyUnits = [
     ...(army.characters || []),
     ...(army.battleline || []),
@@ -66,23 +72,26 @@ function ArmyCard({
         <div className="flex justify-between items-center mt-4">
           <button
             onClick={onDelete}
-            className="px-3 py-1 bg-red-600 text-sm rounded text-white hover:bg-red-700 transition-colors"
-            title="Delete Army"
+            disabled={!canChange}
+            className="px-3 py-1 bg-red-600 text-sm rounded text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-600"
+            title={canChange ? 'Delete Army' : READ_ONLY_REASON}
           >
             Delete Army
           </button>
           <div className="flex space-x-2">
             <button
               onClick={onEdit}
-              className="px-3 py-1 bg-gray-600 text-sm rounded text-white hover:bg-gray-700 transition-colors"
-              title="Edit Army"
+              disabled={!canChange}
+              className="px-3 py-1 bg-gray-600 text-sm rounded text-white hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-600"
+              title={canChange ? 'Edit Army' : READ_ONLY_REASON}
             >
               Edit
             </button>
             <button
               onClick={onView}
-              className="px-3 py-1 bg-blue-600 text-sm rounded text-white hover:bg-blue-700 transition-colors"
-              title="View Army"
+              disabled={!canView}
+              className="px-3 py-1 bg-blue-600 text-sm rounded text-white hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600"
+              title={canView ? 'View Army' : READ_ONLY_REASON}
             >
               View Army
             </button>
@@ -98,7 +107,9 @@ export default function OpenForgeTab({
   setArmies,
   replaceToken,
   onNotice,
+  readOnly,
 }: OpenForgeTabProps) {
+  const { canCreate, canChange, canView } = listPermissions(readOnly);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { viewingArmyId, setViewingArmyId, editingArmyId, setEditingArmyId } = useArmyViewState(
     armies,
@@ -133,10 +144,15 @@ export default function OpenForgeTab({
     }
   };
 
+  // A reload can turn read-only on while a screen is open: then the screens are not shown at all.
   const viewingArmy =
-    viewingArmyId === null ? undefined : armies.find((army) => army.id === viewingArmyId);
+    viewingArmyId === null || !canView
+      ? undefined
+      : armies.find((army) => army.id === viewingArmyId);
   const editingArmy =
-    editingArmyId === null ? undefined : armies.find((army) => army.id === editingArmyId);
+    editingArmyId === null || !canChange
+      ? undefined
+      : armies.find((army) => army.id === editingArmyId);
 
   if (viewingArmyId !== null && viewingArmy !== undefined) {
     return (
@@ -171,17 +187,20 @@ export default function OpenForgeTab({
     <section className="mx-4 mt-4">
       <button
         onClick={() => setIsModalOpen(true)}
-        disabled={armies.length >= MAX_ARMIES}
+        disabled={!canCreate || armies.length >= MAX_ARMIES}
+        title={canCreate ? undefined : READ_ONLY_REASON}
         className={`w-full px-6 py-3 rounded-lg font-bold text-lg transition-colors shadow-lg mb-4 ${
-          armies.length >= MAX_ARMIES
+          !canCreate || armies.length >= MAX_ARMIES
             ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
             : 'bg-green-600 text-black dark:text-black hover:bg-green-700'
         }`}
       >
-        {armies.length >= MAX_ARMIES ? `Army Limit Reached (${MAX_ARMIES})` : 'Create Army'}
+        {canCreate && armies.length >= MAX_ARMIES
+          ? `Army Limit Reached (${MAX_ARMIES})`
+          : 'Create Army'}
       </button>
 
-      {isModalOpen && (
+      {isModalOpen && canCreate && (
         <NewArmyModal
           isOpen={true}
           onClose={() => setIsModalOpen(false)}
@@ -203,6 +222,7 @@ export default function OpenForgeTab({
               setViewingArmyId(army.id);
             }}
             onEdit={() => setEditingArmyId(army.id)}
+            readOnly={readOnly}
           />
         ))}
       </div>
