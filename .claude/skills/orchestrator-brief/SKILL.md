@@ -23,7 +23,7 @@ The tier table, the task-to-tier matrix and the effort rules are in ORCHESTRATOR
 - pass `model` by family alias (`haiku`, `sonnet`), never a version id;
 - pass `effort` (`low`, `medium` or `high`; never above `high`), and put the choice in the description, e.g. "Review 6.20 (haiku, medium)".
 
-Under another tool, use its equivalent settings. If the role types aren't available, use a generic agent and open the brief with the role text from the matching file in `.claude/agents/`.
+Under another tool, use its equivalent settings (for Antigravity: Sonnet 5.5 by default via `Model` omitted or `inherit`, Hydrogen when Claude quota runs out, and manual context and role loading; see ORCHESTRATOR.md §0). If the role types aren't available, define them or open the brief with the role text from the matching file in `.claude/agents/`, and list the relevant folder READMEs, `.claude/rules/` files and `.claude/skills/` paths under Required reading.
 
 ## 3. Write the brief
 
