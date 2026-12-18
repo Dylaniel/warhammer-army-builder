@@ -27,19 +27,19 @@ Size targets: AGENTS.md under 200 lines, a README under about 120, a rule under 
 ## Doc sync
 
 1. **The task's diff.** `BASE` is the first parent of the task's first merge commit (`git log --merges --oneline --grep "<id>"`). Then run `git diff --name-only $BASE..HEAD`. Leave out `tasks/` and the archive.
-2. **Docs covering those files.** For each changed file, collect:
+2. **Docs covering those files.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs map <changed files...>` (exits 0), or collect manually for each changed file:
    - the `README.md` of its folder or the nearest parent (follow the folder's `CLAUDE.md` import if it points elsewhere);
    - each `.claude/rules/*.md` whose `paths:` lists it: `grep -l "<path>" .claude/rules/*.md`;
    - every other doc that names it or one of its exported functions: `git grep -l -e "<file name>" -e "<exportedName>" -- '*.md' ':!tasks/' ':!docs/archive/'`;
    - skills whose scripts changed, and their `SKILL.md`.
-3. **Check each doc against the code.** For every file path, function name, count, size and status in it:
+3. **Check each doc against the code.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs refs` (exits 0 when clean, 1 if broken refs are found; checks backticked paths and symbols in active docs, excluding `tasks/`, `docs/archive/`, `docs/handovers/`, `.agents/skills/`, and `ALLOW_REFS` historical/example names). Then for every file path, function name, count, size and status in the covering docs:
    - Does the path exist (`git ls-files <path>`)?
    - Does the name exist (`git grep -w <name> -- src scripts .claude`)?
    - Does the number match (`wc -l`, a count over the data)?
    - Does a claim like "X happens in Y" match what Y's code does now?
 
    Read the code, not the task report.
-4. **New paths for rules.** A file the task added that a rule governs (it reads or writes storage, prices units, parses an import) goes into that rule's `paths:`. If a rule covers it and isn't listed, the rule never loads for it.
+4. **New paths for rules.** A file the task added that a rule governs (it reads or writes storage, prices units, parses an import) goes into that rule's `paths:`. If a rule covers it and isn't listed, the rule never loads for it. Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs rules` (exits 0 when clean, 1 on unmatched globs or rule-body files missing from `paths:`).
 5. **New rules the task established.** Read the task's review artifacts, QA reports, owner decisions and the archive entry you're about to write. Look for:
    - an invariant the code now enforces;
    - an owner decision that changes behaviour;
@@ -48,7 +48,7 @@ Size targets: AGENTS.md under 200 lines, a README under about 120, a rule under 
 
    Write each one where AGENTS.md §4 puts it, naming the enforcing function. The task history itself goes only in the archive.
 6. **Size and duplicates.**
-   - Run `wc -l` on every doc you touched. A doc over its target gets split, or loses history that belongs in the archive.
+   - Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` (reports line counts against targets as informational, and checks `.claude/skills/<name>/SKILL.md` vs `.agents/skills/<name>/SKILL.md` stub parity; exits 0 when parity passes, 1 on mismatch) or `wc -l` on every doc you touched. A doc over its target gets split, or loses history that belongs in the archive.
    - If the same fact now sits in two docs, keep it in the one closest to the code and point to it from the other.
 7. **Commit and record.**
    - Commit with `docs: sync docs after <id>`, then push.
@@ -59,7 +59,13 @@ Most tasks touch one or two docs. A task that changed nothing documented takes a
 
 ## Full audit
 
-Delegate the legwork to a read-only agent (`general-purpose`, Sonnet; or Haiku for a small repo), and check its findings before acting. Brief it to return a findings list covering:
+Delegate the legwork to a read-only agent (`general-purpose`, Sonnet; or Haiku for a small repo), and check its findings before acting. Start by running the read-only checker (`node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs --help` for options including `--repo <path>`):
+
+- `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` — inventory of active doc sizes and skill stub parity (step 3 & 6);
+- `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs rules` — rule `paths:` glob coverage and rule-body file coverage (step 3);
+- `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs refs` — backticked paths and symbols across active docs (step 4).
+
+Brief the agent to return a findings list covering:
 
 1. **Inventory.** Every tracked doc (`git ls-files '*.md'`), and every code folder with its file count and line count (`git ls-files src scripts | xargs wc -l`).
 2. **Gaps.** A code folder with several files or a few hundred lines and no README, or no `CLAUDE.md` importing one. A cross-folder rule that is written only in code comments or the archive.
