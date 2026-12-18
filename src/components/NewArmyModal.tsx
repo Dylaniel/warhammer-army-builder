@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Unit } from '../types/army';
 import FactionSelects from './FactionSelects';
 import ImportArmyPanel from './ImportArmyPanel';
-import { getPointsTextError, parsePointsText } from '../utils/armyForm';
+import { getArmyFormError, parsePointsText } from '../utils/armyForm';
 import { ARMY_LIMIT_MESSAGE, isArmyListFull } from '../utils/armyLimits';
 
 interface NewArmyModalProps {
@@ -40,12 +40,15 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // The list can fill while this panel is open (another tab), so check the current count.
-    const problem = isArmyListFull(armyCount) ? ARMY_LIMIT_MESSAGE : getPointsTextError(pointsText);
+    const points = parsePointsText(pointsText);
+    const problem = isArmyListFull(armyCount)
+      ? ARMY_LIMIT_MESSAGE
+      : getArmyFormError({ ...formData, points });
     setFormError(problem);
     if (problem !== null) return;
     onSubmit({
       ...formData,
-      points: parsePointsText(pointsText),
+      points,
       characters: [],
       battleline: [],
       dedicatedTransports: [],
@@ -58,9 +61,9 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
+    setFormError(null);
 
     if (name === 'points') {
-      setFormError(null);
       setPointsText(value);
     } else {
       setFormData((prev) => ({
@@ -100,9 +103,10 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
             subFaction: formData.subFaction,
             detachment: formData.detachment,
           }}
-          onChange={(next) =>
-            setFormData((prev) => ({ ...prev, ...next, subFaction: next.subFaction }))
-          }
+          onChange={(next) => {
+            setFormError(null);
+            setFormData((prev) => ({ ...prev, ...next, subFaction: next.subFaction }));
+          }}
         />
         <div className="flex items-center mb-2">
           <label
@@ -144,7 +148,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
         </div>
       </form>
 
-      <ImportArmyPanel armyCount={armyCount} onImported={onSubmit} />
+      <ImportArmyPanel armyCount={armyCount} onImported={onSubmit} duplicateOf={formError} />
     </div>
   );
 }

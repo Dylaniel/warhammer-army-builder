@@ -268,6 +268,16 @@ const readOnlyOutcome = (
   readOnly: true,
 });
 
+/**
+ * The outcome for a lossy load whose backup could not be made. Read-only only when at least one
+ * army was read: a store whose every entry was junk has nothing to show, so it is the plain
+ * blocked load (no armies, `readOnly` false), as unreadable text is (task 8.32).
+ */
+const unbackedUpOutcome = (readable: HydrationResult, backupNotice: string): LoadOutcome =>
+  readable.armies.length > 0
+    ? readOnlyOutcome(readable.armies, backupNotice, readable.failedRosters)
+    : { ...emptyOutcome(), notice: backupNotice, saveBlocked: true };
+
 /** An outcome with no armies that stops the app saving, with the reason shown to the user. */
 export const blockedOutcome = (notice: string): LoadOutcome => ({
   ...emptyOutcome(),
@@ -369,7 +379,7 @@ const loadStoredV2 = async (
     if (backup.saveBlocked) {
       // Show what was readable, but read-only: nothing is written (task 8.31).
       const readable: HydrationResult = await hydrateArmies(result.armies, load);
-      return readOnlyOutcome(readable.armies, backup.notice, readable.failedRosters);
+      return unbackedUpOutcome(readable, backup.notice);
     }
     backupNotice = backup.notice;
   }
@@ -413,7 +423,7 @@ const migrateLegacy = async (
         parsed.armies.map(legacyArmyToStored),
         load
       );
-      return readOnlyOutcome(readable.armies, backup.notice, readable.failedRosters);
+      return unbackedUpOutcome(readable, backup.notice);
     }
     backupNotice = backup.notice;
   }
