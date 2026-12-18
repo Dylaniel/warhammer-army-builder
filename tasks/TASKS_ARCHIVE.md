@@ -54,7 +54,9 @@
 | 8.11 Leader wargear audit | no merge: read-only; design committed 2026-12-17 | General-purpose agent (Sonnet, high) design `tasks/designs/8.10-leader-wargear-rules.md`. The parser ran only in a scratch copy, with output byte-identical. The orchestrator confirmed the Cadian and Space Wolves BSData lines and re-counted the fresh-unit warnings (89 units, 99 warnings, 68 names: same). |
 | 8.12 Leader wargear fixes | `6dee4bf` | Review APPROVE (Hydrogen, high; zero findings; 37 units changed in `modelGroups` only; integrity 0, repro 35/35, import-roundtrip 0 failures; fresh units with warnings 89 -> 64 across all 1,653 units); QA waived (entry), orchestrator browser smoke on Cadian Command Squad, Chaos Rhino, Wolf Guard Pack Leader [Legends]; CI green on `3dacf32`. |
 | 8.20 Unit picker lists identical datasheets once | `8a923f7` | Review APPROVE (Sonnet, high; consumers grepped, canonical form checked, about 60 ms for the largest roster, once per load; three lows: a data README clause, fixed in the archive commit; a nested `Date`/`Map` would compare equal, unreachable with JSON data; one more `undefined`-key test, accepted). QA not required. CI green on `dfb381c`. |
+| 8.30 Storage and form follow-ups | `00d8ed8` (last subtask, 8.32) | Two subtasks: 8.31 read-only list (`c6bd788`) and 8.32 storage/form fixes (`00d8ed8`), each reviewed and QA'd (see their rows). |
 | 8.31 Read-only list while saving is blocked | `c6bd788` | Review APPROVE (Sonnet, high; every storage writer traced; five lows, two routed to 8.32). QA Pass 1 (Sonnet) PASS: real quota exhaustion; the readable v2 and legacy armies shown read-only; buttons forced enabled still changed nothing; storage byte-identical; the unchanged blocked cases held; leaving read-only resumed saving; 8.20 picker smoke passed. Three minor findings went to 8.32. CI green on `784b938`. |
+| 8.32 Small storage and form fixes | `00d8ed8` | Review REQUEST_CHANGES (3 findings fixed in `d4043fc`), re-review APPROVE (Hydrogen, high; 1 low line-count note fixed in `7f8d67f`); QA Pass 1 (Hydrogen, headless Chrome CDP) PASS across all 7 scenarios (refused save, failing `removeItem`, `schemaVersion: 999` `saveBlocked`, all-junk stores, real quota `readOnly`, cross-tab screen close/reopen, 10-army single alert, blank name); 2 minor observations routed to Parking Lot; CI green on `d4043fc`. |
 | 8.40 Swap models in a fixed-size unit | no merge: absorbed by 8.00, 2026-12-17 | Not built on its own: 8.00's design makes every item change a move between loadout groups, which is this swap. Its cases are 8.03 tests and 8.04 QA checks. |
 
 ---
@@ -456,6 +458,10 @@
   - A census test over all 34 rosters pins the one pair and fails if new data adds another (deliberately: a new pair should be noticed).
   - Docs: `src/utils/README.md` and `src/components/README.md` on the branch; `src/data/README.md` "Known data issues" in the archive commit.
 
+- [x] **8.30 Storage and form follow-ups** *(was 6.22; from 6.18, 2026-12-16; last subtask 8.32 merged 2026-12-17)*
+  - Two subtasks completed: 8.31 (`c6bd788`) added the read-only list when a lossy save cannot be backed up, and 8.32 (`00d8ed8`) finished the seven storage, read-only, and form fixes.
+  - Docs: `.claude/rules/persistence.md`, `src/utils/README.md` and `src/components/README.md` on the branches; `src/components/README.md` line count and CSS note synced in `7f8d67f`.
+
 - [x] **8.31 Read-only list while saving is blocked** *(from 6.18; merged 2026-12-17)*
   - A load whose lossy data can't be backed up now returns the readable armies with `LoadOutcome.readOnly` and `saveBlocked` (`readOnlyOutcome` in `storedArmies.ts`), for `armies-v2` and legacy data. The list shows them with a status line. The four list actions and Profile's destructive actions are off, and `guardArmiesSetter` (`readOnlyList.ts`) drops every screen `setArmies`. Other blocked loads are unchanged.
   - QA forced the state with real quota exhaustion and found no defect above minor. Storage unavailable couldn't be simulated in the browser; unit tests cover it.
@@ -464,6 +470,13 @@
     - Profile's disabled buttons explain themselves only by tooltip;
     - an army screen or modal open before read-only returns when read-only clears.
   - Docs: `.claude/rules/persistence.md`, `src/utils/README.md` and `src/components/README.md` on the branch; no further change needed.
+
+- [x] **8.32 Small storage and form fixes** *(merged 2026-12-17)*
+  - Storage & read-only fixes: `unbackedUpOutcome` (`storedArmies.ts`) keeps an all-junk store with failed backup as a plain empty blocked load (`readOnly: false`); `settleOldCopyRequest` and `settleAfterSave` (`saveOutcome.ts`, `OpenForgeApp.tsx`) remove the retained legacy `armies` copy only after an empty list is saved and surface delete failures as `oldCopyError` on `ProfileTab.tsx`; `listPermissions(readOnly, saveBlocked)`, `profileLockNotice`, `clearAllDisabledReason` and `shouldCloseScreens` (`readOnlyList.ts`) disable Clear All with a visible status line when `saveBlocked`, add the visible read-only status line on Profile, and close open army/modal screens in `OpenForgeTab.tsx` when read-only turns on.
+  - Form & CSS fixes: `NewArmyModal.tsx` uses `getArmyFormError` (refusing whitespace-only names) and passes `duplicateOf` to `ImportArmyPanel.tsx` so the 10-army limit alert shows once; dead `body.dark`/`body.light` rules removed from `src/styles/globals.css`.
+  - Checks: review REQUEST_CHANGES (3 findings: swallowed `oldCopyError`, empty-list check, `saveBlocked` Clear All) fixed in `d4043fc` with unit tests (`saveOutcome.test.ts`, `readOnlyList.test.ts`, `storedArmies.test.ts`), then re-review APPROVE (`7f8d67f` fixed `NewArmyModal.tsx` 154-line doc note); browser QA (Hydrogen, headless Chrome CDP) PASS across all 7 scenarios (real Chrome quota, failing `removeItem`, `schemaVersion: 999`, all-junk stores, cross-tab screen close/reopen, 10-army alert, blank name; 0 unhandled JS exceptions). Note: `storage` unavailable (`getBrowserStorage` returning `null`) remains covered by unit tests rather than browser simulation.
+  - Follow-ups: minor modal/notice cleanups (untrimmed names, `NewArmyModal` native `<select required>`, stale `loadNotice` after Clear All) routed to Parking Lot.
+  - Docs: `.claude/rules/persistence.md`, `src/utils/README.md` and `src/components/README.md` on the branch, plus `7f8d67f`.
 
 - [x] **8.40 Swap models in a fixed-size unit** *(was 6.23; owner decision 2026-12-17 on the automatic swap; absorbed by 8.00, 2026-12-17)*
   - The problem: in Battle Sisters Squad (10 models, one tier) and Sternguard at 10 models, the special and heavy weapon models can't be reached, because "−" stops at the unit minimum and "+" stops at the ceiling (`applyModelGroupDelta`).
