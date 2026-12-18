@@ -99,23 +99,9 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 Order:
 1. ~~8.00~~, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → ~~8.04~~ (done 2026-12-17, archived).
-2. 8.10 (~~8.11~~ → 8.12) straight after it, with ~~8.20~~ and 8.30 (~~8.31~~ → 8.32) running alongside (different files).
+2. ~~8.10 (~~8.11~~ → ~~8.12~~)~~ straight after it, with ~~8.20~~ and 8.30 (~~8.31~~ → 8.32) running alongside (different files).
 3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
 4. 8.50 last.
-
-- [ ] **8.10 Leader wargear follows the datasheet rules** *(was 6.9e; owner 2026-12-17, straight after 8.00)*
-  - With 8.00 a one-model leader gets checkboxes. So for every leader, the data must say which items lock out others and which may be taken together, as its datasheet's wargear options do.
-  - Today 642 model groups are `category: 'leader'`: 233 have options, and 72 have more than one choice group, which is where combinations arise. No `exclusiveWith` crosses groups. `category: 'leader'` also covers some non-leaders (359 of the 642, e.g. Sternguard Veteran w/ Special Weapon), so use 8.03's `getModelTypeKind`: 1,524 one-model types, 387 of them in units with several types (design §2).
-- [ ] **8.12 Leader wargear fixes** *(parser; implementer and review, with the `data-audit` checks)*
-  - Scope (8.11 design `tasks/designs/8.10-leader-wargear-rules.md` §6 and its review): changes **A** (a required group with no usable default defaults to the one option named like the group: 29 fresh warnings in 13 BSData groups, Cadian Command Squad among them), **C** (a link whose `min 1` an unconditional modifier cancels, or an in-group `min 1`, is not carried gear: 13 pairs) and **D** (an optional addition is de-duplicated against a carried item of the same name: Rhino x3, Repressor, Ethereal). Each with `scripts/bsdata/wargear.test.ts` fragments and a real-data check. Data diff only in `modelGroups`; `repro-check`, `integrity`, `import-roundtrip` clean.
-  - Not in scope until the owner answers (Waiting on the owner): B (option `min` as a default copy), E (per-model item cap), F (option bundles), the Sister Superior bolt pistol.
-  - **Status (2026-12-17, handover):** implemented on `task-8.12-leader-wargear-fixes` (pushed, tip `985a9c0`, worktree `../openforge-wt2`), CI green. The orchestrator re-ran tsc, lint, `npm test` (946 passed), `integrity.mjs` (0) and `diff-units` (changes only in `modelGroups`, 37 faction-units). The implementer reports repro-check 35/35 identical and import-roundtrip 0 failures. Fresh units with warnings went from 89 to 64, and Cadian Command Squad is clean. **Next: a fresh review**, then merge (no QA required by the entry). Points for the reviewer:
-    - 11 of 13 C pairs fixed: Gladiator Valiant and Tankbustas Boss Nob keep a real `min 1` until B.
-    - D chose "carried item becomes the default of the 0/1 group" over dropping the option.
-    - A also defaults Rogal Dorn's two cannon groups. BSData's dangling defaults are named like the groups; the orchestrator checked this.
-    - The `typeFindings.parity.test.ts` "Choose" floor moved from states/25 to states/30.
-    - The Death Guard Chaos Rhino still shows Combi-bolter twice (not in scope; route it to 9.32).
-    - `.claude/skills/data-audit/SKILL.md` baseline facts were not re-checked.
 
 - [ ] **8.30 Storage and form follow-ups** *(was 6.22; from 6.18, 2026-12-16)*
   - Two parts: the read-only list is persistence work; the rest are small fixes.
@@ -187,6 +173,7 @@ Order:
     - **Raptors (Chaos Space Marines and Chaos Daemons): the 10-model tier lists 9 Raptors plus 4 "w/ plasma pistol", 14 models**, so today's screen prices up to 14 Raptors at 210 points with no warning (found by the orchestrator during 8.03 QA). Check every unit whose tier compositions sum past the datasheet's size; fixes go to the parser.
     - Model type names from BSData profile names differ across factions: "Chaos Terminators" (World Eaters, Emperor's Children) against "Chaos Terminator" (Chaos Space Marines, Chaos Daemons), and similar (from 8.02 QA).
     - Five model types no click can ever reach, shown dimmed since 8.04 (`isUnavailableType`): Talonstrike Kill Team's Heavy Intercessor, Crusader Squad's Neophyte, Jakhals' Dishonoured, Death Korps Grenadier Squad [Legends]' Heavy Weapons Team, and the Deathwatch Indomitor Kill Team's "w/ heavy bolter". Each unit's other types are fixed-size, so the tiers or group bounds probably leave no room; check them against the datasheets (from 8.04 QA).
+    - Death Guard Chaos Rhino still lists Combi-bolter twice: its carried Combi-bolter is already replaced by a defaulted optional addition, so 8.12 change D skips it when checking "Pintle weapon" (from 8.12).
 
 ## Batch 7: 11th edition research
 
