@@ -3,7 +3,13 @@ import type { Army } from '../types/army';
 import { FakeStorage } from './fakeStorage';
 import { ARMIES_V2_KEY } from '../types/storedArmy';
 import { serializeStoredArmies } from './storedArmies';
-import { runSave, settleOldCopyRequest, trackerAfterLoad, type SaveStep } from './saveOutcome';
+import {
+  runSave,
+  settleAfterSave,
+  settleOldCopyRequest,
+  trackerAfterLoad,
+  type SaveStep,
+} from './saveOutcome';
 import { ARMIES_KEY, deleteLegacyArmies } from './storedArmies';
 
 const army = (armyName: string, pad = 0): Army => ({
@@ -222,5 +228,90 @@ describe('settleOldCopyRequest (Clear All and the retained old copy, task 8.32)'
     expect(step.kind).toBe('saved');
     expect(settled.removeOldCopy).toBe(true);
     expect(storage.getItem(ARMIES_KEY)).toBeNull();
+  });
+
+  it('keeps the old copy when the saved list is not empty (another change landed in the same render)', () => {
+    const { storage, tracker } = loaded([army('A')]);
+    storage.setItem(ARMIES_KEY, '[{"old":true}]');
+    const step = runSave(storage, [army('B')], tracker);
+    expect(step.kind).toBe('saved');
+    expect(settleOldCopyRequest(step, true)).toEqual({ removeOldCopy: false, requested: false });
+    expect(storage.getItem(ARMIES_KEY)).toBe('[{"old":true}]');
+  });
+});
+
+describe('settleAfterSave (after-save error and state decisions, task 8.32)', () => {
+  it('keeps an old-copy delete failure visible in oldCopyError and does not route it into saveError', () => {
+    const { storage, tracker } = loaded([army('A')]);
+    storage.setItem(ARMIES_KEY, '[{"old":true}]');
+    const step = runSave(storage, [], tracker);
+    expect(step.kind).toBe('saved');
+    const settled = settleOldCopyRequest(step, true);
+    expect(settled.removeOldCopy).toBe(true);
+
+    // Simulate removeItem throwing while armies-v2 already saved cleanly.
+    vi.spyOn(storage, 'removeItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    const failure = deleteLegacyArmies(storage);
+    expect(failure).not.toBeNull();
+
+    const after = settleAfterSave(step, { attempted: settled.removeOldCopy, failure });
+    expect(after.saveError).toBeNull();
+    expect(after.oldCopyError).toBe(failure);
+    expect(after.revertArmies).toBeNull();
+    expect(after.finishMigration).toBe(true);
+  });
+
+  it('clears both saveError and oldCopyError when the cleared save and old-copy delete succeed', () => {
+    const { storage, tracker } = loaded([army('A')]);
+    storage.setItem(ARMIES_KEY, '[{"old":true}]');
+    const step = runSave(storage, [], tracker);
+    const settled = settleOldCopyRequest(step, true);
+    const failure = deleteLegacyArmies(storage);
+    expect(failure).toBeNull();
+
+    const after = settleAfterSave(step, { attempted: settled.removeOldCopy, failure });
+    expect(after.saveError).toBeNull();
+    expect(after.oldCopyError).toBeNull();
+  });
+
+  it('leaves oldCopyError untouched on an unrelated save', () => {
+    const { storage, tracker } = loaded([army('A')]);
+    const step = runSave(storage, [army('A'), army('B')], tracker);
+    const after = settleAfterSave(step);
+    expect(after.saveError).toBeNull();
+    expect(after.oldCopyError).toBeUndefined();
+    expect(after.finishMigration).toBe(true);
+  });
+
+  it('sets saveError and revertArmies when the save was refused', () => {
+    const saved = [army('A')];
+    const { storage, tracker } = loaded(saved);
+    storage.failSet = (key) => key === ARMIES_V2_KEY;
+    const step = runSave(storage, [], tracker);
+    expect(step.kind).toBe('reverted');
+    if (step.kind !== 'reverted') return;
+
+    const after = settleAfterSave(step);
+    expect(after.saveError).toBe(step.message);
+    expect(after.oldCopyError).toBeUndefined();
+    expect(after.revertArmies).toBe(saved);
+    expect(after.finishMigration).toBe(false);
+    expect(after.usageNotice).toBeUndefined();
+  });
+
+  it('leaves state untouched when the save was skipped', () => {
+    const list = [army('A')];
+    const step = runSave(new FakeStorage(), list, trackerAfterLoad(list, true));
+    expect(step.kind).toBe('skipped');
+
+    expect(settleAfterSave(step)).toEqual({
+      saveError: undefined,
+      oldCopyError: undefined,
+      revertArmies: null,
+      finishMigration: false,
+      usageNotice: undefined,
+    });
   });
 });

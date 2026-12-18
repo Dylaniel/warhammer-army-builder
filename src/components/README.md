@@ -12,7 +12,7 @@ Tests: a UI-only change needs none. Logic doesn't belong in a component; move it
 OpenForgeApp          owns armies state, async load/save effects, active tab, the notices' state ("Loading armies" until loaded)
   Header, BottomNavigation (tabs: reference | openForge | profile)
   ReferenceTab        static rules text, no props
-  ProfileTab          theme toggle, "Clear All Armies" (calls `onClearAll`; the app removes the old copy after the save), a kept-old-copy line with "Delete old copy" (read from storage via `retainedLegacyCopySize`)
+  ProfileTab          theme toggle, "Clear All Armies" (disabled with visible reason when `saveBlocked`; calls `onClearAll`, app removes old copy after empty list saves and passes `oldCopyError` back), a kept-old-copy line with "Delete old copy" (read from storage via `retainedLegacyCopySize`)
     BackupsSection    the backups of unreadable saves, each with Download and Delete (via `listBackups`, `readBackup`, `deleteBackup`)
   ArmiesNotices       save, storage, load/migration and closed-view notices; rendered only above OpenForgeTab
   OpenForgeTab        army list; owns the New modal flag; closes its screens when read-only turns on (8.32)
@@ -26,7 +26,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
       BattleModeTab   read-only rules by phase (replaces the army screen)
 ```
 
-- Read-only list (task 8.31): `OpenForgeApp` passes `readOnly` to `OpenForgeTab`, `ProfileTab` and `ArmiesNotices` and gives them a `setArmies` wrapped by `guardArmiesSetter`. Disable a new button that changes armies or stored data with `listPermissions(readOnly)` and `READ_ONLY_REASON` (`src/utils/readOnlyList.ts`).
+- Read-only list (task 8.31): `OpenForgeApp` passes `readOnly` to `OpenForgeTab`, `ProfileTab` and `ArmiesNotices` (plus `saveBlocked` to `ProfileTab`) and gives them a `setArmies` wrapped by `guardArmiesSetter`. Disable a new button that changes armies or stored data with `listPermissions(readOnly, saveBlocked)` and `READ_ONLY_REASON` / `clearAllDisabledReason` (`src/utils/readOnlyList.ts`).
 - Army state lives only in `OpenForgeApp` (`armies`, `setArmies`). It is passed down as props. There is no army store or context.
 - `OpenForgeTab` gets `armies`, `setArmies` and `replaceToken` (bumped when another browser tab replaced the stored list). It gives `ArmyDetailTab` an `onArmyUpdate(update)` that applies a functional updater to the viewed army.
 - `ArmyDetailTab` gives `UnitDetailTab` an `onUpdate(update)`, resolved by unit id. The open unit is kept as an id and re-derived from the latest army each render, so it never goes stale.
@@ -47,7 +47,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Shell | `ArmiesNotices` | the notices about saved armies; they stay until dismissed and show only with the Armies tab (their state lives in `OpenForgeApp`, so no tab switch loses one) | `OpenForgeApp` |
 | Reference | `ReferenceTab` | collapsible rules cheat sheet | `OpenForgeApp` |
 | Profile | `BackupsSection` | lists the backups of unreadable saves (date, size), Download and Delete with a confirm (Delete off while the list is read-only); never pruned automatically | `ProfileTab` |
-| Profile | `ProfileTab` | theme switch (while the list is read-only, 8.31: Clear All and Delete old copy are off, and a visible line says why), clear-all with confirm (also removes a retained old-format `armies` copy; enabled while one exists, even at zero armies) | `OpenForgeApp` |
+| Profile | `ProfileTab` | theme switch (while `readOnly`, Clear All and Delete old copy are off; while `saveBlocked` without `readOnly`, Clear All is off; a visible line says why), clear-all with confirm (also removes a retained old-format `armies` copy once saved; shows `oldCopyError` on failure) | `OpenForgeApp` |
 | List | `OpenForgeTab` | Create button, `ArmyCard` (unexported helper), modals; with `readOnly` (8.31) every button that changes or opens an army is disabled with a reason | `OpenForgeApp` |
 | Modals | `NewArmyModal` | create form, with the import panel (inline card, not an overlay) | `OpenForgeTab` |
 | Modals | `ImportArmyPanel` | import-from-JSON panel: paste box, file picker, Import button | `NewArmyModal` |
@@ -79,7 +79,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 ## UI rules
 
 - **Default exports.** Use `export default function Name`. Small helpers used by one file stay unexported (`ArmyCard` in `OpenForgeTab`). Don't convert existing files. (`BattleModeTab` also has a named hook export.)
-- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-16): `ArmyDetailTab.tsx` 338, `OpenForgeTab.tsx` 250 (8.31 read-only flags), `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 293 (6.19d, async load and the migration notice; 6.18 moved the notice markup into `ArmiesNotices`, the state stays), `UnitDetailTab.tsx` 165 (was 170; 6.9b put the wargear UI in new files; 8.04 moved the screen into `UnitModelsSection` and the type blocks), `ProfileTab.tsx` 162. `NewArmyModal.tsx` is back to 150 since the import panel moved out (6.18). Don't grow them. Put new sub-components in new files.
+- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-16): `ArmyDetailTab.tsx` 338, `OpenForgeTab.tsx` 263 (8.31/8.32 read-only flags and close-on-readonly), `BattleModeTab.tsx` 207, `OpenForgeApp.tsx` 338 (6.19d async load, 8.32 old-copy settlement and `oldCopyError`), `UnitDetailTab.tsx` 165 (was 170; 6.9b put the wargear UI in new files; 8.04 moved the screen into `UnitModelsSection` and the type blocks), `ProfileTab.tsx` 198 (8.32 `oldCopyError` and `saveBlocked` notice). `NewArmyModal.tsx` is back to 150 since the import panel moved out (6.18). Don't grow them. Put new sub-components in new files.
 - **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
 - **Styling.** Tailwind utilities only. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and body theme vars).
 - **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.

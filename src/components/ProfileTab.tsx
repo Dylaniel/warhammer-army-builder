@@ -4,7 +4,12 @@ import BackupsSection from './BackupsSection';
 import { Army } from '../types/army';
 import { getBrowserStorage } from '../utils/browserStorage';
 import { deleteLegacyArmies, retainedLegacyCopySize } from '../utils/storedArmies';
-import { READ_ONLY_LIST_NOTICE, READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
+import {
+  READ_ONLY_REASON,
+  clearAllDisabledReason,
+  listPermissions,
+  profileLockNotice,
+} from '../utils/readOnlyList';
 
 interface ProfileTabProps {
   armies: Army[];
@@ -17,6 +22,12 @@ interface ProfileTabProps {
   oldCopyRemovals: number;
   /** The list is read-only (task 8.31): nothing that deletes stored data may run. */
   readOnly: boolean;
+  /** Saving is blocked (read-only, storage unavailable, newer-version or unreadable data). */
+  saveBlocked: boolean;
+  /** Error deleting the retained old copy after Clear All Armies saved. */
+  oldCopyError: string | null;
+  /** Clears `oldCopyError` when a manual "Delete old copy" succeeds. */
+  onClearOldCopyError: () => void;
 }
 
 export default function ProfileTab({
@@ -24,8 +35,12 @@ export default function ProfileTab({
   onClearAll,
   oldCopyRemovals,
   readOnly,
+  saveBlocked,
+  oldCopyError,
+  onClearOldCopyError,
 }: ProfileTabProps) {
-  const { canDeleteStored } = listPermissions(readOnly);
+  const { canDeleteStored, canClearAll } = listPermissions(readOnly, saveBlocked);
+  const lockNotice = profileLockNotice(readOnly, saveBlocked);
   const { theme, toggleTheme } = useTheme();
   const [showConfirm, setShowConfirm] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -47,33 +62,35 @@ export default function ProfileTab({
   const handleDeleteOldCopy = () => {
     if (!canDeleteStored) return;
     const storage = getBrowserStorage(window);
-    setDeleteError(storage === null ? null : deleteLegacyArmies(storage));
+    const failure = storage === null ? null : deleteLegacyArmies(storage);
+    setDeleteError(failure);
+    if (failure === null) onClearOldCopyError();
     refreshOldCopy();
   };
 
   // "Delete all" also removes a retained old-format copy (`armies`), or it would outlive the
   // request (task 6.19d), but not from here: the app removes it after the empty list is saved.
   const handleClearArmies = () => {
-    if (!canDeleteStored) return;
+    if (!canClearAll) return;
     setDeleteError(null);
     onClearAll();
     setShowConfirm(false);
   };
 
   // An old copy still counts as something to clear, even with no armies.
-  const nothingToClear = !canDeleteStored || (armies.length === 0 && oldCopySize === null);
+  const nothingToClear = !canClearAll || (armies.length === 0 && oldCopySize === null);
 
   return (
     <section className="mx-4 mt-4 mb-20">
       <h2 className="text-2xl font-bold uppercase mb-4 dark:text-white text-gray-900">Profile</h2>
 
       {/* The disabled buttons below explain themselves only by `title`, which touch screens don't show. */}
-      {readOnly && (
+      {lockNotice !== null && (
         <p
           role="status"
           className="mb-4 p-3 rounded-lg text-sm bg-yellow-100 text-yellow-900 border border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-100 dark:border-yellow-700"
         >
-          {READ_ONLY_LIST_NOTICE}
+          {lockNotice}
         </p>
       )}
 
@@ -132,7 +149,7 @@ export default function ProfileTab({
           </div>
         )}
 
-        {showConfirm && canDeleteStored ? (
+        {showConfirm && canClearAll ? (
           <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-md">
             <p className="text-sm text-red-800 dark:text-red-200 mb-3">
               Are you sure you want to delete all armies? This action cannot be undone.
@@ -154,15 +171,15 @@ export default function ProfileTab({
           </div>
         ) : (
           <>
-            {deleteError !== null && (
+            {(deleteError ?? oldCopyError) !== null && (
               <p role="alert" className="text-sm text-red-700 dark:text-red-300 mb-3">
-                {deleteError}
+                {deleteError ?? oldCopyError}
               </p>
             )}
             <button
               onClick={() => setShowConfirm(true)}
               disabled={nothingToClear}
-              title={canDeleteStored ? undefined : READ_ONLY_REASON}
+              title={clearAllDisabledReason(readOnly, saveBlocked)}
               className={`px-4 py-2 rounded text-sm font-bold ${
                 nothingToClear
                   ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed'

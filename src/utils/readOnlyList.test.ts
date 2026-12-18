@@ -1,29 +1,67 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Army } from '../types/army';
 import {
+  clearAllDisabledReason,
   guardArmiesSetter,
   listPermissions,
+  profileLockNotice,
   READ_ONLY_LIST_NOTICE,
+  READ_ONLY_REASON,
+  SAVE_BLOCKED_CLEAR_NOTICE,
+  SAVE_BLOCKED_CLEAR_REASON,
   shouldCloseScreens,
 } from './readOnlyList';
 
 describe('listPermissions', () => {
-  it('allows everything when the list is not read-only', () => {
+  it('allows everything when the list is neither read-only nor save-blocked', () => {
     expect(listPermissions(false)).toEqual({
       canCreate: true,
       canChange: true,
       canView: true,
       canDeleteStored: true,
+      canClearAll: true,
     });
   });
 
-  it('turns off create, change, view and stored-data deletion when read-only', () => {
+  it('turns off create, change, view, stored-data deletion and clear-all when read-only', () => {
     expect(listPermissions(true)).toEqual({
       canCreate: false,
       canChange: false,
       canView: false,
       canDeleteStored: false,
+      canClearAll: false,
     });
+    expect(listPermissions(true, true).canClearAll).toBe(false);
+  });
+
+  it('turns off Clear All when saving is blocked without read-only, while keeping Delete old copy and backup Delete enabled', () => {
+    expect(listPermissions(false, true)).toEqual({
+      canCreate: true,
+      canChange: true,
+      canView: true,
+      canDeleteStored: true,
+      canClearAll: false,
+    });
+  });
+});
+
+describe('profileLockNotice and clearAllDisabledReason', () => {
+  it('returns null / undefined when neither read-only nor save-blocked', () => {
+    expect(profileLockNotice(false, false)).toBeNull();
+    expect(clearAllDisabledReason(false, false)).toBeUndefined();
+  });
+
+  it('shows the save-blocked notice and reason when saveBlocked is true without read-only', () => {
+    expect(profileLockNotice(false, true)).toBe(SAVE_BLOCKED_CLEAR_NOTICE);
+    expect(SAVE_BLOCKED_CLEAR_NOTICE).toContain('Clear All Armies');
+    expect(clearAllDisabledReason(false, true)).toBe(SAVE_BLOCKED_CLEAR_REASON);
+  });
+
+  it('keeps read-only notice and reason taking precedence when readOnly is true', () => {
+    expect(profileLockNotice(true, false)).toBe(READ_ONLY_LIST_NOTICE);
+    expect(profileLockNotice(true, true)).toBe(READ_ONLY_LIST_NOTICE);
+    expect(clearAllDisabledReason(true, false)).toBe(READ_ONLY_REASON);
+    expect(clearAllDisabledReason(true, true)).toBe(READ_ONLY_REASON);
   });
 });
 

@@ -16,7 +16,13 @@ import {
   loadArmiesFromStorage,
   shouldReloadForStorageEvent,
 } from '../utils/storedArmies';
-import { SaveTracker, runSave, settleOldCopyRequest, trackerAfterLoad } from '../utils/saveOutcome';
+import {
+  SaveTracker,
+  runSave,
+  settleAfterSave,
+  settleOldCopyRequest,
+  trackerAfterLoad,
+} from '../utils/saveOutcome';
 import { guardArmiesSetter } from '../utils/readOnlyList';
 import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
@@ -66,6 +72,8 @@ export default function OpenForgeApp() {
   const clearOldCopyAfterSave = useRef(false);
   // Counts removals of the old copy made by the save effect, so Profile re-reads storage after it.
   const [oldCopyRemovals, setOldCopyRemovals] = useState(0);
+  // Error deleting the retained old copy after Clear All saved; shown on Profile.
+  const [oldCopyError, setOldCopyError] = useState<string | null>(null);
 
   // Stable (only refs and state setters inside), so the effects below can list it as their
   // one dependency and still run once. Applies a load and, only then, marks armies as loaded.
@@ -73,6 +81,7 @@ export default function OpenForgeApp() {
     tracker.current = trackerAfterLoad(outcome.armies, outcome.saveError !== null);
     pendingOldCopy.current = outcome.pendingOldCopyRemoval;
     clearOldCopyAfterSave.current = false;
+    setOldCopyError(null);
     setArmies(outcome.armies);
     setLoadNotice(outcome.notice);
     setOldCopyKept(outcome.oldCopyKept);
@@ -149,24 +158,27 @@ export default function OpenForgeApp() {
     tracker.current = step.tracker;
     const oldCopy = settleOldCopyRequest(step, clearOldCopyAfterSave.current);
     clearOldCopyAfterSave.current = oldCopy.requested;
+    let oldCopyFailure: string | null = null;
     if (oldCopy.removeOldCopy) {
       // The cleared list is saved: the old copy goes with it.
-      const failure = deleteLegacyArmies(storage);
-      if (failure !== null) setSaveError(failure);
+      oldCopyFailure = deleteLegacyArmies(storage);
       setOldCopyRemovals((n) => n + 1);
     }
-    if (step.kind === 'reverted') {
-      setSaveError(step.message);
-      setArmies(step.armies);
-    } else if (step.kind === 'saved') {
-      setSaveError(null);
+    const after = settleAfterSave(step, {
+      attempted: oldCopy.removeOldCopy,
+      failure: oldCopyFailure,
+    });
+    if (after.saveError !== undefined) setSaveError(after.saveError);
+    if (after.oldCopyError !== undefined) setOldCopyError(after.oldCopyError);
+    if (after.revertArmies !== null) setArmies(after.revertArmies);
+    if (after.finishMigration && pendingOldCopy.current !== null) {
       // A migration that lost nothing but could not write `armies-v2` finishes now it is written.
-      if (pendingOldCopy.current !== null) {
-        finishRefusedMigration(storage, pendingOldCopy.current);
-        pendingOldCopy.current = null;
-      }
-      if (step.usageNotice === null) dismissedUsage.current = null;
-      setUsageNotice(step.usageNotice === dismissedUsage.current ? null : step.usageNotice);
+      finishRefusedMigration(storage, pendingOldCopy.current);
+      pendingOldCopy.current = null;
+    }
+    if (after.usageNotice !== undefined) {
+      if (after.usageNotice === null) dismissedUsage.current = null;
+      setUsageNotice(after.usageNotice === dismissedUsage.current ? null : after.usageNotice);
     }
   }, [armies, isLoaded, saveBlocked, reloading]);
 
@@ -179,7 +191,8 @@ export default function OpenForgeApp() {
 
   // "Clear All Armies": empty the list; the save effect then removes the old copy, if the save worked.
   const handleClearAll = () => {
-    if (readOnlyRef.current) return;
+    if (readOnlyRef.current || saveBlocked) return;
+    setOldCopyError(null);
     clearOldCopyAfterSave.current = true;
     setArmiesGuarded([]);
   };
@@ -192,6 +205,7 @@ export default function OpenForgeApp() {
       setSaveError(failure);
       return;
     }
+    setOldCopyError(null);
     setOldCopyKept(false);
     setLoadNotice(null);
   };
@@ -244,7 +258,10 @@ export default function OpenForgeApp() {
             armies={armies}
             onClearAll={handleClearAll}
             readOnly={readOnly}
+            saveBlocked={saveBlocked}
             oldCopyRemovals={oldCopyRemovals}
+            oldCopyError={oldCopyError}
+            onClearOldCopyError={() => setOldCopyError(null)}
           />
         );
       default:
