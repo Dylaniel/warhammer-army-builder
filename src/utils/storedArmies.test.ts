@@ -839,6 +839,21 @@ describe('migration: lossy legacy text whose backup cannot be made (8.31)', () =
     expect(outcome.readOnly).toBe(false);
     expect(outcome.armies).toEqual([]);
   });
+
+  it('is not read-only when every legacy entry is junk: the empty blocked load (8.32)', async () => {
+    const storage = newStorage();
+    const text = JSON.stringify(['junk', 42, null]);
+    storage.setItem(ARMIES_KEY, text);
+    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.readOnly).toBe(false);
+    expect(outcome.armies).toEqual([]);
+    expect(outcome.notice).toContain('a backup could not be made');
+    expect(storage.getItem(ARMIES_V2_KEY)).toBeNull();
+    expect(storage.getItem(ARMIES_KEY)).toBe(text);
+  });
 });
 
 describe('reading armies-v2', () => {
@@ -1015,6 +1030,21 @@ describe('reading armies-v2', () => {
     expect(storage.writes.every((w) => w.key?.startsWith(ARMIES_BACKUP_PREFIX))).toBe(true);
     expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
     expect(backupKeys(storage)).toEqual([]);
+  });
+
+  it('is not read-only when every armies-v2 entry is junk: the empty blocked load (8.32)', async () => {
+    const storage = newStorage();
+    const text = v2Of(['junk', 7, null]);
+    storage.setItem(ARMIES_V2_KEY, text);
+    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.saveBlocked).toBe(true);
+    expect(outcome.readOnly).toBe(false);
+    expect(outcome.armies).toEqual([]);
+    expect(outcome.notice).toContain('a backup could not be made');
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
+    expect(storage.writes.every((w) => w.key?.startsWith(ARMIES_BACKUP_PREFIX))).toBe(true);
   });
 
   it('keeps the failed-roster note next to the backup notice in the read-only case', async () => {

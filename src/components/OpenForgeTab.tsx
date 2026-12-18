@@ -10,7 +10,7 @@ import EditArmyModal from './EditArmyModal';
 import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
 import { MAX_ARMIES } from '../utils/armyLimits';
-import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
+import { READ_ONLY_REASON, listPermissions, shouldCloseScreens } from '../utils/readOnlyList';
 
 interface OpenForgeTabProps {
   armies: Army[];
@@ -116,6 +116,19 @@ export default function OpenForgeTab({
     replaceToken,
     onNotice
   );
+
+  // When a reload turns read-only on, close whatever was open. Their ids and flag are kept state,
+  // so without this they would reappear if a later reload turned read-only off (task 8.32). Set
+  // during render (React's way to adjust state when a prop changes), so there is no effect to loop.
+  const [wasReadOnly, setWasReadOnly] = useState(readOnly);
+  if (wasReadOnly !== readOnly) {
+    setWasReadOnly(readOnly);
+    if (shouldCloseScreens(wasReadOnly, readOnly)) {
+      setIsModalOpen(false);
+      setViewingArmyId(null);
+      setEditingArmyId(null);
+    }
+  }
 
   const handleCreateArmy = (formData: {
     armyName: string;

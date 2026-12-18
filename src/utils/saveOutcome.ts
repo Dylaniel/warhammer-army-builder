@@ -65,3 +65,74 @@ export const runSave = (storage: Storage, armies: Army[], tracker: SaveTracker):
     message: saveRefusedMessage(reason),
   };
 };
+
+/**
+ * What a save step means for a pending "Clear All Armies" that also asks for the retained old
+ * `armies` copy to go (task 8.32). The old copy may be removed only once the cleared (empty)
+ * list is really saved: if the browser refused the write, or another change landed in the same
+ * render so the saved list is not empty, the old copy stays. Whatever the step, the request is
+ * spent: a refused or skipped save never leaves it pending to fire after some later save.
+ */
+export const settleOldCopyRequest = (
+  step: SaveStep,
+  requested: boolean
+): { removeOldCopy: boolean; requested: false } => ({
+  removeOldCopy: requested && step.kind === 'saved' && step.tracker.lastSaved.length === 0,
+  requested: false,
+});
+
+export interface OldCopyDeleteOutcome {
+  /** Whether the save effect tried to remove the retained old `armies` copy. */
+  attempted: boolean;
+  /** Error returned by `deleteLegacyArmies`, or `null` on success or when not attempted. */
+  failure: string | null;
+}
+
+export interface AfterSaveOutcome {
+  /** Next `saveError` state, or `undefined` to leave it unchanged. */
+  saveError: string | null | undefined;
+  /** Next `oldCopyError` state (shown on Profile), or `undefined` to leave it unchanged. */
+  oldCopyError: string | null | undefined;
+  /** List to restore on screen when the browser refused the save, else `null`. */
+  revertArmies: Army[] | null;
+  /** Whether a successful save should finish a previously refused lossless migration. */
+  finishMigration: boolean;
+  /** Usage notice from a successful save, or `undefined` when not a save. */
+  usageNotice: string | null | undefined;
+}
+
+/**
+ * Turns a `runSave` step and any follow-up old-copy deletion result into the app's state updates.
+ * A failed old-copy delete sets `oldCopyError` (shown on Profile) rather than `saveError`: the
+ * `'saved'` branch clears `saveError` and must not swallow the old-copy failure (task 8.32).
+ */
+export const settleAfterSave = (
+  step: SaveStep,
+  oldCopyDelete: OldCopyDeleteOutcome = { attempted: false, failure: null }
+): AfterSaveOutcome => {
+  if (step.kind === 'reverted') {
+    return {
+      saveError: step.message,
+      oldCopyError: undefined,
+      revertArmies: step.armies,
+      finishMigration: false,
+      usageNotice: undefined,
+    };
+  }
+  if (step.kind === 'saved') {
+    return {
+      saveError: null,
+      oldCopyError: oldCopyDelete.attempted ? oldCopyDelete.failure : undefined,
+      revertArmies: null,
+      finishMigration: true,
+      usageNotice: step.usageNotice,
+    };
+  }
+  return {
+    saveError: undefined,
+    oldCopyError: undefined,
+    revertArmies: null,
+    finishMigration: false,
+    usageNotice: undefined,
+  };
+};

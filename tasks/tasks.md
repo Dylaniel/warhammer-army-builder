@@ -99,24 +99,9 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 Order:
 1. ~~8.00~~, alone: ~~8.01~~ → ~~8.02~~ → ~~8.03~~ → ~~8.04~~ (done 2026-12-17, archived).
-2. ~~8.10 (~~8.11~~ → ~~8.12~~)~~ straight after it, with ~~8.20~~ and 8.30 (~~8.31~~ → 8.32) running alongside (different files).
+2. ~~8.10 (~~8.11~~ → ~~8.12~~)~~ straight after it, with ~~8.20~~ and ~~8.30 (~~8.31~~ → ~~8.32~~)~~ running alongside (different files).
 3. ~~8.40~~: absorbed by 8.00 (design §8; archived 2026-12-17).
 4. 8.50 last.
-
-- [ ] **8.30 Storage and form follow-ups** *(was 6.22; from 6.18, 2026-12-16)*
-  - Two parts: the read-only list is persistence work; the rest are small fixes.
-- [ ] **8.32 Small storage and form fixes** *(review, then a short QA)*
-  - From the 8.31 review (lows): while read-only, Profile's disabled Clear All, Delete old copy and backup Delete explain themselves only by `title`, which touch screens don't show; add one visible line there. And an army screen or Create modal that was open when a reload turned read-only on comes back if a later reload clears it (`viewingArmyId`, `editingArmyId`, `isModalOpen` are kept): clear them when read-only turns on (QA confirmed both come back).
-  - From 8.31 QA (minor): a store whose every entry is junk loads read-only with an empty list under "your armies are shown read-only"; with nothing readable it should be the old empty blocked load, as unreadable text is (`readOnlyOutcome` only when at least one army was read), with a test.
-  - **Clear All removes the old copy even when the save is refused** (6.18 QA, predates 6.18): with a quota-refused `armies-v2` write, "Clear All Armies" still deleted the retained legacy `armies` key while the armies were reverted. Remove the old copy only after the cleared list was saved (`ProfileTab.tsx`, `deleteLegacyArmies`).
-  - **Two identical alerts** at 10 armies when an import error is showing and the create form is then submitted (6.18 QA, cosmetic): clear one when the other shows (`NewArmyModal.tsx`, `ImportArmyPanel.tsx`).
-  - `NewArmyModal` doesn't use `getArmyFormError`, so a whitespace-only army name passes (pre-existing; review low).
-  - `src/styles/globals.css` styles `body.dark`/`body.light`, but the theme class is on `<html>`: check whether those rules are dead and remove or retarget them.
-  - **Status (2026-12-17, handover):** all seven items are implemented on `task-8.32-storage-form-fixes` (pushed, tip `0cfd77e`, worktree `../openforge-wt3`, three commits), CI green, 936 tests pass. The review returned **REQUEST_CHANGES**; this is its one revision round, not yet done (the fixer stopped at a usage limit before changing anything). **Next: fix these, re-review, then a short browser QA:**
-    - **(medium)** In `OpenForgeApp.tsx`'s save effect, a failed `deleteLegacyArmies` after Clear All is swallowed: `setSaveError(failure)` is overwritten by the saved branch's `setSaveError(null)`, and `saveError` only shows on the Armies tab anyway. Keep the failure and show it on Profile (e.g. an `oldCopyError` state passed to `ProfileTab`). Put the after-save decision (remove or not, which error to set or clear) in a pure function in `saveOutcome.ts`, with a test that fails on the current wiring.
-    - **(low, fix)** Remove the old copy only if the saved list is still empty.
-    - **(low, fix)** With `saveBlocked` but not read-only, Clear All silently does nothing: disable it with a visible reason, or show a message.
-    - **(low, leave)** Neither army modal trims the name.
 
 - [ ] **8.50 Doc-check script for `orchestrator-doc-sync`** *(was 7.9; low priority; code, so implementer and review)*
   - `.claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs`, read-only:
@@ -216,6 +201,7 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 - **Stacked limit modifiers in `getPotentialBounds`** *(from 8.03, 2026-12-17)*: two "+1 max" modifiers on one group take the larger, not the sum, so a group's potential maximum can be lower than its effective one (Sword Brethren: a second pair of twin lightning claws at 10 models is legal by the effective bounds, but load clamps it). `moveModel` refuses such moves; `applyModelGroupDelta` and `normalizeModelGroupComposition` still have the gap. Logic fix with tests, review then QA.
 - **Junk stored `wargear` passes through some clicks** *(from 8.03 QA, minor)*: a non-object or malformed `unit.wargear` survives a header or one-model click unchanged, and `null` throws in `ownEntry`, in the old and the new wargear views alike. Not reachable from the app, since load runs `sanitizeWargear`; a guard in the wrappers would close it.
 - **Unused per-group wargear code** *(from 8.04 review, 2026-12-17)*: since 8.04 `unitWargear.ts`, `unitWarnings.ts` and `getModelGroupCounterState` (`unitUtils.ts`) have no screen caller; only tests and each other use them. The type layer copies some of their helpers (`typeFindings.ts`), and `typeFindings.parity.test.ts` compares against `unitWarnings.ts`, so removing them means moving that baseline first. Small refactor with review.
+- **Minor modal & notice cleanups** *(from 8.32 review and QA, 2026-12-17)*: neither `NewArmyModal` nor `EditArmyModal` trims leading/trailing whitespace on army names (`NewArmyModal.tsx` also relies on native `required` `<select>` validation instead of `noValidate` + `getArmyFormError`); and after a lossy migration sets `loadNotice`, running Clear All on Profile removes the retained old copy without auto-clearing `loadNotice` on the Armies tab.
 
 Ideas that came up but need more discussion before committing to. + above marks worthy of addition to Phase 4 of primary tasks. Number next to plust indicates recommended sub task number eg. 4.x.:
 

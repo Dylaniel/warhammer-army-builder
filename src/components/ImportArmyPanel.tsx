@@ -11,6 +11,11 @@ interface ImportArmyPanelProps {
   armyCount: number;
   /** Called with the imported army (it has a fresh id), through the same path as a manual create. */
   onImported: (army: Army) => void;
+  /**
+   * The message the form above is already showing. The same text is not shown a second time here
+   * (at the army limit both would say so), and it comes back if the form's alert goes away.
+   */
+  duplicateOf?: string | null;
 }
 
 /**
@@ -20,7 +25,11 @@ interface ImportArmyPanelProps {
  * locked meanwhile. `importArmy` never rejects, and the try/catch is a last-resort guard so a
  * pasted payload can never propagate an unhandled exception into the React tree.
  */
-export default function ImportArmyPanel({ armyCount, onImported }: ImportArmyPanelProps) {
+export default function ImportArmyPanel({
+  armyCount,
+  onImported,
+  duplicateOf = null,
+}: ImportArmyPanelProps) {
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState('');
   const [importError, setImportError] = useState<string | null>(null);
@@ -121,7 +130,7 @@ export default function ImportArmyPanel({ armyCount, onImported }: ImportArmyPan
             onError={setImportError}
             disabled={importing}
           />
-          {importError && (
+          {importError && importError !== duplicateOf && (
             <div role="alert" className="text-sm text-red-400 dark:text-red-400">
               {importError}
             </div>
