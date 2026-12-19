@@ -98,17 +98,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 ## Batch 6 (from the Parking Lot, owner's order 2026-12-17)
 
-- [ ] **9.10 UI refresh: a more appealing, less blocky look** *(owner 2026-12-17; takes in the light-theme fix, was 6.25; UI only, so no tests required; each code subtask gets review plus a light and dark screenshot check, with screenshots to the owner)*
-  - Today the tab bar (`BottomNavigation.tsx`) is three solid blocks whose colours are hard-coded in inline styles and mouse handlers, so they ignore the theme. `tailwind.config.js` has no shared colours, so each component picks its own.
-  - Keep:
-    - the 390×844 phone shell (Out-of-Scope: responsive layout);
-    - the category names (Out-of-Scope: category name overhaul);
-    - Tailwind only, no new CSS file or packages;
-    - the size limit for files already over it (`src/components/README.md`);
-    - no Games Workshop branding.
-- [ ] **9.14b Army, Unit & Battle Mode** *(21 files; split from 9.14 on 2026-12-19)*
-  - Restyle `ArmyDetailTab`, `ArmyTopBar`, `ArmyHeaderCard`, `ExportArmyControl`, `DownloadArmyButton`, `WarlordWarningBanner`, `CeilingAlert`, `CategorySection`, `ArmyUnitRow` (fix `pts` wrapping), `AvailableUnitRow`, `UnitDetailTab` (fix scrolled header overlap), `UnitStatsCard`, `StatGrid`, `UnitModelsSection`, `WargearTypeBlock`, `WargearItemRow`, `WargearEffectNote`, `WargearGroupBlock`, `UnitCompositionSection`, `UnitAbilitiesSection`, and `BattleModeTab`.
-  - Takes in the old light-theme task (unit screen accordions stuck dark in light mode) and light-mode disabled-control contrast fix (about 1.9:1 and 3.7:1 -> AA).
 - [ ] **9.20 Soft army composition warnings** *(was 6.26; Parking Lot; rules logic, so review then QA)*
   - Non-blocking warnings, as a banner or badge:
     - more than 3 of one datasheet (6 for Battleline and Dedicated Transport);
@@ -175,6 +164,7 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 - **Junk stored `wargear` passes through some clicks** *(from 8.03 QA, minor)*: a non-object or malformed `unit.wargear` survives a header or one-model click unchanged, and `null` throws in `ownEntry`, in the old and the new wargear views alike. Not reachable from the app, since load runs `sanitizeWargear`; a guard in the wrappers would close it.
 - **Unused per-group wargear code** *(from 8.04 review, 2026-12-17)*: since 8.04 `unitWargear.ts`, `unitWarnings.ts` and `getModelGroupCounterState` (`unitUtils.ts`) have no screen caller; only tests and each other use them. The type layer copies some of their helpers (`typeFindings.ts`), and `typeFindings.parity.test.ts` compares against `unitWarnings.ts`, so removing them means moving that baseline first. Small refactor with review.
 - **Minor modal & notice cleanups** *(from 8.32 review and QA, 2026-12-17)*: neither `NewArmyModal` nor `EditArmyModal` trims leading/trailing whitespace on army names (`NewArmyModal.tsx` also relies on native `required` `<select>` validation instead of `noValidate` + `getArmyFormError`); and after a lossy migration sets `loadNotice`, running Clear All on Profile removes the retained old copy without auto-clearing `loadNotice` on the Armies tab.
+- **Minor UI refresh polish notes** *(from 9.10 screenshots, 2026-12-19)*: in `NewArmyModal` (`390px`), `"Select a Detachment..."` truncates slightly inside the select (`formOv: false`, no horizontal overflow); `ArmyTopBar`, `UnitDetailTab`, and `BattleModeTab` sticky headers sit inside `<main>`'s `px-4` padding showing 16 px canvas side strips rather than edge-to-edge bars; `UnitStatsCard` weapons grid leaves `D6+1` tight against `S6 AP-1` in `col-span-1`; and dev server logs a single 404 (no `favicon.ico` in repo).
 
 Ideas that came up and need more discussion before scheduling:
 
