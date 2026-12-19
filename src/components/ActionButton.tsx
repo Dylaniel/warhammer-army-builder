@@ -13,7 +13,7 @@ const VARIANT_CLASSES: Record<ActionVariant, string> = {
   primary:
     'border-transparent bg-of-primary text-of-primary-ink dark:bg-of-primary-dark dark:text-of-primary-ink-dark enabled:hover:opacity-90',
   create:
-    'border-transparent bg-of-create text-of-create-ink dark:bg-of-create-dark dark:text-of-create-ink-dark enabled:hover:bg-of-create-hover dark:enabled:hover:bg-of-create-hover-dark',
+    'border-of-create-border bg-of-create text-of-create-ink dark:border-of-create-border-dark dark:bg-of-create-dark dark:text-of-create-ink-dark enabled:hover:bg-of-create-hover dark:enabled:hover:bg-of-create-hover-dark',
   secondary:
     'border-of-border-strong bg-of-inset text-of-ink dark:border-of-border-strong-dark dark:bg-of-inset-dark dark:text-of-ink-dark enabled:hover:bg-of-border dark:enabled:hover:bg-of-border-strong-dark',
   danger:

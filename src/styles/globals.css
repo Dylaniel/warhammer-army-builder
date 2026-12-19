@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-rgb: 214, 219, 220;
+  --foreground-rgb: 248, 250, 252;
+  --background-rgb: 0, 0, 0;
 }
 
 body {

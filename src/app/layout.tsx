@@ -14,12 +14,12 @@ export const metadata: Metadata = {
 // after `ThemeProvider`'s effect. It only READS the `theme` key (`ThemeContext` is its one writer)
 // and sets the same class the provider sets later. Blocked storage throws on access, so the dark
 // default is used then, as in the provider.
-const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('theme');document.documentElement.classList.add(t==='light'?'light':'dark')}catch(e){document.documentElement.classList.add('dark')}`;
+const THEME_INIT_SCRIPT = `try{var t=localStorage.getItem('theme');var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='light'?'light':'dark')}catch(e){var c=document.documentElement.classList;c.remove('light','dark');c.add('dark')}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // The script changes <html>'s class before React hydrates it, so the server's markup differs.
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
