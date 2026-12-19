@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react';
 
-type ActionVariant = 'primary' | 'create' | 'secondary' | 'danger';
+type ActionVariant = 'primary' | 'create' | 'secondary' | 'warning' | 'danger';
 type ActionSize = 'sm' | 'md';
 
 interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -16,6 +16,8 @@ const VARIANT_CLASSES: Record<ActionVariant, string> = {
     'border-of-create-border bg-of-create text-of-create-ink dark:border-of-create-border-dark dark:bg-of-create-dark dark:text-of-create-ink-dark enabled:hover:bg-of-create-hover dark:enabled:hover:bg-of-create-hover-dark',
   secondary:
     'border-of-border-strong bg-of-inset text-of-ink dark:border-of-border-strong-dark dark:bg-of-inset-dark dark:text-of-ink-dark enabled:hover:bg-of-border dark:enabled:hover:bg-of-border-strong-dark',
+  warning:
+    'border-of-warning-border bg-of-warning-bg text-of-warning-ink dark:border-of-warning-border-dark dark:bg-of-warning-bg-dark dark:text-of-warning-ink-dark enabled:hover:opacity-90',
   danger:
     'border-of-danger-border bg-of-danger-bg text-of-danger-ink dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark dark:text-of-danger-ink-dark enabled:hover:opacity-90',
 };

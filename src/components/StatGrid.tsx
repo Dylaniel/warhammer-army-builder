@@ -15,7 +15,7 @@ export default function StatGrid({ label, stats }: StatGridProps) {
           {label}
         </span>
       )}
-      <div className="grid grid-cols-6 gap-1 rounded-control border border-of-border bg-of-inset p-2 text-center dark:border-of-border-dark dark:bg-of-inset-dark">
+      <div className="grid grid-cols-6 gap-1 rounded-control border border-of-create-border bg-of-inset p-2 text-center dark:border-of-create-border-dark dark:bg-of-inset-dark">
         <div>
           <div className="text-[10px] font-semibold text-of-subtle dark:text-of-subtle-dark">M</div>
           <div className="font-semibold text-of-ink tabular-nums dark:text-of-ink-dark">

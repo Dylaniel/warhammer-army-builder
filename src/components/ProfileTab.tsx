@@ -139,7 +139,7 @@ export default function ProfileTab(props: ProfileTabProps) {
               characters).
             </p>
             <ActionButton
-              variant="secondary"
+              variant="warning"
               onClick={handleDeleteOldCopy}
               disabled={!canDeleteStored}
               title={canDeleteStored ? undefined : READ_ONLY_REASON}
