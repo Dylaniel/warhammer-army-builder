@@ -3408,7 +3408,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
           "heavy-grav-cannon",
@@ -3436,7 +3436,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
           "heavy-grav-cannon",
@@ -3464,7 +3464,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
           "phosphor-blaster",
@@ -3492,7 +3492,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -3511,19 +3511,19 @@
     "pointTiers": [
       {
         "composition": {
-          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 1,
-          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 1,
-          "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": 1,
+          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 3,
+          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 0,
+          "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": 0,
           "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer": 0
         },
         "points": 105
       },
       {
         "composition": {
-          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 1,
-          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 1,
-          "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": 1,
-          "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer": 1
+          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 6,
+          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 0,
+          "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": 0,
+          "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer": 0
         },
         "points": 210
       }
@@ -5521,7 +5521,7 @@
       "serberys-sulphurhound-alpha": {
         "id": "serberys-sulphurhound-alpha",
         "name": "Serberys Sulphurhound Alpha",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 12,
           "toughness": 4,
@@ -5561,7 +5561,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
           "sulphur-breath",
@@ -5579,7 +5579,7 @@
       "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol": {
         "id": "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol",
         "name": "Serberys Sulphurhound (Phosphor blast carbine & Phosphor pistol)",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 12,
           "toughness": 4,
@@ -5625,10 +5625,18 @@
       {
         "composition": {
           "serberys-sulphurhound-alpha": 1,
-          "serberys-sulphurhound-twin-phosphor-pistols": 1,
-          "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol": 1
+          "serberys-sulphurhound-twin-phosphor-pistols": 2,
+          "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol": 0
         },
         "points": 55
+      },
+      {
+        "composition": {
+          "serberys-sulphurhound-alpha": 1,
+          "serberys-sulphurhound-twin-phosphor-pistols": 5,
+          "serberys-sulphurhound-phosphor-blast-carbine-phosphor-pistol": 0
+        },
+        "points": 110
       }
     ]
   },
@@ -6294,7 +6302,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "power-weapon",
@@ -6320,7 +6328,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "flechette-blaster",
@@ -6336,7 +6344,7 @@
       "sicarian-infiltrator-princeps-power-weapon-stub-carbine": {
         "id": "sicarian-infiltrator-princeps-power-weapon-stub-carbine",
         "name": "Sicarian Infiltrator Princeps (Power weapon & stub carbine)",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 8,
           "toughness": 4,
@@ -6356,13 +6364,13 @@
           "power-weapon": "Power weapon",
           "stubcarbine": "Stubcarbine"
         },
-        "typeId": "sicarian-infiltrator-princeps",
-        "typeName": "Sicarian Infiltrator Princeps"
+        "typeId": "sicarian-infiltrator",
+        "typeName": "Sicarian Infiltrator"
       },
       "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": {
         "id": "sicarian-infiltrator-princeps-taser-goad-flechette-blaster",
         "name": "Sicarian Infiltrator Princeps (Taser goad & flechette blaster)",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 8,
           "toughness": 4,
@@ -6382,19 +6390,28 @@
           "taser-goad": "Taser goad",
           "flechette-blaster": "Flechette blaster"
         },
-        "typeId": "sicarian-infiltrator-princeps",
-        "typeName": "Sicarian Infiltrator Princeps"
+        "typeId": "sicarian-infiltrator",
+        "typeName": "Sicarian Infiltrator"
       }
     },
     "pointTiers": [
       {
         "composition": {
-          "sicarian-infiltrator-power-weapon-stubcarbine": 1,
-          "sicarian-infiltrator-taser-goad-flechette-blaster": 1,
-          "sicarian-infiltrator-princeps-power-weapon-stub-carbine": 1,
-          "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": 1
+          "sicarian-infiltrator-power-weapon-stubcarbine": 5,
+          "sicarian-infiltrator-taser-goad-flechette-blaster": 0,
+          "sicarian-infiltrator-princeps-power-weapon-stub-carbine": 0,
+          "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": 0
         },
         "points": 75
+      },
+      {
+        "composition": {
+          "sicarian-infiltrator-power-weapon-stubcarbine": 9,
+          "sicarian-infiltrator-taser-goad-flechette-blaster": 1,
+          "sicarian-infiltrator-princeps-power-weapon-stub-carbine": 0,
+          "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": 0
+        },
+        "points": 155
       }
     ]
   },
@@ -6493,7 +6510,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "transonic-razor-chordclaw"
@@ -6517,7 +6534,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "transonic-blades"
@@ -6531,7 +6548,7 @@
       "sicarian-ruststalker-princeps-transonic-blades-chordclaw": {
         "id": "sicarian-ruststalker-princeps-transonic-blades-chordclaw",
         "name": "Sicarian Ruststalker Princeps (Transonic blades & chordclaw)",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 8,
           "toughness": 4,
@@ -6549,13 +6566,13 @@
         "wargearNames": {
           "transonic-blades-chordclaw": "Transonic blades & chordclaw"
         },
-        "typeId": "sicarian-ruststalker-princeps",
-        "typeName": "Sicarian Ruststalker Princeps"
+        "typeId": "sicarian-ruststalker",
+        "typeName": "Sicarian Ruststalker"
       },
       "sicarian-ruststalker-princeps-transonic-razor-chordclaw": {
         "id": "sicarian-ruststalker-princeps-transonic-razor-chordclaw",
         "name": "Sicarian Ruststalker Princeps (Transonic razor & chordclaw)",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 8,
           "toughness": 4,
@@ -6573,19 +6590,28 @@
         "wargearNames": {
           "transonic-razor-chordclaw": "Transonic razor & chordclaw"
         },
-        "typeId": "sicarian-ruststalker-princeps",
-        "typeName": "Sicarian Ruststalker Princeps"
+        "typeId": "sicarian-ruststalker",
+        "typeName": "Sicarian Ruststalker"
       }
     },
     "pointTiers": [
       {
         "composition": {
-          "sicarian-ruststalker-transonic-razor-chordclaw": 1,
-          "sicarian-ruststalker-transonic-blades": 1,
-          "sicarian-ruststalker-princeps-transonic-blades-chordclaw": 1,
-          "sicarian-ruststalker-princeps-transonic-razor-chordclaw": 1
+          "sicarian-ruststalker-transonic-razor-chordclaw": 5,
+          "sicarian-ruststalker-transonic-blades": 0,
+          "sicarian-ruststalker-princeps-transonic-blades-chordclaw": 0,
+          "sicarian-ruststalker-princeps-transonic-razor-chordclaw": 0
         },
         "points": 80
+      },
+      {
+        "composition": {
+          "sicarian-ruststalker-transonic-razor-chordclaw": 9,
+          "sicarian-ruststalker-transonic-blades": 1,
+          "sicarian-ruststalker-princeps-transonic-blades-chordclaw": 0,
+          "sicarian-ruststalker-princeps-transonic-razor-chordclaw": 0
+        },
+        "points": 165
       }
     ]
   },

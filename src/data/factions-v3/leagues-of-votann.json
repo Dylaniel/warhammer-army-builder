@@ -955,6 +955,54 @@
         "typeId": "e-cog",
         "typeName": "E-COG"
       },
+      "e-cog-2": {
+        "id": "e-cog-2",
+        "name": "E-COG",
+        "category": "follower",
+        "stats": {
+          "movement": 5,
+          "toughness": 5,
+          "save": "4+",
+          "wounds": 1,
+          "leadership": "7+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "plasma-torch"
+        ],
+        "wargearNames": {
+          "plasma-torch": "Plasma torch"
+        },
+        "typeId": "e-cog",
+        "typeName": "E-COG"
+      },
+      "e-cog-3": {
+        "id": "e-cog-3",
+        "name": "E-COG",
+        "category": "follower",
+        "stats": {
+          "movement": 5,
+          "toughness": 5,
+          "save": "4+",
+          "wounds": 1,
+          "leadership": "7+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "manipulator-arms"
+        ],
+        "wargearNames": {
+          "manipulator-arms": "Manipulator arms"
+        },
+        "typeId": "e-cog",
+        "typeName": "E-COG"
+      },
       "ironkyn-assistant": {
         "id": "ironkyn-assistant",
         "name": "Ironkyn Assistant",
@@ -987,6 +1035,8 @@
         "composition": {
           "br-khyr-iron-master": 1,
           "e-cog": 1,
+          "e-cog-2": 1,
+          "e-cog-3": 1,
           "ironkyn-assistant": 1
         },
         "points": 75
@@ -2378,7 +2428,7 @@
       "hesyr": {
         "id": "hesyr",
         "name": "Hesyr",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 5,
           "toughness": 5,
@@ -2747,7 +2797,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [
           {
             "id": "squad-ranged-weapon-etacarn-plasma-gun",
@@ -2830,9 +2880,16 @@
       {
         "composition": {
           "hesyr": 1,
-          "einhyr-hearthguard": 1
+          "einhyr-hearthguard": 4
         },
         "points": 135
+      },
+      {
+        "composition": {
+          "hesyr": 1,
+          "einhyr-hearthguard": 9
+        },
+        "points": 270
       }
     ]
   },

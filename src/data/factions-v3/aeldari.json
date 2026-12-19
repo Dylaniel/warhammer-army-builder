@@ -5010,6 +5010,134 @@
       }
     ],
     "modelGroups": {
+      "cloud-dancer-felarch": {
+        "id": "cloud-dancer-felarch",
+        "name": "Cloud Dancer Felarch",
+        "category": "leader",
+        "stats": {
+          "movement": 14,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 0,
+        "maxQuantity": 1,
+        "availableOptions": [
+          {
+            "id": "replace-twin-shuriken-catapult-twin-shuriken-catapult",
+            "description": "Replace twin shuriken catapult: Twin shuriken catapult",
+            "exclusiveWith": [
+              "replace-twin-shuriken-catapult-shuriken-cannon",
+              "replace-twin-shuriken-catapult-dark-lance",
+              "replace-twin-shuriken-catapult-dissonance-cannon",
+              "replace-twin-shuriken-catapult-splinter-cannon"
+            ],
+            "name": "Twin shuriken catapult",
+            "groupId": "replace-twin-shuriken-catapult"
+          },
+          {
+            "id": "replace-twin-shuriken-catapult-shuriken-cannon",
+            "description": "Replace twin shuriken catapult: Shuriken cannon",
+            "exclusiveWith": [
+              "replace-twin-shuriken-catapult-twin-shuriken-catapult",
+              "replace-twin-shuriken-catapult-dark-lance",
+              "replace-twin-shuriken-catapult-dissonance-cannon",
+              "replace-twin-shuriken-catapult-splinter-cannon"
+            ],
+            "name": "Shuriken cannon",
+            "groupId": "replace-twin-shuriken-catapult"
+          },
+          {
+            "id": "replace-twin-shuriken-catapult-dark-lance",
+            "description": "Replace twin shuriken catapult: Dark lance",
+            "exclusiveWith": [
+              "replace-twin-shuriken-catapult-twin-shuriken-catapult",
+              "replace-twin-shuriken-catapult-shuriken-cannon",
+              "replace-twin-shuriken-catapult-dissonance-cannon",
+              "replace-twin-shuriken-catapult-splinter-cannon"
+            ],
+            "name": "Dark lance",
+            "groupId": "replace-twin-shuriken-catapult"
+          },
+          {
+            "id": "replace-twin-shuriken-catapult-dissonance-cannon",
+            "description": "Replace twin shuriken catapult: Dissonance cannon",
+            "exclusiveWith": [
+              "replace-twin-shuriken-catapult-twin-shuriken-catapult",
+              "replace-twin-shuriken-catapult-shuriken-cannon",
+              "replace-twin-shuriken-catapult-dark-lance",
+              "replace-twin-shuriken-catapult-splinter-cannon"
+            ],
+            "name": "Dissonance cannon",
+            "groupId": "replace-twin-shuriken-catapult"
+          },
+          {
+            "id": "replace-twin-shuriken-catapult-splinter-cannon",
+            "description": "Replace twin shuriken catapult: Splinter cannon",
+            "exclusiveWith": [
+              "replace-twin-shuriken-catapult-twin-shuriken-catapult",
+              "replace-twin-shuriken-catapult-shuriken-cannon",
+              "replace-twin-shuriken-catapult-dark-lance",
+              "replace-twin-shuriken-catapult-dissonance-cannon"
+            ],
+            "name": "Splinter cannon",
+            "groupId": "replace-twin-shuriken-catapult"
+          },
+          {
+            "id": "felarch-weapon-void-sabre",
+            "description": "Felarch weapon: Void sabre",
+            "exclusiveWith": [
+              "felarch-weapon-dissonance-pistol"
+            ],
+            "name": "Void sabre",
+            "groupId": "felarch-weapon"
+          },
+          {
+            "id": "felarch-weapon-dissonance-pistol",
+            "description": "Felarch weapon: Dissonance pistol",
+            "exclusiveWith": [
+              "felarch-weapon-void-sabre"
+            ],
+            "name": "Dissonance pistol",
+            "groupId": "felarch-weapon"
+          }
+        ],
+        "equippedWargear": [
+          "brace-of-pistols",
+          "close-combat-weapon",
+          "twin-shuriken-catapult"
+        ],
+        "wargearGroups": [
+          {
+            "id": "replace-twin-shuriken-catapult",
+            "name": "Replace twin shuriken catapult",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "replace-twin-shuriken-catapult-twin-shuriken-catapult"
+            ],
+            "replaces": [
+              "twin-shuriken-catapult"
+            ]
+          },
+          {
+            "id": "felarch-weapon",
+            "name": "Felarch weapon",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon",
+          "twin-shuriken-catapult": "Twin shuriken catapult"
+        },
+        "typeId": "cloud-dancer-felarch",
+        "typeName": "Cloud Dancer Felarch"
+      },
       "corsair-cloud-dancer": {
         "id": "corsair-cloud-dancer",
         "name": "Corsair Cloud Dancer",
@@ -5022,8 +5150,8 @@
           "leadership": "6+",
           "objectiveControl": 2
         },
-        "minQuantity": 1,
-        "maxQuantity": 1,
+        "minQuantity": 0,
+        "maxQuantity": 6,
         "availableOptions": [
           {
             "id": "replace-twin-shuriken-catapult-twin-shuriken-catapult",
@@ -5117,7 +5245,8 @@
     "pointTiers": [
       {
         "composition": {
-          "corsair-cloud-dancer": 1
+          "cloud-dancer-felarch": 1,
+          "corsair-cloud-dancer": 6
         },
         "points": 105
       }
@@ -6005,6 +6134,244 @@
       }
     ],
     "modelGroups": {
+      "reaver-felarch": {
+        "id": "reaver-felarch",
+        "name": "Reaver Felarch",
+        "category": "leader",
+        "stats": {
+          "movement": 7,
+          "toughness": 3,
+          "save": "5+",
+          "wounds": 3,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 0,
+        "maxQuantity": 1,
+        "availableOptions": [
+          {
+            "id": "main-weapon-aeldari-missile-launcher",
+            "description": "Main weapon: Aeldari missile launcher",
+            "exclusiveWith": [
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Aeldari missile launcher",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-blaster",
+            "description": "Main weapon: Blaster",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Blaster",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-shredder",
+            "description": "Main weapon: Shredder",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Shredder",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-fusion-gun",
+            "description": "Main weapon: Fusion gun",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Fusion gun",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-splinter-cannon",
+            "description": "Main weapon: Splinter cannon",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Splinter cannon",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-flamer",
+            "description": "Main weapon: Flamer",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Flamer",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-dark-lance",
+            "description": "Main weapon: Dark lance",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Dark lance",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-shuriken-cannon",
+            "description": "Main weapon: Shuriken cannon",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-corsair-firearm",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Shuriken cannon",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-corsair-firearm",
+            "description": "Main weapon: Corsair firearm",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Corsair firearm",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-spar-glaive",
+            "description": "Main weapon: Spar glaive",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-shredder",
+              "main-weapon-fusion-gun",
+              "main-weapon-splinter-cannon",
+              "main-weapon-flamer",
+              "main-weapon-dark-lance",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm"
+            ],
+            "name": "Spar glaive",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "felarch-weapon-void-sabre",
+            "description": "Felarch weapon: Void sabre",
+            "exclusiveWith": [
+              "felarch-weapon-dissonance-pistol"
+            ],
+            "name": "Void sabre",
+            "groupId": "felarch-weapon"
+          },
+          {
+            "id": "felarch-weapon-dissonance-pistol",
+            "description": "Felarch weapon: Dissonance pistol",
+            "exclusiveWith": [
+              "felarch-weapon-void-sabre"
+            ],
+            "name": "Dissonance pistol",
+            "groupId": "felarch-weapon"
+          }
+        ],
+        "equippedWargear": [
+          "brace-of-pistols",
+          "close-combat-weapon",
+          "corsair-firearm"
+        ],
+        "wargearGroups": [
+          {
+            "id": "main-weapon",
+            "name": "Main weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "main-weapon-corsair-firearm"
+            ],
+            "replaces": [
+              "corsair-firearm"
+            ]
+          },
+          {
+            "id": "felarch-weapon",
+            "name": "Felarch weapon",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon",
+          "corsair-firearm": "Corsair firearm"
+        },
+        "typeId": "reaver",
+        "typeName": "Reaver"
+      },
       "reaver-w-corsair-firearm": {
         "id": "reaver-w-corsair-firearm",
         "name": "Reaver w/ corsair firearm",
@@ -6287,8 +6654,9 @@
     "pointTiers": [
       {
         "composition": {
+          "reaver-felarch": 0,
           "reaver-w-corsair-firearm": 10,
-          "reaver-w-sparglaive": 1,
+          "reaver-w-sparglaive": 2,
           "reaver-w-dark-lance": 0,
           "reaver-w-blaster": 0,
           "reaver-w-flamer": 0,
@@ -7213,6 +7581,302 @@
       }
     ],
     "modelGroups": {
+      "skyreaver-felarch": {
+        "id": "skyreaver-felarch",
+        "name": "Skyreaver Felarch",
+        "category": "leader",
+        "stats": {
+          "movement": 14,
+          "toughness": 3,
+          "save": "5+",
+          "wounds": 3,
+          "leadership": "6+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 0,
+        "maxQuantity": 1,
+        "availableOptions": [
+          {
+            "id": "main-weapon-aeldari-missile-launcher",
+            "description": "Main weapon: Aeldari missile launcher",
+            "exclusiveWith": [
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Aeldari missile launcher",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-blaster",
+            "description": "Main weapon: Blaster",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Blaster",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-dark-lance",
+            "description": "Main weapon: Dark lance",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Dark lance",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-flamer",
+            "description": "Main weapon: Flamer",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Flamer",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-fusion-gun",
+            "description": "Main weapon: Fusion gun",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Fusion gun",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-shredder",
+            "description": "Main weapon: Shredder",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Shredder",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-shuriken-cannon",
+            "description": "Main weapon: Shuriken cannon",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Shuriken cannon",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-splinter-cannon",
+            "description": "Main weapon: Splinter cannon",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Splinter cannon",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-corsair-firearm",
+            "description": "Main weapon: Corsair firearm",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Corsair firearm",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-shuriken-catapult",
+            "description": "Main weapon: Shuriken catapult",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shardcarbine",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Shuriken catapult",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-shardcarbine",
+            "description": "Main weapon: Shardcarbine",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-spar-glaive"
+            ],
+            "name": "Shardcarbine",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "main-weapon-spar-glaive",
+            "description": "Main weapon: Spar glaive",
+            "exclusiveWith": [
+              "main-weapon-aeldari-missile-launcher",
+              "main-weapon-blaster",
+              "main-weapon-dark-lance",
+              "main-weapon-flamer",
+              "main-weapon-fusion-gun",
+              "main-weapon-shredder",
+              "main-weapon-shuriken-cannon",
+              "main-weapon-splinter-cannon",
+              "main-weapon-corsair-firearm",
+              "main-weapon-shuriken-catapult",
+              "main-weapon-shardcarbine"
+            ],
+            "name": "Spar glaive",
+            "groupId": "main-weapon"
+          },
+          {
+            "id": "felarch-weapon-void-sabre",
+            "description": "Felarch weapon: Void sabre",
+            "exclusiveWith": [
+              "felarch-weapon-dissonance-pistol"
+            ],
+            "name": "Void sabre",
+            "groupId": "felarch-weapon"
+          },
+          {
+            "id": "felarch-weapon-dissonance-pistol",
+            "description": "Felarch weapon: Dissonance pistol",
+            "exclusiveWith": [
+              "felarch-weapon-void-sabre"
+            ],
+            "name": "Dissonance pistol",
+            "groupId": "felarch-weapon"
+          }
+        ],
+        "equippedWargear": [
+          "brace-of-pistols",
+          "close-combat-weapon",
+          "corsair-firearm"
+        ],
+        "wargearGroups": [
+          {
+            "id": "main-weapon",
+            "name": "Main weapon",
+            "min": 1,
+            "max": 1,
+            "defaultOptionIds": [
+              "main-weapon-corsair-firearm"
+            ],
+            "replaces": [
+              "corsair-firearm"
+            ]
+          },
+          {
+            "id": "felarch-weapon",
+            "name": "Felarch weapon",
+            "min": 0,
+            "max": 1,
+            "defaultOptionIds": []
+          }
+        ],
+        "wargearNames": {
+          "brace-of-pistols": "Brace of pistols",
+          "close-combat-weapon": "Close combat weapon",
+          "corsair-firearm": "Corsair firearm"
+        },
+        "typeId": "skyreaver",
+        "typeName": "Skyreaver"
+      },
       "skyreaver-w-corsair-firearm": {
         "id": "skyreaver-w-corsair-firearm",
         "name": "Skyreaver w/ corsair firearm",
@@ -7547,6 +8211,7 @@
     "pointTiers": [
       {
         "composition": {
+          "skyreaver-felarch": 0,
           "skyreaver-w-corsair-firearm": 5,
           "skyreaver-w-shardcarbine": 0,
           "skyreaver-w-shuriken-catapult": 0,
@@ -7564,6 +8229,7 @@
       },
       {
         "composition": {
+          "skyreaver-felarch": 0,
           "skyreaver-w-corsair-firearm": 6,
           "skyreaver-w-shardcarbine": 0,
           "skyreaver-w-shuriken-catapult": 0,
@@ -7581,8 +8247,9 @@
       },
       {
         "composition": {
+          "skyreaver-felarch": 0,
           "skyreaver-w-corsair-firearm": 10,
-          "skyreaver-w-shardcarbine": 1,
+          "skyreaver-w-shardcarbine": 2,
           "skyreaver-w-shuriken-catapult": 0,
           "skyreaver-w-sparglaive": 0,
           "skyreaver-w-dark-lance": 0,
@@ -22014,7 +22681,7 @@
       "shadow-spectre-exarch": {
         "id": "shadow-spectre-exarch",
         "name": "Shadow Spectre Exarch",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 12,
           "toughness": 3,
@@ -22050,7 +22717,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "prism-rifle",
@@ -22067,10 +22734,17 @@
     "pointTiers": [
       {
         "composition": {
-          "shadow-spectre-exarch": 1,
-          "shadow-spectre": 1
+          "shadow-spectre-exarch": 0,
+          "shadow-spectre": 5
         },
         "points": 115
+      },
+      {
+        "composition": {
+          "shadow-spectre-exarch": 1,
+          "shadow-spectre": 10
+        },
+        "points": 230
       }
     ]
   },
@@ -27370,7 +28044,7 @@
       "player-with-fusion-pistol": {
         "id": "player-with-fusion-pistol",
         "name": "Player with Fusion Pistol",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 8,
           "toughness": 3,
@@ -27380,7 +28054,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 11,
         "availableOptions": [
           {
             "id": "weapon-harlequins-blade",
@@ -27429,7 +28103,7 @@
       "player-with-neuro-disruptor": {
         "id": "player-with-neuro-disruptor",
         "name": "Player with Neuro Disruptor",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 8,
           "toughness": 3,
@@ -27439,7 +28113,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 11,
         "availableOptions": [
           {
             "id": "weapon-harlequins-blade",
@@ -30427,7 +31101,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
           "shuriken-pistol",
@@ -30455,7 +31129,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
           "shuriken-pistol",
@@ -30474,10 +31148,17 @@
     "pointTiers": [
       {
         "composition": {
-          "warlock-with-witchblade": 1,
-          "warlock-with-singing-spear": 1
+          "warlock-with-witchblade": 2,
+          "warlock-with-singing-spear": 0
         },
         "points": 55
+      },
+      {
+        "composition": {
+          "warlock-with-witchblade": 4,
+          "warlock-with-singing-spear": 0
+        },
+        "points": 130
       }
     ]
   },

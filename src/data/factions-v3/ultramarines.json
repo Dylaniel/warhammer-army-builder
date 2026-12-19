@@ -1342,7 +1342,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 4,
-        "maxQuantity": 4,
+        "maxQuantity": 5,
         "availableOptions": [],
         "equippedWargear": [
           "bolt-pistol",
@@ -1360,7 +1360,7 @@
       "veteran-sergeant": {
         "id": "veteran-sergeant",
         "name": "Veteran Sergeant",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,

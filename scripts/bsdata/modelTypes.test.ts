@@ -417,18 +417,18 @@ describe('model types in src/data/factions-v3', () => {
     expect(problems).toEqual([]);
   });
 
-  it('counts 2,067 types from 2,887 groups', () => {
+  it('counts 2,069 types from 2,906 groups', () => {
     let groups = 0;
     let types = 0;
     units.forEach(({ unit }) => {
       groups += groupsOf(unit).length;
       types += typesIn(unit).size;
     });
-    expect(groups).toBe(2887);
-    expect(types).toBe(2067);
+    expect(groups).toBe(2906);
+    expect(types).toBe(2069);
   });
 
-  it('splits units into 1,261 one-group, 148 several-group without a merge, and 244 with a merge', () => {
+  it('splits units into 1,257 one-group, 146 several-group without a merge, and 250 with a merge', () => {
     const shape = { one: 0, noMerge: 0, merge: 0 };
     units.forEach(({ unit }) => {
       const groups = groupsOf(unit);
@@ -436,7 +436,7 @@ describe('model types in src/data/factions-v3', () => {
       else if (typesIn(unit).size === groups.length) shape.noMerge += 1;
       else shape.merge += 1;
     });
-    expect(shape).toEqual({ one: 1261, noMerge: 148, merge: 244 });
+    expect(shape).toEqual({ one: 1257, noMerge: 146, merge: 250 });
   });
 
   it('counts units by number of types', () => {
@@ -445,7 +445,7 @@ describe('model types in src/data/factions-v3', () => {
       const n = typesIn(unit).size;
       byCount[n] = (byCount[n] ?? 0) + 1;
     });
-    expect(byCount).toEqual({ 1: 1325, 2: 281, 3: 30, 4: 8, 5: 6, 6: 1, 11: 2 });
+    expect(byCount).toEqual({ 1: 1323, 2: 283, 3: 30, 4: 8, 5: 6, 6: 1, 11: 2 });
   });
 
   it('makes the one-type shapes the design names: a vehicle and a character are one type each', () => {

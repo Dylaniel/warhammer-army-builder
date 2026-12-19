@@ -8067,18 +8067,46 @@
         },
         "typeId": "seeker",
         "typeName": "Seeker"
+      },
+      "heartseeker": {
+        "id": "heartseeker",
+        "name": "Heartseeker",
+        "category": "leader",
+        "stats": {
+          "movement": 14,
+          "toughness": 4,
+          "save": "7+",
+          "wounds": 2,
+          "leadership": "7+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "lashing-tongues",
+          "slashing-claws"
+        ],
+        "wargearNames": {
+          "lashing-tongues": "Lashing tongues",
+          "slashing-claws": "Slashing claws"
+        },
+        "typeId": "heartseeker",
+        "typeName": "Heartseeker"
       }
     },
     "pointTiers": [
       {
         "composition": {
-          "seeker": 5
+          "seeker": 4,
+          "heartseeker": 1
         },
         "points": 80
       },
       {
         "composition": {
-          "seeker": 9
+          "seeker": 9,
+          "heartseeker": 1
         },
         "points": 160
       }

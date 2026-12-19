@@ -4864,7 +4864,7 @@
       "cultist-w-flamer": {
         "id": "cultist-w-flamer",
         "name": "Cultist w/ flamer",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -4874,7 +4874,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "flamer",
@@ -4884,13 +4884,27 @@
           "flamer": "Flamer",
           "close-combat-weapon": "Close combat weapon"
         },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 20
+            }
+          }
+        ],
         "typeId": "cultist",
         "typeName": "Cultist"
       },
       "cultist-w-cultist-grenade-launcher": {
         "id": "cultist-w-cultist-grenade-launcher",
         "name": "Cultist w/ cultist grenade launcher",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -4900,7 +4914,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "cultist-grenade-launcher",
@@ -4910,13 +4924,27 @@
           "cultist-grenade-launcher": "Cultist grenade launcher",
           "close-combat-weapon": "Close combat weapon"
         },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 20
+            }
+          }
+        ],
         "typeId": "cultist",
         "typeName": "Cultist"
       },
       "cultist-w-heavy-stubber": {
         "id": "cultist-w-heavy-stubber",
         "name": "Cultist w/ heavy stubber",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -4926,7 +4954,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "heavy-stubber",
@@ -4936,6 +4964,20 @@
           "heavy-stubber": "Heavy stubber",
           "close-combat-weapon": "Close combat weapon"
         },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 20
+            }
+          }
+        ],
         "typeId": "cultist",
         "typeName": "Cultist"
       }
@@ -6613,6 +6655,32 @@
         "typeId": "gellerpox-mutant",
         "typeName": "Gellerpox Mutant"
       },
+      "nightmare-hulk-w-belly-flamer": {
+        "id": "nightmare-hulk-w-belly-flamer",
+        "name": "Nightmare Hulk w/ belly flamer",
+        "category": "leader",
+        "stats": {
+          "movement": 5,
+          "toughness": 5,
+          "save": "6+",
+          "wounds": 4,
+          "leadership": "7+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "hideous-mutations",
+          "belly-flamer"
+        ],
+        "wargearNames": {
+          "hideous-mutations": "Hideous mutations",
+          "belly-flamer": "Belly flamer"
+        },
+        "typeId": "nightmare-hulk",
+        "typeName": "Nightmare Hulk"
+      },
       "nightmare-hulk": {
         "id": "nightmare-hulk",
         "name": "Nightmare Hulk",
@@ -6642,6 +6710,7 @@
       {
         "composition": {
           "gellerpox-mutant": 3,
+          "nightmare-hulk-w-belly-flamer": 1,
           "nightmare-hulk": 3
         },
         "points": 125

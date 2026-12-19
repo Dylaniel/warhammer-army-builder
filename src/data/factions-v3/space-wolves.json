@@ -13375,7 +13375,7 @@
       "wolf-guard-headtakers": {
         "id": "wolf-guard-headtakers",
         "name": "Wolf Guard Headtakers",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 7,
           "toughness": 4,
@@ -13384,8 +13384,8 @@
           "leadership": "6+",
           "objectiveControl": 1
         },
-        "minQuantity": 0,
-        "maxQuantity": 1,
+        "minQuantity": 3,
+        "maxQuantity": 6,
         "availableOptions": [
           {
             "id": "weapon-option-master-crafted-power-weapon-and-storm-shield",
@@ -13452,14 +13452,14 @@
     "pointTiers": [
       {
         "composition": {
-          "wolf-guard-headtakers": 0,
-          "hunting-wolves": 3
+          "wolf-guard-headtakers": 3,
+          "hunting-wolves": 0
         },
         "points": 85
       },
       {
         "composition": {
-          "wolf-guard-headtakers": 1,
+          "wolf-guard-headtakers": 6,
           "hunting-wolves": 6
         },
         "points": 220
@@ -13555,7 +13555,7 @@
       "wolf-guard-headtakers": {
         "id": "wolf-guard-headtakers",
         "name": "Wolf Guard Headtakers",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 7,
           "toughness": 4,
@@ -13564,8 +13564,8 @@
           "leadership": "6+",
           "objectiveControl": 1
         },
-        "minQuantity": 0,
-        "maxQuantity": 1,
+        "minQuantity": 3,
+        "maxQuantity": 6,
         "availableOptions": [
           {
             "id": "weapon-option-master-crafted-power-weapon-and-storm-shield",
@@ -13632,14 +13632,14 @@
     "pointTiers": [
       {
         "composition": {
-          "wolf-guard-headtakers": 0,
-          "hunting-wolves": 3
+          "wolf-guard-headtakers": 3,
+          "hunting-wolves": 0
         },
         "points": 85
       },
       {
         "composition": {
-          "wolf-guard-headtakers": 1,
+          "wolf-guard-headtakers": 6,
           "hunting-wolves": 6
         },
         "points": 220

@@ -275,7 +275,7 @@ describe('every real unit', () => {
       });
     });
     expect(units).toHaveLength(1653);
-    expect(types).toBe(2067); // the count the parser's typeId rule gives (task 8.02)
+    expect(types).toBe(2069); // the count the parser's typeId rule gives (task 8.02, updated in 9.41)
     // Real data: all 1,653 units. Explicit limit so a loaded machine does not trip the 5 s default.
   }, 60_000);
 });

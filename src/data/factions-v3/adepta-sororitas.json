@@ -2836,7 +2836,7 @@
       "sacresant-superior": {
         "id": "sacresant-superior",
         "name": "Sacresant Superior",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -2973,7 +2973,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "anointed-halberd",
@@ -2999,7 +2999,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "hallowed-mace",
@@ -3017,10 +3017,18 @@
       {
         "composition": {
           "sacresant-superior": 1,
-          "celestian-sacresant-anointed-halberd": 1,
-          "celestian-sacresant-hallowed-mace": 1
+          "celestian-sacresant-anointed-halberd": 4,
+          "celestian-sacresant-hallowed-mace": 0
         },
         "points": 70
+      },
+      {
+        "composition": {
+          "sacresant-superior": 1,
+          "celestian-sacresant-anointed-halberd": 9,
+          "celestian-sacresant-hallowed-mace": 0
+        },
+        "points": 140
       }
     ]
   },

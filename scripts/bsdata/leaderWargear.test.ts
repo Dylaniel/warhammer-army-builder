@@ -63,10 +63,10 @@ describe('fresh units with warnings', () => {
     })
   );
 
-  it('left 64 units with 70 warnings, down from 89 units with 99 (29 warnings fixed by change A)', () => {
-    expect(warned).toHaveLength(64);
-    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(70);
-    expect(new Set(warned.map((w) => w.unit.name)).size).toBe(53);
+  it('left 61 units with 67 warnings (from 64 / 70 after 9.41 fixed model bounds)', () => {
+    expect(warned).toHaveLength(61);
+    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(67);
+    expect(new Set(warned.map((w) => w.unit.name)).size).toBe(49);
   });
 
   it('gives a fresh Cadian Command Squad (and its Genestealer Cults copy) no warnings', () => {

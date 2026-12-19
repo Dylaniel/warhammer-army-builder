@@ -2031,6 +2031,32 @@
         },
         "typeId": "gravis-veteran",
         "typeName": "Gravis Veteran"
+      },
+      "deathwatch-veteran-w-xenophase-blade": {
+        "id": "deathwatch-veteran-w-xenophase-blade",
+        "name": "Deathwatch Veteran w/ xenophase blade",
+        "category": "follower",
+        "stats": {
+          "movement": 6,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 1,
+        "maxQuantity": 1,
+        "availableOptions": [],
+        "equippedWargear": [
+          "special-issue-bolt-pistol",
+          "xenophase-blade"
+        ],
+        "wargearNames": {
+          "special-issue-bolt-pistol": "Special-issue bolt pistol",
+          "xenophase-blade": "Xenophase blade"
+        },
+        "typeId": "deathwatch-veteran",
+        "typeName": "Deathwatch Veteran"
       }
     },
     "pointTiers": [
@@ -2040,7 +2066,8 @@
           "deathwatch-veteran-w-stalker-bolt-rifle": 1,
           "deathwatch-veteran-w-heavy-thunder-hammer": 1,
           "deathwatch-veteran-w-carbine": 1,
-          "gravis-veteran-w-infernus-heavy-bolter": 1
+          "gravis-veteran-w-infernus-heavy-bolter": 1,
+          "deathwatch-veteran-w-xenophase-blade": 1
         },
         "points": 200
       }

@@ -58,6 +58,7 @@ import {
   compositionFor,
   computeSquadBounds,
   costAtTotal,
+  modelGroupBounds,
   ptsCostOf,
   readCostModifiers,
 } from './bsdata/modelEntries';
@@ -457,21 +458,17 @@ const buildUnit = (
       entry,
       id: uniqueId(slug(groupName), usedGroupIds),
       name: groupName,
+      ...modelGroupBounds(entry, modelEntries.length),
     };
   });
 
-  const maxGroupSize = bareGroups.reduce(
-    (acc, g) => Math.max(acc, g.entry.bounds.max === undefined ? 1 : g.entry.bounds.max),
-    0
-  );
+  const maxGroupSize = bareGroups.reduce((acc, g) => Math.max(acc, g.max), 0);
 
   const modelGroups: Record<string, ModelGroup> = {};
   const orderedGroups: ModelGroup[] = [];
   const limitInputs: LimitModelInput[] = [];
   for (let i = 0; i < bareGroups.length; i += 1) {
-    const { entry, id, name: groupName } = bareGroups[i];
-    const min = entry.bounds.min === undefined ? (bareGroups.length === 1 ? 1 : 0) : entry.bounds.min;
-    const max = entry.bounds.max === undefined ? Math.max(min, 1) : entry.bounds.max;
+    const { entry, id, name: groupName, min, max } = bareGroups[i];
     // 'leader' only where the source structurally supports it: a max-1 group
     // sitting alongside a larger group in the same unit. Otherwise 'follower'.
     const category: ModelGroup['category'] =

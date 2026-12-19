@@ -1371,7 +1371,7 @@
       "acolyte-hybrid-w-hand-flamer": {
         "id": "acolyte-hybrid-w-hand-flamer",
         "name": "Acolyte Hybrid w/ Hand Flamer",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -1381,7 +1381,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "hand-flamer",
@@ -1523,18 +1523,18 @@
     "pointTiers": [
       {
         "composition": {
-          "acolyte-hybrid-w-hand-flamer": 0,
+          "acolyte-hybrid-w-hand-flamer": 4,
           "acolyte-hybrid-w-cult-icon": 0,
-          "acolyte-hybrid-w-demolition-charge-and-cult-claws-and-knife": 4,
+          "acolyte-hybrid-w-demolition-charge-and-cult-claws-and-knife": 0,
           "acolyte-leader": 1
         },
         "points": 70
       },
       {
         "composition": {
-          "acolyte-hybrid-w-hand-flamer": 1,
-          "acolyte-hybrid-w-cult-icon": 1,
-          "acolyte-hybrid-w-demolition-charge-and-cult-claws-and-knife": 4,
+          "acolyte-hybrid-w-hand-flamer": 9,
+          "acolyte-hybrid-w-cult-icon": 0,
+          "acolyte-hybrid-w-demolition-charge-and-cult-claws-and-knife": 0,
           "acolyte-leader": 1
         },
         "points": 140
@@ -4447,7 +4447,7 @@
       "rough-rider-w-goad-lance": {
         "id": "rough-rider-w-goad-lance",
         "name": "Rough Rider w/ Goad lance",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 12,
           "toughness": 4,
@@ -4457,7 +4457,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "laspistol",
@@ -21970,7 +21970,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "heavy-stubber-heavy-stubber",
@@ -22081,6 +22081,12 @@
           "hippogriff-afv": 1
         },
         "points": 70
+      },
+      {
+        "composition": {
+          "hippogriff-afv": 2
+        },
+        "points": 140
       }
     ]
   },
@@ -22206,7 +22212,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "metamorph-mutations",
@@ -22222,7 +22228,7 @@
       "hybrid-metamorph-w-cult-icon": {
         "id": "hybrid-metamorph-w-cult-icon",
         "name": "Hybrid Metamorph w/ Cult Icon",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -22258,7 +22264,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "hand-flamer",
@@ -22274,7 +22280,7 @@
       "metamorph-leader": {
         "id": "metamorph-leader",
         "name": "Metamorph Leader",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -22334,12 +22340,21 @@
     "pointTiers": [
       {
         "composition": {
-          "hybrid-metamorph-w-autopistol": 1,
-          "hybrid-metamorph-w-cult-icon": 1,
-          "hybrid-metamorph-w-hand-flamer": 1,
+          "hybrid-metamorph-w-autopistol": 4,
+          "hybrid-metamorph-w-cult-icon": 0,
+          "hybrid-metamorph-w-hand-flamer": 0,
           "metamorph-leader": 1
         },
         "points": 70
+      },
+      {
+        "composition": {
+          "hybrid-metamorph-w-autopistol": 9,
+          "hybrid-metamorph-w-cult-icon": 0,
+          "hybrid-metamorph-w-hand-flamer": 0,
+          "metamorph-leader": 1
+        },
+        "points": 140
       }
     ]
   },
@@ -24142,7 +24157,7 @@
       "kasrkin-trooper-w-flamer": {
         "id": "kasrkin-trooper-w-flamer",
         "name": "Kasrkin Trooper w/ Flamer",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -24152,7 +24167,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -24168,7 +24183,7 @@
       "kasrkin-trooper-w-plasma-gun": {
         "id": "kasrkin-trooper-w-plasma-gun",
         "name": "Kasrkin Trooper w/ Plasma gun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -24178,7 +24193,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -24194,7 +24209,7 @@
       "kasrkin-trooper-w-hot-shot-volley-gun": {
         "id": "kasrkin-trooper-w-hot-shot-volley-gun",
         "name": "Kasrkin Trooper w/ Hot-shot volley gun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -24204,7 +24219,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -24220,7 +24235,7 @@
       "kasrkin-trooper-w-meltagun": {
         "id": "kasrkin-trooper-w-meltagun",
         "name": "Kasrkin Trooper w/ Meltagun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -24230,7 +24245,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -24246,7 +24261,7 @@
       "kasrkin-trooper-w-grenade-launcher": {
         "id": "kasrkin-trooper-w-grenade-launcher",
         "name": "Kasrkin Trooper w/ Grenade launcher",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -24256,7 +24271,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -24375,11 +24390,11 @@
       {
         "composition": {
           "kasrkin-trooper": 9,
-          "kasrkin-trooper-w-hot-shot-marksman-rifle": 1,
-          "kasrkin-trooper-w-hot-shot-laspistol-and-melta-mine": 1,
-          "kasrkin-trooper-w-vox-caster": 1,
-          "kasrkin-trooper-w-flamer": 1,
-          "kasrkin-trooper-w-plasma-gun": 0,
+          "kasrkin-trooper-w-hot-shot-marksman-rifle": 0,
+          "kasrkin-trooper-w-hot-shot-laspistol-and-melta-mine": 0,
+          "kasrkin-trooper-w-vox-caster": 0,
+          "kasrkin-trooper-w-flamer": 2,
+          "kasrkin-trooper-w-plasma-gun": 2,
           "kasrkin-trooper-w-hot-shot-volley-gun": 0,
           "kasrkin-trooper-w-meltagun": 0,
           "kasrkin-trooper-w-grenade-launcher": 0,
@@ -36747,7 +36762,7 @@
       "neophyte-hybrid-w-heavy-weapon": {
         "id": "neophyte-hybrid-w-heavy-weapon",
         "name": "Neophyte Hybrid w/ Heavy Weapon",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -36757,7 +36772,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 4,
         "availableOptions": [
           {
             "id": "heavy-weapon-selection-heavy-stubber",
@@ -36852,13 +36867,27 @@
           "close-combat-weapon": "Close combat weapon",
           "autopistol": "Autopistol"
         },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 20
+            }
+          }
+        ],
         "typeId": "neophyte-hybrid",
         "typeName": "Neophyte Hybrid"
       },
       "neophyte-hybrid-w-special-weapon": {
         "id": "neophyte-hybrid-w-special-weapon",
         "name": "Neophyte Hybrid w/ Special Weapon",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -36868,7 +36897,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 4,
         "availableOptions": [
           {
             "id": "special-weapon-selection-webber",
@@ -36963,6 +36992,20 @@
           "autopistol": "Autopistol",
           "close-combat-weapon": "Close combat weapon"
         },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 2,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 20
+            }
+          }
+        ],
         "typeId": "neophyte-hybrid",
         "typeName": "Neophyte Hybrid"
       },

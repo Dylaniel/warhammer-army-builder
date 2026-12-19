@@ -12,10 +12,12 @@ import {
   profilesOf,
   resolve,
   selectionBounds,
+  slug,
   textOf,
   toNumber,
 } from './common';
 import type { Bounds, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { stemOf } from './modelTypes';
 
 export const UNIT_PROFILE = 'Unit';
 
@@ -83,6 +85,8 @@ export interface RawModelEntry {
   wrapperPath: string[];
   /** Constraints of the selectionEntryGroup that wraps this model, if any. */
   wrapperBounds: Bounds;
+  /** Constraints of every selectionEntryGroup above this model, parallel to `wrapperPath`. */
+  wrapperBoundsPath: Bounds[];
   /** `pts` declared on the model entry itself (BSData's per-model pricing form). */
   ownCost: number;
   /** The entryLink that reached the model entry, when it was found through one (`node` is then a merged copy). */
@@ -100,6 +104,117 @@ export const ptsCostOf = (node: XmlNode): number => {
 };
 
 /**
+ * Reads non-negative `selections` min/max constraints on a `type="model"` entry where
+ * `scope` is `'parent'`, `'self'`, `'unit'`, `datasheetId`, or in `wrapperPath`.
+ * Negative values (BSData `-1` = no limit) are ignored. Multiple constraints combine
+ * via tightest `max` (min) and strictest `min` (max).
+ */
+export const modelEntryBounds = (
+  node: XmlNode,
+  datasheetId: string | undefined,
+  wrapperPath: ReadonlyArray<string>
+): Bounds => {
+  const bounds: Bounds = {};
+  const constraints = listOf(node, 'constraints', 'constraint');
+  for (let i = 0; i < constraints.length; i += 1) {
+    const constraint = constraints[i];
+    if (attr(constraint, 'field') !== 'selections') continue;
+    const scope = attr(constraint, 'scope');
+    const inScope =
+      scope === 'parent' ||
+      scope === 'self' ||
+      scope === 'unit' ||
+      (datasheetId !== undefined && scope === datasheetId) ||
+      (scope !== undefined && wrapperPath.indexOf(scope) !== -1);
+    if (!inScope) continue;
+    const value = toNumber(attr(constraint, 'value'));
+    if (value === undefined || value < 0) continue;
+    const type = attr(constraint, 'type');
+    if (type === 'min') bounds.min = bounds.min === undefined ? value : Math.max(bounds.min, value);
+    if (type === 'max') bounds.max = bounds.max === undefined ? value : Math.min(bounds.max, value);
+  }
+  return bounds;
+};
+
+/**
+ * Returns the tightest positive `max` (>= 1) across enclosing wrapper groups, ignoring
+ * negative values (BSData `-1` = no limit) and undefined/zero caps.
+ */
+export const inheritedMaxFromWrappers = (wrapperBoundsPath: ReadonlyArray<Bounds>): number | undefined => {
+  let best: number | undefined;
+  for (let i = 0; i < wrapperBoundsPath.length; i += 1) {
+    const m = wrapperBoundsPath[i].max;
+    if (m !== undefined && m >= 1) {
+      best = best === undefined ? m : Math.min(best, m);
+    }
+  }
+  return best;
+};
+
+/**
+ * Resolves a model group's `[min, max]` bounds from its own bounds and enclosing
+ * wrapper `max` constraints (`inheritedMaxFromWrappers`).
+ */
+export const modelGroupBounds = (
+  entry: RawModelEntry,
+  groupCount: number
+): { min: number; max: number } => {
+  const min = entry.bounds.min === undefined ? (groupCount === 1 ? 1 : 0) : entry.bounds.min;
+  const inheritedMax = inheritedMaxFromWrappers(entry.wrapperBoundsPath);
+  const max =
+    entry.bounds.max !== undefined
+      ? entry.bounds.max
+      : inheritedMax !== undefined
+        ? Math.max(min, inheritedMax)
+        : Math.max(min, 1);
+  return { min, max };
+};
+
+const statSourceSignature = (source: StatSource): string => {
+  const c = characteristics(source.profile);
+  const name = attr(source.profile, 'name') ?? '';
+  return [
+    name,
+    c.get('M') ?? '',
+    c.get('T') ?? '',
+    c.get('SV') ?? '',
+    c.get('W') ?? '',
+    c.get('LD') ?? '',
+    c.get('OC') ?? '',
+  ].join('|');
+};
+
+const matchFallbackSource = (
+  entryName: string,
+  distinctSources: ReadonlyArray<StatSource>
+): StatSource | undefined => {
+  if (distinctSources.length === 0) return undefined;
+  if (distinctSources.length === 1) return distinctSources[0];
+  const fullSlug = slug(entryName);
+  const stemSlug = slug(stemOf(entryName));
+  const exactMatches = distinctSources.filter((s) => slug(attr(s.profile, 'name') ?? '') === fullSlug);
+  if (exactMatches.length === 1) return exactMatches[0];
+  if (exactMatches.length > 1) return undefined;
+  const stemMatches = distinctSources.filter((s) => slug(attr(s.profile, 'name') ?? '') === stemSlug);
+  return stemMatches.length === 1 ? stemMatches[0] : undefined;
+};
+
+interface UnresolvedModelCandidate {
+  node: XmlNode;
+  bounds: Bounds;
+  wrapperId: string;
+  wrapperPath: string[];
+  wrapperBounds: Bounds;
+  wrapperBoundsPath: Bounds[];
+  ownCost: number;
+  linkNode?: XmlNode;
+}
+
+type WalkItem =
+  | { resolved: true; entry: RawModelEntry }
+  | { resolved: false; candidate: UnresolvedModelCandidate };
+
+/**
  * A model group is a nested `selectionEntry type="model"` that carries its own
  * `Unit` profile plus its own min/max selection constraints. Single-model
  * datasheets (characters) are themselves `type="model"` and yield one group.
@@ -109,11 +224,12 @@ export const collectModelEntries = (
   datasheet: XmlNode,
   diagnostics: RunDiagnostics
 ): RawModelEntry[] => {
-  const entries: RawModelEntry[] = [];
+  const items: WalkItem[] = [];
   const seen = new Set<string>();
 
   const ownProfile = profilesOf(datasheet, UNIT_PROFILE, index)[0];
   const datasheetType = attr(datasheet, 'type');
+  const datasheetId = attr(datasheet, 'id');
 
   /** Statline declared on `node` itself, if any, with the profile it came from. */
   const ownStats = (node: XmlNode): StatSource | undefined => {
@@ -129,7 +245,8 @@ export const collectModelEntries = (
     wrapperId: string,
     wrapperBounds: Bounds,
     inherited: StatSource | undefined,
-    wrapperPath: string[]
+    wrapperPath: string[],
+    wrapperBoundsPath: Bounds[]
   ): void => {
     if (depth > 4) return;
     const name = attr(node, 'name');
@@ -140,7 +257,7 @@ export const collectModelEntries = (
     const links = listOf(node, 'entryLinks', 'entryLink');
 
     for (let i = 0; i < children.length; i += 1) {
-      consider(children[i], depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath);
+      consider(children[i], depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath, wrapperBoundsPath);
     }
     for (let i = 0; i < links.length; i += 1) {
       const linkName = attr(links[i], 'name');
@@ -154,7 +271,7 @@ export const collectModelEntries = (
       // Constraints declared on the link override the shared entry's own.
       const merged: XmlNode = { ...target };
       if (isNode(links[i].constraints)) merged.constraints = links[i].constraints;
-      consider(merged, depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath, links[i]);
+      consider(merged, depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath, wrapperBoundsPath, links[i]);
     }
     for (let i = 0; i < groups.length; i += 1) {
       const groupName = attr(groups[i], 'name');
@@ -162,13 +279,15 @@ export const collectModelEntries = (
       // Several datasheets hang the shared statline on the wrapping group rather
       // than on each model entry (e.g. Space Wolves Wulfen); inherit it downward.
       const groupStats = ownStats(groups[i]);
+      const groupBounds = selectionBounds(groups[i]);
       descend(
         groups[i],
         depth + 1,
         attr(groups[i], 'id') || '',
-        selectionBounds(groups[i]),
+        groupBounds,
         groupStats === undefined ? inherited : groupStats,
-        wrapperPath.concat(attr(groups[i], 'id') || '')
+        wrapperPath.concat(attr(groups[i], 'id') || ''),
+        wrapperBoundsPath.concat([groupBounds])
       );
     }
   };
@@ -180,16 +299,11 @@ export const collectModelEntries = (
     wrapperBounds: Bounds,
     inherited: StatSource | undefined,
     wrapperPath: string[],
+    wrapperBoundsPath: Bounds[],
     linkNode?: XmlNode
   ): void => {
     if (attr(node, 'type') !== 'model') {
-      descend(node, depth, wrapperId, wrapperBounds, inherited, wrapperPath);
-      return;
-    }
-    const declared = ownStats(node);
-    const source = declared === undefined ? inherited : declared;
-    if (source === undefined) {
-      descend(node, depth, wrapperId, wrapperBounds, inherited, wrapperPath);
+      descend(node, depth, wrapperId, wrapperBounds, inherited, wrapperPath, wrapperBoundsPath);
       return;
     }
     const id = attr(node, 'id');
@@ -197,32 +311,55 @@ export const collectModelEntries = (
       if (seen.has(id)) return;
       seen.add(id);
     }
+    const declared = ownStats(node);
+    const source = declared === undefined ? inherited : declared;
+    const bounds = modelEntryBounds(node, datasheetId, wrapperPath);
+    const ownCost = ptsCostOf(node);
+    if (source === undefined) {
+      const candidate: UnresolvedModelCandidate = {
+        node,
+        bounds,
+        wrapperId,
+        wrapperPath,
+        wrapperBounds,
+        wrapperBoundsPath,
+        ownCost,
+      };
+      if (linkNode !== undefined) candidate.linkNode = linkNode;
+      items.push({ resolved: false, candidate });
+      return;
+    }
     const entry: RawModelEntry = {
       node,
       stats: source.stats,
       profile: source.profile,
-      bounds: selectionBounds(node),
+      bounds,
       wrapperId,
       wrapperPath,
       wrapperBounds,
-      ownCost: ptsCostOf(node),
+      wrapperBoundsPath,
+      ownCost,
     };
     if (linkNode !== undefined) entry.linkNode = linkNode;
-    entries.push(entry);
+    items.push({ resolved: true, entry });
   };
 
   if (datasheetType === 'model' && ownProfile !== undefined) {
     const stats = statsFromProfile(ownProfile);
     if (stats !== undefined) {
-      entries.push({
-        node: datasheet,
-        stats,
-        profile: ownProfile,
-        bounds: { min: 1, max: 1 },
-        wrapperId: '',
-        wrapperPath: [],
-        wrapperBounds: {},
-        ownCost: 0,
+      items.push({
+        resolved: true,
+        entry: {
+          node: datasheet,
+          stats,
+          profile: ownProfile,
+          bounds: { min: 1, max: 1 },
+          wrapperId: '',
+          wrapperPath: [],
+          wrapperBounds: {},
+          wrapperBoundsPath: [],
+          ownCost: 0,
+        },
       });
     }
   }
@@ -235,8 +372,53 @@ export const collectModelEntries = (
     ownProfile === undefined || ownStatsOfDatasheet === undefined
       ? undefined
       : { stats: ownStatsOfDatasheet, profile: ownProfile },
+    [],
     []
   );
+
+  // Collect distinct Unit StatSources on the datasheet for resolving missing profiles.
+  const distinctSources: StatSource[] = [];
+  const seenSigs = new Set<string>();
+  const addSource = (s: StatSource): void => {
+    const sig = statSourceSignature(s);
+    if (!seenSigs.has(sig)) {
+      seenSigs.add(sig);
+      distinctSources.push(s);
+    }
+  };
+  if (ownProfile !== undefined && ownStatsOfDatasheet !== undefined) {
+    addSource({ stats: ownStatsOfDatasheet, profile: ownProfile });
+  }
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    if (item.resolved) addSource({ stats: item.entry.stats, profile: item.entry.profile });
+  }
+
+  const entries: RawModelEntry[] = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    if (item.resolved) {
+      entries.push(item.entry);
+    } else {
+      const c = item.candidate;
+      const entryName = attr(c.node, 'name') ?? '';
+      const matched = matchFallbackSource(entryName, distinctSources);
+      if (matched === undefined) continue;
+      const entry: RawModelEntry = {
+        node: c.node,
+        stats: matched.stats,
+        profile: matched.profile,
+        bounds: c.bounds,
+        wrapperId: c.wrapperId,
+        wrapperPath: c.wrapperPath,
+        wrapperBounds: c.wrapperBounds,
+        wrapperBoundsPath: c.wrapperBoundsPath,
+        ownCost: c.ownCost,
+      };
+      if (c.linkNode !== undefined) entry.linkNode = c.linkNode;
+      entries.push(entry);
+    }
+  }
 
   // A unit-typed datasheet with no nested model entries but its own Unit profile
   // (e.g. most vehicles) is a single implicit model group.
@@ -251,6 +433,7 @@ export const collectModelEntries = (
         wrapperId: '',
         wrapperPath: [],
         wrapperBounds: {},
+        wrapperBoundsPath: [],
         ownCost: 0,
       });
     }

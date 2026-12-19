@@ -11034,7 +11034,7 @@
       "assault-marine": {
         "id": "assault-marine",
         "name": "Assault Marine",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -11044,7 +11044,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "astartes-chainsword",
@@ -11062,11 +11062,20 @@
       {
         "composition": {
           "assault-sergeant": 1,
-          "assault-marine-w-eviscerator": 1,
-          "assault-marine-w-special-weapon": 2,
-          "assault-marine": 1
+          "assault-marine-w-eviscerator": 0,
+          "assault-marine-w-special-weapon": 0,
+          "assault-marine": 4
         },
         "points": 95
+      },
+      {
+        "composition": {
+          "assault-sergeant": 1,
+          "assault-marine-w-eviscerator": 0,
+          "assault-marine-w-special-weapon": 0,
+          "assault-marine": 9
+        },
+        "points": 190
       }
     ]
   },
@@ -11752,7 +11761,7 @@
       "assault-marine-with-jump-pack": {
         "id": "assault-marine-with-jump-pack",
         "name": "Assault Marine with Jump Pack",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 12,
           "toughness": 4,
@@ -11762,7 +11771,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "astartes-chainsword",
@@ -11780,11 +11789,20 @@
       {
         "composition": {
           "assault-sergeant-with-jump-pack": 1,
-          "assault-marine-with-jump-pack-w-eviscerator": 1,
-          "assault-marine-with-jump-pack-w-special-weapon": 2,
-          "assault-marine-with-jump-pack": 1
+          "assault-marine-with-jump-pack-w-eviscerator": 0,
+          "assault-marine-with-jump-pack-w-special-weapon": 0,
+          "assault-marine-with-jump-pack": 4
         },
         "points": 115
+      },
+      {
+        "composition": {
+          "assault-sergeant-with-jump-pack": 1,
+          "assault-marine-with-jump-pack-w-eviscerator": 0,
+          "assault-marine-with-jump-pack-w-special-weapon": 0,
+          "assault-marine-with-jump-pack": 9
+        },
+        "points": 230
       }
     ]
   },
@@ -11926,7 +11944,7 @@
           "objectiveControl": 0
         },
         "minQuantity": 2,
-        "maxQuantity": 2,
+        "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
           "servitor-servo-arm"
@@ -12005,8 +12023,8 @@
     "pointTiers": [
       {
         "composition": {
-          "astartes-servitor": 2,
-          "astartes-servitor-w-heavy-weapon": 2
+          "astartes-servitor": 4,
+          "astartes-servitor-w-heavy-weapon": 0
         },
         "points": 55
       }
@@ -74016,7 +74034,7 @@
       "relic-terminator-sergeant": {
         "id": "relic-terminator-sergeant",
         "name": "Relic Terminator Sergeant",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 5,
           "toughness": 5,
@@ -74132,7 +74150,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "power-fist",
@@ -74158,7 +74176,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "twin-lightning-claws"
@@ -74182,7 +74200,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "combi-bolter",
@@ -74208,7 +74226,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "combi-bolter",
@@ -74224,7 +74242,7 @@
       "relic-terminator-w-heavy-weapon": {
         "id": "relic-terminator-w-heavy-weapon",
         "name": "Relic Terminator w/ Heavy Weapon",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 5,
           "toughness": 5,
@@ -74334,10 +74352,10 @@
       {
         "composition": {
           "relic-terminator-sergeant": 1,
-          "relic-terminator-w-power-fist": 1,
-          "relic-terminator-w-twin-lightning-claws": 1,
-          "relic-terminator-w-power-weapon": 1,
-          "relic-terminator-w-chain-fist": 1,
+          "relic-terminator-w-power-fist": 4,
+          "relic-terminator-w-twin-lightning-claws": 0,
+          "relic-terminator-w-power-weapon": 0,
+          "relic-terminator-w-chain-fist": 0,
           "relic-terminator-w-heavy-weapon": 0
         },
         "points": 200
@@ -74345,11 +74363,11 @@
       {
         "composition": {
           "relic-terminator-sergeant": 1,
-          "relic-terminator-w-power-fist": 1,
-          "relic-terminator-w-twin-lightning-claws": 1,
-          "relic-terminator-w-power-weapon": 1,
-          "relic-terminator-w-chain-fist": 1,
-          "relic-terminator-w-heavy-weapon": 1
+          "relic-terminator-w-power-fist": 9,
+          "relic-terminator-w-twin-lightning-claws": 0,
+          "relic-terminator-w-power-weapon": 0,
+          "relic-terminator-w-chain-fist": 0,
+          "relic-terminator-w-heavy-weapon": 0
         },
         "points": 400
       }
