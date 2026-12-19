@@ -1,20 +1,27 @@
 import type { Army, Unit } from '../types/army';
+import type { StoredArmy } from '../types/storedArmy';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
-import { parseAndValidateArmyJson } from './armyIO';
+import { parseAndValidateArmiesJson, parseAndValidateArmyJson } from './armyIO';
 import { CATEGORIES } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
 import { describeLoss, MAX_LISTED_LOSSES } from './migrationNotice';
 import { isKnownRoster, loadRoster } from './rosterLoader';
-import { compareArmyChoices, hydrateArmy, hydrateArmyWithRosters } from './storedArmyHydration';
+import {
+  compareArmyChoices,
+  hydrateArmies,
+  hydrateArmy,
+  hydrateArmyWithRosters,
+} from './storedArmyHydration';
 import type { ChoiceLoss, RosterLoad } from './storedArmyHydration';
 
 /**
- * Task 6.19e: the async half of army import. `parseAndValidateArmyJson` (`armyIO.ts`) reads the
- * text into a stored army, sync and pure; this looks the datasheets up in current data
- * (`hydrateArmy`, the function storage uses), applies the 4,000-point check on the real prices,
- * and turns everything that did not carry over into warnings. Nothing the file holds is lost
- * silently: a missing datasheet, an unknown faction, a roster that failed to load, an option that is
- * gone and a model count that current data changed are all named.
+ * Task 6.19e / 9.02: the async half of army import. `parseAndValidateArmyJson` /
+ * `parseAndValidateArmiesJson` (`armyIO.ts`) read text into stored armies, sync and pure; this
+ * looks the datasheets up in current data (`hydrateArmy` / `hydrateArmies`, the functions storage
+ * uses), applies the 4,000-point check on the real prices, and turns everything that did not carry
+ * over into warnings. Nothing the file holds is lost silently: a missing datasheet, an unknown
+ * faction, a roster that failed to load, an option that is gone and a model count that current data
+ * changed are all named.
  */
 
 /** What `importArmy` returns: a hydrated army with a fresh id, or the reason it was refused. */
@@ -27,8 +34,20 @@ export type ArmyImportResult =
     }
   | { ok: false; error: string };
 
+/** What `importAllArmies` returns: hydrated armies with fresh ids, or the reason all were refused. */
+export type ArmiesImportResult =
+  | {
+      ok: true;
+      armies: Army[];
+      /** A non-blocking caveat: everything in the file that did not carry over. */
+      warning?: string;
+    }
+  | { ok: false; error: string };
+
 const IMPORT_FAILED_MESSAGE =
   'Something went wrong importing this army. Please check the JSON and try again.';
+const IMPORT_ALL_FAILED_MESSAGE =
+  'Something went wrong importing these armies. Please check the JSON and try again.';
 
 /** How many unit names a sentence lists before it says "and N more". */
 const MAX_LISTED_UNITS = 3;
@@ -36,6 +55,9 @@ const MAX_LISTED_UNITS = 3;
 /** An untrusted name cut to a readable length for a message. */
 const clip = (text: string, max = 40): string =>
   text.length > max ? `${text.slice(0, max)}…` : text;
+
+const formatImportedArmyLabel = (index: number, armyName: string): string =>
+  armyName.trim() !== '' ? `Army #${index + 1} ("${clip(armyName)}")` : `Army #${index + 1}`;
 
 /** `"A", "B" and "C"`, or `"A", "B", "C" and 2 more`; empty for none. */
 const listNames = (names: readonly string[], max: number = MAX_LISTED_UNITS): string => {
@@ -110,6 +132,44 @@ const describeChoiceLosses = (losses: readonly ChoiceLoss[]): string | null => {
   return `${lost.length} ${plural(lost.length, 'choice', 'choices')} in the file did not carry over to the current data: ${listed}${more > 0 ? `; and ${more} more` : ''}.`;
 };
 
+/** Wraps `load` so only known roster names reach it (untrusted names become stubs). */
+const makeGuardedLoad = (load: RosterLoad): RosterLoad => {
+  // `async` so a loader that throws before returning a promise is a rejection too.
+  return async (roster: string): Promise<Unit[]> => {
+    if (!isKnownRoster(roster)) throw new Error('Unknown roster.');
+    return load(roster);
+  };
+};
+
+const failedRosterResult = (
+  failedRosters: readonly string[],
+  scopePhrase: string
+): { ok: false; error: string } | null => {
+  const failedKnown: string[] = failedRosters.filter((roster: string) => isKnownRoster(roster));
+  if (failedKnown.length === 0) return null;
+  return {
+    ok: false,
+    error: `The ${listRosters(failedKnown)} faction data could not be loaded, so ${scopePhrase} points can't be checked. Nothing was imported; please try again.`,
+  };
+};
+
+const collectArmyWarnings = (
+  stored: StoredArmy,
+  army: Army,
+  failedRosters: readonly string[],
+  legacy?: Army
+): string[] => {
+  // What the file's choices were: the old file's own units, or a reference file's stored choices
+  // (placeholders built from the stored army carry them exactly).
+  const before: Army = legacy ?? hydrateArmyWithRosters(stored, new Map()).army;
+  const losses: ChoiceLoss[] = compareArmyChoices(before, army, failedRosters);
+
+  const warnings: string[] = [...describeUnavailable(stubsOf(army))];
+  const choices: string | null = describeChoiceLosses(losses);
+  if (choices !== null) warnings.push(choices);
+  return warnings;
+};
+
 /**
  * Imports army text: the sync parse, then hydration from current data, the 4,000-point check and
  * the warnings. Never throws and never rejects: every failure is `{ ok: false, error }`.
@@ -142,23 +202,11 @@ export const importArmy = async (
     const parsed = parseAndValidateArmyJson(text);
     if (!parsed.ok) return parsed;
 
-    // `async` so a loader that throws before returning a promise is a rejection too.
-    const guardedLoad: RosterLoad = async (roster: string): Promise<Unit[]> => {
-      if (!isKnownRoster(roster)) throw new Error('Unknown roster.');
-      return load(roster);
-    };
-    const hydrated = await hydrateArmy(parsed.army, guardedLoad);
+    const hydrated = await hydrateArmy(parsed.army, makeGuardedLoad(load));
     const army: Army = hydrated.army;
 
-    const failedKnown: string[] = hydrated.failedRosters.filter((roster: string) =>
-      isKnownRoster(roster)
-    );
-    if (failedKnown.length > 0) {
-      return {
-        ok: false,
-        error: `The ${listRosters(failedKnown)} faction data could not be loaded, so this army's points can't be checked. Nothing was imported; please try again.`,
-      };
-    }
+    const failed = failedRosterResult(hydrated.failedRosters, "this army's");
+    if (failed !== null) return failed;
 
     const total: number = getArmyTotalPoints(army);
     if (total > ARMY_POINTS_CEILING) {
@@ -168,21 +216,66 @@ export const importArmy = async (
       };
     }
 
-    // What the file's choices were: the old file's own units, or a reference file's stored choices
-    // (placeholders built from the stored army carry them exactly).
-    const before: Army = parsed.legacy ?? hydrateArmyWithRosters(parsed.army, new Map()).army;
-    const losses: ChoiceLoss[] = compareArmyChoices(before, army, hydrated.failedRosters);
-
     const warnings: string[] = [];
     if (parsed.warning !== undefined) warnings.push(parsed.warning);
-    warnings.push(...describeUnavailable(stubsOf(army)));
-    const choices: string | null = describeChoiceLosses(losses);
-    if (choices !== null) warnings.push(choices);
+    warnings.push(...collectArmyWarnings(parsed.army, army, hydrated.failedRosters, parsed.legacy));
 
     return warnings.length > 0
       ? { ok: true, army, warning: warnings.join(' ') }
       : { ok: true, army };
   } catch {
     return { ok: false, error: IMPORT_FAILED_MESSAGE };
+  }
+};
+
+/**
+ * Imports an all-armies JSON export (`format: 'openforge-armies'`): parses all entries, hydrates
+ * them in one batch via `hydrateArmies`, enforces `ARMY_POINTS_CEILING` on every hydrated army,
+ * and collects per-army warnings. Refuses the entire batch if any known roster fails to load or
+ * any army exceeds the ceiling. Never throws or rejects.
+ */
+export const importAllArmies = async (
+  text: string,
+  load: RosterLoad = loadRoster
+): Promise<ArmiesImportResult> => {
+  try {
+    const parsed = parseAndValidateArmiesJson(text);
+    if (!parsed.ok) return parsed;
+
+    const hydrated = await hydrateArmies(parsed.armies, makeGuardedLoad(load));
+
+    const failed = failedRosterResult(hydrated.failedRosters, "these armies'");
+    if (failed !== null) return failed;
+
+    for (let i = 0; i < hydrated.armies.length; i += 1) {
+      const army: Army = hydrated.armies[i];
+      const total: number = getArmyTotalPoints(army);
+      if (total > ARMY_POINTS_CEILING) {
+        return {
+          ok: false,
+          error: `${formatImportedArmyLabel(i, army.armyName)} totals ${total.toLocaleString('en-US')} points, above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Remove some units from the file and try again.`,
+        };
+      }
+    }
+
+    const warnings: string[] = [];
+    if (parsed.warning !== undefined) warnings.push(parsed.warning);
+    for (let i = 0; i < hydrated.armies.length; i += 1) {
+      const army: Army = hydrated.armies[i];
+      const armyWarnings: string[] = collectArmyWarnings(
+        parsed.armies[i],
+        army,
+        hydrated.failedRosters
+      );
+      if (armyWarnings.length > 0) {
+        warnings.push(`${formatImportedArmyLabel(i, army.armyName)}: ${armyWarnings.join(' ')}`);
+      }
+    }
+
+    return warnings.length > 0
+      ? { ok: true, armies: hydrated.armies, warning: warnings.join(' ') }
+      : { ok: true, armies: hydrated.armies };
+  } catch {
+    return { ok: false, error: IMPORT_ALL_FAILED_MESSAGE };
   }
 };

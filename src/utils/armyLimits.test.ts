@@ -4,6 +4,8 @@ import {
   ARMY_LIMIT_MESSAGE,
   ARMY_POINTS_CEILING,
   MAX_ARMIES,
+  appendImportedArmies,
+  getArmiesImportLimitError,
   isArmyListFull,
   getArmyTotalPoints,
   getCeilingGrowthError,
@@ -147,5 +149,59 @@ describe('isArmyListFull', () => {
 
   it('has a message that starts with the wording the Create button uses', () => {
     expect(ARMY_LIMIT_MESSAGE).toMatch(/^Army limit reached \(10\)/);
+  });
+});
+
+describe('getArmiesImportLimitError', () => {
+  it('returns null when current + incoming fit within MAX_ARMIES', () => {
+    expect(getArmiesImportLimitError(0, 10)).toBeNull();
+    expect(getArmiesImportLimitError(5, 5)).toBeNull();
+    expect(getArmiesImportLimitError(0, 1)).toBeNull();
+  });
+
+  it('refuses when incomingCount alone exceeds MAX_ARMIES', () => {
+    const error = getArmiesImportLimitError(0, 11);
+    expect(error).toContain('11');
+    expect(error).toContain('10');
+  });
+
+  it('returns ARMY_LIMIT_MESSAGE when currentCount is already at MAX_ARMIES', () => {
+    expect(getArmiesImportLimitError(10, 1)).toBe(ARMY_LIMIT_MESSAGE);
+    expect(getArmiesImportLimitError(10, 3)).toBe(ARMY_LIMIT_MESSAGE);
+  });
+
+  it('names incomingCount, MAX_ARMIES, currentCount, and remaining slots when combined total exceeds MAX_ARMIES', () => {
+    const fourSlots = getArmiesImportLimitError(6, 5);
+    expect(fourSlots).toContain('5');
+    expect(fourSlots).toContain('10');
+    expect(fourSlots).toContain('6');
+    expect(fourSlots).toContain('4 slots');
+
+    const oneSlot = getArmiesImportLimitError(9, 2);
+    expect(oneSlot).toContain('2');
+    expect(oneSlot).toContain('10');
+    expect(oneSlot).toContain('9');
+    expect(oneSlot).toContain('1 slot');
+  });
+});
+
+describe('appendImportedArmies', () => {
+  it('returns prevArmies unchanged when incoming is empty or would exceed MAX_ARMIES', () => {
+    const prev = [army(100), army(200)];
+    expect(appendImportedArmies(prev, [])).toBe(prev);
+
+    const six = Array.from({ length: 6 }, (_, i) => ({ ...army(100), id: `a${i}` }));
+    const five = Array.from({ length: 5 }, (_, i) => ({ ...army(100), id: `b${i}` }));
+    expect(appendImportedArmies(six, five)).toBe(six);
+  });
+
+  it('appends incoming armies without modifying prevArmies when within MAX_ARMIES', () => {
+    const prev = Array.from({ length: 5 }, (_, i) => ({ ...army(100), id: `a${i}` }));
+    const incoming = Array.from({ length: 5 }, (_, i) => ({ ...army(100), id: `b${i}` }));
+    const next = appendImportedArmies(prev, incoming);
+    expect(next).toHaveLength(10);
+    expect(next.slice(0, 5)).toEqual(prev);
+    expect(next.slice(5)).toEqual(incoming);
+    expect(prev).toHaveLength(5);
   });
 });

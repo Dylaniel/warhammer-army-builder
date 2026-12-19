@@ -15,7 +15,7 @@ import {
 import type { StoredArmy } from '../types/storedArmy';
 import { ARMIES_SCHEMA_VERSION } from '../types/storedArmy';
 import { SUPPORTED_FACTIONS, generateArmyUnitId } from './unitUtils';
-import { ARMY_POINTS_CEILING } from './armyLimits';
+import { ARMY_POINTS_CEILING, MAX_ARMIES } from './armyLimits';
 import { generateArmyId } from './armyId';
 import { ensureUniqueUnitIds } from './armyUnitIds';
 import { normalizeStoredUnit } from './unitNormalize';
@@ -514,8 +514,11 @@ const validateUnitArrayField = (
   return { ok: true, entries: value as Record<string, unknown>[] };
 };
 
-/** The `format` value of a reference export (task 6.19e). A file with no `format` is an old full copy. */
+/** The `format` value of a single-army reference export (task 6.19e). A file with no `format` is an old full copy. */
 export const ARMY_FILE_FORMAT = 'openforge-army';
+
+/** The `format` value of an all-armies reference export (task 9.02). */
+export const ARMIES_FILE_FORMAT = 'openforge-armies';
 
 export interface ParsedArmySuccess {
   ok: true;
@@ -531,12 +534,29 @@ export interface ParsedArmySuccess {
   warning?: string;
 }
 
+export interface ParsedArmiesSuccess {
+  ok: true;
+  armies: StoredArmy[];
+  warning?: string;
+}
+
 export interface ArmyImportFailure {
   ok: false;
   error: string;
 }
 
 export type ParsedArmyResult = ParsedArmySuccess | ArmyImportFailure;
+export type ParsedArmiesResult = ParsedArmiesSuccess | ArmyImportFailure;
+
+/** Keeps only `KNOWN_ARMY_FIELDS` on a stored army, omitting unknown fields and `format`/`schemaVersion`. */
+const toExportableStoredArmy = (army: Army): Record<string, unknown> => {
+  const stored: Record<string, unknown> = { ...toStoredArmy(army) };
+  const body: Record<string, unknown> = {};
+  for (const field of Object.keys(stored)) {
+    if (KNOWN_ARMY_FIELDS.includes(field)) body[field] = stored[field];
+  }
+  return body;
+};
 
 /**
  * Serialize an `Army` for export/clipboard copy (task 6.19e): the army's own choices as
@@ -547,18 +567,28 @@ export type ParsedArmyResult = ParsedArmySuccess | ArmyImportFailure;
  * (import ignores them, so exporting them would make export, import and export differ), and so
  * is any army field named `format` or `schemaVersion`, which would clobber the header.
  */
-export const serializeArmy = (army: Army): string => {
-  const stored: Record<string, unknown> = { ...toStoredArmy(army) };
-  const body: Record<string, unknown> = {};
-  for (const field of Object.keys(stored)) {
-    if (KNOWN_ARMY_FIELDS.includes(field)) body[field] = stored[field];
-  }
-  return JSON.stringify(
-    { format: ARMY_FILE_FORMAT, schemaVersion: ARMIES_SCHEMA_VERSION, ...body },
+export const serializeArmy = (army: Army): string =>
+  JSON.stringify(
+    {
+      format: ARMY_FILE_FORMAT,
+      schemaVersion: ARMIES_SCHEMA_VERSION,
+      ...toExportableStoredArmy(army),
+    },
     null,
     2
   );
-};
+
+/** Serialize all saved armies into a single pretty-printed `openforge-armies` JSON envelope (task 9.02). */
+export const serializeAllArmies = (armies: Army[]): string =>
+  JSON.stringify(
+    {
+      format: ARMIES_FILE_FORMAT,
+      schemaVersion: ARMIES_SCHEMA_VERSION,
+      armies: armies.map(toExportableStoredArmy),
+    },
+    null,
+    2
+  );
 
 /** At most `max` strings joined by a space, then "and N more." when there are more. */
 const joinLimited = (messages: readonly string[], max: number): string => {
@@ -571,16 +601,28 @@ const joinLimited = (messages: readonly string[], max: number): string => {
 const clip = (text: string, max = 40): string =>
   text.length > max ? `${text.slice(0, max)}…` : text;
 
+const describeUnknownKeys = (keys: readonly string[], known: readonly string[]): string | null => {
+  const unknownFields = keys.filter((field) => !known.includes(field));
+  if (unknownFields.length === 0) return null;
+  return `${unknownFields.length} unknown field${unknownFields.length === 1 ? '' : 's'} in the file (${unknownFields
+    .slice(0, 3)
+    .map((field) => clip(field, 30))
+    .join(
+      ', '
+    )}${unknownFields.length > 3 ? ', ...' : ''}) ${unknownFields.length === 1 ? 'was' : 'were'} ignored.`;
+};
+
 /**
- * Reads a reference file (`format: 'openforge-army'`) into a stored army through the shared
- * `sanitizeStoredArmy`. Only the known army fields are passed on, so an unknown top-level field
- * can never reach the army; it is counted in a warning. `id` is never passed (import mints one).
+ * Reads a reference army record into a stored army through the shared `sanitizeStoredArmy`. Only
+ * the known army fields are passed on, so an unknown field can never reach the army; it is
+ * counted in a warning. `id` is never passed (import mints one).
  */
 const readReferenceArmy = (
   parsed: Record<string, unknown>,
   resolved: { faction: string; subFaction: string | undefined },
   points: number,
-  warnings: string[]
+  warnings: string[],
+  ignoreEnvelopeKeys: boolean
 ): StoredArmy | null => {
   const entry: Record<string, unknown> = {};
   for (const field of KNOWN_ARMY_FIELDS) {
@@ -605,21 +647,175 @@ const readReferenceArmy = (
       )}`
     );
   }
-  const unknownFields = Object.keys(parsed).filter(
-    (field) => !KNOWN_ARMY_FIELDS.includes(field) && field !== 'format' && field !== 'schemaVersion'
-  );
-  if (unknownFields.length > 0) {
-    warnings.push(
-      `${unknownFields.length} unknown field${unknownFields.length === 1 ? '' : 's'} in the file (${unknownFields
-        .slice(0, 3)
-        .map((field) => clip(field, 30))
-        .join(
-          ', '
-        )}${unknownFields.length > 3 ? ', ...' : ''}) ${unknownFields.length === 1 ? 'was' : 'were'} ignored.`
-    );
-  }
+  const knownKeys = ignoreEnvelopeKeys
+    ? [...KNOWN_ARMY_FIELDS, 'format', 'schemaVersion']
+    : KNOWN_ARMY_FIELDS;
+  const unknownWarning = describeUnknownKeys(Object.keys(parsed), knownKeys);
+  if (unknownWarning !== null) warnings.push(unknownWarning);
   return { ...army, id: generateArmyId() };
 };
+
+const parseEnvelopeObject = (
+  input: string,
+  emptyError: string,
+  invalidJsonError: string,
+  nonObjectError: string
+): { ok: true; parsed: Record<string, unknown> } | ArmyImportFailure => {
+  if (!input || !input.trim()) {
+    return { ok: false, error: emptyError };
+  }
+  if (input.length > MAX_IMPORT_JSON_LENGTH) {
+    return {
+      ok: false,
+      error: `That JSON is too large to import (${input.length.toLocaleString()} characters, limit ${MAX_IMPORT_JSON_LENGTH.toLocaleString()}). Exported armies are typically a few KB — check the pasted text.`,
+    };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(input);
+  } catch {
+    return { ok: false, error: invalidJsonError };
+  }
+  if (!isPlainObject(parsed)) {
+    return { ok: false, error: nonObjectError };
+  }
+  return { ok: true, parsed };
+};
+
+const validateSchemaVersion = (
+  version: unknown,
+  noun: 'army' | 'armies'
+): ArmyImportFailure | null => {
+  if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
+    return {
+      ok: false,
+      error: '"schemaVersion" must be a positive whole number. This file may be damaged.',
+    };
+  }
+  if (version > ARMIES_SCHEMA_VERSION) {
+    const fileNoun = noun === 'army' ? 'army file' : 'armies file';
+    return {
+      ok: false,
+      error: `This ${fileNoun} was made by a newer version of OpenForge (file version ${version}; this version reads up to ${ARMIES_SCHEMA_VERSION}). Update OpenForge, or export the ${noun} again from the version that made it.`,
+    };
+  }
+  return null;
+};
+
+interface ValidatedArmyHeader {
+  armyName: string;
+  faction: string;
+  detachment: string;
+  points: number;
+  importedPoints: number;
+  resolved: { faction: string; subFaction: string | undefined };
+  warnings: string[];
+}
+
+const validateArmyHeader = (
+  raw: Record<string, unknown>
+): { ok: true; header: ValidatedArmyHeader } | ArmyImportFailure => {
+  const { armyName, faction, detachment, points } = raw;
+  if (!isString(armyName)) return { ok: false, error: '"armyName" must be a string.' };
+  if (!isString(faction)) return { ok: false, error: '"faction" must be a string.' };
+  if (!isString(detachment)) return { ok: false, error: '"detachment" must be a string.' };
+  if (!isFiniteNumber(points)) return { ok: false, error: '"points" must be a finite number.' };
+  // Task 6.21: the one hard limit. Refused here, before any unit work.
+  if (points > ARMY_POINTS_CEILING) {
+    return {
+      ok: false,
+      error: `"points" (${points.toLocaleString('en-US')}) is above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Lower it to ${ARMY_POINTS_CEILING.toLocaleString('en-US')} or less.`,
+    };
+  }
+
+  // Legacy exports have a chapter as `faction`: migrate it to Space Marines + sub-faction.
+  const resolved = resolveFactionSelection(faction, undefined);
+  const rawSubFaction: unknown = raw.subFaction;
+  const warnings: string[] = [];
+  let subFaction: string | undefined = resolved.subFaction;
+  if (
+    resolved.subFaction !== undefined &&
+    rawSubFaction !== undefined &&
+    rawSubFaction !== null &&
+    rawSubFaction !== resolved.subFaction
+  ) {
+    warnings.push(
+      `"faction" is the legacy chapter ${resolved.subFaction}, so that chapter was used and the different "subFaction" was dropped.`
+    );
+  }
+  if (subFaction === undefined && rawSubFaction !== undefined && rawSubFaction !== null) {
+    if (isString(rawSubFaction) && isSubFactionOf(resolved.faction, rawSubFaction)) {
+      subFaction = rawSubFaction;
+    } else {
+      warnings.push(
+        `"subFaction" isn't a known sub-faction of ${resolved.faction}, so it was dropped. The army was imported without one.`
+      );
+    }
+  }
+
+  // A negative limit imports as 0, as storage load does (`isValidPoints` in storedArmies.ts).
+  const importedPoints: number = points < 0 ? 0 : points;
+  return {
+    ok: true,
+    header: {
+      armyName,
+      faction,
+      detachment,
+      points,
+      importedPoints,
+      resolved: { faction: resolved.faction, subFaction },
+      warnings,
+    },
+  };
+};
+
+const appendFactionAndPointsWarnings = (
+  faction: string,
+  resolvedFaction: string,
+  points: number,
+  warnings: string[]
+): void => {
+  if (!SUPPORTED_FACTIONS.includes(resolvedFaction)) {
+    warnings.push(
+      `"${clip(faction, 80)}" isn't a recognized faction. The army was imported anyway, but the unit picker and other faction-aware features may not work correctly for it.`
+    );
+  }
+
+  // Mirrors the validation NewArmyModal's manual "Create Army" form applies
+  // to `points` (positive integers only) — import must not be a way to
+  // bypass it, but per the warns-never-blocks rule for this module it's a
+  // warning rather than a rejection. The upper bound isn't in the manual
+  // form's explicit check, but nothing typed through its number input can
+  // ever reach a value like `1e308`, so it's just as much "a value the
+  // manual path would refuse" in practice.
+  if (points < 0) {
+    warnings.push(
+      `"points" (${points}) is negative, so the army was imported with 0 points. The manual army form would normally require a positive whole number.`
+    );
+  } else if (!Number.isInteger(points) || points < 1 || points > Number.MAX_SAFE_INTEGER) {
+    warnings.push(
+      `"points" (${points}) isn't a sane positive whole number, which the manual army form would normally require. The army was imported with this value anyway.`
+    );
+  }
+};
+
+const parseReferenceArmyRecord = (
+  raw: Record<string, unknown>,
+  ignoreEnvelopeKeys: boolean
+): { ok: true; army: StoredArmy; warnings: string[] } | ArmyImportFailure => {
+  const headerResult = validateArmyHeader(raw);
+  if (!headerResult.ok) return headerResult;
+  const { faction, importedPoints, points, resolved, warnings } = headerResult.header;
+  const army = readReferenceArmy(raw, resolved, importedPoints, warnings, ignoreEnvelopeKeys);
+  if (army === null) return { ok: false, error: 'That file does not describe an army.' };
+  appendFactionAndPointsWarnings(faction, resolved.faction, points, warnings);
+  return { ok: true, army, warnings };
+};
+
+const formatArmyPrefix = (index: number, raw: unknown): string =>
+  isPlainObject(raw) && isString(raw.armyName) && raw.armyName.trim() !== ''
+    ? `Army #${index + 1} ("${clip(raw.armyName, 40)}")`
+    : `Army #${index + 1}`;
 
 /**
  * Parse and validate a pasted or loaded JSON string as a stored (reference) army. Sync, pure and
@@ -647,189 +843,179 @@ const readReferenceArmy = (
  * `ARMY_POINTS_CEILING`. The total of the units is checked by `importArmy`, after repricing.
  */
 export const parseAndValidateArmyJson = (input: string): ParsedArmyResult => {
-  if (!input || !input.trim()) {
-    return { ok: false, error: 'Paste an exported army JSON string before importing.' };
-  }
-
-  if (input.length > MAX_IMPORT_JSON_LENGTH) {
-    return {
-      ok: false,
-      error: `That JSON is too large to import (${input.length.toLocaleString()} characters, limit ${MAX_IMPORT_JSON_LENGTH.toLocaleString()}). Exported armies are typically a few KB — check the pasted text.`,
-    };
-  }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(input);
-  } catch {
-    return {
-      ok: false,
-      error: 'That text is not valid JSON. Paste or choose an army file exported from OpenForge.',
-    };
-  }
-
-  if (!isPlainObject(parsed)) {
-    return {
-      ok: false,
-      error: 'Expected a JSON object describing an army, not an array or a primitive value.',
-    };
-  }
+  const envelope = parseEnvelopeObject(
+    input,
+    'Paste an exported army JSON string before importing.',
+    'That text is not valid JSON. Paste or choose an army file exported from OpenForge.',
+    'Expected a JSON object describing an army, not an array or a primitive value.'
+  );
+  if (!envelope.ok) return envelope;
+  const parsed = envelope.parsed;
 
   const isReference: boolean = parsed.format !== undefined;
   if (isReference) {
+    if (parsed.format === ARMIES_FILE_FORMAT) {
+      return {
+        ok: false,
+        error: `This file's "format" is "${ARMIES_FILE_FORMAT}", so it isn't "${ARMY_FILE_FORMAT}" — it is an all-armies export. Use Profile -> Import All Armies instead.`,
+      };
+    }
     if (parsed.format !== ARMY_FILE_FORMAT) {
       return {
         ok: false,
         error: `This file's "format" isn't "${ARMY_FILE_FORMAT}", so it isn't an army exported from OpenForge.`,
       };
     }
-    const version: unknown = parsed.schemaVersion;
-    if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
-      return {
-        ok: false,
-        error: '"schemaVersion" must be a positive whole number. This file may be damaged.',
-      };
-    }
-    if (version > ARMIES_SCHEMA_VERSION) {
-      return {
-        ok: false,
-        error: `This army file was made by a newer version of OpenForge (file version ${version}; this version reads up to ${ARMIES_SCHEMA_VERSION}). Update OpenForge, or export the army again from the version that made it.`,
-      };
-    }
-  }
+    const versionError = validateSchemaVersion(parsed.schemaVersion, 'army');
+    if (versionError !== null) return versionError;
 
-  const { armyName, faction, detachment, points } = parsed;
-  if (!isString(armyName)) return { ok: false, error: '"armyName" must be a string.' };
-  if (!isString(faction)) return { ok: false, error: '"faction" must be a string.' };
-  if (!isString(detachment)) return { ok: false, error: '"detachment" must be a string.' };
-  if (!isFiniteNumber(points)) return { ok: false, error: '"points" must be a finite number.' };
-  // Task 6.21: the one hard limit. Refused here, before any unit work.
-  if (points > ARMY_POINTS_CEILING) {
+    const result = parseReferenceArmyRecord(parsed, true);
+    if (!result.ok) return result;
     return {
-      ok: false,
-      error: `"points" (${points.toLocaleString('en-US')}) is above the ${ARMY_POINTS_CEILING.toLocaleString('en-US')}-point limit for any army. Lower it to ${ARMY_POINTS_CEILING.toLocaleString('en-US')} or less.`,
+      ok: true,
+      army: result.army,
+      warning: result.warnings.length > 0 ? result.warnings.join(' ') : undefined,
     };
   }
 
-  // Legacy exports have a chapter as `faction`: migrate it to Space Marines + sub-faction.
-  const resolved = resolveFactionSelection(faction, undefined);
-  const rawSubFaction: unknown = parsed.subFaction;
-  const warnings: string[] = [];
-  let subFaction: string | undefined = resolved.subFaction;
-  if (
-    resolved.subFaction !== undefined &&
-    rawSubFaction !== undefined &&
-    rawSubFaction !== null &&
-    rawSubFaction !== resolved.subFaction
-  ) {
-    warnings.push(
-      `"faction" is the legacy chapter ${resolved.subFaction}, so that chapter was used and the different "subFaction" was dropped.`
-    );
-  }
-  if (subFaction === undefined && rawSubFaction !== undefined && rawSubFaction !== null) {
-    if (isString(rawSubFaction) && isSubFactionOf(resolved.faction, rawSubFaction)) {
-      subFaction = rawSubFaction;
-    } else {
-      warnings.push(
-        `"subFaction" isn't a known sub-faction of ${resolved.faction}, so it was dropped. The army was imported without one.`
-      );
-    }
+  const headerResult = validateArmyHeader(parsed);
+  if (!headerResult.ok) return headerResult;
+  const { armyName, faction, detachment, points, importedPoints, resolved, warnings } =
+    headerResult.header;
+
+  // The file's `id` is never read: importing always makes a new army (task 6.19b).
+  const unitsByField: Record<UnitArrayField, Record<string, unknown>[]> = {
+    characters: [],
+    battleline: [],
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+  };
+
+  for (const field of UNIT_ARRAY_FIELDS) {
+    const result = validateUnitArrayField(parsed[field], field);
+    if (!result.ok) return { ok: false, error: result.error };
+    unitsByField[field] = result.entries;
   }
 
-  // A negative limit imports as 0, as storage load does (`isValidPoints` in storedArmies.ts).
-  const importedPoints: number = points < 0 ? 0 : points;
+  const { source, invalid: invalidSource } = sanitizeArmySource(parsed.source);
+  if (invalidSource) {
+    warnings.push('"source" must be a string, so it was dropped.');
+  }
 
-  // The file's `id` is never read: importing always makes a new army (task 6.19b). Both branches
-  // give the result a fresh id; the create path stamps its own as well.
-  let army: StoredArmy;
-  let legacy: Army | undefined;
-  if (isReference) {
-    const read = readReferenceArmy(
-      parsed,
-      { faction: resolved.faction, subFaction },
-      importedPoints,
-      warnings
-    );
-    if (read === null) return { ok: false, error: 'That file does not describe an army.' };
-    army = read;
-  } else {
-    const unitsByField: Record<UnitArrayField, Record<string, unknown>[]> = {
-      characters: [],
-      battleline: [],
-      dedicatedTransports: [],
-      otherDatasheets: [],
-      alliedUnits: [],
-    };
-
-    for (const field of UNIT_ARRAY_FIELDS) {
-      const result = validateUnitArrayField(parsed[field], field);
-      if (!result.ok) return { ok: false, error: result.error };
-      unitsByField[field] = result.entries;
-    }
-
-    const { source, invalid: invalidSource } = sanitizeArmySource(parsed.source);
-    if (invalidSource) {
-      warnings.push('"source" must be a string, so it was dropped.');
-    }
-
-    let droppedNestedEntries = 0;
-    const sanitizeUnitList = (entries: Record<string, unknown>[]): Unit[] =>
-      entries.map((entry) => {
-        const { unit, dropped } = sanitizeUnit(entry);
-        droppedNestedEntries += dropped;
-        return normalizeStoredUnit(unit).unit;
-      });
-
-    legacy = ensureUniqueUnitIds({
-      id: generateArmyId(),
-      armyName,
-      faction: resolved.faction,
-      ...(subFaction === undefined ? {} : { subFaction }),
-      detachment,
-      ...(source === undefined ? {} : { source }),
-      points: importedPoints,
-      characters: sanitizeUnitList(unitsByField.characters),
-      battleline: sanitizeUnitList(unitsByField.battleline),
-      dedicatedTransports: sanitizeUnitList(unitsByField.dedicatedTransports),
-      otherDatasheets: sanitizeUnitList(unitsByField.otherDatasheets),
-      alliedUnits: sanitizeUnitList(unitsByField.alliedUnits),
+  let droppedNestedEntries = 0;
+  const sanitizeUnitList = (entries: Record<string, unknown>[]): Unit[] =>
+    entries.map((entry) => {
+      const { unit, dropped } = sanitizeUnit(entry);
+      droppedNestedEntries += dropped;
+      return normalizeStoredUnit(unit).unit;
     });
-    army = legacyArmyToStored(legacy);
 
-    if (droppedNestedEntries > 0) {
-      warnings.push(
-        `${droppedNestedEntries} malformed nested value${droppedNestedEntries === 1 ? '' : 's'} (inside a unit's modelGroups, pointTiers, composition counts, quantity, options, weapons, or abilities) ${droppedNestedEntries === 1 ? 'was' : 'were'} invalid and ${droppedNestedEntries === 1 ? 'has' : 'have'} been dropped. The rest of the army imported normally.`
-      );
-    }
-  }
+  const legacy: Army = ensureUniqueUnitIds({
+    id: generateArmyId(),
+    armyName,
+    faction: resolved.faction,
+    ...(resolved.subFaction === undefined ? {} : { subFaction: resolved.subFaction }),
+    detachment,
+    ...(source === undefined ? {} : { source }),
+    points: importedPoints,
+    characters: sanitizeUnitList(unitsByField.characters),
+    battleline: sanitizeUnitList(unitsByField.battleline),
+    dedicatedTransports: sanitizeUnitList(unitsByField.dedicatedTransports),
+    otherDatasheets: sanitizeUnitList(unitsByField.otherDatasheets),
+    alliedUnits: sanitizeUnitList(unitsByField.alliedUnits),
+  });
+  const army: StoredArmy = legacyArmyToStored(legacy);
 
-  if (!SUPPORTED_FACTIONS.includes(resolved.faction)) {
+  if (droppedNestedEntries > 0) {
     warnings.push(
-      `"${clip(faction, 80)}" isn't a recognized faction. The army was imported anyway, but the unit picker and other faction-aware features may not work correctly for it.`
+      `${droppedNestedEntries} malformed nested value${droppedNestedEntries === 1 ? '' : 's'} (inside a unit's modelGroups, pointTiers, composition counts, quantity, options, weapons, or abilities) ${droppedNestedEntries === 1 ? 'was' : 'were'} invalid and ${droppedNestedEntries === 1 ? 'has' : 'have'} been dropped. The rest of the army imported normally.`
     );
   }
 
-  // Mirrors the validation NewArmyModal's manual "Create Army" form applies
-  // to `points` (positive integers only) — import must not be a way to
-  // bypass it, but per the warns-never-blocks rule for this module it's a
-  // warning rather than a rejection. The upper bound isn't in the manual
-  // form's explicit check, but nothing typed through its number input can
-  // ever reach a value like `1e308`, so it's just as much "a value the
-  // manual path would refuse" in practice.
-  if (points < 0) {
-    warnings.push(
-      `"points" (${points}) is negative, so the army was imported with 0 points. The manual army form would normally require a positive whole number.`
-    );
-  } else if (!Number.isInteger(points) || points < 1 || points > Number.MAX_SAFE_INTEGER) {
-    warnings.push(
-      `"points" (${points}) isn't a sane positive whole number, which the manual army form would normally require. The army was imported with this value anyway.`
-    );
-  }
+  appendFactionAndPointsWarnings(faction, resolved.faction, points, warnings);
 
   return {
     ok: true,
     army,
-    ...(legacy === undefined ? {} : { legacy }),
+    legacy,
+    warning: warnings.length > 0 ? warnings.join(' ') : undefined,
+  };
+};
+
+/**
+ * Parse and validate an all-armies JSON string (`format: 'openforge-armies'`). Sync, pure and
+ * never throws. Validates the outer envelope, schema version, army count (`1..MAX_ARMIES`), and
+ * each entry through the shared reference-army validation. Any army-level failure refuses the
+ * whole import with an error prefixed by `Army #N ("<clipped name>")`.
+ */
+export const parseAndValidateArmiesJson = (input: string): ParsedArmiesResult => {
+  const envelope = parseEnvelopeObject(
+    input,
+    'Paste an exported all-armies JSON string before importing.',
+    'That text is not valid JSON. Paste or choose an all-armies file exported from OpenForge.',
+    'Expected a JSON object describing an all-armies export, not an array or a primitive value.'
+  );
+  if (!envelope.ok) return envelope;
+  const parsed = envelope.parsed;
+
+  if (parsed.format === ARMY_FILE_FORMAT) {
+    return {
+      ok: false,
+      error: `This is a single-army export ("${ARMY_FILE_FORMAT}"), not an all-armies export ("${ARMIES_FILE_FORMAT}"). Use Import Army from JSON under Create Army instead.`,
+    };
+  }
+  if (parsed.format !== ARMIES_FILE_FORMAT) {
+    return {
+      ok: false,
+      error: `This file's "format" isn't "${ARMIES_FILE_FORMAT}", so it isn't an all-armies file exported from OpenForge.`,
+    };
+  }
+
+  const versionError = validateSchemaVersion(parsed.schemaVersion, 'armies');
+  if (versionError !== null) return versionError;
+
+  if (!Array.isArray(parsed.armies)) {
+    return { ok: false, error: '"armies" must be an array of armies.' };
+  }
+  if (parsed.armies.length === 0) {
+    return { ok: false, error: 'This file contains no armies to import.' };
+  }
+  if (parsed.armies.length > MAX_ARMIES) {
+    return {
+      ok: false,
+      error: `This file contains ${parsed.armies.length} armies, above the ${MAX_ARMIES}-army limit. Remove some armies from the file and try again.`,
+    };
+  }
+
+  const warnings: string[] = [];
+  const envelopeWarning = describeUnknownKeys(Object.keys(parsed).filter(isSafeKey), [
+    'format',
+    'schemaVersion',
+    'armies',
+  ]);
+  if (envelopeWarning !== null) warnings.push(envelopeWarning);
+
+  const armies: StoredArmy[] = [];
+  for (let i = 0; i < parsed.armies.length; i += 1) {
+    const raw: unknown = parsed.armies[i];
+    const prefix = formatArmyPrefix(i, raw);
+    if (!isPlainObject(raw)) {
+      return { ok: false, error: `${prefix}: Expected a JSON object describing an army.` };
+    }
+    const result = parseReferenceArmyRecord(raw, false);
+    if (!result.ok) {
+      return { ok: false, error: `${prefix}: ${result.error}` };
+    }
+    armies.push(result.army);
+    if (result.warnings.length > 0) {
+      warnings.push(`${prefix}: ${result.warnings.join(' ')}`);
+    }
+  }
+
+  return {
+    ok: true,
+    armies,
     warning: warnings.length > 0 ? warnings.join(' ') : undefined,
   };
 };

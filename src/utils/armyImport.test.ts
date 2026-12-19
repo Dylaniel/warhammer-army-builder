@@ -1,8 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import type { Army, ModelGroup, Unit, UnitRole } from '../types/army';
-import { importArmy } from './armyImport';
-import type { ArmyImportResult } from './armyImport';
-import { MAX_IMPORT_JSON_LENGTH, serializeArmy } from './armyIO';
+import { importAllArmies, importArmy } from './armyImport';
+import type { ArmiesImportResult, ArmyImportResult } from './armyImport';
+import {
+  ARMIES_FILE_FORMAT,
+  MAX_IMPORT_JSON_LENGTH,
+  serializeAllArmies,
+  serializeArmy,
+} from './armyIO';
 import { CATEGORIES } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
 import { createRosterLoader } from './rosterLoader';
@@ -1204,5 +1209,228 @@ describe('importArmy: army source field (task 9.01)', () => {
     const legacyImported = expectOk(legacyResult);
     expect(warningOf(legacyResult)).toBeUndefined();
     expect(legacyImported.source).toBe('Legacy Author');
+  });
+});
+
+describe('importAllArmies (task 9.02)', { timeout: 30_000 }, () => {
+  const expectAllOk = (result: ArmiesImportResult): Army[] => {
+    if (!result.ok) throw new Error(`expected ok, got error: ${result.error}`);
+    return result.armies;
+  };
+
+  it('round-trips multiple factions and chapters with wargear and source preserved and fresh ids', async () => {
+    const orks = { ...(await buildRealArmy('Orks', 'Orks')), source: 'Player One' };
+    const bloodAngels = await buildRealArmy('Blood Angels', 'Space Marines', 'Blood Angels');
+
+    const sternguardSheet = (await load('Space Marines')).find(
+      (u: Unit) => u.id === 'sternguard-veteran-squad'
+    ) as Unit;
+    let sternguard = createArmyUnit(sternguardSheet);
+    for (let i = 0; i < 5; i += 1)
+      sternguard = applyTypeCountChange(sternguard, 'sternguard-veteran', 1);
+    sternguard = applyTypeItemChange(sternguard, 'sternguard-veteran', 'pyrecannon', 'add');
+    const marinesWithWargear: Army = {
+      id: 'sm-wargear',
+      armyName: 'Sternguard List',
+      faction: 'Space Marines',
+      detachment: 'Gladius Task Force',
+      source: 'Heat 2',
+      points: 2000,
+      characters: [],
+      battleline: [sternguard],
+      dedicatedTransports: [],
+      otherDatasheets: [],
+      alliedUnits: [],
+    };
+
+    const originals = [orks, bloodAngels, marinesWithWargear];
+    const exported = serializeAllArmies(originals);
+    const firstResult = await importAllArmies(exported, load);
+    const imported = expectAllOk(firstResult);
+    expect(firstResult.ok && firstResult.warning).toBeUndefined();
+    expect(imported).toHaveLength(3);
+
+    imported.forEach((army, i) => {
+      expect(army.id).not.toBe(originals[i].id);
+      expect(choicesOf(army)).toEqual(choicesOf(originals[i]));
+      expect(getArmyTotalPoints(army)).toBe(getArmyTotalPoints(originals[i]));
+    });
+    expect(imported[0].source).toBe('Player One');
+    expect(imported[2].source).toBe('Heat 2');
+    expect(imported[2].battleline[0].wargear).toEqual(sternguard.wargear);
+
+    // Repeating the import mints another distinct batch of fresh ids.
+    const repeat = expectAllOk(await importAllArmies(exported, load));
+    const firstIds = new Set(imported.map((a) => a.id));
+    repeat.forEach((a) => expect(firstIds.has(a.id)).toBe(false));
+  });
+
+  it('refuses when any hydrated army exceeds the 4,000-point ceiling on current prices', async () => {
+    const orks = await buildRealArmy('Orks', 'Orks');
+    const heavySheet = (await load('Orks')).find(
+      (u: Unit) => (u.pointTiers ?? []).length > 0
+    ) as Unit;
+    const tooManyUnits = Array.from({ length: 60 }, (_, i) => ({
+      ...createArmyUnit(heavySheet),
+      id: `heavy-${i}`,
+    }));
+    const bloated: Army = {
+      ...orks,
+      id: 'bloated',
+      armyName: 'Too Big',
+      otherDatasheets: tooManyUnits,
+    };
+    const result = await importAllArmies(serializeAllArmies([orks, bloated]), load);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain('Army #2 ("Too Big")');
+      expect(result.error).toContain('4,000-point limit');
+    }
+  });
+
+  it('refuses when any known roster fails to load', async () => {
+    const orks = await buildRealArmy('Orks', 'Orks');
+    const necrons = await buildRealArmy('Necrons', 'Necrons');
+    const flakyLoad: RosterLoad = async (roster: string): Promise<Unit[]> => {
+      if (roster === 'Necrons') throw new Error('network down');
+      return load(roster);
+    };
+    const result = await importAllArmies(serializeAllArmies([orks, necrons]), flakyLoad);
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('Necrons');
+  });
+
+  it('warns per army for unknown rosters, missing datasheets, and choice losses, and never rejects', async () => {
+    const unknownRosterUnit = {
+      instanceId: 'u-1',
+      datasheetId: 'ghost',
+      roster: 'Space Pirates',
+      name: 'Corsair',
+    };
+    const missingDatasheetUnit = {
+      instanceId: 'u-2',
+      datasheetId: 'retired-datasheet',
+      roster: 'Orks',
+      name: 'Retired Boss',
+      selectedOptions: ['old-opt'],
+    };
+    const validOrkSheet = (await load('Orks')).find(
+      (u: Unit) => u.id === 'beast-snagga-boyz'
+    ) as Unit;
+    const choiceLossUnit = {
+      instanceId: 'u-3',
+      datasheetId: validOrkSheet.id,
+      roster: 'Orks',
+      name: validOrkSheet.name,
+      selectedOptions: ['no-such-option'],
+      wargear: { 'no-such-group': { 'no-such-wargear': 1 } },
+    };
+
+    const envelope = JSON.stringify({
+      format: ARMIES_FILE_FORMAT,
+      schemaVersion: 4,
+      armies: [
+        {
+          armyName: 'Unknown Faction Army',
+          faction: 'Space Pirates',
+          detachment: '',
+          points: 1000,
+          characters: [],
+          battleline: [unknownRosterUnit],
+          dedicatedTransports: [],
+          otherDatasheets: [],
+          alliedUnits: [],
+        },
+        {
+          armyName: 'Changed Data Army',
+          faction: 'Orks',
+          detachment: 'War Horde',
+          points: 2000,
+          characters: [missingDatasheetUnit],
+          battleline: [choiceLossUnit],
+          dedicatedTransports: [],
+          otherDatasheets: [],
+          alliedUnits: [],
+        },
+      ],
+    });
+
+    const result = await importAllArmies(envelope, load);
+    const imported = expectAllOk(result);
+    expect(imported).toHaveLength(2);
+    expect(imported[0].battleline[0].missingDatasheet).toBe(true);
+    expect(imported[1].characters[0].missingDatasheet).toBe(true);
+    const warning = result.ok ? (result.warning ?? '') : '';
+    expect(warning).toContain('Army #1 ("Unknown Faction Army")');
+    expect(warning).toContain('Space Pirates');
+    expect(warning).toContain('Army #2 ("Changed Data Army")');
+    expect(warning).toContain('Retired Boss');
+    expect(warning).toContain('no-such-option');
+
+    // Throwing loader synchronously never rejects importAllArmies.
+    const throwingLoad: RosterLoad = () => {
+      throw new Error('boom');
+    };
+    const safe = await importAllArmies(
+      serializeAllArmies([await buildRealArmy('Orks', 'Orks')]),
+      throwingLoad
+    );
+    expect(safe.ok).toBe(false);
+  });
+
+  it('omits empty quotes from Army #N prefix when armyName is blank or whitespace', async () => {
+    const orks = await buildRealArmy('Orks', 'Orks');
+    const heavySheet = (await load('Orks')).find(
+      (u: Unit) => (u.pointTiers ?? []).length > 0
+    ) as Unit;
+    const tooManyUnits = Array.from({ length: 60 }, (_, i) => ({
+      ...createArmyUnit(heavySheet),
+      id: `heavy-blank-${i}`,
+    }));
+
+    for (const blankName of ['', '   ']) {
+      const overCeiling: Army = {
+        ...orks,
+        id: 'blank-over',
+        armyName: blankName,
+        otherDatasheets: tooManyUnits,
+      };
+      const ceilingResult = await importAllArmies(serializeAllArmies([overCeiling]), load);
+      expect(ceilingResult.ok).toBe(false);
+      if (!ceilingResult.ok) {
+        expect(ceilingResult.error).toMatch(/^Army #1 totals /);
+        expect(ceilingResult.error).not.toContain('Army #1 (');
+      }
+
+      const warnedEnvelope = JSON.stringify({
+        format: ARMIES_FILE_FORMAT,
+        schemaVersion: 4,
+        armies: [
+          {
+            armyName: blankName,
+            faction: 'Orks',
+            detachment: 'War Horde',
+            points: 2000,
+            characters: [
+              {
+                instanceId: 'u-gone',
+                datasheetId: 'retired-datasheet',
+                roster: 'Orks',
+                name: 'Retired Boss',
+              },
+            ],
+            battleline: [],
+            dedicatedTransports: [],
+            otherDatasheets: [],
+            alliedUnits: [],
+          },
+        ],
+      });
+      const warnedResult = await importAllArmies(warnedEnvelope, load);
+      expectAllOk(warnedResult);
+      const warning = warnedResult.ok ? (warnedResult.warning ?? '') : '';
+      expect(warning).toMatch(/^Army #1: /);
+      expect(warning).not.toContain('Army #1 (');
+    }
   });
 });
