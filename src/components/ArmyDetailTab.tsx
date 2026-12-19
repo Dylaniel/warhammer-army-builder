@@ -5,8 +5,8 @@ import {
   calculateArmyPoints,
   generateArmyUnitId,
   getSafeUnitPoints,
-  getWarlordStatus,
 } from '../utils/unitUtils';
+import { getArmyCompositionWarnings } from '../utils/armyCompositionWarnings';
 import { getCeilingGrowthError, keepWithinCeiling } from '../utils/armyLimits';
 import { applyArmyEdit } from '../utils/armyForm';
 import { getCategoryRoles, getUnitsForCategory } from '../utils/armyCategories';
@@ -67,7 +67,7 @@ export default function ArmyDetailTab({
   ];
   const currentPoints = calculateArmyPoints(allArmyUnits);
   const isOverPoints = currentPoints > army.points;
-  const warlordStatus = getWarlordStatus(army);
+  const compositionWarnings = getArmyCompositionWarnings(army);
   const selectedUnit = selectedUnitId
     ? (allArmyUnits.find((u) => u.id === selectedUnitId) ?? null)
     : null;
@@ -294,7 +294,7 @@ export default function ArmyDetailTab({
       <div className="px-4 relative z-10">
         <ArmyHeaderCard army={army} onEdit={onEditStart} />
 
-        <WarlordWarningBanner status={warlordStatus} />
+        <WarlordWarningBanner warnings={compositionWarnings} />
 
         <div className="space-y-3">
           {categories.map((category) => (

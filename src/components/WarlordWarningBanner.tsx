@@ -1,22 +1,18 @@
 import React from 'react';
-import { WarlordStatus } from '../utils/unitUtils';
+import { ArmyCompositionWarning } from '../utils/armyCompositionWarnings';
 
 interface WarlordWarningBannerProps {
-  status: WarlordStatus;
+  warnings: ArmyCompositionWarning[];
 }
 
 /**
- * Soft, non-blocking advisory banner shown when the army has no designated
- * Warlord. Purely informational — it never disables or gates anything
- * elsewhere on the page. Renders nothing once a Warlord is set.
+ * Soft, non-blocking advisory banner shown for army composition issues
+ * (missing Warlord, missing Battleline, or exceeded datasheet copy limits).
+ * Purely informational — it never disables or gates anything elsewhere on the
+ * page. Renders nothing when there are no warnings.
  */
-export default function WarlordWarningBanner({ status }: WarlordWarningBannerProps) {
-  if (status.state === 'ok') return null;
-
-  const message =
-    status.state === 'no-characters'
-      ? 'No Warlord designated. Add a Character unit to the Characters section — one of them will need to be your Warlord.'
-      : 'No Warlord designated. Open a Character unit’s ⋮ menu and select "Make Warlord (HQ)" to designate one.';
+export default function WarlordWarningBanner({ warnings }: WarlordWarningBannerProps) {
+  if (warnings.length === 0) return null;
 
   return (
     <div
@@ -25,6 +21,7 @@ export default function WarlordWarningBanner({ status }: WarlordWarningBannerPro
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
         className="mt-0.5 h-4 w-4 flex-shrink-0"
         viewBox="0 0 20 20"
         fill="currentColor"
@@ -35,7 +32,18 @@ export default function WarlordWarningBanner({ status }: WarlordWarningBannerPro
           clipRule="evenodd"
         />
       </svg>
-      <span className="font-medium">{message}</span>
+      {warnings.length === 1 ? (
+        <span className="font-medium">{warnings[0].message}</span>
+      ) : (
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold">Army composition warnings</p>
+          <ul className="mt-1 list-disc space-y-1 pl-4">
+            {warnings.map((warning, i) => (
+              <li key={`${warning.kind}-${warning.datasheetName ?? i}`}>{warning.message}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }

@@ -70,7 +70,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Army | `ArmyHeaderCard` | name, faction, detachment, optional `source`, Edit | `ArmyDetailTab` |
 | Army | `ExportArmyControl` | Export JSON (clipboard, textarea fallback) | `ArmyHeaderCard` |
 | Army | `DownloadArmyButton` | Download JSON button | `ExportArmyControl` |
-| Army | `WarlordWarningBanner` | advisory when no Warlord is set | `ArmyDetailTab` |
+| Army | `WarlordWarningBanner` | advisory for missing Warlord, missing Battleline, and datasheet copy limits | `ArmyDetailTab` |
 | Army | `CategorySection` | one category: its units, the add button, the picker | `ArmyDetailTab` |
 | Army | `ArmyUnitRow` | a unit in the army, with its ⋮ menu; a `missingDatasheet` stub shows a "datasheet unavailable; not counted in points" badge; a unit with warnings (`getUnitTypeWarnings`, the same list the unit screen shows) shows an amber "N things to check" badge, the sentences in its `title` | `CategorySection` |
 | Army | `AvailableUnitRow` | a pickable unit with price and Add | `CategorySection` |
@@ -115,7 +115,7 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 - **Import file picker:** `ImportFileControl` checks size, reads the file and calls `onText`, which fills the paste box (`importText`) so the user can review it. It never imports by itself.
 - **Import button:** `ImportArmyPanel` awaits `importArmy` (async: it loads the faction data). The button is disabled and reads "Importing…" while it runs; a result that arrives after the modal was closed is ignored, so Cancel creates nothing. `importArmy` never rejects (the try/catch is a last resort), and its `warning` is shown with `window.alert` before the army is created. `ImportAllArmiesPanel` uses the same async flow (`importAllArmies`, `getArmiesImportLimitError`) on Profile and derives its success status from `saveError === null` and `armyCount`, showing `saveError` if the save reverts.
 - **Download button:** `DownloadArmyButton` (Blob and temporary link). Shows a self-clearing `role="alert"` error on failure. `ExportArmyControl` is the clipboard path.
-- **Warlord banner:** `WarlordWarningBanner` takes a `WarlordStatus` from `getWarlordStatus(army)` and renders nothing when `ok`. Advisory (`role="status"`), never blocks.
+- **Warlord banner:** `WarlordWarningBanner` takes `warnings: ArmyCompositionWarning[]` from `getArmyCompositionWarnings(army)` and renders nothing when empty (inline on 1 warning, bulleted list on 2+). Advisory (`role="status"`), never blocks.
 - **Collapsible sections:** `UnitCompositionSection` (legacy units), `UnitModelsSection` and `UnitAbilitiesSection` all use `AccordionCard` (light/dark aware).
 
 ## Before you change the unit screen (task 8.04)
