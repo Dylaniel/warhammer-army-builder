@@ -69,7 +69,9 @@
 | 9.14a List, Modals, Profile & Reference | `662a190` | Review APPROVE (zero findings; zero logic changes); light/dark screenshots PASS (10 PNGs at `390×844`, 0 overflow, `formOv: false`, 0 page errors; `FactionSelects` 8 px modal overflow fixed); UI-only, no tests required; CI green on `30f9a7f`. |
 | 9.14b Army, Unit & Battle Mode | `d0d0869` | Review APPROVE (zero findings; zero logic changes, `style={{` only in `OpenForgeApp.tsx`); live `390×844` light/dark screenshots PASS (8 PNGs: light-mode accordions genuinely light, AA disabled contrast, non-overlapping opaque sticky bars, single-line `PointsBadge`, 0 overflow); UI-only, no tests required; CI green on `f7387ec`. |
 | 9.20 Soft army composition warnings | `39c5b49` | Review APPROVE (zero findings); Browser QA Pass 1 PASS (0 defects across all 12 scenarios: empty/no-warlord/valid transitions, Rule of 3 & Rule of 6 boundaries, multi-warning bulleted banner in light/dark at `390×844`, non-blocking actions, reload persistence, `missingDatasheet` stand-ins & blank-name fallback, 0 console/page errors); 16 new Vitest tests; CI green on `606098f`. |
+| 9.30 10th edition data check-up | `751b378` (9.31) + `9.32` read-only report | Two subtasks: `9.31` pinned and safeguarded `raw-data/` (`52914f2`, `2026-06-24`; review APPROVE, QA Pass 1 PASS 19/19); `9.32` audited all 1,653 units against `raw-data/` and wrote `tasks/designs/9.32-10th-edition-data-audit.md` with 4 follow-up parser tasks in the Parking Lot. |
 | 9.31 Keep the BSData snapshot safe | `751b378` | Review APPROVE (Hydrogen, high; 1 low 76-char commit-summary note accepted); QA Pass 1 PASS (Hydrogen, script/CLI: 19/19 temp-dir checks incl. junctions, read-only `.git` pack swaps, local bare repo clones, `EACCES`/`EPERM` recovery, and `repro-check` 35/35 identical); CI green on `e9aa3e3`. |
+| 9.32 The data audit | no merge: read-only; `tasks/designs/9.32-10th-edition-data-audit.md` | `data-audit` baseline clean (`integrity` 0 across 1,653 units, `repro-check` 35/35 identical with 7/7 known validate errors, `import-roundtrip` 1,653/0 failures); confirmed all 6 known oddities + caught World Eaters `Khorne Berzerkers` missing all 9–19 followers and World Eaters `Chaos Rhino` sharing the DG duplicate `Combi-bolter`; 4 parser follow-ups routed to Parking Lot. |
 
 ---
 
@@ -560,8 +562,19 @@
   - Review APPROVE (0 findings); Browser QA Pass 1 PASS (0 defects, all 12 scenarios incl. light/dark `390×844` screenshots, reload persistence, and `missingDatasheet` stand-ins); CI green on `606098f`.
   - Docs: `src/utils/README.md`, `src/components/README.md`.
 
+- [x] **9.30 10th edition data check-up** *(completed 2026-12-19)*
+  - Subtasks: `9.31` (`751b378`, safeguarded `scripts/fetch-data.js` and documented pinned `raw-data/` commit `52914f2`) and `9.32` (read-only audit report `tasks/designs/9.32-10th-edition-data-audit.md`).
+  - Confirmed what can and cannot be verified against final 10th edition upstream data (post-2026-06-24 BSData commits / final GW MFM PDFs unavailable) and spun out 4 concrete parser follow-ups into the Parking Lot.
+  - Docs: `tasks/designs/9.32-10th-edition-data-audit.md`, `scripts/README.md` (updated in `9.31`).
+
 - [x] **9.31 Keep the BSData snapshot safe** *(merged 2026-12-17)*
   - Refactored `scripts/fetch-data.js` to export `fetchData` and `hasBsdataFiles` (CLI behind `if (require.main === module)`), refuse symlink/junction `targetDir`, clone via `execFileSync` into a sibling `.raw-data-fetch-*` directory, verify `.cat`/`.gst` files exist before swapping via `.raw-data-old-*` (restoring backup on rename failure and warning rather than failing if backup cleanup hits locked files), and preserve existing `targetDir` untouched on any clone failure.
   - Added 7 temp-dir tests in `scripts/fetch-data.test.ts` (including a real local `git init` clone and Windows junction refusal) and recorded the pinned `raw-data/` commit (`52914f259d4e509379fc653e3b13d2e38edb102e` / `52914f2`, 2026-06-24, `"Fixes #7405"`) in `scripts/README.md`.
   - Checks: review APPROVE (Hydrogen, high; 1 low commit-length note accepted); QA Pass 1 PASS (Hydrogen, 19/19 adversarial temp-dir checks + `repro-check.mjs` 35/35 identical and 7 known validate errors); CI green on `e9aa3e3`.
   - Docs: `scripts/README.md` updated on the branch; verified via `doc-check.mjs` after merge.
+
+- [x] **9.32 The data audit** *(read-only, 2026-12-19; report: `tasks/designs/9.32-10th-edition-data-audit.md`)*
+  - `data-audit` scripts clean on `main` (`1ebf205`): `integrity.mjs` (`34` files, `1653` units, all active checks `0`), `repro-check.mjs` (`35/35` byte-identical, `7/7` known validate errors), `import-roundtrip.ts` (`1653/0` failures, `0` changed fields).
+  - Documented snapshot currency (`raw-data/` at `52914f2`, `2026-06-24`; 11th ed launched `2026-06-20`; BSData GitHub repos reportedly hit by GW DMCA takedown in Nov 2026, so post-June-24 upstream commits cannot be confirmed without live sources).
+  - Audited all 6 known oddities + full-dataset XML/JSON scans: Bug A (`37` unconstrained model entries under `max > 1`, incl. `Strike Squad` `3m`, `Purifier Squad`, `Grot Tanks [Legends]`), Bug B (`33` units / `26` unambiguous exceeding direct BSData top-level max, incl. `Raptors` `14m`, `Death Korps of Krieg` `36m`, and the 5 unreachable `isUnavailableType` types), new critical catch (World Eaters `Khorne Berzerkers` missing 9–19 followers due to omitted `Unit` profile), duplicate `Combi-bolter` in both Death Guard & World Eaters `Chaos Rhino`, and `7` normalized cross-faction singular/plural/case `typeName` collisions.
+  - Spun 4 follow-up parser fix tasks into the Parking Lot (no data or parser edits in `9.32`).

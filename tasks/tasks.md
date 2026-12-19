@@ -88,7 +88,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), and Batch 5 (8.00–8.50) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), and Batch 6 (9.00–9.32) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -97,17 +97,6 @@ Phases 0–5, Phases 6–7 (Batches 1–4), and Batch 5 (8.00–8.50) are comple
 Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17): always two decimal places. Each batch has a whole number (batch 5 is 8, batch 6 is 9, batch 7 is 10, batch 8 is 11). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a large primary task (8.01–8.04). Subtasks are listed straight after their primary task. Each primary task gives its old number ("was 6.9d") for the history.
 
 ## Batch 6 (from the Parking Lot, owner's order 2026-12-17)
-
-- [ ] **9.30 10th edition data check-up** *(was 6.27; Parking Lot)*
-  - Confirm our data matches the final 10th edition (the last points and datasheet changes before 11th), and list what differs. Fixes become their own tasks.
-- [ ] **9.32 The data audit** *(read-only, with the `data-audit` scripts)*
-  - Known oddities (pre-existing; the Sister Superior one moved to 8.11):
-    - Grot Tanks [Legends] `grot-tank-w-additional-weapon` has `maxQuantity` 1 where BSData allows 2.
-    - Strike Squad (Grey Knights) has a single point tier.
-    - **Raptors (Chaos Space Marines and Chaos Daemons): the 10-model tier lists 9 Raptors plus 4 "w/ plasma pistol", 14 models**, so today's screen prices up to 14 Raptors at 210 points with no warning (found by the orchestrator during 8.03 QA). Check every unit whose tier compositions sum past the datasheet's size; fixes go to the parser.
-    - Model type names from BSData profile names differ across factions: "Chaos Terminators" (World Eaters, Emperor's Children) against "Chaos Terminator" (Chaos Space Marines, Chaos Daemons), and similar (from 8.02 QA).
-    - Five model types no click can ever reach, shown dimmed since 8.04 (`isUnavailableType`): Talonstrike Kill Team's Heavy Intercessor, Crusader Squad's Neophyte, Jakhals' Dishonoured, Death Korps Grenadier Squad [Legends]' Heavy Weapons Team, and the Deathwatch Indomitor Kill Team's "w/ heavy bolter". Each unit's other types are fixed-size, so the tiers or group bounds probably leave no room; check them against the datasheets (from 8.04 QA).
-    - Death Guard Chaos Rhino still lists Combi-bolter twice: its carried Combi-bolter is already replaced by a defaulted optional addition, so 8.12 change D skips it when checking "Pintle weapon" (from 8.12).
 
 ---
 **Batch 6 (end)**
@@ -159,6 +148,11 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 - **Unused per-group wargear code** *(from 8.04 review, 2026-12-17)*: since 8.04 `unitWargear.ts`, `unitWarnings.ts` and `getModelGroupCounterState` (`unitUtils.ts`) have no screen caller; only tests and each other use them. The type layer copies some of their helpers (`typeFindings.ts`), and `typeFindings.parity.test.ts` compares against `unitWarnings.ts`, so removing them means moving that baseline first. Small refactor with review.
 - **Minor modal & notice cleanups** *(from 8.32 review and QA, 2026-12-17)*: neither `NewArmyModal` nor `EditArmyModal` trims leading/trailing whitespace on army names (`NewArmyModal.tsx` also relies on native `required` `<select>` validation instead of `noValidate` + `getArmyFormError`); and after a lossy migration sets `loadNotice`, running Clear All on Profile removes the retained old copy without auto-clearing `loadNotice` on the Armies tab.
 - **Minor UI refresh polish notes** *(from 9.10 screenshots, 2026-12-19)*: in `NewArmyModal` (`390px`), `"Select a Detachment..."` truncates slightly inside the select (`formOv: false`, no horizontal overflow); `ArmyTopBar`, `UnitDetailTab`, and `BattleModeTab` sticky headers sit inside `<main>`'s `px-4` padding showing 16 px canvas side strips rather than edge-to-edge bars; `UnitStatsCard` weapons grid leaves `D6+1` tight against `S6 AP-1` in `col-span-1`; and dev server logs a single 404 (no `favicon.ico` in repo).
+- **10th edition BSData parser fixes** *(from 9.32 audit, 2026-12-19; full details in `tasks/designs/9.32-10th-edition-data-audit.md`)*:
+  1. **High:** inherit parent `wrapperBounds.max` for unconstrained `type="model"` entries (`scripts/parse-bsdata.ts:818`; `37` hits incl. `Strike Squad` `3m`, `Purifier Squad`, `Grot Tanks [Legends]`), and fallback to sibling/datasheet `Unit` profile when follower entries omit one (`scripts/parse-bsdata.ts:561`; World Eaters `Khorne Berzerkers` missing 9–19 followers).
+  2. **High:** compute `totalMin`/`totalMax` hierarchically over nested `selectionEntryGroup`s and treat `[1..1]` `upgrade`-typed model wrappers as alternatives instead of additive fixed groups (`scripts/parse-bsdata.ts:724-744, 862-887`; `33` units / `26` unambiguous incl. `Raptors` `14m`, `Death Korps of Krieg` `36m`, and all 5 unreachable `isUnavailableType` types).
+  3. **Low:** extend 8.12 change D in `scripts/bsdata/wargear.ts` for defaulted optional additions (fixes duplicate `Combi-bolter` in both Death Guard and World Eaters `Chaos Rhino`).
+  4. **Low (cosmetic):** optional normalization of `7` cross-faction singular/plural/case `typeName` variants (`scripts/bsdata/modelTypes.ts`; weigh `typeId` stability for saved armies first).
 
 Ideas that came up and need more discussion before scheduling:
 
