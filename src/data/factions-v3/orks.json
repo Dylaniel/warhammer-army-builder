@@ -11003,7 +11003,7 @@
       "grot-tank-w-additional-weapon": {
         "id": "grot-tank-w-additional-weapon",
         "name": "Grot Tank w/ additional weapon",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 10,
           "toughness": 6,
@@ -11013,7 +11013,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "weapons-skorcha",
@@ -11092,7 +11092,7 @@
       {
         "composition": {
           "grot-tank-w-grot-tank-shoota": 8,
-          "grot-tank-w-grotzooka": 1,
+          "grot-tank-w-grotzooka": 2,
           "grot-tank-w-kustom-mega-blasta": 0,
           "grot-tank-w-rokkit-launcha": 0,
           "grot-tank-w-skorcha": 0,

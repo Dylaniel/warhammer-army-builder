@@ -8270,7 +8270,7 @@
       "purifier": {
         "id": "purifier",
         "name": "Purifier",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -8280,7 +8280,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "nemesis-force-weapon",
@@ -8411,13 +8411,23 @@
     "pointTiers": [
       {
         "composition": {
-          "purifier": 0,
-          "purifier-w-incinerator": 4,
+          "purifier": 4,
+          "purifier-w-incinerator": 0,
           "purifier-w-psilencer": 0,
           "purifier-w-psycannon": 0,
           "knight-of-the-flame": 1
         },
         "points": 125
+      },
+      {
+        "composition": {
+          "purifier": 9,
+          "purifier-w-incinerator": 2,
+          "purifier-w-psilencer": 0,
+          "purifier-w-psycannon": 0,
+          "knight-of-the-flame": 1
+        },
+        "points": 250
       }
     ]
   },
@@ -9917,7 +9927,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
           "nemesis-force-weapon",
@@ -9933,7 +9943,7 @@
       "grey-knight-with-heavy-weapon": {
         "id": "grey-knight-with-heavy-weapon",
         "name": "Grey Knight with Heavy Weapon",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -10011,7 +10021,7 @@
       "justicar": {
         "id": "justicar",
         "name": "Justicar",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -10038,11 +10048,19 @@
     "pointTiers": [
       {
         "composition": {
-          "grey-knight": 1,
-          "grey-knight-with-heavy-weapon": 1,
+          "grey-knight": 4,
+          "grey-knight-with-heavy-weapon": 0,
           "justicar": 1
         },
         "points": 120
+      },
+      {
+        "composition": {
+          "grey-knight": 9,
+          "grey-knight-with-heavy-weapon": 0,
+          "justicar": 1
+        },
+        "points": 240
       }
     ]
   },

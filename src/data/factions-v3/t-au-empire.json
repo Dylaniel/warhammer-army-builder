@@ -17582,7 +17582,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "support-system-battlesuit-support-system",
@@ -17679,6 +17679,12 @@
           "xv9-hazard-battlesuit": 1
         },
         "points": 55
+      },
+      {
+        "composition": {
+          "xv9-hazard-battlesuit": 2
+        },
+        "points": 110
       }
     ]
   },

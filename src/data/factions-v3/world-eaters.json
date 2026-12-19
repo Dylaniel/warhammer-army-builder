@@ -3338,7 +3338,7 @@
       "heavy-weapon": {
         "id": "heavy-weapon",
         "name": "Heavy weapon",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 7,
           "toughness": 5,
@@ -3348,7 +3348,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "melee-weapon-accursed-weapon",
@@ -3426,6 +3426,20 @@
         "wargearNames": {
           "accursed-weapon": "Accursed weapon"
         },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "set",
+            "value": 1,
+            "when": {
+              "count": {
+                "kind": "models"
+              },
+              "op": "lessThan",
+              "value": 10
+            }
+          }
+        ],
         "typeId": "chaos-terminators",
         "typeName": "Chaos Terminators"
       }
@@ -10442,7 +10456,7 @@
       "khorne-berzerker-champion": {
         "id": "khorne-berzerker-champion",
         "name": "Khorne Berzerker Champion",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 8,
           "toughness": 4,
@@ -10497,14 +10511,147 @@
         },
         "typeId": "khorne-berzerker-champion",
         "typeName": "Khorne Berzerker Champion"
+      },
+      "khorne-berzerker": {
+        "id": "khorne-berzerker",
+        "name": "Khorne Berzerker",
+        "category": "follower",
+        "stats": {
+          "movement": 8,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 5,
+        "maxQuantity": 19,
+        "availableOptions": [],
+        "equippedWargear": [
+          "chainblade",
+          "bolt-pistol"
+        ],
+        "wargearNames": {
+          "chainblade": "Chainblade",
+          "bolt-pistol": "Bolt pistol"
+        },
+        "limitModifiers": [
+          {
+            "field": "max",
+            "op": "add",
+            "value": -1,
+            "perCount": {
+              "kind": "models",
+              "modelGroupIds": [
+                "khorne-berzerker-w-eviscerator-and-bolt-pistol",
+                "khorne-berzerker-w-eviscerator-and-plasma-pistol",
+                "khorne-berzerker-w-chainblade-and-plasma-pistol"
+              ]
+            }
+          }
+        ],
+        "typeId": "khorne-berzerker",
+        "typeName": "Khorne Berzerker"
+      },
+      "khorne-berzerker-w-eviscerator-and-bolt-pistol": {
+        "id": "khorne-berzerker-w-eviscerator-and-bolt-pistol",
+        "name": "Khorne Berzerker w/ eviscerator and bolt pistol",
+        "category": "follower",
+        "stats": {
+          "movement": 8,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 0,
+        "maxQuantity": 4,
+        "availableOptions": [],
+        "equippedWargear": [
+          "khornate-eviscerator",
+          "bolt-pistol"
+        ],
+        "wargearNames": {
+          "khornate-eviscerator": "Khornate eviscerator",
+          "bolt-pistol": "Bolt pistol"
+        },
+        "typeId": "khorne-berzerker",
+        "typeName": "Khorne Berzerker"
+      },
+      "khorne-berzerker-w-eviscerator-and-plasma-pistol": {
+        "id": "khorne-berzerker-w-eviscerator-and-plasma-pistol",
+        "name": "Khorne Berzerker w/ eviscerator and plasma pistol",
+        "category": "follower",
+        "stats": {
+          "movement": 8,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 0,
+        "maxQuantity": 4,
+        "availableOptions": [],
+        "equippedWargear": [
+          "khornate-eviscerator",
+          "plasma-pistol"
+        ],
+        "wargearNames": {
+          "khornate-eviscerator": "Khornate eviscerator",
+          "plasma-pistol": "Plasma pistol"
+        },
+        "typeId": "khorne-berzerker",
+        "typeName": "Khorne Berzerker"
+      },
+      "khorne-berzerker-w-chainblade-and-plasma-pistol": {
+        "id": "khorne-berzerker-w-chainblade-and-plasma-pistol",
+        "name": "Khorne Berzerker w/ chainblade and plasma pistol",
+        "category": "follower",
+        "stats": {
+          "movement": 8,
+          "toughness": 4,
+          "save": "3+",
+          "wounds": 2,
+          "leadership": "6+",
+          "objectiveControl": 2
+        },
+        "minQuantity": 0,
+        "maxQuantity": 4,
+        "availableOptions": [],
+        "equippedWargear": [
+          "chainblade",
+          "plasma-pistol"
+        ],
+        "wargearNames": {
+          "chainblade": "Chainblade",
+          "plasma-pistol": "Plasma pistol"
+        },
+        "typeId": "khorne-berzerker",
+        "typeName": "Khorne Berzerker"
       }
     },
     "pointTiers": [
       {
         "composition": {
-          "khorne-berzerker-champion": 1
+          "khorne-berzerker-champion": 1,
+          "khorne-berzerker": 9,
+          "khorne-berzerker-w-eviscerator-and-bolt-pistol": 0,
+          "khorne-berzerker-w-eviscerator-and-plasma-pistol": 0,
+          "khorne-berzerker-w-chainblade-and-plasma-pistol": 0
         },
         "points": 180
+      },
+      {
+        "composition": {
+          "khorne-berzerker-champion": 1,
+          "khorne-berzerker": 19,
+          "khorne-berzerker-w-eviscerator-and-bolt-pistol": 4,
+          "khorne-berzerker-w-eviscerator-and-plasma-pistol": 4,
+          "khorne-berzerker-w-chainblade-and-plasma-pistol": 4
+        },
+        "points": 360
       }
     ]
   },

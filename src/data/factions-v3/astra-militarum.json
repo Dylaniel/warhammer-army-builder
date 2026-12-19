@@ -2244,7 +2244,7 @@
       "rough-rider-w-goad-lance": {
         "id": "rough-rider-w-goad-lance",
         "name": "Rough Rider w/ Goad lance",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 12,
           "toughness": 4,
@@ -2254,7 +2254,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "laspistol",
@@ -5070,7 +5070,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 5,
         "availableOptions": [
           {
             "id": "slabshield-slabshield",
@@ -5151,7 +5151,7 @@
       "bullgryn-bone-ead": {
         "id": "bullgryn-bone-ead",
         "name": "Bullgryn Bone 'ead",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 6,
@@ -5243,10 +5243,17 @@
     "pointTiers": [
       {
         "composition": {
-          "bullgryn": 1,
+          "bullgryn": 2,
           "bullgryn-bone-ead": 1
         },
         "points": 100
+      },
+      {
+        "composition": {
+          "bullgryn": 5,
+          "bullgryn-bone-ead": 1
+        },
+        "points": 200
       }
     ]
   },
@@ -18568,7 +18575,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "heavy-stubber-heavy-stubber",
@@ -18679,6 +18686,12 @@
           "hippogriff-afv": 1
         },
         "points": 70
+      },
+      {
+        "composition": {
+          "hippogriff-afv": 2
+        },
+        "points": 140
       }
     ]
   },
@@ -19331,7 +19344,7 @@
       "kasrkin-trooper-w-flamer": {
         "id": "kasrkin-trooper-w-flamer",
         "name": "Kasrkin Trooper w/ Flamer",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -19341,7 +19354,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -19357,7 +19370,7 @@
       "kasrkin-trooper-w-plasma-gun": {
         "id": "kasrkin-trooper-w-plasma-gun",
         "name": "Kasrkin Trooper w/ Plasma gun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -19367,7 +19380,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -19383,7 +19396,7 @@
       "kasrkin-trooper-w-hot-shot-volley-gun": {
         "id": "kasrkin-trooper-w-hot-shot-volley-gun",
         "name": "Kasrkin Trooper w/ Hot-shot volley gun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -19393,7 +19406,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -19409,7 +19422,7 @@
       "kasrkin-trooper-w-meltagun": {
         "id": "kasrkin-trooper-w-meltagun",
         "name": "Kasrkin Trooper w/ Meltagun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -19419,7 +19432,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -19435,7 +19448,7 @@
       "kasrkin-trooper-w-grenade-launcher": {
         "id": "kasrkin-trooper-w-grenade-launcher",
         "name": "Kasrkin Trooper w/ Grenade launcher",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -19445,7 +19458,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -19564,11 +19577,11 @@
       {
         "composition": {
           "kasrkin-trooper": 9,
-          "kasrkin-trooper-w-hot-shot-marksman-rifle": 1,
-          "kasrkin-trooper-w-hot-shot-laspistol-and-melta-mine": 1,
-          "kasrkin-trooper-w-vox-caster": 1,
-          "kasrkin-trooper-w-flamer": 1,
-          "kasrkin-trooper-w-plasma-gun": 0,
+          "kasrkin-trooper-w-hot-shot-marksman-rifle": 0,
+          "kasrkin-trooper-w-hot-shot-laspistol-and-melta-mine": 0,
+          "kasrkin-trooper-w-vox-caster": 0,
+          "kasrkin-trooper-w-flamer": 2,
+          "kasrkin-trooper-w-plasma-gun": 2,
           "kasrkin-trooper-w-hot-shot-volley-gun": 0,
           "kasrkin-trooper-w-meltagun": 0,
           "kasrkin-trooper-w-grenade-launcher": 0,
@@ -31312,7 +31325,7 @@
       "munitorum-servitor-w-servitors-servo-arm": {
         "id": "munitorum-servitor-w-servitors-servo-arm",
         "name": "Munitorum Servitor w/ Servitor's Servo Arm",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -31322,7 +31335,7 @@
           "objectiveControl": 0
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
           "servitors-servo-arm"
@@ -31396,8 +31409,8 @@
     "pointTiers": [
       {
         "composition": {
-          "munitorum-servitor-w-servitors-servo-arm": 1,
-          "munitorum-servitor-w-special-weapon": 2
+          "munitorum-servitor-w-servitors-servo-arm": 4,
+          "munitorum-servitor-w-special-weapon": 0
         },
         "points": 35
       }

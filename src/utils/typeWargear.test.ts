@@ -910,9 +910,42 @@ describe('clean first, bundle only when the data allows nothing else', { timeout
     expect(found).toBe(true);
   });
 
-  it('Aquilon Custodians: the header "+" lands on a variant carrier and lists what comes with it', () => {
+  it('capped base siblings: the header "+" lands on a variant carrier and lists what comes with it', () => {
     const id = 'aquilon-custodian';
-    const unit = createArmyUnit(realUnit(adeptusCustodes, 'aquilon-custodians'));
+    const raw = realUnit(adeptusCustodes, 'aquilon-custodians');
+    // 9.41 inherited wrapper maxQuantity: 6 on Aquilon Custodians; cap each loadout at 1 here
+    // to exercise the case where a header "+" cannot fit in the base group and lands on a variant.
+    const capped: Unit = {
+      ...raw,
+      modelGroups: Object.fromEntries(
+        Object.entries(raw.modelGroups ?? {}).map(([k, g]) => [k, { ...g, maxQuantity: 1 }])
+      ),
+      pointTiers: [
+        {
+          composition: {
+            'aquilon-custodian-gauntlet-lastrum-bolter': 1,
+            'aquilon-custodian-gauntlet-twin-adrathic-destructor': 1,
+            'aquilon-custodian-gauntlet-infernus-firepike': 1,
+            'aquilon-custodian-talon-infernus-firepike': 0,
+            'aquilon-custodian-talon-lastrum-bolter': 0,
+            'aquilon-custodian-talon-twin-adrathic-destructor': 0,
+          },
+          points: 195,
+        },
+        {
+          composition: {
+            'aquilon-custodian-gauntlet-lastrum-bolter': 1,
+            'aquilon-custodian-gauntlet-twin-adrathic-destructor': 1,
+            'aquilon-custodian-gauntlet-infernus-firepike': 1,
+            'aquilon-custodian-talon-infernus-firepike': 1,
+            'aquilon-custodian-talon-lastrum-bolter': 1,
+            'aquilon-custodian-talon-twin-adrathic-destructor': 1,
+          },
+          points: 390,
+        },
+      ],
+    };
+    const unit = createArmyUnit(capped);
     const view = typeOf(unit, id);
     expect(view.canIncrease).toBe(true);
     expect(effects(view.increaseEffects)).toEqual({

@@ -7487,7 +7487,7 @@
       "death-company-marine-w-bolt-rifle": {
         "id": "death-company-marine-w-bolt-rifle",
         "name": "Death Company Marine w/Bolt Rifle",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -7497,7 +7497,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 10,
         "availableOptions": [],
         "equippedWargear": [
           "bolt-rifle",
@@ -7731,11 +7731,19 @@
     "pointTiers": [
       {
         "composition": {
-          "death-company-marine-w-bolt-rifle": 1,
-          "death-company-marine-w-eviscerator": 1,
-          "death-company-marine-w-alternate-weapons": 2
+          "death-company-marine-w-bolt-rifle": 5,
+          "death-company-marine-w-eviscerator": 0,
+          "death-company-marine-w-alternate-weapons": 0
         },
         "points": 85
+      },
+      {
+        "composition": {
+          "death-company-marine-w-bolt-rifle": 10,
+          "death-company-marine-w-eviscerator": 0,
+          "death-company-marine-w-alternate-weapons": 0
+        },
+        "points": 160
       }
     ]
   },
