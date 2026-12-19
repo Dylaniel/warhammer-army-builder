@@ -64,6 +64,7 @@
 | 9.02 All armies in one file | `ad3bdb9` | Review REQUEST_CHANGES (4 findings), fixed, 2nd REQUEST_CHANGES (`BLOCK` on `ImportAllArmiesPanel` `refs.current` identity), owner approved Option 1 narrow fix (`38324cf`), fresh re-review APPROVE (2 low findings: README `saveBlocked` wording fixed in doc-sync, blank `armyName` prefix test accepted); QA Pass 1 PASS (Hydrogen, headless Chrome CDP: Download/Copy/fallback, consecutive imports, rapid click, capacity 7+4/7+3/10/11, hostile/cross-format inputs, `readOnly`/`saveBlocked`, real quota revert suppressing success and showing `saveError` on Profile, 390×844 light/dark overflow); CI green on `38324cf`. |
 | 9.11 Choose a look | no merge: design only; `tasks/designs/9.10-ui-refresh.md` | Captured all 8 current screens (16 light/dark PNGs), rendered 3 round-1 directions (A–C), 4 round-2 variations off A (`A1`–`A4`), and 8 combined-preview PNGs; owner chose Original A base + A2 canvas + A1 bordered Delete + A4 emerald New Army/Add + A1/A4 outlined gold points pills (gray at `0`), bottom pill tabs, and approved splitting `9.14` into `9.14a`/`9.14b`. |
 | 9.12 Shared styles | `1c17b79` | Review APPROVE (zero findings; all 66 `of.*` light/dark hex tokens verified verbatim against `tasks/designs/9.10-ui-refresh.md`); UI-only, no tests required; CI green on `9562d80`. |
+| 9.13 Tabs and app frame | `388315b` | Review APPROVE (zero findings); light/dark screenshots PASS (`9.13-{light,dark,notices-light,notices-dark}.png`, `390×844`, 0 overflow, 0 page errors); UI-only, no tests required; CI green on `2d96028`. |
 | 9.31 Keep the BSData snapshot safe | `751b378` | Review APPROVE (Hydrogen, high; 1 low 76-char commit-summary note accepted); QA Pass 1 PASS (Hydrogen, script/CLI: 19/19 temp-dir checks incl. junctions, read-only `.git` pack swaps, local bare repo clones, `EACCES`/`EPERM` recovery, and `repro-check` 35/35 identical); CI green on `e9aa3e3`. |
 
 ---
@@ -524,6 +525,12 @@
   - Added semantic `of.*` light/dark color tokens (66 keys), `borderRadius` (`card: '14px'`, `control: '10px'`), and `boxShadow` (`card`, `card-dark`) to `tailwind.config.js` matching `tasks/designs/9.10-ui-refresh.md`.
   - Added 5 shared UI primitives in `src/components/`: `SurfaceCard.tsx` (30 lines), `AccordionCard.tsx` (63 lines), `ActionButton.tsx` (50 lines), `PointsBadge.tsx` (41 lines — outlined gold non-zero, neutral gray `0`, red `overLimit`), and `StepperButton.tsx` (38 lines), with WCAG AA `of-disabled-*` light contrast.
   - Review returned `APPROVE` with zero findings (46 test files / 1,035 tests, `tsc`, `next lint --max-warnings 0`, `doc-check.mjs refs`, and CI green on `9562d80`).
+  - Docs: `src/components/README.md` updated in the branch.
+
+- [x] **9.13 Tabs and app frame** *(UI-only; merged 2026-12-19, `388315b`)*
+  - Restyled `OpenForgeApp.tsx` (324 lines <= 326) with A2 canvas (`of-canvas`/`of-canvas-dark`), `of-banner`, and neutral desktop backdrop while preserving the 390×844 4-row grid and `<main>` scrolling.
+  - Restyled `Header.tsx` (18 lines) with surface bar, primary mark, and `10th Ed` pill; rebuilt `BottomNavigation.tsx` (73 lines) as docked pill tabs (`Reference`, `Armies`, `Profile`) dropping all inline color/radius styles and mouse handlers; restyled `ArmiesNotices.tsx` (`of-warning-*`) and `DismissibleNotice.tsx` (A1 `of-danger-*`, `type="button"`).
+  - Review returned `APPROVE` with zero findings; live light/dark screenshots at `390×844` verified crisp theming, zero horizontal overflow, and zero page errors; CI green on `2d96028`.
   - Docs: `src/components/README.md` updated in the branch.
 
 - [x] **9.31 Keep the BSData snapshot safe** *(merged 2026-12-17)*
