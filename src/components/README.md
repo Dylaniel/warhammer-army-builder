@@ -43,7 +43,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 |---|---|---|---|
 | Shared | `SurfaceCard` | rounded-card surface container (`padding`: `none`/`sm`/`md`) | shared primitive |
 | Shared | `AccordionCard` | collapsible `SurfaceCard` with inset header strip and `aria-expanded` toggle | shared primitive |
-| Shared | `ActionButton` | semantic action button (`primary`/`create`/`secondary`/`danger`, `of-disabled-*`) | shared primitive |
+| Shared | `ActionButton` | semantic action button (`primary`/`create`/`secondary`/`warning`/`danger`, `of-disabled-*`) | shared primitive |
 | Shared | `PointsBadge` | `tabular-nums` pill badge (gold non-zero, neutral zero, red `overLimit`) | shared primitive |
 | Shared | `StepperButton` | 30×30 `rounded-control` counter button (`primary`/`create`/`secondary`, `of-disabled-*`) | shared primitive |
 | Shell | `OpenForgeApp` | 390x844 phone frame, grid rows, active tab, save/load notices | `app/page.tsx` |
@@ -76,7 +76,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Army | `AvailableUnitRow` | a pickable unit with price and Add | `CategorySection` |
 | Unit | `UnitDetailTab` | the unit screen; builds the type view, labels and warnings once per unit object (`useMemo`) and sends clicks through the `applyType*` wrappers; a stub shows a message instead | `ArmyDetailTab` |
 | Unit | `UnitStatsCard` | name, one statline per model type (`getModelTypes`, labelled by `getTypeLabels`), weapons; a legacy unit shows its profiles | `UnitDetailTab` |
-| Unit | `StatGrid` | six-stat grid | `UnitStatsCard` |
+| Unit | `StatGrid` | six-stat grid (`of-create-border` outline) | `UnitStatsCard`, `AvailableUnitRow` |
 | Unit | `UnitModelsSection` | the "Models and Wargear" accordion of a unit with `modelGroups` (task 8.04): the unit's type warnings, a `WargearTypeBlock` per model type, the total cost. Replaces the old Unit Composition counters and Wargear Options section | `UnitDetailTab` |
 | Unit | `WargearTypeBlock` | one model type: header (name and model counter: `- n +` for a pool type, `n` for a fixed one, a checkbox for an optional single, nothing for a one-model type; a disabled header button has a `title` and hidden description from `getHeaderReasons`), "Default Wargear", then a `WargearItemRow` per item, or for a one-model type its fixed items and `WargearGroupBlock` choice groups. Header side effects shown by `WargearEffectNote`. A type no click can bring a model of (`isUnavailableType`) is drawn as its name, dimmed, with "Not available with the current choices." Draws a `TypeView` (`getUnitTypeView`) and nothing else | `UnitModelsSection` |
 | Unit | `WargearItemRow` | one item: name, count, `-` / `+` (`canRemove` / `canAdd`), an effects note and a reason (`title` plus hidden text) on every disabled button except a "-" at 0; a hidden reason text is rendered only when some control's `aria-describedby` points at it (8.04 QA). `ITEM_PRESENTATION` there is the one place the owner's Q1 (fixed items) and Q2 (default items) decide how a class is drawn | `WargearTypeBlock` |
