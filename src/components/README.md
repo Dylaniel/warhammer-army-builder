@@ -116,7 +116,7 @@ export default function Row({ unit }: any) { return <div style={{ color: 'red' }
 - **Import button:** `ImportArmyPanel` awaits `importArmy` (async: it loads the faction data). The button is disabled and reads "Importing…" while it runs; a result that arrives after the modal was closed is ignored, so Cancel creates nothing. `importArmy` never rejects (the try/catch is a last resort), and its `warning` is shown with `window.alert` before the army is created. `ImportAllArmiesPanel` uses the same async flow (`importAllArmies`, `getArmiesImportLimitError`) on Profile and derives its success status from `saveError === null` and `armyCount`, showing `saveError` if the save reverts.
 - **Download button:** `DownloadArmyButton` (Blob and temporary link). Shows a self-clearing `role="alert"` error on failure. `ExportArmyControl` is the clipboard path.
 - **Warlord banner:** `WarlordWarningBanner` takes a `WarlordStatus` from `getWarlordStatus(army)` and renders nothing when `ok`. Advisory (`role="status"`), never blocks.
-- **Collapsible sections:** `UnitCompositionSection` (legacy units), `UnitModelsSection` and `UnitAbilitiesSection` share one accordion look.
+- **Collapsible sections:** `UnitCompositionSection` (legacy units), `UnitModelsSection` and `UnitAbilitiesSection` all use `AccordionCard` (light/dark aware).
 
 ## Before you change the unit screen (task 8.04)
 
