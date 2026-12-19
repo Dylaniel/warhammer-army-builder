@@ -106,21 +106,17 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
     - Tailwind only, no new CSS file or packages;
     - the size limit for files already over it (`src/components/README.md`);
     - no Games Workshop branding.
-- [ ] **9.11 Choose a look** *(design only; the owner picks before anything is built)*
-  - Screenshots of every screen today, light and dark.
-  - Two or three directions as mock-ups covering: tabs (e.g. a rounded bar with an active highlight, or tabs along the top), cards, collapsible sections, buttons, counters, spacing, colours, fonts.
-  - Owner questions: which direction; tabs at the bottom or the top; keep the yellow and blue or not; how close to the official app.
-  - Write up the chosen direction in `tasks/designs/9.10-ui-refresh.md`, and say whether 9.12–9.14 should be split differently.
 - [ ] **9.12 Shared styles**
   - One set of colours, radii, shadows and spacing for light and dark in the Tailwind theme.
   - A few shared pieces (card, collapsible section, button, counter), so screens stop choosing their own colours.
 - [ ] **9.13 Tabs and app frame**
   - The tab bar, header, banner and notices in the new look. This drops the tab bar's inline colour styles and mouse handlers.
-- [ ] **9.14 The screens**
-  - Army list, army screen, unit screen (including 8.04's wargear screen), the pop-up forms, Profile and Reference, all in both themes.
-  - This takes in the old light-theme task: the unit screen's accordions (Models and Wargear since 8.04, the legacy Unit Composition, Abilities) use fixed dark colours, so they stay dark in the light theme. 8.04's QA screenshots of Infernus, Sternguard and Battle Sisters were byte-identical in light and dark.
-  - Also the disabled-control contrast in light (about 1.9:1 and 3.7:1).
-  - Also give `FactionSelects.tsx` `<select>` controls `min-w-0` so long disabled placeholder text does not overflow 8px horizontally inside 390×844 modals (from 9.01 QA).
+- [ ] **9.14a List, Modals, Profile & Reference** *(10 files; split from 9.14 on 2026-12-19)*
+  - Restyle `OpenForgeTab` (fix `pts` wrapping), `NewArmyModal`, `EditArmyModal`, `FactionSelects`, `ImportArmyPanel`, `ProfileTab`, `ExportAllArmiesControl`, `ImportAllArmiesPanel`, `BackupsSection`, and `ReferenceTab` in both themes using `9.12`'s tokens and primitives.
+  - Give `FactionSelects.tsx` `<select>` controls `min-w-0` so long disabled placeholder text does not overflow 8px horizontally inside 390×844 modals (from 9.01 QA).
+- [ ] **9.14b Army, Unit & Battle Mode** *(21 files; split from 9.14 on 2026-12-19)*
+  - Restyle `ArmyDetailTab`, `ArmyTopBar`, `ArmyHeaderCard`, `ExportArmyControl`, `DownloadArmyButton`, `WarlordWarningBanner`, `CeilingAlert`, `CategorySection`, `ArmyUnitRow` (fix `pts` wrapping), `AvailableUnitRow`, `UnitDetailTab` (fix scrolled header overlap), `UnitStatsCard`, `StatGrid`, `UnitModelsSection`, `WargearTypeBlock`, `WargearItemRow`, `WargearEffectNote`, `WargearGroupBlock`, `UnitCompositionSection`, `UnitAbilitiesSection`, and `BattleModeTab`.
+  - Takes in the old light-theme task (unit screen accordions stuck dark in light mode) and light-mode disabled-control contrast fix (about 1.9:1 and 3.7:1 -> AA).
 - [ ] **9.20 Soft army composition warnings** *(was 6.26; Parking Lot; rules logic, so review then QA)*
   - Non-blocking warnings, as a banner or badge:
     - more than 3 of one datasheet (6 for Battleline and Dedicated Transport);
