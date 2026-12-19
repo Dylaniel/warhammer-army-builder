@@ -65,6 +65,7 @@
 | 9.11 Choose a look | no merge: design only; `tasks/designs/9.10-ui-refresh.md` | Captured all 8 current screens (16 light/dark PNGs), rendered 3 round-1 directions (A–C), 4 round-2 variations off A (`A1`–`A4`), and 8 combined-preview PNGs; owner chose Original A base + A2 canvas + A1 bordered Delete + A4 emerald New Army/Add + A1/A4 outlined gold points pills (gray at `0`), bottom pill tabs, and approved splitting `9.14` into `9.14a`/`9.14b`. |
 | 9.12 Shared styles | `1c17b79` | Review APPROVE (zero findings; all 66 `of.*` light/dark hex tokens verified verbatim against `tasks/designs/9.10-ui-refresh.md`); UI-only, no tests required; CI green on `9562d80`. |
 | 9.13 Tabs and app frame | `388315b` | Review APPROVE (zero findings); light/dark screenshots PASS (`9.13-{light,dark,notices-light,notices-dark}.png`, `390×844`, 0 overflow, 0 page errors); UI-only, no tests required; CI green on `2d96028`. |
+| 9.14a List, Modals, Profile & Reference | `662a190` | Review APPROVE (zero findings; zero logic changes); light/dark screenshots PASS (10 PNGs at `390×844`, 0 overflow, `formOv: false`, 0 page errors; `FactionSelects` 8 px modal overflow fixed); UI-only, no tests required; CI green on `30f9a7f`. |
 | 9.31 Keep the BSData snapshot safe | `751b378` | Review APPROVE (Hydrogen, high; 1 low 76-char commit-summary note accepted); QA Pass 1 PASS (Hydrogen, script/CLI: 19/19 temp-dir checks incl. junctions, read-only `.git` pack swaps, local bare repo clones, `EACCES`/`EPERM` recovery, and `repro-check` 35/35 identical); CI green on `e9aa3e3`. |
 
 ---
@@ -531,6 +532,12 @@
   - Restyled `OpenForgeApp.tsx` (324 lines <= 326) with A2 canvas (`of-canvas`/`of-canvas-dark`), `of-banner`, and neutral desktop backdrop while preserving the 390×844 4-row grid and `<main>` scrolling.
   - Restyled `Header.tsx` (18 lines) with surface bar, primary mark, and `10th Ed` pill; rebuilt `BottomNavigation.tsx` (73 lines) as docked pill tabs (`Reference`, `Armies`, `Profile`) dropping all inline color/radius styles and mouse handlers; restyled `ArmiesNotices.tsx` (`of-warning-*`) and `DismissibleNotice.tsx` (A1 `of-danger-*`, `type="button"`).
   - Review returned `APPROVE` with zero findings; live light/dark screenshots at `390×844` verified crisp theming, zero horizontal overflow, and zero page errors; CI green on `2d96028`.
+  - Docs: `src/components/README.md` updated in the branch.
+
+- [x] **9.14a List, Modals, Profile & Reference** *(UI-only; merged 2026-12-19, `662a190`)*
+  - Restyled 12 components with `of.*` tokens and shared primitives (`SurfaceCard`, `ActionButton`, `PointsBadge`): `OpenForgeTab.tsx` (253 lines), `NewArmyModal.tsx` (142), `EditArmyModal.tsx` (129), `FactionSelects.tsx` (added `min-w-0` fixing the 8 px modal overflow from `9.01` QA), `ArmySourceField.tsx`, `ImportArmyPanel.tsx` (152), `ImportFileControl.tsx`, `ProfileTab.tsx` (188, pure Tailwind theme toggle), `ExportAllArmiesControl.tsx` (115), `ImportAllArmiesPanel.tsx` (148, logic untouched), `BackupsSection.tsx` (143), and `ReferenceTab.tsx` (rules text verbatim).
+  - Removed legacy inline styles from `ArmyCard`, `EditArmyModal`, and `ProfileTab`'s theme toggle; fixed `pts` badge wrapping on `ArmyCard` with outlined gold non-zero / muted gray `0` / red over-limit `PointsBadge`.
+  - Review returned `APPROVE` with zero findings; live light/dark screenshots (10 PNGs at `390×844`) verified zero overflow (`formOv: false`), zero page errors, and crisp theming; CI green on `30f9a7f`.
   - Docs: `src/components/README.md` updated in the branch.
 
 - [x] **9.31 Keep the BSData snapshot safe** *(merged 2026-12-17)*

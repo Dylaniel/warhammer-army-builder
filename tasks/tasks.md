@@ -106,9 +106,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
     - Tailwind only, no new CSS file or packages;
     - the size limit for files already over it (`src/components/README.md`);
     - no Games Workshop branding.
-- [ ] **9.14a List, Modals, Profile & Reference** *(10 files; split from 9.14 on 2026-12-19)*
-  - Restyle `OpenForgeTab` (fix `pts` wrapping), `NewArmyModal`, `EditArmyModal`, `FactionSelects`, `ImportArmyPanel`, `ProfileTab`, `ExportAllArmiesControl`, `ImportAllArmiesPanel`, `BackupsSection`, and `ReferenceTab` in both themes using `9.12`'s tokens and primitives.
-  - Give `FactionSelects.tsx` `<select>` controls `min-w-0` so long disabled placeholder text does not overflow 8px horizontally inside 390×844 modals (from 9.01 QA).
 - [ ] **9.14b Army, Unit & Battle Mode** *(21 files; split from 9.14 on 2026-12-19)*
   - Restyle `ArmyDetailTab`, `ArmyTopBar`, `ArmyHeaderCard`, `ExportArmyControl`, `DownloadArmyButton`, `WarlordWarningBanner`, `CeilingAlert`, `CategorySection`, `ArmyUnitRow` (fix `pts` wrapping), `AvailableUnitRow`, `UnitDetailTab` (fix scrolled header overlap), `UnitStatsCard`, `StatGrid`, `UnitModelsSection`, `WargearTypeBlock`, `WargearItemRow`, `WargearEffectNote`, `WargearGroupBlock`, `UnitCompositionSection`, `UnitAbilitiesSection`, and `BattleModeTab`.
   - Takes in the old light-theme task (unit screen accordions stuck dark in light mode) and light-mode disabled-control contrast fix (about 1.9:1 and 3.7:1 -> AA).
