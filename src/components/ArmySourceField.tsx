@@ -9,7 +9,7 @@ export default function ArmySourceField({ value, onChange }: ArmySourceFieldProp
   return (
     <div className="flex items-center mb-2">
       <label
-        className="w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300"
+        className="w-32 shrink-0 text-sm font-medium mr-2 text-of-muted dark:text-of-muted-dark"
         htmlFor="armySource"
       >
         Source (optional)
@@ -20,7 +20,7 @@ export default function ArmySourceField({ value, onChange }: ArmySourceFieldProp
         type="text"
         value={value}
         onChange={onChange}
-        className="flex-1 px-3 py-2 rounded bg-gray-100 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white"
+        className="min-w-0 flex-1 px-3 py-2 rounded-control border border-of-border dark:border-of-border-dark bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark placeholder:text-of-subtle dark:placeholder:text-of-subtle-dark focus:outline-none focus:ring-2 focus:ring-of-primary dark:focus:ring-of-primary-dark"
         placeholder="e.g. player name or event"
       />
     </div>

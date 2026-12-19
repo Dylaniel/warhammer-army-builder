@@ -5,6 +5,12 @@ import { Army } from '../types/army';
 import ArmySourceField from './ArmySourceField';
 import FactionSelects from './FactionSelects';
 import { getArmyFormError, parsePointsText } from '../utils/armyForm';
+import ActionButton from './ActionButton';
+import SurfaceCard from './SurfaceCard';
+
+const LABEL_CLASS = 'w-32 shrink-0 text-sm font-medium mr-2 text-of-muted dark:text-of-muted-dark';
+const INPUT_CLASS =
+  'min-w-0 flex-1 px-3 py-2 rounded-control border border-of-border dark:border-of-border-dark bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark focus:outline-none focus:ring-2 focus:ring-of-primary dark:focus:ring-of-primary-dark';
 
 interface EditArmyModalProps {
   isOpen: boolean;
@@ -58,18 +64,12 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
   if (!isOpen) return null;
 
   return (
-    <div
-      className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4"
-      style={{ zIndex: 100 }}
-    >
-      <div className="rounded-lg p-6 w-full max-w-md mx-auto shadow-lg bg-gray-800 dark:bg-gray-800 bg-white text-gray-900 dark:text-white">
-        <h3 className="text-xl font-bold mb-4">Edit Army</h3>
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <SurfaceCard className="w-full max-w-md mx-auto">
+        <h3 className="text-xl font-bold mb-4 text-of-ink dark:text-of-ink-dark">Edit Army</h3>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="flex items-center mb-2">
-            <label
-              className="w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300"
-              htmlFor="armyName"
-            >
+            <label className={LABEL_CLASS} htmlFor="armyName">
               Army Name
             </label>
             <input
@@ -78,7 +78,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
               type="text"
               value={formData.armyName}
               onChange={handleInputChange}
-              className="flex-1 px-3 py-2 rounded bg-gray-100 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white"
+              className={INPUT_CLASS}
               required
             />
           </div>
@@ -94,10 +94,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
             }}
           />
           <div className="flex items-center mb-2">
-            <label
-              className="w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300"
-              htmlFor="points"
-            >
+            <label className={LABEL_CLASS} htmlFor="points">
               Points Limit
             </label>
             <input
@@ -107,33 +104,26 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
               inputMode="numeric"
               value={pointsText}
               onChange={handleInputChange}
-              className="flex-1 px-3 py-2 rounded bg-gray-100 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white"
+              className={INPUT_CLASS}
               required
             />
           </div>
           <ArmySourceField value={formData.source} onChange={handleInputChange} />
           {error && (
-            <div role="alert" className="text-sm text-red-500">
+            <div role="alert" className="text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
               {error}
             </div>
           )}
-          <div className="flex justify-end space-x-2 mt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 bg-red-600 rounded hover:bg-red-700 text-white"
-            >
+          <div className="flex justify-end gap-2 mt-4">
+            <ActionButton type="button" variant="secondary" onClick={onClose}>
               Cancel
-            </button>
-            <button
-              type="submit"
-              className="px-4 py-2 bg-blue-600 rounded hover:bg-blue-700 text-white"
-            >
+            </ActionButton>
+            <ActionButton type="submit" variant="primary">
               Save Changes
-            </button>
+            </ActionButton>
           </div>
         </form>
-      </div>
+      </SurfaceCard>
     </div>
   );
 }

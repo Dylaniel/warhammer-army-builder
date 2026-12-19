@@ -3,15 +3,15 @@ interface ReferenceTabProps {}
 export default function ReferenceTab({}: ReferenceTabProps) {
   return (
     <section className="mx-4 pb-20">
-      <h2 className="text-2xl font-bold uppercase mb-4 dark:text-white text-gray-900">
+      <h2 className="text-2xl font-bold uppercase mb-4 text-of-ink dark:text-of-ink-dark">
         Quick Reference
       </h2>
 
-      <details className="bg-white dark:bg-gray-800 dark:bg-opacity-80 rounded-md p-4 mb-2 text-gray-900 dark:text-gray-200 shadow-sm">
-        <summary className="cursor-pointer font-semibold uppercase tracking-wider">
+      <details className="rounded-card border border-of-border bg-of-surface p-4 mb-2.5 shadow-card dark:border-of-border-dark dark:bg-of-surface-dark dark:shadow-card-dark">
+        <summary className="cursor-pointer font-semibold uppercase tracking-wider text-of-ink dark:text-of-ink-dark">
           Turn Sequence (10th Ed)
         </summary>
-        <div className="mt-4 space-y-3 text-sm text-gray-700 dark:text-gray-400">
+        <div className="mt-4 space-y-3 text-sm text-of-muted dark:text-of-muted-dark">
           <p>
             <strong>1. Command Phase:</strong> Gain 1 CP. Resolve &apos;Command phase&apos; rules.
             Take Battle-shock tests for units below Half-strength.
@@ -35,11 +35,11 @@ export default function ReferenceTab({}: ReferenceTabProps) {
         </div>
       </details>
 
-      <details className="bg-white dark:bg-gray-800 dark:bg-opacity-80 rounded-md p-4 mb-2 text-gray-900 dark:text-gray-200 shadow-sm">
-        <summary className="cursor-pointer font-semibold uppercase tracking-wider">
+      <details className="rounded-card border border-of-border bg-of-surface p-4 mb-2.5 shadow-card dark:border-of-border-dark dark:bg-of-surface-dark dark:shadow-card-dark">
+        <summary className="cursor-pointer font-semibold uppercase tracking-wider text-of-ink dark:text-of-ink-dark">
           Attack Sequence
         </summary>
-        <div className="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-400">
+        <div className="mt-4 space-y-2 text-sm text-of-muted dark:text-of-muted-dark">
           <p>
             <strong>1. Hit Roll:</strong> Roll 1D6. Compare to Weapon Skill (WS) or Ballistic Skill
             (BS). 1 always fails, 6 always hits.
@@ -62,11 +62,11 @@ export default function ReferenceTab({}: ReferenceTabProps) {
         </div>
       </details>
 
-      <details className="bg-white dark:bg-gray-800 dark:bg-opacity-80 rounded-md p-4 mb-2 text-gray-900 dark:text-gray-200 shadow-sm">
-        <summary className="cursor-pointer font-semibold uppercase tracking-wider">
+      <details className="rounded-card border border-of-border bg-of-surface p-4 mb-2.5 shadow-card dark:border-of-border-dark dark:bg-of-surface-dark dark:shadow-card-dark">
+        <summary className="cursor-pointer font-semibold uppercase tracking-wider text-of-ink dark:text-of-ink-dark">
           Points & Limits
         </summary>
-        <div className="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-400">
+        <div className="mt-4 space-y-2 text-sm text-of-muted dark:text-of-muted-dark">
           <p>
             <strong>Army Size:</strong> Incursion (1000 pts), Strike Force (2000 pts), Onslaught
             (3000 pts).
@@ -86,11 +86,11 @@ export default function ReferenceTab({}: ReferenceTabProps) {
         </div>
       </details>
 
-      <details className="bg-white dark:bg-gray-800 dark:bg-opacity-80 rounded-md p-4 mb-2 text-gray-900 dark:text-gray-200 shadow-sm">
-        <summary className="cursor-pointer font-semibold uppercase tracking-wider">
+      <details className="rounded-card border border-of-border bg-of-surface p-4 mb-2.5 shadow-card dark:border-of-border-dark dark:bg-of-surface-dark dark:shadow-card-dark">
+        <summary className="cursor-pointer font-semibold uppercase tracking-wider text-of-ink dark:text-of-ink-dark">
           Detachment Rules Overview
         </summary>
-        <div className="mt-4 space-y-2 text-sm text-gray-700 dark:text-gray-400">
+        <div className="mt-4 space-y-2 text-sm text-of-muted dark:text-of-muted-dark">
           <p>
             <strong>What is a Detachment?</strong> Dictates the flavor of your army. Provides a
             Detachment Rule, Enhancements, and Stratagems.

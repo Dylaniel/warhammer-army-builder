@@ -12,6 +12,9 @@ import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
 import { MAX_ARMIES } from '../utils/armyLimits';
 import { READ_ONLY_REASON, listPermissions, shouldCloseScreens } from '../utils/readOnlyList';
+import ActionButton from './ActionButton';
+import PointsBadge from './PointsBadge';
+import SurfaceCard from './SurfaceCard';
 
 interface OpenForgeTabProps {
   armies: Army[];
@@ -47,64 +50,57 @@ function ArmyCard({
   ];
   const currentPoints = calculateArmyPoints(allArmyUnits);
   const isOverPoints = currentPoints > army.points;
+  const metaCls = 'mb-1 text-sm text-of-muted dark:text-of-muted-dark';
 
   return (
-    <div
-      className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4 mb-4"
-      style={{ boxShadow: '0 0 0 2px #000' }}
-    >
-      <div>
-        <div className="flex justify-between items-start mb-1">
-          <h2 className="text-lg font-bold uppercase text-gray-900 dark:text-white pr-2">
-            {army.armyName}
-          </h2>
-          <span
-            className={`px-2 py-1 rounded text-sm font-bold ${isOverPoints ? 'bg-red-500 text-white' : 'bg-yellow-400 text-gray-900 dark:text-gray-900'}`}
-          >
-            {currentPoints} / {army.points} pts
-          </span>
-        </div>
-        <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
-          Faction: {formatFactionLabel(army)}
-        </div>
-        <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
-          Detachment: {army.detachment}
-        </div>
-        {army.source && (
-          <div className="text-sm mb-1 text-gray-600 dark:text-gray-300 break-words">
-            Source: {army.source}
-          </div>
-        )}
-        <div className="flex justify-between items-center mt-4">
-          <button
-            onClick={onDelete}
+    <SurfaceCard className="mb-3">
+      <div className="mb-1 flex items-start justify-between gap-2">
+        <h2 className="min-w-0 pr-2 text-lg font-bold uppercase text-of-ink dark:text-of-ink-dark">
+          {army.armyName}
+        </h2>
+        <PointsBadge
+          label={`${currentPoints} / ${army.points} pts`}
+          isZero={currentPoints === 0}
+          overLimit={isOverPoints}
+          size="sm"
+          className="shrink-0"
+        />
+      </div>
+      <div className={metaCls}>Faction: {formatFactionLabel(army)}</div>
+      <div className={metaCls}>Detachment: {army.detachment}</div>
+      {army.source && <div className={`${metaCls} break-words`}>Source: {army.source}</div>}
+      <div className="mt-4 flex items-center justify-between">
+        <ActionButton
+          variant="danger"
+          size="sm"
+          onClick={onDelete}
+          disabled={!canChange}
+          title={canChange ? 'Delete Army' : READ_ONLY_REASON}
+        >
+          Delete Army
+        </ActionButton>
+        <div className="flex gap-2">
+          <ActionButton
+            variant="secondary"
+            size="sm"
+            onClick={onEdit}
             disabled={!canChange}
-            className="px-3 py-1 bg-red-600 text-sm rounded text-white hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-red-600"
-            title={canChange ? 'Delete Army' : READ_ONLY_REASON}
+            title={canChange ? 'Edit Army' : READ_ONLY_REASON}
           >
-            Delete Army
-          </button>
-          <div className="flex space-x-2">
-            <button
-              onClick={onEdit}
-              disabled={!canChange}
-              className="px-3 py-1 bg-gray-600 text-sm rounded text-white hover:bg-gray-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-gray-600"
-              title={canChange ? 'Edit Army' : READ_ONLY_REASON}
-            >
-              Edit
-            </button>
-            <button
-              onClick={onView}
-              disabled={!canView}
-              className="px-3 py-1 bg-blue-600 text-sm rounded text-white hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-blue-600"
-              title={canView ? 'View Army' : READ_ONLY_REASON}
-            >
-              View Army
-            </button>
-          </div>
+            Edit
+          </ActionButton>
+          <ActionButton
+            variant="primary"
+            size="sm"
+            onClick={onView}
+            disabled={!canView}
+            title={canView ? 'View Army' : READ_ONLY_REASON}
+          >
+            View Army
+          </ActionButton>
         </div>
       </div>
-    </div>
+    </SurfaceCard>
   );
 }
 
@@ -194,20 +190,18 @@ export default function OpenForgeTab({
 
   return (
     <section className="mx-4 mt-4">
-      <button
+      <ActionButton
+        variant="create"
+        fullWidth
         onClick={() => setIsModalOpen(true)}
         disabled={!canCreate || armies.length >= MAX_ARMIES}
         title={canCreate ? undefined : READ_ONLY_REASON}
-        className={`w-full px-6 py-3 rounded-lg font-bold text-lg transition-colors shadow-lg mb-4 ${
-          !canCreate || armies.length >= MAX_ARMIES
-            ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-            : 'bg-green-600 text-black dark:text-black hover:bg-green-700'
-        }`}
+        className="mb-4 py-3 text-base font-bold shadow-card dark:shadow-card-dark"
       >
         {canCreate && armies.length >= MAX_ARMIES
           ? `Army Limit Reached (${MAX_ARMIES})`
           : 'Create Army'}
-      </button>
+      </ActionButton>
 
       {isModalOpen && canCreate && (
         <NewArmyModal

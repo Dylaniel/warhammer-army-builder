@@ -4,15 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Army } from '../types/army';
 import { serializeAllArmies } from '../utils/armyIO';
 import { toAllArmiesFileName } from '../utils/armyFileName';
+import ActionButton from './ActionButton';
+import SurfaceCard from './SurfaceCard';
 
 const c = {
-  btn: 'px-3 py-2 bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-purple-600',
   overlay: 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4',
-  box: 'bg-white dark:bg-gray-800 rounded-lg shadow-xl p-4 w-full max-w-xs',
-  area: 'w-full h-40 text-[10px] font-mono p-2 rounded bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700',
-  close:
-    'mt-2 w-full px-3 py-1.5 text-sm bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors',
-  err: 'mt-2 text-sm text-red-700 dark:text-red-300 break-words',
+  area: 'w-full h-40 text-[10px] font-mono p-2 rounded-control bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark border border-of-border dark:border-of-border-dark',
+  err: 'mt-2 text-sm text-of-danger-ink dark:text-of-danger-ink-dark break-words',
 };
 const COPY_LABELS = { idle: 'Copy All JSON', ok: 'Copied!', err: 'Copy Failed' } as const;
 
@@ -74,7 +72,6 @@ export default function ExportAllArmiesControl({ armies }: { armies: Army[] }) {
     );
   };
 
-  const shared = { type: 'button' as const, disabled: isEmpty, className: c.btn };
   const errBox = downloadError && (
     <p role="alert" className={c.err}>
       {downloadError}
@@ -84,30 +81,32 @@ export default function ExportAllArmiesControl({ armies }: { armies: Army[] }) {
   return (
     <div className="mb-4">
       <div className="flex flex-wrap gap-2">
-        <button {...shared} onClick={handleDownload} title={dlTip}>
+        <ActionButton variant="primary" disabled={isEmpty} onClick={handleDownload} title={dlTip}>
           Download All JSON
-        </button>
-        <button {...shared} onClick={handleCopy} title={cpTip}>
+        </ActionButton>
+        <ActionButton variant="secondary" disabled={isEmpty} onClick={handleCopy} title={cpTip}>
           {COPY_LABELS[copied]}
-        </button>
+        </ActionButton>
       </div>
       {errBox}
       {showFallback && (
         <div className={c.overlay} onClick={close}>
-          <div className={c.box} onClick={(e) => e.stopPropagation()}>
-            <p className="mb-2 text-xs text-gray-700 dark:text-gray-300">
-              Automatic clipboard copy isn&apos;t available here. Select the text below and copy it
-              manually.
-            </p>
-            <textarea
-              readOnly
-              value={serializeAllArmies(armies)}
-              onFocus={(e) => e.currentTarget.select()}
-              className={c.area}
-            />
-            <button type="button" onClick={close} className={c.close}>
-              Close
-            </button>
+          <div className="w-full max-w-xs" onClick={(e) => e.stopPropagation()}>
+            <SurfaceCard>
+              <p className="mb-2 text-xs text-of-muted dark:text-of-muted-dark">
+                Automatic clipboard copy isn&apos;t available here. Select the text below and copy
+                it manually.
+              </p>
+              <textarea
+                readOnly
+                value={serializeAllArmies(armies)}
+                onFocus={(e) => e.currentTarget.select()}
+                className={c.area}
+              />
+              <ActionButton variant="secondary" fullWidth onClick={close} className="mt-2">
+                Close
+              </ActionButton>
+            </SurfaceCard>
           </div>
         </div>
       )}

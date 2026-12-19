@@ -7,6 +7,12 @@ import FactionSelects from './FactionSelects';
 import ImportArmyPanel from './ImportArmyPanel';
 import { getArmyFormError, parsePointsText } from '../utils/armyForm';
 import { ARMY_LIMIT_MESSAGE, isArmyListFull } from '../utils/armyLimits';
+import ActionButton from './ActionButton';
+import SurfaceCard from './SurfaceCard';
+
+const LABEL_CLASS = 'w-32 shrink-0 text-sm font-medium mr-2 text-of-muted dark:text-of-muted-dark';
+const INPUT_CLASS =
+  'min-w-0 flex-1 px-3 py-2 rounded-control border border-of-border dark:border-of-border-dark bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark placeholder:text-of-subtle dark:placeholder:text-of-subtle-dark focus:outline-none focus:ring-2 focus:ring-of-primary dark:focus:ring-of-primary-dark';
 
 interface NewArmyModalProps {
   isOpen: boolean;
@@ -70,14 +76,11 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
   if (!isOpen) return null;
 
   return (
-    <div className="rounded-lg p-6 w-full max-w-md mx-auto mb-4 shadow-lg bg-gray-800 dark:bg-gray-800 bg-white text-white dark:text-white text-gray-900">
-      <h3 className="text-xl font-bold mb-4 dark:text-white text-gray-900">Create New Army</h3>
+    <SurfaceCard className="w-full max-w-md mx-auto mb-4">
+      <h3 className="text-xl font-bold mb-4 text-of-ink dark:text-of-ink-dark">Create New Army</h3>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-center mb-2">
-          <label
-            className="w-32 text-sm font-medium mr-2 dark:text-gray-300 text-gray-700"
-            htmlFor="armyName"
-          >
+          <label className={LABEL_CLASS} htmlFor="armyName">
             {'Army Name'}
           </label>
           <input
@@ -86,7 +89,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
             type="text"
             value={formData.armyName}
             onChange={handleInputChange}
-            className="flex-1 px-3 py-2 rounded bg-gray-700 dark:bg-gray-700 bg-gray-100 focus:outline-none focus:ring text-white dark:text-white text-gray-900"
+            className={INPUT_CLASS}
             placeholder="Enter army name"
             required
           />
@@ -103,10 +106,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
           }}
         />
         <div className="flex items-center mb-2">
-          <label
-            className="w-32 text-sm font-medium mr-2 dark:text-gray-300 text-gray-700"
-            htmlFor="points"
-          >
+          <label className={LABEL_CLASS} htmlFor="points">
             {'Points'}
           </label>
           <input
@@ -116,34 +116,27 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
             inputMode="numeric"
             value={pointsText}
             onChange={handleInputChange}
-            className="flex-1 px-3 py-2 rounded bg-gray-700 dark:bg-gray-700 bg-gray-100 focus:outline-none focus:ring text-white dark:text-white text-gray-900"
+            className={INPUT_CLASS}
             placeholder="2000"
           />
         </div>
         <ArmySourceField value={formData.source} onChange={handleInputChange} />
         {formError && (
-          <div role="alert" className="text-sm text-red-400 dark:text-red-400">
+          <div role="alert" className="text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
             {formError}
           </div>
         )}
-        <div className="flex justify-end space-x-2 mt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 bg-red-600 rounded hover:bg-gray-500 text-white dark:text-white text-gray-900"
-          >
+        <div className="flex justify-end gap-2 mt-4">
+          <ActionButton type="button" variant="secondary" onClick={onClose}>
             Cancel
-          </button>
-          <button
-            type="submit"
-            className="px-4 py-2 bg-green-600 rounded text-black dark:text-black text-white"
-          >
+          </ActionButton>
+          <ActionButton type="submit" variant="create">
             Create
-          </button>
+          </ActionButton>
         </div>
       </form>
 
       <ImportArmyPanel armyCount={armyCount} onImported={onSubmit} duplicateOf={formError} />
-    </div>
+    </SurfaceCard>
   );
 }
