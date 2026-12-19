@@ -98,11 +98,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 ## Batch 6 (from the Parking Lot, owner's order 2026-12-17)
 
-- [ ] **9.00 Army source field and all-armies file** *(was 6.24; Parking Lot "Import/Export Extended"; storage and import, so review then QA for each subtask)*
-  - Real accounts stay out (Project facts: no accounts or server) unless the owner reopens that.
-- [ ] **9.02 All armies in one file**
-  - Export and import of all armies in one file, to move everything between devices: the Parking Lot's simpler alternative to accounts. Tests in the `armyIO` and `armyImport` test files.
-  - **BLOCKED (2026-12-17):** `task-9.02-all-armies-file` (`102800a`) hit a 2nd review `REQUEST_CHANGES` on `src/components/ImportAllArmiesPanel.tsx:43-48,67-92` (replacing `refs.current` on render breaks ref identity across `await`, leaving `refs.current.importing === true` permanently after one import). Escalated to the owner for authorization of a narrow follow-up fix and fresh review.
 - [ ] **9.10 UI refresh: a more appealing, less blocky look** *(owner 2026-12-17; takes in the light-theme fix, was 6.25; UI only, so no tests required; each code subtask gets review plus a light and dark screenshot check, with screenshots to the owner)*
   - Today the tab bar (`BottomNavigation.tsx`) is three solid blocks whose colours are hard-coded in inline styles and mouse handlers, so they ignore the theme. `tailwind.config.js` has no shared colours, so each component picks its own.
   - Keep:
