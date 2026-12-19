@@ -6,6 +6,7 @@ import ImportFileControl from './ImportFileControl';
 import { importAllArmies } from '../utils/armyImport';
 import { getArmiesImportLimitError } from '../utils/armyLimits';
 import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
+import ActionButton from './ActionButton';
 
 interface Props {
   armyCount: number;
@@ -16,12 +17,10 @@ interface Props {
 }
 
 const c = {
-  link: 'text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline',
-  area: 'w-full px-3 py-2 rounded bg-gray-200 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white text-xs font-mono disabled:opacity-60',
-  lbl: 'block text-sm font-medium dark:text-gray-300 text-gray-700',
-  err: 'mt-2 text-sm text-red-700 dark:text-red-400',
-  btnOn: 'bg-blue-600 hover:bg-blue-700 text-white',
-  btnOff: 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-400 cursor-not-allowed',
+  link: 'text-sm font-medium text-of-primary dark:text-of-primary-dark hover:underline disabled:opacity-50 disabled:cursor-not-allowed disabled:no-underline',
+  area: 'w-full px-3 py-2 rounded-control border border-of-border dark:border-of-border-dark bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark placeholder:text-of-subtle dark:placeholder:text-of-subtle-dark text-xs font-mono focus:outline-none focus:ring-2 focus:ring-of-primary dark:focus:ring-of-primary-dark disabled:cursor-not-allowed disabled:bg-of-disabled-bg disabled:text-of-disabled-ink disabled:border-of-disabled-border dark:disabled:bg-of-disabled-bg-dark dark:disabled:text-of-disabled-ink-dark dark:disabled:border-of-disabled-border-dark',
+  lbl: 'block text-sm font-medium text-of-muted dark:text-of-muted-dark',
+  err: 'mt-2 text-sm text-of-danger-ink dark:text-of-danger-ink-dark',
 };
 
 const note = (role: 'status' | 'alert', text: string | null, cls: string) =>
@@ -108,7 +107,7 @@ export default function ImportAllArmiesPanel(props: Props) {
       <button type="button" onClick={toggle} disabled={!canCreate} title={tip} className={c.link}>
         {showImport ? 'Hide Import' : 'Import All Armies from JSON'}
       </button>
-      {note('status', status, 'mt-2 text-sm text-green-700 dark:text-green-400')}
+      {note('status', status, 'mt-2 text-sm text-emerald-700 dark:text-emerald-400')}
       {note('alert', lastImport !== null ? saveError : null, c.err)}
       {showImport && canCreate && (
         <div className="mt-3 space-y-2">
@@ -132,15 +131,16 @@ export default function ImportAllArmiesPanel(props: Props) {
             disabled={importing}
           />
           {note('alert', error, c.err)}
-          <button
+          <ActionButton
             type="button"
+            variant="primary"
+            fullWidth
             onClick={() => void handleImport()}
             disabled={!canSubmit}
             title={tip}
-            className={`w-full px-4 py-2 rounded text-sm font-bold transition-colors ${canSubmit ? c.btnOn : c.btnOff}`}
           >
             {importing ? 'Importing…' : 'Import All Armies'}
-          </button>
+          </ActionButton>
         </div>
       )}
     </div>

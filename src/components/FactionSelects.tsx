@@ -14,9 +14,9 @@ interface FactionSelectsProps {
   onChange: (next: FactionFormValue) => void;
 }
 
-const LABEL_CLASS = 'w-32 text-sm font-medium mr-2 text-gray-700 dark:text-gray-300';
+const LABEL_CLASS = 'w-32 shrink-0 text-sm font-medium mr-2 text-of-muted dark:text-of-muted-dark';
 const SELECT_CLASS =
-  'flex-1 px-3 py-2 rounded bg-gray-100 dark:bg-gray-700 focus:outline-none focus:ring text-gray-900 dark:text-white disabled:opacity-50 disabled:cursor-not-allowed';
+  'min-w-0 flex-1 px-3 py-2 rounded-control border border-of-border dark:border-of-border-dark bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark focus:outline-none focus:ring-2 focus:ring-of-primary dark:focus:ring-of-primary-dark disabled:cursor-not-allowed disabled:bg-of-disabled-bg disabled:text-of-disabled-ink disabled:border-of-disabled-border dark:disabled:bg-of-disabled-bg-dark dark:disabled:text-of-disabled-ink-dark dark:disabled:border-of-disabled-border-dark';
 
 /** Faction, then sub-faction (only if the faction has any), then detachment. */
 export default function FactionSelects({ value, onChange }: FactionSelectsProps) {

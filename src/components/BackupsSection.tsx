@@ -6,9 +6,8 @@ import { backupFileName, formatBackupSize } from '../utils/backupDisplay';
 import { deleteBackup, listBackups, readBackup } from '../utils/storedArmies';
 import type { BackupInfo } from '../utils/storedArmies';
 import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
-
-const buttonClass =
-  'px-3 py-1 rounded text-xs font-bold text-white transition-colors disabled:opacity-60';
+import ActionButton from './ActionButton';
+import SurfaceCard from './SurfaceCard';
 
 /** Saves `text` as a `.json` file with a Blob and a temporary link (as `DownloadArmyButton` does). */
 const saveTextFile = (name: string, text: string): void => {
@@ -54,9 +53,7 @@ export default function BackupsSection({ refreshOn, readOnly }: BackupsSectionPr
     setBackups(storage === null ? [] : listBackups(storage));
   }, []);
 
-  useEffect(() => {
-    refresh();
-  }, [refresh, refreshOn]);
+  useEffect(refresh, [refresh, refreshOn]);
 
   const handleDownload = (backup: BackupInfo) => {
     const storage = getBrowserStorage(window);
@@ -81,72 +78,66 @@ export default function BackupsSection({ refreshOn, readOnly }: BackupsSectionPr
     refresh();
   };
 
+  const mutedCls = 'text-sm text-of-muted dark:text-of-muted-dark';
+  const errCls = 'text-sm text-of-danger-ink dark:text-of-danger-ink-dark';
+
   return (
-    <div className="mb-6 p-4 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-      <h3 className="text-lg font-semibold mb-3 dark:text-white text-gray-900">Backups</h3>
-      <p className="text-sm dark:text-gray-300 text-gray-700 mb-3">
+    <SurfaceCard className="mb-6">
+      <h3 className="text-lg font-semibold mb-3 text-of-ink dark:text-of-ink-dark">Backups</h3>
+      <p className={`${mutedCls} mb-3`}>
         Copies of saved armies OpenForge could not fully read are kept here. They are never deleted
         automatically.
       </p>
       {error !== null && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-300 mb-3">
+        <p role="alert" className={`${errCls} mb-3`}>
           {error}
         </p>
       )}
       {backups.length === 0 ? (
-        <p className="text-sm dark:text-gray-300 text-gray-700">No backups.</p>
+        <p className={mutedCls}>No backups.</p>
       ) : (
         <ul className="space-y-3">
-          {backups.map((backup) => (
-            <li key={backup.key} className="text-sm dark:text-gray-300 text-gray-700">
-              <div className="font-semibold dark:text-white text-gray-900">
-                {backup.savedAt === null
-                  ? 'Unknown date'
-                  : new Date(backup.savedAt).toLocaleString()}
+          {backups.map((b) => (
+            <li
+              key={b.key}
+              className="rounded-control border border-of-border bg-of-inset p-3 text-sm text-of-muted dark:border-of-border-dark dark:bg-of-inset-dark dark:text-of-muted-dark"
+            >
+              <div className="font-semibold text-of-ink dark:text-of-ink-dark">
+                {b.savedAt === null ? 'Unknown date' : new Date(b.savedAt).toLocaleString()}
               </div>
-              <div className="mb-2">{formatBackupSize(backup.size)}</div>
-              {confirmKey === backup.key && canDeleteStored ? (
-                <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-md">
-                  <p className="text-sm text-red-800 dark:text-red-200 mb-2">
-                    Delete this backup? This cannot be undone.
-                  </p>
-                  <div className="flex space-x-2">
-                    <button
-                      onClick={() => handleDelete(backup.key)}
-                      className={`${buttonClass} bg-red-600 hover:bg-red-700`}
-                    >
+              <div className="mb-2">{formatBackupSize(b.size)}</div>
+              {confirmKey === b.key && canDeleteStored ? (
+                <div className="rounded-control border border-of-danger-border bg-of-danger-bg p-3 dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark">
+                  <p className={`mb-2 ${errCls}`}>Delete this backup? This cannot be undone.</p>
+                  <div className="flex gap-2">
+                    <ActionButton size="sm" variant="danger" onClick={() => handleDelete(b.key)}>
                       Yes, delete backup
-                    </button>
-                    <button
-                      onClick={() => setConfirmKey(null)}
-                      className={`${buttonClass} bg-gray-600 hover:bg-gray-700`}
-                    >
+                    </ActionButton>
+                    <ActionButton size="sm" variant="secondary" onClick={() => setConfirmKey(null)}>
                       Cancel
-                    </button>
+                    </ActionButton>
                   </div>
                 </div>
               ) : (
-                <div className="flex space-x-2">
-                  <button
-                    onClick={() => handleDownload(backup)}
-                    className={`${buttonClass} bg-purple-600 hover:bg-purple-700`}
-                  >
+                <div className="flex gap-2">
+                  <ActionButton size="sm" variant="secondary" onClick={() => handleDownload(b)}>
                     Download
-                  </button>
-                  <button
-                    onClick={() => setConfirmKey(backup.key)}
+                  </ActionButton>
+                  <ActionButton
+                    size="sm"
+                    variant="danger"
+                    onClick={() => setConfirmKey(b.key)}
                     disabled={!canDeleteStored}
                     title={canDeleteStored ? undefined : READ_ONLY_REASON}
-                    className={`${buttonClass} bg-red-600 hover:bg-red-700`}
                   >
                     Delete
-                  </button>
+                  </ActionButton>
                 </div>
               )}
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </SurfaceCard>
   );
 }

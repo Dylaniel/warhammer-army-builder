@@ -5,6 +5,7 @@ import { Army } from '../types/army';
 import ImportFileControl from './ImportFileControl';
 import { importArmy } from '../utils/armyImport';
 import { ARMY_LIMIT_MESSAGE, isArmyListFull } from '../utils/armyLimits';
+import ActionButton from './ActionButton';
 
 interface ImportArmyPanelProps {
   /** How many armies the list holds now; at the maximum the import is refused. */
@@ -93,11 +94,11 @@ export default function ImportArmyPanel({
   };
 
   return (
-    <div className="mt-6 pt-4 border-t border-gray-600 dark:border-gray-600">
+    <div className="mt-6 pt-4 border-t border-of-border dark:border-of-border-dark">
       <button
         type="button"
         onClick={() => setShowImport((prev) => !prev)}
-        className="text-sm font-medium text-blue-400 hover:text-blue-300 underline"
+        className="text-sm font-medium text-of-primary dark:text-of-primary-dark hover:underline"
       >
         {showImport ? 'Hide Import' : 'Import Army from JSON'}
       </button>
@@ -105,7 +106,7 @@ export default function ImportArmyPanel({
       {showImport && (
         <div className="mt-3 space-y-2">
           <label
-            className="block text-sm font-medium mb-1 dark:text-gray-300 text-gray-700"
+            className="block text-sm font-medium mb-1 text-of-muted dark:text-of-muted-dark"
             htmlFor="importJson"
           >
             Paste an exported army JSON string
@@ -120,7 +121,7 @@ export default function ImportArmyPanel({
             disabled={importing}
             rows={6}
             placeholder="Paste JSON exported from another army here..."
-            className="w-full px-3 py-2 rounded bg-gray-700 dark:bg-gray-700 bg-gray-100 focus:outline-none focus:ring text-white dark:text-white text-gray-900 text-xs font-mono disabled:opacity-60"
+            className="w-full px-3 py-2 rounded-control border border-of-border dark:border-of-border-dark bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark placeholder:text-of-subtle dark:placeholder:text-of-subtle-dark text-xs font-mono focus:outline-none focus:ring-2 focus:ring-of-primary dark:focus:ring-of-primary-dark disabled:cursor-not-allowed disabled:bg-of-disabled-bg disabled:text-of-disabled-ink disabled:border-of-disabled-border dark:disabled:bg-of-disabled-bg-dark dark:disabled:text-of-disabled-ink-dark dark:disabled:border-of-disabled-border-dark"
           />
           <ImportFileControl
             onText={(text) => {
@@ -131,22 +132,19 @@ export default function ImportArmyPanel({
             disabled={importing}
           />
           {importError && importError !== duplicateOf && (
-            <div role="alert" className="text-sm text-red-400 dark:text-red-400">
+            <div role="alert" className="text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
               {importError}
             </div>
           )}
-          <button
+          <ActionButton
             type="button"
+            variant="primary"
+            fullWidth
             onClick={() => void handleImport()}
             disabled={!importText.trim() || importing}
-            className={`w-full px-4 py-2 rounded font-bold transition-colors ${
-              importText.trim() && !importing
-                ? 'bg-blue-600 hover:bg-blue-700 text-white'
-                : 'bg-gray-600 text-gray-400 cursor-not-allowed'
-            }`}
           >
             {importing ? 'Importing…' : 'Import Army'}
-          </button>
+          </ActionButton>
         </div>
       )}
     </div>

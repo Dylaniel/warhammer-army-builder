@@ -70,7 +70,7 @@ export default function ImportFileControl({
   return (
     <div>
       <label
-        className="block text-sm font-medium mb-1 dark:text-gray-300 text-gray-700"
+        className="block text-sm font-medium mb-1 text-of-muted dark:text-of-muted-dark"
         htmlFor={id}
       >
         {label}
@@ -81,7 +81,7 @@ export default function ImportFileControl({
         accept=".json,application/json"
         onChange={handleChange}
         disabled={disabled}
-        className="block w-full text-xs dark:text-gray-300 text-gray-700 file:mr-2 file:px-2 file:py-1 file:rounded file:border-0 file:bg-purple-600 file:text-white hover:file:bg-purple-700"
+        className="block w-full text-xs text-of-muted dark:text-of-muted-dark file:mr-2 file:px-2.5 file:py-1 file:rounded-control file:border-0 file:font-semibold file:bg-of-primary file:text-of-primary-ink dark:file:bg-of-primary-dark dark:file:text-of-primary-ink-dark hover:file:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
       />
     </div>
   );

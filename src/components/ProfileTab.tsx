@@ -12,6 +12,8 @@ import {
   listPermissions,
   profileLockNotice,
 } from '../utils/readOnlyList';
+import ActionButton from './ActionButton';
+import SurfaceCard from './SurfaceCard';
 
 interface ProfileTabProps {
   armies: Army[];
@@ -76,52 +78,49 @@ export default function ProfileTab(props: ProfileTabProps) {
 
   // An old copy still counts as something to clear, even with no armies.
   const nothingToClear = !canClearAll || (armies.length === 0 && oldCopySize === null);
-  const grayBtn =
-    'px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-white text-sm font-bold rounded';
-  const modeCls = (on: boolean, light: boolean) =>
-    `font-semibold transition-colors ${on ? (light ? 'text-gray-900' : 'text-gray-100') : 'text-gray-400'}`;
+  const modeCls = (on: boolean) =>
+    `text-sm font-semibold transition-colors ${on ? 'text-of-ink dark:text-of-ink-dark' : 'text-of-subtle dark:text-of-subtle-dark'}`;
+  const inkCls = 'text-of-ink dark:text-of-ink-dark';
+  const dangerTextCls = 'text-sm text-of-danger-ink dark:text-of-danger-ink-dark';
 
   return (
     <section className="mx-4 mt-4 mb-20">
-      <h2 className="text-2xl font-bold uppercase mb-4 dark:text-white text-gray-900">Profile</h2>
+      <h2 className={`text-2xl font-bold uppercase mb-4 ${inkCls}`}>Profile</h2>
 
       {/* The disabled buttons below explain themselves only by `title`, which touch screens don't show. */}
       {lockNotice !== null && (
         <p
           role="status"
-          className="mb-4 p-3 rounded-lg text-sm bg-yellow-100 text-yellow-900 border border-yellow-300 dark:bg-yellow-900/30 dark:text-yellow-100 dark:border-yellow-700"
+          className="mb-4 rounded-card border border-of-warning-border bg-of-warning-bg p-3 text-sm text-of-warning-ink dark:border-of-warning-border-dark dark:bg-of-warning-bg-dark dark:text-of-warning-ink-dark"
         >
           {lockNotice}
         </p>
       )}
 
       {/* Settings section */}
-      <div className="mb-6 p-4 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-        <h3 className="text-lg font-semibold mb-4 dark:text-white text-gray-900">App Settings</h3>
+      <SurfaceCard className="mb-6">
+        <h3 className={`text-lg font-semibold mb-4 ${inkCls}`}>App Settings</h3>
         <div className="flex items-center space-x-4">
-          <span className={modeCls(theme === 'dark', false)}>DARK</span>
+          <span className={modeCls(theme === 'dark')}>DARK</span>
           <button
             onClick={toggleTheme}
             aria-label="Toggle light/dark mode"
-            className="relative w-20 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center transition-colors focus:outline-none border border-gray-400 dark:border-gray-600"
+            className="relative flex h-8 w-14 items-center rounded-full border border-of-border bg-of-inset px-[3px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-of-primary dark:border-of-border-dark dark:bg-of-inset-dark dark:focus-visible:ring-of-primary-dark"
           >
             {/* Circle */}
             <span
-              className={`absolute top-1 left-1 w-8 h-8 rounded-full bg-gray-700 dark:bg-gray-200 shadow-md transition-all duration-300 ${theme === 'light' ? 'translate-x-10 bg-gray-700' : 'translate-x-0 bg-gray-200 dark:bg-gray-200'}`}
-              style={{ transform: theme === 'light' ? 'translateX(40px)' : 'translateX(0)' }}
+              className={`h-6 w-6 rounded-full bg-of-primary transition-transform dark:bg-of-primary-dark ${theme === 'light' ? 'translate-x-6' : 'translate-x-0'}`}
             />
           </button>
-          <span className={modeCls(theme === 'light', true)}>LIGHT</span>
+          <span className={modeCls(theme === 'light')}>LIGHT</span>
         </div>
-      </div>
+      </SurfaceCard>
 
       {/* Data Management section */}
-      <div className="mb-6 p-4 rounded-lg bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
-        <h3 className="text-lg font-semibold mb-3 dark:text-white text-gray-900">
-          Data Management
-        </h3>
-        <p className="dark:text-gray-300 text-gray-700 mb-4">
-          You currently have <strong>{armies.length}</strong>{' '}
+      <SurfaceCard className="mb-6">
+        <h3 className={`text-lg font-semibold mb-3 ${inkCls}`}>Data Management</h3>
+        <p className="text-of-muted dark:text-of-muted-dark mb-4">
+          You currently have <strong className={inkCls}>{armies.length}</strong>{' '}
           {armies.length === 1 ? 'army' : 'armies'} saved.
         </p>
         <ExportAllArmiesControl armies={armies} />
@@ -134,57 +133,54 @@ export default function ProfileTab(props: ProfileTabProps) {
         />
 
         {oldCopySize !== null && (
-          <div className="mb-4 text-sm dark:text-gray-300 text-gray-700">
+          <div className="mb-4 text-sm text-of-muted dark:text-of-muted-dark">
             <p className="mb-2">
               An old-format copy of your armies is kept as a backup (about {oldCopySize}{' '}
               characters).
             </p>
-            <button
+            <ActionButton
+              variant="secondary"
               onClick={handleDeleteOldCopy}
               disabled={!canDeleteStored}
               title={canDeleteStored ? undefined : READ_ONLY_REASON}
-              className={`${grayBtn} disabled:opacity-50 disabled:cursor-not-allowed`}
             >
               Delete old copy
-            </button>
+            </ActionButton>
           </div>
         )}
 
         {showConfirm && canClearAll ? (
-          <div className="p-3 bg-red-100 dark:bg-red-900/30 border border-red-300 dark:border-red-800 rounded-md">
-            <p className="text-sm text-red-800 dark:text-red-200 mb-3">
+          <div className="rounded-control border border-of-danger-border bg-of-danger-bg p-3 dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark">
+            <p className="mb-3 text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
               Are you sure you want to delete all armies? This action cannot be undone.
             </p>
-            <div className="flex space-x-3">
-              <button
-                onClick={handleClearArmies}
-                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded"
-              >
+            <div className="flex gap-3">
+              <ActionButton variant="danger" onClick={handleClearArmies}>
                 Yes, Delete All
-              </button>
-              <button onClick={() => setShowConfirm(false)} className={grayBtn}>
+              </ActionButton>
+              <ActionButton variant="secondary" onClick={() => setShowConfirm(false)}>
                 Cancel
-              </button>
+              </ActionButton>
             </div>
           </div>
         ) : (
           <>
             {(deleteError ?? props.oldCopyError) !== null && (
-              <p role="alert" className="text-sm text-red-700 dark:text-red-300 mb-3">
+              <p role="alert" className={`mb-3 ${dangerTextCls}`}>
                 {deleteError ?? props.oldCopyError}
               </p>
             )}
-            <button
+            <ActionButton
+              variant="danger"
               onClick={() => setShowConfirm(true)}
               disabled={nothingToClear}
               title={clearAllDisabledReason(readOnly, saveBlocked)}
-              className={`px-4 py-2 rounded text-sm font-bold ${nothingToClear ? 'bg-gray-300 text-gray-500 dark:bg-gray-700 dark:text-gray-500 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700 text-white'}`}
             >
               Clear All Armies
-            </button>
+            </ActionButton>
           </>
         )}
-      </div>
+      </SurfaceCard>
 
       <BackupsSection refreshOn={armies} readOnly={readOnly} />
     </section>
