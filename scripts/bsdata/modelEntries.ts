@@ -214,18 +214,492 @@ type WalkItem =
   | { resolved: true; entry: RawModelEntry }
   | { resolved: false; candidate: UnresolvedModelCandidate };
 
+/* ------------------------------------------------------------------ */
+/* Hierarchical squad tree types                                       */
+/* ------------------------------------------------------------------ */
+
+export interface BranchBoundModifier {
+  field: 'min' | 'max';
+  op: 'set' | 'increment' | 'decrement';
+  value: number;
+  /** Either an OR/AND condition over branch upgrade ids. */
+  mode: 'all' | 'any';
+  branchIds: string[];
+}
+
+export interface SiblingCapConstraint {
+  /** Combined maximum across this group and the referenced external model entries. */
+  cap: number;
+  siblingEntryIndices: number[];
+}
+
+export type DraftSquadNode =
+  | {
+      kind: 'model';
+      entryIndex: number;
+      min: number;
+      max: number;
+      sourceIds: string[];
+    }
+  | {
+      kind: 'group';
+      id: string;
+      bounds: Bounds;
+      defaultChildId?: string;
+      sourceIds: string[];
+      branchModifiers: BranchBoundModifier[];
+      /** Combined cap with external sibling models (e.g. Grot Tanks decrement-on-equalTo). */
+      siblingCap?: SiblingCapConstraint;
+      children: DraftSquadNode[];
+    }
+  | {
+      kind: 'choice';
+      id: string;
+      defaultBranchId?: string;
+      sourceIds: string[];
+      branches: DraftSquadBranch[];
+    };
+
+export interface DraftSquadBranch {
+  upgradeId: string;
+  children: DraftSquadNode[];
+  min: number;
+  max: number;
+}
+
+export type SquadNode =
+  | {
+      kind: 'model';
+      groupId: string;
+      min: number;
+      max: number;
+      sourceIds: string[];
+    }
+  | {
+      kind: 'group';
+      id: string;
+      bounds: Bounds;
+      defaultChildId?: string;
+      sourceIds: string[];
+      branchModifiers: BranchBoundModifier[];
+      siblingCap?: { cap: number; siblingGroupIds: string[] };
+      children: SquadNode[];
+    }
+  | {
+      kind: 'choice';
+      id: string;
+      defaultBranchId?: string;
+      sourceIds: string[];
+      branches: SquadBranch[];
+    };
+
+export interface SquadBranch {
+  upgradeId: string;
+  children: SquadNode[];
+  min: number;
+  max: number;
+}
+
+export interface SquadTree {
+  children: SquadNode[];
+}
+
+export interface SquadLayout {
+  entries: RawModelEntry[];
+  /** Per-branch upgrade id -> branchMin_k, collected strictly from [1..1] composition wrapper branches. */
+  branchUpgradeMins: Map<string, number>;
+  /** Candidate squad totals from [1..1] wrapper branch scenarios. */
+  branchCandidateTotals: number[];
+  /** Draft hierarchical tree whose model leaves reference indices into `entries`. */
+  draftTree: DraftSquadNode[];
+}
+
+const normalizeBoundValue = (v: number | undefined): number | undefined =>
+  v !== undefined && v >= 0 ? v : undefined;
+
+const normalizeBounds = (b: Bounds): Bounds => {
+  const min = normalizeBoundValue(b.min);
+  const max = normalizeBoundValue(b.max);
+  const out: Bounds = {};
+  if (min !== undefined) out.min = min;
+  if (max !== undefined) out.max = max;
+  return out;
+};
+
+const entrySourceIds = (node: XmlNode, linkNode?: XmlNode): string[] => {
+  const ids: string[] = [];
+  const nid = attr(node, 'id');
+  if (nid !== undefined) ids.push(nid);
+  if (linkNode !== undefined) {
+    const lid = attr(linkNode, 'id');
+    const tid = attr(linkNode, 'targetId');
+    if (lid !== undefined && ids.indexOf(lid) === -1) ids.push(lid);
+    if (tid !== undefined && ids.indexOf(tid) === -1) ids.push(tid);
+  }
+  return ids;
+};
+
+const statSourceSignatureOfEntry = (entry: RawModelEntry): string =>
+  statSourceSignature({ stats: entry.stats, profile: entry.profile });
+
+interface DraftItemRef {
+  kind: 'top' | 'branch';
+  branchKey?: string;
+  itemIndex: number;
+}
+
+type TempNode =
+  | { kind: 'model'; itemRef: DraftItemRef; sourceIds: string[] }
+  | { kind: 'group'; id: string; groupNode: XmlNode; bounds: Bounds; defaultChildId?: string; children: TempNode[] }
+  | { kind: 'choice'; id: string; defaultBranchId?: string; branches: TempBranch[] };
+
+interface TempBranch {
+  upgradeId: string;
+  upgradeNode: XmlNode;
+  children: TempNode[];
+}
+
+const isSingleSelectionUpgradeWrapper = (index: SourceIndex, groupNode: XmlNode, bounds: Bounds): boolean => {
+  if (bounds.min !== 1 || bounds.max !== 1) return false;
+  const children = listOf(groupNode, 'selectionEntries', 'selectionEntry');
+  if (children.length === 0) return false;
+  if (!children.every((c) => attr(c, 'type') === 'upgrade')) return false;
+  const subGroups = listOf(groupNode, 'selectionEntryGroups', 'selectionEntryGroup').filter((g) => {
+    const gName = attr(g, 'name');
+    return gName === undefined || META_SUBTREES.indexOf(gName) === -1;
+  });
+  if (subGroups.length > 0) return false;
+  const links = listOf(groupNode, 'entryLinks', 'entryLink').filter((l) => {
+    const lName = attr(l, 'name');
+    if (lName !== undefined && META_SUBTREES.indexOf(lName) !== -1) return false;
+    const target = resolve(index, attr(l, 'targetId'));
+    return target !== undefined && attr(target, 'type') === 'model';
+  });
+  if (links.length > 0) return false;
+
+  // Confirm at least one upgrade branch actually yields model entries (distinguishes composition
+  // wrappers from wargear choice groups like "Weapon 1 [1..1]").
+  const hasModel = (node: XmlNode, depth: number, visited: Set<string>): boolean => {
+    if (depth > 6) return false;
+    const name = attr(node, 'name');
+    if (name !== undefined && META_SUBTREES.indexOf(name) !== -1) return false;
+    const id = attr(node, 'id');
+    if (id !== undefined) {
+      if (visited.has(id)) return false;
+      visited.add(id);
+    }
+    const entries = listOf(node, 'selectionEntries', 'selectionEntry');
+    for (let i = 0; i < entries.length; i += 1) {
+      if (attr(entries[i], 'type') === 'model') return true;
+      if (hasModel(entries[i], depth + 1, visited)) return true;
+    }
+    const entryLinks = listOf(node, 'entryLinks', 'entryLink');
+    for (let i = 0; i < entryLinks.length; i += 1) {
+      const lName = attr(entryLinks[i], 'name');
+      if (lName !== undefined && META_SUBTREES.indexOf(lName) !== -1) continue;
+      const target = resolve(index, attr(entryLinks[i], 'targetId'));
+      if (target !== undefined && attr(target, 'type') === 'model') return true;
+    }
+    const groups = listOf(node, 'selectionEntryGroups', 'selectionEntryGroup');
+    for (let i = 0; i < groups.length; i += 1) {
+      if (hasModel(groups[i], depth + 1, visited)) return true;
+    }
+    return false;
+  };
+  return children.some((c) => hasModel(c, 0, new Set<string>()));
+};
+
 /**
- * A model group is a nested `selectionEntry type="model"` that carries its own
- * `Unit` profile plus its own min/max selection constraints. Single-model
- * datasheets (characters) are themselves `type="model"` and yield one group.
+ * Reads repeat-decrement `1` modifiers on a model entry's `max` constraint referencing sibling
+ * models within the same `[1..1]` branch (e.g. Wolf Scouts: Wolf Scout [9..9] decrements by 1
+ * per special scout taken). Returns the referenced childIds (or targetIds) when all repeats are
+ * step 1, value 1, decrement 1 on the model's max constraint and unconditional.
  */
-export const collectModelEntries = (
+const repeatDecrementSiblingIds = (entry: RawModelEntry): string[] => {
+  const nodes = entry.linkNode !== undefined ? [entry.linkNode, entry.node] : [entry.node];
+  const maxConstraintIds = new Set<string>();
+  for (let n = 0; n < nodes.length; n += 1) {
+    const cons = listOf(nodes[n], 'constraints', 'constraint');
+    for (let i = 0; i < cons.length; i += 1) {
+      if (attr(cons[i], 'field') === 'selections' && attr(cons[i], 'type') === 'max') {
+        const id = attr(cons[i], 'id');
+        if (id !== undefined) maxConstraintIds.add(id);
+      }
+    }
+  }
+  if (maxConstraintIds.size === 0) return [];
+  const siblingIds: string[] = [];
+  for (let n = 0; n < nodes.length; n += 1) {
+    const mods = gatherModifiers(nodes[n]);
+    for (let m = 0; m < mods.length; m += 1) {
+      const mod = mods[m];
+      if (attr(mod, 'type') !== 'decrement') continue;
+      if (toNumber(attr(mod, 'value')) !== 1) continue;
+      const field = attr(mod, 'field');
+      if (field === undefined || !maxConstraintIds.has(field)) continue;
+      if (listOf(mod, 'conditions', 'condition').length > 0 || isNode(mod.conditionGroups)) continue;
+      const repeats = listOf(mod, 'repeats', 'repeat');
+      if (repeats.length === 0) continue;
+      let allStep1 = true;
+      const ids: string[] = [];
+      for (let r = 0; r < repeats.length; r += 1) {
+        if (
+          attr(repeats[r], 'field') !== 'selections' ||
+          toNumber(attr(repeats[r], 'value')) !== 1 ||
+          toNumber(attr(repeats[r], 'repeats')) !== 1
+        ) {
+          allStep1 = false;
+          break;
+        }
+        const cid = attr(repeats[r], 'childId');
+        if (cid !== undefined) ids.push(cid);
+      }
+      if (allStep1) ids.forEach((id) => siblingIds.push(id));
+    }
+  }
+  return siblingIds;
+};
+
+/**
+ * Evaluates bottom-up bounds for a `[1..1]` branch subtree, applying any repeat-decrement
+ * trade-offs when the branch upgrade itself has no explicit max constraint.
+ */
+const computeDraftBranchBounds = (
+  children: ReadonlyArray<DraftSquadNode>,
+  entries: ReadonlyArray<RawModelEntry>,
+  upgradeNode: XmlNode
+): { min: number; max: number } => {
+  const evalNode = (node: DraftSquadNode): { min: number; max: number } => {
+    if (node.kind === 'model') return { min: node.min, max: node.max };
+    if (node.kind === 'choice') {
+      let cMin = Infinity;
+      let cMax = 0;
+      for (let i = 0; i < node.branches.length; i += 1) {
+        cMin = Math.min(cMin, node.branches[i].min);
+        cMax = Math.max(cMax, node.branches[i].max);
+      }
+      return { min: cMin === Infinity ? 0 : cMin, max: cMax };
+    }
+    let sMin = 0;
+    let sMax = 0;
+    for (let i = 0; i < node.children.length; i += 1) {
+      const cb = evalNode(node.children[i]);
+      sMin += cb.min;
+      sMax += cb.max;
+    }
+    const gMin = node.bounds.min !== undefined ? Math.max(node.bounds.min, sMin) : sMin;
+    const gMax = Math.max(gMin, node.bounds.max !== undefined ? Math.min(node.bounds.max, sMax) : sMax);
+    return { min: gMin, max: gMax };
+  };
+
+  let sumMin = 0;
+  let sumMax = 0;
+  const directModels: DraftSquadNode[] = [];
+  for (let i = 0; i < children.length; i += 1) {
+    const b = evalNode(children[i]);
+    sumMin += b.min;
+    sumMax += b.max;
+    if (children[i].kind === 'model') directModels.push(children[i]);
+  }
+
+  // If the branch upgrade has no explicit selection cap and contains direct models with
+  // unconditional 1-for-1 repeat-decrement modifiers referencing sibling models in this branch
+  // (e.g. Wolf Scouts' Wolf Scout [9..9] decrementing for special scouts), cap their combined
+  // max at max(model.max, sum(sibling.max)).
+  const upgradeBounds = normalizeBounds(selectionBounds(upgradeNode));
+  if (upgradeBounds.max === undefined && directModels.length > 1) {
+    const consumed = new Set<DraftSquadNode>();
+    for (let i = 0; i < directModels.length; i += 1) {
+      const m = directModels[i];
+      if (m.kind !== 'model' || consumed.has(m)) continue;
+      const entry = entries[m.entryIndex];
+      const decIds = repeatDecrementSiblingIds(entry);
+      if (decIds.length === 0) continue;
+      const matchedSiblings: DraftSquadNode[] = [];
+      for (let j = 0; j < directModels.length; j += 1) {
+        if (i === j) continue;
+        const sib = directModels[j];
+        if (sib.kind !== 'model' || consumed.has(sib)) continue;
+        if (sib.sourceIds.some((id) => decIds.indexOf(id) !== -1)) {
+          matchedSiblings.push(sib);
+        }
+      }
+      if (matchedSiblings.length > 0) {
+        let sibSumMax = 0;
+        for (let s = 0; s < matchedSiblings.length; s += 1) {
+          const sn = matchedSiblings[s];
+          if (sn.kind === 'model') sibSumMax += sn.max;
+          consumed.add(sn);
+        }
+        const combinedCap = Math.max(m.max, sibSumMax);
+        const naiveSum = m.max + sibSumMax;
+        if (combinedCap < naiveSum) {
+          sumMax -= naiveSum - combinedCap;
+        }
+        consumed.add(m);
+      }
+    }
+  }
+
+  const min = upgradeBounds.min !== undefined ? Math.max(upgradeBounds.min, sumMin) : sumMin;
+  const max = Math.max(min, upgradeBounds.max !== undefined ? Math.min(upgradeBounds.max, sumMax) : sumMax);
+  return { min, max };
+};
+
+const readBranchBoundModifiers = (
+  groupNode: XmlNode,
+  knownBranchIds: ReadonlySet<string>
+): BranchBoundModifier[] => {
+  if (knownBranchIds.size === 0) return [];
+  const constraintField = new Map<string, 'min' | 'max'>();
+  const cons = listOf(groupNode, 'constraints', 'constraint');
+  for (let i = 0; i < cons.length; i += 1) {
+    if (attr(cons[i], 'field') !== 'selections') continue;
+    const id = attr(cons[i], 'id');
+    const t = attr(cons[i], 'type');
+    if (id !== undefined && (t === 'min' || t === 'max')) constraintField.set(id, t);
+  }
+  if (constraintField.size === 0) return [];
+
+  const out: BranchBoundModifier[] = [];
+  const mods = gatherModifiers(groupNode);
+  for (let i = 0; i < mods.length; i += 1) {
+    const mod = mods[i];
+    const targetFieldId = attr(mod, 'field');
+    const field = targetFieldId === undefined ? undefined : constraintField.get(targetFieldId);
+    if (field === undefined) continue;
+    const op = attr(mod, 'type');
+    if (op !== 'set' && op !== 'increment' && op !== 'decrement') continue;
+    const value = toNumber(attr(mod, 'value'));
+    if (value === undefined) continue;
+    if (isNode(mod.repeats)) continue;
+
+    // Extract single condition or single conditionGroup whose every condition tests a known branch upgrade id.
+    let mode: 'all' | 'any' = 'all';
+    let conds = listOf(mod, 'conditions', 'condition');
+    const cGroups = listOf(mod, 'conditionGroups', 'conditionGroup');
+    if (conds.length === 0 && cGroups.length === 1) {
+      mode = attr(cGroups[0], 'type') === 'or' ? 'any' : 'all';
+      conds = listOf(cGroups[0], 'conditions', 'condition');
+      if (listOf(cGroups[0], 'conditionGroups', 'conditionGroup').length > 0) continue;
+    } else if (cGroups.length > 0) {
+      continue;
+    }
+    if (conds.length === 0) continue;
+
+    const branchIds: string[] = [];
+    let allValid = true;
+    for (let c = 0; c < conds.length; c += 1) {
+      const cond = conds[c];
+      if (attr(cond, 'field') !== 'selections') {
+        allValid = false;
+        break;
+      }
+      const cType = attr(cond, 'type');
+      const cVal = toNumber(attr(cond, 'value'));
+      const childId = attr(cond, 'childId');
+      const checksSelected =
+        (cType === 'equalTo' && cVal === 1) ||
+        (cType === 'atLeast' && cVal === 1) ||
+        (cType === 'greaterThan' && cVal === 0);
+      if (!checksSelected || childId === undefined || !knownBranchIds.has(childId)) {
+        allValid = false;
+        break;
+      }
+      branchIds.push(childId);
+    }
+    if (allValid && branchIds.length > 0) {
+      out.push({ field, op, value, mode, branchIds });
+    }
+  }
+  return out;
+};
+
+/**
+ * Reads `equalTo k` decrement/set modifiers on a group's `max` constraint referencing external
+ * sibling models (e.g. Grot Tanks [Legends]: `Grot Tanks [4..8]` decrements max by 1 when
+ * `Grot Tank w/ additional weapon = 1` and by 2 when `= 2`, keeping combined total <= 8).
+ */
+const readSiblingCap = (
+  groupNode: XmlNode,
+  groupBounds: Bounds,
+  allEntries: ReadonlyArray<RawModelEntry>,
+  ownEntryIndices: ReadonlySet<number>
+): SiblingCapConstraint | undefined => {
+  if (groupBounds.max === undefined) return undefined;
+  const baseMax = groupBounds.max;
+  const maxConstraintIds = new Set<string>();
+  const cons = listOf(groupNode, 'constraints', 'constraint');
+  for (let i = 0; i < cons.length; i += 1) {
+    if (attr(cons[i], 'field') === 'selections' && attr(cons[i], 'type') === 'max') {
+      const id = attr(cons[i], 'id');
+      if (id !== undefined) maxConstraintIds.add(id);
+    }
+  }
+  if (maxConstraintIds.size === 0) return undefined;
+
+  const mods = gatherModifiers(groupNode);
+  const byTarget = new Map<string, Map<number, number>>();
+  for (let i = 0; i < mods.length; i += 1) {
+    const mod = mods[i];
+    const field = attr(mod, 'field');
+    if (field === undefined || !maxConstraintIds.has(field)) continue;
+    const op = attr(mod, 'type');
+    if (op !== 'decrement' && op !== 'set') continue;
+    const value = toNumber(attr(mod, 'value'));
+    if (value === undefined) continue;
+    if (isNode(mod.repeats) || isNode(mod.conditionGroups)) continue;
+    const conds = listOf(mod, 'conditions', 'condition');
+    if (conds.length !== 1) continue;
+    const cond = conds[0];
+    if (attr(cond, 'field') !== 'selections' || attr(cond, 'type') !== 'equalTo') continue;
+    const k = toNumber(attr(cond, 'value'));
+    const childId = attr(cond, 'childId');
+    if (k === undefined || k < 1 || childId === undefined) continue;
+    const effectiveMax = op === 'decrement' ? baseMax - value : value;
+    let map = byTarget.get(childId);
+    if (map === undefined) {
+      map = new Map<number, number>();
+      byTarget.set(childId, map);
+    }
+    const prev = map.get(k);
+    map.set(k, prev === undefined ? effectiveMax : Math.min(prev, effectiveMax));
+  }
+
+  for (const [childId, kMap] of Array.from(byTarget.entries())) {
+    const idx = allEntries.findIndex(
+      (e, i) => !ownEntryIndices.has(i) && entrySourceIds(e.node, e.linkNode).indexOf(childId) !== -1
+    );
+    if (idx === -1) continue;
+    const sibBounds = modelGroupBounds(allEntries[idx], allEntries.length);
+    if (sibBounds.max < 1) continue;
+    let coversAll = true;
+    for (let k = 1; k <= sibBounds.max; k += 1) {
+      const effMax = kMap.get(k);
+      if (effMax === undefined || effMax + k > baseMax) {
+        coversAll = false;
+        break;
+      }
+    }
+    if (coversAll) {
+      return { cap: baseMax, siblingEntryIndices: [idx] };
+    }
+  }
+  return undefined;
+};
+
+/**
+ * Collects model entries, `[1..1]` composition wrapper branches, branch-id min totals, and the
+ * hierarchical squad tree for one datasheet. Pure, side-effect-free.
+ */
+export const collectSquadLayout = (
   index: SourceIndex,
   datasheet: XmlNode,
   diagnostics: RunDiagnostics
-): RawModelEntry[] => {
-  const items: WalkItem[] = [];
-  const seen = new Set<string>();
+): SquadLayout => {
+  const topItems: WalkItem[] = [];
+  const branchItemsMap = new Map<string, WalkItem[]>();
+  const topSeen = new Set<string>();
 
   const ownProfile = profilesOf(datasheet, UNIT_PROFILE, index)[0];
   const datasheetType = attr(datasheet, 'type');
@@ -239,6 +713,15 @@ export const collectModelEntries = (
     return stats === undefined ? undefined : { stats, profile };
   };
 
+  interface WalkTarget {
+    kind: 'top' | 'branch';
+    branchKey?: string;
+    items: WalkItem[];
+    seen: Set<string>;
+  }
+
+  let branchCounter = 0;
+
   const descend = (
     node: XmlNode,
     depth: number,
@@ -246,50 +729,130 @@ export const collectModelEntries = (
     wrapperBounds: Bounds,
     inherited: StatSource | undefined,
     wrapperPath: string[],
-    wrapperBoundsPath: Bounds[]
-  ): void => {
-    if (depth > 4) return;
+    wrapperBoundsPath: Bounds[],
+    insideOptionalUpgrade: boolean,
+    target: WalkTarget
+  ): TempNode[] => {
+    if (depth > 6) return [];
     const name = attr(node, 'name');
-    if (name !== undefined && META_SUBTREES.indexOf(name) !== -1) return;
+    if (name !== undefined && META_SUBTREES.indexOf(name) !== -1) return [];
 
+    const outNodes: TempNode[] = [];
     const children = listOf(node, 'selectionEntries', 'selectionEntry');
     const groups = listOf(node, 'selectionEntryGroups', 'selectionEntryGroup');
     const links = listOf(node, 'entryLinks', 'entryLink');
 
     for (let i = 0; i < children.length; i += 1) {
-      consider(children[i], depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath, wrapperBoundsPath);
+      const childNodes = consider(
+        children[i],
+        depth + 1,
+        wrapperId,
+        wrapperBounds,
+        inherited,
+        wrapperPath,
+        wrapperBoundsPath,
+        insideOptionalUpgrade,
+        target
+      );
+      for (let c = 0; c < childNodes.length; c += 1) outNodes.push(childNodes[c]);
     }
     for (let i = 0; i < links.length; i += 1) {
       const linkName = attr(links[i], 'name');
       if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
-      const target = resolve(index, attr(links[i], 'targetId'));
-      if (target === undefined) {
+      const resolvedTarget = resolve(index, attr(links[i], 'targetId'));
+      if (resolvedTarget === undefined) {
         diagnostics.unresolvedEntryLinks += 1;
         continue;
       }
-      if (attr(target, 'type') !== 'model') continue;
+      if (attr(resolvedTarget, 'type') !== 'model') continue;
       // Constraints declared on the link override the shared entry's own.
-      const merged: XmlNode = { ...target };
+      const merged: XmlNode = { ...resolvedTarget };
       if (isNode(links[i].constraints)) merged.constraints = links[i].constraints;
-      consider(merged, depth + 1, wrapperId, wrapperBounds, inherited, wrapperPath, wrapperBoundsPath, links[i]);
+      const childNodes = consider(
+        merged,
+        depth + 1,
+        wrapperId,
+        wrapperBounds,
+        inherited,
+        wrapperPath,
+        wrapperBoundsPath,
+        insideOptionalUpgrade,
+        target,
+        links[i]
+      );
+      for (let c = 0; c < childNodes.length; c += 1) outNodes.push(childNodes[c]);
     }
     for (let i = 0; i < groups.length; i += 1) {
       const groupName = attr(groups[i], 'name');
       if (groupName !== undefined && META_SUBTREES.indexOf(groupName) !== -1) continue;
-      // Several datasheets hang the shared statline on the wrapping group rather
-      // than on each model entry (e.g. Space Wolves Wulfen); inherit it downward.
       const groupStats = ownStats(groups[i]);
       const groupBounds = selectionBounds(groups[i]);
-      descend(
-        groups[i],
-        depth + 1,
-        attr(groups[i], 'id') || '',
-        groupBounds,
-        groupStats === undefined ? inherited : groupStats,
-        wrapperPath.concat(attr(groups[i], 'id') || ''),
-        wrapperBoundsPath.concat([groupBounds])
-      );
+      const groupId = attr(groups[i], 'id') || '';
+      const nextInherited = groupStats === undefined ? inherited : groupStats;
+      const defaultChildId = attr(groups[i], 'defaultSelectionEntryId');
+
+      if (isSingleSelectionUpgradeWrapper(index, groups[i], groupBounds)) {
+        const upgradeChildren = listOf(groups[i], 'selectionEntries', 'selectionEntry');
+        const tempBranches: TempBranch[] = [];
+        for (let b = 0; b < upgradeChildren.length; b += 1) {
+          const branchUpgrade = upgradeChildren[b];
+          const upgradeId = attr(branchUpgrade, 'id') || '';
+          const branchKey = 'b' + String(branchCounter++);
+          const branchItems: WalkItem[] = [];
+          branchItemsMap.set(branchKey, branchItems);
+          const branchTarget: WalkTarget = {
+            kind: 'branch',
+            branchKey,
+            items: branchItems,
+            seen: new Set<string>(),
+          };
+          const branchInherited = ownStats(branchUpgrade) ?? nextInherited;
+          // Push `{}` in wrapperBoundsPath for the [1..1] choice group itself so
+          // `inheritedMaxFromWrappers` does not misread its 1-branch selection cap as a 1-model cap.
+          const branchChildren = descend(
+            branchUpgrade,
+            depth + 2,
+            groupId,
+            {},
+            branchInherited,
+            wrapperPath.concat(groupId),
+            wrapperBoundsPath.concat([{}]),
+            false,
+            branchTarget
+          );
+          tempBranches.push({ upgradeId, upgradeNode: branchUpgrade, children: branchChildren });
+        }
+        const choiceNode: TempNode = {
+          kind: 'choice',
+          id: groupId,
+          branches: tempBranches,
+        };
+        if (defaultChildId !== undefined) choiceNode.defaultBranchId = defaultChildId;
+        outNodes.push(choiceNode);
+      } else {
+        const childNodes = descend(
+          groups[i],
+          depth + 1,
+          groupId,
+          groupBounds,
+          nextInherited,
+          wrapperPath.concat(groupId),
+          wrapperBoundsPath.concat([groupBounds]),
+          insideOptionalUpgrade,
+          target
+        );
+        const groupTemp: TempNode = {
+          kind: 'group',
+          id: groupId,
+          groupNode: groups[i],
+          bounds: normalizeBounds(groupBounds),
+          children: childNodes,
+        };
+        if (defaultChildId !== undefined) groupTemp.defaultChildId = defaultChildId;
+        outNodes.push(groupTemp);
+      }
     }
+    return outNodes;
   };
 
   const consider = (
@@ -300,21 +863,44 @@ export const collectModelEntries = (
     inherited: StatSource | undefined,
     wrapperPath: string[],
     wrapperBoundsPath: Bounds[],
+    insideOptionalUpgrade: boolean,
+    target: WalkTarget,
     linkNode?: XmlNode
-  ): void => {
+  ): TempNode[] => {
     if (attr(node, 'type') !== 'model') {
-      descend(node, depth, wrapperId, wrapperBounds, inherited, wrapperPath, wrapperBoundsPath);
-      return;
+      let nextOptional = insideOptionalUpgrade;
+      if (attr(node, 'type') === 'upgrade') {
+        const upgBounds = normalizeBounds(selectionBounds(node));
+        if (upgBounds.min === undefined || upgBounds.min === 0) {
+          nextOptional = true;
+        }
+      }
+      const nextInherited = ownStats(node) ?? inherited;
+      return descend(
+        node,
+        depth,
+        wrapperId,
+        wrapperBounds,
+        nextInherited,
+        wrapperPath,
+        wrapperBoundsPath,
+        nextOptional,
+        target
+      );
     }
     const id = attr(node, 'id');
     if (id !== undefined) {
-      if (seen.has(id)) return;
-      seen.add(id);
+      if (target.seen.has(id)) return [];
+      target.seen.add(id);
     }
     const declared = ownStats(node);
     const source = declared === undefined ? inherited : declared;
     const bounds = modelEntryBounds(node, datasheetId, wrapperPath);
+    if (insideOptionalUpgrade) {
+      bounds.min = 0;
+    }
     const ownCost = ptsCostOf(node);
+    const itemIndex = target.items.length;
     if (source === undefined) {
       const candidate: UnresolvedModelCandidate = {
         node,
@@ -326,28 +912,35 @@ export const collectModelEntries = (
         ownCost,
       };
       if (linkNode !== undefined) candidate.linkNode = linkNode;
-      items.push({ resolved: false, candidate });
-      return;
+      target.items.push({ resolved: false, candidate });
+    } else {
+      const entry: RawModelEntry = {
+        node,
+        stats: source.stats,
+        profile: source.profile,
+        bounds,
+        wrapperId,
+        wrapperPath,
+        wrapperBounds,
+        wrapperBoundsPath,
+        ownCost,
+      };
+      if (linkNode !== undefined) entry.linkNode = linkNode;
+      target.items.push({ resolved: true, entry });
     }
-    const entry: RawModelEntry = {
-      node,
-      stats: source.stats,
-      profile: source.profile,
-      bounds,
-      wrapperId,
-      wrapperPath,
-      wrapperBounds,
-      wrapperBoundsPath,
-      ownCost,
-    };
-    if (linkNode !== undefined) entry.linkNode = linkNode;
-    items.push({ resolved: true, entry });
+    const ref: DraftItemRef =
+      target.kind === 'top'
+        ? { kind: 'top', itemIndex }
+        : { kind: 'branch', branchKey: target.branchKey, itemIndex };
+    return [{ kind: 'model', itemRef: ref, sourceIds: entrySourceIds(node, linkNode) }];
   };
 
+  const rootNodes: TempNode[] = [];
   if (datasheetType === 'model' && ownProfile !== undefined) {
     const stats = statsFromProfile(ownProfile);
     if (stats !== undefined) {
-      items.push({
+      const idx = topItems.length;
+      topItems.push({
         resolved: true,
         entry: {
           node: datasheet,
@@ -361,10 +954,12 @@ export const collectModelEntries = (
           ownCost: 0,
         },
       });
+      rootNodes.push({ kind: 'model', itemRef: { kind: 'top', itemIndex: idx }, sourceIds: entrySourceIds(datasheet) });
     }
   }
   const ownStatsOfDatasheet = ownProfile === undefined ? undefined : statsFromProfile(ownProfile);
-  descend(
+  const topTarget: WalkTarget = { kind: 'top', items: topItems, seen: topSeen };
+  const walkedRoot = descend(
     datasheet,
     0,
     '',
@@ -373,10 +968,13 @@ export const collectModelEntries = (
       ? undefined
       : { stats: ownStatsOfDatasheet, profile: ownProfile },
     [],
-    []
+    [],
+    false,
+    topTarget
   );
+  for (let i = 0; i < walkedRoot.length; i += 1) rootNodes.push(walkedRoot[i]);
 
-  // Collect distinct Unit StatSources on the datasheet for resolving missing profiles.
+  // Collect distinct Unit StatSources across the datasheet AND all branches for resolving missing profiles.
   const distinctSources: StatSource[] = [];
   const seenSigs = new Set<string>();
   const addSource = (s: StatSource): void => {
@@ -389,21 +987,22 @@ export const collectModelEntries = (
   if (ownProfile !== undefined && ownStatsOfDatasheet !== undefined) {
     addSource({ stats: ownStatsOfDatasheet, profile: ownProfile });
   }
-  for (let i = 0; i < items.length; i += 1) {
-    const item = items[i];
-    if (item.resolved) addSource({ stats: item.entry.stats, profile: item.entry.profile });
-  }
+  const collectResolvedSources = (items: ReadonlyArray<WalkItem>): void => {
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (item.resolved) addSource({ stats: item.entry.stats, profile: item.entry.profile });
+    }
+  };
+  collectResolvedSources(topItems);
+  branchItemsMap.forEach((items) => collectResolvedSources(items));
 
-  const entries: RawModelEntry[] = [];
-  for (let i = 0; i < items.length; i += 1) {
-    const item = items[i];
-    if (item.resolved) {
-      entries.push(item.entry);
-    } else {
+  const resolveItems = (items: ReadonlyArray<WalkItem>): (RawModelEntry | undefined)[] =>
+    items.map((item) => {
+      if (item.resolved) return item.entry;
       const c = item.candidate;
       const entryName = attr(c.node, 'name') ?? '';
       const matched = matchFallbackSource(entryName, distinctSources);
-      if (matched === undefined) continue;
+      if (matched === undefined) return undefined;
       const entry: RawModelEntry = {
         node: c.node,
         stats: matched.stats,
@@ -416,12 +1015,162 @@ export const collectModelEntries = (
         ownCost: c.ownCost,
       };
       if (c.linkNode !== undefined) entry.linkNode = c.linkNode;
-      entries.push(entry);
-    }
-  }
+      return entry;
+    });
 
-  // A unit-typed datasheet with no nested model entries but its own Unit profile
-  // (e.g. most vehicles) is a single implicit model group.
+  const resolvedTop = resolveItems(topItems);
+  const resolvedBranches = new Map<string, (RawModelEntry | undefined)[]>();
+  branchItemsMap.forEach((items, key) => resolvedBranches.set(key, resolveItems(items)));
+
+  const hasTopModels = resolvedTop.some((e) => e !== undefined);
+
+  // Merge entries across branches of each [1..1] choice node and build the final entries + DraftSquadNode tree.
+  const entries: RawModelEntry[] = [];
+  const topIndexToFinal = new Map<number, number>();
+  const branchUpgradeMins = new Map<string, number>();
+  const knownBranchIds = new Set<string>();
+
+  const appendTopModels = (nodes: ReadonlyArray<TempNode>): void => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'model' && n.itemRef.kind === 'top') {
+        const entry = resolvedTop[n.itemRef.itemIndex];
+        if (entry !== undefined) {
+          topIndexToFinal.set(n.itemRef.itemIndex, entries.length);
+          entries.push(entry);
+        }
+      } else if (n.kind === 'group') {
+        appendTopModels(n.children);
+      } else if (n.kind === 'choice') {
+        // Defer choice merging until we know whether other models exist outside this choice.
+      }
+    }
+  };
+  appendTopModels(rootNodes);
+
+  // Map (choice TempNode) -> (branchKey|itemIndex -> final entries index) & merged entries
+  const branchRefToFinal = new Map<string, number>();
+  const choiceBranchSizes = new Map<TempNode, { min: number; max: number }[]>();
+
+  const processChoices = (nodes: ReadonlyArray<TempNode>): void => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'group') {
+        processChoices(n.children);
+        continue;
+      }
+      if (n.kind !== 'choice') continue;
+
+      // Collect per-branch resolved entries in branch traversal order.
+      interface BranchOcc {
+        branchIdx: number;
+        branchKey: string;
+        itemIndex: number;
+        entry: RawModelEntry;
+        branchMin: number;
+        branchMax: number;
+      }
+      const keyOrder: string[] = [];
+      const byKey = new Map<string, BranchOcc[]>();
+
+      const collectRefsInBranch = (bNodes: ReadonlyArray<TempNode>, out: DraftItemRef[]): void => {
+        for (let j = 0; j < bNodes.length; j += 1) {
+          const bn = bNodes[j];
+          if (bn.kind === 'model') out.push(bn.itemRef);
+          else if (bn.kind === 'group') collectRefsInBranch(bn.children, out);
+        }
+      };
+
+      for (let b = 0; b < n.branches.length; b += 1) {
+        const br = n.branches[b];
+        if (br.upgradeId !== '') knownBranchIds.add(br.upgradeId);
+        const refs: DraftItemRef[] = [];
+        collectRefsInBranch(br.children, refs);
+        const branchResolvedCount = refs.reduce((acc, r) => {
+          const list = r.branchKey !== undefined ? resolvedBranches.get(r.branchKey) : undefined;
+          return acc + (list !== undefined && list[r.itemIndex] !== undefined ? 1 : 0);
+        }, 0);
+        const occCount = new Map<string, number>();
+        for (let r = 0; r < refs.length; r += 1) {
+          const ref = refs[r];
+          if (ref.branchKey === undefined) continue;
+          const list = resolvedBranches.get(ref.branchKey);
+          const entry = list === undefined ? undefined : list[ref.itemIndex];
+          if (entry === undefined) continue;
+          const modelName = attr(entry.node, 'name') ?? '';
+          const rawKey =
+            entry.linkNode !== undefined
+              ? 'link:' + (attr(entry.linkNode, 'targetId') ?? attr(entry.node, 'id') ?? slug(modelName))
+              : 'inline:' + slug(modelName) + '|' + statSourceSignatureOfEntry(entry);
+          const occ = occCount.get(rawKey) ?? 0;
+          occCount.set(rawKey, occ + 1);
+          const canonicalKey = rawKey + '#' + String(occ);
+
+          // Within this branch, unconstrained min is 0 if other models exist in the branch or unit.
+          const effectiveGroupCount = branchResolvedCount + (hasTopModels ? 1 : 0);
+          const bBounds = modelGroupBounds(entry, effectiveGroupCount);
+          let arr = byKey.get(canonicalKey);
+          if (arr === undefined) {
+            arr = [];
+            byKey.set(canonicalKey, arr);
+            keyOrder.push(canonicalKey);
+          }
+          arr.push({
+            branchIdx: b,
+            branchKey: ref.branchKey,
+            itemIndex: ref.itemIndex,
+            entry,
+            branchMin: bBounds.min,
+            branchMax: bBounds.max,
+          });
+        }
+      }
+
+      // Create one merged RawModelEntry per canonicalKey.
+      for (let k = 0; k < keyOrder.length; k += 1) {
+        const occs = byKey.get(keyOrder[k]) as BranchOcc[];
+        const canonical = occs[0].entry;
+        const presentInAll = occs.length === n.branches.length;
+        let mergedMin = presentInAll ? Infinity : 0;
+        let mergedMax = 0;
+        const unionWrapperPath: string[] = [];
+        const unionWrapperBoundsPath: Bounds[] = [];
+        for (let o = 0; o < occs.length; o += 1) {
+          if (presentInAll) mergedMin = Math.min(mergedMin, occs[o].branchMin);
+          mergedMax = Math.max(mergedMax, occs[o].branchMax);
+          for (let w = 0; w < occs[o].entry.wrapperPath.length; w += 1) {
+            const wid = occs[o].entry.wrapperPath[w];
+            if (unionWrapperPath.indexOf(wid) === -1) {
+              unionWrapperPath.push(wid);
+              unionWrapperBoundsPath.push(occs[o].entry.wrapperBoundsPath[w] ?? {});
+            }
+          }
+        }
+        if (mergedMin === Infinity) mergedMin = 0;
+        mergedMax = Math.max(mergedMin, mergedMax);
+        const mergedEntry: RawModelEntry = {
+          node: canonical.node,
+          stats: canonical.stats,
+          profile: canonical.profile,
+          bounds: { min: mergedMin, max: mergedMax },
+          wrapperId: canonical.wrapperId,
+          wrapperPath: unionWrapperPath,
+          wrapperBounds: canonical.wrapperBounds,
+          wrapperBoundsPath: unionWrapperBoundsPath,
+          ownCost: canonical.ownCost,
+        };
+        if (canonical.linkNode !== undefined) mergedEntry.linkNode = canonical.linkNode;
+        const finalIdx = entries.length;
+        entries.push(mergedEntry);
+        for (let o = 0; o < occs.length; o += 1) {
+          branchRefToFinal.set(occs[o].branchKey + '|' + String(occs[o].itemIndex), finalIdx);
+        }
+      }
+    }
+  };
+  processChoices(rootNodes);
+
+  // Fallback implicit single-model unit when no nested model entries resolved (e.g. vehicles).
   if (entries.length === 0 && ownProfile !== undefined) {
     const stats = statsFromProfile(ownProfile);
     if (stats !== undefined) {
@@ -436,9 +1185,459 @@ export const collectModelEntries = (
         wrapperBoundsPath: [],
         ownCost: 0,
       });
+      return {
+        entries,
+        branchUpgradeMins,
+        branchCandidateTotals: [],
+        draftTree: [
+          {
+            kind: 'model',
+            entryIndex: 0,
+            min: 1,
+            max: 1,
+            sourceIds: entrySourceIds(datasheet),
+          },
+        ],
+      };
     }
   }
-  return entries;
+
+  // Convert TempNode tree into DraftSquadNode tree with final entry indices & branch bounds.
+  const collectSubtreeEntryIndices = (nodes: ReadonlyArray<TempNode>, out: Set<number>): void => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'model' && n.itemRef.kind === 'top') {
+        const idx = topIndexToFinal.get(n.itemRef.itemIndex);
+        if (idx !== undefined) out.add(idx);
+      } else if (n.kind === 'group') {
+        collectSubtreeEntryIndices(n.children, out);
+      }
+    }
+  };
+
+  const buildDraftNodes = (
+    nodes: ReadonlyArray<TempNode>,
+    branchResolvedCount?: number
+  ): DraftSquadNode[] => {
+    const out: DraftSquadNode[] = [];
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'model') {
+        if (n.itemRef.kind === 'top') {
+          const finalIdx = topIndexToFinal.get(n.itemRef.itemIndex);
+          if (finalIdx === undefined) continue;
+          const b = modelGroupBounds(entries[finalIdx], entries.length);
+          out.push({
+            kind: 'model',
+            entryIndex: finalIdx,
+            min: b.min,
+            max: b.max,
+            sourceIds: n.sourceIds,
+          });
+        } else if (n.itemRef.branchKey !== undefined) {
+          const finalIdx = branchRefToFinal.get(n.itemRef.branchKey + '|' + String(n.itemRef.itemIndex));
+          const list = resolvedBranches.get(n.itemRef.branchKey);
+          const rawEntry = list === undefined ? undefined : list[n.itemRef.itemIndex];
+          if (finalIdx === undefined || rawEntry === undefined) continue;
+          const effectiveCount = (branchResolvedCount ?? 1) + (hasTopModels ? 1 : 0);
+          const b = modelGroupBounds(rawEntry, effectiveCount);
+          out.push({
+            kind: 'model',
+            entryIndex: finalIdx,
+            min: b.min,
+            max: b.max,
+            sourceIds: n.sourceIds,
+          });
+        }
+      } else if (n.kind === 'group') {
+        const children = buildDraftNodes(n.children, branchResolvedCount);
+        if (children.length === 0) continue;
+        const ownIndices = new Set<number>();
+        collectSubtreeEntryIndices(n.children, ownIndices);
+        const siblingCap = readSiblingCap(n.groupNode, n.bounds, entries, ownIndices);
+        const groupDraft: DraftSquadNode = {
+          kind: 'group',
+          id: n.id,
+          bounds: n.bounds,
+          sourceIds: [n.id],
+          branchModifiers: readBranchBoundModifiers(n.groupNode, knownBranchIds),
+          children,
+        };
+        if (n.defaultChildId !== undefined) groupDraft.defaultChildId = n.defaultChildId;
+        if (siblingCap !== undefined) groupDraft.siblingCap = siblingCap;
+        out.push(groupDraft);
+      } else if (n.kind === 'choice') {
+        const draftBranches: DraftSquadBranch[] = [];
+        for (let b = 0; b < n.branches.length; b += 1) {
+          const br = n.branches[b];
+          const bKey = 'b' + String(b); // not needed: count directly from br.children
+          void bKey;
+          const countResolved = (bNodes: ReadonlyArray<TempNode>): number => {
+            let total = 0;
+            for (let j = 0; j < bNodes.length; j += 1) {
+              const bn = bNodes[j];
+              if (bn.kind === 'model' && bn.itemRef.branchKey !== undefined) {
+                const list = resolvedBranches.get(bn.itemRef.branchKey);
+                if (list !== undefined && list[bn.itemRef.itemIndex] !== undefined) total += 1;
+              } else if (bn.kind === 'group') {
+                total += countResolved(bn.children);
+              }
+            }
+            return total;
+          };
+          const bCount = countResolved(br.children);
+          const bChildren = buildDraftNodes(br.children, bCount);
+          const bBounds = computeDraftBranchBounds(bChildren, entries, br.upgradeNode);
+          if (br.upgradeId !== '') {
+            branchUpgradeMins.set(br.upgradeId, bBounds.min);
+          }
+          draftBranches.push({
+            upgradeId: br.upgradeId,
+            children: bChildren,
+            min: bBounds.min,
+            max: bBounds.max,
+          });
+        }
+        choiceBranchSizes.set(n, draftBranches.map((b) => ({ min: b.min, max: b.max })));
+        const choiceDraft: DraftSquadNode = {
+          kind: 'choice',
+          id: n.id,
+          sourceIds: [n.id],
+          branches: draftBranches,
+        };
+        if (n.defaultBranchId !== undefined) choiceDraft.defaultBranchId = n.defaultBranchId;
+        out.push(choiceDraft);
+      }
+    }
+    return out;
+  };
+
+  const draftTree = buildDraftNodes(rootNodes);
+  const scenarios = enumerateScenariosFromDraft(draftTree);
+  const branchCandidateTotals: number[] = [];
+  if (knownBranchIds.size > 0) {
+    for (let s = 0; s < scenarios.length; s += 1) {
+      branchCandidateTotals.push(scenarios[s].min, scenarios[s].max);
+    }
+  }
+
+  return { entries, branchUpgradeMins, branchCandidateTotals, draftTree };
+};
+
+/**
+ * A model group is a nested `selectionEntry type="model"` that carries its own
+ * `Unit` profile plus its own min/max selection constraints. Single-model
+ * datasheets (characters) are themselves `type="model"` and yield one group.
+ */
+export const collectModelEntries = (
+  index: SourceIndex,
+  datasheet: XmlNode,
+  diagnostics: RunDiagnostics
+): RawModelEntry[] => collectSquadLayout(index, datasheet, diagnostics).entries;
+
+/* ------------------------------------------------------------------ */
+/* Squad tree binding & scenario evaluation                            */
+/* ------------------------------------------------------------------ */
+
+export const bindSquadTree = (
+  draftTree: ReadonlyArray<DraftSquadNode>,
+  entryIds: ReadonlyArray<string>,
+  modelBounds: Readonly<Record<string, { minQuantity: number; maxQuantity: number }>>
+): SquadTree => {
+  const bindNodes = (nodes: ReadonlyArray<DraftSquadNode>, insideBranch: boolean): SquadNode[] => {
+    const out: SquadNode[] = [];
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'model') {
+        const groupId = entryIds[n.entryIndex];
+        if (groupId === undefined) continue;
+        const mb = modelBounds[groupId];
+        // Outside a branch, keep exact ModelGroup bounds; inside a branch, keep branch-local bounds
+        // clamped to the ModelGroup's merged bounds.
+        const min = insideBranch && mb !== undefined ? Math.max(mb.minQuantity, n.min) : mb !== undefined ? mb.minQuantity : n.min;
+        const max = insideBranch && mb !== undefined ? Math.min(mb.maxQuantity, n.max) : mb !== undefined ? mb.maxQuantity : n.max;
+        out.push({
+          kind: 'model',
+          groupId,
+          min,
+          max: Math.max(min, max),
+          sourceIds: n.sourceIds,
+        });
+      } else if (n.kind === 'group') {
+        const boundGroup: SquadNode = {
+          kind: 'group',
+          id: n.id,
+          bounds: n.bounds,
+          sourceIds: n.sourceIds,
+          branchModifiers: n.branchModifiers,
+          children: bindNodes(n.children, insideBranch),
+        };
+        if (n.defaultChildId !== undefined) boundGroup.defaultChildId = n.defaultChildId;
+        if (n.siblingCap !== undefined) {
+          boundGroup.siblingCap = {
+            cap: n.siblingCap.cap,
+            siblingGroupIds: n.siblingCap.siblingEntryIndices
+              .map((idx) => entryIds[idx])
+              .filter((id): id is string => id !== undefined),
+          };
+        }
+        out.push(boundGroup);
+      } else {
+        out.push({
+          kind: 'choice',
+          id: n.id,
+          ...(n.defaultBranchId !== undefined ? { defaultBranchId: n.defaultBranchId } : {}),
+          sourceIds: n.sourceIds,
+          branches: n.branches.map((b) => ({
+            upgradeId: b.upgradeId,
+            children: bindNodes(b.children, true),
+            min: b.min,
+            max: b.max,
+          })),
+        });
+      }
+    }
+    return out;
+  };
+  return { children: bindNodes(draftTree, false) };
+};
+
+interface ResolvedNode {
+  kind: 'model' | 'group';
+  groupId?: string;
+  id?: string;
+  defaultChildId?: string;
+  sourceIds: string[];
+  min: number;
+  max: number;
+  siblingCap?: { cap: number; siblingGroupIds: string[] };
+  children: ResolvedNode[];
+}
+
+interface TreeScenario {
+  activeBranchIds: Set<string>;
+  isDefault: boolean;
+  branchGroupCount: number;
+  root: ResolvedNode;
+  min: number;
+  max: number;
+}
+
+const applyBranchModifiersToBounds = (
+  base: Bounds,
+  modifiers: ReadonlyArray<BranchBoundModifier>,
+  activeBranchIds: ReadonlySet<string>
+): Bounds => {
+  if (modifiers.length === 0) return base;
+  const next: Bounds = { ...base };
+  for (let i = 0; i < modifiers.length; i += 1) {
+    const m = modifiers[i];
+    const matches =
+      m.mode === 'any'
+        ? m.branchIds.some((id) => activeBranchIds.has(id))
+        : m.branchIds.every((id) => activeBranchIds.has(id));
+    if (!matches) continue;
+    const current = next[m.field];
+    if (m.op === 'set') next[m.field] = m.value;
+    else if (current !== undefined && m.op === 'increment') next[m.field] = current + m.value;
+    else if (current !== undefined && m.op === 'decrement') next[m.field] = Math.max(0, current - m.value);
+  }
+  return next;
+};
+
+const resolveScenarioNode = (
+  nodes: ReadonlyArray<SquadNode>,
+  branchChoiceByChoiceId: ReadonlyMap<string, SquadBranch>,
+  activeBranchIds: ReadonlySet<string>
+): ResolvedNode[] => {
+  const out: ResolvedNode[] = [];
+  for (let i = 0; i < nodes.length; i += 1) {
+    const n = nodes[i];
+    if (n.kind === 'model') {
+      out.push({
+        kind: 'model',
+        groupId: n.groupId,
+        sourceIds: n.sourceIds,
+        min: n.min,
+        max: n.max,
+        children: [],
+      });
+    } else if (n.kind === 'group') {
+      const children = resolveScenarioNode(n.children, branchChoiceByChoiceId, activeBranchIds);
+      let sumMin = 0;
+      let sumMax = 0;
+      for (let c = 0; c < children.length; c += 1) {
+        sumMin += children[c].min;
+        sumMax += children[c].max;
+      }
+      const effBounds = applyBranchModifiersToBounds(n.bounds, n.branchModifiers, activeBranchIds);
+      const min = effBounds.min !== undefined ? Math.max(effBounds.min, sumMin) : sumMin;
+      const max = Math.max(min, effBounds.max !== undefined ? Math.min(effBounds.max, sumMax) : sumMax);
+      const resolved: ResolvedNode = {
+        kind: 'group',
+        id: n.id,
+        sourceIds: n.sourceIds,
+        min,
+        max,
+        children,
+      };
+      if (n.defaultChildId !== undefined) resolved.defaultChildId = n.defaultChildId;
+      if (n.siblingCap !== undefined) resolved.siblingCap = n.siblingCap;
+      out.push(resolved);
+    } else {
+      const chosen = branchChoiceByChoiceId.get(n.id) ?? n.branches[0];
+      if (chosen === undefined) continue;
+      const children = resolveScenarioNode(chosen.children, branchChoiceByChoiceId, activeBranchIds);
+      let sumMin = 0;
+      let sumMax = 0;
+      for (let c = 0; c < children.length; c += 1) {
+        sumMin += children[c].min;
+        sumMax += children[c].max;
+      }
+      const min = Math.max(chosen.min, sumMin);
+      const max = Math.max(min, Math.min(chosen.max, sumMax));
+      out.push({
+        kind: 'group',
+        id: n.id,
+        sourceIds: n.sourceIds,
+        min,
+        max,
+        children,
+      });
+    }
+  }
+  return out;
+};
+
+const applySiblingCapsToRoot = (rootChildren: ReadonlyArray<ResolvedNode>): { min: number; max: number } => {
+  let sumMin = 0;
+  let sumMax = 0;
+  for (let i = 0; i < rootChildren.length; i += 1) {
+    sumMin += rootChildren[i].min;
+    sumMax += rootChildren[i].max;
+  }
+  for (let i = 0; i < rootChildren.length; i += 1) {
+    const sc = rootChildren[i].siblingCap;
+    if (sc === undefined) continue;
+    let sibMax = 0;
+    for (let j = 0; j < rootChildren.length; j += 1) {
+      if (i === j) continue;
+      const other = rootChildren[j];
+      if (other.kind === 'model' && other.groupId !== undefined && sc.siblingGroupIds.indexOf(other.groupId) !== -1) {
+        sibMax += other.max;
+      } else if (other.kind === 'group') {
+        const hasSib = other.children.some(
+          (c) => c.kind === 'model' && c.groupId !== undefined && sc.siblingGroupIds.indexOf(c.groupId) !== -1
+        );
+        if (hasSib) sibMax += other.max;
+      }
+    }
+    const naive = rootChildren[i].max + sibMax;
+    if (sc.cap < naive) {
+      sumMax -= naive - sc.cap;
+    }
+  }
+  const min = Math.max(1, sumMin);
+  const max = Math.max(min, sumMax);
+  return { min, max };
+};
+
+const collectChoicesInTree = (nodes: ReadonlyArray<SquadNode>): Extract<SquadNode, { kind: 'choice' }>[] => {
+  const out: Extract<SquadNode, { kind: 'choice' }>[] = [];
+  for (let i = 0; i < nodes.length; i += 1) {
+    const n = nodes[i];
+    if (n.kind === 'choice') out.push(n);
+    else if (n.kind === 'group') {
+      const inner = collectChoicesInTree(n.children);
+      for (let j = 0; j < inner.length; j += 1) out.push(inner[j]);
+    }
+  }
+  return out;
+};
+
+const enumerateScenarios = (tree: SquadTree): TreeScenario[] => {
+  const choices = collectChoicesInTree(tree.children);
+  if (choices.length === 0) {
+    const children = resolveScenarioNode(tree.children, new Map(), new Set());
+    const { min, max } = applySiblingCapsToRoot(children);
+    return [
+      {
+        activeBranchIds: new Set(),
+        isDefault: true,
+        branchGroupCount: 0,
+        root: { kind: 'group', sourceIds: [], min, max, children },
+        min,
+        max,
+      },
+    ];
+  }
+
+  const results: TreeScenario[] = [];
+  const chosen = new Map<string, SquadBranch>();
+  const activeIds = new Set<string>();
+
+  const step = (idx: number, allDefault: boolean, modelCountInBranches: number): void => {
+    if (idx >= choices.length) {
+      const children = resolveScenarioNode(tree.children, chosen, activeIds);
+      const { min, max } = applySiblingCapsToRoot(children);
+      results.push({
+        activeBranchIds: new Set(activeIds),
+        isDefault: allDefault,
+        branchGroupCount: modelCountInBranches,
+        root: { kind: 'group', sourceIds: [], min, max, children },
+        min,
+        max,
+      });
+      return;
+    }
+    const ch = choices[idx];
+    for (let b = 0; b < ch.branches.length; b += 1) {
+      const br = ch.branches[b];
+      chosen.set(ch.id, br);
+      if (br.upgradeId !== '') activeIds.add(br.upgradeId);
+      const isDef = ch.defaultBranchId !== undefined && br.upgradeId === ch.defaultBranchId;
+      step(idx + 1, allDefault && isDef, modelCountInBranches + br.children.length);
+      if (br.upgradeId !== '') activeIds.delete(br.upgradeId);
+    }
+  };
+  step(0, true, 0);
+  return results;
+};
+
+const enumerateScenariosFromDraft = (
+  draftNodes: ReadonlyArray<DraftSquadNode>
+): { min: number; max: number }[] => {
+  const placeholderIds: string[] = [];
+  const placeholderBounds: Record<string, { minQuantity: number; maxQuantity: number }> = {};
+  const walk = (nodes: ReadonlyArray<DraftSquadNode>): void => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'model') {
+        const id = 'm' + String(n.entryIndex);
+        placeholderIds[n.entryIndex] = id;
+        if (placeholderBounds[id] === undefined) {
+          placeholderBounds[id] = { minQuantity: n.min, maxQuantity: n.max };
+        } else {
+          placeholderBounds[id] = {
+            minQuantity: Math.min(placeholderBounds[id].minQuantity, n.min),
+            maxQuantity: Math.max(placeholderBounds[id].maxQuantity, n.max),
+          };
+        }
+      } else if (n.kind === 'group') {
+        walk(n.children);
+      } else {
+        for (let b = 0; b < n.branches.length; b += 1) walk(n.branches[b].children);
+      }
+    }
+  };
+  walk(draftNodes);
+  const tree = bindSquadTree(draftNodes, placeholderIds, placeholderBounds);
+  return enumerateScenarios(tree).map((s) => ({ min: s.min, max: s.max }));
+};
+
+export const isValidSquadTotal = (total: number, tree: SquadTree): boolean => {
+  const scenarios = enumerateScenarios(tree);
+  return scenarios.some((s) => total >= s.min && total <= s.max);
 };
 
 /* ------------------------------------------------------------------ */
@@ -463,13 +1662,16 @@ export const gatherModifiers = (node: XmlNode): XmlNode[] => {
 /**
  * Reads the datasheet's point cost modifiers. Only the simple shape
  * `<modifier type="set|increment|decrement" field="<ptsTypeId>">` gated by a single
- * `atLeast` / `greaterThan` `selections` condition is understood. Everything else
- * (repeat-driven per-model costs, multi-condition groups) is counted as unsupported.
+ * `atLeast` / `greaterThan` `selections` condition is understood. When `branchUpgradeMins`
+ * is provided, a single `atLeast 1` / `greaterThan 0` condition checking a `[1..1]`
+ * composition branch upgrade id translates its threshold to `branchMin_k`.
+ * Everything else (repeat-driven per-model costs, multi-condition groups) is counted as unsupported.
  */
 export const readCostModifiers = (
   datasheet: XmlNode,
   ptsTypeId: string,
-  diagnostics: RunDiagnostics
+  diagnostics: RunDiagnostics,
+  branchUpgradeMins?: ReadonlyMap<string, number>
 ): CostModifier[] => {
   const out: CostModifier[] = [];
   const modifiers = gatherModifiers(datasheet);
@@ -516,6 +1718,15 @@ export const readCostModifiers = (
       diagnostics.unsupportedCostModifiers += 1;
       continue;
     }
+    const childId = attr(condition, 'childId');
+    if (
+      branchUpgradeMins !== undefined &&
+      childId !== undefined &&
+      branchUpgradeMins.has(childId) &&
+      threshold === 1
+    ) {
+      threshold = branchUpgradeMins.get(childId) as number;
+    }
     out.push({ kind: kindRaw, value, threshold });
   }
   return out;
@@ -534,9 +1745,141 @@ export const costAtTotal = (base: number, modifiers: CostModifier[], total: numb
   return cost;
 };
 
-/** Spreads `total` models across groups: each at min, surplus to the biggest headroom. */
-export const compositionFor = (groups: ModelGroup[], total: number): Record<string, number> => {
+const resolvedNodeContainsDefault = (node: ResolvedNode, defaultId: string): boolean => {
+  if (node.sourceIds.indexOf(defaultId) !== -1) return true;
+  for (let i = 0; i < node.children.length; i += 1) {
+    if (resolvedNodeContainsDefault(node.children[i], defaultId)) return true;
+  }
+  return false;
+};
+
+const allocateResolvedNode = (
+  node: ResolvedNode,
+  target: number,
+  counts: Record<string, number>,
+  siblingCapUsed?: Map<number, number>
+): void => {
+  if (node.kind === 'model') {
+    if (node.groupId !== undefined) {
+      counts[node.groupId] = (counts[node.groupId] ?? 0) + target;
+    }
+    return;
+  }
+  const children = node.children;
+  if (children.length === 0) return;
+
+  const alloc = children.map((c) => c.min);
+  let assigned = alloc.reduce((acc, n) => acc + n, 0);
+  let remaining = target - assigned;
+
+  // Handle siblingCap constraints at root: compute how much each child can take without violating siblingCaps.
+  const effectiveMaxForChild = (idx: number): number => {
+    const child = children[idx];
+    let capMax = child.max;
+    if (child.siblingCap !== undefined) {
+      let sibTotal = 0;
+      for (let j = 0; j < children.length; j += 1) {
+        if (j === idx) continue;
+        const other = children[j];
+        const hasSib =
+          (other.kind === 'model' &&
+            other.groupId !== undefined &&
+            child.siblingCap.siblingGroupIds.indexOf(other.groupId) !== -1) ||
+          (other.kind === 'group' &&
+            other.children.some(
+              (c) =>
+                c.kind === 'model' &&
+                c.groupId !== undefined &&
+                child.siblingCap!.siblingGroupIds.indexOf(c.groupId) !== -1
+            ));
+        if (hasSib) sibTotal += alloc[j];
+      }
+      capMax = Math.min(capMax, Math.max(alloc[idx], child.siblingCap.cap - sibTotal));
+    }
+    // Also check if another sibling has a siblingCap referencing this child.
+    for (let j = 0; j < children.length; j += 1) {
+      if (j === idx) continue;
+      const sc = children[j].siblingCap;
+      if (sc === undefined) continue;
+      const isSib =
+        (child.kind === 'model' &&
+          child.groupId !== undefined &&
+          sc.siblingGroupIds.indexOf(child.groupId) !== -1) ||
+        (child.kind === 'group' &&
+          child.children.some(
+            (c) => c.kind === 'model' && c.groupId !== undefined && sc.siblingGroupIds.indexOf(c.groupId) !== -1
+          ));
+      if (isSib) {
+        capMax = Math.min(capMax, Math.max(alloc[idx], sc.cap - alloc[j]));
+      }
+    }
+    void siblingCapUsed;
+    return capMax;
+  };
+
+  if (remaining > 0) {
+    const order = children
+      .map((child, idx) => ({
+        idx,
+        isDefault: node.defaultChildId !== undefined && resolvedNodeContainsDefault(child, node.defaultChildId),
+        headroom: child.max - child.min,
+      }))
+      .sort((a, b) => {
+        if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
+        if (b.headroom !== a.headroom) return b.headroom - a.headroom;
+        return a.idx - b.idx;
+      });
+    for (let i = 0; i < order.length && remaining > 0; i += 1) {
+      const idx = order[i].idx;
+      const maxAllowed = effectiveMaxForChild(idx);
+      const headroom = Math.max(0, maxAllowed - alloc[idx]);
+      const take = Math.min(headroom, remaining);
+      alloc[idx] += take;
+      remaining -= take;
+    }
+  }
+
+  for (let i = 0; i < children.length; i += 1) {
+    allocateResolvedNode(children[i], alloc[i], counts);
+  }
+};
+
+/**
+ * Spreads `total` models across groups. When `tree` is provided, allocates hierarchically
+ * respecting every wrapper group's `[min, max]` and `[1..1]` branch bounds, prioritizing
+ * recorded default entries and then largest headroom. Without `tree`, falls back to flat
+ * greedy allocation.
+ */
+export const compositionFor = (
+  groups: ReadonlyArray<ModelGroup>,
+  total: number,
+  tree?: SquadTree
+): Record<string, number> => {
   const counts: Record<string, number> = {};
+  if (tree !== undefined) {
+    for (let i = 0; i < groups.length; i += 1) counts[groups[i].id] = 0;
+    const scenarios = enumerateScenarios(tree);
+    if (scenarios.length > 0) {
+      const fitting = scenarios.filter((s) => total >= s.min && total <= s.max);
+      let chosen: TreeScenario;
+      if (fitting.length > 0) {
+        chosen =
+          fitting.find((s) => s.isDefault) ??
+          fitting.slice().sort((a, b) => a.branchGroupCount - b.branchGroupCount)[0];
+      } else {
+        chosen = scenarios
+          .slice()
+          .sort((a, b) => {
+            const da = total < a.min ? a.min - total : total - a.max;
+            const db = total < b.min ? b.min - total : total - b.max;
+            return da - db;
+          })[0];
+      }
+      allocateResolvedNode(chosen.root, total, counts);
+      return counts;
+    }
+  }
+
   let assigned = 0;
   for (let i = 0; i < groups.length; i += 1) {
     counts[groups[i].id] = groups[i].minQuantity;
@@ -563,38 +1906,86 @@ export interface SquadBoundInput {
   maxQuantity: number;
   wrapperId: string;
   wrapperBounds: Bounds;
+  wrapperPath?: ReadonlyArray<string>;
+  wrapperBoundsPath?: ReadonlyArray<Bounds>;
 }
 
-export const computeSquadBounds = (
-  groups: ReadonlyArray<SquadBoundInput>
-): { totalMin: number; totalMax: number } => {
-  // Squad-size bounds come from the selectionEntryGroup that wraps each set of
-  // model entries ("bucket"); ungrouped model entries form their own bucket. The
-  // wrapper's own min/max is authoritative over the sum of its members'.
-  const buckets = new Map<string, { min: number; max: number; wrapper: Bounds }>();
-  for (let i = 0; i < groups.length; i += 1) {
-    const group = groups[i];
-    const key = group.wrapperId === '' ? 'ungrouped:' + group.id : group.wrapperId;
-    const current = buckets.get(key);
-    if (current === undefined) {
-      buckets.set(key, {
-        min: group.minQuantity,
-        max: group.maxQuantity,
-        wrapper: group.wrapperBounds,
-      });
-    } else {
-      current.min += group.minQuantity;
-      current.max += group.maxQuantity;
-    }
+const buildTreeFromBoundInputs = (groups: ReadonlyArray<SquadBoundInput>): SquadTree => {
+  interface MutGroup {
+    id: string;
+    bounds: Bounds;
+    children: (MutGroup | Extract<SquadNode, { kind: 'model' }>)[];
+    childGroups: Map<string, MutGroup>;
   }
-  let totalMin = 0;
+  const root: MutGroup = { id: '', bounds: {}, children: [], childGroups: new Map() };
+
+  for (let i = 0; i < groups.length; i += 1) {
+    const g = groups[i];
+    const path = g.wrapperPath !== undefined ? g.wrapperPath : g.wrapperId === '' ? [] : [g.wrapperId];
+    const boundsPath =
+      g.wrapperBoundsPath !== undefined
+        ? g.wrapperBoundsPath
+        : g.wrapperId === ''
+          ? []
+          : [g.wrapperBounds];
+    let cur = root;
+    for (let p = 0; p < path.length; p += 1) {
+      const gid = path[p];
+      if (gid === '') continue;
+      let next = cur.childGroups.get(gid);
+      if (next === undefined) {
+        next = {
+          id: gid,
+          bounds: normalizeBounds(boundsPath[p] ?? {}),
+          children: [],
+          childGroups: new Map(),
+        };
+        cur.childGroups.set(gid, next);
+        cur.children.push(next);
+      }
+      cur = next;
+    }
+    cur.children.push({
+      kind: 'model',
+      groupId: g.id,
+      min: g.minQuantity,
+      max: g.maxQuantity,
+      sourceIds: [g.id],
+    });
+  }
+
+  const freeze = (
+    items: ReadonlyArray<MutGroup | Extract<SquadNode, { kind: 'model' }>>
+  ): SquadNode[] =>
+    items.map((item) => {
+      if ('kind' in item) return item;
+      return {
+        kind: 'group',
+        id: item.id,
+        bounds: item.bounds,
+        sourceIds: [item.id],
+        branchModifiers: [],
+        children: freeze(item.children),
+      };
+    });
+
+  return { children: freeze(root.children) };
+};
+
+export const computeSquadBounds = (
+  groups: ReadonlyArray<SquadBoundInput>,
+  tree?: SquadTree
+): { totalMin: number; totalMax: number } => {
+  const effectiveTree = tree !== undefined ? tree : buildTreeFromBoundInputs(groups);
+  const scenarios = enumerateScenarios(effectiveTree);
+  if (scenarios.length === 0) return { totalMin: 1, totalMax: 1 };
+  let totalMin = Infinity;
   let totalMax = 0;
-  Array.from(buckets.values()).forEach((bucket) => {
-    totalMin += bucket.wrapper.min === undefined ? bucket.min : bucket.wrapper.min;
-    totalMax +=
-      bucket.wrapper.max === undefined ? bucket.max : Math.min(bucket.wrapper.max, bucket.max);
-  });
-  totalMin = Math.max(1, totalMin);
+  for (let i = 0; i < scenarios.length; i += 1) {
+    totalMin = Math.min(totalMin, scenarios[i].min);
+    totalMax = Math.max(totalMax, scenarios[i].max);
+  }
+  totalMin = Math.max(1, totalMin === Infinity ? 1 : totalMin);
   totalMax = Math.max(totalMin, totalMax);
   return { totalMin, totalMax };
 };

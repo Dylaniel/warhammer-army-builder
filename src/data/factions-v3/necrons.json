@@ -1197,9 +1197,9 @@
       {
         "composition": {
           "canoptek-macrocyte-w-atomiser-beam": 0,
-          "canoptek-macrocyte-w-tesla-caster": 5,
+          "canoptek-macrocyte-w-tesla-caster": 0,
           "canoptek-macrocyte-w-accelerator-mandible": 0,
-          "canoptek-macrocyte-w-gauss-scalpel": 0
+          "canoptek-macrocyte-w-gauss-scalpel": 5
         },
         "points": 85
       }
@@ -2159,9 +2159,9 @@
     "pointTiers": [
       {
         "composition": {
-          "wraith-w-claws-and-beamer": 3,
+          "wraith-w-claws-and-beamer": 0,
           "wraith-w-claws-and-particle-caster": 0,
-          "wraith-w-claws": 0,
+          "wraith-w-claws": 3,
           "wraith-w-coils": 0,
           "wraith-w-coils-and-beamer": 0,
           "wraith-w-coils-and-particle-caster": 0
@@ -2170,9 +2170,9 @@
       },
       {
         "composition": {
-          "wraith-w-claws-and-beamer": 6,
+          "wraith-w-claws-and-beamer": 0,
           "wraith-w-claws-and-particle-caster": 0,
-          "wraith-w-claws": 0,
+          "wraith-w-claws": 6,
           "wraith-w-coils": 0,
           "wraith-w-coils-and-beamer": 0,
           "wraith-w-coils-and-particle-caster": 0

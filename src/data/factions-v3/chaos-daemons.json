@@ -9766,7 +9766,7 @@
         "composition": {
           "raptor-champion": 1,
           "raptor": 9,
-          "raptor-w-plasma-pistol": 4,
+          "raptor-w-plasma-pistol": 0,
           "raptor-w-heavy-melee-weapon": 0,
           "raptor-w-mutations": 0,
           "raptor-w-meltagun": 0,
@@ -14552,9 +14552,9 @@
         "composition": {
           "traitor-sergeant": 1,
           "guardsman-w-lasgun": 9,
-          "guardsman-w-flamer": 1,
-          "guardsman-w-plasma-gun": 1,
-          "guardsman-w-meltagun": 1,
+          "guardsman-w-flamer": 0,
+          "guardsman-w-plasma-gun": 0,
+          "guardsman-w-meltagun": 0,
           "guardsman-w-cultist-sniper-rifle": 0,
           "guardsman-w-cultist-grenade-launcher": 0
         },

@@ -6563,7 +6563,7 @@
       {
         "composition": {
           "boy-w-slugga-and-choppa": 19,
-          "boy-w-shoota-and-close-combat-weapon": 1,
+          "boy-w-shoota-and-close-combat-weapon": 0,
           "boy-w-big-shoota-and-close-combat-weapon": 0,
           "boy-w-rokkit-launcha-and-close-combat-weapon": 0,
           "boss-nob": 1
@@ -6944,7 +6944,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 4,
-        "maxQuantity": 4,
+        "maxQuantity": 8,
         "availableOptions": [],
         "equippedWargear": [
           "burna",
@@ -6960,7 +6960,7 @@
       "spanner": {
         "id": "spanner",
         "name": "Spanner",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 5,
@@ -6970,7 +6970,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "big-shoota-big-shoota",
@@ -7036,6 +7036,13 @@
           "spanner": 1
         },
         "points": 60
+      },
+      {
+        "composition": {
+          "burna-boy": 8,
+          "spanner": 2
+        },
+        "points": 120
       }
     ]
   },
@@ -10218,7 +10225,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 10,
-        "maxQuantity": 10,
+        "maxQuantity": 20,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -10234,7 +10241,7 @@
       "runtherd": {
         "id": "runtherd",
         "name": "Runtherd",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 5,
@@ -10244,7 +10251,7 @@
           "objectiveControl": 1
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "slugga",
@@ -10265,6 +10272,13 @@
           "runtherd": 1
         },
         "points": 40
+      },
+      {
+        "composition": {
+          "gretchin": 20,
+          "runtherd": 2
+        },
+        "points": 80
       }
     ]
   },
@@ -11092,7 +11106,7 @@
       {
         "composition": {
           "grot-tank-w-grot-tank-shoota": 8,
-          "grot-tank-w-grotzooka": 2,
+          "grot-tank-w-grotzooka": 0,
           "grot-tank-w-kustom-mega-blasta": 0,
           "grot-tank-w-rokkit-launcha": 0,
           "grot-tank-w-skorcha": 0,
@@ -13959,7 +13973,7 @@
           "leadership": "7+",
           "objectiveControl": 1
         },
-        "minQuantity": 2,
+        "minQuantity": 1,
         "maxQuantity": 2,
         "availableOptions": [
           {
@@ -14030,7 +14044,7 @@
           "leadership": "7+",
           "objectiveControl": 1
         },
-        "minQuantity": 8,
+        "minQuantity": 4,
         "maxQuantity": 8,
         "availableOptions": [],
         "equippedWargear": [
@@ -14048,10 +14062,17 @@
     "pointTiers": [
       {
         "composition": {
+          "spanner": 1,
+          "loota": 4
+        },
+        "points": 50
+      },
+      {
+        "composition": {
           "spanner": 2,
           "loota": 8
         },
-        "points": 50
+        "points": 100
       }
     ]
   },
@@ -19575,7 +19596,7 @@
       "nob-on-smasha-squig": {
         "id": "nob-on-smasha-squig",
         "name": "Nob on Smasha Squig",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 10,
           "toughness": 7,
@@ -19585,7 +19606,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "squig-jaws",
@@ -19613,7 +19634,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 3,
-        "maxQuantity": 3,
+        "maxQuantity": 6,
         "availableOptions": [],
         "equippedWargear": [
           "saddlegit-weapons",
@@ -19636,6 +19657,13 @@
           "squighog-boy": 3
         },
         "points": 150
+      },
+      {
+        "composition": {
+          "nob-on-smasha-squig": 2,
+          "squighog-boy": 6
+        },
+        "points": 300
       }
     ]
   },

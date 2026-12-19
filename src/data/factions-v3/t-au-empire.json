@@ -9538,10 +9538,10 @@
         "composition": {
           "kroot-hounds": 2,
           "kroot-farstalker": 8,
-          "kroot-farstalker-w-farstalker-firearm-and-pechra": 1,
-          "kroot-farstalker-w-dvorgite-skinner": 1,
+          "kroot-farstalker-w-farstalker-firearm-and-pechra": 0,
+          "kroot-farstalker-w-dvorgite-skinner": 0,
           "kroot-farstalker-w-londaxi-tribalest": 0,
-          "kroot-farstalker-2": 0,
+          "kroot-farstalker-2": 1,
           "kroot-kill-broker": 1
         },
         "points": 85
@@ -12592,7 +12592,7 @@
         "composition": {
           "pathfinders-w-pulse-carbine": 9,
           "pathfinders-w-pulse-carbine-and-grenade-launcher": 0,
-          "pathfinders-w-ion-rifle": 3,
+          "pathfinders-w-ion-rifle": 0,
           "pathfinders-w-rail-rifle": 0,
           "pathfinder-shasui": 1
         },
@@ -15376,8 +15376,8 @@
     "pointTiers": [
       {
         "composition": {
-          "fire-warrior-w-pulse-carbine": 9,
-          "fire-warrior-w-pulse-rifle": 0,
+          "fire-warrior-w-pulse-carbine": 0,
+          "fire-warrior-w-pulse-rifle": 9,
           "fire-warrior-shasui": 1
         },
         "points": 70

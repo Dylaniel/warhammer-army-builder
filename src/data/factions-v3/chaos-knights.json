@@ -5970,9 +5970,9 @@
         "composition": {
           "traitor-sergeant": 1,
           "guardsman-w-lasgun": 9,
-          "guardsman-w-flamer": 1,
-          "guardsman-w-plasma-gun": 1,
-          "guardsman-w-meltagun": 1,
+          "guardsman-w-flamer": 0,
+          "guardsman-w-plasma-gun": 0,
+          "guardsman-w-meltagun": 0,
           "guardsman-w-cultist-sniper-rifle": 0,
           "guardsman-w-cultist-grenade-launcher": 0
         },

@@ -1330,7 +1330,7 @@
         "composition": {
           "biker-champion": 1,
           "biker-w-combi-bolter-and-bolt-pistol": 5,
-          "biker-w-combi-bolter-and-chainsword": 2,
+          "biker-w-combi-bolter-and-chainsword": 0,
           "biker-w-flamer": 0,
           "biker-w-meltagun": 0,
           "biker-w-plasma-gun": 0,
@@ -22259,8 +22259,8 @@
           "plasma-pistol": "Plasma pistol",
           "chainblade": "Chainblade"
         },
-        "typeId": "berzerker",
-        "typeName": "Berzerker"
+        "typeId": "khorne-berzerker",
+        "typeName": "Khorne Berzerker"
       },
       "berzerker-w-eviscerator-and-plasma-pistol": {
         "id": "berzerker-w-eviscerator-and-plasma-pistol",
@@ -22285,8 +22285,8 @@
           "plasma-pistol": "Plasma pistol",
           "khornate-eviscerator": "Khornate eviscerator"
         },
-        "typeId": "berzerker",
-        "typeName": "Berzerker"
+        "typeId": "khorne-berzerker",
+        "typeName": "Khorne Berzerker"
       },
       "berzerker-w-eviscerator-and-bolt-pistol": {
         "id": "berzerker-w-eviscerator-and-bolt-pistol",
@@ -22311,8 +22311,8 @@
           "bolt-pistol": "Bolt pistol",
           "khornate-eviscerator": "Khornate eviscerator"
         },
-        "typeId": "berzerker",
-        "typeName": "Berzerker"
+        "typeId": "khorne-berzerker",
+        "typeName": "Khorne Berzerker"
       }
     },
     "pointTiers": [
@@ -22330,9 +22330,9 @@
         "composition": {
           "khorne-berzerker-champion": 1,
           "khorne-berzerker": 19,
-          "berzerker-w-chainblade-and-plasma-pistol": 4,
-          "berzerker-w-eviscerator-and-plasma-pistol": 4,
-          "berzerker-w-eviscerator-and-bolt-pistol": 4
+          "berzerker-w-chainblade-and-plasma-pistol": 0,
+          "berzerker-w-eviscerator-and-plasma-pistol": 0,
+          "berzerker-w-eviscerator-and-bolt-pistol": 0
         },
         "points": 360
       }
@@ -30287,7 +30287,7 @@
       {
         "composition": {
           "plague-champion": 1,
-          "plague-marine-w-bubotic-weapons": 2,
+          "plague-marine-w-bubotic-weapons": 0,
           "plague-marine-w-heavy-plague-weapon": 0,
           "plague-marine-w-blight-launcher": 0,
           "plague-marine-w-boltgun": 9,
@@ -31286,7 +31286,7 @@
         "composition": {
           "raptor-champion": 1,
           "raptor": 9,
-          "raptor-w-plasma-pistol": 4,
+          "raptor-w-plasma-pistol": 0,
           "raptor-w-heavy-melee-weapon": 0,
           "raptor-w-mutations": 0,
           "raptor-w-meltagun": 0,
@@ -31646,8 +31646,8 @@
         "composition": {
           "red-corsairs-raider-champion": 1,
           "red-corsairs-raider": 9,
-          "red-corsairs-raider-w-meltagun": 2,
-          "red-corsairs-raider-w-power-fist": 2,
+          "red-corsairs-raider-w-meltagun": 0,
+          "red-corsairs-raider-w-power-fist": 0,
           "red-corsairs-raider-w-power-fist-and-meltagun": 0
         },
         "points": 220
@@ -44408,9 +44408,9 @@
         "composition": {
           "traitor-sergeant": 1,
           "guardsman-w-lasgun": 9,
-          "guardsman-w-flamer": 1,
-          "guardsman-w-plasma-gun": 1,
-          "guardsman-w-meltagun": 1,
+          "guardsman-w-flamer": 0,
+          "guardsman-w-plasma-gun": 0,
+          "guardsman-w-meltagun": 0,
           "guardsman-w-cultist-sniper-rifle": 0,
           "guardsman-w-cultist-grenade-launcher": 0
         },

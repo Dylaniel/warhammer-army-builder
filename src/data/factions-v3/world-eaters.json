@@ -10065,110 +10065,6 @@
         "typeId": "jakhal-pack-leader",
         "typeName": "Jakhal Pack Leader"
       },
-      "jakhal": {
-        "id": "jakhal",
-        "name": "Jakhal",
-        "category": "follower",
-        "stats": {
-          "movement": 7,
-          "toughness": 4,
-          "save": "6+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 1
-        },
-        "minQuantity": 8,
-        "maxQuantity": 8,
-        "availableOptions": [],
-        "equippedWargear": [
-          "autopistol",
-          "chainblades"
-        ],
-        "wargearNames": {
-          "autopistol": "Autopistol",
-          "chainblades": "Chainblades"
-        },
-        "typeId": "jakhal",
-        "typeName": "Jakhal"
-      },
-      "jakhal-w-mauler-chainblade": {
-        "id": "jakhal-w-mauler-chainblade",
-        "name": "Jakhal w/ mauler chainblade",
-        "category": "follower",
-        "stats": {
-          "movement": 7,
-          "toughness": 4,
-          "save": "6+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 1
-        },
-        "minQuantity": 2,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "autopistol",
-          "mauler-chainblade"
-        ],
-        "wargearNames": {
-          "autopistol": "Autopistol",
-          "mauler-chainblade": "Mauler chainblade"
-        },
-        "typeId": "jakhal",
-        "typeName": "Jakhal"
-      },
-      "jakhal-w-mauler-chainblade-2": {
-        "id": "jakhal-w-mauler-chainblade-2",
-        "name": "Jakhal w/ mauler chainblade",
-        "category": "leader",
-        "stats": {
-          "movement": 7,
-          "toughness": 4,
-          "save": "6+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 1
-        },
-        "minQuantity": 1,
-        "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": [
-          "autopistol",
-          "mauler-chainblade"
-        ],
-        "wargearNames": {
-          "autopistol": "Autopistol",
-          "mauler-chainblade": "Mauler chainblade"
-        },
-        "typeId": "jakhal",
-        "typeName": "Jakhal"
-      },
-      "jakhal-w-mauler-chainblade-3": {
-        "id": "jakhal-w-mauler-chainblade-3",
-        "name": "Jakhal w/ mauler chainblade",
-        "category": "leader",
-        "stats": {
-          "movement": 7,
-          "toughness": 4,
-          "save": "6+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 1
-        },
-        "minQuantity": 1,
-        "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": [
-          "autopistol",
-          "mauler-chainblade"
-        ],
-        "wargearNames": {
-          "autopistol": "Autopistol",
-          "mauler-chainblade": "Mauler chainblade"
-        },
-        "typeId": "jakhal",
-        "typeName": "Jakhal"
-      },
       "dishonoured-w-skullsmasher-and-mangler": {
         "id": "dishonoured-w-skullsmasher-and-mangler",
         "name": "Dishonoured w/ skullsmasher and mangler",
@@ -10216,20 +10112,80 @@
         },
         "typeId": "dishonoured",
         "typeName": "Dishonoured"
+      },
+      "jakhal": {
+        "id": "jakhal",
+        "name": "Jakhal",
+        "category": "follower",
+        "stats": {
+          "movement": 7,
+          "toughness": 4,
+          "save": "6+",
+          "wounds": 1,
+          "leadership": "7+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 7,
+        "maxQuantity": 17,
+        "availableOptions": [],
+        "equippedWargear": [
+          "autopistol",
+          "chainblades"
+        ],
+        "wargearNames": {
+          "autopistol": "Autopistol",
+          "chainblades": "Chainblades"
+        },
+        "typeId": "jakhal",
+        "typeName": "Jakhal"
+      },
+      "jakhal-w-mauler-chainblade": {
+        "id": "jakhal-w-mauler-chainblade",
+        "name": "Jakhal w/ mauler chainblade",
+        "category": "follower",
+        "stats": {
+          "movement": 7,
+          "toughness": 4,
+          "save": "6+",
+          "wounds": 1,
+          "leadership": "7+",
+          "objectiveControl": 1
+        },
+        "minQuantity": 0,
+        "maxQuantity": 2,
+        "availableOptions": [],
+        "equippedWargear": [
+          "autopistol",
+          "mauler-chainblade"
+        ],
+        "wargearNames": {
+          "autopistol": "Autopistol",
+          "mauler-chainblade": "Mauler chainblade"
+        },
+        "typeId": "jakhal",
+        "typeName": "Jakhal"
       }
     },
     "pointTiers": [
       {
         "composition": {
           "jakhal-pack-leader": 1,
-          "jakhal": 8,
-          "jakhal-w-mauler-chainblade": 2,
-          "jakhal-w-mauler-chainblade-2": 1,
-          "jakhal-w-mauler-chainblade-3": 1,
           "dishonoured-w-skullsmasher-and-mangler": 0,
-          "dishonoured-w-paired-manglers": 0
+          "dishonoured-w-paired-manglers": 1,
+          "jakhal": 8,
+          "jakhal-w-mauler-chainblade": 0
         },
         "points": 65
+      },
+      {
+        "composition": {
+          "jakhal-pack-leader": 1,
+          "dishonoured-w-skullsmasher-and-mangler": 0,
+          "dishonoured-w-paired-manglers": 2,
+          "jakhal": 17,
+          "jakhal-w-mauler-chainblade": 0
+        },
+        "points": 140
       }
     ]
   },
@@ -10647,9 +10603,9 @@
         "composition": {
           "khorne-berzerker-champion": 1,
           "khorne-berzerker": 19,
-          "khorne-berzerker-w-eviscerator-and-bolt-pistol": 4,
-          "khorne-berzerker-w-eviscerator-and-plasma-pistol": 4,
-          "khorne-berzerker-w-chainblade-and-plasma-pistol": 4
+          "khorne-berzerker-w-eviscerator-and-bolt-pistol": 0,
+          "khorne-berzerker-w-eviscerator-and-plasma-pistol": 0,
+          "khorne-berzerker-w-chainblade-and-plasma-pistol": 0
         },
         "points": 360
       }

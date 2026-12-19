@@ -7245,7 +7245,7 @@
           "leadership": "7+",
           "objectiveControl": 1
         },
-        "minQuantity": 1,
+        "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
@@ -7273,7 +7273,7 @@
           "leadership": "7+",
           "objectiveControl": 1
         },
-        "minQuantity": 1,
+        "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
@@ -7344,12 +7344,12 @@
       {
         "composition": {
           "recon-sergeant": 1,
-          "recon-trooper-w-lasgun": 8,
+          "recon-trooper-w-lasgun": 9,
           "recon-trooper-w-autostubber": 0,
           "recon-trooper-w-vox-caster": 0,
           "recon-trooper-w-long-las": 0,
-          "recon-trooper-w-missile-launcher": 1,
-          "recon-trooper-w-laspistol": 1,
+          "recon-trooper-w-missile-launcher": 0,
+          "recon-trooper-w-laspistol": 0,
           "recon-trooper-w-plasma-gun": 0,
           "recon-trooper-w-meltagun": 0
         },
@@ -7549,7 +7549,7 @@
       "shock-trooper-sergeant": {
         "id": "shock-trooper-sergeant",
         "name": "Shock Trooper Sergeant",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -7559,7 +7559,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "wargear-options-bolt-pistol-and-chainsword",
@@ -7628,7 +7628,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 6,
-        "maxQuantity": 9,
+        "maxQuantity": 18,
         "availableOptions": [],
         "equippedWargear": [
           "lasgun",
@@ -7644,7 +7644,7 @@
       "shock-trooper-w-vox-caster": {
         "id": "shock-trooper-w-vox-caster",
         "name": "Shock Trooper w/ Vox Caster",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -7654,7 +7654,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "lasgun",
@@ -7678,6 +7678,14 @@
           "shock-trooper-w-vox-caster": 0
         },
         "points": 65
+      },
+      {
+        "composition": {
+          "shock-trooper-sergeant": 2,
+          "shock-trooper": 18,
+          "shock-trooper-w-vox-caster": 0
+        },
+        "points": 120
       }
     ]
   },
@@ -8772,10 +8780,10 @@
       {
         "composition": {
           "veteran-guardsman": 4,
-          "veteran-guardsman-w-master-vox": 1,
-          "veteran-guardsman-w-regimental-standard": 1,
-          "veteran-guardsman-w-medi-pack": 1,
-          "veteran-guardsman-w-flamer": 1,
+          "veteran-guardsman-w-master-vox": 0,
+          "veteran-guardsman-w-regimental-standard": 0,
+          "veteran-guardsman-w-medi-pack": 0,
+          "veteran-guardsman-w-flamer": 0,
           "veteran-guardsman-w-grenade-launcher": 0,
           "veteran-guardsman-w-heavy-flamer": 0,
           "veteran-guardsman-w-meltagun": 0,
@@ -9176,7 +9184,7 @@
       "jungle-fighter-sergeant": {
         "id": "jungle-fighter-sergeant",
         "name": "Jungle Fighter Sergeant",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -9186,7 +9194,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "laspistol",
@@ -9202,7 +9210,7 @@
       "jungle-fighter-w-vox-caster": {
         "id": "jungle-fighter-w-vox-caster",
         "name": "Jungle Fighter w/ Vox-caster",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -9212,7 +9220,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -9240,7 +9248,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 2,
+        "maxQuantity": 4,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -9266,7 +9274,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 6,
-        "maxQuantity": 9,
+        "maxQuantity": 18,
         "availableOptions": [],
         "equippedWargear": [
           "lasgun",
@@ -9275,86 +9283,6 @@
         "wargearNames": {
           "lasgun": "Lasgun",
           "close-combat-weapon": "Close combat weapon"
-        },
-        "typeId": "jungle-fighter",
-        "typeName": "Jungle Fighter"
-      },
-      "jungle-fighter-sergeant-2": {
-        "id": "jungle-fighter-sergeant-2",
-        "name": "Jungle Fighter Sergeant",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 2,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "laspistol",
-          "close-combat-weapon"
-        ],
-        "wargearNames": {
-          "laspistol": "Laspistol",
-          "close-combat-weapon": "Close combat weapon"
-        },
-        "typeId": "jungle-fighter-sergeant",
-        "typeName": "Jungle Fighter Sergeant"
-      },
-      "jungle-fighter-w-vox-caster-2": {
-        "id": "jungle-fighter-w-vox-caster-2",
-        "name": "Jungle Fighter w/ Vox-caster",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "close-combat-weapon",
-          "lasgun",
-          "vox-caster"
-        ],
-        "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "lasgun": "Lasgun",
-          "vox-caster": "Vox-caster"
-        },
-        "typeId": "jungle-fighter",
-        "typeName": "Jungle Fighter"
-      },
-      "jungle-fighter-w-flamer-2": {
-        "id": "jungle-fighter-w-flamer-2",
-        "name": "Jungle Fighter w/ Flamer",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 4,
-        "availableOptions": [],
-        "equippedWargear": [
-          "close-combat-weapon",
-          "flamer"
-        ],
-        "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "flamer": "Flamer"
         },
         "typeId": "jungle-fighter",
         "typeName": "Jungle Fighter"
@@ -9364,12 +9292,18 @@
       {
         "composition": {
           "jungle-fighter-sergeant": 1,
-          "jungle-fighter-w-vox-caster": 1,
-          "jungle-fighter-w-flamer": 2,
-          "jungle-fighter": 9,
-          "jungle-fighter-sergeant-2": 2,
-          "jungle-fighter-w-vox-caster-2": 2,
-          "jungle-fighter-w-flamer-2": 4
+          "jungle-fighter-w-vox-caster": 0,
+          "jungle-fighter-w-flamer": 0,
+          "jungle-fighter": 9
+        },
+        "points": 65
+      },
+      {
+        "composition": {
+          "jungle-fighter-sergeant": 2,
+          "jungle-fighter-w-vox-caster": 0,
+          "jungle-fighter-w-flamer": 0,
+          "jungle-fighter": 18
         },
         "points": 120
       }
@@ -11724,7 +11658,7 @@
         "composition": {
           "grenadier": 9,
           "heavy-weapons-team": 0,
-          "grenadier-w-grenade-launcher": 2,
+          "grenadier-w-grenade-launcher": 0,
           "grenadier-w-heavy-stubber": 0,
           "grenadier-w-meltagun": 0,
           "grenadier-w-plasma-gun": 0,
@@ -11996,7 +11930,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 5,
-        "maxQuantity": 9,
+        "maxQuantity": 18,
         "availableOptions": [],
         "equippedWargear": [
           "lasgun",
@@ -12012,7 +11946,7 @@
       "death-korps-trooper-w-death-korps-medi-pack": {
         "id": "death-korps-trooper-w-death-korps-medi-pack",
         "name": "Death Korps Trooper w/ Death Korps medi-pack",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12022,7 +11956,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "lasgun",
@@ -12040,7 +11974,7 @@
       "death-korps-trooper-w-vox-caster": {
         "id": "death-korps-trooper-w-vox-caster",
         "name": "Death Korps Trooper w/ Vox-caster",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12050,7 +11984,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "lasgun",
@@ -12068,7 +12002,7 @@
       "death-korps-trooper-w-flamer": {
         "id": "death-korps-trooper-w-flamer",
         "name": "Death Korps Trooper w/ Flamer",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12078,7 +12012,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -12094,7 +12028,7 @@
       "death-korps-trooper-w-grenade-launcher": {
         "id": "death-korps-trooper-w-grenade-launcher",
         "name": "Death Korps Trooper w/ Grenade launcher",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12104,7 +12038,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -12120,7 +12054,7 @@
       "death-korps-trooper-w-long-las": {
         "id": "death-korps-trooper-w-long-las",
         "name": "Death Korps Trooper w/ Long-las",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12130,7 +12064,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -12146,7 +12080,7 @@
       "death-korps-trooper-w-meltagun": {
         "id": "death-korps-trooper-w-meltagun",
         "name": "Death Korps Trooper w/ Meltagun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12156,7 +12090,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -12172,7 +12106,7 @@
       "death-korps-trooper-w-plasma-gun": {
         "id": "death-korps-trooper-w-plasma-gun",
         "name": "Death Korps Trooper w/ Plasma gun",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12182,7 +12116,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 0,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
           "close-combat-weapon",
@@ -12198,7 +12132,7 @@
       "death-korps-watchmaster": {
         "id": "death-korps-watchmaster",
         "name": "Death Korps Watchmaster",
-        "category": "leader",
+        "category": "follower",
         "stats": {
           "movement": 6,
           "toughness": 3,
@@ -12208,275 +12142,6 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
-        "availableOptions": [
-          {
-            "id": "wargear-options-boltgun-and-close-combat-weapon",
-            "description": "Wargear Options: Boltgun and close combat weapon",
-            "exclusiveWith": [
-              "wargear-options-laspistol-and-chainsword"
-            ],
-            "name": "Boltgun and close combat weapon",
-            "groupId": "wargear-options"
-          },
-          {
-            "id": "wargear-options-laspistol-and-chainsword",
-            "description": "Wargear Options: Laspistol and chainsword",
-            "exclusiveWith": [
-              "wargear-options-boltgun-and-close-combat-weapon"
-            ],
-            "name": "Laspistol and chainsword",
-            "groupId": "wargear-options"
-          }
-        ],
-        "equippedWargear": [
-          "laspistol-and-chainsword"
-        ],
-        "wargearGroups": [
-          {
-            "id": "wargear-options",
-            "name": "Wargear Options",
-            "min": 1,
-            "max": 1,
-            "defaultOptionIds": [
-              "wargear-options-laspistol-and-chainsword"
-            ],
-            "replaces": [
-              "laspistol-and-chainsword"
-            ]
-          }
-        ],
-        "wargearNames": {
-          "laspistol-and-chainsword": "Laspistol and chainsword"
-        },
-        "typeId": "death-korps-watchmaster",
-        "typeName": "Death Korps Watchmaster"
-      },
-      "death-korps-trooper-2": {
-        "id": "death-korps-trooper-2",
-        "name": "Death Korps Trooper",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 10,
-        "maxQuantity": 18,
-        "availableOptions": [],
-        "equippedWargear": [
-          "lasgun",
-          "close-combat-weapon"
-        ],
-        "wargearNames": {
-          "lasgun": "Lasgun",
-          "close-combat-weapon": "Close combat weapon"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-trooper-w-death-korps-medi-pack-2": {
-        "id": "death-korps-trooper-w-death-korps-medi-pack-2",
-        "name": "Death Korps Trooper w/ Death Korps medi-pack",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "lasgun",
-          "close-combat-weapon",
-          "death-korps-of-krieg-medi-pack"
-        ],
-        "wargearNames": {
-          "lasgun": "Lasgun",
-          "close-combat-weapon": "Close combat weapon",
-          "death-korps-of-krieg-medi-pack": "Death Korps of Krieg Medi-pack"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-trooper-w-vox-caster-2": {
-        "id": "death-korps-trooper-w-vox-caster-2",
-        "name": "Death Korps Trooper w/ Vox-caster",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "lasgun",
-          "close-combat-weapon",
-          "vox-caster"
-        ],
-        "wargearNames": {
-          "lasgun": "Lasgun",
-          "close-combat-weapon": "Close combat weapon",
-          "vox-caster": "Vox-caster"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-trooper-w-flamer-2": {
-        "id": "death-korps-trooper-w-flamer-2",
-        "name": "Death Korps Trooper w/ Flamer",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "close-combat-weapon",
-          "flamer"
-        ],
-        "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "flamer": "Flamer"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-trooper-w-grenade-launcher-2": {
-        "id": "death-korps-trooper-w-grenade-launcher-2",
-        "name": "Death Korps Trooper w/ Grenade launcher",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "close-combat-weapon",
-          "grenade-launcher"
-        ],
-        "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "grenade-launcher": "Grenade launcher"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-trooper-w-long-las-2": {
-        "id": "death-korps-trooper-w-long-las-2",
-        "name": "Death Korps Trooper w/ Long-las",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "close-combat-weapon",
-          "long-las"
-        ],
-        "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "long-las": "Long-las"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-trooper-w-meltagun-2": {
-        "id": "death-korps-trooper-w-meltagun-2",
-        "name": "Death Korps Trooper w/ Meltagun",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "close-combat-weapon",
-          "meltagun"
-        ],
-        "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "meltagun": "Meltagun"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-trooper-w-plasma-gun-2": {
-        "id": "death-korps-trooper-w-plasma-gun-2",
-        "name": "Death Korps Trooper w/ Plasma gun",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 0,
-        "maxQuantity": 2,
-        "availableOptions": [],
-        "equippedWargear": [
-          "close-combat-weapon",
-          "plasma-gun"
-        ],
-        "wargearNames": {
-          "close-combat-weapon": "Close combat weapon",
-          "plasma-gun": "Plasma gun"
-        },
-        "typeId": "death-korps-trooper",
-        "typeName": "Death Korps Trooper"
-      },
-      "death-korps-watchmaster-2": {
-        "id": "death-korps-watchmaster-2",
-        "name": "Death Korps Watchmaster",
-        "category": "follower",
-        "stats": {
-          "movement": 6,
-          "toughness": 3,
-          "save": "5+",
-          "wounds": 1,
-          "leadership": "7+",
-          "objectiveControl": 2
-        },
-        "minQuantity": 2,
         "maxQuantity": 2,
         "availableOptions": [
           {
@@ -12533,16 +12198,21 @@
           "death-korps-trooper-w-long-las": 0,
           "death-korps-trooper-w-meltagun": 0,
           "death-korps-trooper-w-plasma-gun": 0,
-          "death-korps-watchmaster": 1,
-          "death-korps-trooper-2": 18,
-          "death-korps-trooper-w-death-korps-medi-pack-2": 2,
-          "death-korps-trooper-w-vox-caster-2": 2,
-          "death-korps-trooper-w-flamer-2": 2,
-          "death-korps-trooper-w-grenade-launcher-2": 0,
-          "death-korps-trooper-w-long-las-2": 0,
-          "death-korps-trooper-w-meltagun-2": 0,
-          "death-korps-trooper-w-plasma-gun-2": 0,
-          "death-korps-watchmaster-2": 2
+          "death-korps-watchmaster": 1
+        },
+        "points": 65
+      },
+      {
+        "composition": {
+          "death-korps-trooper": 18,
+          "death-korps-trooper-w-death-korps-medi-pack": 0,
+          "death-korps-trooper-w-vox-caster": 0,
+          "death-korps-trooper-w-flamer": 0,
+          "death-korps-trooper-w-grenade-launcher": 0,
+          "death-korps-trooper-w-long-las": 0,
+          "death-korps-trooper-w-meltagun": 0,
+          "death-korps-trooper-w-plasma-gun": 0,
+          "death-korps-watchmaster": 2
         },
         "points": 145
       }
@@ -19580,8 +19250,8 @@
           "kasrkin-trooper-w-hot-shot-marksman-rifle": 0,
           "kasrkin-trooper-w-hot-shot-laspistol-and-melta-mine": 0,
           "kasrkin-trooper-w-vox-caster": 0,
-          "kasrkin-trooper-w-flamer": 2,
-          "kasrkin-trooper-w-plasma-gun": 2,
+          "kasrkin-trooper-w-flamer": 0,
+          "kasrkin-trooper-w-plasma-gun": 0,
           "kasrkin-trooper-w-hot-shot-volley-gun": 0,
           "kasrkin-trooper-w-meltagun": 0,
           "kasrkin-trooper-w-grenade-launcher": 0,
@@ -20866,9 +20536,9 @@
     "pointTiers": [
       {
         "composition": {
-          "heavy-weapons-gunners-w-krieg-heavy-flamer": 3,
+          "heavy-weapons-gunners-w-krieg-heavy-flamer": 0,
           "heavy-weapons-gunners-w-twin-krieg-heavy-stubber": 0,
-          "heavy-weapons-gunners-w-lascannon": 0,
+          "heavy-weapons-gunners-w-lascannon": 3,
           "fire-coordinator": 1
         },
         "points": 75
@@ -41425,7 +41095,7 @@
         "composition": {
           "tempestus-scion-w-vox-caster": 0,
           "tempestus-scion": 9,
-          "tempestus-scion-w-flamer": 2,
+          "tempestus-scion-w-flamer": 0,
           "tempestus-scion-w-grenade-launcher": 0,
           "tempestus-scion-w-hot-shot-volley-gun": 0,
           "tempestus-scion-w-meltagun": 0,

@@ -6369,8 +6369,8 @@
           "close-combat-weapon": "Close combat weapon",
           "corsair-firearm": "Corsair firearm"
         },
-        "typeId": "reaver",
-        "typeName": "Reaver"
+        "typeId": "reaver-felarch",
+        "typeName": "Reaver Felarch"
       },
       "reaver-w-corsair-firearm": {
         "id": "reaver-w-corsair-firearm",
@@ -6654,9 +6654,9 @@
     "pointTiers": [
       {
         "composition": {
-          "reaver-felarch": 0,
+          "reaver-felarch": 1,
           "reaver-w-corsair-firearm": 10,
-          "reaver-w-sparglaive": 2,
+          "reaver-w-sparglaive": 0,
           "reaver-w-dark-lance": 0,
           "reaver-w-blaster": 0,
           "reaver-w-flamer": 0,
@@ -7874,8 +7874,8 @@
           "close-combat-weapon": "Close combat weapon",
           "corsair-firearm": "Corsair firearm"
         },
-        "typeId": "skyreaver",
-        "typeName": "Skyreaver"
+        "typeId": "skyreaver-felarch",
+        "typeName": "Skyreaver Felarch"
       },
       "skyreaver-w-corsair-firearm": {
         "id": "skyreaver-w-corsair-firearm",
@@ -8247,9 +8247,9 @@
       },
       {
         "composition": {
-          "skyreaver-felarch": 0,
+          "skyreaver-felarch": 1,
           "skyreaver-w-corsair-firearm": 10,
-          "skyreaver-w-shardcarbine": 2,
+          "skyreaver-w-shardcarbine": 0,
           "skyreaver-w-shuriken-catapult": 0,
           "skyreaver-w-sparglaive": 0,
           "skyreaver-w-dark-lance": 0,
@@ -9348,8 +9348,8 @@
         "composition": {
           "skyreaver-felarch": 1,
           "skyreaver-w-pistol-and-blade": 9,
-          "skyreaver-w-blaster": 1,
-          "skyreaver-w-flamer": 1,
+          "skyreaver-w-blaster": 0,
+          "skyreaver-w-flamer": 0,
           "skyreaver-w-fusion-gun": 0,
           "skyreaver-w-shredder": 0
         },
@@ -10428,7 +10428,7 @@
         "composition": {
           "voidreaver-with-heavy-weapon": 0,
           "voidreaver-with-shuriken-rifle": 9,
-          "voidreaver-with-sword-and-pistol": 2,
+          "voidreaver-with-sword-and-pistol": 0,
           "voidreaver-with-blaster": 0,
           "voidreaver-with-shredder": 0,
           "voidreaver-felarch": 1
@@ -11796,16 +11796,16 @@
       },
       {
         "composition": {
-          "shade-runner": 1,
-          "soul-weaver": 1,
-          "way-seeker": 1,
+          "shade-runner": 0,
+          "soul-weaver": 0,
+          "way-seeker": 0,
           "voidscarred-w-pistol-and-sword": 9,
-          "voidscarred-w-rifle": 9,
-          "voidscarred-with-faolch": 1,
-          "voidscarred-with-fusion-pistol": 1,
-          "voidscarred-with-heavy-weapon": 1,
-          "voidscarred-with-ranger-long-rifle": 1,
-          "voidscarred-with-special-weapon": 1,
+          "voidscarred-w-rifle": 0,
+          "voidscarred-with-faolch": 0,
+          "voidscarred-with-fusion-pistol": 0,
+          "voidscarred-with-heavy-weapon": 0,
+          "voidscarred-with-ranger-long-rifle": 0,
+          "voidscarred-with-special-weapon": 0,
           "voidscarred-felarch": 1
         },
         "points": 160

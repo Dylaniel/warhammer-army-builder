@@ -14589,7 +14589,7 @@
         "composition": {
           "scarab-occult-sorcerer": 1,
           "scarab-occult-terminator": 9,
-          "scarab-occult-terminator-w-heavy-warpflamer": 2,
+          "scarab-occult-terminator-w-heavy-warpflamer": 0,
           "scarab-occult-terminator-w-soulreaper-cannon": 0
         },
         "points": 360

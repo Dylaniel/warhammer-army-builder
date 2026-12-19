@@ -134,19 +134,30 @@ describe('unavailable types', { timeout: 30_000 }, () => {
     expect(getUnitTypeView(unit).filter(isUnavailableType)).toEqual([]);
   });
 
-  it('finds the five QA named, in their default state', () => {
-    const named: Array<[string, string]> = [
-      ['talonstrike-kill-team', 'Heavy Intercessor'],
-      ['crusader-squad', 'Neophyte'],
-      ['indomitor-kill-team', 'Kill Team Heavy Intercessor w/ heavy bolter'],
-      ['jakhals', 'Dishonoured'],
-      ['death-korps-grenadier-squad-legends', 'Heavy Weapons Team'],
-    ];
+  it('crusader-squad and jakhals are now reachable; the 3 fixed-size 10m units remain unavailable at default', () => {
     const dir = new URL('../data/factions-v3/', import.meta.url);
     const all = readdirSync(dir).flatMap(
       (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Unit[]
     );
-    for (const [id, name] of named) {
+    const fixedNow: Array<[string, string]> = [
+      ['crusader-squad', 'Neophyte'],
+      ['jakhals', 'Dishonoured'],
+    ];
+    for (const [id, name] of fixedNow) {
+      const raw = all.find((u) => u.id === id) as Unit;
+      const dead = getUnitTypeView(createArmyUnit(raw)).filter(isUnavailableType);
+      expect(
+        dead.some((v) => v.name === name),
+        `${id}: ${dead.map((v) => v.name).join(', ')}`
+      ).toBe(false);
+    }
+
+    const stillUnavailable: Array<[string, string]> = [
+      ['talonstrike-kill-team', 'Heavy Intercessor'],
+      ['indomitor-kill-team', 'Kill Team Heavy Intercessor w/ heavy bolter'],
+      ['death-korps-grenadier-squad-legends', 'Heavy Weapons Team'],
+    ];
+    for (const [id, name] of stillUnavailable) {
       const raw = all.find((u) => u.id === id) as Unit;
       const dead = getUnitTypeView(createArmyUnit(raw)).filter(isUnavailableType);
       expect(
