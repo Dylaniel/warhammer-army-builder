@@ -63,6 +63,7 @@
 | 9.01 Army source field | `b022345` | Review APPROVE (Hydrogen, high; 3 doc-sync lows deferred to post-9.02 doc-sync); QA Pass 1 PASS (Hydrogen, headless Chrome CDP: 66/66 + 6/6 checks across create/edit/clear, reload, export/import v3–v5 & legacy, migration, read-only, cross-tab, XSS, 390×844 overflow); CI green on `d5ca4a4`. |
 | 9.02 All armies in one file | `ad3bdb9` | Review REQUEST_CHANGES (4 findings), fixed, 2nd REQUEST_CHANGES (`BLOCK` on `ImportAllArmiesPanel` `refs.current` identity), owner approved Option 1 narrow fix (`38324cf`), fresh re-review APPROVE (2 low findings: README `saveBlocked` wording fixed in doc-sync, blank `armyName` prefix test accepted); QA Pass 1 PASS (Hydrogen, headless Chrome CDP: Download/Copy/fallback, consecutive imports, rapid click, capacity 7+4/7+3/10/11, hostile/cross-format inputs, `readOnly`/`saveBlocked`, real quota revert suppressing success and showing `saveError` on Profile, 390×844 light/dark overflow); CI green on `38324cf`. |
 | 9.11 Choose a look | no merge: design only; `tasks/designs/9.10-ui-refresh.md` | Captured all 8 current screens (16 light/dark PNGs), rendered 3 round-1 directions (A–C), 4 round-2 variations off A (`A1`–`A4`), and 8 combined-preview PNGs; owner chose Original A base + A2 canvas + A1 bordered Delete + A4 emerald New Army/Add + A1/A4 outlined gold points pills (gray at `0`), bottom pill tabs, and approved splitting `9.14` into `9.14a`/`9.14b`. |
+| 9.12 Shared styles | `1c17b79` | Review APPROVE (zero findings; all 66 `of.*` light/dark hex tokens verified verbatim against `tasks/designs/9.10-ui-refresh.md`); UI-only, no tests required; CI green on `9562d80`. |
 | 9.31 Keep the BSData snapshot safe | `751b378` | Review APPROVE (Hydrogen, high; 1 low 76-char commit-summary note accepted); QA Pass 1 PASS (Hydrogen, script/CLI: 19/19 temp-dir checks incl. junctions, read-only `.git` pack swaps, local bare repo clones, `EACCES`/`EPERM` recovery, and `repro-check` 35/35 identical); CI green on `e9aa3e3`. |
 
 ---
@@ -518,6 +519,12 @@
   - Explored 3 round-1 directions (A–C), 4 high-separation round-2 variations off A (`A1`–`A4`), and an 8-PNG combined preview across Army List, Army Detail, Unit Detail, and Profile.
   - Owner locked in `tasks/designs/9.10-ui-refresh.md`: Original A base + A2 canvas (`zinc-200`/`zinc-950`) + A1 bordered Delete + A4 emerald `+ New Army`/category `+` + A1/A4 outlined gold point counters (muted gray at `0`, red over limit), docked bottom pill tabs, and splitting `9.14` into `9.14a` and `9.14b`.
   - Docs: `tasks/designs/9.10-ui-refresh.md` added; `tasks/tasks.md` updated with `9.14a`/`9.14b`.
+
+- [x] **9.12 Shared styles** *(UI-only; merged 2026-12-19, `1c17b79`)*
+  - Added semantic `of.*` light/dark color tokens (66 keys), `borderRadius` (`card: '14px'`, `control: '10px'`), and `boxShadow` (`card`, `card-dark`) to `tailwind.config.js` matching `tasks/designs/9.10-ui-refresh.md`.
+  - Added 5 shared UI primitives in `src/components/`: `SurfaceCard.tsx` (30 lines), `AccordionCard.tsx` (63 lines), `ActionButton.tsx` (50 lines), `PointsBadge.tsx` (41 lines — outlined gold non-zero, neutral gray `0`, red `overLimit`), and `StepperButton.tsx` (38 lines), with WCAG AA `of-disabled-*` light contrast.
+  - Review returned `APPROVE` with zero findings (46 test files / 1,035 tests, `tsc`, `next lint --max-warnings 0`, `doc-check.mjs refs`, and CI green on `9562d80`).
+  - Docs: `src/components/README.md` updated in the branch.
 
 - [x] **9.31 Keep the BSData snapshot safe** *(merged 2026-12-17)*
   - Refactored `scripts/fetch-data.js` to export `fetchData` and `hasBsdataFiles` (CLI behind `if (require.main === module)`), refuse symlink/junction `targetDir`, clone via `execFileSync` into a sibling `.raw-data-fetch-*` directory, verify `.cat`/`.gst` files exist before swapping via `.raw-data-old-*` (restoring backup on rename failure and warning rather than failing if backup cleanup hits locked files), and preserve existing `targetDir` untouched on any clone failure.

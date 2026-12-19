@@ -106,9 +106,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
     - Tailwind only, no new CSS file or packages;
     - the size limit for files already over it (`src/components/README.md`);
     - no Games Workshop branding.
-- [ ] **9.12 Shared styles**
-  - One set of colours, radii, shadows and spacing for light and dark in the Tailwind theme.
-  - A few shared pieces (card, collapsible section, button, counter), so screens stop choosing their own colours.
 - [ ] **9.13 Tabs and app frame**
   - The tab bar, header, banner and notices in the new look. This drops the tab bar's inline colour styles and mouse handlers.
 - [ ] **9.14a List, Modals, Profile & Reference** *(10 files; split from 9.14 on 2026-12-19)*
