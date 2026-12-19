@@ -47,11 +47,11 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Shared | `PointsBadge` | `tabular-nums` pill badge (gold non-zero, neutral zero, red `overLimit`) | shared primitive |
 | Shared | `StepperButton` | 30×30 `rounded-control` counter button (`primary`/`create`/`secondary`, `of-disabled-*`) | shared primitive |
 | Shell | `OpenForgeApp` | 390x844 phone frame, grid rows, active tab, save/load notices | `app/page.tsx` |
-| Shell | `Header` | title bar | `OpenForgeApp` |
-| Shell | `BottomNavigation` | three tab buttons | `OpenForgeApp` |
+| Shell | `Header` | theme-aware surface title bar with brand mark, `OpenForge` heading, and `10th Ed` pill | `OpenForgeApp` |
+| Shell | `BottomNavigation` | docked bottom pill tab bar (`Reference`, `Armies`, `Profile`) with outline icons and `of-nav-active-*` tokens | `OpenForgeApp` |
 | Shell | `ThemeContext` | `ThemeProvider`, `useTheme` | `app/layout.tsx` |
-| Shell | `DismissibleNotice` | red dismissible `role="alert"` message, with an optional action button ("Delete old copy") | `ArmiesNotices` |
-| Shell | `ArmiesNotices` | the notices about saved armies; they stay until dismissed and show only with the Armies tab (their state lives in `OpenForgeApp`, so no tab switch loses one) | `OpenForgeApp` |
+| Shell | `DismissibleNotice` | `of-danger-*` dismissible `role="alert"` card, with an optional action button ("Delete old copy") | `ArmiesNotices` |
+| Shell | `ArmiesNotices` | `of-warning-*` read-only `role="status"` notice and dismissible notices about saved armies; they stay until dismissed and show only with the Armies tab (state lives in `OpenForgeApp`) | `OpenForgeApp` |
 | Reference | `ReferenceTab` | collapsible rules cheat sheet | `OpenForgeApp` |
 | Profile | `BackupsSection` | lists the backups of unreadable saves (date, size), Download and Delete with a confirm (Delete off while the list is read-only); never pruned automatically | `ProfileTab` |
 | Profile | `ExportAllArmiesControl` | Download All JSON and Copy All JSON with textarea fallback (stays enabled during `readOnly`/`saveBlocked`) | `ProfileTab` |
@@ -89,10 +89,10 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 ## UI rules
 
 - **Default exports.** Use `export default function Name`. Small helpers used by one file stay unexported (`ArmyCard` in `OpenForgeTab`). Don't convert existing files. (`BattleModeTab` also has a named hook export.)
-- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-19): `ArmyDetailTab.tsx` 338, `OpenForgeApp.tsx` 326 (6.19d async load, 8.32 old-copy settlement and `oldCopyError`, 9.02 `onImportArmies`/`saveError`), `OpenForgeTab.tsx` 259 (8.31/8.32 read-only flags and close-on-readonly, 9.01 `source`), `BattleModeTab.tsx` 207, `ProfileTab.tsx` 192 (8.32 `oldCopyError` and `saveBlocked` notice, 9.02 all-armies export/import and `saveError`), `UnitDetailTab.tsx` 165 (was 170; 6.9b put the wargear UI in new files; 8.04 moved the screen into `UnitModelsSection` and the type blocks). Don't grow them. Put new sub-components in new files. (Just under 150: `NewArmyModal.tsx` 149, `ImportAllArmiesPanel.tsx` 148, `ExportAllArmiesControl.tsx` 116.)
+- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-19): `ArmyDetailTab.tsx` 338, `OpenForgeApp.tsx` 324 (6.19d async load, 8.32 old-copy settlement and `oldCopyError`, 9.02 `onImportArmies`/`saveError`), `OpenForgeTab.tsx` 259 (8.31/8.32 read-only flags and close-on-readonly, 9.01 `source`), `BattleModeTab.tsx` 207, `ProfileTab.tsx` 192 (8.32 `oldCopyError` and `saveBlocked` notice, 9.02 all-armies export/import and `saveError`), `UnitDetailTab.tsx` 165 (was 170; 6.9b put the wargear UI in new files; 8.04 moved the screen into `UnitModelsSection` and the type blocks). Don't grow them. Put new sub-components in new files. (Just under 150: `NewArmyModal.tsx` 149, `ImportAllArmiesPanel.tsx` 148, `ExportAllArmiesControl.tsx` 116.)
 - **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
 - **Styling.** Tailwind utilities only, using the semantic `of.*` color tokens, `rounded-card`/`rounded-control`, and `shadow-card`/`shadow-card-dark` in `tailwind.config.js`. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and default body colour vars; dead `body.dark`/`body.light` rules were removed in 8.32).
-- **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
+- **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
 - **Theme.** Use `dark:` variants (`darkMode: 'class'`). An inline script in `src/app/layout.tsx` reads the `theme` key and sets `dark` or `light` on `<html>` before the first paint (`<html>` has `suppressHydrationWarning` for that), so `dark:` variants are right from the first frame, in the shell and `Header` too. `ThemeProvider` is the only writer of the key and keeps the class in step when the user toggles. Call `useTheme()` only to read or toggle the theme, as `ProfileTab` does.
 - **Phone shell.** The app is a fixed 390x844 frame (rows: 20px banner, 40px header, content, 64px nav). Content scrolls inside `<main>`. Design for 390px width.
 
