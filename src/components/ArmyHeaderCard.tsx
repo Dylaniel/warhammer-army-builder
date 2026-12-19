@@ -1,7 +1,9 @@
 import React from 'react';
 import { formatFactionLabel } from '../utils/subFactions';
 import { Army } from '../types/army';
+import ActionButton from './ActionButton';
 import ExportArmyControl from './ExportArmyControl';
+import SurfaceCard from './SurfaceCard';
 
 interface ArmyHeaderCardProps {
   army: Army;
@@ -10,35 +12,29 @@ interface ArmyHeaderCardProps {
 
 export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
   return (
-    <div
-      className="bg-gray-100 dark:bg-gray-800 rounded-lg p-4 mb-4"
-      style={{ boxShadow: '0 0 0 2px #000' }}
-    >
-      <div className="flex flex-wrap justify-between items-start gap-x-2 gap-y-2 mb-1">
-        <h2 className="text-lg font-bold uppercase text-gray-900 dark:text-white pr-2 min-w-[8rem] flex-1 break-words">
+    <SurfaceCard className="mb-4">
+      <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+        <h2 className="min-w-[8rem] flex-1 break-words pr-2 text-lg font-bold uppercase text-of-ink dark:text-of-ink-dark">
           {army.armyName}
         </h2>
-        <div className="flex flex-wrap items-center gap-2 max-w-full">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <ExportArmyControl army={army} />
-          <button
-            onClick={onEdit}
-            className="px-2 py-1 bg-blue-600 text-xs rounded text-white hover:bg-blue-700 transition-colors"
-          >
+          <ActionButton variant="secondary" size="sm" onClick={onEdit}>
             Edit
-          </button>
+          </ActionButton>
         </div>
       </div>
-      <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
+      <div className="mb-1 text-sm text-of-muted dark:text-of-muted-dark">
         Faction: {formatFactionLabel(army)}
       </div>
-      <div className="text-sm mb-1 text-gray-600 dark:text-gray-300">
+      <div className="mb-1 text-sm text-of-muted dark:text-of-muted-dark">
         Detachment: {army.detachment}
       </div>
       {army.source && (
-        <div className="text-sm mb-1 text-gray-600 dark:text-gray-300 break-words">
+        <div className="mb-1 break-words text-sm text-of-subtle dark:text-of-subtle-dark">
           Source: {army.source}
         </div>
       )}
-    </div>
+    </SurfaceCard>
   );
 }

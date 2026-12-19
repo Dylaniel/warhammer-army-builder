@@ -2,6 +2,7 @@ import React from 'react';
 import { ModelGroup, Unit } from '../types/army';
 import { getModelTypes } from '../utils/modelTypes';
 import StatGrid from './StatGrid';
+import SurfaceCard from './SurfaceCard';
 
 interface UnitStatsCardProps {
   unit: Unit;
@@ -15,12 +16,16 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
   // construction, so the first member's statline stands for the type.
   const types = modelGroups ? getModelTypes(unit) : [];
   return (
-    <div className="bg-gray-800 dark:bg-gray-800 rounded-lg p-4 shadow-md">
-      <h2 className="text-xl font-bold uppercase text-white mb-2">{unit.name}</h2>
+    <SurfaceCard>
+      <h2 className="mb-3 text-xl font-bold uppercase text-of-ink dark:text-of-ink-dark">
+        {unit.name}
+      </h2>
 
       {/* Stat Block */}
       <div className="mb-4">
-        <h4 className="font-semibold text-gray-400 mb-1 text-xs uppercase tracking-wider">Stats</h4>
+        <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
+          Stats
+        </h4>
 
         {modelGroups ? (
           <div className="space-y-2">
@@ -45,11 +50,11 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
 
       {/* Weapons */}
       {unit.weapons && unit.weapons.length > 0 && (
-        <div className="mb-4">
-          <h4 className="font-semibold text-gray-400 mb-1 text-xs uppercase tracking-wider">
+        <div>
+          <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
             Weapons
           </h4>
-          <div className="grid grid-cols-12 gap-1 px-2 mb-1 text-[10px] text-gray-500 font-semibold uppercase tracking-wider">
+          <div className="mb-1 grid grid-cols-12 gap-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-of-subtle dark:text-of-subtle-dark">
             <div className="col-span-5">Weapon</div>
             <div className="col-span-2 text-center">Range</div>
             <div className="col-span-1 text-center">A</div>
@@ -60,21 +65,36 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
             {unit.weapons.map((w) => (
               <div
                 key={w.id}
-                className="bg-gray-900 rounded p-2 text-xs grid grid-cols-12 gap-1 items-center border border-gray-700"
+                className="grid grid-cols-12 items-center gap-1 rounded-control border border-of-border bg-of-inset p-2 text-xs dark:border-of-border-dark dark:bg-of-inset-dark"
               >
-                <div className="col-span-5 font-medium text-white truncate" title={w.name}>
+                <div
+                  className="col-span-5 truncate font-medium text-of-ink dark:text-of-ink-dark"
+                  title={w.name}
+                >
                   {w.name}
                 </div>
-                <div className="col-span-2 text-center text-gray-400" title="Range">
+                <div
+                  className="col-span-2 text-center text-of-muted dark:text-of-muted-dark"
+                  title="Range"
+                >
                   {w.range === 'Melee' ? 'Melee' : `${w.range}"`}
                 </div>
-                <div className="col-span-1 text-center text-gray-400" title="Attacks">
+                <div
+                  className="col-span-1 text-center text-of-muted dark:text-of-muted-dark"
+                  title="Attacks"
+                >
                   {w.attacks}
                 </div>
-                <div className="col-span-3 text-center text-gray-400" title="Strength / AP">
+                <div
+                  className="col-span-3 text-center text-of-muted dark:text-of-muted-dark"
+                  title="Strength / AP"
+                >
                   S{w.strength} AP{w.armourPenetration}
                 </div>
-                <div className="col-span-1 text-center text-gray-400" title="Damage">
+                <div
+                  className="col-span-1 text-center text-of-muted dark:text-of-muted-dark"
+                  title="Damage"
+                >
                   {w.damage}
                 </div>
               </div>
@@ -82,6 +102,6 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
           </div>
         </div>
       )}
-    </div>
+    </SurfaceCard>
   );
 }

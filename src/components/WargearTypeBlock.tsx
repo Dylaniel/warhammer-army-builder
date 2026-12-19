@@ -3,6 +3,7 @@ import { isUnavailableType } from '../utils/typeReasons';
 import type { HeaderReasons } from '../utils/typeReasons';
 import type { TypeView } from '../utils/typeWargear';
 import type { WargearAction } from '../utils/wargearSelection';
+import StepperButton from './StepperButton';
 import WargearEffectNote from './WargearEffectNote';
 import WargearGroupBlock from './WargearGroupBlock';
 import WargearItemRow, { isItemShown } from './WargearItemRow';
@@ -17,11 +18,6 @@ interface WargearTypeBlockProps {
   onCountChange: (typeId: string, delta: number) => void;
   onGroupChange: (typeId: string, optionId: string, action: WargearAction) => void;
 }
-
-const STEP_BUTTON =
-  'w-8 h-8 flex items-center justify-center rounded font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500';
-const ON = 'bg-gray-700 hover:bg-gray-600 text-white';
-const OFF = 'bg-gray-800 text-gray-600 cursor-not-allowed';
 
 /**
  * One model type of a unit (task 8.04): a header with the type's name and model counter, then
@@ -67,8 +63,10 @@ export default function WargearTypeBlock({
   if (isUnavailableType(view)) {
     return (
       <section aria-label={label} className="space-y-1 opacity-60">
-        <h3 className="font-bold text-sm text-white">{label}</h3>
-        <p className="text-xs text-gray-400">Not available with the current choices.</p>
+        <h3 className="text-sm font-bold text-of-ink dark:text-of-ink-dark">{label}</h3>
+        <p className="text-xs text-of-subtle dark:text-of-subtle-dark">
+          Not available with the current choices.
+        </p>
       </section>
     );
   }
@@ -77,7 +75,7 @@ export default function WargearTypeBlock({
     <section aria-label={label} className="space-y-2">
       <div className="flex items-center justify-between gap-2">
         {view.kind === 'optionalOne' ? (
-          <label className="flex items-center gap-2 font-bold text-sm text-white cursor-pointer">
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-bold text-of-ink dark:text-of-ink-dark">
             <input
               type="checkbox"
               checked={view.models > 0}
@@ -90,21 +88,21 @@ export default function WargearTypeBlock({
                 view.models === 0 && increaseReason !== undefined && increaseReasonId,
                 view.models > 0 && decreaseReason !== undefined && decreaseReasonId,
               ])}
-              className="h-4 w-4 accent-yellow-500"
+              className="h-4 w-4 accent-of-primary dark:accent-of-primary-dark"
             />
             {label}
           </label>
         ) : (
-          <h3 className="font-bold text-sm text-white">{label}</h3>
+          <h3 className="text-sm font-bold text-of-ink dark:text-of-ink-dark">{label}</h3>
         )}
         {view.kind === 'pool' && (
           <div
             role="group"
             aria-label={`${label} models`}
-            className="flex items-center space-x-3 bg-gray-900 rounded-lg p-1 border border-gray-700 shrink-0"
+            className="flex shrink-0 items-center space-x-3 rounded-control border border-of-border bg-of-inset p-1 dark:border-of-border-dark dark:bg-of-inset-dark"
           >
-            <button
-              type="button"
+            <StepperButton
+              variant="secondary"
               aria-label={`Remove one ${label}`}
               title={decreaseReason}
               aria-describedby={describe([
@@ -113,15 +111,14 @@ export default function WargearTypeBlock({
               ])}
               onClick={() => onCountChange(view.id, -1)}
               disabled={!view.canDecrease}
-              className={`${STEP_BUTTON} ${view.canDecrease ? ON : OFF}`}
             >
               -
-            </button>
-            <span className="font-bold text-base text-white min-w-[2ch] text-center">
+            </StepperButton>
+            <span className="min-w-[2ch] text-center text-base font-bold tabular-nums text-of-ink dark:text-of-ink-dark">
               {view.models}
             </span>
-            <button
-              type="button"
+            <StepperButton
+              variant="primary"
               aria-label={`Add one ${label}`}
               title={increaseReason}
               aria-describedby={describe([
@@ -130,14 +127,13 @@ export default function WargearTypeBlock({
               ])}
               onClick={() => onCountChange(view.id, 1)}
               disabled={!view.canIncrease}
-              className={`${STEP_BUTTON} ${view.canIncrease ? ON : OFF}`}
             >
               +
-            </button>
+            </StepperButton>
           </div>
         )}
         {view.kind === 'fixed' && (
-          <span className="font-bold text-base text-white min-w-[2ch] text-center px-2">
+          <span className="min-w-[2ch] px-2 text-center text-base font-bold tabular-nums text-of-ink dark:text-of-ink-dark">
             {view.models}
             <span className="sr-only"> models</span>
           </span>
@@ -161,7 +157,9 @@ export default function WargearTypeBlock({
       )}
       {hasBody && (items.length > 0 || groups.length > 0) && (
         <div className="space-y-2">
-          <div className="text-[10px] uppercase tracking-wider text-gray-400">Default Wargear</div>
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-of-subtle dark:text-of-subtle-dark">
+            Default Wargear
+          </div>
           {items.length > 0 && (
             <ul className="space-y-1">
               {items.map((item) => (

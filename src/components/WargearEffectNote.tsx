@@ -26,7 +26,7 @@ export default function WargearEffectNote({ sign, effects, id }: WargearEffectNo
     removes.length > 0 ? `removes ${list(removes)}` : '',
   ].filter((part) => part !== '');
   return (
-    <p id={id} className="text-[11px] leading-snug text-gray-400">
+    <p id={id} className="text-[11px] leading-snug text-of-subtle dark:text-of-subtle-dark">
       {sign === '+' ? '+' : '−'} also {parts.join(' and ')}
     </p>
   );

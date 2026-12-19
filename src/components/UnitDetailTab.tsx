@@ -9,6 +9,9 @@ import UnitStatsCard from './UnitStatsCard';
 import UnitCompositionSection from './UnitCompositionSection';
 import UnitModelsSection from './UnitModelsSection';
 import UnitAbilitiesSection from './UnitAbilitiesSection';
+import ActionButton from './ActionButton';
+import PointsBadge from './PointsBadge';
+import SurfaceCard from './SurfaceCard';
 import { getTypeLabels } from '../utils/typeLabels';
 import { getHeaderReasons } from '../utils/typeReasons';
 import {
@@ -43,24 +46,20 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   // composition to show or edit. Its stored choices are kept; Back, delete and duplicate still work.
   if (unit.missingDatasheet === true) {
     return (
-      <div className="px-4 py-2 space-y-4">
-        <button
-          onClick={onBack}
-          className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 shadow-md border border-gray-700"
-        >
+      <div className="px-4 py-3 space-y-4">
+        <ActionButton variant="secondary" size="sm" onClick={onBack}>
           Back to Roster
-        </button>
-        <div
-          role="status"
-          className="rounded bg-gray-100 dark:bg-gray-800 p-4 text-sm text-gray-900 dark:text-white"
-        >
-          <p className="font-bold mb-2">{unit.name}</p>
-          <p>
-            Datasheet unavailable; not counted in points. This unit&apos;s datasheet could not be
-            found in the current data, so its stats and composition can&apos;t be shown. Your
-            choices for it are kept. If the data failed to load, reload the page to try again.
-          </p>
-        </div>
+        </ActionButton>
+        <SurfaceCard>
+          <div role="status" className="text-sm text-of-ink dark:text-of-ink-dark">
+            <p className="font-bold mb-2">{unit.name}</p>
+            <p className="text-of-muted dark:text-of-muted-dark">
+              Datasheet unavailable; not counted in points. This unit&apos;s datasheet could not be
+              found in the current data, so its stats and composition can&apos;t be shown. Your
+              choices for it are kept. If the data failed to load, reload the page to try again.
+            </p>
+          </div>
+        </SurfaceCard>
       </div>
     );
   }
@@ -115,21 +114,14 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
     });
   };
 
+  const unitPoints = getSafeUnitPoints(unit);
   return (
     <div className="relative pb-4">
-      {/* Static Background at the very top */}
-      <div className="absolute top-0 left-0 right-0 h-14 bg-gray-900 border-b border-gray-700 z-0"></div>
-
-      <div className="sticky top-0 z-40 px-4 py-2 flex justify-between items-center pointer-events-none mb-4">
-        <button
-          onClick={onBack}
-          className="pointer-events-auto px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700 shadow-md border border-gray-700"
-        >
+      <div className="sticky top-0 z-40 bg-of-surface/95 dark:bg-of-surface-dark/95 backdrop-blur-sm border-b border-of-border dark:border-of-border-dark px-4 py-2.5 mb-3 flex justify-between items-center gap-2">
+        <ActionButton variant="secondary" size="sm" onClick={onBack}>
           Back to Roster
-        </button>
-        <span className="pointer-events-auto px-3 py-2 rounded text-sm font-bold shadow-md border border-gray-700 bg-gray-800 text-white">
-          {getSafeUnitPoints(unit)} pts
-        </span>
+        </ActionButton>
+        <PointsBadge label={`${unitPoints} pts`} isZero={unitPoints === 0} size="sm" />
       </div>
 
       <div className="px-4 relative z-10 space-y-4">

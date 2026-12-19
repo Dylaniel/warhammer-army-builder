@@ -2,6 +2,8 @@ import React from 'react';
 import { Unit } from '../types/army';
 import AvailableUnitRow from './AvailableUnitRow';
 import ArmyUnitRow from './ArmyUnitRow';
+import StepperButton from './StepperButton';
+import SurfaceCard from './SurfaceCard';
 
 interface CategorySectionProps {
   category: string;
@@ -37,31 +39,34 @@ export default function CategorySection({
   onAddUnit,
 }: CategorySectionProps) {
   return (
-    <div key={category} className="bg-gray-200 dark:bg-gray-700 rounded-lg">
-      <div className="w-full flex items-center justify-between py-3 px-4 text-lg font-bold uppercase text-gray-800 dark:text-gray-100 text-left">
+    <SurfaceCard padding="sm">
+      <div className="flex items-center justify-between px-1 py-1 text-left text-base font-bold uppercase tracking-wide text-of-ink dark:text-of-ink-dark">
         <span>{category}</span>
-        <button
+        <StepperButton
+          variant="create"
           onClick={() => onToggleCategory()}
-          className="w-8 h-8 flex items-center justify-center bg-green-600 hover:bg-green-700 text-white rounded ml-2"
           title={`Add to ${category}`}
-          type="button"
+          aria-label={`Add to ${category}`}
+          aria-expanded={isExpanded}
+          className="ml-2"
         >
           <svg
+            aria-hidden="true"
             xmlns="http://www.w3.org/2000/svg"
-            className="h-5 w-5"
+            className="h-4 w-4"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
-            strokeWidth={2}
+            strokeWidth={2.5}
           >
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-        </button>
+        </StepperButton>
       </div>
 
       {/* Display units in this category */}
       {categoryUnits.length > 0 && (
-        <div className="px-4 pb-3 space-y-2">
+        <div className="mt-2 space-y-2">
           {categoryUnits.map((unit) => (
             <ArmyUnitRow
               key={unit.id}
@@ -81,12 +86,12 @@ export default function CategorySection({
 
       {/* Show available units when expanded */}
       {isExpanded && (
-        <div className="px-4 pb-3 space-y-2 border-t border-gray-300 dark:border-gray-600">
-          <div className="pt-2 text-sm font-medium text-gray-700 dark:text-gray-300">
+        <div className="mt-3 space-y-2 border-t border-of-border pt-3 dark:border-of-border-dark">
+          <div className="text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
             Available Units:
           </div>
           {loading ? (
-            <div className="text-sm text-gray-500 dark:text-gray-400 py-2 animate-pulse">
+            <div className="animate-pulse py-2 text-sm text-of-subtle dark:text-of-subtle-dark">
               Loading faction data...
             </div>
           ) : (
@@ -95,7 +100,7 @@ export default function CategorySection({
                 <AvailableUnitRow key={unit.id} unit={unit} onAdd={() => onAddUnit(unit)} />
               ))}
               {availableUnits.length === 0 && (
-                <div className="text-sm text-gray-500 dark:text-gray-400 py-2">
+                <div className="py-2 text-sm text-of-subtle dark:text-of-subtle-dark">
                   No units available for this category.
                 </div>
               )}
@@ -103,6 +108,6 @@ export default function CategorySection({
           )}
         </div>
       )}
-    </div>
+    </SurfaceCard>
   );
 }

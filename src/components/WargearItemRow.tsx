@@ -2,6 +2,7 @@ import React, { useId } from 'react';
 import type { TypeItemClass } from '../utils/typeItems';
 import { getItemReason } from '../utils/typeReasons';
 import type { TypeItemView } from '../utils/typeWargear';
+import StepperButton from './StepperButton';
 import WargearEffectNote from './WargearEffectNote';
 
 interface WargearItemRowProps {
@@ -33,11 +34,6 @@ const ITEM_PRESENTATION: Record<
   label: { control: 'counter' },
 };
 
-const STEP_BUTTON =
-  'w-8 h-8 flex items-center justify-center rounded font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-yellow-500';
-const ON = 'bg-gray-700 hover:bg-gray-600 text-white';
-const OFF = 'bg-gray-800 text-gray-600 cursor-not-allowed';
-
 /** Whether an item of this class is listed at all (Q1/Q2 'hidden'). */
 export const isItemShown = (itemClass: TypeItemClass): boolean =>
   ITEM_PRESENTATION[itemClass].control !== 'hidden';
@@ -68,9 +64,9 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
   };
 
   return (
-    <li className="flex items-center justify-between gap-2 rounded px-2 py-1 bg-gray-900 border border-gray-700">
+    <li className="flex items-center justify-between gap-2 rounded-control border border-of-border bg-of-inset px-2.5 py-1.5 dark:border-of-border-dark dark:bg-of-inset-dark">
       <div className="min-w-0">
-        <span className="text-sm text-gray-200 break-words">{item.name}</span>
+        <span className="break-words text-sm text-of-ink dark:text-of-ink-dark">{item.name}</span>
         {addReason !== undefined && (
           <span id={addReasonId} className="sr-only">
             {addReason}
@@ -87,15 +83,17 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
         )}
       </div>
       {control === 'count' ? (
-        <span className="font-bold text-base text-white min-w-[2ch] text-center">{item.count}</span>
+        <span className="min-w-[2ch] text-center text-base font-bold tabular-nums text-of-ink dark:text-of-ink-dark">
+          {item.count}
+        </span>
       ) : (
         <div
           role="group"
           aria-label={`${item.name} in ${typeLabel}`}
-          className="flex items-center space-x-3 shrink-0"
+          className="flex shrink-0 items-center space-x-3"
         >
-          <button
-            type="button"
+          <StepperButton
+            variant="secondary"
             aria-label={`Remove ${item.name} from ${typeLabel}`}
             aria-describedby={describedBy([
               hasRemoveNote && removeNoteId,
@@ -104,15 +102,14 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
             title={removeReason}
             onClick={() => onChange('remove')}
             disabled={!item.canRemove}
-            className={`${STEP_BUTTON} ${item.canRemove ? ON : OFF}`}
           >
             -
-          </button>
-          <span className="font-bold text-base text-white min-w-[2ch] text-center">
+          </StepperButton>
+          <span className="min-w-[2ch] text-center text-base font-bold tabular-nums text-of-ink dark:text-of-ink-dark">
             {item.count}
           </span>
-          <button
-            type="button"
+          <StepperButton
+            variant="primary"
             aria-label={`Add ${item.name} to ${typeLabel}`}
             aria-describedby={describedBy([
               hasAddNote && addNoteId,
@@ -121,10 +118,9 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
             title={addReason}
             onClick={() => onChange('add')}
             disabled={!item.canAdd}
-            className={`${STEP_BUTTON} ${item.canAdd ? ON : OFF}`}
           >
             +
-          </button>
+          </StepperButton>
         </div>
       )}
     </li>
