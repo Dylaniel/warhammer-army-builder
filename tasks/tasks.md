@@ -102,6 +102,20 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 ---
 **Batch 6 (end)**
 
+## Batch 6b: 10th edition parser fixes
+
+- [ ] **9.40 10th edition BSData parser fixes** *(from 9.32 audit, 2026-12-19; owner requested before Batch 7, then stop)*
+  - Fixes the three functional parser bugs documented in `tasks/designs/9.32-10th-edition-data-audit.md` (`9.41`–`9.43`). Cosmetic cross-faction `typeName` plural/case variants (#4) stay in the Parking Lot to protect saved-army `typeId`s.
+- [ ] **9.41 Unconstrained model bounds and missing follower `Unit` profiles** *(High; review + QA)*
+  - Extract model-entry, cost-modifier, and squad-bound helpers into `scripts/bsdata/modelEntries.ts` (zero-diff refactor commit first), then read scoped non-negative model bounds, inherit tightest enclosing wrapper `max`, and resolve unambiguous missing follower `Unit` profiles (fixes `Strike Squad`, `Purifier Squad`, `Grot Tanks [Legends]`, WE `Khorne Berzerkers`, `Seekers`, `Brôkhyr Iron-master`, etc.).
+- [ ] **9.42 Hierarchical group bounds and `[1..1]` upgrade composition wrappers** *(High; review + QA)*
+  - Replace flat `buckets` with bottom-up `selectionEntryGroup` tree bounds, handle `[1..1]` `upgrade`-typed composition wrappers (merging branch model entries and mapping branch cost modifiers), clamp optional upgrade-wrapped model minimums to `0`, and make `compositionFor` tree-aware (fixes `Raptors`, `Crusader Squad`, `Jakhals`, `Death Korps of Krieg`, `Gretchin`, `Lootas`, `Decimus`/`Aquila Kill Team`, `Indomitor Kill Team`, etc.).
+- [ ] **9.43 Death Guard & World Eaters `Chaos Rhino` duplicate `Combi-bolter`** *(Low-medium; review + QA)*
+  - Extend 8.12 change D in `scripts/bsdata/wargear.ts` to absorb a redundant defaulted 1-option optional-addition group when a `[0..1]` multi-option group with no default offers that carried item (fixes DG and WE `Chaos Rhino` only).
+
+---
+**Batch 6b (end)**
+
 ## Batch 7: 11th edition research
 
 > Batch 7 is research: it works out what 11th edition changes for the app and writes the implementation tasks, which batch 8 carries out (owner 2026-12-17).
@@ -149,11 +163,7 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 - **Unused per-group wargear code** *(from 8.04 review, 2026-12-17)*: since 8.04 `unitWargear.ts`, `unitWarnings.ts` and `getModelGroupCounterState` (`unitUtils.ts`) have no screen caller; only tests and each other use them. The type layer copies some of their helpers (`typeFindings.ts`), and `typeFindings.parity.test.ts` compares against `unitWarnings.ts`, so removing them means moving that baseline first. Small refactor with review.
 - **Minor modal & notice cleanups** *(from 8.32 review and QA, 2026-12-17)*: neither `NewArmyModal` nor `EditArmyModal` trims leading/trailing whitespace on army names (`NewArmyModal.tsx` also relies on native `required` `<select>` validation instead of `noValidate` + `getArmyFormError`); and after a lossy migration sets `loadNotice`, running Clear All on Profile removes the retained old copy without auto-clearing `loadNotice` on the Armies tab.
 - **Minor UI refresh polish notes** *(from 9.10 screenshots, 2026-12-19)*: in `NewArmyModal` (`390px`), `"Select a Detachment..."` truncates slightly inside the select (`formOv: false`, no horizontal overflow); `ArmyTopBar`, `UnitDetailTab`, and `BattleModeTab` sticky headers sit inside `<main>`'s `px-4` padding showing 16 px canvas side strips rather than edge-to-edge bars; `UnitStatsCard` weapons grid leaves `D6+1` tight against `S6 AP-1` in `col-span-1`; and dev server logs a single 404 (no `favicon.ico` in repo).
-- **10th edition BSData parser fixes** *(from 9.32 audit, 2026-12-19; full details in `tasks/designs/9.32-10th-edition-data-audit.md`)*:
-  1. **High:** inherit parent `wrapperBounds.max` for unconstrained `type="model"` entries (`scripts/parse-bsdata.ts:818`; `37` hits incl. `Strike Squad` `3m`, `Purifier Squad`, `Grot Tanks [Legends]`), and fallback to sibling/datasheet `Unit` profile when follower entries omit one (`scripts/parse-bsdata.ts:561`; World Eaters `Khorne Berzerkers` missing 9–19 followers).
-  2. **High:** compute `totalMin`/`totalMax` hierarchically over nested `selectionEntryGroup`s and treat `[1..1]` `upgrade`-typed model wrappers as alternatives instead of additive fixed groups (`scripts/parse-bsdata.ts:724-744, 862-887`; `33` units / `26` unambiguous incl. `Raptors` `14m`, `Death Korps of Krieg` `36m`, and all 5 unreachable `isUnavailableType` types).
-  3. **Low:** extend 8.12 change D in `scripts/bsdata/wargear.ts` for defaulted optional additions (fixes duplicate `Combi-bolter` in both Death Guard and World Eaters `Chaos Rhino`).
-  4. **Low (cosmetic):** optional normalization of `7` cross-faction singular/plural/case `typeName` variants (`scripts/bsdata/modelTypes.ts`; weigh `typeId` stability for saved armies first).
+- **10th edition BSData `typeName` variants (cosmetic)** *(from 9.32 audit, 2026-12-19; full details in `tasks/designs/9.32-10th-edition-data-audit.md`)*: optional normalization of `7` cross-faction singular/plural/case `typeName` variants (`scripts/bsdata/modelTypes.ts`); kept deferred to avoid altering `typeId` stability for saved armies (functional bugs 1–3 moved to `9.40`–`9.43`).
 
 Ideas that came up and need more discussion before scheduling:
 
