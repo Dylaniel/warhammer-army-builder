@@ -98,12 +98,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 ## Batch 6 (from the Parking Lot, owner's order 2026-12-17)
 
-- [ ] **9.20 Soft army composition warnings** *(was 6.26; Parking Lot; rules logic, so review then QA)*
-  - Non-blocking warnings, as a banner or badge:
-    - more than 3 of one datasheet (6 for Battleline and Dedicated Transport);
-    - no Battleline units;
-    - no Character to be Warlord. Build on the existing Warlord banner (`getWarlordStatus`, `WarlordWarningBanner`) rather than adding a second one.
-  - 10th edition rules (`.agents/TABLETOP_RULES.md`). The logic goes in `src/utils/`, with tests.
 - [ ] **9.30 10th edition data check-up** *(was 6.27; Parking Lot)*
   - Confirm our data matches the final 10th edition (the last points and datasheet changes before 11th), and list what differs. Fixes become their own tasks.
 - [ ] **9.32 The data audit** *(read-only, with the `data-audit` scripts)*

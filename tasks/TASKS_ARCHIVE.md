@@ -68,6 +68,7 @@
 | 9.13 Tabs and app frame | `388315b` | Review APPROVE (zero findings); light/dark screenshots PASS (`9.13-{light,dark,notices-light,notices-dark}.png`, `390×844`, 0 overflow, 0 page errors); UI-only, no tests required; CI green on `2d96028`. |
 | 9.14a List, Modals, Profile & Reference | `662a190` | Review APPROVE (zero findings; zero logic changes); light/dark screenshots PASS (10 PNGs at `390×844`, 0 overflow, `formOv: false`, 0 page errors; `FactionSelects` 8 px modal overflow fixed); UI-only, no tests required; CI green on `30f9a7f`. |
 | 9.14b Army, Unit & Battle Mode | `d0d0869` | Review APPROVE (zero findings; zero logic changes, `style={{` only in `OpenForgeApp.tsx`); live `390×844` light/dark screenshots PASS (8 PNGs: light-mode accordions genuinely light, AA disabled contrast, non-overlapping opaque sticky bars, single-line `PointsBadge`, 0 overflow); UI-only, no tests required; CI green on `f7387ec`. |
+| 9.20 Soft army composition warnings | `39c5b49` | Review APPROVE (zero findings); Browser QA Pass 1 PASS (0 defects across all 12 scenarios: empty/no-warlord/valid transitions, Rule of 3 & Rule of 6 boundaries, multi-warning bulleted banner in light/dark at `390×844`, non-blocking actions, reload persistence, `missingDatasheet` stand-ins & blank-name fallback, 0 console/page errors); 16 new Vitest tests; CI green on `606098f`. |
 | 9.31 Keep the BSData snapshot safe | `751b378` | Review APPROVE (Hydrogen, high; 1 low 76-char commit-summary note accepted); QA Pass 1 PASS (Hydrogen, script/CLI: 19/19 temp-dir checks incl. junctions, read-only `.git` pack swaps, local bare repo clones, `EACCES`/`EPERM` recovery, and `repro-check` 35/35 identical); CI green on `e9aa3e3`. |
 
 ---
@@ -552,6 +553,12 @@
   - Restyled all 21 Army Detail, Unit Detail, and Battle Mode components with `of.*` semantic tokens and shared primitives (`SurfaceCard`, `AccordionCard`, `ActionButton`, `PointsBadge`, `StepperButton`), fixing dark-stuck light-theme accordions, WCAG AA light-mode disabled-control contrast, scrolled `UnitDetailTab` header overlap, wrapped `ArmyUnitRow` points pills, and removing the last legacy inline `boxShadow` on `ArmyHeaderCard`.
   - All capped files shrunk (`ArmyDetailTab` 335, `BattleModeTab` 206, `WargearTypeBlock` 187, `UnitDetailTab` 157). UI-only (no new tests required). Review APPROVE (0 findings); live `390×844` light/dark screenshots verified; CI green on `f7387ec`.
   - Minor non-blocking polish notes routed to the Parking Lot (`NewArmyModal` placeholder truncation, sticky bar 16 px side padding inside `<main>`, `UnitStatsCard` `D6+1` spacing, missing `favicon.ico`).
+
+- [x] **9.20 Soft army composition warnings** *(merged `39c5b49`, 2026-12-19)*
+  - Added `src/utils/armyCompositionWarnings.ts` (`getArmyCompositionWarnings`, delegating Warlord check to unchanged `getWarlordStatus` and reusing `CATEGORIES` from `armyUnitIds.ts`) with 16 Vitest tests (`armyCompositionWarnings.test.ts`): missing Character/Warlord, missing Battleline, and 10th ed Rule of 3 / Rule of 6 datasheet copy limits (non-blocking, prototype-safe, non-mutating).
+  - Updated `WarlordWarningBanner` to show one compact inline warning or a heading + bulleted list for 2+ warnings inside a single `role="status"` banner using `of-warning-*` tokens. `ArmyDetailTab.tsx` held at 335 lines.
+  - Review APPROVE (0 findings); Browser QA Pass 1 PASS (0 defects, all 12 scenarios incl. light/dark `390×844` screenshots, reload persistence, and `missingDatasheet` stand-ins); CI green on `606098f`.
+  - Docs: `src/utils/README.md`, `src/components/README.md`.
 
 - [x] **9.31 Keep the BSData snapshot safe** *(merged 2026-12-17)*
   - Refactored `scripts/fetch-data.js` to export `fetchData` and `hasBsdataFiles` (CLI behind `if (require.main === module)`), refuse symlink/junction `targetDir`, clone via `execFileSync` into a sibling `.raw-data-fetch-*` directory, verify `.cat`/`.gst` files exist before swapping via `.raw-data-old-*` (restoring backup on rename failure and warning rather than failing if backup cleanup hits locked files), and preserve existing `targetDir` untouched on any clone failure.
