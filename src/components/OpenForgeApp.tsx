@@ -278,12 +278,10 @@ export default function OpenForgeApp() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-[#f5f5dc]">
-      {' '}
-      {/* Always beige */}
+    <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-300 dark:bg-black">
       <div
         className={
-          'font-sans w-[390px] h-[844px] shadow-lg grid overflow-hidden bg-gray-200 text-gray-900 dark:bg-gray-900 dark:text-white'
+          'font-sans w-[390px] h-[844px] shadow-lg grid overflow-hidden bg-of-canvas text-of-ink dark:bg-of-canvas-dark dark:text-of-ink-dark'
         }
         style={{
           borderRadius: '1.5rem',
@@ -300,7 +298,7 @@ export default function OpenForgeApp() {
       >
         {/* Spacer Banner - Row 1: Fixed height */}
         <div
-          className="bg-yellow-500 text-gray-900 flex items-center justify-center"
+          className="bg-of-banner dark:bg-of-banner-dark flex items-center justify-center"
           style={{ gridArea: 'banner' }}
         ></div>
 

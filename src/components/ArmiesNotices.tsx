@@ -43,7 +43,7 @@ export default function ArmiesNotices({
       {readOnly && (
         <p
           role="status"
-          className="mx-4 mt-4 p-3 rounded-md text-sm bg-yellow-100 text-yellow-900 border border-yellow-400 dark:bg-yellow-900/30 dark:text-yellow-100 dark:border-yellow-700"
+          className="mx-4 mt-4 rounded-card border border-of-warning-border bg-of-warning-bg p-3 text-sm text-of-warning-ink dark:border-of-warning-border-dark dark:bg-of-warning-bg-dark dark:text-of-warning-ink-dark"
         >
           {READ_ONLY_LIST_NOTICE}
         </p>
