@@ -51,17 +51,18 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 | Profile | `BackupsSection` | lists the backups of unreadable saves (date, size), Download and Delete with a confirm (Delete off while the list is read-only); never pruned automatically | `ProfileTab` |
 | Profile | `ExportAllArmiesControl` | Download All JSON and Copy All JSON with textarea fallback (stays enabled during `readOnly`/`saveBlocked`) | `ProfileTab` |
 | Profile | `ImportAllArmiesPanel` | collapsible `openforge-armies` import panel: paste box, `ImportFileControl`, Import button; shows green status only when saved or `saveError` on revert | `ProfileTab` |
-| Profile | `ProfileTab` | theme switch (while `readOnly`, Clear All, Delete old copy and Import All Armies are off; while `saveBlocked` without `readOnly`, Clear All and Import All Armies are off; a visible line says why), all-armies export/import (`onImportArmies`, `saveError`), clear-all with confirm (also removes a retained old-format `armies` copy once saved; shows `oldCopyError` on failure) | `OpenForgeApp` |
+| Profile | `ProfileTab` | theme switch (while `readOnly`, Clear All, Delete old copy and Import All Armies are off; while `saveBlocked` without `readOnly`, Clear All is off; a visible line says why), all-armies export/import (`onImportArmies`, `saveError`), clear-all with confirm (also removes a retained old-format `armies` copy once saved; shows `oldCopyError` on failure) | `OpenForgeApp` |
 | List | `OpenForgeTab` | Create button, `ArmyCard` (unexported helper), modals; with `readOnly` (8.31) every button that changes or opens an army is disabled with a reason | `OpenForgeApp` |
 | Modals | `NewArmyModal` | create form, with the import panel (inline card, not an overlay) | `OpenForgeTab` |
 | Modals | `ImportArmyPanel` | import-from-JSON panel: paste box, file picker, Import button | `NewArmyModal` |
 | Modals | `EditArmyModal` | edit form in a fixed overlay | `OpenForgeTab`, `ArmyDetailTab` |
 | Modals | `FactionSelects` | faction, sub-faction, detachment selects | `NewArmyModal`, `EditArmyModal` |
+| Modals | `ArmySourceField` | optional plain-text army `source` input (`NewArmyModal`, `EditArmyModal`) | `NewArmyModal`, `EditArmyModal` |
 | Modals | `ImportFileControl` | `.json` file picker for an import box (optional `id`, `label`) | `ImportArmyPanel`, `ImportAllArmiesPanel` |
 | Army | `ArmyDetailTab` | the army screen, unit add/delete/duplicate/warlord handlers; refuses changes past the 4,000-point ceiling | `OpenForgeTab` |
 | Army | `CeilingAlert` | sticky `role="alert"` shown when a change is refused by the ceiling | `ArmyDetailTab` |
 | Army | `ArmyTopBar` | Back, Battle Mode, points badge | `ArmyDetailTab` |
-| Army | `ArmyHeaderCard` | name, faction, detachment, Edit | `ArmyDetailTab` |
+| Army | `ArmyHeaderCard` | name, faction, detachment, optional `source`, Edit | `ArmyDetailTab` |
 | Army | `ExportArmyControl` | Export JSON (clipboard, textarea fallback) | `ArmyHeaderCard` |
 | Army | `DownloadArmyButton` | Download JSON button | `ExportArmyControl` |
 | Army | `WarlordWarningBanner` | advisory when no Warlord is set | `ArmyDetailTab` |
@@ -83,7 +84,7 @@ OpenForgeApp          owns armies state, async load/save effects, active tab, th
 ## UI rules
 
 - **Default exports.** Use `export default function Name`. Small helpers used by one file stay unexported (`ArmyCard` in `OpenForgeTab`). Don't convert existing files. (`BattleModeTab` also has a named hook export.)
-- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-18): `ArmyDetailTab.tsx` 338, `OpenForgeApp.tsx` 326 (6.19d async load, 8.32 old-copy settlement and `oldCopyError`, 9.02 `onImportArmies`/`saveError`), `OpenForgeTab.tsx` 263 (8.31/8.32 read-only flags and close-on-readonly), `BattleModeTab.tsx` 207, `ProfileTab.tsx` 192 (8.32 `oldCopyError` and `saveBlocked` notice, 9.02 all-armies export/import and `saveError`), `UnitDetailTab.tsx` 165 (was 170; 6.9b put the wargear UI in new files; 8.04 moved the screen into `UnitModelsSection` and the type blocks), `NewArmyModal.tsx` 154 (was 150; 8.32 `duplicateOf` and `getArmyFormError`). Don't grow them. Put new sub-components in new files. (`ExportAllArmiesControl.tsx` 116, `ImportAllArmiesPanel.tsx` 148.)
+- **Size.** About 150 lines per file at most. Over it today (`wc -l`, 2026-12-19): `ArmyDetailTab.tsx` 338, `OpenForgeApp.tsx` 326 (6.19d async load, 8.32 old-copy settlement and `oldCopyError`, 9.02 `onImportArmies`/`saveError`), `OpenForgeTab.tsx` 259 (8.31/8.32 read-only flags and close-on-readonly, 9.01 `source`), `BattleModeTab.tsx` 207, `ProfileTab.tsx` 192 (8.32 `oldCopyError` and `saveBlocked` notice, 9.02 all-armies export/import and `saveError`), `UnitDetailTab.tsx` 165 (was 170; 6.9b put the wargear UI in new files; 8.04 moved the screen into `UnitModelsSection` and the type blocks). Don't grow them. Put new sub-components in new files. (Just under 150: `NewArmyModal.tsx` 149, `ImportAllArmiesPanel.tsx` 148, `ExportAllArmiesControl.tsx` 116.)
 - **Types.** Typed props, no `any`. Shared shapes come from `src/types/` (`army.ts`).
 - **Styling.** Tailwind utilities only. No new CSS file; `src/styles/globals.css` is the only one (it holds `.no-scrollbar` and default body colour vars; dead `body.dark`/`body.light` rules were removed in 8.32).
 - **Inline `style={{}}`.** Only for values Tailwind can't express. The approved case is the grid rows and areas of the phone shell in `OpenForgeApp.tsx`. Some older inline styles exist (`BottomNavigation` colours and radius, `boxShadow` on `ArmyCard` and `ArmyHeaderCard`, `zIndex` in `EditArmyModal`, the toggle transform in `ProfileTab`). Don't copy them.
