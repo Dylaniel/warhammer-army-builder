@@ -21,7 +21,7 @@ export default function WarlordWarningBanner({ status }: WarlordWarningBannerPro
   return (
     <div
       role="status"
-      className="mb-4 flex items-start gap-2 rounded-lg border border-yellow-400 bg-yellow-50 px-3 py-2 text-sm text-yellow-900 dark:border-yellow-600 dark:bg-yellow-900/20 dark:text-yellow-200"
+      className="mb-4 flex items-start gap-2 rounded-card border border-of-warning-border bg-of-warning-bg px-3 py-2 text-sm text-of-warning-ink dark:border-of-warning-border-dark dark:bg-of-warning-bg-dark dark:text-of-warning-ink-dark"
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

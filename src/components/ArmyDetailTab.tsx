@@ -281,9 +281,6 @@ export default function ArmyDetailTab({
 
   return (
     <div className="relative pb-4">
-      {/* Static Background at the very top */}
-      <div className="absolute top-0 left-0 right-0 h-14 bg-gray-900 border-b border-gray-700 z-0"></div>
-
       <ArmyTopBar
         currentPoints={currentPoints}
         armyPoints={army.points}

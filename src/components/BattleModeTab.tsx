@@ -1,5 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Army, GamePhase } from '../types/army';
+import ActionButton from './ActionButton';
+import SurfaceCard from './SurfaceCard';
 
 interface BattleModeTabProps {
   army: Army;
@@ -103,102 +105,99 @@ export function useBattleModeRules(army: Army, activePhase: GamePhase | 'All') {
 
 const PHASES: (GamePhase | 'All')[] = ['All', 'Command', 'Movement', 'Shooting', 'Charge', 'Fight'];
 
+const SOURCE_ACCENT: Record<BattleModeRule['source'], string> = {
+  Ability: 'bg-blue-500',
+  'Unit Detachment Bonus': 'bg-purple-500',
+  'Weapon Detachment Bonus': 'bg-emerald-500',
+};
+
+const SOURCE_BADGE: Record<BattleModeRule['source'], string> = {
+  Ability: 'bg-blue-100 text-blue-800 dark:bg-blue-900/50 dark:text-blue-200',
+  'Unit Detachment Bonus':
+    'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200',
+  'Weapon Detachment Bonus':
+    'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200',
+};
+
 export default function BattleModeTab({ army, onBack }: BattleModeTabProps) {
   const [activePhase, setActivePhase] = useState<GamePhase | 'All'>('All');
   const rules = useBattleModeRules(army, activePhase);
 
   return (
-    <div className="relative pb-4 min-h-full flex flex-col bg-gray-900 text-white">
-      {/* Top Header */}
-      <div className="sticky top-0 z-40 px-4 py-3 flex justify-between items-center bg-gray-800 border-b border-gray-700 shadow-md">
-        <button
-          onClick={onBack}
-          className="px-3 py-1.5 bg-gray-700 text-white rounded hover:bg-gray-600 shadow-sm border border-gray-600 text-sm font-medium transition-colors"
-        >
-          &larr; Back
-        </button>
-        <h2 className="text-lg font-bold text-red-500 uppercase tracking-widest">Battle Mode</h2>
-      </div>
+    <div className="relative flex min-h-full flex-col bg-of-canvas pb-4 text-of-ink dark:bg-of-canvas-dark dark:text-of-ink-dark">
+      {/* Sticky Top Header & Phase Selector */}
+      <div className="sticky top-0 z-30 border-b border-of-border bg-of-surface/95 backdrop-blur-sm dark:border-of-border-dark dark:bg-of-surface-dark/95">
+        <div className="flex items-center justify-between px-4 py-2.5">
+          <ActionButton variant="secondary" size="sm" onClick={onBack}>
+            &larr; Back
+          </ActionButton>
+          <h2 className="text-base font-bold uppercase tracking-widest text-of-danger-ink dark:text-of-danger-ink-dark">
+            Battle Mode
+          </h2>
+        </div>
 
-      {/* Phase Selector */}
-      <div className="px-4 py-3 bg-gray-800 border-b border-gray-700 sticky top-[53px] z-30 shadow-md">
-        <label className="text-xs text-gray-400 uppercase font-bold tracking-wider mb-2 block">
-          Active Game Phase
-        </label>
-        <div className="flex space-x-2 overflow-x-auto no-scrollbar pb-1">
-          {PHASES.map((phase) => (
-            <button
-              key={phase}
-              onClick={() => setActivePhase(phase)}
-              className={
-                'px-4 py-2 rounded text-sm font-bold whitespace-nowrap transition-colors ' +
-                (activePhase === phase
-                  ? 'bg-red-600 text-white shadow-[0_0_10px_rgba(220,38,38,0.5)]'
-                  : 'bg-gray-700 text-gray-300 hover:bg-gray-600')
-              }
-            >
-              {phase}
-            </button>
-          ))}
+        <div className="border-t border-of-border px-4 py-2.5 dark:border-of-border-dark">
+          <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-of-subtle dark:text-of-subtle-dark">
+            Active Game Phase
+          </label>
+          <div className="no-scrollbar flex space-x-2 overflow-x-auto pb-0.5">
+            {PHASES.map((phase) => (
+              <button
+                key={phase}
+                type="button"
+                onClick={() => setActivePhase(phase)}
+                className={
+                  'whitespace-nowrap rounded-control px-3.5 py-1.5 text-xs font-bold transition-colors ' +
+                  (activePhase === phase
+                    ? 'bg-of-primary text-of-primary-ink dark:bg-of-primary-dark dark:text-of-primary-ink-dark'
+                    : 'border border-of-border bg-of-inset text-of-muted hover:bg-of-border dark:border-of-border-dark dark:bg-of-inset-dark dark:text-of-muted-dark dark:hover:bg-of-border-strong-dark')
+                }
+              >
+                {phase}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Rules List */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4 bg-gray-900">
+      <div className="flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {rules.length === 0 ? (
-          <div className="text-center text-gray-500 py-10">
+          <div className="py-10 text-center text-of-subtle dark:text-of-subtle-dark">
             <p>No rules or abilities active in this phase.</p>
           </div>
         ) : (
           rules.map((rule, idx) => (
-            <div
-              key={idx}
-              className="bg-gray-800 rounded-lg p-3 border border-gray-700 shadow-sm relative overflow-hidden"
-            >
-              <div
-                className={
-                  'absolute left-0 top-0 bottom-0 w-1 ' +
-                  (rule.source === 'Ability'
-                    ? 'bg-blue-500'
-                    : rule.source === 'Unit Detachment Bonus'
-                      ? 'bg-purple-500'
-                      : 'bg-green-500')
-                }
-              />
-
+            <SurfaceCard key={idx} padding="sm" className="relative overflow-hidden">
+              <div className={`absolute bottom-0 left-0 top-0 w-1 ${SOURCE_ACCENT[rule.source]}`} />
               <div className="ml-2">
-                <div className="flex justify-between items-start mb-1">
-                  <h3 className="font-bold text-md text-gray-100">{rule.ruleName}</h3>
-                  <span className="text-[10px] uppercase font-bold text-gray-400 bg-gray-700 px-1.5 py-0.5 rounded">
+                <div className="mb-1 flex items-start justify-between gap-2">
+                  <h3 className="text-sm font-bold text-of-ink dark:text-of-ink-dark">
+                    {rule.ruleName}
+                  </h3>
+                  <span className="shrink-0 rounded border border-of-border bg-of-inset px-1.5 py-0.5 text-[10px] font-bold uppercase text-of-muted dark:border-of-border-dark dark:bg-of-inset-dark dark:text-of-muted-dark">
                     {rule.unitName}
                   </span>
                 </div>
 
-                <div className="text-xs text-gray-400 mb-2 font-medium flex items-center space-x-2">
+                <div className="mb-2 flex flex-wrap items-center gap-1.5 text-xs font-medium">
                   <span
-                    className={
-                      'px-1.5 py-0.5 rounded text-[10px] text-white ' +
-                      (rule.source === 'Ability'
-                        ? 'bg-blue-600'
-                        : rule.source === 'Unit Detachment Bonus'
-                          ? 'bg-purple-600'
-                          : 'bg-green-600')
-                    }
+                    className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${SOURCE_BADGE[rule.source]}`}
                   >
                     {rule.source}
                   </span>
                   {rule.weaponName && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] text-white bg-red-800">
+                    <span className="rounded border border-of-danger-border bg-of-danger-bg px-1.5 py-0.5 text-[10px] font-semibold text-of-danger-ink dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark dark:text-of-danger-ink-dark">
                       Weapon: {rule.weaponName}
                     </span>
                   )}
                 </div>
 
-                <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">
+                <p className="whitespace-pre-wrap text-sm leading-relaxed text-of-muted dark:text-of-muted-dark">
                   {rule.description}
                 </p>
               </div>
-            </div>
+            </SurfaceCard>
           ))
         )}
       </div>

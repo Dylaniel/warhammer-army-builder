@@ -8,7 +8,7 @@ export default function CeilingAlert({ message }: CeilingAlertProps) {
   return (
     <div
       role="alert"
-      className="sticky top-14 z-50 mx-4 mb-3 rounded border border-red-500 bg-red-900 px-3 py-2 text-sm text-red-100 shadow-md"
+      className="sticky top-14 z-50 mx-4 mb-3 rounded-card border border-of-danger-border bg-of-danger-bg px-3 py-2 text-sm text-of-danger-ink shadow-card dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark dark:text-of-danger-ink-dark dark:shadow-card-dark"
     >
       {message}
     </div>

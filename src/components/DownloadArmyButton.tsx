@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Army } from '../types/army';
 import { serializeArmy } from '../utils/armyIO';
 import { toArmyFileName } from '../utils/armyFileName';
+import ActionButton from './ActionButton';
 
 interface DownloadArmyButtonProps {
   army: Army;
@@ -52,16 +53,19 @@ export default function DownloadArmyButton({ army }: DownloadArmyButtonProps) {
 
   return (
     <>
-      <button
-        type="button"
+      <ActionButton
+        variant="secondary"
+        size="sm"
         onClick={handleDownload}
-        className="px-2 py-1 bg-purple-600 text-xs rounded text-white hover:bg-purple-700 transition-colors"
         title="Download this army as a .json file"
       >
         Download JSON
-      </button>
+      </ActionButton>
       {error && (
-        <span role="alert" className="w-full basis-full text-xs text-red-400 break-words">
+        <span
+          role="alert"
+          className="w-full basis-full break-words text-xs text-of-danger-ink dark:text-of-danger-ink-dark"
+        >
           {error}
         </span>
       )}

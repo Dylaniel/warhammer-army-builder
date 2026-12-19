@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { Army } from '../types/army';
 import { serializeArmy } from '../utils/armyIO';
+import ActionButton from './ActionButton';
 import DownloadArmyButton from './DownloadArmyButton';
+import SurfaceCard from './SurfaceCard';
 
 interface ExportArmyControlProps {
   army: Army;
@@ -48,14 +50,14 @@ export default function ExportArmyControl({ army }: ExportArmyControlProps) {
 
   return (
     <>
-      <button
-        type="button"
+      <ActionButton
+        variant="secondary"
+        size="sm"
         onClick={handleExport}
-        className="px-2 py-1 bg-purple-600 text-xs rounded text-white hover:bg-purple-700 transition-colors"
         title="Copy this army as JSON"
       >
         {status === 'copied' ? 'Copied!' : status === 'failed' ? 'Copy Failed' : 'Export JSON'}
-      </button>
+      </ActionButton>
       <DownloadArmyButton army={army} />
 
       {showFallback && (
@@ -63,27 +65,28 @@ export default function ExportArmyControl({ army }: ExportArmyControlProps) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
           onClick={() => setShowFallback(false)}
         >
-          <div
-            className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-4 w-full max-w-xs"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <p className="mb-2 text-xs text-gray-700 dark:text-gray-300">
-              Automatic clipboard copy isn&apos;t available here. Select the text below and copy it
-              manually.
-            </p>
-            <textarea
-              readOnly
-              value={serializeArmy(army)}
-              onFocus={(e) => e.currentTarget.select()}
-              className="w-full h-40 text-[10px] font-mono p-2 rounded bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-gray-100 border border-gray-300 dark:border-gray-700"
-            />
-            <button
-              type="button"
-              onClick={() => setShowFallback(false)}
-              className="mt-2 w-full px-3 py-1.5 text-sm bg-gray-600 text-white rounded hover:bg-gray-700 transition-colors"
-            >
-              Close
-            </button>
+          <div className="w-full max-w-xs" onClick={(e) => e.stopPropagation()}>
+            <SurfaceCard>
+              <p className="mb-2 text-xs text-of-muted dark:text-of-muted-dark">
+                Automatic clipboard copy isn&apos;t available here. Select the text below and copy
+                it manually.
+              </p>
+              <textarea
+                readOnly
+                value={serializeArmy(army)}
+                onFocus={(e) => e.currentTarget.select()}
+                className="h-40 w-full rounded-control border border-of-border bg-of-inset p-2 font-mono text-[10px] text-of-ink dark:border-of-border-dark dark:bg-of-inset-dark dark:text-of-ink-dark"
+              />
+              <ActionButton
+                variant="secondary"
+                size="sm"
+                fullWidth
+                onClick={() => setShowFallback(false)}
+                className="mt-2"
+              >
+                Close
+              </ActionButton>
+            </SurfaceCard>
           </div>
         </div>
       )}
