@@ -143,6 +143,20 @@ describe('the changed defaults on the data', () => {
     });
   });
 
+  it('absorbs the redundant combi-bolter addition on Death Guard and World Eaters Chaos Rhino (task 9.43)', () => {
+    ['death-guard', 'world-eaters'].forEach((faction) => {
+      const group = groupOf(unitOf(faction, 'chaos-rhino'), 'chaos-rhino');
+      expect((group.wargearGroups ?? []).find((g) => g.id === 'combi-bolter')).toBeUndefined();
+      expect(group.availableOptions.find((o) => o.id === 'combi-bolter')).toBeUndefined();
+      expect((group.wargearGroups ?? []).find((g) => g.id === 'pintle-weapon')).toMatchObject({
+        min: 0,
+        max: 1,
+        defaultOptionIds: ['pintle-weapon-combi-bolter'],
+        replaces: ['combi-bolter'],
+      });
+    });
+  });
+
   it("keeps the Venom's splinter cannon a real swap: its group has its own default", () => {
     const group = groupOf(unitOf('drukhari', 'venom'), 'venom');
     const weapon = (group.wargearGroups ?? []).find((g) => g.id === 'weapon-option');

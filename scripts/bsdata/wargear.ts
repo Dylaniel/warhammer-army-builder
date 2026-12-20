@@ -813,33 +813,88 @@ export const buildWargear = (
     if (byAmount !== undefined) for (let i = 0; i < byAmount.length; i += 1) add(byAmount[i]);
   }
 
-  // Task 8.12, change D. An optional group (min 0) with no default that offers an item the model
-  // also carries, by name, is that item's own slot: the carried item becomes its default and the
-  // group's `replaces`, so the screen shows it once, as a pick that can be given up or (in a pick-one
-  // group) swapped. Chaos Rhino "Pintle weapon" (Combi-bolter | Combi-weapon, with a carried Combi-bolter),
-  // Repressor [Legends] "Storm bolter", Ethereal "Hover Drone" (BSData's own default). Dropping the
-  // option instead would lose the swap and let the model take the item on top of the carried one.
+  // Task 8.12, change D (extended in 9.43). An optional group (min 0) with no default that offers
+  // an item the model also carries, by name, is that item's own slot: the carried item becomes
+  // its default and the group's `replaces`, so the screen shows it once, as a pick that can be
+  // given up or (in a pick-one group) swapped. Chaos Rhino "Pintle weapon" (Combi-bolter |
+  // Combi-weapon, with a carried Combi-bolter), Repressor [Legends] "Storm bolter", Ethereal
+  // "Hover Drone" (BSData's own default). Dropping the option instead would lose the swap and let
+  // the model take the item on top of the carried one.
   // Only a group that takes at most one pick: one carried item then fills it exactly. A bigger
   // group says nothing about how many copies are carried (Gladiator Valiant "Pintle Mount Option",
   // 0 to 3 with Multi-melta min 2, waits for change B).
   // A group with a default is left alone: its other options are alternatives to that default, and an
   // item carried in another slot stays a real second copy (Venom "Weapon Option").
+  // Task 9.43: when a [0..1] multi-option group with no default offers a carried item that is
+  // only replaced by a single `defaultAmount` 1-option optional-addition group (Death Guard and
+  // World Eaters Chaos Rhino: Combi-bolter defaulted addition + Pintle weapon [0..1] with no
+  // default), absorb the redundant addition group so Pintle weapon carries the default and `replaces`.
   const replacedSoFar = new Set<string>();
-  for (let g = 0; g < groups.length; g += 1) for (const id of groups[g].replaces ?? []) replacedSoFar.add(id);
+  const preDefaultedAdditions = new Set<string>();
   for (let g = 0; g < groups.length; g += 1) {
-    const choiceGroup = groups[g];
+    const gr = groups[g];
+    for (const id of gr.replaces ?? []) replacedSoFar.add(id);
+    if (sources.groups[gr.id]?.addition === true && gr.defaultOptionIds.length === 1 && gr.replaces?.length === 1) {
+      preDefaultedAdditions.add(gr.id);
+    }
+  }
+  interface CarriedMatch {
+    option: WargearOption;
+    itemId: string;
+    absorbed?: { group: WargearChoiceGroup; option: WargearOption };
+  }
+  const scanGroups = groups.slice();
+  for (let g = 0; g < scanGroups.length; g += 1) {
+    const choiceGroup = scanGroups[g];
+    if (groups.indexOf(choiceGroup) === -1) continue;
     if (choiceGroup.min !== 0 || choiceGroup.defaultOptionIds.length > 0 || choiceGroup.max !== 1 || choiceGroup.perModels !== undefined) continue;
-    const carried = options.filter((o) => {
-      if (o.groupId !== choiceGroup.id) return false;
-      const id = slug(o.name === undefined ? o.description : o.name);
-      return equipped.indexOf(id) !== -1 && !replacedSoFar.has(id);
-    });
+    const groupOptions = options.filter((o) => o.groupId === choiceGroup.id);
+    const isMultiOption = !sources.groups[choiceGroup.id]?.addition && groupOptions.length >= 2;
+    const carried: CarriedMatch[] = [];
+    for (let i = 0; i < groupOptions.length; i += 1) {
+      const o = groupOptions[i];
+      const itemId = slug(o.name === undefined ? o.description : o.name);
+      if (equipped.indexOf(itemId) === -1) continue;
+      if (!replacedSoFar.has(itemId)) {
+        carried.push({ option: o, itemId });
+        continue;
+      }
+      if (!isMultiOption) continue;
+      const replacers = groups.filter((gr) => (gr.replaces ?? []).indexOf(itemId) !== -1);
+      if (replacers.some((gr) => !sources.groups[gr.id]?.addition)) continue;
+      if (replacers.length !== 1) continue;
+      const addGroup = replacers[0];
+      if (
+        sources.groups[addGroup.id]?.addition !== true ||
+        !preDefaultedAdditions.has(addGroup.id) ||
+        addGroup.min !== 0 ||
+        addGroup.max !== 1 ||
+        addGroup.defaultOptionIds.length !== 1 ||
+        addGroup.replaces?.length !== 1 ||
+        addGroup.replaces[0] !== itemId
+      ) {
+        continue;
+      }
+      const addOptions = options.filter((opt) => opt.groupId === addGroup.id);
+      if (addOptions.length !== 1) continue;
+      carried.push({ option: o, itemId, absorbed: { group: addGroup, option: addOptions[0] } });
+    }
     if (carried.length !== 1) continue;
-    const itemId = slug(carried[0].name === undefined ? carried[0].description : carried[0].name);
-    choiceGroup.defaultOptionIds.push(carried[0].id);
-    choiceGroup.replaces = [itemId];
-    replacedSoFar.add(itemId);
-    diagnostics.carriedItemDefaults.push(context + ' / ' + choiceGroup.name + ' / ' + (carried[0].name === undefined ? carried[0].description : carried[0].name));
+    const match = carried[0];
+    if (match.absorbed !== undefined) {
+      const addGroupIdx = groups.indexOf(match.absorbed.group);
+      if (addGroupIdx !== -1) groups.splice(addGroupIdx, 1);
+      const addOptIdx = options.indexOf(match.absorbed.option);
+      if (addOptIdx !== -1) options.splice(addOptIdx, 1);
+      delete sources.groups[match.absorbed.group.id];
+      delete sources.options[match.absorbed.option.id];
+    }
+    choiceGroup.defaultOptionIds = [match.option.id];
+    choiceGroup.replaces = [match.itemId];
+    replacedSoFar.add(match.itemId);
+    diagnostics.carriedItemDefaults.push(
+      context + ' / ' + choiceGroup.name + ' / ' + (match.option.name === undefined ? match.option.description : match.option.name)
+    );
   }
 
   // Per-N limits on entries that are part of the loadout rather than options have

@@ -519,3 +519,119 @@ describe('buildWargear: an option that repeats a carried item is its default (ch
     expect(groupOf(result, 'second-pintle').defaultOptionIds).toEqual([]);
   });
 });
+
+describe('buildWargear: absorbing a defaulted optional addition into a [0..1] multi-option group (task 9.43)', () => {
+  const rhinoItems: [string, string][] = [['cb', 'Combi-bolter'], ['cw', 'Combi-weapon'], ['hl', 'Havoc launcher']];
+  const additionLink = (id: string, name: string, targetId: string, defaulted: boolean): string =>
+    '<entryLink id="' +
+    id +
+    '" name="' +
+    name +
+    '" type="selectionEntry" targetId="' +
+    targetId +
+    '"' +
+    (defaulted ? ' defaultAmount="1"' : '') +
+    '>' +
+    limits(undefined, 1) +
+    '</entryLink>';
+  const rhinoWithAddition = (addition: string, nestedGroups: string): string =>
+    sharedWeapons(rhinoItems) +
+    '<selectionEntry type="model" id="m" name="Chaos Rhino"><selectionEntryGroups>' +
+    '<selectionEntryGroup id="wargear" name="Wargear"><entryLinks>' +
+    addition +
+    '</entryLinks><selectionEntryGroups>' +
+    nestedGroups +
+    '</selectionEntryGroups></selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+  const pintleLinks = link('p1', 'Combi-bolter', 'cb') + link('p2', 'Combi-weapon', 'cw');
+
+  it('absorbs a defaulted 1-option optional addition into a [0..1] no-default multi-option group', () => {
+    const body = rhinoWithAddition(
+      additionLink('cb-add', 'Combi-bolter', 'cb', true),
+      pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks)
+    );
+    const { result, diagnostics } = build(body, 'm');
+    expect(result.equipped).toEqual(['combi-bolter']);
+    expect(result.groups.map((g) => g.id)).toEqual(['pintle-weapon']);
+    expect(result.options.map((o) => o.id)).toEqual(['pintle-weapon-combi-bolter', 'pintle-weapon-combi-weapon']);
+    expect(result.sources.groups['combi-bolter']).toBeUndefined();
+    expect(result.sources.options['combi-bolter']).toBeUndefined();
+    expect(groupOf(result, 'pintle-weapon')).toMatchObject({
+      min: 0,
+      max: 1,
+      defaultOptionIds: ['pintle-weapon-combi-bolter'],
+      replaces: ['combi-bolter'],
+    });
+    expect(result.options.find((o) => o.id === 'pintle-weapon-combi-weapon')?.exclusiveWith).toEqual(['pintle-weapon-combi-bolter']);
+    expect(result.options.find((o) => o.id === 'pintle-weapon-combi-bolter')?.exclusiveWith).toEqual(['pintle-weapon-combi-weapon']);
+    expect(diagnostics.carriedItemDefaults).toHaveLength(1);
+  });
+
+  it('does not absorb the addition when the multi-option group already has a default', () => {
+    const body = rhinoWithAddition(
+      additionLink('cb-add', 'Combi-bolter', 'cb', true),
+      pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks + link('p3', 'Havoc launcher', 'hl'), 'hl')
+    );
+    const { result, diagnostics } = build(body, 'm');
+    expect(result.groups.map((g) => g.id)).toEqual(['combi-bolter', 'pintle-weapon']);
+    expect(groupOf(result, 'combi-bolter')).toMatchObject({ defaultOptionIds: ['combi-bolter'], replaces: ['combi-bolter'] });
+    expect(groupOf(result, 'pintle-weapon')).toMatchObject({ defaultOptionIds: ['pintle-weapon-havoc-launcher'], replaces: ['havoc-launcher'] });
+    expect(diagnostics.carriedItemDefaults).toEqual([]);
+  });
+
+  it('leaves an un-defaulted optional addition (no defaultAmount) untouched', () => {
+    const body = rhinoWithAddition(
+      additionLink('cb-add', 'Combi-bolter', 'cb', false),
+      pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks)
+    );
+    const { result, diagnostics } = build(body, 'm');
+    expect(result.equipped).toEqual([]);
+    expect(result.groups.map((g) => g.id)).toEqual(['combi-bolter', 'pintle-weapon']);
+    expect(groupOf(result, 'combi-bolter').defaultOptionIds).toEqual([]);
+    expect(groupOf(result, 'combi-bolter').replaces).toBeUndefined();
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
+    expect(groupOf(result, 'pintle-weapon').replaces).toBeUndefined();
+    expect(diagnostics.carriedItemDefaults).toEqual([]);
+  });
+
+  it('does not absorb a non-defaultAmount addition even when the item is carried elsewhere', () => {
+    const body =
+      sharedWeapons(rhinoItems) +
+      '<selectionEntry type="model" id="m" name="Chaos Rhino"><selectionEntryGroups>' +
+      '<selectionEntryGroup id="wargear" name="Wargear"><entryLinks>' +
+      link('carried', 'Combi-bolter', 'cb', limits(1, undefined)) +
+      additionLink('cb-add', 'Combi-bolter', 'cb', false) +
+      '</entryLinks><selectionEntryGroups>' +
+      pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks) +
+      '</selectionEntryGroups></selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+    const { result } = build(body, 'm');
+    expect(result.groups.map((g) => g.id)).toEqual(['combi-bolter', 'pintle-weapon']);
+    expect(groupOf(result, 'combi-bolter').defaultOptionIds).toEqual(['combi-bolter']);
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
+  });
+
+  it('leaves the addition and multi-option group untouched when max > 1', () => {
+    const body = rhinoWithAddition(
+      additionLink('cb-add', 'Combi-bolter', 'cb', true),
+      pickGroup('pintle', 'Pintle weapon', limits(undefined, 2), pintleLinks)
+    );
+    const { result, diagnostics } = build(body, 'm');
+    expect(result.groups.map((g) => g.id)).toEqual(['combi-bolter', 'pintle-weapon']);
+    expect(groupOf(result, 'combi-bolter')).toMatchObject({ defaultOptionIds: ['combi-bolter'], replaces: ['combi-bolter'] });
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
+    expect(groupOf(result, 'pintle-weapon').replaces).toBeUndefined();
+    expect(diagnostics.carriedItemDefaults).toEqual([]);
+  });
+
+  it('does not absorb or default when the item is already replaced by a non-addition group', () => {
+    const primary = pickGroup('primary', 'Primary pintle', limits(undefined, 1), link('q1', 'Combi-bolter', 'cb') + link('q2', 'Havoc launcher', 'hl'), 'cb');
+    const secondary = pickGroup('pintle', 'Pintle weapon', limits(undefined, 1), pintleLinks);
+    const body = rhinoWithAddition(additionLink('cb-add', 'Combi-bolter', 'cb', true), primary + secondary);
+    const { result, diagnostics } = build(body, 'm');
+    expect(result.groups.map((g) => g.id)).toEqual(['combi-bolter', 'primary-pintle', 'pintle-weapon']);
+    expect(groupOf(result, 'combi-bolter')).toMatchObject({ defaultOptionIds: ['combi-bolter'], replaces: ['combi-bolter'] });
+    expect(groupOf(result, 'primary-pintle')).toMatchObject({ defaultOptionIds: ['primary-pintle-combi-bolter'], replaces: ['combi-bolter'] });
+    expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
+    expect(groupOf(result, 'pintle-weapon').replaces).toBeUndefined();
+    expect(diagnostics.carriedItemDefaults).toEqual([]);
+  });
+});

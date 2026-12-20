@@ -2638,13 +2638,6 @@
         "maxQuantity": 1,
         "availableOptions": [
           {
-            "id": "combi-bolter",
-            "description": "Wargear: Combi-bolter",
-            "exclusiveWith": [],
-            "name": "Combi-bolter",
-            "groupId": "combi-bolter"
-          },
-          {
             "id": "havoc-launcher",
             "description": "Wargear: Havoc launcher",
             "exclusiveWith": [],
@@ -2676,18 +2669,6 @@
         ],
         "wargearGroups": [
           {
-            "id": "combi-bolter",
-            "name": "Combi-bolter",
-            "min": 0,
-            "max": 1,
-            "defaultOptionIds": [
-              "combi-bolter"
-            ],
-            "replaces": [
-              "combi-bolter"
-            ]
-          },
-          {
             "id": "havoc-launcher",
             "name": "Havoc launcher",
             "min": 0,
@@ -2699,7 +2680,12 @@
             "name": "Pintle weapon",
             "min": 0,
             "max": 1,
-            "defaultOptionIds": []
+            "defaultOptionIds": [
+              "pintle-weapon-combi-bolter"
+            ],
+            "replaces": [
+              "combi-bolter"
+            ]
           }
         ],
         "wargearNames": {
