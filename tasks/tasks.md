@@ -89,7 +89,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), and Batch 6 (9.00–9.32) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), and Batch 6b (9.40–9.43) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -103,11 +103,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 **Batch 6 (end)**
 
 ## Batch 6b: 10th edition parser fixes
-
-- [ ] **9.40 10th edition BSData parser fixes** *(from 9.32 audit, 2026-12-19; owner requested before Batch 7, then stop)*
-  - Fixes the three functional parser bugs documented in `tasks/designs/9.32-10th-edition-data-audit.md` (`9.41`–`9.43`). Cosmetic cross-faction `typeName` plural/case variants (#4) stay in the Parking Lot to protect saved-army `typeId`s.
-- [ ] **9.43 Death Guard & World Eaters `Chaos Rhino` duplicate `Combi-bolter`** *(Low-medium; review + QA)*
-  - Extend 8.12 change D in `scripts/bsdata/wargear.ts` to absorb a redundant defaulted 1-option optional-addition group when a `[0..1]` multi-option group with no default offers that carried item (fixes DG and WE `Chaos Rhino` only).
 
 ---
 **Batch 6b (end)**
@@ -162,6 +157,7 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 - **10th edition BSData `typeName` variants (cosmetic)** *(from 9.32 audit, 2026-12-19; full details in `tasks/designs/9.32-10th-edition-data-audit.md`)*: optional normalization of `7` cross-faction singular/plural/case `typeName` variants (`scripts/bsdata/modelTypes.ts`); kept deferred to avoid altering `typeId` stability for saved armies (functional bugs 1–3 moved to `9.40`–`9.43`).
 - **`Grot Tanks [Legends]` dual-weapon variant selection** *(from 9.41 QA, pre-existing 8.04 type-layer behavior)*: starting from a fresh squad, single-weapon `+` clicks route tanks into single-weapon variants rather than `grot-tank-w-additional-weapon` (2 weapons per tank), though imported/saved squads with `grot-tank-w-additional-weapon: 2` persist and scale cleanly.
 - **Unit-size wrapper-pool runtime bounds (`scripts/bsdata/limits.ts`)** *(from 9.42 QA, pre-existing scope documented in `scripts/README.md`)*: modifiers/bounds on wrapper `selectionEntryGroup` pools are not emitted as runtime `limitModifiers`, so clicks can push `Jakhals` `Dishonoured` up to 4 (both variants carry `maxQuantity: 2`) and `Crusader Squad` `Neophyte`/`Initiate` to `10`/`0`.
+- **`[0..1]` defaulted choice-group unselect snaps back to default** *(from 9.43 QA, pre-existing `src/utils/wargearSelection.ts:78-106`)*: `derivedDefaults` re-derives `group.defaultOptionIds` whenever no non-default pick is stored, so unchecking a swapped pick in a `[0..1]` defaulted group (such as `Chaos Rhino` `Pintle weapon` across CSM/EC/TS/DG/WE) reverts to the default rather than `0` selected.
 
 Ideas that came up and need more discussion before scheduling:
 
