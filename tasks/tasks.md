@@ -106,8 +106,6 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 - [ ] **9.40 10th edition BSData parser fixes** *(from 9.32 audit, 2026-12-19; owner requested before Batch 7, then stop)*
   - Fixes the three functional parser bugs documented in `tasks/designs/9.32-10th-edition-data-audit.md` (`9.41`–`9.43`). Cosmetic cross-faction `typeName` plural/case variants (#4) stay in the Parking Lot to protect saved-army `typeId`s.
-- [ ] **9.42 Hierarchical group bounds and `[1..1]` upgrade composition wrappers** *(High; review + QA)*
-  - Replace flat `buckets` with bottom-up `selectionEntryGroup` tree bounds, handle `[1..1]` `upgrade`-typed composition wrappers (merging branch model entries and mapping branch cost modifiers), clamp optional upgrade-wrapped model minimums to `0`, and make `compositionFor` tree-aware (fixes `Raptors`, `Crusader Squad`, `Jakhals`, `Death Korps of Krieg`, `Gretchin`, `Lootas`, `Decimus`/`Aquila Kill Team`, `Indomitor Kill Team`, etc.).
 - [ ] **9.43 Death Guard & World Eaters `Chaos Rhino` duplicate `Combi-bolter`** *(Low-medium; review + QA)*
   - Extend 8.12 change D in `scripts/bsdata/wargear.ts` to absorb a redundant defaulted 1-option optional-addition group when a `[0..1]` multi-option group with no default offers that carried item (fixes DG and WE `Chaos Rhino` only).
 
@@ -163,6 +161,7 @@ Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear
 - **Minor UI refresh polish notes** *(from 9.10 screenshots, 2026-12-19)*: in `NewArmyModal` (`390px`), `"Select a Detachment..."` truncates slightly inside the select (`formOv: false`, no horizontal overflow); `ArmyTopBar`, `UnitDetailTab`, and `BattleModeTab` sticky headers sit inside `<main>`'s `px-4` padding showing 16 px canvas side strips rather than edge-to-edge bars; `UnitStatsCard` weapons grid leaves `D6+1` tight against `S6 AP-1` in `col-span-1`; and dev server logs a single 404 (no `favicon.ico` in repo).
 - **10th edition BSData `typeName` variants (cosmetic)** *(from 9.32 audit, 2026-12-19; full details in `tasks/designs/9.32-10th-edition-data-audit.md`)*: optional normalization of `7` cross-faction singular/plural/case `typeName` variants (`scripts/bsdata/modelTypes.ts`); kept deferred to avoid altering `typeId` stability for saved armies (functional bugs 1–3 moved to `9.40`–`9.43`).
 - **`Grot Tanks [Legends]` dual-weapon variant selection** *(from 9.41 QA, pre-existing 8.04 type-layer behavior)*: starting from a fresh squad, single-weapon `+` clicks route tanks into single-weapon variants rather than `grot-tank-w-additional-weapon` (2 weapons per tank), though imported/saved squads with `grot-tank-w-additional-weapon: 2` persist and scale cleanly.
+- **Unit-size wrapper-pool runtime bounds (`scripts/bsdata/limits.ts`)** *(from 9.42 QA, pre-existing scope documented in `scripts/README.md`)*: modifiers/bounds on wrapper `selectionEntryGroup` pools are not emitted as runtime `limitModifiers`, so clicks can push `Jakhals` `Dishonoured` up to 4 (both variants carry `maxQuantity: 2`) and `Crusader Squad` `Neophyte`/`Initiate` to `10`/`0`.
 
 Ideas that came up and need more discussion before scheduling:
 
