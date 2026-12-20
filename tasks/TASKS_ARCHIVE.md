@@ -76,6 +76,12 @@
 | 9.41 Unconstrained model bounds and missing follower `Unit` profiles | `ad7ba4e` | Review APPROVE (Hydrogen, high; 0 findings; exhaustive scan confirmed 0 dropped `type="model"` entries and 0 diffs outside `modelGroups,pointTiers`); QA Pass 1 PASS (Hydrogen, high; 10/10 browser + roundtrip + reload criteria, 0 defects, 0 console/page errors; pre-existing Grot Tanks dual-weapon UI note routed to Parking Lot); CI green on `d19416d`. |
 | 9.42 Hierarchical group bounds and `[1..1]` upgrade composition wrappers | `6f903c9` | Review APPROVE (Hydrogen, high; 1 low doc-sync note for `scripts/README.md` deferred to post-`9.43` doc sync; 2,011/2,011 tiers valid, 0 diffs outside `modelGroups,pointTiers`, 0 `limitModifiers` regressions across 14 choice units); QA Pass 1 PASS (Hydrogen, high; 11/11 browser + roundtrip + reload + corrupt-storage criteria, 0 defects, 0 errors; 2 pre-existing `limits.ts` wrapper-pool notes routed to Parking Lot); CI green on `837e42e`. |
 | 9.43 Death Guard & World Eaters `Chaos Rhino` duplicate `Combi-bolter` | `bc0d108` | Review APPROVE (Hydrogen, high; 2 low notes: doc-sync addressed in `ca9915b` + unused `perModels` defensive-guard symmetry note); QA Pass 1 verified with 0 `9.43` defects (2 mis-specified brief criteria matched pre-existing `wargearSelection.ts` and `ImportArmyPanel.tsx` behavior; `[0..1]` default-unselect routed to Parking Lot); strictly 2 units changed (`modelGroups` only); CI green on `cd39040`. |
+| 10.00 Where 11th edition data and rules come from | no merge: read-only; `05a266c` | Verified against `github/dmca` `2026-11-12-warhammer.md` (37 BSData repos), `api.github.com/orgs/BSData` (404), `40k-rules.warhammer-community.com` v1.7 (30 factions), and repo files; design `tasks/designs/10.00-11th-data-sources.md`. |
+| 10.10 Army construction in 11th vs what the app models | no merge: read-only; `05a266c` | Verified against Core Rules v1.7 (`19`, `24.22`, `24.34`, `25.01–25.04`), Update Log v1.7, and 13 cached MFM v1.7 files (156 detachments, 743 units, 296 scaling, 457 enhancements / 69 Upgrade); design `tasks/designs/10.10-11th-army-construction.md`. |
+| 10.20 Datasheets, unit sizes, points and wargear in 11th | no merge: read-only; `05a266c` | Verified against Core Rules v1.7 (`02`, `04`, `24`) and all 13 cached MFM v1.7 files (743 units: 296 scaling, 63 paid wargear / 93 lines, 172 Leader, 48 Support, `InSv` 7th stat); design `tasks/designs/10.20-11th-datasheets-wargear.md`. |
+| 10.30 Rules text in the app | no merge: read-only; `05a266c` | Verified against Core Rules v1.7 (`01–25`: 37 Core Abilities, 10 Core Stratagems), Update Log v1.7, and live `factions-v3/` census (1,653 units / 31,044 abilities / 0 phase-tagged); design `tasks/designs/10.30-11th-rules-text.md`. |
+| 10.40 Edition architecture | no merge: read-only; `05a266c` | Verified all hardcoded 10th paths/caches/components across `src/` and `.claude/skills/data-audit/`; design `tasks/designs/10.40-edition-architecture.md`. |
+| 10.50 Write batch 8 | docs only, 2026-12-19 | Synthesized `tasks/designs/10.00`–`10.40` into Batch 8 (`11.00–11.60`, ending with 11th datasheet & wargear hydration) in `tasks/tasks.md` and surfaced 9 consolidated owner questions; stopped for owner approval before starting Batch 8. |
 
 ---
 
@@ -610,3 +616,26 @@
   - QA Pass 1 verified 0 `9.43` defects (0 console/page/network errors); the tester's formal `FAIL` stemmed from two mis-specified brief criteria that matched pre-existing intentional behavior: unchecking `Combi-weapon` in `[0..1]` `Pintle weapon` snaps back to `Combi-bolter` via `derivedDefaults` in `src/utils/wargearSelection.ts:78-106`, and importing old JSON with the removed `combi-bolter` option ID shows the Task 6.7 `window.alert` from `src/components/ImportArmyPanel.tsx:76-79` before importing cleanly at `85 pts`. Direct `localStorage['armies-v2']` reload resets silently.
   - Follow-up routed to Parking Lot: pre-existing `[0..1]` defaulted choice-group unselect behavior.
   - Docs: `scripts/README.md` and `src/data/README.md` synced in `ca9915b`.
+
+---
+
+## Batch 7 — 11th Edition Research (completed 2026-12-19)
+
+- [x] **10.00 Where 11th edition data and rules come from** *(read-only, 2026-12-19, `05a266c`; design: `tasks/designs/10.00-11th-data-sources.md`)*
+  - Confirmed `github/dmca` `2026-11-12-warhammer.md` took down 37 BSData repos (including `wh40k-10e`, `wh40k-11e` `.json`, and `wh40k-11e-mfm`) over verbatim `$text` prose; `api.github.com/orgs/BSData` returns 404.
+  - Verified `40k-rules.warhammer-community.com` v1.7 publishes Core Rules, 30 faction MFM pages, and errata, but not full codex datasheets. Recommended Hybrid Option A (committed factual core, zero GW prose) + Option B (IndexedDB local Data Pack importer), flagging committed 10e verbatim prose in `src/data/factions-v3/` for pre-deploy review.
+
+- [x] **10.10 Army construction in 11th vs what the app models** *(read-only, 2026-12-19, `05a266c`; design: `tasks/designs/10.10-11th-army-construction.md`)*
+  - Verified Core Rules v1.7 (`25.03–25.04`, `19`, `24.22`, `24.34`) and 13 cached MFM v1.7 files: Incursion (`1,000 pts / 2 DP or single 3DP / 2 Enh / 2–4 copies`) vs Strike Force (`2,000 pts / 3 DP / 4 Enh / 3–6 copies`, Epic Hero `1`); `156` detachments (`90` 1DP, `51` 2DP, `15` 3DP, `47` `UNIQUE:`), BA/BT excluding 6 codex-chapter detachments; `296/743` scaling duplicate-unit blocks; `457` enhancements (`69` `(Upgrade)` non-Character, up to 3 copies with 2nd/3rd exempt from limit); muster-time `Leader` + mandatory `Support` attachments; no mandatory Battleline rule.
+
+- [x] **10.20 Datasheets, unit sizes, points and wargear in 11th** *(read-only, 2026-12-19, `05a266c`; design: `tasks/designs/10.20-11th-datasheets-wargear.md`)*
+  - Scanned all 13 cached MFM v1.7 files (`743` units): confirmed **paid wargear returned** (`63/743` units, `93` `- per <Item> <N> pts` lines across 12/13 factions), scaling duplicate-unit pricing (`296/743`: `58` `1st/2nd+`, `207` `1st–2nd/3rd+`, `31` `1st–3rd/4th+`), discrete unit-size tiers (`0` range tiers, `0` per-model unit pricing), `InSv` as a 7th profile stat (`02.02`), and bracketed weapon abilities (`[CLOSE-QUARTERS]`, `[CLEAVE X]`, Hunter profiles) superseding `Weapon.type`.
+
+- [x] **10.30 Rules text in the app** *(read-only, 2026-12-19, `05a266c`; design: `tasks/designs/10.30-11th-rules-text.md`)*
+  - Mapped every hardcoded 10th card in `ReferenceTab.tsx` against Core Rules v1.7 (`2"` engagement, `50%` reserves / `>8"` ingress, `-1 BS` Cover, post-roll charge targets, global Pile-In/Consolidate, `37` Core Abilities, `10` Core Stratagems) and found `BattleModeTab.tsx` phase filtering is dormant on live 10e data (`0/31,044` abilities tagged with `phase`). Recommended typed per-edition reference guides with concise original summaries + section citations and extracting `src/utils/battleModeRules.ts`.
+
+- [x] **10.40 Edition architecture** *(read-only, 2026-12-19, `05a266c`; design: `tasks/designs/10.40-edition-architecture.md`)*
+  - Inventoried every hardcoded 10th assumption across `src/` and `.claude/skills/data-audit/`. Designed `src/editions/` plugin registry (`ArmyEdition = '10th' | '11th'`), `(edition, roster)` cache and hydration isolation, `ARMIES_SCHEMA_VERSION` `4 -> 5` silent lossless `'10th'` migration, `NewArmyModal` picker, `ArmyCard` right-edge grey sideways bookmark, contextual `Header` pill, `ReferenceTab` switcher, and read-only `EditArmyModal` edition lock.
+
+- [x] **10.50 Write batch 8** *(docs only, 2026-12-19)*
+  - Harmonized all five design docs into ordered Batch 8 tasks (`11.00–11.60`, ending with 11th datasheet and wargear hydration) in `tasks/tasks.md`, aligned `ArmyEdition = '10th' | '11th'` and `src/data/editions/<edition>/`, updated the `BSData backup` note in *Waiting on the owner*, and surfaced 9 consolidated owner questions before stopping for owner approval.

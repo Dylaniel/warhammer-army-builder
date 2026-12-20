@@ -76,20 +76,20 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then ~~6.9b~~ (merged 2026-12-16) on 6.9c's data, and last ~~6.11c~~ (read-only investigation, done 2026-12-16; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
 
-**Batch 5** (owner-approved 2026-12-17; completed 2026-12-17): ~~8.00~~ (~~8.01~~–~~8.04~~; ~~8.40~~ absorbed), ~~8.10~~ (~~8.11~~–~~8.12~~), ~~8.20~~, ~~8.30~~ (~~8.31~~–~~8.32~~), and ~~8.50~~. **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7:** the 11th edition research tasks 10.00–10.40, then 10.50, which writes batch 8. **Batch 8:** the 11th edition implementation as 10.50 writes it, numbered from 11.00; its final task is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
+**Batch 5** (owner-approved 2026-12-17; completed 2026-12-17): ~~8.00~~ (~~8.01~~–~~8.04~~; ~~8.40~~ absorbed), ~~8.10~~ (~~8.11~~–~~8.12~~), ~~8.20~~, ~~8.30~~ (~~8.31~~–~~8.32~~), and ~~8.50~~. **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7** (completed 2026-12-19): ~~10.00~~–~~10.40~~ (read-only 11th edition research), ~~10.50~~ (wrote Batch 8). **Batch 8** (drafted 2026-12-19, awaiting owner approval): 11.00 → 11.10 → 11.20 → 11.30 → 11.40 → 11.50 → 11.60; its final task (`11.60`) is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
 
 ## Waiting on the owner
 
 - **6.9c leave-outs (reported 2026-12-16, not blocking):** some BSData wargear modifiers can't be evaluated from a unit's own state, so 6.9c leaves them out and counts them in the parser report: army-level conditions (detachment, Warlord, other units; 80 modifiers, 177 units), Legends identity checks (8, 18 units), limits on loadout entries the parser doesn't emit as options (58, 31 units), unit-size pools (17, 18 units) and a few one-offs. Details: `tasks/designs/6.9c-wargear-limit-modifiers.md` §6 and §9. The owner may ask for any of them to become its own task.
 - **8.00 display questions (asked 2026-12-17; design §10).** 8.00 shipped on the recommended answers (2026-12-17); a different answer is a small change in one place: Q1 and Q2 in `ITEM_PRESENTATION` (`src/components/WargearItemRow.tsx`), Q3 in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`), each a new task. **Q1:** should an item nothing can change (Infernus bolt pistol) show as a counter with both buttons off (recommended, as in the official app), as a plain count, or not at all? **Q2:** should a default item's own buttons be read-only, with the count following the other picks (recommended), or should "+" undo the latest swap? **Q3:** should named models that share one statline (Cadian Command Squad's four veterans, Missionaries; 13 types) be one fixed-size type with item counts (recommended; the design's rule), or one block each?
 - **Leader wargear decisions (asked 2026-12-17; 8.11 design `tasks/designs/8.10-leader-wargear-rules.md` §2, §3.1, §5, §6).** 8.12 shipped the faithful fixes (A, C, D); the remaining questions wait here. **Q4, option bundles:** a Captain's "Wargear" is a pick of three bundles, and the pistol and melee choices inside a bundle aren't offered (Captain, Lieutenant, Watch Sergeant, Chaos champions, some Dreadnoughts; 19 rows). Offer the inner choices (recommended; a data shape and screen change, its own task in batch 6 or later), or leave bundles as they are? **Q5, the same weapon in two slots:** BSData caps some items per model (Hive Tyrant: one Heavy venom cannon, not one per arm; Aspiring Champion's Plasma pistol). Add a per-model cap (recommended; parser plus engine, its own task), or allow it? **Q6, Sister Superior:** she carries a bolt pistol and may also pick "Bolt pistol" in place of her boltgun. Is a second bolt pistol allowed by the printed datasheet? **Q7, required options:** about 7 groups give one option its own minimum (Breaka Boyz Boss Nob's Rokkit pistol, Dakkajet, Gladiator Valiant multi-melta); treat it as part of the default (recommended), or leave the warning? The 14-leader sample in §5 is there for you to check against your datasheets when you have time.
-- **BSData backup (2026-12-17):** a secondary report says a Games Workshop DMCA notice (2026-11-12) took down BSData's repositories, `wh40k-10e` included. Not verified. If true, our local `raw-data/` (a shallow clone of `wh40k-10e` at `52914f2`, 2026-06-24) may be the only copy the parser can use, and `scripts/fetch-data.js` deletes it before re-cloning. Owner: keep a copy of `raw-data/` somewhere safe, and don't run `fetch-data.js`. See 9.31.
+- **BSData backup (2026-12-17):** a secondary report says a Games Workshop DMCA notice (2026-11-12) took down BSData's repositories, `wh40k-10e` included. Verified 2026-12-19 (`10.00`): `github/dmca` `2026-11-12-warhammer.md` confirms Games Workshop took down 37 BSData repositories (including `wh40k-10e`, `wh40k-11e`, and `wh40k-11e-mfm`) and `api.github.com/orgs/BSData` returns 404. If true, our local `raw-data/` (a shallow clone of `wh40k-10e` at `52914f2`, 2026-06-24) may be the only copy the parser can use, and `scripts/fetch-data.js` deletes it before re-cloning. Owner: keep a copy of `raw-data/` somewhere safe, and don't run `fetch-data.js`. See 9.31.
 
 ---
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), and Batch 6b (9.40–9.43) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), and Batch 7 (10.00–10.50) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -109,40 +109,70 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 
 ## Batch 7: 11th edition research
 
-> Batch 7 is research: it works out what 11th edition changes for the app and writes the implementation tasks, which batch 8 carries out (owner 2026-12-17).
->
-> How each research task works:
-> - Read-only, by a Plan agent at the Standard tier.
-> - Output: one design doc, `tasks/designs/<number>-…md`. It sets out how 11th differs from 10th in its area, what the app would change (files and functions), the open questions for the owner, and proposed batch 8 tasks.
-> - Sources are cited, with official Games Workshop material (rules, Munitorum Field Manual, Faction Packs, the official app) over fan and retailer summaries, which disagree with each other. Say plainly what can't be confirmed.
-> - 10.00–10.40 touch no shared files and can run in parallel.
-
-- [x] **10.00 Where 11th edition data and rules come from** *(was 8.1; design: `tasks/designs/10.00-11th-data-sources.md`)*
-  - Sources for datasheets, points, detachments and rules text, and what our parser could read.
-  - The status of BSData (see "Waiting on the owner"), and what the 10th pipeline (`scripts/parse-bsdata.ts`, `raw-data/`, `factions-v3`) can reuse.
-  - Licensing and IP (Project facts).
-- [x] **10.10 Army construction in 11th vs what the app models** *(was 8.2; design: `tasks/designs/10.10-11th-army-construction.md`)*
-  - Battle sizes and points limits, detachments (how many, how chosen; the Parking Lot's "Multiple detachments"), unit copy limits, Battleline, characters and attaching, enhancements, allied units.
-  - Which app rules change: army form, categories, the warnings from 9.20, the Warlord check, the 4,000-point ceiling.
-- [x] **10.20 Datasheets, unit sizes, points and wargear in 11th** *(was 8.3; design: `tasks/designs/10.20-11th-datasheets-wargear.md`)*
-  - Stats, keywords, abilities, unit-size tiers, wargear options and limits, and whether any wargear costs points.
-  - What changes in the `factions-v3` format, `src/types/`, pricing (`unitUtils.ts`) and 8.00's wargear screen.
-- [x] **10.30 Rules text in the app** *(was 8.4; design: `tasks/designs/10.30-11th-rules-text.md`)*
-  - The Reference tab and Battle Mode (phases, core abilities, stratagems): what 11th changes and how that content is sourced and stored.
-- [x] **10.40 Edition architecture** *(was 8.5; design: `tasks/designs/10.40-edition-architecture.md`; the Parking Lot's "Edition Picker" notes are the owner's input)*
-  - An edition on each army: a creation field, the card label, and what an edit of the edition does.
-  - Separating today's 10th logic and data into an edition module, per-edition data loading.
-  - Storage, import and export with an edition field, and migrating existing saves (all 10th).
-- [ ] **10.50 Write batch 8** *(was 8.6; orchestrator, after 10.00–10.40)*
-  - Turn the five design docs into implementation tasks with acceptance criteria, tiers, tests and order, and put the owner questions to the owner. The owner approves batch 8 before it starts.
-  - The last task of batch 8 is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17).
-
 ---
 **Batch 7 (end)**
 
 ## Batch 8: 11th edition implementation
 
-Written by 10.50 and numbered from 11.00. Its last task is datasheet and wargear hydration for the 11th edition rules.
+> Drafted by `10.50` (2026-12-19) from `tasks/designs/10.00-11th-data-sources.md` through `tasks/designs/10.40-edition-architecture.md`; **awaiting owner approval and decisions before starting.** Standard `ORCHESTRATOR.md` routing applies. Canonical edition type is `ArmyEdition = '10th' | '11th'`, edition wiring lives in `src/editions/`, and static per-edition data lives in `src/data/editions/<edition>/` (leaving 10th's `src/data/factions-v3/` untouched).
+
+- [ ] **11.00 Edition architecture, storage v5 migration & Edition Picker UI** *(from `10.40` & Parking Lot "Edition Picker"; High tier — review + QA on `11.02` & `11.03`)*
+  - Isolates today's implicit 10th-edition rules/data behind `src/editions/` so 10th and 11th armies coexist cleanly without breaking `OpenForgeApp` prop-drilling (`AGENTS.md` §3).
+  - Subtasks: `11.01`–`11.03`. Design: `tasks/designs/10.40-edition-architecture.md`.
+- [ ] **11.01 Edition type, registry & 10th-edition extraction** *(Standard tier; review)*
+  - Add `ArmyEdition = '10th' | '11th'` to `src/types/army.ts`, create `src/editions/{types,tenth,eleventh,registry}.ts` (`DEFAULT_LEGACY_EDITION = '10th'`, `DEFAULT_NEW_ARMY_EDITION = '10th'` and `eleventh.selectable = false` until `11.60`), and move 10th factions, sub-factions, detachments, chapter overlays, pricing hook (`calculateArmyPoints`), and composition warnings into `tenth.ts` with backward-compatible defaults on `subFactions.ts` / `unitUtils.ts`.
+  - Acceptance criteria: 10th behavior is unchanged; `getEdition('10th')` exposes complete 10th tables/hooks; `src/editions/registry.test.ts` verifies lookup, defaults, and parity with existing 10th exports.
+- [ ] **11.02 Per-edition roster loading, schema v5 migration & import/export** *(High tier — persistence & untrusted input; review + QA)*
+  - Key `rosterLoader.ts` caches and `useFactionUnits(edition, faction, subFaction)` by `(edition, roster)` / `(edition, slug)`; bump `ARMIES_SCHEMA_VERSION` `4 -> 5` with `edition: ArmyEdition` on `Army` / `StoredArmy`; default absent `edition` silently and losslessly to `'10th'` across v1–v4 `armies-v2`, legacy `armies`, and pre-v5 exports (`noteLoss` + backup on corrupt `edition` in storage; inline refusal on invalid `edition` on JSON import); update `storedArmyHydration.ts` (`collectRosters`), `armyIO.ts`, `armyImport.ts`, and `import-roundtrip.ts`.
+  - Acceptance criteria: mixed 10th/11th lists load without cache collision; v1–v4 saves upgrade silently with zero backups/notices; corrupt storage triggers backup; invalid import `edition` is refused; Vitest suites (`rosterLoader.test.ts`, `storedArmyShape.test.ts`, `storedArmies.test.ts`, `storedArmyHydration.test.ts`, `armyIO.test.ts`, `armyImport.test.ts`) pass plus `import-roundtrip.ts` 1,653/0.
+- [ ] **11.03 Edition Picker UI (`NewArmyModal`, `ArmyCard` bookmark, `EditArmyModal`, `Header`)** *(Medium/Standard tier, UI + form logic; review + browser QA at 390×844 light/dark)*
+  - Add Edition selector in `NewArmyModal` gating `FactionSelects(edition)`; add right-edge grey sideways bookmark (`10th` / `11th`) on `ArmyCard` (`OpenForgeTab.tsx`) vertically between `PointsBadge` and Edit/View buttons; lock edition read-only in `EditArmyModal` (or destructive confirm if owner picks Option B) and show edition on `ArmyHeaderCard`; make `Header`'s pill contextual (active army/reference edition; hidden on neutral Armies list & Profile).
+  - Acceptance criteria: zero horizontal overflow on 390×844 light/dark; changing edition in `NewArmyModal` resets faction/sub-faction/detachment; `armyForm.test.ts` covers edition-reset/validation helpers.
+- [ ] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
+  - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
+  - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.
+- [ ] **11.11 Per-edition Reference data (`10th` & `11th` v1.7) & `ReferenceTab` switcher** *(Standard tier; review + light/dark screenshot check)*
+  - Add `src/types/reference.ts`, `src/data/editions/10th/reference.ts` (migrated 10th cards), and `src/data/editions/11th/reference.ts` (v1.7 Turn/Phase sequence, Attack/Cover `-1 BS`/Terrain, Army Construction/DP/Reserves `50%`/`>8"`, 10 Core Stratagems, 37 Core Abilities — original concise summaries with section citations); refactor `ReferenceTab.tsx` with `10th Ed` / `11th Ed` toggle, `AccordionCard`, and in-card search/filter for Core Abilities & Stratagems on 390px width.
+  - Acceptance criteria: all 5 phases, 10 Core Stratagems, and 37 Core Abilities present with citations in `11th`; `src/utils/referenceData.test.ts` verifies schema, counts, citations, and unique IDs; zero overflow at 390×844.
+- [ ] **11.12 Pure `battleModeRules.ts` engine, phase grouping & 11th Core Stratagems** *(Standard tier; review)*
+  - Extract `getBattleModeRules` into `src/utils/battleModeRules.ts` (trimming `BattleModeTab.tsx` under 150 lines), separate phase-matched abilities (conservative phrase inference) from passive/untagged abilities, accept single or multiple detachment keys, and surface phase-relevant 11th Core Stratagems for 11th armies.
+  - Acceptance criteria: `src/utils/battleModeRules.test.ts` covers phase filtering, passive grouping, `missingDatasheet` stubs, single/multi-detachment matching, and 10th vs 11th Core Stratagem filtering.
+- [ ] **11.20 11th datasheet schema extensions, `InSv`/weapons UI & paid wargear pricing** *(from `10.20`; High tier — points maths & wargear engine)*
+  - Adds additive 11th datasheet fields (`InSv`, bracketed weapon abilities, `CopyPointBracket`, paid wargear, `LEADER`/`SUPPORT` metadata) and wires MFM `- per <Item> <N> pts` wargear costs into the `8.00` engine.
+  - Subtasks: `11.21`–`11.22`. Design: `tasks/designs/10.20-11th-datasheets-wargear.md`.
+- [ ] **11.21 11th datasheet schema extensions, `InSv` 7th stat & weapon ability UI** *(Standard tier; review + screenshot check)*
+  - Extend `src/types/army.ts` & `src/utils/armyIO.ts` with optional `UnitStats.invulnerableSave`, optional `Weapon.type` + `profileGroup`/`targetKeywords`, `WargearOption.points`, `Unit.wargearPoints`, `CopyPointBracket` / `Unit.copyPointTiers`, and `keywords`/`leaderTargets`/`supportTargets`/`isEpicHero`/`isSupport`; render 7th `InSv` column in `StatGrid.tsx` when present (preserving 6-col 10th layout) and weapon ability tags in `UnitStatsCard.tsx` / `AvailableUnitRow.tsx`.
+  - Acceptance criteria: 10th units render identically; 11th fixtures show `InSv` and weapon tags cleanly at 390px; `armyIO.test.ts` covers round-trip and hostile input for all new fields.
+- [ ] **11.22 Paid wargear pricing engine & wargear screen badges** *(High tier — points maths; review + QA)*
+  - Add `calculateUnitWargearPoints` to `src/utils/unitUtils.ts` (`calculateUnitPoints`), reprice on wargear edits in `unitTypeWargear.ts` / `unitWargear.ts`, expose `points` on `TypeItemView` (`typeWargear.ts`) and `WargearOptionView` (`wargearSelection.ts`), show `+N pts` chips in `WargearItemRow.tsx` / `WargearGroupBlock.tsx`, and verify 4,000-pt ceiling refusal on paid wargear clicks.
+  - Acceptance criteria: 10th units stay 0-pt wargear unchanged; paid option and `move`-provider swaps add/refund points accurately and refuse growth past 4,000 pts; tests in `unitUtils.test.ts`, `unitWargear.test.ts`, and `typeWargear.test.ts`.
+- [ ] **11.30 Army-context scaling duplicate-unit pricing & ceiling checks** *(from `10.10` & `10.20`; High tier — points maths & hydration; review + QA)*
+  - Add pure `src/utils/armyPricing.ts` (`repriceArmyUnits`, `getNextCopyBracket`, `getArmyPickerPrice`) supporting all 3 MFM copy-bracket patterns (`1st/2nd+`, `1st-2nd/3rd+`, `1st-3rd/4th+`) in roster order plus paid wargear and enhancement costs; wire into `EditionDefinition.calculateArmyPoints`, `ArmyDetailTab` add/duplicate/delete/edit before `keepWithinCeiling`, `hydrateArmyWithRosters` before `importArmy` ceiling checks, `AvailableUnitRow` ("next copy" price), and `ArmyUnitRow` (`Copy #N` badge).
+  - Acceptance criteria: adding/duplicating/deleting copies reprices remaining copies live and checks true army delta against 4,000 pts; 10th armies keep existing prices bit-for-bit; tests in `armyPricing.test.ts`, `armyImport.test.ts`, and `storedArmies.test.ts`. Design: `tasks/designs/10.10-11th-army-construction.md`, `10.20-11th-datasheets-wargear.md`.
+- [ ] **11.40 11th army construction: DP multi-detachments, Enhancements, attachments & warnings** *(from `10.10` & Parking Lot "Multiple detachments"; High tier — storage, validation & UI)*
+  - Models 11th Detachment Points, multiple detachments, Force Dispositions, `UNIQUE:` tags, Battle Size presets, Enhancements/`(Upgrade)`, muster-time `Leader`/`Support` attachments, MFM allies, and non-blocking 11th composition warnings.
+  - Subtasks: `11.41`–`11.43`. Design: `tasks/designs/10.10-11th-army-construction.md`.
+- [ ] **11.41 11th multi-detachment schema, Battle Size presets & picker UI** *(High tier — storage bump & forms; review + QA)*
+  - Add 11th detachment metadata shape (`dpCost`, `forceDispositions`, `uniqueTags`, `enhancements`, explicit per-chapter lists avoiding the BA/BT Space Marines union bug), `Army.detachments` + `battleSize` (`incursion` / `strike-force` / `custom`) with `StoredArmy` schema bump & lossless migration, and compact 390px multi-detachment picker with live `DP: X / Y` display in `NewArmyModal`, `EditArmyModal`, `ArmyHeaderCard`, and `ArmyCard`.
+  - Acceptance criteria: 11th armies select 1+ detachments and battle-size presets, persist/import/export cleanly, and leave 10th armies untouched; tests in `subFactions.test.ts`, `armyForm.test.ts`, `storedArmyShape.test.ts`, `armyIO.test.ts`.
+- [ ] **11.42 Enhancements, `(Upgrade)` assignment & 11th composition warnings** *(Standard/High tier — validation & points; review + QA)*
+  - Add `enhancement` on `Unit` / `StoredUnit` and selector on `UnitDetailTab` (Character vs non-Character `(Upgrade)`, Epic Hero exclusion, `LEADER:` grants, cost summed in `armyPricing.ts`); implement `get11thCompositionWarnings` in `src/editions/eleventh.ts` (DP overage with Incursion single-3DP exception, `UNIQUE:` tag collision, duplicate detachments, Incursion 2/4 vs Strike Force 3/6 & Epic Hero 1, Enhancement caps with 2nd/3rd `(Upgrade)` exemption, Warlord faction check, no mandatory Battleline).
+  - Acceptance criteria: `WarlordWarningBanner` reports every 11th warning non-blockingly and stays silent on legal lists; `armyCompositionWarnings11e.test.ts` covers all boundaries and exemptions.
+- [ ] **11.43 Muster-time `Leader`/`Support` attachment & MFM Allied Units** *(Standard tier; review + QA)*
+  - Add `attachedToUnitId` on `Unit` / `StoredUnit` with `⋮` attach/detach action on `ArmyUnitRow`, MFM `LEADER`/`SUPPORT` + enhancement `LEADER:` eligibility validation, unattached `Support` advisory warning, and orphan cleanup on Bodyguard delete; wire `Allied Units` category for MFM-verified allies (`EVERY MODEL HAS THE IMPERIUM KEYWORD` higher points, `BLOOD LEGIONS`, `HARLEQUINS`/`YNNARI`, `Deathwatch Support`).
+  - Acceptance criteria: Bodyguards accept 1 Leader + 1 Support cleanly, deleting a Bodyguard clears orphan links, and verified allied units display/price accurately; tests in `unitAttachment.test.ts` and `alliedUnits.test.ts`.
+- [ ] **11.50 11th IP-safe data pipeline & IndexedDB local Data Pack importer** *(from `10.00`; High tier — parser, untrusted import & browser storage; gated on owner IP decisions Q1–Q2)*
+  - Builds the factual 11th MFM pipeline (zero verbatim GW prose committed to git) plus the browser-local IndexedDB Data Pack importer for user-supplied rich datasheets/rules.
+  - Subtasks: `11.51`–`11.52`. Design: `tasks/designs/10.00-11th-data-sources.md`.
+- [ ] **11.51 Factual 11th MFM pipeline & prose-audit check** *(High tier — parser; review + data QA)*
+  - Build pure testable `scripts/ed11/` modules + `scripts/parse-11e-mfm.ts` (leaving frozen 10th `scripts/parse-bsdata.ts` & `raw-data/` untouched) extracting factual 11th metadata across all 30 official MFM v1.7 factions (detachments/DP/Force Dispositions/`UNIQUE:`, enhancements, ordinal copy tiers, costed wargear, Legends flags, `LEADER`/`SUPPORT` maps) plus a prose-audit check enforcing zero committed verbatim GW prose (and optional 10th prose-stripper if owner chooses Q2=`b`).
+  - Acceptance criteria: deterministic reproducible generation over all 30 MFM factions with zero prose violations; Vitest tests in `scripts/ed11/` covering ordinal brackets, paid wargear, SM chapter exclusions, and malformed inputs.
+- [ ] **11.52 IndexedDB local Data Pack store, importer & `rosterLoader` pack overlay** *(High tier — untrusted import & storage; review + QA)*
+  - Build `src/utils/dataPackStore.ts` (IndexedDB wrapper behind testable `DataPackStore` interface + `FakeDataPackStore`), `src/utils/dataPackImport.ts` (strict sanitizer/adapter for OpenForge 11e pack JSON + thin adapter for NewRecruit/`40kdc`-shaped JSON, size & `__proto__` guards, no third-party license dependency), Profile-tab Data Pack Manager UI (import/list/remove packs), and pack-overlay composition in `rosterLoader.ts` / `chapterRoster.ts`.
+  - Acceptance criteria: packs persist in IndexedDB without touching `localStorage` quota, merge cleanly over committed factual MFM data, and degrade gracefully when removed; Vitest tests in `dataPackImport.test.ts`, `dataPackStore.test.ts`, and `rosterLoader.test.ts`.
+- [ ] **11.60 11th edition datasheet & wargear hydration** *(final Batch 8 task, owner mandate 2026-12-17; High tier — data hydration, storage & end-to-end QA; review + browser/data QA)*
+  - Populate committed factual 11th data in `src/data/editions/11th/`, wire complete 11th datasheet + wargear hydration in `storedArmyHydration.ts`, `unitNormalize.ts`, `armyImport.ts`, and `src/editions/eleventh.ts` (ordinal copy repricing, paid wargear, `InSv`, enhancements, `Leader`/`Support` attachments, distinct "local pack not installed" vs "missing datasheet" stub handling), extend `data-audit` scripts for 11th integrity & round-trip checks, enable `eleventh.selectable = true`, and flip `DEFAULT_NEW_ARMY_EDITION` to `'11th'`.
+  - Acceptance criteria: every 11th faction loads, creates, edits (detachments, scaling copies, paid wargear, enhancements, attachments), persists across reloads, and round-trips through single & all-armies JSON export/import with 0 failures; 10th armies remain 100% intact (`import-roundtrip.ts` 1,653/0); Vitest tests cover full 11th hydration/round-trip/stub flows; live 390×844 light/dark QA Pass 1 passes with 0 defects. Designs: `tasks/designs/10.00-11th-data-sources.md`–`10.40-edition-architecture.md`.
 
 ---
 **Batch 8 (end)**
@@ -163,10 +193,10 @@ Ideas that came up and need more discussion before scheduling:
 
 - **Homebrew / Allied category** 
   - Give it its own per-category faction filter to handle cross-faction complex detachments.
-- **Multiple detachments** *(11th edition reportedly builds armies from several detachments; researched in 10.10)*
+- **Multiple detachments** *(11th edition builds armies from multiple detachments via DP; researched in `10.10`, scheduled in Batch 8 `11.40`)*
   - Supporting multiple detachments within a single army list.
 
-- **Edition Picker** *(researched in 10.40; these notes are the owner's input to it)*
+- **Edition Picker** *(researched in `10.40`, scheduled in Batch 8 `11.00`; these notes are the owner's input to it)*
   - With 11th edition, points and stats follow the official updates as they're published. Saved armies already follow the data (decision 2026-12-14), so an update reaches existing armies on its own.
   - Major task that would warrant being it's own phase due to complexity of overhaul and implementation.
   - Army should be designated as under a certain edition which indicates what rules the app should follow.
