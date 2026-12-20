@@ -3902,7 +3902,7 @@
         "composition": {
           "theyn": 1,
           "hearthkyn-warrior-w-bolter": 9,
-          "hearthkyn-warrior-w-ion-blaster": 2,
+          "hearthkyn-warrior-w-ion-blaster": 0,
           "hearthkyn-warrior-w-plasma-knife": 0,
           "hearthkyn-warrior-w-hylas-rotary-cannon": 0,
           "hearthkyn-warrior-w-hylas-auto-rifle": 0,
@@ -4552,7 +4552,7 @@
           "hernkyn-pioneer-w-comms-array": 0,
           "hernkyn-pioneer-w-pan-spectral-scanner": 0,
           "hernkyn-pioneer-w-searchlight": 0,
-          "hernkyn-pioneer-w-hylas-rotary-cannon": 2,
+          "hernkyn-pioneer-w-hylas-rotary-cannon": 0,
           "hernkyn-pioneer-w-ion-beamer": 0
         },
         "points": 160
@@ -5353,16 +5353,16 @@
       {
         "composition": {
           "steeljack-theyn": 1,
-          "ironkin-steeljack-w-concussion-gauntlet": 2,
-          "ironkin-steeljack-w-plasma-sword": 0
+          "ironkin-steeljack-w-concussion-gauntlet": 0,
+          "ironkin-steeljack-w-plasma-sword": 2
         },
         "points": 85
       },
       {
         "composition": {
           "steeljack-theyn": 1,
-          "ironkin-steeljack-w-concussion-gauntlet": 5,
-          "ironkin-steeljack-w-plasma-sword": 0
+          "ironkin-steeljack-w-concussion-gauntlet": 0,
+          "ironkin-steeljack-w-plasma-sword": 5
         },
         "points": 170
       }

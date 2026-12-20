@@ -63,10 +63,10 @@ describe('fresh units with warnings', () => {
     })
   );
 
-  it('left 61 units with 67 warnings (from 64 / 70 after 9.41 fixed model bounds)', () => {
-    expect(warned).toHaveLength(61);
-    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(67);
-    expect(new Set(warned.map((w) => w.unit.name)).size).toBe(49);
+  it('left 62 units with 68 warnings (61/67 after 9.41; +1 Devastator Squad after 9.42 default-entry priority)', () => {
+    expect(warned).toHaveLength(62);
+    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(68);
+    expect(new Set(warned.map((w) => w.unit.name)).size).toBe(50);
   });
 
   it('gives a fresh Cadian Command Squad (and its Genestealer Cults copy) no warnings', () => {

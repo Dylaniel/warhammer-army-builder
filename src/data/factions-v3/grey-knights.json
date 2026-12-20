@@ -6210,7 +6210,7 @@
       {
         "composition": {
           "interceptor": 9,
-          "interceptor-w-incinerator": 1,
+          "interceptor-w-incinerator": 0,
           "interceptor-w-psilencer": 0,
           "interceptor-w-psycannon": 0,
           "justicar": 1
@@ -8126,7 +8126,7 @@
       {
         "composition": {
           "purgator": 9,
-          "purgator-w-incinerator": 4,
+          "purgator-w-incinerator": 0,
           "purgator-w-psilencer": 0,
           "purgator-w-psycannon": 0,
           "justicar": 1
@@ -8422,7 +8422,7 @@
       {
         "composition": {
           "purifier": 9,
-          "purifier-w-incinerator": 2,
+          "purifier-w-incinerator": 0,
           "purifier-w-psilencer": 0,
           "purifier-w-psycannon": 0,
           "knight-of-the-flame": 1

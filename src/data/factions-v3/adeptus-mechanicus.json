@@ -3511,8 +3511,8 @@
     "pointTiers": [
       {
         "composition": {
-          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 3,
-          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 0,
+          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 0,
+          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 3,
           "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": 0,
           "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer": 0
         },
@@ -3520,8 +3520,8 @@
       },
       {
         "composition": {
-          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 6,
-          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 0,
+          "kataphron-destroyer-heavy-grav-cannon-cognis-flamer": 0,
+          "kataphron-destroyer-heavy-grav-cannon-phosphor-blaster": 6,
           "kataphron-destroyer-kataphron-plasma-culverin-phosphor-blaster": 0,
           "kataphron-destroyer-kataphron-plasma-culverin-cognis-flamer": 0
         },
@@ -6187,7 +6187,7 @@
       {
         "composition": {
           "servitor-with-servo-arm": 4,
-          "servitor-with-heavy-bolter": 2,
+          "servitor-with-heavy-bolter": 0,
           "servitor-with-multi-melta": 0,
           "servitor-with-plasma-cannon": 0
         },
@@ -6364,8 +6364,8 @@
           "power-weapon": "Power weapon",
           "stubcarbine": "Stubcarbine"
         },
-        "typeId": "sicarian-infiltrator",
-        "typeName": "Sicarian Infiltrator"
+        "typeId": "sicarian-infiltrator-princeps",
+        "typeName": "Sicarian Infiltrator Princeps"
       },
       "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": {
         "id": "sicarian-infiltrator-princeps-taser-goad-flechette-blaster",
@@ -6390,16 +6390,16 @@
           "taser-goad": "Taser goad",
           "flechette-blaster": "Flechette blaster"
         },
-        "typeId": "sicarian-infiltrator",
-        "typeName": "Sicarian Infiltrator"
+        "typeId": "sicarian-infiltrator-princeps",
+        "typeName": "Sicarian Infiltrator Princeps"
       }
     },
     "pointTiers": [
       {
         "composition": {
-          "sicarian-infiltrator-power-weapon-stubcarbine": 5,
+          "sicarian-infiltrator-power-weapon-stubcarbine": 4,
           "sicarian-infiltrator-taser-goad-flechette-blaster": 0,
-          "sicarian-infiltrator-princeps-power-weapon-stub-carbine": 0,
+          "sicarian-infiltrator-princeps-power-weapon-stub-carbine": 1,
           "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": 0
         },
         "points": 75
@@ -6407,8 +6407,8 @@
       {
         "composition": {
           "sicarian-infiltrator-power-weapon-stubcarbine": 9,
-          "sicarian-infiltrator-taser-goad-flechette-blaster": 1,
-          "sicarian-infiltrator-princeps-power-weapon-stub-carbine": 0,
+          "sicarian-infiltrator-taser-goad-flechette-blaster": 0,
+          "sicarian-infiltrator-princeps-power-weapon-stub-carbine": 1,
           "sicarian-infiltrator-princeps-taser-goad-flechette-blaster": 0
         },
         "points": 155
@@ -6566,8 +6566,8 @@
         "wargearNames": {
           "transonic-blades-chordclaw": "Transonic blades & chordclaw"
         },
-        "typeId": "sicarian-ruststalker",
-        "typeName": "Sicarian Ruststalker"
+        "typeId": "sicarian-ruststalker-princeps",
+        "typeName": "Sicarian Ruststalker Princeps"
       },
       "sicarian-ruststalker-princeps-transonic-razor-chordclaw": {
         "id": "sicarian-ruststalker-princeps-transonic-razor-chordclaw",
@@ -6590,26 +6590,26 @@
         "wargearNames": {
           "transonic-razor-chordclaw": "Transonic razor & chordclaw"
         },
-        "typeId": "sicarian-ruststalker",
-        "typeName": "Sicarian Ruststalker"
+        "typeId": "sicarian-ruststalker-princeps",
+        "typeName": "Sicarian Ruststalker Princeps"
       }
     },
     "pointTiers": [
       {
         "composition": {
-          "sicarian-ruststalker-transonic-razor-chordclaw": 5,
+          "sicarian-ruststalker-transonic-razor-chordclaw": 4,
           "sicarian-ruststalker-transonic-blades": 0,
           "sicarian-ruststalker-princeps-transonic-blades-chordclaw": 0,
-          "sicarian-ruststalker-princeps-transonic-razor-chordclaw": 0
+          "sicarian-ruststalker-princeps-transonic-razor-chordclaw": 1
         },
         "points": 80
       },
       {
         "composition": {
           "sicarian-ruststalker-transonic-razor-chordclaw": 9,
-          "sicarian-ruststalker-transonic-blades": 1,
+          "sicarian-ruststalker-transonic-blades": 0,
           "sicarian-ruststalker-princeps-transonic-blades-chordclaw": 0,
-          "sicarian-ruststalker-princeps-transonic-razor-chordclaw": 0
+          "sicarian-ruststalker-princeps-transonic-razor-chordclaw": 1
         },
         "points": 165
       }

@@ -6535,7 +6535,7 @@
         "composition": {
           "skyclaw-pack-leader": 1,
           "skyclaw": 14,
-          "skyclaw-w-plasma-pistol": 2,
+          "skyclaw-w-plasma-pistol": 0,
           "skyclaw-w-flamer": 0,
           "skyclaw-w-grav-gun": 0,
           "skyclaw-w-plasma-gun": 0,
@@ -7263,19 +7263,19 @@
     "pointTiers": [
       {
         "composition": {
-          "thunderwolf-w-plasma-pistol": 3,
+          "thunderwolf-w-plasma-pistol": 0,
           "thunderwolf-w-boltgun": 0,
           "thunderwolf-w-storm-shield": 0,
-          "thunderwolf-w-bolt-pistol": 0
+          "thunderwolf-w-bolt-pistol": 3
         },
         "points": 115
       },
       {
         "composition": {
-          "thunderwolf-w-plasma-pistol": 6,
+          "thunderwolf-w-plasma-pistol": 0,
           "thunderwolf-w-boltgun": 0,
           "thunderwolf-w-storm-shield": 0,
-          "thunderwolf-w-bolt-pistol": 0
+          "thunderwolf-w-bolt-pistol": 6
         },
         "points": 230
       }
@@ -7964,23 +7964,23 @@
     "pointTiers": [
       {
         "composition": {
-          "wolf-guard-w-boltgun": 5,
+          "wolf-guard-w-boltgun": 0,
           "wolf-guard-w-combi-weapon": 0,
           "wolf-guard-w-plasma-pistol": 0,
           "wolf-guard-w-storm-bolter": 0,
           "wolf-guard-w-storm-shield": 0,
-          "wolf-guard-w-bolt-pistol": 0
+          "wolf-guard-w-bolt-pistol": 5
         },
         "points": 85
       },
       {
         "composition": {
-          "wolf-guard-w-boltgun": 10,
+          "wolf-guard-w-boltgun": 0,
           "wolf-guard-w-combi-weapon": 0,
           "wolf-guard-w-plasma-pistol": 0,
           "wolf-guard-w-storm-bolter": 0,
           "wolf-guard-w-storm-shield": 0,
-          "wolf-guard-w-bolt-pistol": 0
+          "wolf-guard-w-bolt-pistol": 10
         },
         "points": 170
       }
@@ -18932,7 +18932,7 @@
           "leadership": "8+",
           "objectiveControl": 0
         },
-        "minQuantity": 2,
+        "minQuantity": 1,
         "maxQuantity": 2,
         "availableOptions": [],
         "equippedWargear": [
@@ -19088,7 +19088,7 @@
           "leadership": "6+",
           "objectiveControl": 1
         },
-        "minQuantity": 9,
+        "minQuantity": 4,
         "maxQuantity": 9,
         "availableOptions": [],
         "equippedWargear": [
@@ -19191,33 +19191,21 @@
         ],
         "typeId": "wolf-scout",
         "typeName": "Wolf Scout"
-      },
-      "hunting-wolf-2": {
-        "id": "hunting-wolf-2",
-        "name": "Hunting Wolf",
-        "category": "leader",
-        "stats": {
-          "movement": 10,
-          "toughness": 4,
-          "save": "6+",
-          "wounds": 1,
-          "leadership": "8+",
-          "objectiveControl": 0
-        },
-        "minQuantity": 1,
-        "maxQuantity": 1,
-        "availableOptions": [],
-        "equippedWargear": [
-          "teeth-and-claws"
-        ],
-        "wargearNames": {
-          "teeth-and-claws": "Teeth and Claws"
-        },
-        "typeId": "hunting-wolf",
-        "typeName": "Hunting Wolf"
       }
     },
     "pointTiers": [
+      {
+        "composition": {
+          "hunting-wolf": 1,
+          "wolf-scout-w-instigator-bolt-carbine": 0,
+          "wolf-scout-pack-leader": 1,
+          "wolf-scout-w-plasma-gun": 0,
+          "wolf-scout-w-haywire-mine": 0,
+          "wolf-scout-w-runic-stave-and-thunderclap": 0,
+          "wolf-scout": 4
+        },
+        "points": 105
+      },
       {
         "composition": {
           "hunting-wolf": 2,
@@ -19226,10 +19214,9 @@
           "wolf-scout-w-plasma-gun": 0,
           "wolf-scout-w-haywire-mine": 0,
           "wolf-scout-w-runic-stave-and-thunderclap": 0,
-          "wolf-scout": 9,
-          "hunting-wolf-2": 1
+          "wolf-scout": 9
         },
-        "points": 105
+        "points": 210
       }
     ]
   },
@@ -20120,7 +20107,7 @@
         "composition": {
           "wolf-scout-pack-leader": 1,
           "wolf-scout-w-boltgun": 9,
-          "wolf-scout-w-shotgun": 1,
+          "wolf-scout-w-shotgun": 0,
           "wolf-scout-w-combat-knife": 0,
           "wolf-scout-w-special-weapon": 0,
           "wolf-scout-w-power-weapon": 0,
@@ -20249,15 +20236,15 @@
     "pointTiers": [
       {
         "composition": {
-          "wulfen-w-auto-launcher": 5,
-          "wulfen-w-death-totem": 0
+          "wulfen-w-auto-launcher": 0,
+          "wulfen-w-death-totem": 5
         },
         "points": 85
       },
       {
         "composition": {
-          "wulfen-w-auto-launcher": 10,
-          "wulfen-w-death-totem": 0
+          "wulfen-w-auto-launcher": 0,
+          "wulfen-w-death-totem": 10
         },
         "points": 170
       }

@@ -307,7 +307,7 @@
       "kill-team-sergeant": {
         "id": "kill-team-sergeant",
         "name": "Kill Team Sergeant",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -343,7 +343,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "exchange-rifle-plasma-incinerator",
@@ -404,7 +404,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "exchange-hammer-power-weapon-and-astartes-shield",
@@ -463,7 +463,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "exchange-carbine-deathwatch-marksman-bolt-carbine",
@@ -524,7 +524,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "weapon-frag-cannon",
@@ -580,7 +580,7 @@
       "deathwatch-veteran-w-xenophase-blade": {
         "id": "deathwatch-veteran-w-xenophase-blade",
         "name": "Deathwatch Veteran w/ xenophase blade",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -589,7 +589,7 @@
           "leadership": "6+",
           "objectiveControl": 2
         },
-        "minQuantity": 1,
+        "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
@@ -612,6 +612,17 @@
           "deathwatch-veteran-w-heavy-thunder-hammer": 1,
           "deathwatch-veteran-w-carbine": 1,
           "gravis-veteran-w-infernus-heavy-bolter": 1,
+          "deathwatch-veteran-w-xenophase-blade": 0
+        },
+        "points": 100
+      },
+      {
+        "composition": {
+          "kill-team-sergeant": 1,
+          "deathwatch-veteran-w-stalker-bolt-rifle": 2,
+          "deathwatch-veteran-w-heavy-thunder-hammer": 2,
+          "deathwatch-veteran-w-carbine": 2,
+          "gravis-veteran-w-infernus-heavy-bolter": 2,
           "deathwatch-veteran-w-xenophase-blade": 1
         },
         "points": 200
@@ -4668,8 +4679,8 @@
         "composition": {
           "proctor-exactant": 1,
           "cyber-mastiff": 1,
-          "exaction-vigilant-w-medi-kit": 1,
-          "exaction-vigilant-w-excruciator-maul": 1,
+          "exaction-vigilant-w-medi-kit": 0,
+          "exaction-vigilant-w-excruciator-maul": 0,
           "exaction-vigilant-w-soulguilt-scanner": 0,
           "exaction-vigilant-w-shotgun": 9,
           "exaction-vigilant-w-grenade-launcher": 0,
@@ -5260,14 +5271,14 @@
       },
       {
         "composition": {
-          "kill-team-intercessor": 10,
+          "kill-team-intercessor": 5,
           "kill-team-intercessor-w-special-weapon": 0,
           "kill-team-intercessor-w-melee-option": 0,
           "kill-team-intercessor-w-lv-ranged-weapon": 0,
           "kill-team-intercessor-w-heavy-bolt-pistol": 4,
           "kill-team-outrider": 0,
-          "kill-team-intercessor-w-plasma-pistol-and-incinerator": 4,
-          "kill-team-intercessor-w-bolt-pistol-and-incinerator": 2
+          "kill-team-intercessor-w-plasma-pistol-and-incinerator": 1,
+          "kill-team-intercessor-w-bolt-pistol-and-incinerator": 0
         },
         "points": 200
       }
@@ -6666,14 +6677,14 @@
       },
       {
         "composition": {
-          "kill-team-heavy-intercessor": 10,
-          "kill-team-heavy-intercessor-w-heavy-bolter": 2,
+          "kill-team-heavy-intercessor": 5,
+          "kill-team-heavy-intercessor-w-heavy-bolter": 0,
           "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets": 2,
           "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets": 2,
-          "kill-team-heavy-intercessor-w-melta-rifle": 2,
+          "kill-team-heavy-intercessor-w-melta-rifle": 1,
           "kill-team-heavy-intercessor-w-multi-melta": 0,
-          "kill-team-heavy-intercessor-w-jump-pack-assault-bolters": 2,
-          "kill-team-heavy-intercessor-w-jump-pack-plasma-exterminators": 1
+          "kill-team-heavy-intercessor-w-jump-pack-assault-bolters": 0,
+          "kill-team-heavy-intercessor-w-jump-pack-plasma-exterminators": 0
         },
         "points": 240
       }
@@ -8932,11 +8943,11 @@
     "pointTiers": [
       {
         "composition": {
-          "agent": 6,
+          "agent": 5,
           "agent-w-plasma-pistol": 0,
           "agent-w-eviscerator": 0,
           "agent-w-mystic-stave": 0,
-          "servitor-w-heavy-bolter": 0,
+          "servitor-w-heavy-bolter": 1,
           "servitor-w-multi-melta": 0,
           "servitor-w-plasma-cannon": 0
         },
@@ -8945,10 +8956,10 @@
       {
         "composition": {
           "agent": 10,
-          "agent-w-plasma-pistol": 2,
+          "agent-w-plasma-pistol": 0,
           "agent-w-eviscerator": 0,
           "agent-w-mystic-stave": 0,
-          "servitor-w-heavy-bolter": 0,
+          "servitor-w-heavy-bolter": 2,
           "servitor-w-multi-melta": 0,
           "servitor-w-plasma-cannon": 0
         },
@@ -12442,10 +12453,10 @@
           "kill-team-biker": 0,
           "kill-team-terminator": 4,
           "kill-team-terminator-w-heavy-weapon": 0,
-          "kill-team-veteran-w-jump-pack": 4,
-          "kill-team-veteran": 10,
-          "kill-team-veteran-w-deathwatch-thunder-hammer": 4,
-          "kill-team-veteran-w-heavy-weapon": 1
+          "kill-team-veteran-w-jump-pack": 1,
+          "kill-team-veteran": 5,
+          "kill-team-veteran-w-deathwatch-thunder-hammer": 0,
+          "kill-team-veteran-w-heavy-weapon": 0
         },
         "points": 320
       }
@@ -15585,8 +15596,8 @@
           "proctor-vigilant": 1,
           "cyber-mastiff": 1,
           "vigilant-w-shotgun": 9,
-          "vigilant-w-grenade-launcher": 1,
-          "vigilant-w-executioner-shotgun": 1,
+          "vigilant-w-grenade-launcher": 0,
+          "vigilant-w-executioner-shotgun": 0,
           "vigilant-w-heavy-stubber": 0,
           "vigilant-w-webber": 0
         },

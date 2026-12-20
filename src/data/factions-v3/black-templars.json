@@ -3661,12 +3661,24 @@
       {
         "composition": {
           "sword-brother": 1,
-          "initiate-w-bolt-rifle": 11,
-          "initiate-w-chainsword-heavy-bolt-pistol": 8,
+          "initiate-w-bolt-rifle": 5,
+          "initiate-w-chainsword-heavy-bolt-pistol": 0,
           "initiate-w-power-fist-heavy-bolt-pistol": 0,
           "initiate-w-pyreblaster": 0,
           "neophyte-w-firearm": 0,
-          "neophyte-w-astartes-chainsword": 0
+          "neophyte-w-astartes-chainsword": 4
+        },
+        "points": 150
+      },
+      {
+        "composition": {
+          "sword-brother": 1,
+          "initiate-w-bolt-rifle": 11,
+          "initiate-w-chainsword-heavy-bolt-pistol": 0,
+          "initiate-w-power-fist-heavy-bolt-pistol": 0,
+          "initiate-w-pyreblaster": 0,
+          "neophyte-w-firearm": 0,
+          "neophyte-w-astartes-chainsword": 8
         },
         "points": 300
       }
@@ -4813,11 +4825,11 @@
     "pointTiers": [
       {
         "composition": {
-          "neophyte-w-combat-knife": 4,
+          "neophyte-w-combat-knife": 0,
           "neophyte-w-astartes-shotgun": 0,
           "neophyte-w-boltgun": 0,
           "initiate-w-astartes-chainsword": 0,
-          "initiate-w-boltgun": 0,
+          "initiate-w-boltgun": 4,
           "initiate-w-heavy": 0,
           "initiate-w-special": 0,
           "sword-brother": 1
@@ -4826,11 +4838,11 @@
       },
       {
         "composition": {
-          "neophyte-w-combat-knife": 10,
-          "neophyte-w-astartes-shotgun": 4,
-          "neophyte-w-boltgun": 0,
+          "neophyte-w-combat-knife": 0,
+          "neophyte-w-astartes-shotgun": 0,
+          "neophyte-w-boltgun": 5,
           "initiate-w-astartes-chainsword": 0,
-          "initiate-w-boltgun": 0,
+          "initiate-w-boltgun": 9,
           "initiate-w-heavy": 0,
           "initiate-w-special": 0,
           "sword-brother": 1

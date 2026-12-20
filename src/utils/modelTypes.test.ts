@@ -129,9 +129,9 @@ describe('getModelTypes and getModelTypeKind on real units', () => {
     expect(kinds(captain)).toEqual({ captain: 'oneModel' });
   });
 
-  it('Corsair Voidscarred: the Shade Runner is an optional single', () => {
+  it('Corsair Voidscarred: Shade Runner is 0 across 5m/10m tiers (pool) and Felarch is oneModel', () => {
     const unit = realUnit(aeldari, 'corsair-voidscarred');
-    expect(kinds(unit)['shade-runner']).toBe('optionalOne');
+    expect(kinds(unit)['shade-runner']).toBe('pool');
     expect(kinds(unit)['voidscarred']).toBe('pool');
     expect(kinds(unit)['voidscarred-felarch']).toBe('oneModel');
   });
@@ -258,24 +258,29 @@ describe('the fallback when a group has no typeId (fixtures, old data)', () => {
 });
 
 describe('every real unit', () => {
-  it('has a base member in every type, and one-model types are a single group', () => {
+  it('has a base member in every type, and one-model types are a single group (except two-loadout Sicarian Princeps)', () => {
     const dir = join(process.cwd(), 'src', 'data', 'factions-v3');
     const units = readdirSync(dir)
       .filter((f) => f.endsWith('.json'))
       .flatMap((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as Unit[]);
     let types = 0;
+    const multiMemberOneModel: string[] = [];
     units.forEach((unit) => {
       getModelTypes(unit).forEach((type) => {
         types += 1;
         expect(type.members).toContain(getBaseMember(unit, type));
         const kind = getModelTypeKind(unit, type);
-        if (kind === 'oneModel' || kind === 'optionalOne') {
-          expect(type.members, `${unit.id}/${type.id}`).toHaveLength(1);
+        if ((kind === 'oneModel' || kind === 'optionalOne') && type.members.length !== 1) {
+          multiMemberOneModel.push(`${unit.id}/${type.id}`);
         }
       });
     });
     expect(units).toHaveLength(1653);
-    expect(types).toBe(2069); // the count the parser's typeId rule gives (task 8.02, updated in 9.41)
+    expect(types).toBe(2074); // the count the parser's typeId rule gives (task 8.02, updated in 9.42)
+    expect(multiMemberOneModel).toEqual([
+      'sicarian-infiltrators/sicarian-infiltrator-princeps',
+      'sicarian-ruststalkers/sicarian-ruststalker-princeps',
+    ]);
     // Real data: all 1,653 units. Explicit limit so a loaded machine does not trip the 5 s default.
   }, 60_000);
 });

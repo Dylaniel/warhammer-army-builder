@@ -1421,10 +1421,10 @@
       {
         "composition": {
           "veteran-w-boltgun-and-power-weapon": 10,
-          "veteran-w-deathwatch-thunder-hammer": 4,
+          "veteran-w-deathwatch-thunder-hammer": 0,
           "veteran-w-frag-cannon-and-ccw": 0,
           "veteran-w-infernus-heavy-bolter-and-ccw": 0,
-          "veteran-w-astartes-shield-and-boltgun": 1,
+          "veteran-w-astartes-shield-and-boltgun": 0,
           "veteran-w-astartes-shield-and-power-weapon": 0,
           "veteran-w-stalker-pattern-boltgun-and-ccw": 0,
           "veteran-w-deathwatch-shotgun-and-ccw": 0,
@@ -1755,7 +1755,7 @@
       "kill-team-sergeant": {
         "id": "kill-team-sergeant",
         "name": "Kill Team Sergeant",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -1791,7 +1791,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "exchange-rifle-plasma-incinerator",
@@ -1852,7 +1852,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "exchange-hammer-power-weapon-and-astartes-shield",
@@ -1911,7 +1911,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "exchange-carbine-deathwatch-marksman-bolt-carbine",
@@ -1972,7 +1972,7 @@
           "objectiveControl": 2
         },
         "minQuantity": 1,
-        "maxQuantity": 1,
+        "maxQuantity": 2,
         "availableOptions": [
           {
             "id": "weapon-frag-cannon",
@@ -2035,7 +2035,7 @@
       "deathwatch-veteran-w-xenophase-blade": {
         "id": "deathwatch-veteran-w-xenophase-blade",
         "name": "Deathwatch Veteran w/ xenophase blade",
-        "category": "follower",
+        "category": "leader",
         "stats": {
           "movement": 6,
           "toughness": 4,
@@ -2044,7 +2044,7 @@
           "leadership": "6+",
           "objectiveControl": 2
         },
-        "minQuantity": 1,
+        "minQuantity": 0,
         "maxQuantity": 1,
         "availableOptions": [],
         "equippedWargear": [
@@ -2067,6 +2067,17 @@
           "deathwatch-veteran-w-heavy-thunder-hammer": 1,
           "deathwatch-veteran-w-carbine": 1,
           "gravis-veteran-w-infernus-heavy-bolter": 1,
+          "deathwatch-veteran-w-xenophase-blade": 0
+        },
+        "points": 100
+      },
+      {
+        "composition": {
+          "kill-team-sergeant": 1,
+          "deathwatch-veteran-w-stalker-bolt-rifle": 2,
+          "deathwatch-veteran-w-heavy-thunder-hammer": 2,
+          "deathwatch-veteran-w-carbine": 2,
+          "gravis-veteran-w-infernus-heavy-bolter": 2,
           "deathwatch-veteran-w-xenophase-blade": 1
         },
         "points": 200
@@ -2842,8 +2853,8 @@
           "kill-team-sergeant": 1,
           "kill-team-intercessor": 9,
           "kill-team-intercessor-w-grenade-launcher": 0,
-          "kill-team-intercessor-w-heavy-bolt-pistol": 4,
-          "kill-team-intercessor-w-pyreblaster": 2,
+          "kill-team-intercessor-w-heavy-bolt-pistol": 0,
+          "kill-team-intercessor-w-pyreblaster": 0,
           "kill-team-intercessor-w-plasma-pistol-and-incinerator": 0,
           "kill-team-intercessor-w-bolt-pistol-and-incinerator": 0,
           "kill-team-intercessor-w-vengor-launcher": 0,
@@ -3220,9 +3231,9 @@
     "pointTiers": [
       {
         "composition": {
-          "kill-team-heavy-intercessor-w-melta-rifle": 3,
+          "kill-team-heavy-intercessor-w-melta-rifle": 0,
           "kill-team-heavy-intercessor-w-multi-melta": 0,
-          "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets": 3,
+          "kill-team-heavy-intercessor-w-power-fists-auto-boltstorm-gauntlets": 0,
           "kill-team-heavy-intercessor-w-power-fists-flamestorm-gauntlets": 0,
           "kill-team-heavy-intercessor": 10,
           "kill-team-heavy-intercessor-w-heavy-bolter": 0
@@ -4245,9 +4256,9 @@
       {
         "composition": {
           "kill-team-infiltrator": 10,
-          "kill-team-infiltrator-w-occulus-bolt-carbine": 4,
+          "kill-team-infiltrator-w-occulus-bolt-carbine": 0,
           "kill-team-infiltrator-w-wargear": 0,
-          "kill-team-infiltrator-w-combat-knife": 3,
+          "kill-team-infiltrator-w-combat-knife": 0,
           "kill-team-infiltrator-w-bolt-carbine": 0,
           "kill-team-infiltrator-w-instigator-bolt-carbine": 0,
           "kill-team-infiltrator-w-las-fusil": 0,

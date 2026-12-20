@@ -53,11 +53,13 @@ import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
   UNIT_PROFILE,
+  bindSquadTree,
   characteristics,
-  collectModelEntries,
+  collectSquadLayout,
   compositionFor,
   computeSquadBounds,
   costAtTotal,
+  isValidSquadTotal,
   modelGroupBounds,
   ptsCostOf,
   readCostModifiers,
@@ -450,7 +452,8 @@ const buildUnit = (
     .map((c) => attr(c, 'name'))
     .filter((c): c is string => c !== undefined);
 
-  const modelEntries = collectModelEntries(index, datasheet, diagnostics);
+  const squadLayout = collectSquadLayout(index, datasheet, diagnostics);
+  const modelEntries = squadLayout.entries;
   const usedGroupIds = new Set<string>();
   const bareGroups = modelEntries.map((entry) => {
     const groupName = attr(entry.node, 'name') || name;
@@ -507,7 +510,18 @@ const buildUnit = (
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
-  const costModifiers = readCostModifiers(datasheet, index.ptsTypeId, diagnostics);
+  const costModifiers = readCostModifiers(
+    datasheet,
+    index.ptsTypeId,
+    diagnostics,
+    squadLayout.branchUpgradeMins
+  );
+
+  const squadTree = bindSquadTree(
+    squadLayout.draftTree,
+    bareGroups.map((b) => b.id),
+    modelGroups
+  );
 
   const { totalMin, totalMax } = computeSquadBounds(
     bareGroups.map((b) => ({
@@ -516,7 +530,10 @@ const buildUnit = (
       maxQuantity: modelGroups[b.id].maxQuantity,
       wrapperId: b.entry.wrapperId,
       wrapperBounds: b.entry.wrapperBounds,
-    }))
+      wrapperPath: b.entry.wrapperPath,
+      wrapperBoundsPath: b.entry.wrapperBoundsPath,
+    })),
+    squadTree
   );
 
   // Some datasheets (mostly 1-3 identical walkers/bikes) price per model in the
@@ -533,18 +550,19 @@ const buildUnit = (
   if (usePerModelCost) diagnostics.perModelCostedUnits.push(faction + ' / ' + name);
 
   // Candidate totals: the declared bounds plus each cost threshold and the model
-  // count immediately below it. Nothing between thresholds is interpolated —
-  // except for per-model-costed units, where every legal size has its own cost.
-  const candidates: number[] = [totalMin, totalMax];
+  // count immediately below it, plus any [1..1] branch totals. Nothing between
+  // thresholds is interpolated — except for per-model-costed units, where every
+  // legal size has its own cost.
+  const candidates: number[] = [totalMin, totalMax, ...squadLayout.branchCandidateTotals];
   for (let i = 0; i < costModifiers.length; i += 1) {
     candidates.push(costModifiers[i].threshold - 1, costModifiers[i].threshold);
   }
   if (usePerModelCost) {
     for (let t = totalMin; t <= Math.min(totalMax, 60); t += 1) candidates.push(t);
   }
-  const totals = Array.from(new Set(candidates.filter((t) => t >= totalMin && t <= totalMax))).sort(
-    (a, b) => a - b
-  );
+  const totals = Array.from(
+    new Set(candidates.filter((t) => t >= totalMin && t <= totalMax && isValidSquadTotal(t, squadTree)))
+  ).sort((a, b) => a - b);
 
   const pointsForTotal = (total: number, composition: Record<string, number>): number => {
     let points = costAtTotal(basePoints, costModifiers, total);
@@ -560,7 +578,7 @@ const buildUnit = (
   // for that cost — that is the real 10th-edition tier breakpoint.
   const byCost = new Map<number, Record<string, number>>();
   for (let i = 0; i < totals.length; i += 1) {
-    const composition = compositionFor(orderedGroups, totals[i]);
+    const composition = compositionFor(orderedGroups, totals[i], squadTree);
     byCost.set(pointsForTotal(totals[i], composition), composition);
   }
   const pointTiers: UnitPointTier[] = Array.from(byCost.entries())

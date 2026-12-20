@@ -3017,16 +3017,16 @@
       {
         "composition": {
           "sacresant-superior": 1,
-          "celestian-sacresant-anointed-halberd": 4,
-          "celestian-sacresant-hallowed-mace": 0
+          "celestian-sacresant-anointed-halberd": 0,
+          "celestian-sacresant-hallowed-mace": 4
         },
         "points": 70
       },
       {
         "composition": {
           "sacresant-superior": 1,
-          "celestian-sacresant-anointed-halberd": 9,
-          "celestian-sacresant-hallowed-mace": 0
+          "celestian-sacresant-anointed-halberd": 0,
+          "celestian-sacresant-hallowed-mace": 9
         },
         "points": 140
       }

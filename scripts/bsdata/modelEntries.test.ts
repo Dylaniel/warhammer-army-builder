@@ -3,14 +3,22 @@ import * as path from 'path';
 import { describe, expect, it } from 'vitest';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { Unit } from '../../src/types/army';
+import type { ModelGroup, Unit } from '../../src/types/army';
 import { attr, isNode, newDiagnostics } from './common';
 import type { IndexedNode, SourceIndex, XmlNode } from './common';
 import {
+  bindSquadTree,
   collectModelEntries,
+  collectSquadLayout,
+  compositionFor,
+  computeSquadBounds,
+  costAtTotal,
   inheritedMaxFromWrappers,
+  isValidSquadTotal,
   modelEntryBounds,
   modelGroupBounds,
+  ptsCostOf,
+  readCostModifiers,
 } from './modelEntries';
 
 /* ------------------------------------------------------------------ */
@@ -378,36 +386,45 @@ describe('model bounds and profiles in src/data/factions-v3', () => {
     ]);
   });
 
-  it('Purifier Squad: purifier inherits maxQuantity 9 and has 5m/125 & 250 upper tier', () => {
+  it('Purifier Squad: purifier inherits maxQuantity 9 and has 5m/125 & 10m/250 tiers', () => {
     const u = findUnit('grey-knights.json', 'purifier-squad');
     expect(u.modelGroups?.purifier?.maxQuantity).toBe(9);
-    expect(u.pointTiers).toHaveLength(2);
-    expect(u.pointTiers?.[0].points).toBe(125);
-    expect(tierTotal(u.pointTiers![0].composition)).toBe(5);
-    expect(u.pointTiers?.[1].points).toBe(250);
+    expect(u.pointTiers?.map((t) => ({ points: t.points, total: tierTotal(t.composition) }))).toEqual([
+      { points: 125, total: 5 },
+      { points: 250, total: 10 },
+    ]);
     expect(u.pointTiers?.[1].composition.purifier).toBe(9);
   });
 
-  it('Grot Tanks [Legends]: grot-tank-w-additional-weapon inherits maxQuantity 2', () => {
+  it('Grot Tanks [Legends]: grot-tank-w-additional-weapon inherits maxQuantity 2 and has 4m/155 & 8m/310 tiers', () => {
     const u = findUnit('orks.json', 'grot-tanks-legends');
     expect(u.modelGroups?.['grot-tank-w-additional-weapon']?.maxQuantity).toBe(2);
-    expect(u.pointTiers?.map((t) => t.points)).toEqual([155, 310]);
+    expect(u.pointTiers?.map((t) => ({ points: t.points, total: tierTotal(t.composition) }))).toEqual([
+      { points: 155, total: 4 },
+      { points: 310, total: 8 },
+    ]);
   });
 
-  it('World Eaters Khorne Berzerkers: recovers followers and 10m/180 + 360 upper tier', () => {
-    const u = findUnit('world-eaters.json', 'khorne-berzerkers');
-    expect(Object.keys(u.modelGroups ?? {})).toEqual([
+  it('World Eaters and CSM Khorne Berzerkers: 10m/180 & 20m/360 tiers', () => {
+    const we = findUnit('world-eaters.json', 'khorne-berzerkers');
+    expect(Object.keys(we.modelGroups ?? {})).toEqual([
       'khorne-berzerker-champion',
       'khorne-berzerker',
       'khorne-berzerker-w-eviscerator-and-bolt-pistol',
       'khorne-berzerker-w-eviscerator-and-plasma-pistol',
       'khorne-berzerker-w-chainblade-and-plasma-pistol',
     ]);
-    expect(u.modelGroups?.['khorne-berzerker']).toMatchObject({ minQuantity: 5, maxQuantity: 19 });
-    expect(u.pointTiers).toHaveLength(2);
-    expect(u.pointTiers?.[0].points).toBe(180);
-    expect(tierTotal(u.pointTiers![0].composition)).toBe(10);
-    expect(u.pointTiers?.[1].points).toBe(360);
+    expect(we.modelGroups?.['khorne-berzerker']).toMatchObject({ minQuantity: 5, maxQuantity: 19 });
+    expect(we.pointTiers?.map((t) => ({ points: t.points, total: tierTotal(t.composition) }))).toEqual([
+      { points: 180, total: 10 },
+      { points: 360, total: 20 },
+    ]);
+
+    const csm = findUnit('chaos-space-marines.json', 'khorne-berzerkers');
+    expect(csm.pointTiers?.map((t) => ({ points: t.points, total: tierTotal(t.composition) }))).toEqual([
+      { points: 180, total: 10 },
+      { points: 360, total: 20 },
+    ]);
   });
 
   it('preserves datasheet-scoped caps on Hybrid Metamorphs (Cult Icon = 1) and Kasrkin (Flamer = 2)', () => {
@@ -440,5 +457,475 @@ describe('model bounds and profiles in src/data/factions-v3', () => {
     expect(u.pointTiers?.map((t) => ({ points: t.points, total: tierTotal(t.composition) }))).toEqual([
       { points: 75, total: 5 },
     ]);
+  });
+
+  it('fixes nested group bounds across key multi-group datasheets', () => {
+    const tiersOf = (file: string, id: string) =>
+      (findUnit(file, id).pointTiers ?? []).map((t) => ({
+        points: t.points,
+        total: tierTotal(t.composition),
+      }));
+
+    expect(tiersOf('chaos-space-marines.json', 'raptors')).toEqual([
+      { points: 110, total: 5 },
+      { points: 210, total: 10 },
+    ]);
+    expect(tiersOf('deathwatch.json', 'indomitor-kill-team')).toEqual([{ points: 265, total: 10 }]);
+    expect(tiersOf('deathwatch.json', 'fortis-kill-team')).toEqual([{ points: 180, total: 10 }]);
+    expect(tiersOf('deathwatch.json', 'spectrus-kill-team')).toEqual([{ points: 180, total: 10 }]);
+    expect(tiersOf('deathwatch.json', 'deathwatch-veterans')).toEqual([
+      { points: 100, total: 5 },
+      { points: 190, total: 10 },
+    ]);
+    expect(tiersOf('astra-militarum.json', 'death-korps-grenadier-squad-legends')).toEqual([
+      { points: 110, total: 10 },
+    ]);
+    expect(tiersOf('chaos-space-marines.json', 'plague-marines')).toEqual([
+      { points: 95, total: 5 },
+      { points: 130, total: 7 },
+      { points: 190, total: 10 },
+    ]);
+    expect(tiersOf('death-guard.json', 'plague-marines')).toEqual([
+      { points: 95, total: 5 },
+      { points: 130, total: 7 },
+      { points: 190, total: 10 },
+    ]);
+    expect(tiersOf('thousand-sons.json', 'scarab-occult-terminators')).toEqual([
+      { points: 180, total: 5 },
+      { points: 360, total: 10 },
+    ]);
+    expect(tiersOf('leagues-of-votann.json', 'hearthkyn-warriors')).toEqual([
+      { points: 100, total: 10 },
+    ]);
+    expect(tiersOf('chaos-space-marines.json', 'chaos-bikers')).toEqual([
+      { points: 70, total: 3 },
+      { points: 130, total: 6 },
+    ]);
+    expect(tiersOf('leagues-of-votann.json', 'hernkyn-pioneers')).toEqual([
+      { points: 80, total: 3 },
+      { points: 160, total: 6 },
+    ]);
+    expect(tiersOf('aeldari.json', 'corsair-voidscarred')).toEqual([
+      { points: 80, total: 5 },
+      { points: 160, total: 10 },
+    ]);
+  });
+
+  it('Crusader Squad: 10m/150pt with 4 Neophytes and 20m/300pt with 8 Neophytes', () => {
+    const u = findUnit('black-templars.json', 'crusader-squad');
+    expect(u.pointTiers).toHaveLength(2);
+    expect(u.pointTiers?.[0].points).toBe(150);
+    expect(tierTotal(u.pointTiers![0].composition)).toBe(10);
+    expect(u.pointTiers![0].composition['sword-brother']).toBe(1);
+    const neo10 =
+      u.pointTiers![0].composition['neophyte-w-firearm'] +
+      u.pointTiers![0].composition['neophyte-w-astartes-chainsword'];
+    expect(neo10).toBe(4);
+
+    expect(u.pointTiers?.[1].points).toBe(300);
+    expect(tierTotal(u.pointTiers![1].composition)).toBe(20);
+    const neo20 =
+      u.pointTiers![1].composition['neophyte-w-firearm'] +
+      u.pointTiers![1].composition['neophyte-w-astartes-chainsword'];
+    expect(neo20).toBe(8);
+  });
+
+  it('Jakhals: 10m/65pt & 20m/140pt with Dishonoured >= 1 and merged mauler chainblade', () => {
+    const u = findUnit('world-eaters.json', 'jakhals');
+    expect(Object.keys(u.modelGroups ?? {})).not.toContain('jakhal-w-mauler-chainblade-2');
+    expect(u.pointTiers?.map((t) => ({ points: t.points, total: tierTotal(t.composition) }))).toEqual([
+      { points: 65, total: 10 },
+      { points: 140, total: 20 },
+    ]);
+    const dis10 =
+      u.pointTiers![0].composition['dishonoured-w-skullsmasher-and-mangler'] +
+      u.pointTiers![0].composition['dishonoured-w-paired-manglers'];
+    const dis20 =
+      u.pointTiers![1].composition['dishonoured-w-skullsmasher-and-mangler'] +
+      u.pointTiers![1].composition['dishonoured-w-paired-manglers'];
+    expect(dis10).toBe(1);
+    expect(dis20).toBe(2);
+  });
+
+  it('handles all [1..1] upgrade-typed composition wrappers cleanly', () => {
+    const tiersOf = (file: string, id: string) =>
+      (findUnit(file, id).pointTiers ?? []).map((t) => ({
+        points: t.points,
+        total: tierTotal(t.composition),
+      }));
+
+    expect(tiersOf('orks.json', 'gretchin')).toEqual([
+      { points: 40, total: 11 },
+      { points: 80, total: 22 },
+    ]);
+    expect(tiersOf('orks.json', 'burna-boyz')).toEqual([
+      { points: 60, total: 5 },
+      { points: 120, total: 10 },
+    ]);
+    expect(tiersOf('orks.json', 'lootas')).toEqual([
+      { points: 50, total: 5 },
+      { points: 100, total: 10 },
+    ]);
+    expect(tiersOf('orks.json', 'squighog-boyz')).toEqual([
+      { points: 150, total: 4 },
+      { points: 300, total: 8 },
+    ]);
+    expect(tiersOf('astra-militarum.json', 'cadian-shock-troops')).toEqual([
+      { points: 65, total: 10 },
+      { points: 120, total: 20 },
+    ]);
+    expect(tiersOf('astra-militarum.json', 'death-korps-of-krieg')).toEqual([
+      { points: 65, total: 10 },
+      { points: 145, total: 20 },
+    ]);
+    expect(Object.keys(findUnit('astra-militarum.json', 'death-korps-of-krieg').modelGroups ?? {})).not.toContain(
+      'death-korps-trooper-2'
+    );
+    expect(tiersOf('astra-militarum.json', 'catachan-jungle-fighters')).toEqual([
+      { points: 65, total: 10 },
+      { points: 120, total: 20 },
+    ]);
+    expect(Object.keys(findUnit('astra-militarum.json', 'catachan-jungle-fighters').modelGroups ?? {})).not.toContain(
+      'jungle-fighter-sergeant-2'
+    );
+    expect(tiersOf('space-wolves.json', 'wolf-scouts')).toEqual([
+      { points: 105, total: 6 },
+      { points: 210, total: 12 },
+    ]);
+    expect(tiersOf('deathwatch.json', 'decimus-kill-team')).toEqual([
+      { points: 100, total: 5 },
+      { points: 200, total: 10 },
+    ]);
+    expect(tiersOf('agents-of-the-imperium.json', 'aquila-kill-team')).toEqual([
+      { points: 100, total: 5 },
+      { points: 200, total: 10 },
+    ]);
+  });
+
+  it('Cadian Recon Squad: clamps optional Weapons Team mins to 0 and gives 10m/80pt', () => {
+    const u = findUnit('astra-militarum.json', 'cadian-recon-squad');
+    expect(u.modelGroups?.['recon-trooper-w-missile-launcher']?.minQuantity).toBe(0);
+    expect(u.modelGroups?.['recon-trooper-w-laspistol']?.minQuantity).toBe(0);
+    expect(u.pointTiers?.map((t) => ({ points: t.points, total: tierTotal(t.composition) }))).toEqual([
+      { points: 80, total: 10 },
+    ]);
+  });
+
+  it('every unit in factions-v3 has pointTiers whose counts sum to positive totals within modelGroup bounds', () => {
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+    for (const file of files) {
+      for (const u of readFaction(file)) {
+        const groups = u.modelGroups ?? {};
+        for (const tier of u.pointTiers ?? []) {
+          const sum = tierTotal(tier.composition);
+          expect(sum, `${file} / ${u.id}`).toBeGreaterThan(0);
+          for (const [gid, count] of Object.entries(tier.composition)) {
+            const g = groups[gid];
+            expect(g, `${file} / ${u.id} / ${gid}`).toBeDefined();
+            expect(count, `${file} / ${u.id} / ${gid}`).toBeGreaterThanOrEqual(g.minQuantity);
+            expect(count, `${file} / ${u.id} / ${gid}`).toBeLessThanOrEqual(g.maxQuantity);
+          }
+        }
+      }
+    }
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Hand-written fixtures for 9.42 hierarchy, [1..1] wrappers, upgrades */
+/* ------------------------------------------------------------------ */
+
+describe('hierarchical tree bounds, [1..1] wrappers, optional upgrades & compositionFor', () => {
+  const buildFromXml = (body: string, datasheetId: string) => {
+    const index = indexOf(body);
+    const hit = index.byId.get(datasheetId);
+    if (hit === undefined) throw new Error('missing datasheet ' + datasheetId);
+    const diagnostics = newDiagnostics();
+    const layout = collectSquadLayout(index, hit.node as XmlNode, diagnostics);
+    const ids = layout.entries.map((e, i) => (attr(e.node, 'id') ?? 'g-' + String(i)) + '-' + String(i));
+    const modelGroups: Record<string, ModelGroup> = {};
+    const ordered: ModelGroup[] = [];
+    for (let i = 0; i < layout.entries.length; i += 1) {
+      const b = modelGroupBounds(layout.entries[i], layout.entries.length);
+      const mg: ModelGroup = {
+        id: ids[i],
+        name: attr(layout.entries[i].node, 'name') ?? ids[i],
+        category: 'follower',
+        stats: layout.entries[i].stats,
+        minQuantity: b.min,
+        maxQuantity: b.max,
+        availableOptions: [],
+        equippedWargear: [],
+      };
+      modelGroups[ids[i]] = mg;
+      ordered.push(mg);
+    }
+    const tree = bindSquadTree(layout.draftTree, ids, modelGroups);
+    const bounds = computeSquadBounds(
+      layout.entries.map((e, i) => ({
+        id: ids[i],
+        minQuantity: modelGroups[ids[i]].minQuantity,
+        maxQuantity: modelGroups[ids[i]].maxQuantity,
+        wrapperId: e.wrapperId,
+        wrapperBounds: e.wrapperBounds,
+        wrapperPath: e.wrapperPath,
+        wrapperBoundsPath: e.wrapperBoundsPath,
+      })),
+      tree
+    );
+    const costModifiers = readCostModifiers(hit.node as XmlNode, index.ptsTypeId, diagnostics, layout.branchUpgradeMins);
+    const basePoints = ptsCostOf(hit.node as XmlNode);
+    const candidates = [bounds.totalMin, bounds.totalMax, ...layout.branchCandidateTotals];
+    costModifiers.forEach((m) => candidates.push(m.threshold - 1, m.threshold));
+    const totals = Array.from(
+      new Set(candidates.filter((t) => t >= bounds.totalMin && t <= bounds.totalMax && isValidSquadTotal(t, tree)))
+    ).sort((a, b) => a - b);
+    const byCost = new Map<number, { total: number; composition: Record<string, number> }>();
+    totals.forEach((t) => {
+      byCost.set(costAtTotal(basePoints, costModifiers, t), {
+        total: t,
+        composition: compositionFor(ordered, t, tree),
+      });
+    });
+    return { layout, diagnostics, ids, modelGroups, ordered, tree, bounds, costModifiers, tiers: Array.from(byCost.entries()) };
+  };
+
+  it('evaluates Raptors-like, Crusader-like, and 3-level nested bounds bottom-up', () => {
+    // Direct computeSquadBounds with wrapperPath + wrapperBoundsPath (ignoring -1)
+    expect(
+      computeSquadBounds([
+        { id: 'champ', minQuantity: 1, maxQuantity: 1, wrapperId: '', wrapperBounds: {}, wrapperPath: [], wrapperBoundsPath: [] },
+        { id: 'raptor', minQuantity: 0, maxQuantity: 9, wrapperId: 'g-outer', wrapperBounds: { min: 4, max: 9 }, wrapperPath: ['g-outer'], wrapperBoundsPath: [{ min: 4, max: 9 }] },
+        { id: 'melta', minQuantity: 0, maxQuantity: 2, wrapperId: 'g-inner', wrapperBounds: { max: 4 }, wrapperPath: ['g-outer', 'g-inner'], wrapperBoundsPath: [{ min: 4, max: 9 }, { max: 4 }] },
+        { id: 'plasma', minQuantity: 0, maxQuantity: 2, wrapperId: 'g-inner', wrapperBounds: { max: 4 }, wrapperPath: ['g-outer', 'g-inner'], wrapperBoundsPath: [{ min: 4, max: 9 }, { max: 4 }] },
+      ])
+    ).toEqual({ totalMin: 5, totalMax: 10 });
+
+    // 3-level nesting: outer [5..10] -> mid [2..6] -> inner [0..2]
+    expect(
+      computeSquadBounds([
+        { id: 'base', minQuantity: 0, maxQuantity: 10, wrapperId: 'outer', wrapperBounds: { min: 5, max: 10 }, wrapperPath: ['outer'], wrapperBoundsPath: [{ min: 5, max: 10 }] },
+        { id: 'mid-m', minQuantity: 0, maxQuantity: 6, wrapperId: 'mid', wrapperBounds: { min: 2, max: 6 }, wrapperPath: ['outer', 'mid'], wrapperBoundsPath: [{ min: 5, max: 10 }, { min: 2, max: 6 }] },
+        { id: 'in-a', minQuantity: 0, maxQuantity: 2, wrapperId: 'inner', wrapperBounds: { max: 2 }, wrapperPath: ['outer', 'mid', 'inner'], wrapperBoundsPath: [{ min: 5, max: 10 }, { min: 2, max: 6 }, { max: 2 }] },
+        { id: 'in-b', minQuantity: 0, maxQuantity: 2, wrapperId: 'inner', wrapperBounds: { max: 2 }, wrapperPath: ['outer', 'mid', 'inner'], wrapperBoundsPath: [{ min: 5, max: 10 }, { min: 2, max: 6 }, { max: 2 }] },
+      ])
+    ).toEqual({ totalMin: 5, totalMax: 10 });
+
+    // Crusader-like XML fixture
+    const crusaderXml =
+      '<selectionEntries><selectionEntry id="ds-crus" name="Crusaders" type="unit">' +
+      '<costs><cost name="pts" typeId="pts-id" value="150"/></costs>' +
+      '<modifiers><modifier type="set" field="pts-id" value="300"><conditions>' +
+      '<condition type="atLeast" field="selections" value="11" childId="wrap-all"/>' +
+      '</conditions></modifier></modifiers>' +
+      '<selectionEntryGroups><selectionEntryGroup id="wrap-all" name="Crusaders">' +
+      '<constraints>' + constraintXml('min', 10) + constraintXml('max', 20) + '</constraints>' +
+      '<selectionEntries><selectionEntry id="sb" name="Sword Brother" type="model">' +
+      unitProfileXml('Sword Brother') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '</selectionEntry></selectionEntries>' +
+      '<selectionEntryGroups>' +
+      '<selectionEntryGroup id="init" name="Initiates" defaultSelectionEntryId="init-bolt">' +
+      '<constraints>' + constraintXml('min', 5) + constraintXml('max', 11) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="init-bolt" name="Initiate w/ Bolt" type="model">' + unitProfileXml('Initiate') + '<constraints>' + constraintXml('max', 11) + '</constraints></selectionEntry>' +
+      '<selectionEntry id="init-cs" name="Initiate w/ CS" type="model">' + unitProfileXml('Initiate') + '<constraints>' + constraintXml('max', 11) + '</constraints></selectionEntry>' +
+      '</selectionEntries></selectionEntryGroup>' +
+      '<selectionEntryGroup id="neo" name="Neophytes" defaultSelectionEntryId="neo-cs">' +
+      '<constraints>' + constraintXml('min', 4) + constraintXml('max', 8) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="neo-gun" name="Neophyte w/ Gun" type="model">' + unitProfileXml('Neophyte') + '<constraints>' + constraintXml('max', 8) + '</constraints></selectionEntry>' +
+      '<selectionEntry id="neo-cs" name="Neophyte w/ CS" type="model">' + unitProfileXml('Neophyte') + '<constraints>' + constraintXml('max', 8) + '</constraints></selectionEntry>' +
+      '</selectionEntries></selectionEntryGroup>' +
+      '</selectionEntryGroups></selectionEntryGroup></selectionEntryGroups></selectionEntry></selectionEntries>';
+
+    const res = buildFromXml(crusaderXml, 'ds-crus');
+    expect(res.bounds).toEqual({ totalMin: 10, totalMax: 20 });
+    expect(res.tiers.map(([pts, v]) => ({ pts, total: v.total }))).toEqual([
+      { pts: 150, total: 10 },
+      { pts: 300, total: 20 },
+    ]);
+    // 10m = 1 SB + 5 Init + 4 Neo; 20m = 1 SB + 11 Init + 8 Neo
+    expect(Object.values(res.tiers[0][1].composition)).toEqual([1, 5, 0, 0, 4]);
+    expect(Object.values(res.tiers[1][1].composition)).toEqual([1, 11, 0, 0, 8]);
+  });
+
+  it('merges linked & inline [1..1] branches, sets branch-only min to 0, and translates atLeast 1 branch cost modifiers', () => {
+    const body =
+      '<sharedSelectionEntries>' +
+      '<selectionEntry id="shared-sgt" name="Sergeant" type="model">' +
+      unitProfileXml('Sergeant') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '</selectionEntry>' +
+      '</sharedSelectionEntries>' +
+      '<selectionEntries><selectionEntry id="ds-11" name="Branch Squad" type="unit">' +
+      '<costs><cost name="pts" typeId="pts-id" value="100"/></costs>' +
+      '<modifiers>' +
+      '<modifier type="set" field="pts-id" value="200"><conditions>' +
+      '<condition type="atLeast" field="selections" value="1" childId="br-10"/>' +
+      '</conditions></modifier>' +
+      '<modifier type="increment" field="pts-id" value="99"><conditions>' +
+      '<condition type="atLeast" field="selections" value="2" childId="br-10"/>' +
+      '</conditions></modifier>' +
+      '</modifiers>' +
+      '<selectionEntryGroups><selectionEntryGroup id="comp-grp" name="Composition" defaultSelectionEntryId="br-5">' +
+      '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="br-5" name="5 models" type="upgrade">' +
+      '<entryLinks><entryLink id="l-sgt-5" name="Sergeant" targetId="shared-sgt" type="selectionEntry"/></entryLinks>' +
+      '<selectionEntries><selectionEntry id="tr-5" name="Trooper" type="model">' +
+      unitProfileXml('Trooper') + '<constraints>' + constraintXml('min', 4) + constraintXml('max', 4) + '</constraints>' +
+      '</selectionEntry></selectionEntries>' +
+      '</selectionEntry>' +
+      '<selectionEntry id="br-10" name="10 models" type="upgrade">' +
+      '<entryLinks><entryLink id="l-sgt-10" name="Sergeant" targetId="shared-sgt" type="selectionEntry"/></entryLinks>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="tr-10" name="Trooper" type="model">' +
+      unitProfileXml('Trooper') + '<constraints>' + constraintXml('min', 8) + constraintXml('max', 8) + '</constraints>' +
+      '</selectionEntry>' +
+      '<selectionEntry id="spec-10" name="Specialist" type="model">' +
+      unitProfileXml('Trooper') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '</selectionEntry>' +
+      '</selectionEntries>' +
+      '</selectionEntry>' +
+      '</selectionEntries></selectionEntryGroup></selectionEntryGroups>' +
+      '</selectionEntry></selectionEntries>';
+
+    const res = buildFromXml(body, 'ds-11');
+    // 3 merged groups: Trooper [4..8], Sergeant [1..1], Specialist [0..1] (no duplicate Trooper!)
+    expect(res.ordered.map((g) => ({ name: g.name, min: g.minQuantity, max: g.maxQuantity }))).toEqual([
+      { name: 'Trooper', min: 4, max: 8 },
+      { name: 'Sergeant', min: 1, max: 1 },
+      { name: 'Specialist', min: 0, max: 1 },
+    ]);
+    expect(res.bounds).toEqual({ totalMin: 5, totalMax: 10 });
+    expect(res.layout.branchUpgradeMins.get('br-5')).toBe(5);
+    expect(res.layout.branchUpgradeMins.get('br-10')).toBe(10);
+    // atLeast 1 br-10 translates to threshold 10; atLeast 2 br-10 stays threshold 2 (ignored as non-1)!
+    expect(res.costModifiers).toEqual([
+      { kind: 'set', value: 200, threshold: 10 },
+      { kind: 'increment', value: 99, threshold: 2 },
+    ]);
+    expect(res.tiers.map(([pts, v]) => ({ pts, total: v.total }))).toEqual([
+      { pts: 199, total: 5 },
+      { pts: 299, total: 10 },
+    ]);
+  });
+
+  it('does not treat [0..1] upgrade groups or [1..1] groups with direct model children as [1..1] wrappers', () => {
+    const body =
+      '<selectionEntries>' +
+      '<selectionEntry id="ds-near" name="Near Miss" type="unit">' +
+      '<selectionEntries><selectionEntry id="lead" name="Leader" type="model">' +
+      unitProfileXml('Leader') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '</selectionEntry></selectionEntries>' +
+      '<selectionEntryGroups>' +
+      '<selectionEntryGroup id="opt-01" name="Optional 0-1">' +
+      '<constraints>' + constraintXml('max', 1) + '</constraints>' +
+      '<selectionEntries><selectionEntry id="u-opt" name="Extra" type="upgrade">' +
+      '<selectionEntries><selectionEntry id="m-extra" name="Extra Model" type="model">' +
+      unitProfileXml('Extra') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '</selectionEntry></selectionEntries></selectionEntry></selectionEntries>' +
+      '</selectionEntryGroup>' +
+      '<selectionEntryGroup id="mixed-11" name="Mixed 1-1">' +
+      '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="m-direct" name="Direct" type="model">' + unitProfileXml('Direct') + '<constraints>' + constraintXml('max', 1) + '</constraints></selectionEntry>' +
+      '<selectionEntry id="u-branch" name="Upgrade" type="upgrade"><selectionEntries>' +
+      '<selectionEntry id="m-in-u" name="Inside" type="model">' + unitProfileXml('Inside') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints></selectionEntry>' +
+      '</selectionEntries></selectionEntry>' +
+      '</selectionEntries></selectionEntryGroup>' +
+      '</selectionEntryGroups></selectionEntry></selectionEntries>';
+
+    const res = buildFromXml(body, 'ds-near');
+    expect(res.layout.branchUpgradeMins.size).toBe(0);
+    // Both m-extra and m-in-u are inside type="upgrade" nodes without min, so their min is clamped to 0.
+    expect(res.modelGroups[res.ids[1]].minQuantity).toBe(0);
+    expect(res.modelGroups[res.ids[3]].minQuantity).toBe(0);
+  });
+
+  it('clamps child model min to 0 under optional type="upgrade" (Weapons Team), keeps required upgrade min', () => {
+    const body =
+      '<selectionEntries><selectionEntry id="ds-recon" name="Recon" type="unit">' +
+      '<selectionEntryGroups>' +
+      '<selectionEntryGroup id="grp-9" name="9 Troopers">' +
+      '<constraints>' + constraintXml('min', 9) + constraintXml('max', 9) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="tr" name="Trooper" type="model">' + unitProfileXml('Trooper') + '<constraints>' + constraintXml('min', 3) + constraintXml('max', 9) + '</constraints></selectionEntry>' +
+      '<selectionEntry id="wt" name="Weapons Team" type="upgrade">' +
+      '<constraints>' + constraintXml('max', 1) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="wt-ml" name="Team ML" type="model">' + unitProfileXml('Trooper') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints></selectionEntry>' +
+      '<selectionEntry id="wt-lp" name="Team LP" type="model">' + unitProfileXml('Trooper') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints></selectionEntry>' +
+      '</selectionEntries></selectionEntry>' +
+      '<selectionEntry id="req-upg" name="Required Pair" type="upgrade">' +
+      '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="req-m" name="Required Model" type="model">' + unitProfileXml('Trooper') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints></selectionEntry>' +
+      '</selectionEntries></selectionEntry>' +
+      '</selectionEntries></selectionEntryGroup></selectionEntryGroups>' +
+      '</selectionEntry></selectionEntries>';
+
+    const res = buildFromXml(body, 'ds-recon');
+    expect(res.modelGroups[res.ids[1]].minQuantity).toBe(0);
+    expect(res.modelGroups[res.ids[2]].minQuantity).toBe(0);
+    expect(res.modelGroups[res.ids[3]].minQuantity).toBe(1);
+    expect(res.bounds).toEqual({ totalMin: 9, totalMax: 9 });
+  });
+
+  it('selects [1..1] branch fitting target and applies branch-conditioned sibling group bounds (Jakhals-like)', () => {
+    const body =
+      '<selectionEntries><selectionEntry id="ds-jak" name="Cultists" type="unit">' +
+      '<costs><cost name="pts" typeId="pts-id" value="65"/></costs>' +
+      '<modifiers><modifier type="set" field="pts-id" value="140"><conditions>' +
+      '<condition type="greaterThan" field="selections" value="10" childId="model"/>' +
+      '</conditions></modifier></modifiers>' +
+      '<selectionEntries><selectionEntry id="lead" name="Pack Leader" type="model">' +
+      unitProfileXml('Cultist') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '</selectionEntry></selectionEntries>' +
+      '<selectionEntryGroups>' +
+      '<selectionEntryGroup id="grp-br" name="Main" defaultSelectionEntryId="br-8">' +
+      '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="br-8" name="8 models" type="upgrade">' +
+      '<selectionEntries><selectionEntry id="m-8" name="Cultist" type="model">' +
+      unitProfileXml('Cultist') + '<constraints>' + constraintXml('min', 8) + constraintXml('max', 8) + '</constraints>' +
+      '</selectionEntry></selectionEntries></selectionEntry>' +
+      '<selectionEntry id="br-17" name="17 models" type="upgrade">' +
+      '<selectionEntries><selectionEntry id="m-17" name="Cultist" type="model">' +
+      unitProfileXml('Cultist') + '<constraints>' + constraintXml('min', 17) + constraintXml('max', 17) + '</constraints>' +
+      '</selectionEntry></selectionEntries></selectionEntry>' +
+      '</selectionEntries></selectionEntryGroup>' +
+      '<selectionEntryGroup id="grp-dis" name="Heavy" defaultSelectionEntryId="dis-a">' +
+      '<constraints>' + constraintXml('min', 1, 'parent', 'dis-min') + constraintXml('max', 1, 'parent', 'dis-max') + '</constraints>' +
+      '<modifiers>' +
+      '<modifier type="set" field="dis-min" value="2"><conditions><condition type="equalTo" field="selections" value="1" childId="br-17"/></conditions></modifier>' +
+      '<modifier type="set" field="dis-max" value="2"><conditions><condition type="equalTo" field="selections" value="1" childId="br-17"/></conditions></modifier>' +
+      '</modifiers>' +
+      '<selectionEntries>' +
+      '<selectionEntry id="dis-a" name="Heavy A" type="model">' + unitProfileXml('Cultist') + '<constraints>' + constraintXml('max', 2) + '</constraints></selectionEntry>' +
+      '<selectionEntry id="dis-b" name="Heavy B" type="model">' + unitProfileXml('Cultist') + '<constraints>' + constraintXml('max', 2) + '</constraints></selectionEntry>' +
+      '</selectionEntries></selectionEntryGroup>' +
+      '</selectionEntryGroups></selectionEntry></selectionEntries>';
+
+    const res = buildFromXml(body, 'ds-jak');
+    expect(res.bounds).toEqual({ totalMin: 10, totalMax: 20 });
+    expect(res.tiers.map(([pts, v]) => ({ pts, total: v.total }))).toEqual([
+      { pts: 65, total: 10 },
+      { pts: 140, total: 20 },
+    ]);
+    expect(res.tiers[0][1].composition[res.ids[0]]).toBe(1);
+    expect(res.tiers[0][1].composition[res.ids[3]]).toBe(8);
+    expect(res.tiers[0][1].composition[res.ids[1]]).toBe(1);
+    expect(res.tiers[1][1].composition[res.ids[0]]).toBe(1);
+    expect(res.tiers[1][1].composition[res.ids[3]]).toBe(17);
+    expect(res.tiers[1][1].composition[res.ids[1]]).toBe(2);
+  });
+
+  it('keeps flat compositionFor backwards-compatible when called without a tree', () => {
+    const groups: ModelGroup[] = [
+      { id: 'sgt', name: 'Sgt', category: 'leader', stats: { movement: 6, toughness: 4, save: '3+', wounds: 2, leadership: '6+', objectiveControl: 1 }, minQuantity: 1, maxQuantity: 1, availableOptions: [], equippedWargear: [] },
+      { id: 'marine', name: 'Marine', category: 'follower', stats: { movement: 6, toughness: 4, save: '3+', wounds: 2, leadership: '6+', objectiveControl: 1 }, minQuantity: 4, maxQuantity: 9, availableOptions: [], equippedWargear: [] },
+    ];
+    expect(compositionFor(groups, 5)).toEqual({ sgt: 1, marine: 4 });
+    expect(compositionFor(groups, 10)).toEqual({ sgt: 1, marine: 9 });
   });
 });

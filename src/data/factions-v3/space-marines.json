@@ -13506,10 +13506,10 @@
       },
       {
         "composition": {
-          "attack-bike": 0,
+          "attack-bike": 1,
           "biker-sergeant": 1,
           "space-marine-bikers-w-bolt-pistol": 5,
-          "space-marine-bikers-w-astartes-chainsword": 1,
+          "space-marine-bikers-w-astartes-chainsword": 0,
           "space-marine-bikers-w-special-weapon": 0
         },
         "points": 160
@@ -40558,16 +40558,16 @@
     "pointTiers": [
       {
         "composition": {
-          "devastator-marine-w-boltgun": 4,
-          "devastator-marine-w-heavy-weapon": 0,
+          "devastator-marine-w-boltgun": 0,
+          "devastator-marine-w-heavy-weapon": 4,
           "devastator-sergeant": 1
         },
         "points": 120
       },
       {
         "composition": {
-          "devastator-marine-w-boltgun": 9,
-          "devastator-marine-w-heavy-weapon": 0,
+          "devastator-marine-w-boltgun": 5,
+          "devastator-marine-w-heavy-weapon": 4,
           "devastator-sergeant": 1
         },
         "points": 200
@@ -75981,16 +75981,16 @@
     "pointTiers": [
       {
         "composition": {
-          "scout-biker-w-astartes-grenade-launcher": 2,
-          "scout-biker-w-twin-boltgun": 0,
+          "scout-biker-w-astartes-grenade-launcher": 0,
+          "scout-biker-w-twin-boltgun": 2,
           "scout-biker-sergeant": 1
         },
         "points": 75
       },
       {
         "composition": {
-          "scout-biker-w-astartes-grenade-launcher": 5,
-          "scout-biker-w-twin-boltgun": 0,
+          "scout-biker-w-astartes-grenade-launcher": 0,
+          "scout-biker-w-twin-boltgun": 5,
           "scout-biker-sergeant": 1
         },
         "points": 150
@@ -76706,9 +76706,9 @@
       },
       {
         "composition": {
-          "scouts-w-boltgun": 4,
+          "scouts-w-boltgun": 9,
           "scout-sergeant": 1,
-          "scouts-w-astartes-shotgun": 5,
+          "scouts-w-astartes-shotgun": 0,
           "scouts-w-combat-knife": 0,
           "scout-w-heavy-weapon": 0,
           "scout-w-scout-sniper-rifle": 0
