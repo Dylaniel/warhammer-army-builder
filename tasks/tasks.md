@@ -46,7 +46,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **No pull requests or branch protection.** Code goes through a task branch and the review gate, and the orchestrator merges locally and pushes. Task 7.2 is dropped and the GitHub CLI isn't needed. *(2026-12-16)*
 - **Each batch ends with the orchestrator's proposal for the next batch**, plus an assessment of how much open work is left and whether the list is running out, for the owner to approve. *(2026-12-16)*
 - **Task numbers, from 8.00 on.** Always two decimal places. A batch takes the next whole number after the highest finished task (batch 5 is 8, since 7.11 was the highest). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a primary task large enough to need them (8.01–8.04): typically four or fewer, only as many as it takes to manage the work. A subtask is listed straight after its primary task and archived when it merges; the primary task is archived after its last subtask. Finished tasks keep their old ids (6.9b, 7.11b). *(2026-12-17)*
-- **Batches 5 and 6: more care, higher cost accepted.** For these two batches only, the orchestrator takes more time over each brief, verdict and merge. Sub-agents use Standard over Light, except for purely mechanical work, at high effort by default (the cap stays at high). QA Pass 1 runs on every code task, with about 60 steps, and about 30 for a re-verify. Heavy still needs the owner's yes for each task (ORCHESTRATOR.md §1a), but may be asked for in advance where a subtle error is costly (8.01, 8.03). This ends after batch 6 unless the owner extends it. *(2026-12-17)*
+- **Batches 5 and 6: more care, higher cost accepted.** For these two batches only, the orchestrator takes more time over each brief, verdict and merge. Sub-agents use Standard over Light, except for purely mechanical work, at high effort by default (the cap stays at high). QA Pass 1 runs on every code task, with about 60 steps, and about 30 for a re-verify. Heavy still needs the owner's yes for each task (ORCHESTRATOR.md §1a), but may be asked for in advance where a subtle error is costly (8.01, 8.03). This ends after batch 6 unless the owner extends it. *(2026-12-17; ended after batch 6 — standard `ORCHESTRATOR.md` routing resumed for batch 7+, 2026-12-19.)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -117,19 +117,19 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 > - Sources are cited, with official Games Workshop material (rules, Munitorum Field Manual, Faction Packs, the official app) over fan and retailer summaries, which disagree with each other. Say plainly what can't be confirmed.
 > - 10.00–10.40 touch no shared files and can run in parallel.
 
-- [ ] **10.00 Where 11th edition data and rules come from** *(was 8.1)*
+- [x] **10.00 Where 11th edition data and rules come from** *(was 8.1; design: `tasks/designs/10.00-11th-data-sources.md`)*
   - Sources for datasheets, points, detachments and rules text, and what our parser could read.
   - The status of BSData (see "Waiting on the owner"), and what the 10th pipeline (`scripts/parse-bsdata.ts`, `raw-data/`, `factions-v3`) can reuse.
   - Licensing and IP (Project facts).
-- [ ] **10.10 Army construction in 11th vs what the app models** *(was 8.2)*
+- [x] **10.10 Army construction in 11th vs what the app models** *(was 8.2; design: `tasks/designs/10.10-11th-army-construction.md`)*
   - Battle sizes and points limits, detachments (how many, how chosen; the Parking Lot's "Multiple detachments"), unit copy limits, Battleline, characters and attaching, enhancements, allied units.
   - Which app rules change: army form, categories, the warnings from 9.20, the Warlord check, the 4,000-point ceiling.
-- [ ] **10.20 Datasheets, unit sizes, points and wargear in 11th** *(was 8.3)*
+- [x] **10.20 Datasheets, unit sizes, points and wargear in 11th** *(was 8.3; design: `tasks/designs/10.20-11th-datasheets-wargear.md`)*
   - Stats, keywords, abilities, unit-size tiers, wargear options and limits, and whether any wargear costs points.
   - What changes in the `factions-v3` format, `src/types/`, pricing (`unitUtils.ts`) and 8.00's wargear screen.
-- [ ] **10.30 Rules text in the app** *(was 8.4)*
+- [x] **10.30 Rules text in the app** *(was 8.4; design: `tasks/designs/10.30-11th-rules-text.md`)*
   - The Reference tab and Battle Mode (phases, core abilities, stratagems): what 11th changes and how that content is sourced and stored.
-- [ ] **10.40 Edition architecture** *(was 8.5; the Parking Lot's "Edition Picker" notes are the owner's input)*
+- [x] **10.40 Edition architecture** *(was 8.5; design: `tasks/designs/10.40-edition-architecture.md`; the Parking Lot's "Edition Picker" notes are the owner's input)*
   - An edition on each army: a creation field, the card label, and what an edit of the edition does.
   - Separating today's 10th logic and data into an edition module, per-edition data loading.
   - Storage, import and export with an edition field, and migrating existing saves (all 10th).
