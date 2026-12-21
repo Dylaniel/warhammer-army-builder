@@ -14,3 +14,6 @@
 *.json text eol=lf
 *.md text eol=lf
 *.css text eol=lf
+
+# Git hooks have no extension, and sh cannot run them with CRLF line endings.
+.githooks/* text eol=lf
