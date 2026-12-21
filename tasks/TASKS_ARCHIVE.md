@@ -645,3 +645,22 @@
   - Saved unmodified copies under `11th/sources/` (865 files, 180 MB): the official 40k rules site v1.7 (95 pages, English, faction pages with and without Legends), `wn-mitch/40kdc-data` at `3020ada`, `game-datacards/datasources` `11th/` at `adf96f5`, and Wahapedia's 22-table data export of 2026-12-19. Its README records origin, version, licence and gaps per source; `MANIFEST.sha256` covers every file.
   - Why: the November 2026 DMCA notice removed BSData, and these sources could go the same way. Sources follow the audit in `tasks/designs/10.00-11th-data-sources.md` §8–§9.
   - Not captured: Games Workshop's PDFs (Faction Packs, Legends, Event Companion), because that site blocks AI crawlers; known links are in the capture README. Findings for the parser went into `11.51`.
+
+---
+
+## Records moved from `tasks.md` (2026-12-21, task 12.02)
+
+### Order of work, batches 1-7 (owner-approved 2026-12-15)
+
+~~7.11~~, ~~7.8~~, ~~6.20~~, ~~6.21~~ and ~~6.11b~~ (done 2026-12-15) → 6.19a–f → 6.9b. 6.18 fits in alongside. Batch 2 (~~6.19a~~, ~~7.10~~) done 2026-12-16. Batch 3: ~~6.19b→f~~ (done 2026-12-16), with ~~6.9b's parser fixes~~ (done 2026-12-16) alongside. **Batch 4** (owner-approved 2026-12-16 to run to the end without check-ins, stopping only if a problem comes up): ~~6.18~~ and ~~6.9c~~ (both merged 2026-12-16) in parallel (different files), then ~~6.9b~~ (merged 2026-12-16) on 6.9c's data, and last ~~6.11c~~ (read-only investigation, done 2026-12-16; owner: it is the batch's final task). Finish with a proposal for batch 5 (Process decisions): after batch 4 only 7.9 and the Parking Lot remain. From 7.11 on, each task's brief includes its tests.
+
+**Batch 5** (owner-approved 2026-12-17; completed 2026-12-17): ~~8.00~~ (~~8.01~~–~~8.04~~; ~~8.40~~ absorbed), ~~8.10~~ (~~8.11~~–~~8.12~~), ~~8.20~~, ~~8.30~~ (~~8.31~~–~~8.32~~), and ~~8.50~~. **Batch 6** (owner's order, 2026-12-17): 9.00 → 9.10 → 9.20 → 9.30. **Batch 7** (completed 2026-12-19): ~~10.00~~–~~10.40~~ (read-only 11th edition research), ~~10.50~~ (wrote Batch 8). **Batch 8** (drafted 2026-12-19, updated 2026-12-20, awaiting owner approval): 11.00 → 11.10 → 11.20 → 11.30 → 11.40 → 11.50 → 11.60 → 11.70; `11.60` is datasheet and wargear hydration for the 11th edition rules (owner 2026-12-17) and `11.70` is the guided Port to 11th / direct 10th-JSON translator (owner 2026-12-20). Open tasks were renumbered on 2026-12-17 (Process decisions); each entry gives its old number.
+
+
+### Ended process decision
+
+- **Batches 5 and 6: more care, higher cost accepted.** For these two batches only, the orchestrator takes more time over each brief, verdict and merge. Sub-agents use Standard over Light, except for purely mechanical work, at high effort by default (the cap stays at high). QA Pass 1 runs on every code task, with about 60 steps, and about 30 for a re-verify. Heavy still needs the owner's yes for each task (ORCHESTRATOR.md §1a), but may be asked for in advance where a subtle error is costly (8.01, 8.03). This ends after batch 6 unless the owner extends it. *(2026-12-17; ended after batch 6 — standard `ORCHESTRATOR.md` routing resumed for batch 7+, 2026-12-19.)*
+
+### BSData takedown and backup (settled: the snapshot is in the private data repo)
+
+- **BSData backup (2026-12-17):** a secondary report says a Games Workshop DMCA notice (2026-11-12) took down BSData's repositories, `wh40k-10e` included. Verified 2026-12-19 (`10.00`): `github/dmca` `2026-11-12-warhammer.md` confirms Games Workshop took down 37 BSData repositories (including `wh40k-10e`, `wh40k-11e`, and `wh40k-11e-mfm`) and `api.github.com/orgs/BSData` returns 404. Wayback Machine check (2026-12-20): `BSData/wh40k-11e`, `wh40k-11e-mfm`, raw files, and zip archives have 0 snapshots; `wh40k-10e` has only HTML repo landing pages up to `2026-05-06`, older than local `52914f2`. If true, our local `raw-data/` (a shallow clone of `wh40k-10e` at `52914f2`, 2026-06-24) may be the only copy the parser can use, and `scripts/fetch-data.js` deletes it before re-cloning. Owner: keep a copy of `raw-data/` somewhere safe, and don't run `fetch-data.js`. See 9.31.
