@@ -101,8 +101,6 @@ Owner, 2026-12-21: do the rest of the batch without stopping between tasks. Not 
 
 - [/] **13.10 Claude Code and Antigravity hooks** *(Standard tier; review; then a live test in Claude Code and a trial the owner runs in Antigravity)*
   - One shared script that blocks recursive deletes through a linked folder, edits to captured or generated data, `--no-verify` and `--force-live-fetch`, with a tested adapter per tool. The tools differ: exit code 2 blocks in Claude Code, but Antigravity ignores a hook that exits non-zero and wants exit 0 with a JSON `deny`. Codex gets an adapter when it joins.
-- [/] **13.20 One definition for the repeated lists** *(High tier: saved-army code; review + QA)*
-  - The five unit categories are listed in several files and the points check in three (`src/utils/README.md`, "Before you change X"). Behaviour doesn't change.
 - [/] **13.30 A machine-checked schema for unit data** *(Standard tier; review)*
   - A JSON Schema for the unit format the app uses today, checked over every real unit, the public fallback data and each parser run.
 - [/] **13.40 A command that prints one unit from any source** *(Standard tier; review; data repo)*

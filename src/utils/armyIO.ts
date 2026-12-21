@@ -18,6 +18,8 @@ import { SUPPORTED_FACTIONS, generateArmyUnitId } from './unitUtils';
 import { ARMY_POINTS_CEILING, MAX_ARMIES } from './armyLimits';
 import { generateArmyId } from './armyId';
 import { ensureUniqueUnitIds } from './armyUnitIds';
+import { CATEGORIES, isValidPoints } from './armyDefinitions';
+import type { UnitCategory } from './armyDefinitions';
 import { normalizeStoredUnit } from './unitNormalize';
 import { isSubFactionOf, resolveFactionSelection } from './subFactions';
 import {
@@ -407,8 +409,8 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
     name,
     faction: isString(raw.faction) ? raw.faction : '',
     role: isUnitRole(raw.role) ? raw.role : 'HQ',
-    // Same `>= 0` rule as `toFinitePoints` in unitUtils.ts: a negative or non-finite price becomes 0.
-    basePoints: isFiniteNumber(raw.basePoints) && raw.basePoints >= 0 ? raw.basePoints : 0,
+    // A negative or non-finite price becomes 0.
+    basePoints: isValidPoints(raw.basePoints) ? raw.basePoints : 0,
     stats: sanitizeStats(raw.stats),
     options: options.items,
     weapons: weapons.items,
@@ -477,16 +479,6 @@ const sanitizeUnit = (raw: Record<string, unknown>): { unit: Unit; dropped: numb
   return { unit, dropped };
 };
 
-const UNIT_ARRAY_FIELDS = [
-  'characters',
-  'battleline',
-  'dedicatedTransports',
-  'otherDatasheets',
-  'alliedUnits',
-] as const;
-
-type UnitArrayField = (typeof UNIT_ARRAY_FIELDS)[number];
-
 /**
  * Validates a single unit-array field of a parsed army object. Per the
  * Task 6.7 spec the field is valid when it is either absent (defaults to
@@ -497,7 +489,7 @@ type UnitArrayField = (typeof UNIT_ARRAY_FIELDS)[number];
  */
 const validateUnitArrayField = (
   value: unknown,
-  fieldName: UnitArrayField
+  fieldName: UnitCategory
 ): { ok: true; entries: Record<string, unknown>[] } | { ok: false; error: string } => {
   if (value === undefined) return { ok: true, entries: [] };
   if (!Array.isArray(value)) {
@@ -753,7 +745,7 @@ const validateArmyHeader = (
     }
   }
 
-  // A negative limit imports as 0, as storage load does (`isValidPoints` in storedArmies.ts).
+  // A negative limit imports as 0, as storage load does (`sanitizeArmy` in storedArmies.ts).
   const importedPoints: number = points < 0 ? 0 : points;
   return {
     ok: true,
@@ -884,7 +876,7 @@ export const parseAndValidateArmyJson = (input: string): ParsedArmyResult => {
     headerResult.header;
 
   // The file's `id` is never read: importing always makes a new army (task 6.19b).
-  const unitsByField: Record<UnitArrayField, Record<string, unknown>[]> = {
+  const unitsByField: Record<UnitCategory, Record<string, unknown>[]> = {
     characters: [],
     battleline: [],
     dedicatedTransports: [],
@@ -892,7 +884,7 @@ export const parseAndValidateArmyJson = (input: string): ParsedArmyResult => {
     alliedUnits: [],
   };
 
-  for (const field of UNIT_ARRAY_FIELDS) {
+  for (const field of CATEGORIES) {
     const result = validateUnitArrayField(parsed[field], field);
     if (!result.ok) return { ok: false, error: result.error };
     unitsByField[field] = result.entries;

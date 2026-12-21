@@ -1,6 +1,7 @@
 import { Army, ModelGroup, Unit, UnitOption, UnitPointTier, UnitStats } from '../types/army';
 import { effectiveLimit, limitEnvOf } from './wargearLimits';
 import { effectiveWargear } from './wargearSelection';
+import { isValidPoints } from './armyDefinitions';
 
 /**
  * Official supported factions for dropdowns and lazy loading
@@ -706,7 +707,7 @@ export const validateUnitOptions = (unit: Unit, selectedOptionIds: string[]): bo
  * `armyLimits.ts`.
  */
 const toFinitePoints = (value: unknown): number | undefined =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
+  isValidPoints(value) ? value : undefined;
 
 /**
  * Resolve the points to display/sum for a single army-unit instance.

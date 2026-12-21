@@ -10,6 +10,7 @@ import EditArmyModal from './EditArmyModal';
 import { applyArmyEdit } from '../utils/armyForm';
 import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
+import { getArmyUnits } from '../utils/armyDefinitions';
 import { MAX_ARMIES } from '../utils/armyLimits';
 import { READ_ONLY_REASON, listPermissions, shouldCloseScreens } from '../utils/readOnlyList';
 import ActionButton from './ActionButton';
@@ -41,13 +42,7 @@ function ArmyCard({
   readOnly: boolean;
 }) {
   const { canChange, canView } = listPermissions(readOnly);
-  const allArmyUnits = [
-    ...(army.characters || []),
-    ...(army.battleline || []),
-    ...(army.dedicatedTransports || []),
-    ...(army.otherDatasheets || []),
-    ...(army.alliedUnits || []),
-  ];
+  const allArmyUnits = getArmyUnits(army);
   const currentPoints = calculateArmyPoints(allArmyUnits);
   const isOverPoints = currentPoints > army.points;
   const metaCls = 'mb-1 text-sm text-of-muted dark:text-of-muted-dark';
