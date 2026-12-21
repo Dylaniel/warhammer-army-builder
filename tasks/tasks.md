@@ -97,10 +97,16 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
 
 Owner-approved 2026-12-21. The repo is worked on by Claude Code and Antigravity, possibly Codex later, so protection goes first where every tool passes through (the scripts, git, lint, CI); each tool's own hooks are an extra layer.
 
-- [ ] **13.10 Claude Code and Antigravity hooks** *(ask the owner before starting; needs a trial they run in Antigravity)*
-  - One shared script that blocks recursive deletes through a linked folder and edits to captured or generated data, with a tested adapter per tool. The tools differ: exit code 2 blocks in Claude Code, but Antigravity ignores a hook that exits non-zero and wants exit 0 with a JSON `deny`. Codex gets an adapter when it joins.
-- [ ] **13.20 One definition for the repeated lists** *(ask the owner before starting; High tier: saved-army code; review + QA)*
-  - The five unit categories are listed in four files and the points check in three (`src/utils/README.md`, "Before you change X").
+Owner, 2026-12-21: do the rest of the batch without stopping between tasks. Not covered: rewriting published history, and 11th-edition planning or parsing.
+
+- [/] **13.10 Claude Code and Antigravity hooks** *(Standard tier; review; then a live test in Claude Code and a trial the owner runs in Antigravity)*
+  - One shared script that blocks recursive deletes through a linked folder, edits to captured or generated data, `--no-verify` and `--force-live-fetch`, with a tested adapter per tool. The tools differ: exit code 2 blocks in Claude Code, but Antigravity ignores a hook that exits non-zero and wants exit 0 with a JSON `deny`. Codex gets an adapter when it joins.
+- [/] **13.20 One definition for the repeated lists** *(High tier: saved-army code; review + QA)*
+  - The five unit categories are listed in several files and the points check in three (`src/utils/README.md`, "Before you change X"). Behaviour doesn't change.
+- [/] **13.30 A machine-checked schema for unit data** *(Standard tier; review)*
+  - A JSON Schema for the unit format the app uses today, checked over every real unit, the public fallback data and each parser run.
+- [/] **13.40 A command that prints one unit from any source** *(Standard tier; review; data repo)*
+  - In the data repo's `data-checks` skill: one unit from the 10th-edition data or any 11th-edition capture, so nobody opens files of several MB. It reads; it doesn't parse into our format.
 
 ---
 **Batch 10 (end)**
