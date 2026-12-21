@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -61,6 +62,9 @@ const BLOCKED: Row[] = [
   ['link', 'bash', '.', 'cat <<EOF\ntext\nEOF\nrm -rf wt'],
   ['link', 'bash', '.', 'bash -c "rm -rf wt"'],
   ['link', 'bash', '.', 'git worktree remove --force wt'],
+  ['link', 'bash', '.', 'git worktree remove wt'],
+  ['link', 'bash', 'main', 'git worktree remove ../wt'],
+  ['link', 'powershell', 'main', 'git worktree remove ..\\wt'],
   ['link', 'bash', 'main', 'git -C {root}/main worktree remove -f ../wt'],
   ['link', 'bash', '.', 'cmd //c "rmdir /s /q wt"'],
   ['link', 'bash', '.', 'cmd //c rmdir //s //q wt'],
@@ -84,6 +88,11 @@ const BLOCKED: Row[] = [
   ['link', 'unknown', '.', 'rmdir /S/Q {win}\\wt'],
   ['link', 'unknown', '.', 'cmd /c "cd /d wt && rd /s /q src"'],
   ['link', 'unknown', '.', 'Remove-Item -Recurse -Force {win}\\wt'],
+  // A real folder of protected data, unlike a second name of a hard-linked file.
+  ['data', 'bash', '.', 'git worktree remove parsed'],
+  ['data', 'bash', '.', 'git worktree remove --force parsed'],
+  ['data', 'bash', '.', 'rm -rf parsed'],
+  ['data', 'bash', '.', 'rm unlinked/src/data/chapterOverlays.json'],
   // With an unknown shell `-r` may be PowerShell's -Recurse, which follows a junction.
   ['link', 'unknown', '.', 'rm -r link'],
   // Protected data.
@@ -156,8 +165,16 @@ const ALLOWED: Row[] = [
   ['allow', 'bash', '.', 'cd "$SOMEWHERE" && rm -rf wt'],
   ['allow', 'unknown', '.', 'rm -rf link'],
   // Worktree commands the skills use.
-  ['allow', 'bash', 'main', 'git worktree remove ../wt'],
+  ['allow', 'bash', '.', 'git worktree remove plain'],
   ['allow', 'bash', '.', 'git worktree remove --force plain'],
+  ['allow', 'bash', '.', 'git worktree remove unlinked'],
+  ['allow', 'bash', '.', 'git worktree remove --force unlinked'],
+  ['allow', 'bash', '.', 'rm -rf unlinked'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force unlinked'],
+  // git clean removes a junction without following it (git 2.50.1), so it has no rule.
+  ['allow', 'bash', 'wt', 'git clean -fdx'],
+  ['allow', 'bash', 'wt', 'git clean -ffdx'],
+  ['allow', 'bash', 'wt', 'git clean -fdX'],
   ['allow', 'bash', 'main', 'git worktree add ../openforge-wt2 -b task-1-x main'],
   ['allow', 'bash', 'main', 'cmd //c "mklink /J ..\\\\wt2\\\\node_modules node_modules"'],
   [
@@ -242,6 +259,12 @@ describe('checkCommand', () => {
     expect(run('bash', '.', 'rm -rf wt')).toMatch(
       /of wt, because .*Instead: .*worktree\.mjs remove/
     );
+    // Only git is known to follow the link; other deletes do in some versions.
+    expect(run('bash', '.', 'rm -rf wt')).toMatch(/because it can go through the link/);
+    expect(run('powershell', '.', 'ri -r link')).toMatch(/because it can go through the link/);
+    expect(run('bash', '.', 'git worktree remove wt')).toMatch(
+      /^Blocked: git worktree remove of wt, because it would go through the link .*worktree\.mjs/
+    );
     expect(run('bash', 'data', 'rm 11th/sources/index.md')).toMatch(/because .*parse:bsdata/);
     expect(run('bash', 'wt', 'git commit -n')).toMatch(/because .*Instead: .*ask the owner/);
   });
@@ -258,6 +281,33 @@ describe('checkCommand', () => {
     expect(
       categorise(run('powershell', 'MAIN', 'Set-Content SRC\\DATA\\ChapterOverlays.JSON x'))
     ).toBe('data');
+  });
+});
+
+describe('a worktree named by the end of its path', () => {
+  const git = (...args: string[]): void => {
+    const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid'];
+    execFileSync('git', ['-C', path.join(root, 'repo'), ...identity, ...args], { stdio: 'ignore' });
+  };
+
+  beforeAll(() => {
+    fs.mkdirSync(path.join(root, 'repo'));
+    git('init', '-q');
+    git('commit', '-q', '--allow-empty', '-m', 'test');
+    git('worktree', 'add', '-q', '../trees/linked');
+    git('worktree', 'add', '-q', '../trees/bare');
+    const junction = path.join(root, 'trees', 'linked', 'node_modules');
+    fs.symlinkSync(path.join(root, 'target'), junction, 'junction');
+  });
+
+  it.each([
+    ['link', 'git worktree remove linked'],
+    ['link', 'git worktree remove trees/linked'],
+    ['link', 'git -C {root}/repo worktree remove --force linked'],
+    ['allow', 'git worktree remove bare'],
+    ['allow', 'git worktree remove missing'],
+  ])('%s: %s', (expected, command) => {
+    expect(categorise(run('bash', 'repo', command))).toBe(expected);
   });
 });
 

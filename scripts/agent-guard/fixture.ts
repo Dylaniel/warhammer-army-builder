@@ -8,6 +8,8 @@ import path from 'node:path';
  * root/main  an app checkout with a real node_modules and the data linked in
  * root/wt    a worktree of it, whose node_modules is a junction into main
  * root/data  the private data repo
+ * root/unlinked  a worktree with its junctions removed and chapterOverlays.json still hard linked
+ * root/parsed    a worktree holding a real raw-data folder
  * root/...   folders with and without links
  */
 export function makeTree(): string {
@@ -44,6 +46,14 @@ export function makeTree(): string {
   file('wt/.git');
   file('main/node_modules/pkg/index.js');
   link('main/node_modules', 'wt/node_modules');
+
+  for (const app of ['unlinked', 'parsed']) {
+    file(`${app}/scripts/parse-bsdata.ts`);
+    file(`${app}/src/data/units.json`);
+    file(`${app}/.git`);
+    fs.linkSync(at('data/10th/chapterOverlays.json'), at(`${app}/src/data/chapterOverlays.json`));
+  }
+  file('parsed/raw-data/game.gst');
 
   file('target/keep.txt');
   link('target', 'link');

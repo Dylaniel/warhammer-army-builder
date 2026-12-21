@@ -1,6 +1,7 @@
 // What a coding agent's tool call must not do, whichever tool runs the agent. A guard against
 // accidents, not a security boundary: when it can't tell, it allows. Adapters call `checkCommand`
 // for a shell command and `checkWrite` for a file-edit tool; each returns why to deny, or null.
+import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -27,9 +28,11 @@ import { parse } from './shell.mjs';
 
 const REMOVE_LINK = 'to remove only a link, use `cmd //c rmdir <link>`';
 
-const linkReason = (target, link) =>
-  `Blocked: recursive delete of ${target}, because it would go through the link ${link} and erase ` +
-  'the files in the folder it points to. Instead: for a worktree, run ' +
+/** git's worktree removal does follow a junction; other recursive deletes only in some versions. */
+const linkReason = (target, link, byGit) =>
+  `Blocked: ${byGit ? 'git worktree remove of' : 'recursive delete of'} ${target}, because it ` +
+  `${byGit ? 'would' : 'can'} go through the link ${link} and erase the files in the folder it ` +
+  'points to. Instead: for a worktree, run ' +
   '`node .claude/skills/orchestrator-worktree/scripts/worktree.mjs remove <path>`; ' +
   `${REMOVE_LINK}; otherwise ask the owner.`;
 
@@ -109,15 +112,16 @@ function deletionOf(file, shown, options, state) {
     // Without a recursive flag only the link goes.
     if (!options.recursive || !isDirectory(file)) return null;
     if (isProtected(file)) return dataReason('recursive delete of', shown);
-    // `rm -rf link` removes the link; `link/`, `link/*` and PowerShell's -Recurse go through it.
+    // `rm -rf link` removes the link; `link/` and `link/*` go through it, and PowerShell's
+    // -Recurse on the link can in some versions.
     const through = options.trailing || options.psRecurse || options.fromGlob;
-    return through ? linkReason(shown, `${file} (to ${realOf(file)})`) : null;
+    return through ? linkReason(shown, `${file} (to ${realOf(file)})`, options.byGit) : null;
   }
   if (isProtected(file))
     return dataReason(options.recursive ? 'recursive delete of' : 'delete of', shown);
   if (!options.recursive || !stat?.isDirectory()) return null;
   const hazard = isSkipped(file) ? null : findHazard(file, state.budget);
-  if (hazard && 'link' in hazard) return linkReason(shown, hazard.link);
+  if (hazard && 'link' in hazard) return linkReason(shown, hazard.link, options.byGit);
   const data = protectedBelow(file) ?? hazard?.data;
   return data ? dataReason('recursive delete of', `${shown} (holds ${data})`) : null;
 }
@@ -169,7 +173,7 @@ function deleteCommand(name, args, state) {
       if (recurse) {
         if (/:\$?false$/i.test(value)) continue;
         options.recursive = true;
-        // PowerShell's Remove-Item -Recurse can follow a junction that is itself the target.
+        // Remove-Item -Recurse on a junction can follow it in some versions of PowerShell.
         if (state.dialect === 'powershell' || /^-rec/i.test(value)) options.psRecurse = true;
       } else if (
         /^--r/.test(value) ||
@@ -194,7 +198,29 @@ function deleteCommand(name, args, state) {
   return null;
 }
 
-/** `git commit`, `push` and `merge` without their hooks, and `git worktree remove --force`. */
+/**
+ * The folder `git worktree remove <name>` means. Besides a path, git accepts the last parts of a
+ * worktree's path when only one worktree ends with them.
+ */
+function worktreeFolder(name, cwd) {
+  const file = absolute(name, cwd);
+  if (!file || !cwd || lstat(file)) return file;
+  let list;
+  try {
+    const options = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000 };
+    list = execFileSync('git', ['-C', cwd, 'worktree', 'list', '--porcelain'], options);
+  } catch {
+    return file;
+  }
+  const tail = `/${name.replace(/\\/g, '/').replace(/\/+$/, '')}`.toLowerCase();
+  const matches = list
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('worktree ') && line.toLowerCase().endsWith(tail))
+    .map((line) => line.slice('worktree '.length));
+  return matches.length === 1 ? matches[0] : file;
+}
+
+/** `git commit`, `push` and `merge` without their hooks, and `git worktree remove`. */
 function gitCommand(args, state) {
   let cwd = state.cwd;
   let i = 0;
@@ -206,9 +232,11 @@ function gitCommand(args, state) {
   const sub = args[i]?.value;
   const rest = args.slice(i + 1);
   if (sub === 'worktree' && rest[0]?.value === 'remove') {
-    if (!rest.some((a) => /^(--force|-f+)$/.test(a.value))) return null;
+    // With or without --force: the ignored junctions of a clean worktree are followed either way.
     const target = rest.slice(1).find((a) => !a.value.startsWith('-'));
-    return target ? checkDelete(target, { recursive: true }, state, cwd) : null;
+    const folder = target?.known ? worktreeFolder(target.value, cwd) : null;
+    if (!folder) return null;
+    return deletionOf(folder, target.value, { recursive: true, byGit: true }, state);
   }
   if (sub !== 'commit' && sub !== 'push' && sub !== 'merge') return null;
   const longWithValue =

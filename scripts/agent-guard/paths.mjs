@@ -104,13 +104,17 @@ export function isProtected(file) {
   );
 }
 
-/** A protected path that exists below the folder `dir`, or null. */
+/**
+ * Protected data below the folder `dir` that deleting it would lose, or null. A file with another
+ * hard link (a checkout's chapterOverlays.json) survives the delete under its other name.
+ */
 export function protectedBelow(dir) {
   for (const candidate of [dir, realOf(dir)]) {
     for (const root of ancestors(candidate)) {
       for (const name of protectedIn(root)) {
         const file = path.join(root, name);
-        if (isInside(file, candidate) && lstat(file)) return file;
+        const found = isInside(file, candidate) ? lstat(file) : null;
+        if (found && !(found.isFile() && found.nlink > 1)) return file;
       }
     }
   }
