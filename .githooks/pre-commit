@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks staged game data. See scripts/check-no-game-data.mjs.
+exec node scripts/check-no-game-data.mjs --staged

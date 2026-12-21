@@ -19,6 +19,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: false,
+    setupFiles: ['scripts/vitest.setup.ts'],
     include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', '.claude/skills/**/*.test.mjs'],
     exclude: ['**/node_modules/**', '**/.next/**', 'raw-data/**'],
   },

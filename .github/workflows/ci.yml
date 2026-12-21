@@ -37,5 +37,14 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Docs
+        run: |
+          node .claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs refs
+          node .claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs rules
+          node .claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs sizes
+
+      - name: No game data
+        run: node scripts/check-no-game-data.mjs --all
+
       - name: Build
         run: npm run build

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Blocks pushing commits that hold game data. Git passes the ref lines on stdin.
+exec node scripts/check-no-game-data.mjs --push "$1"

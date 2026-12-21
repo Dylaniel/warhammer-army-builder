@@ -22,6 +22,7 @@ Then open [http://localhost:3000](http://localhost:3000). The UI is designed aro
 | `npm run link:data` | Link local `warhammerEditionData/10th/` into gitignored `src/data/` and `raw-data/` |
 | `npm run parse:bsdata` | Regenerate unit data from BattleScribe catalogues (see `scripts/README.md`) |
 | `npm test` | Unit tests (Vitest) |
+| `npm run verify` | Every local check at once: type-check, lint, tests, doc checks, no-game-data (`-- --data` adds the data audit) |
 
 ## Stack
 

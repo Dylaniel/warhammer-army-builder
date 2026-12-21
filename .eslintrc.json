@@ -11,5 +11,35 @@
     "@typescript-eslint/explicit-module-boundary-types": "off",
     "react/react-in-jsx-scope": "off",
     "react/prop-types": "off"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "excludedFiles": ["src/utils/browserStorage.ts", "**/*.test.{ts,tsx}"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          { "name": "localStorage", "message": "Use getBrowserStorage (src/utils/browserStorage.ts) for the store, and storedArmies.ts for saved armies. Reading localStorage directly can throw." }
+        ],
+        "no-restricted-properties": [
+          "error",
+          { "object": "window", "property": "localStorage", "message": "Use getBrowserStorage (src/utils/browserStorage.ts) for the store, and storedArmies.ts for saved armies. Reading localStorage directly can throw." },
+          { "object": "globalThis", "property": "localStorage", "message": "Use getBrowserStorage (src/utils/browserStorage.ts) for the store, and storedArmies.ts for saved armies. Reading localStorage directly can throw." }
+        ]
+      }
+    },
+    {
+      "files": ["src/components/**/*.tsx"],
+      "excludedFiles": ["**/*.test.tsx"],
+      "rules": { "max-lines": ["error", 160] }
+    },
+    // Components already over 160 lines, capped at their length when the limit came in plus 10:
+    // room for a small fix, not for growth. Lower a cap when its file shrinks; drop it under 160.
+    { "files": "src/components/ArmyDetailTab.tsx", "rules": { "max-lines": ["error", 345] } },
+    { "files": "src/components/OpenForgeApp.tsx", "rules": { "max-lines": ["error", 334] } },
+    { "files": "src/components/OpenForgeTab.tsx", "rules": { "max-lines": ["error", 263] } },
+    { "files": "src/components/BattleModeTab.tsx", "rules": { "max-lines": ["error", 216] } },
+    { "files": "src/components/ProfileTab.tsx", "rules": { "max-lines": ["error", 198] } },
+    { "files": "src/components/WargearTypeBlock.tsx", "rules": { "max-lines": ["error", 197] } }
+  ]
 }
