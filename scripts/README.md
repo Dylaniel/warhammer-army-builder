@@ -15,12 +15,17 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, an
 | `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
 | `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction. Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
 | `check-no-game-data.mjs` | Blocks game data from this public repo: staged files (`--staged`), commits being pushed (`--push <remote>`), tracked files (`--all`). The rules are `classify`. Run by `.githooks/` and CI. |
+| `agent-guard/` | Stops an agent's dangerous tool call before it runs (task 13.10): a recursive delete through a link or of protected data, a write to the data by hand, `git commit`/`push`/`merge` skipping hooks, and a live BSData fetch. `rules.mjs` (`checkCommand`, `checkWrite`; no tool-specific shapes) with `shell.mjs` and `paths.mjs`; one adapter per tool, `claude-code.mjs` (`.claude/settings.json`) and `antigravity.mjs` (`.agents/hooks.json`). A new tool such as Codex needs only an adapter: read its hook's input, call one of the two checks, answer in its format, and allow on any internal error. |
 | `vitest.setup.ts` | Loaded before every test file (`vitest.config.mts`): removes inherited `GIT_*` variables, so a test run from a hook or `git rebase -x` can't write to the real repository. |
 | `install-hooks.mjs` | The `prepare` script: sets `core.hooksPath` to `.githooks` on `npm install`, except in CI or outside this project's own git checkout. |
 | `verify.mjs` | `npm run verify`: see below. |
 | `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
 
 A push to a remote with no tracking refs, or by URL, has its whole history checked, so old data files in that history block it. That is intended, because the push really would publish them: ask the owner, don't skip the hook.
+
+## The agent guard
+
+It guards against accidents and is not a security boundary: when it can't tell, it allows. Commands are read as text, so these get past it: a delete whose targets come from a pipe, `find` or an unset variable; deletes made inside a program (`node -e`, .NET calls, `git clean`, `robocopy /MIR`); `git worktree remove` without `--force`; `mv` of data *out* of a protected folder; and links deeper than `MAX_DEPTH` or past `MAX_ENTRIES` (`paths.mjs`). Add a blocked and an allowed row to the table in `rules.test.ts` with any change to the rules: a false positive stops an agent's legitimate work.
 
 ## Running it
 

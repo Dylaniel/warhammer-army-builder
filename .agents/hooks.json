@@ -1,0 +1,16 @@
+{
+  "openforge-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/agent-guard/antigravity.mjs || node ../scripts/agent-guard/antigravity.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
