@@ -50,7 +50,7 @@ CI on the tip: <status>.
 ## QA tester, Pass 1 (see `orchestrator-qa-loop`)
 
 ```
-You are the QA tester for task <id>, Pass 1. The change is on branch `<branch>` at `<sha>`, checked out in <the main checkout, which serves http://localhost:3000 | worktree <path> for data-only QA>. Your browser harness is preloaded (`qa-browser-harness`). <Data-only: no browser; use `.claude/skills/data-audit/`.>
+You are the QA tester for task <id>, Pass 1. The change is on branch `<branch>` at `<sha>`, checked out in <the main checkout, which serves http://localhost:3000 | worktree <path> for data-only QA>. Your browser harness is preloaded (`qa-browser-harness`). <Data-only: no browser; use `.claude/skills/data-audit/` and the data repo's `data-checks`.>
 
 Changelog and test criteria:
 - <what was built: UI elements, state changes, data mutations>

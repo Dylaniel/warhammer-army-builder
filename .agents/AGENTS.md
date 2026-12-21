@@ -49,19 +49,8 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 ## 3. State and storage
 
-- Army state lives at the top of `OpenForgeApp.tsx` and is passed down as props. **Do not introduce a global store** (Redux, Zustand, Context for army state) without explicit discussion: the current prop-drilling depth is intentional and sufficient at this scale.
-- **Saved armies live in the browser's `localStorage`** (there is no backend or account). Every read and write of saved armies goes through `src/utils/storedArmies.ts`, never `localStorage.getItem('armies')` directly: it validates what it reads, backs up stored data before any change that would lose information, and refuses to save when it couldn't. The full rules are in `.claude/rules/persistence.md`, which loads when you open any file that touches storage.
-
-```typescript
-// ✅ DO: load and save through storedArmies, inside effects (OpenForgeApp.tsx)
-useEffect(() => {
-  const storage = getBrowserStorage(window); // null when storage is blocked
-  if (storage !== null) void loadArmiesFromStorage(storage).then(applyLoaded); // async; applyLoaded sets isLoaded
-}, [applyLoaded]);
-
-// ❌ DON'T: raw access. Skips validation and backups, and throws on the server
-const armies = JSON.parse(localStorage.getItem('armies') ?? '[]');
-```
+- Army state lives at the top of `OpenForgeApp.tsx` and is passed down as props. **Do not introduce a global store** (Redux, Zustand, Context for army state) without explicit discussion.
+- **Saved armies live in the browser's `localStorage`** (no backend, no accounts). Every read and write goes through `src/utils/storedArmies.ts`, never `localStorage` directly: it validates, backs up before any lossy change, and refuses to save when it couldn't. Full rules: `.claude/rules/persistence.md`.
 
 ---
 
@@ -94,38 +83,17 @@ When writing a rule:
 
 ## 5. Git Discipline
 
-Every commit made by an AI agent in this repository must follow this format:
-
 ```
 <imperative summary line, ≤72 chars>
 
-<optional body — what changed and why, wrapped at 72 chars>
+<optional body: what changed and why, wrapped at 72 chars>
 
-[Model: <model name>]
+[Model: <the model that actually did the work, e.g. Claude Sonnet 5>]
 ```
 
-### Rules
-
-- **Commit atomically.** One logical change per commit. Do not bundle unrelated edits.
-- **Always stage specific files** (`git add <file> <file>`). Never `git add .` or `git add -A` without first running `git status` to verify exactly what is staged.
-- The `[Model: ...]` line is the **final line** of every commit message. It records which model authored the commit for traceability — it is not an assertion of correctness. Name the model that actually did the work at the time, e.g. `[Model: Claude Sonnet 5]` (see model currency in `ORCHESTRATOR.md`, routing policy §0).
-- Code changes are reviewed before they merge: see `ORCHESTRATOR.md` §7 (Code Review Gate).
-
-```bash
-# ✅ DO: targeted staging, atomic commit, model tag
-git status
-git add src/utils/armyIO.ts src/components/NewArmyModal.tsx
-git commit -m "feat: add Import Army from JSON flow to army creation
-
-Parses and validates pasted army JSON in src/utils/armyIO.ts and
-adds the import textarea to NewArmyModal.
-
-[Model: Claude Sonnet 5]"
-
-# ❌ DON'T: bulk-stage, vague message, no model tag
-git add .
-git commit -m "stuff"
-```
+- **Commit atomically:** one logical change per commit.
+- **Stage specific files** (`git add <file> <file>`), never `git add .` or `-A` without checking `git status` first.
+- The `[Model: ...]` line is the **final line** of every commit message.
 
 ### What needs a task branch
 
@@ -134,9 +102,8 @@ git commit -m "stuff"
 | Docs only: `.md` files (`AGENTS.md`, `tasks.md`, the archive, READMEs, folder `CLAUDE.md` files, `.claude/rules/`), and agent or skill markdown under `.claude/` with no scripts | Commit directly to `main`; no PR |
 | Anything touching code, data, scripts, dependencies or config (`src/` apart from its `.md` files, `src/data/`, `scripts/`, scripts under `.claude/`, `package.json` and lockfile, `tsconfig.json`, `.gitattributes`, lint or build config), including moving, renaming or deleting such files: a move can change what the build compiles | A sub-agent implements it on a task branch, and it merges through the review gate in `ORCHESTRATOR.md` §7 |
 
-- **The orchestrator plans and coordinates; it does not implement.** It never authors code changes as part of its own work.
-- **Case-by-case exception:** the owner may tell the orchestrator in chat to make a specific small change itself instead of spawning a sub-agent. That permission covers only the change named, does not carry over to later changes, and the change still follows the routing in the table above.
-- **No pull requests or branch protection** (owner decision 2026-12-16; task 7.2 dropped). Code changes go through a task branch and the review gate (`ORCHESTRATOR.md` §7), and the orchestrator merges locally and pushes once the gate passes. The GitHub CLI isn't needed.
+- The owner may let the orchestrator make one specific small code change itself. That covers only the change named.
+- **No pull requests or branch protection** (owner decision 2026-12-16): the orchestrator merges locally and pushes once the gate passes.
 
 ---
 

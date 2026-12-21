@@ -13,7 +13,7 @@ The rules (which gate applies, one revision round, nothing merges over a BLOCK) 
 | Change | Gate |
 |---|---|
 | Docs only | None. Commit and push to `main` yourself. |
-| Low tier, mechanical (rename, typo, comment) | CI passes on the pushed branch, and you check `tsc` and lint yourself. |
+| Low tier, mechanical (rename, typo, comment) | CI passes on the pushed branch, and you check `tsc`, lint and `npm test` yourself. |
 | Medium tier, or anything touching `src/`, `src/data/`, `scripts/`, dependencies or config (scripts under `.claude/` included; agent and skill markdown without scripts is docs) | Review. |
 | High tier, or anything touching persistence, points maths, untrusted input or data regeneration | Review, then QA (`orchestrator-qa-loop`). |
 
