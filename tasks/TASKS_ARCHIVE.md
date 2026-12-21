@@ -82,6 +82,7 @@
 | 10.30 Rules text in the app | no merge: read-only; `05a266c` | Verified against Core Rules v1.7 (`01–25`: 37 Core Abilities, 10 Core Stratagems), Update Log v1.7, and live `factions-v3/` census (1,653 units / 31,044 abilities / 0 phase-tagged); design `tasks/designs/10.30-11th-rules-text.md`. |
 | 10.40 Edition architecture | no merge: read-only; `05a266c` | Verified all hardcoded 10th paths/caches/components across `src/` and `.claude/skills/data-audit/`; design `tasks/designs/10.40-edition-architecture.md`. |
 | 10.50 Write batch 8 | docs only, 2026-12-19 | Synthesized `tasks/designs/10.00`–`10.40` into Batch 8 (`11.00–11.60`, ending with 11th datasheet & wargear hydration) in `tasks/tasks.md` and surfaced 9 consolidated owner questions; stopped for owner approval before starting Batch 8. |
+| 11.53 Capture the 11th-edition sources into the private data repo | `e58290c` (in `Dylaniel/warhammerEditionData`) | No review agent or browser QA: capture only, no code or parsing. Checked by the orchestrator over all 865 files: 864/864 SHA-256 matches on the committed blobs, 648/648 git blob ids match the two GitHub sources, 551 JSON files parse, 30/30 official factions present; GitHub's copy confirmed after the push. |
 
 ---
 
@@ -639,3 +640,8 @@
 
 - [x] **10.50 Write batch 8** *(docs only, 2026-12-19)*
   - Harmonized all five design docs into ordered Batch 8 tasks (`11.00–11.60`, ending with 11th datasheet and wargear hydration) in `tasks/tasks.md`, aligned `ArmyEdition = '10th' | '11th'` and `src/data/editions/<edition>/`, updated the `BSData backup` note in *Waiting on the owner*, and surfaced 9 consolidated owner questions before stopping for owner approval.
+
+- [x] **11.53 Capture the 11th-edition sources into the private data repo** *(owner-approved 2026-12-21; merged 2026-12-21, `e58290c` in `Dylaniel/warhammerEditionData`)*
+  - Saved unmodified copies under `11th/sources/` (865 files, 180 MB): the official 40k rules site v1.7 (95 pages, English, faction pages with and without Legends), `wn-mitch/40kdc-data` at `3020ada`, `game-datacards/datasources` `11th/` at `adf96f5`, and Wahapedia's 22-table data export of 2026-12-19. Its README records origin, version, licence and gaps per source; `MANIFEST.sha256` covers every file.
+  - Why: the November 2026 DMCA notice removed BSData, and these sources could go the same way. Sources follow the audit in `tasks/designs/10.00-11th-data-sources.md` §8–§9.
+  - Not captured: Games Workshop's PDFs (Faction Packs, Legends, Event Companion), because that site blocks AI crawlers; known links are in the capture README. Findings for the parser went into `11.51`.
