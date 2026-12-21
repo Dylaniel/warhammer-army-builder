@@ -22,7 +22,7 @@ The placement table is AGENTS.md §4; don't keep a second copy here. In short:
 - procedures go in skills;
 - history goes in the archive.
 
-Size targets: AGENTS.md under 200 lines, a README under about 120, a rule under about 40.
+Size limits are in bytes, listed in `AGENTS.md` §4 and enforced by `doc-check.mjs sizes`.
 
 ## Doc sync
 
@@ -48,7 +48,7 @@ Size targets: AGENTS.md under 200 lines, a README under about 120, a rule under 
 
    Write each one where AGENTS.md §4 puts it, naming the enforcing function. The task history itself goes only in the archive.
 6. **Size and duplicates.**
-   - Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` (reports line counts against targets as informational, and checks `.claude/skills/<name>/SKILL.md` vs `.agents/skills/<name>/SKILL.md` stub parity; exits 0 when parity passes, 1 on mismatch) or `wc -l` on every doc you touched. A doc over its target gets split, or loses history that belongs in the archive.
+   - Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` (reports line counts against targets as informational, checks byte sizes against `SIZE_LIMITS`, and checks `.claude/skills/<name>/SKILL.md` vs `.agents/skills/<name>/SKILL.md` stub parity; exits 0 when every doc is within its byte limit and parity passes, 1 otherwise). A doc over its byte limit gets split, or loses history that belongs in the archive.
    - If the same fact now sits in two docs, keep it in the one closest to the code and point to it from the other.
 7. **Commit and record.**
    - Commit with `docs: sync docs after <id>`, then push.
@@ -61,7 +61,7 @@ Most tasks touch one or two docs. A task that changed nothing documented takes a
 
 Delegate the legwork to a read-only agent (`general-purpose`, Sonnet; or Haiku for a small repo), and check its findings before acting. Start by running the read-only checker (`node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs --help` for options including `--repo <path>`):
 
-- `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` — inventory of active doc sizes and skill stub parity (step 3 & 6);
+- `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` — doc sizes against the line targets and byte limits, and skill stub parity (step 3 & 6);
 - `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs rules` — rule `paths:` glob coverage and rule-body file coverage (step 3);
 - `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs refs` — backticked paths and symbols across active docs (step 4).
 
