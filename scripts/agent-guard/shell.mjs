@@ -5,7 +5,7 @@
 /**
  * @typedef {'bash' | 'powershell' | 'cmd'} Dialect
  * @typedef {{ text?: string, quoted?: boolean, variable?: string, unknown?: boolean }} Part
- * @typedef {{ parts: Part[] }} Word
+ * @typedef {{ parts: Part[], at: number }} Word `at` is where the word starts in the source.
  * @typedef {{ words: Word[], writes: Word[], nested?: undefined }
  *   | { nested: Node[], words?: undefined, writes?: undefined }} Node
  *   `writes` holds the targets of output redirects.
@@ -16,7 +16,9 @@ const MAX_DEPTH = 30;
 /**
  * @param {string} source
  * @param {Dialect} dialect
- * @returns {Node[]}
+ * @returns {{ nodes: Node[], broken: boolean, isText: (offset: number) => boolean }}
+ *   `broken`: a quote or substitution is left open, so this shell would refuse to run it.
+ *   `isText`: the character there is quoted text, a heredoc body or a comment.
  */
 export function parse(source, dialect) {
   const bash = dialect === 'bash';
@@ -24,6 +26,9 @@ export function parse(source, dialect) {
   const cmd = dialect === 'cmd';
   const escape = bash ? '\\' : ps ? '`' : '^';
   let at = 0;
+  let broken = false;
+  // A mask, not a list of ranges: a long command asks about thousands of words.
+  const text = new Uint8Array(source.length);
 
   const rest = (pattern) => {
     pattern.lastIndex = at;
@@ -39,14 +44,25 @@ export function parse(source, dialect) {
     return skipped;
   };
 
+  /** `until` for quoted text and comments, which have to be closed. */
+  const textUntil = (end) => {
+    const from = at;
+    if (source.indexOf(end, at) < 0) broken = true;
+    const skipped = until(end);
+    text.fill(1, from, from + skipped.length);
+    return skipped;
+  };
+
   /** Skips the bodies of the heredocs opened on the line that just ended. */
   const skipHeredocs = (heredocs) => {
     for (const { delimiter, tabs } of heredocs.splice(0)) {
+      const from = at;
       while (at < source.length) {
         let line = until('\n').replace(/\r$/, '');
         if (tabs) line = line.replace(/^\t+/, '');
         if (line === delimiter) break;
       }
+      text.fill(1, from, at);
     }
   };
 
@@ -64,7 +80,7 @@ export function parse(source, dialect) {
       add({ variable: named[1] ?? named[2] });
       return;
     }
-    const other = rest(/\$(?:\{[^}]*\}|[0-9?@*#$!_-])/y);
+    const other = rest(/\$(?:\{[^{}]*\}|[0-9?@*#$!_-])/y);
     if (other) {
       at += other[0].length;
       add({ unknown: true });
@@ -77,6 +93,13 @@ export function parse(source, dialect) {
   const doubleQuoted = (add, sub) => {
     at += 1;
     add({ text: '', quoted: true });
+    // A substitution inside the quotes is code, so the quoted text stops before it.
+    let from = at;
+    const code = (read) => {
+      text.fill(1, from, at);
+      read();
+      from = at;
+    };
     while (at < source.length) {
       const c = source[at];
       const next = source[at + 1] ?? '';
@@ -86,6 +109,7 @@ export function parse(source, dialect) {
           at += 2;
           continue;
         }
+        text.fill(1, from, at);
         at += 1;
         return;
       }
@@ -93,10 +117,12 @@ export function parse(source, dialect) {
         if (next !== '\n') add({ text: next, quoted: true });
         at += 2;
       } else if (c === '$' && !cmd) {
-        dollar(add, sub);
+        code(() => dollar(add, sub));
       } else if (c === '`' && bash) {
-        at += 1;
-        sub('`');
+        code(() => {
+          at += 1;
+          sub('`');
+        });
         add({ unknown: true });
       } else {
         const variable = cmd ? rest(/%(\w+)%/y) : null;
@@ -105,6 +131,8 @@ export function parse(source, dialect) {
         at += variable ? variable[0].length : 1;
       }
     }
+    broken = true;
+    text.fill(1, from, at);
   };
 
   /**
@@ -124,9 +152,11 @@ export function parse(source, dialect) {
     /** @type {'write' | 'read' | null} */
     let redirect = null;
     const heredocs = [];
+    let start = at;
+    let closed = false;
 
     const add = (part) => {
-      word ??= { parts: [] };
+      word ??= { parts: [], at: start };
       const last = word.parts[word.parts.length - 1];
       if (
         last &&
@@ -158,15 +188,17 @@ export function parse(source, dialect) {
     while (at < source.length) {
       const c = source[at];
       const next = source[at + 1] ?? '';
+      start = at;
       if (c === stop) {
         at += 1;
+        closed = true;
         break;
       }
       // PowerShell here-strings, also read in bash so their text never looks like commands.
       const hereString = !cmd && c === '@' ? rest(/@(['"])[ \t]*\r?\n/y) : null;
       if (hereString) {
         at += hereString[0].length - 1;
-        add({ text: until(`\n${hereString[1]}@`), quoted: true });
+        add({ text: textUntil(`\n${hereString[1]}@`), quoted: true });
       } else if (c === '\n') {
         at += 1;
         endCommand();
@@ -177,8 +209,9 @@ export function parse(source, dialect) {
       } else if (c === '#' && !word && !cmd) {
         const end = source.indexOf('\n', at);
         at = end < 0 ? source.length : end;
+        text.fill(1, start, at);
       } else if (ps && c === '<' && next === '#') {
-        until('#>');
+        textUntil('#>');
       } else if (c === escape) {
         const newline = rest(/.\r?\n/y);
         if (newline) at += newline[0].length;
@@ -186,12 +219,21 @@ export function parse(source, dialect) {
           add({ text: next, quoted: true });
           at += 2;
         }
+      } else if (bash && c === '$' && next === "'") {
+        // $'...' runs to the next quote that no backslash escapes.
+        at += 2;
+        const body = rest(/(?:[^'\\]+|\\[\s\S])*/y)[0];
+        add({ text: body.replace(/\\([\s\S])/g, '$1'), quoted: true });
+        text.fill(1, at, at + body.length);
+        at += body.length;
+        if (source[at] === "'") at += 1;
+        else broken = true;
       } else if (c === "'" && !cmd) {
         at += 1;
-        add({ text: until("'"), quoted: true });
+        add({ text: textUntil("'"), quoted: true });
         while (ps && source[at] === "'") {
           at += 1;
-          add({ text: `'${until("'")}`, quoted: true });
+          add({ text: `'${textUntil("'")}`, quoted: true });
         }
       } else if (c === '"') {
         doubleQuoted(add, sub);
@@ -207,9 +249,9 @@ export function parse(source, dialect) {
         add({ unknown: true });
       } else if (c === '<' && next === '<' && !cmd) {
         endWord();
-        const here = rest(/<<(-?)(?!<)[ \t]*\\?(['"]?)([^\s;|&<>()'"]+)\2/y);
+        const here = rest(/<<(-?)(?!<)[ \t]*(?:(['"])([^'"\n]+)\2|\\?([^\s;|&<>()'"]+))/y);
         if (here) {
-          heredocs.push({ delimiter: here[3], tabs: here[1] === '-' });
+          heredocs.push({ delimiter: here[3] ?? here[4], tabs: here[1] === '-' });
           at += here[0].length;
         } else {
           redirect = 'read';
@@ -234,7 +276,13 @@ export function parse(source, dialect) {
       } else if (c === '(') {
         at += 1;
         const argument = word !== null || words.length > 0;
-        sub(')');
+        // `name=(...)` is a bash array: its words are data, and only substitutions in it run.
+        if (bash && /^[A-Za-z_]\w*\+?=$/.test(word?.parts[0].text ?? ''))
+          for (const node of list(')', depth + 1)) {
+            if (node.nested) nodes.push(node);
+            else for (const element of node.words) text[element.at] = 1;
+          }
+        else sub(')');
         if (argument) add({ unknown: true });
       } else if (c === ')' || c === '|' || c === '&' || (c === ';' && !cmd)) {
         at += 1;
@@ -248,8 +296,11 @@ export function parse(source, dialect) {
       }
     }
     endCommand();
+    if (stop && !closed) broken = true;
     return nodes;
   };
 
-  return list('', 0);
+  const nodes = list('', 0);
+  const isText = (offset) => text[offset] === 1;
+  return { nodes, broken, isText };
 }

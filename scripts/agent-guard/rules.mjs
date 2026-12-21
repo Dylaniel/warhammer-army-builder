@@ -10,6 +10,7 @@ import {
   absolute,
   expand,
   findHazard,
+  forgetLayouts,
   hasGlob,
   isDirectory,
   isProtected,
@@ -22,11 +23,18 @@ import { parse } from './shell.mjs';
 
 /**
  * @typedef {{ cwd: string | null, vars: Map<string, string>, dialect: import('./shell.mjs').Dialect,
- *   budget: { left: number } }} State
+ *   budget: { left: number }, deadline: number,
+ *   quoted: (word: import('./shell.mjs').Word) => boolean }} State
  * @typedef {{ value: string, known: boolean, glob: boolean }} Arg
  */
 
-const REMOVE_LINK = 'to remove only a link, use `cmd //c rmdir <link>`';
+/** Past either limit the call is allowed: the hook itself is given up on after 10 seconds. */
+const MAX_LENGTH = 100_000;
+const TIME_LIMIT_MS = 2000;
+
+// The same in Git Bash, PowerShell and cmd, and it fails on a real folder that holds anything.
+const REMOVE_LINK =
+  "to remove only a link, use `node -e \"require('fs').rmdirSync('<link>')\"` (forward slashes)";
 
 /** git's worktree removal does follow a junction; other recursive deletes only in some versions. */
 const linkReason = (target, link, byGit) =>
@@ -43,7 +51,7 @@ const dataReason = (action, target) =>
 
 const verifyReason = (command) =>
   `Blocked: ${command} skipping the git hooks, because they keep game data out of this public ` +
-  'repo. Instead: run it without that flag; if a hook blocks something legitimate, ask the owner.';
+  'repo. Instead: leave the hooks on; if a hook blocks something legitimate, ask the owner.';
 
 const FETCH_REASON =
   'Blocked: fetch-data.js --force-live-fetch, because upstream was removed and a live fetch can ' +
@@ -138,6 +146,7 @@ function checkDelete(target, options, state, cwd = state.cwd) {
       return linkReason(target.value, `${base} (to ${realOf(base)})`);
     if (isProtected(base)) return dataReason('delete in', target.value);
     for (const match of matches) {
+      if (Date.now() > state.deadline) return null;
       if (trailing && !isDirectory(match)) continue;
       const reason = deletionOf(
         match,
@@ -397,12 +406,15 @@ function innerCommand(name, args) {
 
 /** @param {State} state */
 function checkSimple(node, state) {
-  for (const word of node.writes) {
+  if (Date.now() > state.deadline) return null;
+  const code = (word) => !state.quoted(word);
+  for (const word of node.writes.filter(code)) {
     const reason = checkTarget(resolveWord(word, state.vars), state);
     if (reason) return reason;
   }
-  const resolved = node.words.map((w) => resolveWord(w, state.vars));
-  const words = commandPosition(takeAssignments(node.words, resolved, state));
+  const kept = node.words.filter(code);
+  const resolved = kept.map((w) => resolveWord(w, state.vars));
+  const words = commandPosition(takeAssignments(kept, resolved, state));
   if (words.length === 0 || !words[0].known) return null;
   const name = commandName(words[0].value);
   const args = words.slice(1);
@@ -426,8 +438,11 @@ function checkSimple(node, state) {
     return null;
   }
   const inner = innerCommand(name, args);
-  if (inner)
-    return checkNodes(parse(inner.source, inner.dialect), { ...state, dialect: inner.dialect });
+  if (inner) {
+    const { dialect } = inner;
+    const within = { ...state, dialect, quoted: () => false };
+    return checkNodes(parse(inner.source, dialect).nodes, within);
+  }
 
   if (DELETES.has(name)) return deleteCommand(name, args, state);
   if (name === 'git') return gitCommand(args, state);
@@ -456,17 +471,30 @@ function checkNodes(nodes, state) {
 }
 
 /**
+ * With an unknown shell the command is read as bash and as PowerShell:
+ * - A reading its own shell would refuse to run (an open quote) doesn't count, unless both are.
+ * - Either remaining reading can deny, but a word the other one holds inside quoted text is not
+ *   code: the two disagree on whether it runs at all, so it can't be told.
+ *
  * @param {string} command A shell command line.
  * @param {{ shell: 'bash' | 'powershell' | 'unknown', cwd: string | null }} context
- *   With an unknown shell the command is read both ways, and either reading can deny it.
  * @returns {string | null}
  */
 export function checkCommand(command, { shell, cwd }) {
-  for (const dialect of shell === 'unknown' ? ['bash', 'powershell'] : [shell]) {
+  if (command.length > MAX_LENGTH) return null;
+  forgetLayouts();
+  const deadline = Date.now() + TIME_LIMIT_MS;
+  const dialects = shell === 'unknown' ? ['bash', 'powershell'] : [shell];
+  const readings = dialects.map((dialect) => ({ dialect, ...parse(command, dialect) }));
+  const sound = readings.filter((reading) => !reading.broken);
+  for (const reading of sound.length ? sound : readings) {
+    const others = sound.filter((other) => other !== reading);
+    const quoted = (word) => others.some((other) => other.isText(word.at));
     // PowerShell's constants, so that `-Recurse:$false` reads as written.
     const vars = new Map(['true', 'false'].map((name) => [name, `$${name}`]));
-    const state = { cwd, dialect, vars, budget: { left: MAX_ENTRIES } };
-    const reason = checkNodes(parse(command, dialect), state);
+    const budget = { left: MAX_ENTRIES };
+    const state = { cwd, dialect: reading.dialect, vars, budget, deadline, quoted };
+    const reason = checkNodes(reading.nodes, state);
     if (reason) return reason;
   }
   return null;
@@ -478,6 +506,7 @@ export function checkCommand(command, { shell, cwd }) {
  * @returns {string | null}
  */
 export function checkWrite(file, { cwd }) {
+  forgetLayouts();
   const target = absolute(file, cwd);
   return target && isProtected(target) ? dataReason('write to', file) : null;
 }

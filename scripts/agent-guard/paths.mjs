@@ -87,8 +87,20 @@ function ancestors(file) {
   return all;
 }
 
+/** `protectedIn` by folder, so that many targets don't ask about their shared parents again. */
+const layouts = new Map();
+
+/** Call before each check: the folders may have changed since the last one. */
+export const forgetLayouts = () => layouts.clear();
+
 /** The protected paths of the repository rooted at `dir`; empty if it is neither repository. */
 function protectedIn(dir) {
+  let found = layouts.get(dir);
+  if (!found) layouts.set(dir, (found = layoutOf(dir)));
+  return found;
+}
+
+function layoutOf(dir) {
   const has = (name) => fs.existsSync(path.join(dir, name));
   if (has('10th') && has('11th/sources') && has('.git')) return DATA_REPO;
   if (has('scripts/parse-bsdata.ts') && has('src/data')) return APP_REPO;
@@ -98,7 +110,7 @@ function protectedIn(dir) {
 /** Whether `file`, as written or with its links resolved, is protected data. */
 export function isProtected(file) {
   return [file, realOf(file)].some((candidate) =>
-    ancestors(candidate).some((dir) =>
+    ancestors(path.dirname(candidate)).some((dir) =>
       protectedIn(dir).some((name) => isInside(candidate, path.join(dir, name)))
     )
   );

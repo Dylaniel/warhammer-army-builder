@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeTree, removeTree } from './fixture';
 import { findHazard } from './paths.mjs';
@@ -141,6 +141,18 @@ const BLOCKED: Row[] = [
   ['fetch', 'bash', 'wt', 'node scripts/fetch-data.js --force-live-fetch'],
   ['fetch', 'powershell', 'wt', 'node .\\scripts\\fetch-data.js --force-live-fetch'],
   ['fetch', 'bash', 'wt', 'cd scripts && ./fetch-data.js --force-live-fetch'],
+  // `$'...'` ends at the first quote no backslash escapes.
+  ['link', 'bash', '.', "echo $'a\\'b'; rm -rf wt"],
+  // Unknown shell: plain commands in either style, including next to the other style's quoting.
+  ['hooks', 'unknown', 'wt', 'Write-Output "C:\\x\\"; git push --no-verify'],
+  ['link', 'unknown', '.', "Remove-Item -Recurse -Force {win}\\wt # it's gone"],
+  ['link', 'unknown', '.', 'Remove-Item -Recurse `\n  wt'],
+  ['link', 'unknown', '.', "echo 'it'\\''s'; rm -rf wt"],
+  ['link', 'unknown', '.', "Write-Output 'it''s'; Remove-Item -Recurse wt"],
+  ['link', 'unknown', '.', 'echo "say \\"hi\\""; rm -rf wt'],
+  // Only what an array's substitutions run.
+  ['link', 'bash', '.', 'arr=($(rm -rf wt))'],
+  ['link', 'bash', '.', "cat <<'END OF FILE'\nx\nEND OF FILE\nrm -rf wt"],
 ];
 
 const ALLOWED: Row[] = [
@@ -241,6 +253,25 @@ const ALLOWED: Row[] = [
   ['allow', 'bash', 'wt', 'node scripts/fetch-data.js'],
   ['allow', 'bash', 'wt', 'grep -- --force-live-fetch scripts/fetch-data.js'],
   ['allow', 'bash', 'wt', 'node -e "1" --force-live-fetch'],
+  // `$'...'` in a message or an echo.
+  ['allow', 'bash', 'wt', "git commit -m $'subject\\n\\ndon\\'t run git push --no-verify'"],
+  ['allow', 'bash', '.', "echo $'it\\'s here; rm -rf wt'"],
+  ['allow', 'unknown', '.', "echo $'it\\'s here; rm -rf wt'"],
+  // Unknown shell: one reading holds the words inside quotes.
+  ['allow', 'unknown', 'wt', "git commit -m 'don'\\''t use --no-verify here'"],
+  ['allow', 'unknown', 'wt', "git commit -m 'don'\\''t, it'\\''s never --no-verify here'"],
+  ['allow', 'unknown', 'wt', 'git commit -m "say \\"never use --no-verify here\\" ok"'],
+  ['allow', 'unknown', 'wt', 'git commit -m "use `"git push --no-verify`" never"'],
+  ['allow', 'unknown', '.', "Write-Output 'it''s; rm -rf wt'"],
+  ['allow', 'unknown', '.', "<#\nit's: rm -rf wt\n#>\nGet-ChildItem"],
+  // The advised way to remove only a link.
+  ['allow', 'bash', '.', "node -e \"require('fs').rmdirSync('link')\""],
+  ['allow', 'powershell', 'wt', "node -e \"require('fs').rmdirSync('node_modules')\""],
+  ['allow', 'unknown', 'main', "node -e \"require('fs').rmdirSync('../wt/raw-data')\""],
+  // Heredoc delimiters with spaces, loop variables and arrays.
+  ['allow', 'bash', '.', "cat <<'END OF FILE'\nrm -rf wt\nEND OF FILE\nls"],
+  ['allow', 'bash', '.', 'arr=(rm -rf wt); echo "${arr[@]}"'],
+  ['allow', 'unknown', '.', 'arr=(rm -rf wt); echo "${arr[@]}"'],
 ];
 
 const run = (shell: Shell, folder: string, command: string): string | null =>
@@ -255,7 +286,49 @@ describe('checkCommand', () => {
     expect(fs.lstatSync(path.join(root, 'wt', 'node_modules')).isSymbolicLink()).toBe(true);
   });
 
+  it.each([
+    'git worktree remove wt',
+    'git worktree remove --force wt',
+    'rm -rf wt',
+    'Remove-Item -Recurse -Force wt',
+    'rd /s /q wt',
+  ])('denies `%s` over a linked worktree in every shell', (command) => {
+    for (const shell of ['bash', 'powershell', 'unknown'] as const) {
+      // `/s` and `/q` are flags of cmd's `rd`, which bash doesn't have.
+      expect(categorise(run(shell, '.', command))).toBe('link');
+    }
+  });
+
+  it('asks about each folder once, however many files a glob matches', () => {
+    const many = path.join(root, 'many');
+    fs.mkdirSync(many);
+    for (let i = 0; i < 200; i += 1) fs.writeFileSync(path.join(many, `${i}.log`), '');
+    const spy = vi.spyOn(fs, 'existsSync');
+    expect(run('bash', '.', 'rm -f many/*.log')).toBeNull();
+    const calls = spy.mock.calls.length;
+    spy.mockRestore();
+    expect(calls).toBeGreaterThan(0);
+    expect(calls).toBeLessThan(200);
+  });
+
+  it('gives up, allowing, on very long input', () => {
+    const padding = `# ${'x'.repeat(100_000)}\n`;
+    expect(run('bash', '.', `${padding}rm -rf wt`)).toBeNull();
+    expect(run('bash', '.', `# short\nrm -rf wt`)).not.toBeNull();
+  });
+
+  it('gives up, allowing, when the time limit passes', () => {
+    let now = 0;
+    const spy = vi.spyOn(Date, 'now').mockImplementation(() => (now += 10_000));
+    const reason = run('bash', '.', 'rm -rf wt');
+    spy.mockRestore();
+    expect(reason).toBeNull();
+  });
+
   it('says what was blocked, why, and what to do instead', () => {
+    const unlink = `node -e "require('fs').rmdirSync('<link>')"`;
+    for (const command of ['rm -rf wt', 'git worktree remove wt', 'rm -rf data'])
+      expect(run('bash', '.', command)).toContain(unlink);
     expect(run('bash', '.', 'rm -rf wt')).toMatch(
       /of wt, because .*Instead: .*worktree\.mjs remove/
     );
