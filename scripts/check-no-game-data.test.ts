@@ -49,6 +49,17 @@ describe('classify', () => {
     expect(blocked('src/utils/x.test.ts', UNIT_JSON)).toBe(false);
   });
 
+  it('lets the unit schema name the data keys, at its own path only', () => {
+    const schema = '{"definitions":{"unit":{"properties":{"modelGroups":{},"pointTiers":{}}}}}';
+    expect(blocked('src/data/unit.schema.json', schema)).toBe(false);
+    expect(blocked('src\\data\\unit.schema.json', schema)).toBe(false);
+    expect(blocked('src/data/other.schema.json', schema)).toBe(true);
+    expect(blocked('unit.schema.json', schema)).toBe(true);
+    expect(blocked('src/data/fallback/unit.schema.json', schema)).toBe(true);
+    expect(blocked('src/data/unit-copy.json', UNIT_JSON)).toBe(true);
+    expect(blocked('src/data/factions-v3/unit.schema.json', schema)).toBe(true);
+  });
+
   it('searches the text of JSON that does not parse', () => {
     expect(blocked('a.json', '// note\n{"modelGroups": [}')).toBe(true);
     expect(blocked('a.json', '// note\n{"name": }')).toBe(false);

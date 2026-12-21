@@ -17,7 +17,9 @@ Unit and detachment data for the army builder: what each file is for and the sha
 
 ## Shape of a unit
 
-Types live in `src/types/army.ts`. In `factions-v3`, each unit has:
+Types live in `src/types/army.ts`. `unit.schema.json` (JSON Schema draft-07, one faction file) is the same shape in a form any tool can check: it lists every field, which are required and their allowed values, and rejects unknown fields, including the ones only a unit in an army has. When the shape changes, update the type, the schema and the field list in `scripts/bsdata/schemaDrift.test.ts` together.
+
+In `factions-v3`, each unit has:
 
 - `modelGroups`: the distinct model types in the unit (e.g. Sergeant and Intercessor), keyed by group id, each with its own stats, `minQuantity` and `maxQuantity`.
 - `pointTiers`: priced squad configurations, each a `composition` (group id → count) plus `points`.
@@ -42,7 +44,7 @@ Each `ModelGroup` carries its default loadout and its choices. The parser keys o
 
 - `equippedWargear`: the default loadout as bare slugs (`storm-bolter`). `wargearNames` maps each id to its display name (`"storm-bolter": "Storm bolter"`). A weapon carried twice (Chimera hull and turret) appears once here; its slots are separate groups. `wargearNames` is omitted when nothing is equipped.
 - `wargearGroups`: one `WargearChoiceGroup` per BSData slot: `id` (unique within the model group), `name` (the BSData group name), `min` / `max` selections per model (`max: null` = no cap) and `defaultOptionIds`. Omitted when the model has no options.
-- `availableOptions[]` carry `name` (display name), `groupId` (into `wargearGroups`), `id`, `description` and `exclusiveWith`.
+- `availableOptions[]`: `name` is the display name, `groupId` points into `wargearGroups`.
 - **Group kinds** (read them from the data; there is no kind field):
   - *Pick-one*: two or more options, `max: 1`. Options are pairwise `exclusiveWith`.
   - *Pick-N*: `max > 1` (Boss Nob 2/2, Crisis Starscythe 2/2, Support Systems 1-4, Ravenwing Weapons 0-2). The group `max` governs and `exclusiveWith` is `[]`. An option may carry its own tighter `max` (Smash hammer `max: 1` in a 2/2 group). One item taken several times (Dakkajet's "Twin Supa-shootas (2-3)") is a one-option pick-N group.
@@ -72,7 +74,7 @@ Each chapter catalogue (Black Templars, Blood Angels, Dark Angels, Deathwatch, I
 - **Don't open a whole faction file to learn the shape.** `space-marines.json` is about 3.4 MB. Print one unit instead:
   `node -e "const u=require('./src/data/factions-v3/space-marines.json').find(x=>x.name==='Intercessor Squad');console.log(JSON.stringify(u,null,2))"`
 - **Unit ids** in `factions-v3` are plain kebab-case (`intercessor-squad`) and unique within a faction file; older data used faction prefixes (`sm-...`). Saved armies store each unit's `datasheetId` (since 6.19d); a stored id that no longer exists re-links by exact name when that is unique in the roster, else the unit becomes a "datasheet unavailable" stub with its choices kept.
-- **Never omit a list key:** `weapons`, `abilities` and `options` are required on every unit; an empty `[]` is valid.
+- **Never omit a required list key** (`weapons`, `abilities`, `options`); an empty `[]` is valid.
 - **File names** collapse every non-alphanumeric run to `-`: `t-au-empire.json`, `emperor-s-children.json`. The parser's `factionFileName` and the app's `getFactionDataSlug` must agree (`subFactions.test.ts` checks the files exist).
 - **Duplicate datasheets are real.** Space Wolves has two identical "Wolf Guard Headtakers" (`wolf-guard-headtakers`, `-2`). Both stay, so saved armies load by id; only the picker lists them once (`dedupeIdenticalDatasheets`).
 - **A required group can have no default** (`min >= 1`, `defaultOptionIds: []`), and a group with `min` above 1 can list fewer defaults than `min`. Both come from BSData; `src/utils/wargearSelection.ts` handles them.
