@@ -13,8 +13,17 @@ import { fileURLToPath } from 'node:url';
  */
 export function installHooks(root, env = process.env) {
   if (env.CI) return false;
+  // Inherited GIT_DIR and friends would make git answer about, and configure, another repository.
+  const gitEnv = Object.fromEntries(
+    Object.entries(process.env).filter(([key]) => !/^GIT_/i.test(key))
+  );
   const git = (args) =>
-    execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    execFileSync('git', args, {
+      cwd: root,
+      env: gitEnv,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
   try {
     // A copy of the project inside some other repository must not change that repo's config.
     const top = git(['rev-parse', '--show-toplevel']).trim();

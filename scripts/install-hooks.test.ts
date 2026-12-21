@@ -39,4 +39,18 @@ describe('installHooks', () => {
     expect(installHooks(dir, {})).toBe(true);
     expect(hooksPath()).toBe('.githooks');
   });
+
+  it('ignores an inherited GIT_DIR, which would pass the own-checkout test', () => {
+    execFileSync('git', ['init'], { cwd: dir, stdio: 'pipe' });
+    const copy = path.join(dir, 'copy');
+    fs.mkdirSync(copy);
+
+    process.env.GIT_DIR = path.join(dir, '.git');
+    try {
+      expect(installHooks(copy, {})).toBe(false);
+    } finally {
+      delete process.env.GIT_DIR;
+    }
+    expect(hooksPath()).toBe('');
+  });
 });
