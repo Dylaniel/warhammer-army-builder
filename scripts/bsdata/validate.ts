@@ -51,6 +51,12 @@ const checkUnit = (unit: Unit, where: string, errors: string[], wrapperNames?: S
       if (g.minQuantity > g.maxQuantity) {
         errors.push(where + 'modelGroup ' + g.id + ' min > max');
       }
+      // Serialising turns NaN and Infinity into null, which the schema reads as "no cap".
+      (Array.isArray(g.wargearGroups) ? g.wargearGroups : []).forEach((w) => {
+        if (typeof w.max === 'number' && !Number.isFinite(w.max)) {
+          errors.push(where + 'group ' + w.id + ' max is ' + String(w.max) + ', not null or a finite number');
+        }
+      });
       if (Array.isArray(g.availableOptions) && Array.isArray(g.equippedWargear)) {
         const groupIds = new Set<string>((g.wargearGroups || []).map((w) => w.id));
         if (groupIds.size !== (g.wargearGroups || []).length) errors.push(where + 'modelGroup ' + g.id + ' has duplicate wargear group ids');

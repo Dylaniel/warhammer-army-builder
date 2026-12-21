@@ -39,6 +39,20 @@ describe('validateUnit', () => {
     ]);
   });
 
+  it.each([NaN, Infinity, -Infinity])('reports a choice group max of %s', (max) => {
+    const unit = fixtureUnit();
+    unit.modelGroups!.trooper.wargearGroups![0].max = max;
+    expect(errorsOf(unit)).toEqual([
+      WHERE + `group gun max is ${max}, not null or a finite number`,
+    ]);
+  });
+
+  it('accepts a choice group with no cap', () => {
+    const unit = fixtureUnit();
+    unit.modelGroups!.trooper.wargearGroups![0].max = null;
+    expect(errorsOf(unit)).toEqual([]);
+  });
+
   it('reports the schema error when a unit is too broken for the other checks', () => {
     const unit = fixtureUnit();
     Object.assign(unit.pointTiers![0], { composition: null });
