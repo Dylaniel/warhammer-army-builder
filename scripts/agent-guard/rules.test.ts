@@ -1,0 +1,314 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { makeTree, removeTree } from './fixture';
+import { findHazard } from './paths.mjs';
+import { checkCommand, checkWrite } from './rules.mjs';
+
+type Expected = 'allow' | 'link' | 'data' | 'hooks' | 'fetch';
+type Shell = 'bash' | 'powershell' | 'unknown';
+type Row = [Expected, Shell, string, string];
+
+const windows = process.platform === 'win32';
+let root = '';
+
+beforeAll(() => {
+  root = makeTree();
+});
+afterAll(() => removeTree(root));
+
+/** `{root}` is the temp root with forward slashes, `{win}` the same with backslashes. */
+const fill = (command: string): string =>
+  command
+    .replaceAll('{root}', root.replaceAll('\\', '/'))
+    .replaceAll('{win}', root.replaceAll('/', '\\'));
+
+function categorise(reason: string | null): Expected {
+  if (reason === null) return 'allow';
+  if (reason.includes('go through the link')) return 'link';
+  if (reason.includes('private game data')) return 'data';
+  if (reason.includes('skipping the git hooks')) return 'hooks';
+  return 'fetch';
+}
+
+/** [expected, shell, folder under the temp root, command] */
+const BLOCKED: Row[] = [
+  // Recursive deletes through a link, bash.
+  ['link', 'bash', '.', 'rm -rf wt'],
+  ['link', 'bash', '.', 'rm -r ./wt'],
+  ['link', 'bash', '.', 'rm --recursive --force deep'],
+  ['link', 'bash', '.', 'rm -fR link/'],
+  ['link', 'bash', '.', 'rm -rf link/*'],
+  ['link', 'bash', '.', 'rm -rf "with space/link/"'],
+  ['link', 'bash', '.', "rm -rf 'with space'"],
+  ['link', 'bash', '.', 'rm -rf with\\ space'],
+  ['link', 'bash', '.', 'cd wt && rm -rf node_modules/'],
+  ['link', 'bash', '.', 'rm -rf wt/*'],
+  ['link', 'bash', '.', 'rm -rf w?'],
+  ['link', 'bash', '.', 'D=wt; rm -rf "$D"'],
+  ['link', 'bash', '.', 'export BASE={root}; rm -rf ${BASE}/wt'],
+  ['link', 'bash', '.', 'sudo rm -rf wt'],
+  ['link', 'bash', '.', 'env X=1 time rm -rf wt'],
+  ['link', 'bash', '.', 'ls | xargs -0 rm -rf wt'],
+  ['link', 'bash', '.', '(cd deep && rm -rf a)'],
+  ['link', 'bash', 'plain', 'echo done && rm -rf "{root}/wt"'],
+  ['link', 'bash', '.', 'if true; then rm -rf wt; fi'],
+  ['link', 'bash', '.', 'out=$(rm -rf wt)'],
+  ['link', 'bash', '.', 'echo "$(rm -rf wt)"'],
+  ['link', 'bash', '.', 'ls\nrm -rf wt'],
+  ['link', 'bash', '.', 'rm -rf \\\n  wt'],
+  ['link', 'bash', '.', 'cat <<EOF\ntext\nEOF\nrm -rf wt'],
+  ['link', 'bash', '.', 'bash -c "rm -rf wt"'],
+  ['link', 'bash', '.', 'git worktree remove --force wt'],
+  ['link', 'bash', 'main', 'git -C {root}/main worktree remove -f ../wt'],
+  ['link', 'bash', '.', 'cmd //c "rmdir /s /q wt"'],
+  ['link', 'bash', '.', 'cmd //c rmdir //s //q wt'],
+  ['link', 'bash', 'main', 'cmd /c "rd /s /q ..\\\\wt"'],
+  // PowerShell.
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Force wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Path .\\wt -Recurse'],
+  ['link', 'powershell', '.', 'ri -r -fo link'],
+  ['link', 'powershell', '.', 'rmdir wt -Recurse'],
+  ['link', 'powershell', '.', "del -Recurse -Force 'with space'"],
+  ['link', 'powershell', '.', 'erase wt -rec'],
+  ['link', 'powershell', '.', 'rd .\\deep -Recurse -ErrorAction SilentlyContinue'],
+  ['link', 'powershell', 'plain', '$d = "{win}\\wt"; Remove-Item -LiteralPath $d -Recurse -Force'],
+  ['link', 'powershell', '.', 'Set-Location wt; rm -r node_modules'],
+  ['link', 'powershell', '.', 'Remove-Item plain, wt -Recurse'],
+  ['link', 'powershell', '.', 'if (Test-Path wt) { Remove-Item wt -Recurse -Force }'],
+  ['link', 'powershell', '.', '& cmd /c "rd /s /q wt"'],
+  ['link', 'bash', '.', 'powershell -NoProfile -Command "Remove-Item -Recurse wt"'],
+  // cmd syntax, from an adapter that doesn't know the shell.
+  ['link', 'unknown', '.', 'rd /s /q wt'],
+  ['link', 'unknown', '.', 'rmdir /S/Q {win}\\wt'],
+  ['link', 'unknown', '.', 'cmd /c "cd /d wt && rd /s /q src"'],
+  ['link', 'unknown', '.', 'Remove-Item -Recurse -Force {win}\\wt'],
+  // With an unknown shell `-r` may be PowerShell's -Recurse, which follows a junction.
+  ['link', 'unknown', '.', 'rm -r link'],
+  // Protected data.
+  ['data', 'bash', '.', 'rm -rf data/10th'],
+  ['data', 'bash', '.', 'rm -rf data'],
+  ['data', 'bash', 'wt', 'rm -rf ../data/10th/factions-v3'],
+  ['data', 'bash', '.', 'rm data/11th/sources/index.md'],
+  ['data', 'bash', 'data', 'rm -f 10th/raw-data/*.gst'],
+  ['data', 'bash', 'main', 'rm -rf src/data/factions-v3'],
+  ['data', 'bash', 'wt', 'rm -rf raw-data'],
+  ['data', 'bash', 'main', 'rm src/data/chapterOverlays.json'],
+  ['data', 'bash', 'data', "echo '[]' > 10th/factions-v3/space-marines.json"],
+  ['data', 'bash', 'main', 'echo x >> src/data/chapterOverlays.json'],
+  ['data', 'bash', 'main', 'ls | tee raw-data/list.txt'],
+  ['data', 'bash', 'main', "sed -i 's/a/b/' src/data/factions-v3/space-marines.json"],
+  ['data', 'bash', 'wt', 'sed -i.bak -e s/a/b/ src/data/factions-v3/space-marines.json'],
+  ['data', 'bash', '.', 'cp plain/sub/file.txt data/10th/factions-v3/'],
+  ['data', 'bash', 'data', 'mv DATA.json 10th/chapterOverlays.json'],
+  ['data', 'bash', 'main', 'cp ../plain/chapterOverlays.json src/data/'],
+  ['data', 'bash', '.', 'cp -t data/11th/sources plain/sub/file.txt'],
+  ['data', 'bash', 'data', 'ls nothing 2> 11th/sources/errors.txt'],
+  [
+    'data',
+    'powershell',
+    'main',
+    "Set-Content -Path .\\src\\data\\factions-v3\\space-marines.json -Value '[]'",
+  ],
+  ['data', 'powershell', '.', "'x' | Out-File -Encoding utf8 data\\11th\\sources\\index.md"],
+  ['data', 'powershell', 'main', "Add-Content raw-data/game.gst 'y'"],
+  ['data', 'powershell', '.', 'Copy-Item plain\\sub\\file.txt -Destination data\\10th\\raw-data'],
+  ['data', 'powershell', '.', 'Move-Item plain\\sub\\file.txt data\\10th\\factions-v3\\a.json'],
+  ['data', 'powershell', '.', 'Remove-Item -Recurse -Force data'],
+  ['data', 'unknown', 'main', 'echo [] > src\\data\\factions-v3\\space-marines.json'],
+  // Hooks.
+  ['hooks', 'bash', 'wt', 'git commit --no-verify -m x'],
+  ['hooks', 'bash', 'wt', 'git commit -n -m x'],
+  ['hooks', 'bash', 'wt', 'git commit -qnm "message"'],
+  ['hooks', 'bash', 'wt', 'git commit -m "message" -n'],
+  ['hooks', 'bash', '.', 'git -C wt push --no-verify origin task-1'],
+  ['hooks', 'bash', 'wt', 'git -c core.editor=true merge --no-verify task-1'],
+  ['hooks', 'bash', 'wt', 'git add a && git commit -am "x" --no-verify'],
+  ['hooks', 'bash', 'wt', 'GIT_EDITOR=true git commit --amend --no-veri'],
+  ['hooks', 'powershell', 'wt', '& "C:\\Program Files\\Git\\cmd\\git.exe" commit --no-verify -m x'],
+  ['hooks', 'unknown', 'wt', 'cd wt; git push --no-verify'],
+  // Live fetch.
+  ['fetch', 'bash', 'wt', 'node scripts/fetch-data.js --force-live-fetch'],
+  ['fetch', 'powershell', 'wt', 'node .\\scripts\\fetch-data.js --force-live-fetch'],
+  ['fetch', 'bash', 'wt', 'cd scripts && ./fetch-data.js --force-live-fetch'],
+];
+
+const ALLOWED: Row[] = [
+  // Removing only a link, and deletes that reach no link.
+  ['allow', 'bash', '.', 'rm -rf plain'],
+  ['allow', 'bash', '.', 'rm -rf inner'],
+  ['allow', 'bash', '.', 'rm -rf link'],
+  ['allow', 'bash', '.', 'rm link'],
+  ['allow', 'bash', '.', 'rm -rf plain/* nothing-here'],
+  ['allow', 'bash', 'wt', 'rm -f raw-data'],
+  ['allow', 'bash', 'main', 'rm -rf node_modules .next'],
+  ['allow', 'bash', '.', 'cmd //c rmdir link'],
+  ['allow', 'bash', 'main', 'cmd //c "rmdir ..\\\\wt\\\\node_modules"'],
+  ['allow', 'bash', 'main', 'cmd //c "rmdir ..\\\\wt\\\\raw-data"'],
+  ['allow', 'powershell', 'wt', 'cmd /c rmdir node_modules'],
+  ['allow', 'powershell', '.', 'Remove-Item -Force plain\\sub\\file.txt'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force plain'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse:$false link'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force $env:TEMP\\wt'],
+  ['allow', 'bash', '.', 'rm -rf "$UNSET/wt"'],
+  ['allow', 'bash', '.', 'rm -rf "$(mktemp -d)"'],
+  ['allow', 'bash', '.', 'cd "$SOMEWHERE" && rm -rf wt'],
+  ['allow', 'unknown', '.', 'rm -rf link'],
+  // Worktree commands the skills use.
+  ['allow', 'bash', 'main', 'git worktree remove ../wt'],
+  ['allow', 'bash', '.', 'git worktree remove --force plain'],
+  ['allow', 'bash', 'main', 'git worktree add ../openforge-wt2 -b task-1-x main'],
+  ['allow', 'bash', 'main', 'cmd //c "mklink /J ..\\\\wt2\\\\node_modules node_modules"'],
+  [
+    'allow',
+    'bash',
+    'main',
+    'node .claude/skills/orchestrator-worktree/scripts/worktree.mjs remove ../wt',
+  ],
+  // Text that only mentions a blocked command.
+  ['allow', 'bash', '.', 'echo rm -rf wt'],
+  ['allow', 'bash', '.', 'echo "rm -rf wt; git commit --no-verify"'],
+  ['allow', 'bash', '.', "echo 'a > data/11th/sources/index.md'"],
+  ['allow', 'bash', 'main', 'grep -n "rm -rf wt\\|--no-verify" README.md'],
+  ['allow', 'bash', 'wt', 'git commit -m "never rm -rf wt or use --no-verify"'],
+  [
+    'allow',
+    'bash',
+    'wt',
+    "git commit -m \"$(cat <<'EOF'\nDon't; rm -rf ../wt\ngit commit --no-verify\nEOF\n)\"",
+  ],
+  [
+    'allow',
+    'bash',
+    '.',
+    "cat > plain/notes.md <<'EOF'\nrm -rf wt\necho > data/11th/sources/index.md\nEOF",
+  ],
+  ['allow', 'bash', '.', 'cat <<-END\n\trm -rf wt\n\tEND\nls'],
+  ['allow', 'powershell', 'wt', "git commit -m @'\nit's; rm -rf ../wt\ngit commit --no-verify\n'@"],
+  ['allow', 'unknown', 'wt', "git commit -m @'\nit's; rm -rf ../wt\n'@"],
+  ['allow', 'powershell', '.', "Write-Output 'Remove-Item -Recurse wt'"],
+  ['allow', 'powershell', '.', '<# Remove-Item -Recurse wt #> Get-ChildItem'],
+  ['allow', 'bash', '.', 'gh pr create --body "rm -rf wt"'],
+  ['allow', 'bash', '.', 'node -e \'console.log("; rm -rf wt")\''],
+  ['allow', 'bash', '.', 'ls # ; rm -rf wt'],
+  ['allow', 'bash', '.', 'command -v rm -rf wt'],
+  // Reading protected data, and the commands that write it legitimately.
+  ['allow', 'bash', 'data', 'cat 10th/factions-v3/space-marines.json'],
+  ['allow', 'bash', 'main', 'grep -c name src/data/factions-v3/*.json > /dev/null 2>&1'],
+  ['allow', 'bash', 'main', 'cp src/data/factions-v3/space-marines.json ../plain/'],
+  ['allow', 'bash', 'main', 'sed -n 1,5p src/data/factions-v3/space-marines.json'],
+  ['allow', 'bash', 'data', 'ls 11th/sources && git -C . checkout -- 10th/factions-v3'],
+  [
+    'allow',
+    'powershell',
+    'data',
+    'Get-Content 10th\\chapterOverlays.json | Out-File ..\\plain\\copy.json',
+  ],
+  ['allow', 'bash', 'main', 'npm run parse:bsdata'],
+  ['allow', 'bash', 'main', 'npm run link:data'],
+  ['allow', 'bash', 'main', 'node scripts/link-data.mjs --unlink'],
+  ['allow', 'bash', '.', 'echo x > other/raw-data/notes.txt'],
+  ['allow', 'bash', '.', 'rm -rf nogit'],
+  ['allow', 'bash', 'data', 'echo note >> 10th/DATA-NOTES.md'],
+  // Git flags that only look like the blocked ones.
+  ['allow', 'bash', 'wt', 'git push -n origin task-1'],
+  ['allow', 'bash', 'wt', 'git merge -n task-1'],
+  ['allow', 'bash', 'wt', 'git log -n 5'],
+  ['allow', 'bash', 'wt', 'git commit -m "-n"'],
+  ['allow', 'bash', 'wt', 'git commit -mnew-thing'],
+  ['allow', 'bash', 'wt', 'git commit -m --no-verify'],
+  ['allow', 'bash', 'wt', 'git commit -uno -m x'],
+  ['allow', 'bash', 'wt', 'git merge --no-verify-signatures task-1'],
+  // Fetch script without the flag.
+  ['allow', 'bash', 'wt', 'node scripts/fetch-data.js'],
+  ['allow', 'bash', 'wt', 'grep -- --force-live-fetch scripts/fetch-data.js'],
+  ['allow', 'bash', 'wt', 'node -e "1" --force-live-fetch'],
+];
+
+const run = (shell: Shell, folder: string, command: string): string | null =>
+  checkCommand(fill(command), { shell, cwd: path.join(root, folder) });
+
+describe('checkCommand', () => {
+  it.each([...BLOCKED, ...ALLOWED])('%s (%s, in %s): %s', (expected, shell, folder, command) => {
+    expect(categorise(run(shell, folder, command))).toBe(expected);
+  });
+
+  it('uses real links', () => {
+    expect(fs.lstatSync(path.join(root, 'wt', 'node_modules')).isSymbolicLink()).toBe(true);
+  });
+
+  it('says what was blocked, why, and what to do instead', () => {
+    expect(run('bash', '.', 'rm -rf wt')).toMatch(
+      /of wt, because .*Instead: .*worktree\.mjs remove/
+    );
+    expect(run('bash', 'data', 'rm 11th/sources/index.md')).toMatch(/because .*parse:bsdata/);
+    expect(run('bash', 'wt', 'git commit -n')).toMatch(/because .*Instead: .*ask the owner/);
+  });
+
+  it('allows a relative path when the folder is unknown', () => {
+    expect(checkCommand('rm -rf wt', { shell: 'bash', cwd: null })).toBeNull();
+  });
+
+  it.runIf(windows)('reads Git Bash paths and ignores case on Windows', () => {
+    const msys = root.replace(/^([A-Za-z]):/, (_, d: string) => `/${d.toLowerCase()}`);
+    const posix = msys.replaceAll('\\', '/');
+    expect(categorise(run('bash', 'plain', `rm -rf ${posix}/wt`))).toBe('link');
+    expect(categorise(run('bash', 'data', 'rm 11TH/Sources/index.md'))).toBe('data');
+    expect(
+      categorise(run('powershell', 'MAIN', 'Set-Content SRC\\DATA\\ChapterOverlays.JSON x'))
+    ).toBe('data');
+  });
+});
+
+describe('checkWrite', () => {
+  const write = (folder: string, file: string): Expected =>
+    categorise(checkWrite(fill(file), { cwd: path.join(root, folder) }));
+
+  it.each([
+    ['.', '{root}/data/10th/factions-v3/space-marines.json'],
+    ['.', '{win}\\data\\10th\\factions-v3\\new-file.json'],
+    ['data', '10th/chapterOverlays.json'],
+    ['data', '11th/sources/new/page.md'],
+    ['data', '10th/raw-data/game.gst'],
+    ['wt', 'src/data/factions-v3/space-marines.json'],
+    ['wt', 'src/data/chapterOverlays.json'],
+    ['main', 'raw-data/game.gst'],
+    ['.', '{root}/link/../data/11th/sources/index.md'],
+  ])('denies a write in %s to %s', (folder, file) => {
+    expect(write(folder, file)).toBe('data');
+  });
+
+  it.each([
+    ['wt', 'src/data/units.json'],
+    ['wt', 'scripts/parse-bsdata.ts'],
+    ['data', '10th/DATA-NOTES.md'],
+    ['data', '11th/README.md'],
+    ['.', 'other/raw-data/notes.txt'],
+    ['.', 'nogit/10th/factions-v3/a.json'],
+    ['.', 'plain/chapterOverlays.json'],
+  ])('allows a write in %s to %s', (folder, file) => {
+    expect(write(folder, file)).toBe('allow');
+  });
+});
+
+describe('findHazard', () => {
+  it('finds a link a few folders down', () => {
+    const found = findHazard(path.join(root, 'deep'), { left: 100 });
+    expect(found).toEqual({ link: path.join(root, 'deep', 'a', 'b', 'link') });
+  });
+
+  it('gives up, allowing, when the entry budget is spent', () => {
+    expect(findHazard(path.join(root, 'deep'), { left: 1 })).toBeNull();
+  });
+
+  it('does not look below the depth limit or inside node_modules', () => {
+    const far = path.join(root, 'far', ...'abcdefghij'.split(''));
+    const hidden = path.join(root, 'far', 'node_modules');
+    for (const folder of [far, hidden]) {
+      fs.mkdirSync(folder, { recursive: true });
+      fs.symlinkSync(path.join(root, 'target'), path.join(folder, 'link'), 'junction');
+    }
+    expect(findHazard(path.join(root, 'far'), { left: 1000 })).toBeNull();
+  });
+});

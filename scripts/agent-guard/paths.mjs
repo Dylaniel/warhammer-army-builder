@@ -1,0 +1,200 @@
+// The filesystem side of the guard: resolving the paths a command names, finding protected data,
+// and looking for links under a folder. Read-only.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const WINDOWS = process.platform === 'win32';
+
+/** The private data repo, recognised by layout: `10th/`, `11th/sources/` and a git checkout. */
+const DATA_REPO = [
+  '10th/factions-v3',
+  '10th/chapterOverlays.json',
+  '10th/raw-data',
+  '11th/sources',
+];
+/** A checkout of this app. chapterOverlays.json is a hard link, so it is matched by path. */
+const APP_REPO = ['src/data/factions-v3', 'src/data/chapterOverlays.json', 'raw-data'];
+
+const SKIP_DIRS = new Set(['node_modules', '.git', '.next']);
+const MAX_DEPTH = 8;
+export const MAX_ENTRIES = 20000;
+const MAX_MATCHES = 500;
+
+/** For comparing: forward slashes, no trailing slash, and no case on Windows. */
+function key(file) {
+  const unified = file.replace(/\\/g, '/').replace(/(?<=.)\/$/, '');
+  return WINDOWS ? unified.toLowerCase() : unified;
+}
+
+function isInside(child, parent) {
+  const a = key(child);
+  const b = key(parent);
+  return a === b || a.startsWith(b.endsWith('/') ? b : `${b}/`);
+}
+
+export function lstat(file) {
+  try {
+    return fs.lstatSync(file);
+  } catch {
+    return null;
+  }
+}
+
+export function isDirectory(file) {
+  try {
+    return fs.statSync(file).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The absolute path a command means, or null when it is relative and the folder isn't known.
+ * Takes either slash, Git Bash's `/c/...` and `/tmp`, `~`, and `file:` URLs.
+ * @param {string} file
+ * @param {string | null} cwd
+ */
+export function absolute(file, cwd) {
+  if (!file) return null;
+  let name = file;
+  if (name.startsWith('file://')) name = fileURLToPath(name);
+  name = name.replace(/\\/g, '/').replace(/^\/\/\?\//, '');
+  if (name === '~' || name.startsWith('~/')) name = os.homedir() + name.slice(1);
+  if (WINDOWS) {
+    name = name.replace(/^\/([a-z])(\/|$)/i, '$1:/');
+    name = name.replace(/^\/tmp(?=\/|$)/, () => os.tmpdir());
+  }
+  if (path.isAbsolute(name)) return path.resolve(name);
+  return cwd ? path.resolve(cwd, name) : null;
+}
+
+/** `file` with every link resolved, including when its last parts don't exist. */
+export function realOf(file) {
+  try {
+    return fs.realpathSync.native(file);
+  } catch {
+    const parent = path.dirname(file);
+    return parent === file ? file : path.join(realOf(parent), path.basename(file));
+  }
+}
+
+function ancestors(file) {
+  const all = [file];
+  while (path.dirname(all[all.length - 1]) !== all[all.length - 1])
+    all.push(path.dirname(all[all.length - 1]));
+  return all;
+}
+
+/** The protected paths of the repository rooted at `dir`; empty if it is neither repository. */
+function protectedIn(dir) {
+  const has = (name) => fs.existsSync(path.join(dir, name));
+  if (has('10th') && has('11th/sources') && has('.git')) return DATA_REPO;
+  if (has('scripts/parse-bsdata.ts') && has('src/data')) return APP_REPO;
+  return [];
+}
+
+/** Whether `file`, as written or with its links resolved, is protected data. */
+export function isProtected(file) {
+  return [file, realOf(file)].some((candidate) =>
+    ancestors(candidate).some((dir) =>
+      protectedIn(dir).some((name) => isInside(candidate, path.join(dir, name)))
+    )
+  );
+}
+
+/** A protected path that exists below the folder `dir`, or null. */
+export function protectedBelow(dir) {
+  for (const candidate of [dir, realOf(dir)]) {
+    for (const root of ancestors(candidate)) {
+      for (const name of protectedIn(root)) {
+        const file = path.join(root, name);
+        if (isInside(file, candidate) && lstat(file)) return file;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Looks, shallowest first, for what a recursive delete of `dir` must not reach: a link to a
+ * directory outside `dir`, or a repository holding protected data. Does not follow links or enter
+ * node_modules, .git or .next, and gives up (null) after MAX_ENTRIES entries.
+ * @param {string} dir A real directory.
+ * @param {{ left: number }} budget Entries still to read, shared by the targets of one command.
+ * @returns {{ link: string } | { data: string } | null}
+ */
+export function findHazard(dir, budget) {
+  const root = realOf(dir);
+  const queue = [{ dir, depth: 0 }];
+  let data = null;
+  for (let i = 0; i < queue.length && budget.left > 0; i += 1) {
+    const { dir: current, depth } = queue[i];
+    let entries;
+    try {
+      entries = fs.readdirSync(current, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    budget.left -= entries.length;
+    const names = new Set(entries.map((e) => e.name));
+    if (names.has('10th') || names.has('scripts')) data ??= protectedBelow(current);
+    for (const entry of entries) {
+      const full = path.join(current, entry.name);
+      if (entry.isSymbolicLink()) {
+        if (isDirectory(full) && !isInside(realOf(full), root)) return { link: full };
+      } else if (entry.isDirectory() && depth < MAX_DEPTH && !SKIP_DIRS.has(entry.name)) {
+        queue.push({ dir: full, depth: depth + 1 });
+      }
+    }
+  }
+  return data ? { data } : null;
+}
+
+export const isSkipped = (file) => SKIP_DIRS.has(path.basename(file));
+
+export const hasGlob = (text) => /[*?[]/.test(text);
+
+function segmentPattern(segment) {
+  const source = segment
+    .replace(/[.+^${}()|\\]/g, '\\$&')
+    .replace(/\*/g, '.*')
+    .replace(/\?/g, '.');
+  try {
+    return new RegExp(`^${source}$`, WINDOWS ? 'i' : '');
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Splits an absolute path with wildcards into the literal folder before the first one and the
+ * existing paths it matches (at most MAX_MATCHES).
+ * @param {string} file
+ */
+export function expand(file) {
+  const parts = file.split(path.sep);
+  const first = parts.findIndex(hasGlob);
+  const base = parts.slice(0, first).join(path.sep) + path.sep;
+  let matches = [path.resolve(base)];
+  for (const segment of parts.slice(first)) {
+    const pattern = segmentPattern(segment);
+    const next = [];
+    for (const dir of matches) {
+      if (!hasGlob(segment)) {
+        if (lstat(path.join(dir, segment))) next.push(path.join(dir, segment));
+        continue;
+      }
+      let names = [];
+      try {
+        names = fs.readdirSync(dir);
+      } catch {
+        // Not a folder: nothing under it can match.
+      }
+      for (const name of names) if (pattern?.test(name)) next.push(path.join(dir, name));
+    }
+    matches = next.slice(0, MAX_MATCHES);
+  }
+  return { base: path.resolve(base), matches };
+}

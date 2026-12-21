@@ -1,0 +1,66 @@
+// Temp folders with real junctions (plain symlinks on Linux) for the guard's tests. Every link
+// points inside the temp root, so removing the root can't reach anything else.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+/**
+ * root/main  an app checkout with a real node_modules and the data linked in
+ * root/wt    a worktree of it, whose node_modules is a junction into main
+ * root/data  the private data repo
+ * root/...   folders with and without links
+ */
+export function makeTree(): string {
+  const root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'openforge-guard-')));
+  const at = (name: string): string => path.join(root, name);
+  const dir = (name: string): void => {
+    fs.mkdirSync(at(name), { recursive: true });
+  };
+  const file = (name: string): void => {
+    dir(path.dirname(name));
+    fs.writeFileSync(at(name), '{}');
+  };
+  const link = (target: string, name: string): void => {
+    dir(path.dirname(name));
+    fs.symlinkSync(at(target), at(name), 'junction');
+  };
+
+  file('data/10th/factions-v3/space-marines.json');
+  file('data/10th/chapterOverlays.json');
+  file('data/10th/raw-data/game.gst');
+  file('data/10th/DATA-NOTES.md');
+  file('data/11th/sources/index.md');
+  dir('data/.git');
+
+  for (const app of ['main', 'wt']) {
+    file(`${app}/scripts/parse-bsdata.ts`);
+    file(`${app}/src/data/units.json`);
+    file(`${app}/README.md`);
+    fs.linkSync(at('data/10th/chapterOverlays.json'), at(`${app}/src/data/chapterOverlays.json`));
+    link('data/10th/factions-v3', `${app}/src/data/factions-v3`);
+    link('data/10th/raw-data', `${app}/raw-data`);
+  }
+  dir('main/.git');
+  file('wt/.git');
+  file('main/node_modules/pkg/index.js');
+  link('main/node_modules', 'wt/node_modules');
+
+  file('target/keep.txt');
+  link('target', 'link');
+  link('target', 'with space/link');
+  link('target', 'deep/a/b/link');
+  file('plain/sub/file.txt');
+  file('plain/chapterOverlays.json');
+  // A link that stays inside the folder being deleted takes nothing else with it.
+  file('inner/real/file.txt');
+  link('inner/real', 'inner/alias');
+  // The same names without the layout are not protected.
+  file('other/raw-data/notes.txt');
+  file('nogit/10th/factions-v3/a.json');
+  dir('nogit/11th/sources');
+  return root;
+}
+
+export function removeTree(root: string): void {
+  fs.rmSync(root, { recursive: true, force: true });
+}
