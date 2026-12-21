@@ -1,15 +1,17 @@
 /**
- * Keeps `src/data/unit.schema.json` in step with `src/types/army.ts`. Each record below must name
- * every field of its type and no other, or type-check fails; the tests then compare the records
- * with the schema's property names. 'army' marks fields only a unit in an army has.
+ * Keeps `src/data/unit.schema.json` in step with `src/types/army.ts`. Each record below names every
+ * field of one object shape and whether it is required; type-check fails when a record and its type
+ * differ, and the tests compare the records with the schema. A shape or union branch added on
+ * either side needs a record here. 'army' marks fields only a unit in an army has.
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import type {
   DetachmentBonus,
+  LimitCount,
   LimitModifier,
-  LimitTest,
+  LimitWhen,
   ModelGroup,
   Profile,
   Unit,
@@ -22,21 +24,48 @@ import type {
 } from '../../src/types/army';
 import { SCHEMA_FILE } from './schema';
 
-type Fields<T> = Record<keyof T, 'stored' | 'army'>;
+/** Every key of every member of a union (`keyof` alone gives only the shared ones). */
+type AllKeys<T> = T extends unknown ? keyof T : never;
+/** 'required' only for a key that every member of T has and requires. */
+type Presence<T, K> = K extends keyof T
+  ? Record<never, never> extends Pick<T, K>
+    ? 'optional' | 'army'
+    : 'required'
+  : 'optional' | 'army';
+type Fields<T> = { [K in AllKeys<T>]: Presence<T, K> };
+
+type Ability = Unit['abilities'][number];
+type AbilityObject = Extract<Ability, object>;
+type PointsTier = NonNullable<Unit['pointsTiers']>[number];
+type ModelsCount = Extract<LimitCount, { kind: 'models' }>;
+type OptionCount = Extract<LimitCount, { kind: 'option' }>;
+type GroupCount = Extract<LimitCount, { kind: 'group' }>;
+type TestWhen = Extract<LimitWhen, { count: unknown }>;
+type AllWhen = Extract<LimitWhen, { all: unknown }>;
+type AnyWhen = Extract<LimitWhen, { any: unknown }>;
+
+/** Fails type-check when a union gains a member that none of the types above picks up. */
+const noUnlistedMember: [
+  Exclude<Ability, string | AbilityObject>,
+  Exclude<LimitCount, ModelsCount | OptionCount | GroupCount>,
+  Exclude<LimitWhen, TestWhen | AllWhen | AnyWhen>,
+] extends [never, never, never]
+  ? true
+  : false = true;
 
 const unit: Fields<Unit> = {
-  id: 'stored',
-  name: 'stored',
-  faction: 'stored',
-  role: 'stored',
-  basePoints: 'stored',
-  pointsTiers: 'stored',
-  stats: 'stored',
-  profiles: 'stored',
-  options: 'stored',
-  weapons: 'stored',
-  abilities: 'stored',
-  detachmentBonuses: 'stored',
+  id: 'required',
+  name: 'required',
+  faction: 'required',
+  role: 'required',
+  basePoints: 'required',
+  pointsTiers: 'optional',
+  stats: 'required',
+  profiles: 'optional',
+  options: 'required',
+  weapons: 'required',
+  abilities: 'required',
+  detachmentBonuses: 'optional',
   selectedOptions: 'army',
   totalPoints: 'army',
   quantity: 'army',
@@ -46,115 +75,215 @@ const unit: Fields<Unit> = {
   datasheetId: 'army',
   roster: 'army',
   missingDatasheet: 'army',
-  modelGroups: 'stored',
-  pointTiers: 'stored',
+  modelGroups: 'optional',
+  pointTiers: 'optional',
 };
 const modelGroup: Fields<ModelGroup> = {
-  id: 'stored',
-  name: 'stored',
-  category: 'stored',
-  stats: 'stored',
-  minQuantity: 'stored',
-  maxQuantity: 'stored',
-  availableOptions: 'stored',
-  equippedWargear: 'stored',
-  wargearGroups: 'stored',
-  wargearNames: 'stored',
-  limitModifiers: 'stored',
-  typeId: 'stored',
-  typeName: 'stored',
+  id: 'required',
+  name: 'required',
+  category: 'required',
+  stats: 'required',
+  minQuantity: 'required',
+  maxQuantity: 'required',
+  availableOptions: 'required',
+  equippedWargear: 'required',
+  wargearGroups: 'optional',
+  wargearNames: 'optional',
+  limitModifiers: 'optional',
+  typeId: 'optional',
+  typeName: 'optional',
 };
 const wargearOption: Fields<WargearOption> = {
-  id: 'stored',
-  description: 'stored',
-  exclusiveWith: 'stored',
-  name: 'stored',
-  groupId: 'stored',
-  max: 'stored',
-  unitMax: 'stored',
-  limitModifiers: 'stored',
+  id: 'required',
+  description: 'required',
+  exclusiveWith: 'optional',
+  name: 'optional',
+  groupId: 'optional',
+  max: 'optional',
+  unitMax: 'optional',
+  limitModifiers: 'optional',
 };
 const choiceGroup: Fields<WargearChoiceGroup> = {
-  id: 'stored',
-  name: 'stored',
-  min: 'stored',
-  max: 'stored',
-  defaultOptionIds: 'stored',
-  replaces: 'stored',
-  perModels: 'stored',
-  limitModifiers: 'stored',
+  id: 'required',
+  name: 'required',
+  min: 'required',
+  max: 'required',
+  defaultOptionIds: 'required',
+  replaces: 'optional',
+  perModels: 'optional',
+  limitModifiers: 'optional',
 };
-const pointTier: Fields<UnitPointTier> = { composition: 'stored', points: 'stored' };
+const pointTier: Fields<UnitPointTier> = {
+  composition: 'required',
+  points: 'required',
+};
 const limitModifier: Fields<LimitModifier> = {
-  field: 'stored',
-  op: 'stored',
-  value: 'stored',
-  when: 'stored',
-  perCount: 'stored',
+  field: 'required',
+  op: 'required',
+  value: 'required',
+  when: 'optional',
+  perCount: 'optional',
 };
-const limitTest: Fields<LimitTest> = { count: 'stored', op: 'stored', value: 'stored' };
+const limitTest: Fields<TestWhen> = {
+  count: 'required',
+  op: 'required',
+  value: 'required',
+};
 const weapon: Fields<Weapon> = {
-  id: 'stored',
-  name: 'stored',
-  type: 'stored',
-  range: 'stored',
-  attacks: 'stored',
-  ballisticSkill: 'stored',
-  weaponSkill: 'stored',
-  strength: 'stored',
-  armourPenetration: 'stored',
-  damage: 'stored',
-  abilities: 'stored',
-  detachmentBonuses: 'stored',
+  id: 'required',
+  name: 'required',
+  type: 'required',
+  range: 'required',
+  attacks: 'required',
+  ballisticSkill: 'optional',
+  weaponSkill: 'optional',
+  strength: 'required',
+  armourPenetration: 'required',
+  damage: 'required',
+  abilities: 'required',
+  detachmentBonuses: 'optional',
 };
 const stats: Fields<UnitStats> = {
-  movement: 'stored',
-  toughness: 'stored',
-  save: 'stored',
-  wounds: 'stored',
-  leadership: 'stored',
-  objectiveControl: 'stored',
+  movement: 'required',
+  toughness: 'required',
+  save: 'required',
+  wounds: 'required',
+  leadership: 'required',
+  objectiveControl: 'required',
 };
-const unitOption: Fields<UnitOption> = { id: 'stored', name: 'stored', points: 'stored' };
+const unitOption: Fields<UnitOption> = {
+  id: 'required',
+  name: 'required',
+  points: 'required',
+};
 const profile: Fields<Profile> = {
-  name: 'stored',
-  stats: 'stored',
-  minQuantity: 'stored',
-  maxQuantity: 'stored',
-  equippedWeapons: 'stored',
+  name: 'required',
+  stats: 'required',
+  minQuantity: 'required',
+  maxQuantity: 'required',
+  equippedWeapons: 'optional',
 };
 const detachmentBonus: Fields<DetachmentBonus> = {
-  validationKeys: 'stored',
-  name: 'stored',
-  description: 'stored',
-  phase: 'stored',
+  validationKeys: 'required',
+  name: 'required',
+  description: 'required',
+  phase: 'required',
+};
+const ability: Fields<AbilityObject> = {
+  name: 'required',
+  description: 'required',
+  phase: 'optional',
+};
+const pointsTier: Fields<PointsTier> = {
+  models: 'required',
+  points: 'required',
+};
+const modelsCount: Fields<ModelsCount> = {
+  kind: 'required',
+  modelGroupIds: 'optional',
+};
+const optionCount: Fields<OptionCount> = {
+  kind: 'required',
+  refs: 'required',
+};
+const groupCount: Fields<GroupCount> = {
+  kind: 'required',
+  refs: 'required',
+};
+const optionRef: Fields<OptionCount['refs'][number]> = {
+  modelGroupId: 'required',
+  optionId: 'required',
+};
+const groupRef: Fields<GroupCount['refs'][number]> = {
+  modelGroupId: 'required',
+  groupId: 'required',
+};
+const allWhen: Fields<AllWhen> = {
+  all: 'required',
+};
+const anyWhen: Fields<AnyWhen> = {
+  any: 'required',
 };
 
-const schema = JSON.parse(fs.readFileSync(SCHEMA_FILE, 'utf8')) as {
-  definitions: Record<string, { properties?: Record<string, unknown> }>;
+/** The record of every object shape, by its path under the schema's `definitions`. */
+const shapes: Record<string, Record<string, 'required' | 'optional' | 'army'>> = {
+  unit,
+  'unit/properties/pointsTiers/items': pointsTier,
+  modelGroup,
+  wargearOption,
+  choiceGroup,
+  limitModifier,
+  'condition/anyOf/1': allWhen,
+  'condition/anyOf/2': anyWhen,
+  limitTest,
+  'limitCount/anyOf/0': modelsCount,
+  'limitCount/anyOf/1': optionCount,
+  'limitCount/anyOf/1/properties/refs/items': optionRef,
+  'limitCount/anyOf/2': groupCount,
+  'limitCount/anyOf/2/properties/refs/items': groupRef,
+  pointTier,
+  weapon,
+  'ability/anyOf/1': ability,
+  stats,
+  unitOption,
+  profile,
+  detachmentBonus,
 };
+
+/** How many branches each union of the schema has, by path under `definitions`. */
+const branches: Record<string, number> = {
+  condition: 3,
+  limitCount: 3,
+  ability: 2,
+  'weapon/properties/range': 2,
+  diceValue: 2,
+  rollValue: 2,
+};
+
+interface Node {
+  properties?: Record<string, unknown>;
+  required?: string[];
+}
+
+const schema = JSON.parse(fs.readFileSync(SCHEMA_FILE, 'utf8')) as Record<string, unknown>;
+
+/** Every object in the schema, by its path. */
+const nodes = new Map<string, Record<string, unknown>>();
+const walk = (value: unknown, path: string): void => {
+  if (typeof value !== 'object' || value === null) return;
+  nodes.set(path, value as Record<string, unknown>);
+  Object.entries(value).forEach(([key, child]) => walk(child, path === '' ? key : `${path}/${key}`));
+};
+walk(schema, '');
 
 describe('the unit schema matches the types', () => {
-  it.each(
-    Object.entries({
-      unit,
-      modelGroup,
-      wargearOption,
-      choiceGroup,
-      pointTier,
-      limitModifier,
-      limitTest,
-      weapon,
-      stats,
-      unitOption,
-      profile,
-      detachmentBonus,
-    })
-  )('%s', (definition, fields) => {
-    const stored = Object.entries(fields)
-      .filter(([, kind]) => kind === 'stored')
-      .map(([key]) => key);
-    const properties = Object.keys(schema.definitions[definition].properties ?? {});
-    expect(properties.sort()).toEqual(stored.sort());
+  it('has a record for every object shape', () => {
+    const found = Array.from(nodes)
+      // The `if` of limitModifier is a condition on a shape, not a shape.
+      .filter(([path, node]) => 'properties' in node && path !== 'definitions/limitModifier/if')
+      .map(([path]) => path);
+    expect(found.sort()).toEqual(Object.keys(shapes).map((key) => `definitions/${key}`).sort());
+  });
+
+  it('has no union branch the types lack', () => {
+    const found: Record<string, number> = {};
+    nodes.forEach((node, path) => {
+      ['anyOf', 'oneOf', 'allOf'].forEach((keyword) => {
+        const list = node[keyword];
+        if (Array.isArray(list)) found[path.replace('definitions/', '')] = list.length;
+      });
+    });
+    expect(found).toEqual(branches);
+    expect(noUnlistedMember).toBe(true);
+  });
+
+  it.each(Object.entries(shapes))('%s', (path, fields) => {
+    const node = nodes.get(`definitions/${path}`) as Node | undefined;
+    const keysWhere = (test: (presence: string) => boolean): string[] =>
+      Object.keys(fields)
+        .filter((key) => test(fields[key]))
+        .sort();
+    expect(Object.keys(node?.properties ?? {}).sort()).toEqual(keysWhere((p) => p !== 'army'));
+    expect([...(node?.required ?? [])].sort()).toEqual(keysWhere((p) => p === 'required'));
   });
 });
