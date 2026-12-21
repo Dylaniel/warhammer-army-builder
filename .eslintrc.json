@@ -28,7 +28,11 @@
         ]
       }
     },
-    { "files": ["src/components/**/*.tsx"], "rules": { "max-lines": ["error", 160] } },
+    {
+      "files": ["src/components/**/*.tsx"],
+      "excludedFiles": ["**/*.test.tsx"],
+      "rules": { "max-lines": ["error", 160] }
+    },
     // Components already over 160 lines, capped at their length when the limit came in plus 10:
     // room for a small fix, not for growth. Lower a cap when its file shrinks; drop it under 160.
     { "files": "src/components/ArmyDetailTab.tsx", "rules": { "max-lines": ["error", 345] } },
