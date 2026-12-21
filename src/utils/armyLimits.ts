@@ -1,5 +1,6 @@
-import { Army, Unit } from '../types/army';
+import { Army } from '../types/army';
 import { calculateArmyPoints } from './unitUtils';
+import { getArmyUnits } from './armyDefinitions';
 
 /**
  * The most points any army may hold (owner decision 2026-12-14, task 6.21).
@@ -51,15 +52,6 @@ export const appendImportedArmies = (prevArmies: Army[], incoming: readonly Army
   }
   return [...prevArmies, ...incoming];
 };
-
-/** Every unit in an army, across the five categories. */
-export const getArmyUnits = (army: Army): Unit[] => [
-  ...(army.characters || []),
-  ...(army.battleline || []),
-  ...(army.dedicatedTransports || []),
-  ...(army.otherDatasheets || []),
-  ...(army.alliedUnits || []),
-];
 
 /** The army's current total, priced with `getSafeUnitPoints` (via `calculateArmyPoints`). */
 export const getArmyTotalPoints = (army: Army): number => calculateArmyPoints(getArmyUnits(army));

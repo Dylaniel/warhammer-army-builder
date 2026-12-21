@@ -2,8 +2,8 @@ import type { Army, Unit } from '../types/army';
 import type { StoredArmy } from '../types/storedArmy';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 import { parseAndValidateArmiesJson, parseAndValidateArmyJson } from './armyIO';
-import { CATEGORIES } from './armyUnitIds';
-import type { UnitCategory } from './armyUnitIds';
+import { CATEGORIES } from './armyDefinitions';
+import type { UnitCategory } from './armyDefinitions';
 import { describeLoss, MAX_LISTED_LOSSES } from './migrationNotice';
 import { isKnownRoster, loadRoster } from './rosterLoader';
 import {

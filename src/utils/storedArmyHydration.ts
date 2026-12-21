@@ -1,7 +1,8 @@
 import type { Army, Unit, UnitRole } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
-import { CATEGORIES, ensureUniqueUnitIds } from './armyUnitIds';
-import type { UnitCategory } from './armyUnitIds';
+import { ensureUniqueUnitIds } from './armyUnitIds';
+import { CATEGORIES } from './armyDefinitions';
+import type { UnitCategory } from './armyDefinitions';
 import { isKnownRoster, loadRoster } from './rosterLoader';
 import {
   KNOWN_ARMY_FIELDS,

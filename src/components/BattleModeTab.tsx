@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { Army, GamePhase } from '../types/army';
+import { getArmyUnits } from '../utils/armyDefinitions';
 import ActionButton from './ActionButton';
 import SurfaceCard from './SurfaceCard';
 
@@ -20,13 +21,7 @@ interface BattleModeRule {
 export function useBattleModeRules(army: Army, activePhase: GamePhase | 'All') {
   return useMemo(() => {
     const rules: BattleModeRule[] = [];
-    const allUnits = [
-      ...(army.characters || []),
-      ...(army.battleline || []),
-      ...(army.dedicatedTransports || []),
-      ...(army.otherDatasheets || []),
-      ...(army.alliedUnits || []),
-    ];
+    const allUnits = getArmyUnits(army);
 
     allUnits.forEach((unit) => {
       // 1. Abilities
