@@ -193,6 +193,19 @@ Tasks are listed in the order they run. Numbering (Process decisions, 2026-12-17
 ---
 **Batch 8 (end)**
 
+## Batch 9: context cleanup
+
+- [/] **12.00 Cut what loads into context, and move data tooling to the data repo** *(owner-approved 2026-12-21; subtasks 12.01-12.02)*
+- [/] **12.01 Split `data-audit`; enforce doc sizes** *(Standard tier; review)*
+  - Move `integrity.mjs`, `bsdata-find.mjs` and `diff-units.mjs` to a `data-checks` skill in `Dylaniel/warhammerEditionData`, and fix `diff-units.mjs`, which reads data this repo no longer holds. `repro-check.mjs` and `import-roundtrip.ts` stay: they run this repo's parser and app code. Add a byte-size check to `doc-check.mjs`.
+  - Acceptance criteria: the moved scripts give the known baseline (1,653 units, 0 findings); `diff-units.mjs` fails loudly when its base holds no data; tests cover both changes.
+- [/] **12.02 Trim the auto-loaded docs** *(docs only)*
+  - `src/utils/README.md` to about a third; `tasks/tasks.md` and `.agents/ORCHESTRATOR.md` slimmed; data facts and data research moved to the data repo.
+  - Acceptance criteria: no rule lost (each cut line is stated elsewhere, in the code, or moved); `doc-check.mjs refs` clean.
+
+---
+**Batch 9 (end)**
+
 ## Parking Lot
 
 - **Stacked limit modifiers in `getPotentialBounds`** *(from 8.03, 2026-12-17)*: two "+1 max" modifiers on one group take the larger, not the sum, so a group's potential maximum can be lower than its effective one (Sword Brethren: a second pair of twin lightning claws at 10 models is legal by the effective bounds, but load clamps it). `moveModel` refuses such moves; `applyModelGroupDelta` and `normalizeModelGroupComposition` still have the gap. Logic fix with tests, review then QA.
