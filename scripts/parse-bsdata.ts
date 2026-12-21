@@ -750,27 +750,20 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
 
   for (let i = 0; i < units.length; i += 1) {
     const unit = units[i];
-    // Lists guarded so a malformed file reaches the report instead of crashing it.
+    // Guarded so a malformed list, group or weapon reaches the report instead of crashing it.
     const unitWeapons = Array.isArray(unit.weapons) ? unit.weapons : [];
     if (isValidStats(unit.stats)) report.completeStats += 1;
     else report.badStats += 1;
     if (unitWeapons.length > 0) report.withWeapons += 1;
     if (Array.isArray(unit.abilities) && unit.abilities.length > 0) report.withAbilities += 1;
-    if (unit.pointTiers !== undefined && unit.pointTiers.length > 0) report.withPointTiers += 1;
-    if (unit.modelGroups !== undefined && Object.keys(unit.modelGroups).length > 1) report.multiGroup += 1;
-    if (unit.modelGroups !== undefined) {
-      const ids = Object.keys(unit.modelGroups);
-      for (let g = 0; g < ids.length; g += 1) {
-        if (unit.modelGroups[ids[g]].category === 'leader') {
-          report.leaderGroups += 1;
-          break;
-        }
-      }
-    }
+    if (Array.isArray(unit.pointTiers) && unit.pointTiers.length > 0) report.withPointTiers += 1;
+    const groups = isNode(unit.modelGroups) ? Object.values(unit.modelGroups) : [];
+    if (groups.length > 1) report.multiGroup += 1;
+    if (groups.some((group) => group?.category === 'leader')) report.leaderGroups += 1;
     if (!Number.isFinite(unit.basePoints) || unit.basePoints <= 0) report.zeroPoints += 1;
     for (let w = 0; w < unitWeapons.length; w += 1) {
       const weapon = unitWeapons[w];
-      if (!Number.isFinite(weapon.strength) || !Number.isFinite(weapon.armourPenetration)) {
+      if (!Number.isFinite(weapon?.strength) || !Number.isFinite(weapon?.armourPenetration)) {
         report.badWeapons += 1;
         break;
       }
