@@ -5,7 +5,7 @@ import * as path from 'path';
 import { pathToFileURL } from 'url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchData, hasBsdataFiles } from './fetch-data';
+import { fetchData, hasBsdataFiles, runCli } from './fetch-data';
 
 function listLeftovers(parentDir: string): string[] {
   return fs
@@ -200,5 +200,42 @@ describe('fetchData', () => {
     expect(fs.lstatSync(linkPath).isSymbolicLink()).toBe(true);
     expect(fs.readFileSync(path.join(realDir, 'Important.gst'), 'utf8')).toBe('keep-me');
     expect(listLeftovers(sandboxDir)).toEqual([]);
+  });
+});
+
+describe('runCli', () => {
+  let sandboxDir = '';
+
+  beforeEach(() => {
+    sandboxDir = makeTempSandbox();
+    vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    fs.rmSync(sandboxDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
+  });
+
+  // cloneFn and targetDir are stubbed so a broken guard still cannot reach the network or raw-data/.
+  it('refuses without --force-live-fetch, before cloning or touching the target', () => {
+    const cloneFn = vi.fn();
+    const targetDir = path.join(sandboxDir, 'raw-data');
+
+    expect(runCli([], { targetDir, cloneFn })).toBe(1);
+    expect(runCli(['--force'], { targetDir, cloneFn })).toBe(1);
+
+    expect(cloneFn).not.toHaveBeenCalled();
+    expect(fs.readdirSync(sandboxDir)).toEqual([]);
+    expect(console.error).toHaveBeenCalledWith(expect.stringMatching(/DMCA.*[\s\S]*pinned/));
+  });
+
+  it('fetches as before with --force-live-fetch', () => {
+    const targetDir = path.join(sandboxDir, 'raw-data');
+    const cloneFn = (_url: string, destDir: string) =>
+      fs.writeFileSync(path.join(destDir, 'New.cat'), '<catalogue/>');
+
+    expect(runCli(['--force-live-fetch'], { targetDir, cloneFn })).toBe(0);
+    expect(fs.readdirSync(targetDir)).toEqual(['New.cat']);
   });
 });

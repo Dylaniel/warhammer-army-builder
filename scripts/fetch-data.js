@@ -197,18 +197,44 @@ function fetchData(options = {}) {
   return { targetDir: resolvedTarget, replaced: true };
 }
 
-if (require.main === module) {
+const FORCE_FLAG = '--force-live-fetch';
+
+const REFUSAL = [
+  'Refusing to fetch: the upstream BSData repositories were removed by a DMCA notice in',
+  'November 2026. The pinned snapshot in the private data repo (linked here as raw-data/ by',
+  '`npm run link:data`) may be the only usable copy, so it must not be overwritten.',
+  `To fetch from upstream anyway, run: node scripts/fetch-data.js ${FORCE_FLAG}`,
+].join('\n');
+
+/**
+ * The command-line entry point. Without the flag it stops before touching the network or disk.
+ *
+ * @param {string[]} argv
+ * @param {FetchDataOptions} [options]
+ * @returns {number} Exit code.
+ */
+function runCli(argv, options = {}) {
+  if (!argv.includes(FORCE_FLAG)) {
+    console.error(REFUSAL);
+    return 1;
+  }
   console.log('Fetching 10th-edition BSData...');
   try {
-    fetchData();
+    fetchData(options);
     console.log('Data successfully cloned into raw-data/');
+    return 0;
   } catch (error) {
     console.error('Failed to fetch data:', error instanceof Error ? error.message : error);
-    process.exit(1);
+    return 1;
   }
+}
+
+if (require.main === module) {
+  process.exitCode = runCli(process.argv.slice(2));
 }
 
 module.exports = {
   fetchData,
   hasBsdataFiles,
+  runCli,
 };
