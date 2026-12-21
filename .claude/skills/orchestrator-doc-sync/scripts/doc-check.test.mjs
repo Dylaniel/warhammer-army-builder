@@ -5,9 +5,11 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ALLOW_REFS,
+  SIZE_LIMITS,
   checkRefs,
   checkRules,
   checkSizes,
+  countBytes,
   countLines,
   extractBacktickRefs,
   extractExportedSymbols,
@@ -168,6 +170,22 @@ describe('refs subcommand', () => {
     expect(code).toBe(1);
     expect(out.join('\n')).toContain('src/utils/README.md:5 -> src/utils/deletedFile.ts');
     expect(out.join('\n')).toContain('src/utils/README.md:6 -> removedFunctionName');
+  });
+
+  it('skips refs into the private data repo, but not similar paths without the prefix', () => {
+    const repo = makeTempRepo({
+      'README.md': [
+        'Skipped: `warhammerEditionData/10th/DATA-NOTES.md`, `warhammerEditionData/docs/`.',
+        'Skipped: `warhammerEditionData/.claude/skills/data-checks/SKILL.md`.',
+        'Reported: `10th/DATA-NOTES.md`.',
+      ].join('\n'),
+    });
+
+    const res = checkRefs(repo);
+    expect(res.allowListed).toHaveLength(3);
+    expect(res.errors).toEqual([
+      { doc: 'README.md', line: 3, ref: '10th/DATA-NOTES.md', kind: 'path' },
+    ]);
   });
 
   it('exits 0 when all active refs resolve', () => {
@@ -360,6 +378,108 @@ describe('sizes subcommand', () => {
       'missing-stub',
     ]);
     expect(runCli(['sizes', '--repo', mismatchRepo], { out: () => {}, err: () => {} })).toBe(1);
+  });
+});
+
+describe('sizes byte limits', () => {
+  // One doc of each limited kind, padded to `SIZE_LIMITS[kind] + extra` bytes.
+  const LIMITED = {
+    'src/README.md': 'importedReadme',
+    '.claude/rules/a.md': 'rule',
+    '.agents/AGENTS.md': 'agents',
+    '.agents/ORCHESTRATOR.md': 'orchestrator',
+    'tasks/tasks.md': 'tasks',
+    '.claude/skills/demo/SKILL.md': 'skill',
+  };
+  const SKILL_HEAD = '---\nname: demo\ndescription: D\n---\n';
+
+  const makeSizedRepo = (extra) => {
+    const files = {
+      'src/CLAUDE.md': '@README.md\n',
+      '.agents/skills/demo/SKILL.md': SKILL_HEAD,
+    };
+    for (const [doc, kind] of Object.entries(LIMITED)) {
+      const head = kind === 'skill' ? SKILL_HEAD : '';
+      files[doc] = head + 'x'.repeat(SIZE_LIMITS[kind] + extra - head.length);
+    }
+    return makeTempRepo(files);
+  };
+
+  const runSizes = (repo) => {
+    const out = [];
+    const code = runCli(['sizes', '--repo', repo], { out: (s) => out.push(s), err: () => {} });
+    return { code, text: out.join('\n') };
+  };
+
+  it('has the agreed limits', () => {
+    expect(SIZE_LIMITS).toEqual({
+      importedReadme: 20000,
+      rule: 13000,
+      agents: 13000,
+      orchestrator: 27000,
+      tasks: 30000,
+      skill: 10000,
+    });
+  });
+
+  it.each([
+    ['under', -1],
+    ['exactly at', 0],
+  ])('passes every limited doc %s its limit and exits 0', (_label, extra) => {
+    const repo = makeSizedRepo(extra);
+    const res = checkSizes(repo);
+    expect(res.limits.checked.map((d) => d.doc).sort()).toEqual(Object.keys(LIMITED).sort());
+    expect(res.limits.over).toEqual([]);
+    expect(runSizes(repo).code).toBe(0);
+  });
+
+  it('fails each doc one byte over, listing size and limit, and exits 1', () => {
+    const repo = makeSizedRepo(1);
+    const res = checkSizes(repo);
+    expect(res.limits.over.map((d) => d.doc).sort()).toEqual(Object.keys(LIMITED).sort());
+
+    const { code, text } = runSizes(repo);
+    expect(code).toBe(1);
+    for (const [doc, kind] of Object.entries(LIMITED)) {
+      const limit = SIZE_LIMITS[kind];
+      expect(text).toContain(`FAIL: ${doc}: ${limit + 1} bytes, limit ${limit}`);
+    }
+  });
+
+  it('counts CRLF as LF and multi-byte characters as UTF-8 bytes', () => {
+    expect(countBytes('a\r\nb\r\n')).toBe(4);
+    expect(countBytes('\u00e9')).toBe(2);
+
+    // At the limit as LF, over it if the carriage returns were counted.
+    const repo = makeTempRepo({
+      '.claude/rules/crlf.md': 'abc\r\n'.repeat(SIZE_LIMITS.rule / 4),
+    });
+    expect(checkSizes(repo).limits.checked).toEqual([
+      { doc: '.claude/rules/crlf.md', bytes: SIZE_LIMITS.rule, limit: SIZE_LIMITS.rule },
+    ]);
+    expect(runSizes(repo).code).toBe(0);
+  });
+
+  it('catches a few very long lines that meet the line target', () => {
+    const repo = makeTempRepo({
+      'src/CLAUDE.md': '@./README.md\n',
+      'src/README.md': `${'word '.repeat(2000)}\n`.repeat(3),
+    });
+    const res = checkSizes(repo);
+    expect(res.docs.find((d) => d.doc === 'src/README.md')?.status).toBe('ok');
+    expect(res.limits.over.map((d) => d.doc)).toEqual(['src/README.md']);
+    expect(runSizes(repo).code).toBe(1);
+  });
+
+  it('limits a README only when the CLAUDE.md beside it imports it', () => {
+    const big = 'x'.repeat(SIZE_LIMITS.importedReadme + 1);
+    const repo = makeTempRepo({
+      'plain/README.md': big,
+      'other/CLAUDE.md': '@../shared/README.md\n',
+      'other/README.md': big,
+      'shared/README.md': big,
+    });
+    expect(checkSizes(repo).limits.checked).toEqual([]);
   });
 });
 

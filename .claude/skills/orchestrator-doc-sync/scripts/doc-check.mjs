@@ -17,7 +17,8 @@ Subcommands:
       Check backticked file paths and symbol references in active docs
       (excluding tasks/, docs/archive/, docs/handovers/, and .agents/skills/ stubs).
       Relative paths resolve against repo root, the doc's folder (and src/ for src/*/ docs).
-      Supports ALLOW_REFS for genuine historical/example names.
+      Supports ALLOW_REFS for genuine historical/example names, and skips refs that
+      start with warhammerEditionData/ (the private data repo).
       Exit 0 if clean, 1 if broken references are found.
 
   rules
@@ -34,9 +35,10 @@ Subcommands:
 
   sizes
       Report active doc line counts against targets (AGENTS.md <= 200, folder README.md
-      <= 120, .claude/rules/*.md <= 40; informational only) and verify skill stub parity
+      <= 120, .claude/rules/*.md <= 40; informational only), check byte sizes against the
+      limits in SIZE_LIMITS (UTF-8, CRLF counted as LF) and verify skill stub parity
       between .claude/skills/<name>/SKILL.md and .agents/skills/<name>/SKILL.md.
-      Exit 0 if skill stub parity passes, 1 if parity errors are found.
+      Exit 0 if every doc is within its byte limit and stub parity passes, else 1.
 `;
 
 // Genuine historical, example, or runtime-only names mentioned in active docs.
@@ -57,8 +59,6 @@ export const ALLOW_REFS = new Set([
   'emperor-s-children.json',
   '@openforge-data/factions-v3/',
   '@openforge-data/chapterOverlays.json',
-  'warhammerEditionData/10th/',
-  'warhammerEditionData/10th/raw-data/',
   '10th/',
   'units/',
   'raw-data/',
@@ -229,12 +229,28 @@ const ROOT_DIR_PREFIXES = [
   '../',
 ];
 
+// A backticked reference under this prefix lives in the private data repo, which
+// public CI can't see, so `refs` never reports it.
+const DATA_REPO_PREFIX = 'warhammerEditionData/';
+
 const WALK_SKIP_DIRS = new Set(['.git', 'node_modules', '.next', 'raw-data']);
 
 const SIZE_TARGETS = {
   agents: 200,
   readme: 120,
   rule: 40,
+};
+
+// Byte limits (UTF-8, CRLF counted as LF). A doc over its limit fails `sizes`: line
+// targets alone can be met with very long lines. `importedReadme` is a folder README.md
+// that the CLAUDE.md beside it imports, so it loads into an agent's context by itself.
+export const SIZE_LIMITS = {
+  importedReadme: 20_000,
+  rule: 13_000,
+  agents: 13_000,
+  orchestrator: 27_000,
+  tasks: 30_000,
+  skill: 10_000,
 };
 
 export function toPosix(p) {
@@ -256,6 +272,29 @@ export function countLines(text) {
   const normalized = text.replace(/\r\n/g, '\n');
   const parts = normalized.split('\n');
   return normalized.endsWith('\n') ? parts.length - 1 : parts.length;
+}
+
+export function countBytes(text) {
+  return Buffer.byteLength(text.replace(/\r\n/g, '\n'), 'utf8');
+}
+
+function isImportedReadme(repoRoot, doc) {
+  if (path.posix.basename(doc) !== 'README.md') return false;
+  const dir = path.posix.dirname(doc);
+  const claudeMd = path.join(repoRoot, dir, 'CLAUDE.md');
+  if (!fs.existsSync(claudeMd)) return false;
+  return extractAtImports(fs.readFileSync(claudeMd, 'utf8')).some(
+    ({ raw }) => path.posix.join(dir, toPosix(raw)) === doc
+  );
+}
+
+function byteLimitFor(repoRoot, doc) {
+  if (doc === '.agents/AGENTS.md') return SIZE_LIMITS.agents;
+  if (doc === '.agents/ORCHESTRATOR.md') return SIZE_LIMITS.orchestrator;
+  if (doc === 'tasks/tasks.md') return SIZE_LIMITS.tasks;
+  if (/^\.claude\/rules\/[^/]+\.md$/.test(doc)) return SIZE_LIMITS.rule;
+  if (/^\.claude\/skills\/[^/]+\/SKILL\.md$/.test(doc)) return SIZE_LIMITS.skill;
+  return isImportedReadme(repoRoot, doc) ? SIZE_LIMITS.importedReadme : null;
 }
 
 export function isActiveDoc(relPath) {
@@ -719,7 +758,7 @@ export function checkRefs(repoRoot, options = {}) {
 
     const refs = extractBacktickRefs(content);
     for (const { line, raw } of refs) {
-      if (allowList.has(raw)) {
+      if (allowList.has(raw) || raw.startsWith(DATA_REPO_PREFIX)) {
         allowListed.push({ doc, line, ref: raw });
         continue;
       }
@@ -1018,6 +1057,15 @@ export function checkSizes(repoRoot) {
     docs.push({ doc, lines, target, status });
   }
 
+  const checked = [];
+  for (const doc of repoFiles.filter((f) => f.endsWith('.md'))) {
+    const limit = byteLimitFor(resolvedRoot, doc);
+    const abs = path.join(resolvedRoot, doc);
+    if (limit === null || !fs.existsSync(abs)) continue;
+    checked.push({ doc, bytes: countBytes(fs.readFileSync(abs, 'utf8')), limit });
+  }
+  const over = checked.filter((d) => d.bytes > d.limit);
+
   const claudeSkills = new Map();
   const agentStubs = new Map();
   for (const f of repoFiles) {
@@ -1078,6 +1126,7 @@ export function checkSizes(repoRoot) {
 
   return {
     docs,
+    limits: { checked, over, ok: over.length === 0 },
     parity: {
       checked: allSkillNames.size,
       ok: issues.length === 0,
@@ -1154,6 +1203,18 @@ export function formatSizesReport(res) {
   lines.push(`Other active docs (${other.length}):`);
   for (const d of other) {
     lines.push(`  INFO        ${String(d.lines).padStart(4)}        ${d.doc}`);
+  }
+
+  lines.push('');
+  lines.push(
+    `Byte limits (UTF-8, CRLF counted as LF), ${res.limits.checked.length} doc(s) checked:`
+  );
+  if (res.limits.ok) {
+    lines.push('  OK: every doc is within its limit.');
+  } else {
+    for (const d of res.limits.over) {
+      lines.push(`  FAIL: ${d.doc}: ${d.bytes} bytes, limit ${d.limit}`);
+    }
   }
 
   lines.push('');
@@ -1240,7 +1301,7 @@ export function runCli(
     case 'sizes': {
       const res = checkSizes(repoRoot);
       io.out(formatSizesReport(res));
-      return res.parity.ok ? 0 : 1;
+      return res.parity.ok && res.limits.ok ? 0 : 1;
     }
     default:
       io.err(`ERROR: Unknown subcommand "${sub}".\n\n${USAGE.trimEnd()}`);

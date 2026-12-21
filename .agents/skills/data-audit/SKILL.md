@@ -1,6 +1,6 @@
 ---
 name: data-audit
-description: Reusable checks for generated faction data and BSData parser changes. Scripts check src/data/factions-v3 structure and wargear integrity, diff units against a git ref, rerun the parser in a scratch copy and byte-compare its output, round-trip every unit through army import/export, and find BSData entries by id or name.
+description: Checks that run this app's parser and import code over the faction data - rerun the parser in a scratch copy and byte-compare its output, and round-trip every unit through army import/export. Data-only checks (integrity, unit diffs, BSData lookup) are the data repo's data-checks skill.
 ---
 
 # data-audit (stub)
