@@ -15,7 +15,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, an
 | `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
 | `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction. Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
 | `check-no-game-data.mjs` | Blocks game data from this public repo: staged files (`--staged`), commits being pushed (`--push <remote>`), tracked files (`--all`). The rules are `classify`. Run by `.githooks/` and CI. |
-| `agent-guard/` | Stops an agent's dangerous tool call before it runs (task 13.10): a recursive delete or `git worktree remove` through a link or of protected data, a write to the data by hand, `git commit`/`push`/`merge` skipping hooks, and a live BSData fetch. `rules.mjs` (`checkCommand`, `checkWrite`; no tool-specific shapes) with `shell.mjs` and `paths.mjs`; one adapter per tool, `claude-code.mjs` (`.claude/settings.json`) and `antigravity.mjs` (`.agents/hooks.json`). A new tool such as Codex needs only an adapter: read its hook's input, call one of the two checks, answer in its format, and allow on any internal error. |
+| `agent-guard/` | Stops an agent's dangerous tool call before it runs (task 13.10): a recursive delete or `git worktree remove` through a link or of protected data, a write to the data by hand, `git commit`/`push`/`merge` skipping hooks (`--no-verify`, `core.hooksPath`), and a live BSData fetch. `rules.mjs` (`checkCommand`, `checkWrite`; no tool-specific shapes) with `shell.mjs` and `paths.mjs`; one adapter per tool, `claude-code.mjs` (`.claude/settings.json`) and `antigravity.mjs` (`.agents/hooks.json`). A new tool such as Codex needs only an adapter: read its hook's input, call one of the two checks, answer in its format, and allow on any internal error. |
 | `vitest.setup.ts` | Loaded before every test file (`vitest.config.mts`): removes inherited `GIT_*` variables, so a test run from a hook or `git rebase -x` can't write to the real repository. |
 | `install-hooks.mjs` | The `prepare` script: sets `core.hooksPath` to `.githooks` on `npm install`, except in CI or outside this project's own git checkout. |
 | `verify.mjs` | `npm run verify`: see below. |
@@ -42,9 +42,13 @@ These get past the guard:
 - A delete whose targets come from a pipe, `find`, or a variable not set in the same command.
 - Deletes made inside a program: `node -e`, .NET calls, `robocopy /MIR`. `worktree.mjs remove` takes off only the links it knows (`LINKS`).
 - `mv` of data *out* of a protected folder.
-- Links deeper than `MAX_DEPTH` or past `MAX_ENTRIES` (`paths.mjs`), or inside a real `node_modules`, `.git` or `.next`.
+- Links deeper than `MAX_DEPTH` or past `MAX_ENTRIES` (`paths.mjs`), or inside a real `node_modules`, `.git` or `.next`; glob matches past the first 500 (`MAX_MATCHES`).
+- Other writes to the data: `dd of=`, `curl -o`, `Invoke-WebRequest -OutFile`, and `git checkout`, `git rm` or `git clean` in the data repo.
+- cmd's `del /s`.
+- A command over `MAX_LENGTH` characters, or a check still running after `TIME_LIMIT_MS` (`rules.mjs`).
+- With an unknown shell, text that bash and PowerShell both accept but quote differently, e.g. a command between two PowerShell paths that end `\"`.
 
-A link removed earlier in the same command still counts: run `cmd //c rmdir <link>` as its own command before `git worktree remove`.
+To remove only a link, in Git Bash, PowerShell or cmd: `node -e "require('fs').rmdirSync('<link>')"`, with forward slashes. It fails on a real folder that holds anything. (`cmd //c rmdir` does nothing in PowerShell, silently.) A link removed earlier in the same command still counts, so run it as its own command before `git worktree remove`.
 
 ## Running it
 
