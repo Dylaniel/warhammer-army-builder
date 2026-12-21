@@ -10,6 +10,7 @@ import { getArmyCompositionWarnings } from '../utils/armyCompositionWarnings';
 import { getCeilingGrowthError, keepWithinCeiling } from '../utils/armyLimits';
 import { applyArmyEdit } from '../utils/armyForm';
 import { getCategoryRoles, getUnitsForCategory } from '../utils/armyCategories';
+import { CATEGORIES, getArmyUnits } from '../utils/armyDefinitions';
 import { useFactionUnits } from '../hooks/useFactionUnits';
 import { unitMatchesArmy } from '../utils/subFactions';
 import EditArmyModal from './EditArmyModal';
@@ -58,13 +59,7 @@ export default function ArmyDetailTab({
   const [ceilingError, setCeilingError] = useState<string | null>(null);
   const { units: allUnits, loading } = useFactionUnits(army.faction, army.subFaction);
 
-  const allArmyUnits = [
-    ...(army.characters || []),
-    ...(army.battleline || []),
-    ...(army.dedicatedTransports || []),
-    ...(army.otherDatasheets || []),
-    ...(army.alliedUnits || []),
-  ];
+  const allArmyUnits = getArmyUnits(army);
   const currentPoints = calculateArmyPoints(allArmyUnits);
   const isOverPoints = currentPoints > army.points;
   const compositionWarnings = getArmyCompositionWarnings(army);
@@ -219,13 +214,7 @@ export default function ArmyDetailTab({
 
     onArmyUpdate((prevArmy) => {
       const updatedArmy = { ...prevArmy };
-      for (const cat of [
-        'characters',
-        'battleline',
-        'dedicatedTransports',
-        'otherDatasheets',
-        'alliedUnits',
-      ] as const) {
+      for (const cat of CATEGORIES) {
         const list = prevArmy[cat];
         if (list) {
           const index = list.findIndex((u) => u.id === unitId);

@@ -1,5 +1,6 @@
 import { Army, Unit } from '../types/army';
-import { CATEGORIES, UnitCategory } from './armyUnitIds';
+import { CATEGORIES } from './armyDefinitions';
+import type { UnitCategory } from './armyDefinitions';
 import { getWarlordStatus, stripUniqueSuffix, WarlordStatus } from './unitUtils';
 
 export type ArmyCompositionWarningKind =

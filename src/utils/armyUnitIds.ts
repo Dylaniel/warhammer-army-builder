@@ -1,20 +1,11 @@
 import { Army, Unit } from '../types/army';
 import { generateArmyUnitId } from './unitUtils';
+import { CATEGORIES } from './armyDefinitions';
+import type { UnitCategory } from './armyDefinitions';
 
-export type UnitCategory =
-  | 'characters'
-  | 'battleline'
-  | 'dedicatedTransports'
-  | 'otherDatasheets'
-  | 'alliedUnits';
-
-export const CATEGORIES: UnitCategory[] = [
-  'characters',
-  'battleline',
-  'dedicatedTransports',
-  'otherDatasheets',
-  'alliedUnits',
-];
+// Re-exported for callers that work with unit ids; the definition is in `armyDefinitions.ts`.
+export { CATEGORIES };
+export type { UnitCategory };
 
 /**
  * Gives every unit whose `id` is empty or only whitespace (it can't be opened: the army screen

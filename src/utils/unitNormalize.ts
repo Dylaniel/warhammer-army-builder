@@ -1,5 +1,6 @@
 import { Unit } from '../types/army';
 import { calculateUnitPoints, normalizeModelGroupComposition } from './unitUtils';
+import { isValidPoints } from './armyDefinitions';
 
 export interface NormalizedUnit {
   unit: Unit;
@@ -56,7 +57,7 @@ export const normalizeStoredUnit = (unit: Unit): NormalizedUnit => {
   if (Array.isArray(next.options) && (selected === undefined || Array.isArray(selected))) {
     try {
       const total = calculateUnitPoints(next, selected === undefined ? [] : next.selectedOptions);
-      if (Number.isFinite(total) && total >= 0 && total !== next.totalPoints) {
+      if (isValidPoints(total) && total !== next.totalPoints) {
         next = { ...next, totalPoints: total };
         repriced = true;
       }

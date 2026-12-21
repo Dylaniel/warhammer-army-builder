@@ -1,6 +1,6 @@
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { ARMIES_SCHEMA_VERSION } from '../types/storedArmy';
-import { CATEGORIES } from './armyUnitIds';
+import { CATEGORIES, isValidPoints } from './armyDefinitions';
 import { isSubFactionOf } from './subFactions';
 
 /**
@@ -33,10 +33,6 @@ const noteLoss = (ctx: ShapeContext, message: string, count = 1): void => {
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-
-/** Same rule as `isValidPoints` in `storedArmies.ts` and `toFinitePoints` in `unitUtils`. */
-const isValidPoints = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
 const isUsableId = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
