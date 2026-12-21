@@ -85,7 +85,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), and Batch 7 (10.00–10.50) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53 and Batch 9 (12.00–12.02) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -93,18 +93,7 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 9: context cleanup
-
-- [/] **12.00 Cut what loads into context, and move data tooling to the data repo** *(owner-approved 2026-12-21; subtasks 12.01-12.02)*
-- [/] **12.01 Split `data-audit`; enforce doc sizes** *(Standard tier; review)*
-  - Move `integrity.mjs`, `bsdata-find.mjs` and `diff-units.mjs` to a `data-checks` skill in `Dylaniel/warhammerEditionData`, and fix `diff-units.mjs`, which reads data this repo no longer holds. `repro-check.mjs` and `import-roundtrip.ts` stay: they run this repo's parser and app code. Add a byte-size check to `doc-check.mjs`.
-  - Acceptance criteria: the moved scripts give the known baseline (1,653 units, 0 findings); `diff-units.mjs` fails loudly when its base holds no data; tests cover both changes.
-- [/] **12.02 Trim the auto-loaded docs** *(docs only)*
-  - `src/utils/README.md` to about a third; `tasks/tasks.md` and `.agents/ORCHESTRATOR.md` slimmed; data facts and data research moved to the data repo.
-  - Acceptance criteria: no rule lost (each cut line is stated elsewhere, in the code, or moved); `doc-check.mjs refs` clean.
-
----
-**Batch 9 (end)**
+No batch is in progress.
 
 ## Parking Lot
 

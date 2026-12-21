@@ -83,6 +83,7 @@
 | 10.40 Edition architecture | no merge: read-only; `05a266c` | Verified all hardcoded 10th paths/caches/components across `src/` and `.claude/skills/data-audit/`; design `tasks/designs/10.40-edition-architecture.md`. |
 | 10.50 Write batch 8 | docs only, 2026-12-19 | Synthesized `tasks/designs/10.00`–`10.40` into Batch 8 (`11.00–11.60`, ending with 11th datasheet & wargear hydration) in `tasks/tasks.md` and surfaced 9 consolidated owner questions; stopped for owner approval before starting Batch 8. |
 | 11.53 Capture the 11th-edition sources into the private data repo | `e58290c` (in `Dylaniel/warhammerEditionData`) | No review agent or browser QA: capture only, no code or parsing. Checked by the orchestrator over all 865 files: 864/864 SHA-256 matches on the committed blobs, 648/648 git blob ids match the two GitHub sources, 551 JSON files parse, 30/30 official factions present; GitHub's copy confirmed after the push. |
+| 12.00 Context cleanup (12.01, 12.02) | `2089e16` (data repo `d89414e`) | 12.01: review APPROVE, no revision round, five low findings (three fixed, two in `parking-lot.md`); QA not required; CI green on `345a4fe`. 12.02: docs only. |
 
 ---
 
@@ -645,6 +646,16 @@
   - Saved unmodified copies under `11th/sources/` (865 files, 180 MB): the official 40k rules site v1.7 (95 pages, English, faction pages with and without Legends), `wn-mitch/40kdc-data` at `3020ada`, `game-datacards/datasources` `11th/` at `adf96f5`, and Wahapedia's 22-table data export of 2026-12-19. Its README records origin, version, licence and gaps per source; `MANIFEST.sha256` covers every file.
   - Why: the November 2026 DMCA notice removed BSData, and these sources could go the same way. Sources follow the audit in `warhammerEditionData/docs/10.00-11th-data-sources.md` §8–§9.
   - Not captured: Games Workshop's PDFs (Faction Packs, Legends, Event Companion), because that site blocks AI crawlers; known links are in the capture README. Findings for the parser went into `11.51`.
+
+---
+
+## Batch 9 — Context cleanup (completed 2026-12-21)
+
+- [x] **12.00 Cut what loads into context, and move data tooling to the data repo** *(owner-approved and merged 2026-12-21, `2089e16`)*
+  - **12.01:** `integrity.mjs`, `bsdata-find.mjs` and `diff-units.mjs` moved to the data repo's `data-checks` skill. `diff-units.mjs` had silently compared against 0 units since the data left this repo; it now compares inside the data repo and exits 2 when either side is empty. `doc-check.mjs sizes` fails over a byte limit, because line targets were met with very long lines.
+  - **12.02:** `ORCHESTRATOR.md` keeps rules and decisions, the skills keep procedures; `src/utils` and `src/components` READMEs became maps; the parser manual moved to `scripts/bsdata/README.md`; the Batch 8 plan, parking lot and Antigravity notes got their own files; data notes and data research went to the data repo.
+  - Bytes loaded, before and after: orchestrator start 88,595 to 39,232; storage work in `src/utils` 68,368 to 34,461; `src/components` 32,999 to 18,959; parser 48,662 to 40,720.
+  - Checked on the merge: 0 parser differences, 1,653 units round-tripped, `npm test`, `tsc`, lint, and `doc-check` `refs`, `rules` and `sizes` clean.
 
 ---
 
