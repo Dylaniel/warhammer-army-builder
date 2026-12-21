@@ -12,6 +12,7 @@ Business logic lives here, not in components. Components render and call these f
 
 | File | Owns |
 |---|---|
+| `armyDefinitions.ts` | The unit categories (`CATEGORIES`, checked against `Army` and `StoredArmy`), `getArmyUnits` and `isValidPoints`. Imports types only, so any module may import it |
 | `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS`, `createArmyUnit`, `describeUnitComposition` (the roster line). Must not import `modelTypes.ts`, which imports it |
 | `unitNormalize.ts` | `normalizeStoredUnit`: repairs one stored or imported unit; leaves a `missingDatasheet` stub alone |
 | `rosterLoader.ts` | `loadRoster`: a faction's or chapter's units plus the generic ones, cached; `isKnownRoster` |
@@ -88,12 +89,11 @@ The rules files hold the storage, import and points invariants. Also:
 - **`Unit` shape (`types/army.ts`):** `sanitizeUnit` in `armyIO.ts` rebuilds old-file units field by field, so a new field vanishes from their import until added there. Reference files use `sanitizeStoredUnit`. Also check `normalizeStoredUnit` and `src/data/README.md`.
 - **`Army` shape:** `sanitizeArmy` keeps unknown fields, but `parseAndValidateArmyJson` lists fields by hand. `EditArmyModal` must not send an `id`.
 - **Stored unit shape:** `sanitizeStoredUnit`, `toStoredUnit` and `hydrateUnit` must read and write the same fields. A new field bumps `ARMIES_SCHEMA_VERSION`.
-- **The five unit categories** are listed in `storedArmies.ts` (`UNIT_CATEGORIES`), `armyUnitIds.ts` (`CATEGORIES`), `armyIO.ts` (`UNIT_ARRAY_FIELDS`) and `armyCategories.ts`. Change all four.
+- **A new unit category:** add it to `CATEGORIES`, `Army` and `StoredArmy`. The type check then finds the objects that build an army field by field, but not the mappings from category names and unit roles: `armyCategories.ts`, and the add, delete and duplicate handlers and category list in `ArmyDetailTab`.
 - **Model types:** renaming a `typeId` in the data hides saved picks, which the next click on that type then drops. `moveModel` (`unitUtils.ts`) is the only way a model changes group inside a type. It refuses a move that load would clamp away (`getPotentialBounds`).
 - **What counts as a default or a limit** (`wargearSelection.ts`, `wargearLimits.ts`, `getModelGroupBounds`): changes warnings and counters on saved armies at the next load, never prices.
 - **Limit helpers** are repeated on purpose in `typeFindings.ts` and `wargearSelection.ts`; `typeFindings.parity.test.ts` checks they agree.
 - **Pricing or minimum size (`unitUtils.ts`):** load and import reprice every unit, so saved armies change price silently.
-- **Points validity:** `isValidPoints` in `storedArmies.ts` and its copy in `storedArmyShape.ts` mirror `toFinitePoints` in `unitUtils.ts`. Keep all three the same.
 - **Unit ids:** `ensureUniqueUnitIds` and duplicate-unit rely on the format of `generateArmyUnitId` and `stripUniqueSuffix`. `handleDeleteUnit` filters by id, so a duplicate id would delete both units.
 - **Faction or chapter data:** `subFactions.ts` is used by load, import, `useFactionUnits` and the picker.
 - **Storage key or format:** also the `storage` listener in `OpenForgeApp`, `useArmyViewState` and the backup key prefix.

@@ -1,6 +1,7 @@
 import { Army, Unit } from '../types/army';
 import { ARMIES_SCHEMA_VERSION, ARMIES_V2_KEY } from '../types/storedArmy';
 import { ensureUniqueUnitIds } from './armyUnitIds';
+import { CATEGORIES, isValidPoints } from './armyDefinitions';
 import { describeFailedRosters, describeMigrationLosses } from './migrationNotice';
 import { loadRoster } from './rosterLoader';
 import {
@@ -36,14 +37,6 @@ export interface LoadedArmies {
   warnings: string[];
 }
 
-const UNIT_CATEGORIES = [
-  'characters',
-  'battleline',
-  'dedicatedTransports',
-  'otherDatasheets',
-  'alliedUnits',
-] as const;
-
 interface ReadContext {
   warnings: string[];
   lossy: number;
@@ -54,10 +47,6 @@ const noteLoss = (ctx: ReadContext, message: string, count = 1): void => {
   ctx.warnings.push(message);
   ctx.lossy += count;
 };
-
-/** Same rule as unit points elsewhere (`toFinitePoints` in unitUtils): finite and >= 0. */
-const isValidPoints = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isFinite(value) && value >= 0;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -88,7 +77,7 @@ const normalizeArmyUnits = (army: Army, label: string): Army => {
   let recomposed = 0;
   let repriced = 0;
   const fixed: Partial<Army> = {};
-  for (const category of UNIT_CATEGORIES) {
+  for (const category of CATEGORIES) {
     fixed[category] = army[category].map((unit) => {
       const result = normalizeStoredUnit(unit);
       if (result.recomposed) recomposed += 1;
