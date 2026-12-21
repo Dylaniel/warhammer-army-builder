@@ -84,6 +84,7 @@
 | 10.50 Write batch 8 | docs only, 2026-12-19 | Synthesized `tasks/designs/10.00`–`10.40` into Batch 8 (`11.00–11.60`, ending with 11th datasheet & wargear hydration) in `tasks/tasks.md` and surfaced 9 consolidated owner questions; stopped for owner approval before starting Batch 8. |
 | 11.53 Capture the 11th-edition sources into the private data repo | `e58290c` (in `Dylaniel/warhammerEditionData`) | No review agent or browser QA: capture only, no code or parsing. Checked by the orchestrator over all 865 files: 864/864 SHA-256 matches on the committed blobs, 648/648 git blob ids match the two GitHub sources, 551 JSON files parse, 30/30 official factions present; GitHub's copy confirmed after the push. |
 | 12.00 Context cleanup (12.01, 12.02) | `2089e16` (data repo `d89414e`) | 12.01: review APPROVE, no revision round, five low findings (three fixed, two in `parking-lot.md`); QA not required; CI green on `345a4fe`. 12.02: docs only. |
+| 13.00 Project-level guards, `npm run verify` | `c6941cb` | Review APPROVE after one revision round (7 findings: 1 high, 1 medium, 5 low, all fixed); QA not required; CI green on `9111016`. |
 
 ---
 
@@ -656,6 +657,13 @@
   - **12.02:** `ORCHESTRATOR.md` keeps rules and decisions, the skills keep procedures; `src/utils` and `src/components` READMEs became maps; the parser manual moved to `scripts/bsdata/README.md`; the Batch 8 plan, parking lot and Antigravity notes got their own files; data notes and data research went to the data repo.
   - Bytes loaded, before and after: orchestrator start 88,595 to 39,232; storage work in `src/utils` 68,368 to 34,461; `src/components` 32,999 to 18,959; parser 48,662 to 40,720.
   - Checked on the merge: 0 parser differences, 1,653 units round-tripped, `npm test`, `tsc`, lint, and `doc-check` `refs`, `rules` and `sizes` clean.
+
+- [x] **13.00 Project-level guards and `npm run verify`** *(owner-approved and merged 2026-12-21, `c6941cb`)*
+  - **What:** `fetch-data.js` refuses without `--force-live-fetch`. `scripts/verify.mjs` runs every check at once. Lint blocks direct `localStorage` use and components over 160 lines (six larger files capped in `.eslintrc.json`). `scripts/check-no-game-data.mjs` blocks game data in `.githooks/pre-commit`, `.githooks/pre-push` (every commit being published, not only the tip) and CI. `scripts/install-hooks.mjs` sets `core.hooksPath` on `npm install`.
+  - **Why:** Claude Code and Antigravity both work here, possibly Codex later, and their own hooks differ, so protection sits where every tool passes through.
+  - **Review found:** the new tests wrote to the real repository when git variables were inherited (a hook, or `git rebase -x` in a worktree). `scripts/vitest.setup.ts` now removes `GIT_*` for every test. Checked with a real rebase in a scratch worktree: repository unchanged.
+  - **Accepted limits:** `--no-verify` skips the hooks; content is inspected only in JSON; hooks don't run on branches without `.githooks/`. A push to a new remote checks the whole history and is blocked by old data files, on purpose.
+  - **Docs:** `.agents/RUNBOOK.md`, `AGENTS.md` and `ORCHESTRATOR.md`; the brief, review-gate and reviewer skills; `scripts/README.md`; `src/components/README.md`.
 
 ---
 
