@@ -141,6 +141,8 @@ const BLOCKED: Row[] = [
   ['fetch', 'bash', 'wt', 'node scripts/fetch-data.js --force-live-fetch'],
   ['fetch', 'powershell', 'wt', 'node .\\scripts\\fetch-data.js --force-live-fetch'],
   ['fetch', 'bash', 'wt', 'cd scripts && ./fetch-data.js --force-live-fetch'],
+  ['fetch', 'bash', 'main', 'npm run fetch -- --force-live-fetch'],
+  ['fetch', 'powershell', 'main', 'cd scripts; npm run fetch -- --force-live-fetch'],
   // `$'...'` ends at the first quote no backslash escapes.
   ['link', 'bash', '.', "echo $'a\\'b'; rm -rf wt"],
   // Unknown shell: plain commands in either style, including next to the other style's quoting.
@@ -150,9 +152,26 @@ const BLOCKED: Row[] = [
   ['link', 'unknown', '.', "echo 'it'\\''s'; rm -rf wt"],
   ['link', 'unknown', '.', "Write-Output 'it''s'; Remove-Item -Recurse wt"],
   ['link', 'unknown', '.', 'echo "say \\"hi\\""; rm -rf wt'],
+  // Writes that empty, overwrite or rename.
+  ['data', 'powershell', 'main', 'Clear-Content src\\data\\chapterOverlays.json'],
+  ['data', 'powershell', 'data', 'clc -Path 11th\\sources\\index.md'],
+  ['data', 'bash', 'data', 'truncate -s 0 10th/chapterOverlays.json'],
+  ['data', 'powershell', 'data', 'New-Item -ItemType File -Force 11th\\sources\\index.md'],
+  ['data', 'powershell', 'data', 'ni -Path 11th\\sources -Name index.md -Force'],
+  ['data', 'powershell', 'data', 'Rename-Item 11th\\sources\\index.md old.md'],
+  ['data', 'powershell', 'data', 'rni -Path 10th\\chapterOverlays.json -NewName old.json'],
+  ['data', 'unknown', 'data', 'ren 10th\\chapterOverlays.json old.json'],
+  // core.hooksPath skips the hooks as --no-verify does.
+  ['hooks', 'bash', 'wt', 'git -c core.hooksPath=/dev/null commit -m x'],
+  ['hooks', 'powershell', 'wt', 'git -c core.hookspath= push origin task-1'],
+  ['hooks', 'bash', 'wt', 'git -C . -c core.hooksPath=none merge task-1'],
+  ['hooks', 'bash', 'wt', 'git config core.hooksPath /dev/null'],
+  ['hooks', 'bash', 'wt', 'git config --local core.hooksPath ""'],
+  ['hooks', 'unknown', 'wt', 'git config --unset core.hooksPath'],
   // Only what an array's substitutions run.
   ['link', 'bash', '.', 'arr=($(rm -rf wt))'],
   ['link', 'bash', '.', "cat <<'END OF FILE'\nx\nEND OF FILE\nrm -rf wt"],
+  ['link', 'bash', '.', 'd=wt; for x in a b; do rm -rf "$d"; done'],
 ];
 
 const ALLOWED: Row[] = [
@@ -253,6 +272,9 @@ const ALLOWED: Row[] = [
   ['allow', 'bash', 'wt', 'node scripts/fetch-data.js'],
   ['allow', 'bash', 'wt', 'grep -- --force-live-fetch scripts/fetch-data.js'],
   ['allow', 'bash', 'wt', 'node -e "1" --force-live-fetch'],
+  ['allow', 'bash', 'main', 'npm run fetch'],
+  ['allow', 'bash', 'main', 'npm run test -- --force-live-fetch'],
+  ['allow', 'bash', 'main', 'npm run prepare'],
   // `$'...'` in a message or an echo.
   ['allow', 'bash', 'wt', "git commit -m $'subject\\n\\ndon\\'t run git push --no-verify'"],
   ['allow', 'bash', '.', "echo $'it\\'s here; rm -rf wt'"],
@@ -268,8 +290,25 @@ const ALLOWED: Row[] = [
   ['allow', 'bash', '.', "node -e \"require('fs').rmdirSync('link')\""],
   ['allow', 'powershell', 'wt', "node -e \"require('fs').rmdirSync('node_modules')\""],
   ['allow', 'unknown', 'main', "node -e \"require('fs').rmdirSync('../wt/raw-data')\""],
+  // Writes that leave protected contents alone.
+  ['allow', 'bash', '.', 'truncate -s 0 plain/sub/file.txt'],
+  ['allow', 'bash', 'data', 'truncate -r 10th/chapterOverlays.json ../plain/sub/file.txt'],
+  ['allow', 'powershell', '.', 'Clear-Content plain\\sub\\file.txt'],
+  ['allow', 'powershell', 'data', 'New-Item -ItemType Directory -Force 11th\\sources'],
+  ['allow', 'powershell', 'data', 'New-Item -ItemType File 11th\\sources\\index.md'],
+  ['allow', 'powershell', '.', 'New-Item -Force -Path plain -Name new.txt'],
+  ['allow', 'powershell', '.', 'Rename-Item plain\\sub\\file.txt -NewName other.txt'],
+  // Reading core.hooksPath, or pointing it at the project's own hooks.
+  ['allow', 'bash', 'wt', 'git config core.hooksPath'],
+  ['allow', 'bash', 'wt', 'git config --get core.hooksPath || echo unset'],
+  ['allow', 'powershell', 'wt', 'git config get core.hooksPath'],
+  ['allow', 'bash', 'wt', 'git config core.hooksPath .githooks'],
+  ['allow', 'bash', 'wt', 'git -c core.hooksPath=.githooks commit -m x'],
+  ['allow', 'bash', 'wt', 'git -c core.hooksPath=/dev/null log -1'],
   // Heredoc delimiters with spaces, loop variables and arrays.
   ['allow', 'bash', '.', "cat <<'END OF FILE'\nrm -rf wt\nEND OF FILE\nls"],
+  ['allow', 'bash', '.', 'd=wt; for d in plain; do rm -rf "$d"; done'],
+  ['allow', 'bash', '.', 'd=wt; printf plain | while read -r d; do rm -rf "$d"; done'],
   ['allow', 'bash', '.', 'arr=(rm -rf wt); echo "${arr[@]}"'],
   ['allow', 'unknown', '.', 'arr=(rm -rf wt); echo "${arr[@]}"'],
 ];

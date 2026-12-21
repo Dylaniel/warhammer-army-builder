@@ -43,6 +43,8 @@ export function makeTree(): string {
     link('data/10th/raw-data', `${app}/raw-data`);
   }
   dir('main/.git');
+  const scripts = { fetch: 'node scripts/fetch-data.js', test: 'vitest run' };
+  fs.writeFileSync(at('main/package.json'), JSON.stringify({ scripts }));
   file('wt/.git');
   file('main/node_modules/pkg/index.js');
   link('main/node_modules', 'wt/node_modules');

@@ -2,6 +2,7 @@
 // accidents, not a security boundary: when it can't tell, it allows. Adapters call `checkCommand`
 // for a shell command and `checkWrite` for a file-edit tool; each returns why to deny, or null.
 import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -85,7 +86,12 @@ const PREFIXES = {
 const DELETES = new Set(['rm', 'ri', 'remove-item', 'rd', 'rmdir', 'del', 'erase']);
 const CHANGE_DIR = new Set(['cd', 'chdir', 'pushd', 'sl', 'set-location', 'push-location']);
 const COPIES = new Set(['cp', 'mv', 'copy', 'move', 'cpi', 'mi', 'copy-item', 'move-item']);
-const CONTENT_WRITERS = new Set(['set-content', 'add-content', 'out-file', 'sc', 'ac']);
+const CONTENT_WRITERS = new Set(
+  'set-content sc add-content ac out-file clear-content clc rename-item rni ren new-item ni'.split(
+    ' '
+  )
+);
+const FILE_WRITERS = new Set(['tee', 'tee-object', 'sed', 'truncate']);
 
 const commandName = (value) =>
   value
@@ -229,13 +235,27 @@ function worktreeFolder(name, cwd) {
   return matches.length === 1 ? matches[0] : file;
 }
 
+/** `core.hooksPath` pointed anywhere but the project's own hooks, or unset. */
+function hooksConfig(args) {
+  const key = args.findIndex((a) => /^core\.hookspath$/i.test(a.value));
+  if (key < 0 || args.some((a) => /^(--get(-all)?|get|--list|-l)$/.test(a.value))) return null;
+  const value = args[key + 1]?.value;
+  const unset = args.some((a) => /^(--unset(-all)?|unset)$/.test(a.value));
+  return unset || (value !== undefined && !/^(-|\.githooks\/?$)/.test(value))
+    ? verifyReason('git config core.hooksPath is')
+    : null;
+}
+
 /** `git commit`, `push` and `merge` without their hooks, and `git worktree remove`. */
 function gitCommand(args, state) {
   let cwd = state.cwd;
+  let hooksOff = false;
   let i = 0;
   for (; i < args.length && args[i].value.startsWith('-'); i += 1) {
     const option = args[i].value;
     if (option === '-C') cwd = args[i + 1]?.known ? absolute(args[i + 1].value, cwd) : null;
+    if (option === '-c')
+      hooksOff ||= /^core\.hookspath=(?!\.githooks\/?$)/i.test(args[i + 1]?.value ?? '');
     if (/^(-C|-c|--git-dir|--work-tree|--namespace)$/.test(option)) i += 1;
   }
   const sub = args[i]?.value;
@@ -247,7 +267,9 @@ function gitCommand(args, state) {
     if (!folder) return null;
     return deletionOf(folder, target.value, { recursive: true, byGit: true }, state);
   }
+  if (sub === 'config') return hooksConfig(rest);
   if (sub !== 'commit' && sub !== 'push' && sub !== 'merge') return null;
+  if (hooksOff) return verifyReason(`git -c core.hooksPath=... ${sub} is`);
   const longWithValue =
     /^--(message|file|author|date|reuse-message|reedit-message|template|trailer|fixup|squash|strategy|strategy-option|push-option|repo)$/;
   for (let j = 0; j < rest.length; j += 1) {
@@ -303,30 +325,61 @@ function copyCommand(name, args, state) {
   return null;
 }
 
-/** Set-Content, Add-Content and Out-File. */
-function contentCommand(args, state) {
+/** The PowerShell cmdlets (and `ren`) that write, empty or rename the file they name. */
+function contentCommand(name, args, state) {
   let target;
+  let leaf;
+  let kind = '';
+  let force = false;
   const positional = [];
   for (let i = 0; i < args.length; i += 1) {
     const { value } = args[i];
     if (/^-(path|pspath|literalpath|lp$|filepath)/i.test(value)) target = args[(i += 1)];
-    else if (/^-(va|en|inp|wid|str|erroraction|ea$|filt|inc|exc|cred)/i.test(value)) i += 1;
+    else if (/^-(itemtype|type$)/i.test(value)) kind = args[(i += 1)]?.value ?? '';
+    else if (/^-name$/i.test(value)) leaf = args[(i += 1)];
+    else if (/^-(va|en|inp|wid|str|erroraction|ea$|filt|inc|exc|cred|new|ta)/i.test(value)) i += 1;
+    else if (/^-fo/i.test(value)) force = true;
     else if (!value.startsWith('-')) positional.push(args[i]);
   }
-  return checkTarget(target ?? positional[0], state);
+  target ??= positional[0];
+  if (name === 'new-item' || name === 'ni') {
+    // Only -Force overwrites a file; making a folder or a link leaves contents alone.
+    if (!force || /^(dir|junction|symboliclink|hardlink)/i.test(kind)) return null;
+    if (leaf) target = { ...leaf, value: `${target?.value ?? '.'}/${leaf.value}` };
+  }
+  return checkTarget(target, state);
 }
 
-/** tee and sed -i write to the files they name. */
+/** tee, sed -i and truncate write to the files they name. */
 function filesCommand(name, args, state) {
   if (name === 'sed' && !args.some((a) => /^(-[a-zA-Z]*i|--in-place)/.test(a.value))) return null;
+  const valued = { sed: /^-e$/, truncate: /^(-[sr]|--size|--reference)$/ }[name];
   for (let i = 0; i < args.length; i += 1) {
-    if (name === 'sed' && args[i].value === '-e') i += 1;
+    if (valued?.test(args[i].value)) i += 1;
     else if (!args[i].value.startsWith('-')) {
       const reason = checkTarget(args[i], state);
       if (reason) return reason;
     }
   }
   return null;
+}
+
+/** `npm run <script> -- --force-live-fetch`, when that script runs fetch-data.js. */
+function npmCommand(args, state) {
+  if (!/^run(-script)?$/.test(args[0]?.value ?? '') || !args[1]?.known || !state.cwd) return null;
+  let folder = state.cwd;
+  while (!lstat(path.join(folder, 'package.json')) && path.dirname(folder) !== folder)
+    folder = path.dirname(folder);
+  let script;
+  try {
+    const manifest = fs.readFileSync(path.join(folder, 'package.json'), 'utf8');
+    script = JSON.parse(manifest).scripts?.[args[1].value];
+  } catch {
+    return null;
+  }
+  const flagged = (text) => text.includes('--force-live-fetch');
+  const fetches = typeof script === 'string' && script.includes('fetch-data.js');
+  return fetches && (flagged(script) || args.some((a) => flagged(a.value))) ? FETCH_REASON : null;
 }
 
 /** Records `X=value` (bash) and `$x = value` (PowerShell), and returns the words after it. */
@@ -419,6 +472,12 @@ function checkSimple(node, state) {
   const name = commandName(words[0].value);
   const args = words.slice(1);
 
+  // A loop or `read` gives the variable a value this command line doesn't show.
+  if (name === 'for' || name === 'read' || name === 'unset') {
+    for (const arg of name === 'for' ? args.slice(0, 1) : args)
+      state.vars.delete(arg.value.toLowerCase());
+    return null;
+  }
   if (name === 'export' || name === 'local' || name === 'declare') {
     for (const arg of args) {
       const match = /^([A-Za-z_]\w*)=(.*)$/s.exec(arg.value);
@@ -448,9 +507,9 @@ function checkSimple(node, state) {
   if (name === 'git') return gitCommand(args, state);
   if (COPIES.has(name)) return copyCommand(name, args, state);
   if (CONTENT_WRITERS.has(name) && !(name === 'sc' && state.dialect === 'cmd'))
-    return contentCommand(args, state);
-  if (name === 'tee' || name === 'tee-object' || name === 'sed')
-    return filesCommand(name, args, state);
+    return contentCommand(name, args, state);
+  if (FILE_WRITERS.has(name)) return filesCommand(name, args, state);
+  if (name === 'npm') return npmCommand(args, state);
 
   const runsFetch = /^(node|nodejs|bun|npx|tsx)$/.test(name)
     ? args.some((a) => commandName(a.value) === 'fetch-data.js')
