@@ -93,7 +93,20 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-No batch is in progress.
+## Batch 10: guards that work in every tool
+
+Owner-approved 2026-12-21. The repo is worked on by Claude Code and Antigravity, possibly Codex later, so protection goes first where every tool passes through (the scripts, git, lint, CI); each tool's own hooks are an extra layer.
+
+- [/] **13.00 Project-level guards and `npm run verify`** *(Standard tier; review)*
+  - `fetch-data.js` refuses to run by default; `npm run verify` runs every check at once and says what it skipped; lint blocks direct `localStorage` use and growing components; CI runs the doc checks; a git hook and CI keep game data out of this public repo.
+  - Acceptance criteria: each guard is shown to block a real attempt and to let normal work through; tests cover the logic; a clean clone without private data passes CI.
+- [ ] **13.10 Claude Code and Antigravity hooks** *(ask the owner before starting; needs a trial they run in Antigravity)*
+  - One shared script that blocks recursive deletes through a linked folder and edits to captured or generated data, with a tested adapter per tool. The tools differ: exit code 2 blocks in Claude Code, but Antigravity ignores a hook that exits non-zero and wants exit 0 with a JSON `deny`. Codex gets an adapter when it joins.
+- [ ] **13.20 One definition for the repeated lists** *(ask the owner before starting; High tier: saved-army code; review + QA)*
+  - The five unit categories are listed in four files and the points check in three (`src/utils/README.md`, "Before you change X").
+
+---
+**Batch 10 (end)**
 
 ## Parking Lot
 
