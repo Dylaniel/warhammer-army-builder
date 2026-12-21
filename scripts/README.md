@@ -78,12 +78,11 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
 
 ## Checking a run
 
-Use `data-audit` rather than writing new checks:
-- `integrity.mjs`: the structure of every faction file;
-- `diff-units.mjs`: per-unit changes against `main`;
-- `repro-check.mjs`: does the parser reproduce the committed data;
-- `import-roundtrip.ts`: every unit through export and import;
-- `bsdata-find.mjs`: find a BSData entry by id or name.
+Use the existing checks rather than writing new ones:
+- **In this repo** (`.claude/skills/data-audit/`): `repro-check.mjs`, does the parser reproduce the data; `import-roundtrip.ts`, every unit through export and import.
+- **In the private data repo** (`warhammerEditionData/.claude/skills/data-checks/`): the structure of every faction file, per-unit changes against a git ref, and looking up a BSData entry by id or name.
+
+A parser change alters files in the data repo, so it is committed there; the parser itself is committed here.
 
 Validate over all the data, not a sample. Also run `--validate`, `npx tsc --noEmit` and `npm test`.
 

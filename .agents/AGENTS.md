@@ -41,7 +41,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 ## 2. Data
 
-- **`src/data/factions-v3/` is the live unit data;** `factions/` and `factions-v2/` are history. Read `src/data/README.md` before any data work: it covers the unit shape, chapter rosters and the data's known issues.
+- **`src/data/factions-v3/` is the live unit data;** it is linked in from the owner's private data repo (`warhammerEditionData`) and never committed here. Read `src/data/README.md` before any data work: it covers the unit shape, chapter rosters and the data's known issues.
 - The game rules behind the shapes are in `.agents/TABLETOP_RULES.md`. Points are tier-based by total model count, never per model, and a unit never has fewer models than its minimum.
 - Ability and rules text is copied verbatim from the source. Nothing is invented.
 
@@ -71,14 +71,17 @@ Put each kind of knowledge in one place, as close to the code it describes as it
 
 | Knowledge | Where | Size |
 |---|---|---|
-| Rules for every agent in every area: sub-agent conduct, TypeScript, git, what needs review | this file | under 200 lines |
-| How one folder's code works: file map, data flow, invariants, "change X, check Y" | that folder's `README.md`, plus a `CLAUDE.md` that imports it (`@README.md`) so it loads automatically | under ~120 lines |
-| A rule that spans folders (storage, points, import) | `.claude/rules/<topic>.md`, with `paths:` frontmatter listing every file it governs | under ~40 lines |
+| Rules for every agent in every area: sub-agent conduct, TypeScript, git, what needs review | this file | 13 KB |
+| How one folder's code works: file map, data flow, invariants, "change X, check Y" | that folder's `README.md`, plus a `CLAUDE.md` that imports it (`@README.md`) so it loads automatically | 20 KB; aim for 10 |
+| A rule that spans folders (storage, points, import) | `.claude/rules/<topic>.md`, with `paths:` frontmatter listing every file it governs | 13 KB |
 | A repeatable procedure: checks, scripts, step lists | a skill, `.claude/skills/<role>-<name>/`, plus a discovery stub with the same name and description in `.agents/skills/<role>-<name>/SKILL.md` | |
 | 10th edition game rules | `.agents/TABLETOP_RULES.md` | |
+| Facts about the game data itself, data research, and checks that read only data | the private data repo: `warhammerEditionData/10th/DATA-NOTES.md`, `warhammerEditionData/docs/`, `warhammerEditionData/.claude/skills/data-checks/` | |
 | Running and testing the app | `.agents/RUNBOOK.md` | |
 | Why something was done, task history, accepted leftovers | `tasks/TASKS_ARCHIVE.md`, never the area docs | |
 | How one function works | a comment on that function | |
+
+Sizes are bytes, not lines, because these docs load into an agent's context every time (owner decision 2026-12-21). `doc-check.mjs sizes` fails when one is over its limit. A folder README is a map: how one module works belongs in that module's header comment.
 
 When writing a rule:
 
