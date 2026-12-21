@@ -1,8 +1,10 @@
 /**
- * The parser's per-unit checks, run on a normal parse and by `--validate`. No side effects.
+ * The parser's per-unit checks, run on a normal parse and by `--validate`: the unit schema, then
+ * what a JSON Schema can't express (ids matching keys, min not above max, points). No side effects.
  */
-import type { Unit, UnitRole, UnitStats, Weapon } from '../../src/types/army';
+import type { Unit, UnitStats } from '../../src/types/army';
 import { isNode } from './common';
+import type { SchemaCheck } from './schema';
 
 export const isValidStats = (value: unknown): boolean => {
   if (!isNode(value)) return false;
@@ -21,42 +23,25 @@ export const isValidStats = (value: unknown): boolean => {
   );
 };
 
-export const validateUnit = (unit: Unit, errors: string[], wrapperNames?: Set<string>): void => {
+export const validateUnit = (
+  unit: Unit,
+  errors: string[],
+  wrapperNames?: Set<string>,
+  schemaCheck?: SchemaCheck
+): void => {
   const where = unit.faction + ' / ' + unit.name + ': ';
-  if (typeof unit.id !== 'string' || unit.id === '') errors.push(where + 'missing id');
-  if (typeof unit.name !== 'string' || unit.name === '') errors.push(where + 'missing name');
-  if (typeof unit.faction !== 'string' || unit.faction === '') errors.push(where + 'missing faction');
-  const roles: UnitRole[] = [
-    'HQ',
-    'TROOPS',
-    'ELITES',
-    'FAST_ATTACK',
-    'HEAVY_SUPPORT',
-    'FLYER',
-    'DEDICATED_TRANSPORT',
-  ];
-  if (roles.indexOf(unit.role) === -1) errors.push(where + 'invalid role ' + String(unit.role));
-  if (typeof unit.basePoints !== 'number' || !Number.isFinite(unit.basePoints)) {
-    errors.push(where + 'basePoints is not a finite number');
+  if (schemaCheck !== undefined) {
+    schemaCheck(unit).forEach((e) => errors.push(where + 'schema ' + e));
   }
-  if (!isValidStats(unit.stats)) errors.push(where + 'malformed stats');
-  if (!Array.isArray(unit.options)) errors.push(where + 'options is not an array');
-  if (!Array.isArray(unit.weapons)) errors.push(where + 'weapons is not an array');
-  if (!Array.isArray(unit.abilities)) errors.push(where + 'abilities is not an array');
-
-  const weaponTypes: Weapon['type'][] = ['Pistol', 'Assault', 'Rapid Fire', 'Heavy', 'Melee', 'Grenade'];
-  for (let i = 0; i < unit.weapons.length; i += 1) {
-    const w = unit.weapons[i];
-    if (weaponTypes.indexOf(w.type) === -1) errors.push(where + 'weapon ' + w.name + ' invalid type');
-    if (typeof w.strength !== 'number' || !Number.isFinite(w.strength)) {
-      errors.push(where + 'weapon ' + w.name + ' invalid strength');
-    }
-    if (typeof w.armourPenetration !== 'number' || !Number.isFinite(w.armourPenetration)) {
-      errors.push(where + 'weapon ' + w.name + ' invalid AP');
-    }
-    if (!Array.isArray(w.abilities)) errors.push(where + 'weapon ' + w.name + ' abilities not array');
+  try {
+    checkUnit(unit, where, errors, wrapperNames);
+  } catch (err) {
+    // A unit malformed enough to break a check must not hide the schema errors above.
+    errors.push(where + 'checks stopped: ' + (err instanceof Error ? err.message : String(err)));
   }
+};
 
+const checkUnit = (unit: Unit, where: string, errors: string[], wrapperNames?: Set<string>): void => {
   const groups = unit.modelGroups;
   if (groups === undefined || Object.keys(groups).length === 0) {
     errors.push(where + 'no modelGroups');
@@ -65,17 +50,9 @@ export const validateUnit = (unit: Unit, errors: string[], wrapperNames?: Set<st
     for (let i = 0; i < ids.length; i += 1) {
       const g = groups[ids[i]];
       if (g.id !== ids[i]) errors.push(where + 'modelGroup key/id mismatch on ' + ids[i]);
-      if (g.category !== 'leader' && g.category !== 'follower') {
-        errors.push(where + 'modelGroup ' + g.id + ' invalid category');
-      }
-      if (!isValidStats(g.stats)) errors.push(where + 'modelGroup ' + g.id + ' malformed stats');
-      if (typeof g.minQuantity !== 'number' || typeof g.maxQuantity !== 'number') {
-        errors.push(where + 'modelGroup ' + g.id + ' invalid quantities');
-      } else if (g.minQuantity > g.maxQuantity) {
+      if (g.minQuantity > g.maxQuantity) {
         errors.push(where + 'modelGroup ' + g.id + ' min > max');
       }
-      if (!Array.isArray(g.availableOptions)) errors.push(where + 'modelGroup ' + g.id + ' options not array');
-      if (!Array.isArray(g.equippedWargear)) errors.push(where + 'modelGroup ' + g.id + ' wargear not array');
       if (Array.isArray(g.availableOptions) && Array.isArray(g.equippedWargear)) {
         const groupIds = new Set<string>((g.wargearGroups || []).map((w) => w.id));
         if (groupIds.size !== (g.wargearGroups || []).length) errors.push(where + 'modelGroup ' + g.id + ' has duplicate wargear group ids');
@@ -91,9 +68,6 @@ export const validateUnit = (unit: Unit, errors: string[], wrapperNames?: Set<st
           const excl = option.exclusiveWith || [];
           for (let x = 0; x < excl.length; x += 1) {
             if (!optionIds.has(excl[x])) errors.push(where + 'option ' + option.id + ' exclusiveWith dangling ' + excl[x]);
-          }
-          if (option.unitMax !== undefined && !(Number.isInteger(option.unitMax) && option.unitMax > 0)) {
-            errors.push(where + 'option ' + option.id + ' has invalid unitMax');
           }
           if (option.groupId === undefined || !groupIds.has(option.groupId)) {
             errors.push(where + 'option ' + option.id + ' has unresolved groupId');
@@ -142,7 +116,6 @@ export const validateUnit = (unit: Unit, errors: string[], wrapperNames?: Set<st
         errors.push(where + 'pointTier ' + String(i) + ' has non-positive/NaN points');
       }
       const compKeys = Object.keys(tiers[i].composition);
-      if (compKeys.length === 0) errors.push(where + 'pointTier ' + String(i) + ' empty composition');
       for (let k = 0; k < compKeys.length; k += 1) {
         if (groups === undefined || groups[compKeys[k]] === undefined) {
           errors.push(where + 'pointTier references unknown group ' + compKeys[k]);

@@ -66,6 +66,8 @@ import {
 } from './bsdata/modelEntries';
 import { assignModelTypes } from './bsdata/modelTypes';
 import type { ModelProfile } from './bsdata/modelTypes';
+import { loadSchemaCheck } from './bsdata/schema';
+import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, validateUnit } from './bsdata/validate';
 import { buildWargear } from './bsdata/wargear';
 
@@ -726,6 +728,9 @@ const collectWrapperNames = (index: SourceIndex): Set<string> => {
   return names;
 };
 
+/** Set by `main()`; undefined when the schema file is absent. */
+let SCHEMA_CHECK: SchemaCheck | undefined;
+
 const reportFor = (faction: string, file: string, units: Unit[]): FactionReport => {
   const report: FactionReport = {
     faction,
@@ -745,10 +750,12 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
 
   for (let i = 0; i < units.length; i += 1) {
     const unit = units[i];
+    // Lists guarded so a malformed file reaches the report instead of crashing it.
+    const unitWeapons = Array.isArray(unit.weapons) ? unit.weapons : [];
     if (isValidStats(unit.stats)) report.completeStats += 1;
     else report.badStats += 1;
-    if (unit.weapons.length > 0) report.withWeapons += 1;
-    if (unit.abilities.length > 0) report.withAbilities += 1;
+    if (unitWeapons.length > 0) report.withWeapons += 1;
+    if (Array.isArray(unit.abilities) && unit.abilities.length > 0) report.withAbilities += 1;
     if (unit.pointTiers !== undefined && unit.pointTiers.length > 0) report.withPointTiers += 1;
     if (unit.modelGroups !== undefined && Object.keys(unit.modelGroups).length > 1) report.multiGroup += 1;
     if (unit.modelGroups !== undefined) {
@@ -761,14 +768,14 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
       }
     }
     if (!Number.isFinite(unit.basePoints) || unit.basePoints <= 0) report.zeroPoints += 1;
-    for (let w = 0; w < unit.weapons.length; w += 1) {
-      const weapon = unit.weapons[w];
+    for (let w = 0; w < unitWeapons.length; w += 1) {
+      const weapon = unitWeapons[w];
       if (!Number.isFinite(weapon.strength) || !Number.isFinite(weapon.armourPenetration)) {
         report.badWeapons += 1;
         break;
       }
     }
-    validateUnit(unit, report.schemaErrors, WRAPPER_GROUP_NAMES);
+    validateUnit(unit, report.schemaErrors, WRAPPER_GROUP_NAMES, SCHEMA_CHECK);
   }
   return report;
 };
@@ -1183,6 +1190,10 @@ const run = (): void => {
 };
 
 const main = (): void => {
+  SCHEMA_CHECK = loadSchemaCheck();
+  if (SCHEMA_CHECK === undefined) {
+    console.log('src/data/unit.schema.json not found: schema check skipped.');
+  }
   if (process.argv.indexOf('--validate') !== -1) runValidateOnly();
   else run();
 };
