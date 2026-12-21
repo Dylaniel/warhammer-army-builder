@@ -141,17 +141,34 @@ describe('the hook configurations', () => {
     expect(fs.existsSync(path.join(repo, script ?? 'missing'))).toBe(true);
   });
 
-  // The folder Antigravity starts a hook in isn't documented; `shell: true` is cmd.exe on Windows.
-  it.each(['.', '.agents'])('runs the Antigravity command from %s', (folder) => {
+  // Neither the shell nor the folder Antigravity runs a hook in is documented. `true` is cmd.exe
+  // on Windows and sh elsewhere.
+  const shells = process.platform === 'win32' ? [true, 'powershell.exe'] : [true];
+  const hook = (shell: boolean | string, cwd: string) => {
     const [entry] = read('.agents/hooks.json')['openforge-guard'].PreToolUse;
     expect(entry.matcher).toBe('run_command|write_file|edit_file');
     const input = JSON.stringify({
       toolCall: { name: 'run_command', args: { CommandLine: 'git commit --no-verify' } },
       cwd: repo,
     });
-    const options = { input, cwd: path.join(repo, folder), shell: true, encoding: 'utf8' } as const;
-    const result = spawnSync(entry.hooks[0].command, options);
-    expect(result.status).toBe(0);
-    expect(JSON.parse(result.stdout).decision).toBe('deny');
-  });
+    return spawnSync(entry.hooks[0].command, { input, cwd, shell, encoding: 'utf8' });
+  };
+
+  it.each(shells.flatMap((shell) => ['.', '.agents'].map((folder) => [shell, folder] as const)))(
+    'runs the Antigravity command in shell %s from %s',
+    (shell, folder) => {
+      const result = hook(shell, path.join(repo, folder));
+      expect(result.status).toBe(0);
+      expect(JSON.parse(result.stdout).decision).toBe('deny');
+    },
+    30_000
+  );
+
+  it.each(shells)(
+    'answers {} in shell %s where the adapter is missing',
+    (shell) => {
+      expect(hook(shell, path.join(root, 'plain'))).toMatchObject({ status: 0, stdout: '{}' });
+    },
+    30_000
+  );
 });
