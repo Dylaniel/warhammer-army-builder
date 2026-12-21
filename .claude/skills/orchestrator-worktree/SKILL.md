@@ -52,7 +52,7 @@ A branch can be checked out in only one place.
 - **Detach for reuse.** When a branch merges or moves, detach its worktree with `git -C <wt> checkout --detach`.
 - **Remove a worktree.**
   1. Use `worktree.mjs remove <path>`. It takes every link off first.
-  2. By hand, only if the script fails: remove **each** link with its own `cmd //c "rmdir ..\\openforge-wt<N>\\<link>"` (`node_modules`, `raw-data`, `src\\data\\factions-v3`), which removes only the link. Check that none is left, then run `git worktree remove ../openforge-wt<N>`.
+  2. By hand, only if the script fails: remove **each** link with its own `cmd //c "rmdir ..\\openforge-wt<N>\\<link>"` (`node_modules`, `raw-data`, `src/data/factions-v3`; write the path with `\\`), which removes only the link. Check that none is left, then run `git worktree remove ../openforge-wt<N>`.
   
   `git worktree remove` **empties the folder a leftover link points to**, even without `--force` (tested 2026-12-21, Git for Windows 2.50.1). For `raw-data` and `factions-v3` that is the private data repo.
 - **At the end of the work:** remove the worktrees, and run `git worktree prune`.
