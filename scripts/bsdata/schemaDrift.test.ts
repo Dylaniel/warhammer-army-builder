@@ -243,6 +243,7 @@ const branches: Record<string, number> = {
 interface Node {
   properties?: Record<string, unknown>;
   required?: string[];
+  additionalProperties?: unknown;
 }
 
 const schema = JSON.parse(fs.readFileSync(SCHEMA_FILE, 'utf8')) as Record<string, unknown>;
@@ -285,5 +286,6 @@ describe('the unit schema matches the types', () => {
         .sort();
     expect(Object.keys(node?.properties ?? {}).sort()).toEqual(keysWhere((p) => p !== 'army'));
     expect([...(node?.required ?? [])].sort()).toEqual(keysWhere((p) => p === 'required'));
+    expect(node?.additionalProperties).toBe(false);
   });
 });
