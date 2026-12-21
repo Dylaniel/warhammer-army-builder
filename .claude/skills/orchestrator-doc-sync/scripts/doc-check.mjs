@@ -17,7 +17,8 @@ Subcommands:
       Check backticked file paths and symbol references in active docs
       (excluding tasks/, docs/archive/, docs/handovers/, and .agents/skills/ stubs).
       Relative paths resolve against repo root, the doc's folder (and src/ for src/*/ docs).
-      Supports ALLOW_REFS for genuine historical/example names.
+      Supports ALLOW_REFS for genuine historical/example names, and skips refs that
+      start with warhammerEditionData/ (the private data repo).
       Exit 0 if clean, 1 if broken references are found.
 
   rules
@@ -57,8 +58,6 @@ export const ALLOW_REFS = new Set([
   'emperor-s-children.json',
   '@openforge-data/factions-v3/',
   '@openforge-data/chapterOverlays.json',
-  'warhammerEditionData/10th/',
-  'warhammerEditionData/10th/raw-data/',
   '10th/',
   'units/',
   'raw-data/',
@@ -228,6 +227,10 @@ const ROOT_DIR_PREFIXES = [
   './',
   '../',
 ];
+
+// A backticked reference under this prefix lives in the private data repo, which
+// public CI can't see, so `refs` never reports it.
+const DATA_REPO_PREFIX = 'warhammerEditionData/';
 
 const WALK_SKIP_DIRS = new Set(['.git', 'node_modules', '.next', 'raw-data']);
 
@@ -719,7 +722,7 @@ export function checkRefs(repoRoot, options = {}) {
 
     const refs = extractBacktickRefs(content);
     for (const { line, raw } of refs) {
-      if (allowList.has(raw)) {
+      if (allowList.has(raw) || raw.startsWith(DATA_REPO_PREFIX)) {
         allowListed.push({ doc, line, ref: raw });
         continue;
       }

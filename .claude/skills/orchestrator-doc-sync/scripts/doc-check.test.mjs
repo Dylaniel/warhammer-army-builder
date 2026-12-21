@@ -170,6 +170,22 @@ describe('refs subcommand', () => {
     expect(out.join('\n')).toContain('src/utils/README.md:6 -> removedFunctionName');
   });
 
+  it('skips refs into the private data repo, but not similar paths without the prefix', () => {
+    const repo = makeTempRepo({
+      'README.md': [
+        'Skipped: `warhammerEditionData/10th/DATA-NOTES.md`, `warhammerEditionData/docs/`.',
+        'Skipped: `warhammerEditionData/.claude/skills/data-checks/SKILL.md`.',
+        'Reported: `10th/DATA-NOTES.md`.',
+      ].join('\n'),
+    });
+
+    const res = checkRefs(repo);
+    expect(res.allowListed).toHaveLength(3);
+    expect(res.errors).toEqual([
+      { doc: 'README.md', line: 3, ref: '10th/DATA-NOTES.md', kind: 'path' },
+    ]);
+  });
+
   it('exits 0 when all active refs resolve', () => {
     const repo = makeTempRepo({
       'src/app.ts': 'export const appVersion = 1;\n',
