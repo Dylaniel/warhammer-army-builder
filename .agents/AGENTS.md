@@ -65,7 +65,7 @@ Put each kind of knowledge in one place, as close to the code it describes as it
 | A rule that spans folders (storage, points, import) | `.claude/rules/<topic>.md`, with `paths:` frontmatter listing every file it governs | 13 KB |
 | A repeatable procedure: checks, scripts, step lists | a skill, `.claude/skills/<role>-<name>/`, plus a discovery stub with the same name and description in `.agents/skills/<role>-<name>/SKILL.md` | |
 | 10th edition game rules | `.agents/TABLETOP_RULES.md` | |
-| Facts about the game data itself, data research, and checks that read only data | the private data repo: `warhammerEditionData/10th/DATA-NOTES.md`, `warhammerEditionData/docs/`, `warhammerEditionData/.claude/skills/data-checks/` | |
+| Facts about the game data itself, data research, and checks that read only data | the private data repo, starting at `warhammerEditionData/AGENTS.md`: `warhammerEditionData/10th/DATA-NOTES.md`, `warhammerEditionData/docs/`, `warhammerEditionData/.claude/skills/data-checks/` | |
 | Running and testing the app | `.agents/RUNBOOK.md` | |
 | Why something was done, task history, accepted leftovers | `tasks/TASKS_ARCHIVE.md`, never the area docs | |
 | How one function works | a comment on that function | |
