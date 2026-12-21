@@ -22,6 +22,8 @@ const BLOCKED_DIRS = [
 const FACTIONS_DIR = /^src\/data\/factions[^/]*\//;
 const DATA_KEYS = /^(pointTiers|modelGroups)$/;
 const DATA_KEYS_IN_TEXT = /"(pointTiers|modelGroups)"\s*:/;
+// The fixture list, and the unit schema, which names the data keys as properties.
+const KEY_CHECK_EXEMPT = new Set(['src/data/units.json', 'src/data/unit.schema.json']);
 const ZERO_SHA = /^0+$/;
 
 /** Whether JSON text has a unit-data key at any depth. Text that doesn't parse is searched. */
@@ -52,7 +54,7 @@ export function classify(filePath, readContent) {
   if (factions) return `is under ${factions[0]}`;
   if (name === 'src/data/chapteroverlays.json') return 'is the generated chapter overlay data';
   if (name.endsWith('.cat') || name.endsWith('.gst')) return 'is a BattleScribe catalogue';
-  if (!name.endsWith('.json') || name === 'src/data/units.json') return null;
+  if (!name.endsWith('.json') || KEY_CHECK_EXEMPT.has(name)) return null;
   return hasDataKey(readContent()) ? 'has a "pointTiers" or "modelGroups" key' : null;
 }
 

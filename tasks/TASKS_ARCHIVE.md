@@ -86,6 +86,7 @@
 | 12.00 Context cleanup (12.01, 12.02) | `2089e16` (data repo `d89414e`) | 12.01: review APPROVE, no revision round, five low findings (three fixed, two in `parking-lot.md`); QA not required; CI green on `345a4fe`. 12.02: docs only. |
 | 13.00 Project-level guards, `npm run verify` | `c6941cb` | Review APPROVE after one revision round (7 findings: 1 high, 1 medium, 5 low, all fixed); QA not required; CI green on `9111016`. |
 | 13.20 One definition for the repeated lists | `b8f4723` | Review APPROVE, no revision round (6,336 cases against `main`, 0 differences; one low comment finding accepted); QA PASS, no loops (1,297 cases against `main`, plus the running app); CI green on `6e7bbd7`. |
+| 13.30 A machine-checked schema for unit data | `436131e` | Review APPROVE after one revision round (3 findings: 1 high, 2 low, all fixed); one new low finding fixed before merge; QA not required; CI green on `8c22126`. |
 
 ---
 
@@ -672,6 +673,14 @@
   - **Checked:** behaviour is the same as before in 2,674 author, 6,336 reviewer and 1,297 QA comparisons, over damaged v1 and v2 storage, imports and hostile points. Only the text of one internal `TypeError` differs. QA took units of all five categories through add, resize, wargear, duplicate, delete, reload, export and import.
   - **Accepted:** the comment on the re-export in `armyUnitIds.ts` says it serves callers; only tests use it.
   - **Docs:** `src/utils/README.md` (in the branch); the new file added to the `paths:` of the persistence, points and import rules.
+
+- [x] **13.30 A machine-checked schema for unit data** *(owner-approved and merged 2026-12-21, `436131e`)*
+  - **What changed:** `src/data/unit.schema.json` (JSON Schema draft-07) describes one faction file. `scripts/bsdata/schema.ts` compiles it with `ajv` (dev dependency, never shipped) and `scripts/bsdata/validate.ts` runs it in every parser run and `--validate`, then checks what a schema can't express. The game-data guard exempts the schema by exact path.
+  - **Why:** the unit shape was described only in TypeScript and prose, so a misspelled or unknown field in the data went unnoticed, and other tools and agents had nothing to check against.
+  - **Kept in step:** `scripts/bsdata/schemaDrift.test.ts` compares all 21 object shapes and the unions with `src/types/army.ts`. The first version missed inline and union shapes, which the review found.
+  - **Checked:** all 1,653 units pass; 14,289 injected unknown fields and 18,299 misspelled ones were all rejected; parser output byte-identical; the run report's counts unchanged for all 34 files.
+  - **Accepted limits:** the drift test doesn't compare value types or enum values; a unit that is itself `null` crashes `--validate`; `reportFor` has no unit test because `parse-bsdata.ts` runs on import.
+  - **Docs:** `src/data/README.md`, `scripts/README.md` and the `data-audit` skill, in the branch.
 
 ---
 
