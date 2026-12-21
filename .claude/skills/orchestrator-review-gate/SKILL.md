@@ -13,13 +13,13 @@ The rules (which gate applies, one revision round, nothing merges over a BLOCK) 
 | Change | Gate |
 |---|---|
 | Docs only | None. Commit and push to `main` yourself. |
-| Low tier, mechanical (rename, typo, comment) | CI passes on the pushed branch, and you check `tsc`, lint and `npm test` yourself. |
+| Low tier, mechanical (rename, typo, comment) | CI passes on the pushed branch, and you run `npm run verify` yourself. |
 | Medium tier, or anything touching `src/`, `src/data/`, `scripts/`, dependencies or config (scripts under `.claude/` included; agent and skill markdown without scripts is docs) | Review. |
 | High tier, or anything touching persistence, points maths, untrusted input or data regeneration | Review, then QA (`orchestrator-qa-loop`). |
 
 ## 2. Before the reviewer
 
-- Check the implementer's report yourself first (`orchestrator-brief` §5): diff stat against scope, `tsc`, lint, `npm test`.
+- Check the implementer's report yourself first (`orchestrator-brief` §5): diff stat against scope, `npm run verify`.
 - Check that changed logic came with tests (`AGENTS.md` §6): every logic file in the diff has a `.test.ts` beside it that covers the change. If not, send it back to the implementer before spending a review on it.
 - Push the branch so CI runs on the tip (`git push -u origin <branch>`), and check it: `node .claude/skills/orchestrator-merge/scripts/of-git.mjs ci <branch>` (exit 0 only when the latest run succeeded on the exact tip).
 - If `.agents/`, `tasks/` or `.claude/` changed on `main` since the branch was cut, merge `main` into the branch first, so the reviewer reads current rules.

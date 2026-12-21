@@ -160,7 +160,7 @@ Every code change is reviewed by an independent agent on its task branch before 
 | Change | Gate |
 |---|---|
 | Docs only (agent and skill markdown included) | None |
-| Low tier, mechanical | CI passes, and you check `tsc`, lint and `npm test` |
+| Low tier, mechanical | CI passes, and you run `npm run verify` |
 | Medium tier, or anything touching `src/`, `scripts/`, scripts under `.claude/`, dependencies or config | Review |
 | High tier, or anything touching persistence, points maths, untrusted input or data regeneration | Review, then QA |
 

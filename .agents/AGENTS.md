@@ -41,7 +41,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 ## 2. Data
 
-- **`src/data/factions-v3/` is the live unit data;** it is linked in from the owner's private data repo (`warhammerEditionData`) and never committed here. Read `src/data/README.md` before any data work: it covers the unit shape, chapter rosters and the data's known issues.
+- **`src/data/factions-v3/` is the live unit data;** it is linked in from the owner's private data repo (`warhammerEditionData`) and never committed here: git hooks and CI block it, and you never bypass them. Read `src/data/README.md` before any data work: it covers the unit shape, chapter rosters and the data's known issues.
 - The game rules behind the shapes are in `.agents/TABLETOP_RULES.md`. Points are tier-based by total model count, never per model, and a unit never has fewer models than its minimum.
 - Ability and rules text is copied verbatim from the source. Nothing is invented.
 
@@ -116,4 +116,4 @@ When writing a rule:
 - **What:** the behaviour the change adds or alters, including the edge cases it handles (boundaries such as a unit's minimum size, invalid or hostile input, empty data). A bug fix adds a test that fails without the fix.
 - **How:** fast and deterministic. No browser, network or real `localStorage`: pass a small fake `Storage` to functions that take one (`loadArmiesFromStorage`, `saveArmiesToStorage`). Build inputs in the test, or read a few real units from `src/data/factions-v3/` when the shape matters.
 - **Don't weaken a test to make a change pass.** If the change alters intended behaviour, update the test and say why in the commit. If writing a test exposes a bug outside your scope, don't fix it: report it with the failing input.
-- **Report** the `npm test` summary line (files and tests passed) with your other checks.
+- **Before you report,** run `npm run verify` (every check at once; `.agents/RUNBOOK.md`) and include its output.

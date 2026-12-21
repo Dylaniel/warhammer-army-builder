@@ -26,7 +26,7 @@ In: <files/folders>. Out: <everything else, named where tempting>.
 
 ## Verification (report exact output excerpts)
 1. <check + expected evidence>
-2. `npx tsc --noEmit` and `npx next lint --max-warnings 0` clean; `npm test` passes (report its summary line).
+2. `npm run verify` passes (report its output; add `-- --data` for data or parser work).
 3. `git status` clean after commit; `git diff --stat main...HEAD` touches only the scope.
 
 ## Report

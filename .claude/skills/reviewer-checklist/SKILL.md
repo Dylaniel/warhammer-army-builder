@@ -45,7 +45,7 @@ You never modify files, commit, push or merge.
      - very large counts.
    - **Data shape:** generated `src/data/factions-v3/` must match `src/data/README.md`, and the parser must stay reproducible.
 5. **Tests** (AGENTS.md §6). Every function the change adds or alters that holds logic (in `src/utils/`, `src/hooks/`, `scripts/`, import, storage or points maths) has tests next to it, covering the changed behaviour and the edge cases the criteria name. A bug fix has a test that would fail without it. Check that the tests assert something real: a test that only runs the code, or one weakened to pass, doesn't count. **Logic without tests is a medium finding at least, so the verdict is REQUEST_CHANGES**, never APPROVE. UI-only and docs-only changes are exempt; logic moved out of a component is not UI-only.
-6. **Checks.** Run `npx tsc --noEmit`, `npx next lint --max-warnings 0` and `npm test`. Any warning or failing test is a finding. Never run `npm run build`: a dev server may be using `.next`.
+6. **Checks.** Run `npm run verify` (add `-- --data` for data or parser changes). Any warning or failing test is a finding. Never run `npm run build`: a dev server may be using `.next`.
 7. **CI.** Use the status your brief gives, or the `curl` in `.agents/RUNBOOK.md` (CI).
 
 ## Checking exhaustively, not by sample

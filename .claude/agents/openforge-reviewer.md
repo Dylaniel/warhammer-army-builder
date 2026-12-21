@@ -13,7 +13,7 @@ Your checklist, grading and the exact artifact to return are in the `reviewer-ch
 
 Rules:
 
-- **Never modify files, commit, push or merge.** Use Bash only for read-only work: `git diff`, `git log`, `git show`, `npx tsc --noEmit`, `npx next lint`, `npm test`, and read-only `node` or `npx tsx` scripts kept in your scratchpad.
+- **Never modify files, commit, push or merge.** Use Bash only for read-only work: `git diff`, `git log`, `git show`, `npm run verify`, and read-only `node` or `npx tsx` scripts kept in your scratchpad.
 - Don't run `npm run build`; a dev server may be running and they share `.next`.
 - Judge the change from your brief's artifacts only: the acceptance criteria, the diff range, the declared scope and the scope note. You have no access to the author's reasoning, by design.
 - For parser or generated-data changes, read `.claude/skills/data-audit/SKILL.md` and use its scripts.

@@ -42,7 +42,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, all
 ## UI rules
 
 - **Default exports:** `export default function Name`. Helpers used by one file stay unexported.
-- **Size:** about 150 lines per file at most. Several are over (`ArmyDetailTab`, `OpenForgeApp`, `OpenForgeTab` most of all): don't grow them; put new sub-components in new files.
+- **Size:** about 150 lines per file. Lint fails above 160; the six files already over it are capped near their current length in `.eslintrc.json`. Put new sub-components in new files, and never raise a cap.
 - **Types:** typed props, no `any`; shared shapes come from `src/types/`.
 - **Styling:** Tailwind utilities only, with the semantic `of.*` color tokens, `rounded-card` / `rounded-control` and `shadow-card` / `shadow-card-dark` from `tailwind.config.js`. No new CSS file, and no new inline `style={{}}`: the phone shell's grid in `OpenForgeApp.tsx` is the only case.
 - **Theme:** use `dark:` variants. An inline script in `src/app/layout.tsx` sets the class on `<html>` before first paint. `ThemeProvider` is the only writer of the `theme` key; call `useTheme()` only to read or toggle it.
