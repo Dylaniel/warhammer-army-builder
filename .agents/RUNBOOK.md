@@ -45,7 +45,7 @@ The dev server, the browser profile and `localStorage` are shared. Two agents dr
 - Windows. The Bash tool is Git Bash; PowerShell is also available. There's no `python3`: use `node` for scripts and JSON work.
 - Git on this machine has `core.autocrlf=true`; `.gitattributes` pins source files to LF, which keeps prettier happy. Don't fight it. To check a committed file's line endings, use `git cat-file -p <blob> | od -c`, not `grep -cU` (it gives false positives here).
 - The GitHub CLI (`gh`) isn't installed and isn't needed: there are no pull requests (owner decision 2026-12-16). Read CI results with `curl` as above.
-- Data files: see `src/data/README.md` (which directory is live, and the byte-order mark in older files).
+- Data files: see `src/data/README.md` (which directory is live). Data quirks and the older formats: `warhammerEditionData/10th/DATA-NOTES.md` in the private data repo.
 
 ## Usage limits
 

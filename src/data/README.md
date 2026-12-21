@@ -1,6 +1,6 @@
 # src/data
 
-Unit and detachment data for the army builder. Read this before opening any file in here. How the generated files are made, and what the parser doesn't model, is in `scripts/README.md`.
+Unit and detachment data for the army builder: what each file is for and the shape the code relies on. How the generated files are made, and what the parser doesn't model, is in `scripts/README.md`. Quirks and gaps in the data itself, and the older `factions/` and `factions-v2/` formats, are in the private data repo's `warhammerEditionData/10th/DATA-NOTES.md`; read that before changing the parser or chasing an odd unit.
 
 ## What the app actually uses
 
@@ -14,15 +14,6 @@ Unit and detachment data for the army builder. Read this before opening any file
 | `units.json` | Merged into every faction's unit picker. Holds only `Max Point Tester`, a deliberate 2,500-point test fixture for the over-points warning (it fits the 4,000-point army ceiling and still trips the warning on a 2,000-point list; see the Decisions section of `tasks/tasks.md`). |
 | `detachments.ts` | `FACTION_DETACHMENTS`: the detachment choices per faction, used by `NewArmyModal`. A chapter lists only its own; the picker adds the Space Marines ones. Names for the 6.11b chapters and Emperor's Children are the BSData names (the "Detachment" group in the Space Marines and Emperor's Children catalogues); the older entries were written by hand and several are not BSData names (e.g. `Righteous Crusaders`, `Plague Company`). |
 | `subFactions.ts` | `SUB_FACTIONS`: which factions are sub-factions (chapters) of which (tasks 6.11a, 6.11b). |
-
-## History only (do not edit, do not use for current shapes)
-
-| Path | What it is |
-|---|---|
-| `factions/` | Original flat-statline data (one `stats` block per unit). |
-| `factions-v2/` | Task 6.4 migration: the same units with one synthetic model group each. |
-
-Both were moved verbatim to `warhammerEditionData/10th/` as a record of earlier schemas and are gitignored here. A local `units/` folder may also exist; it is empty and untracked.
 
 ## Shape of a unit
 
@@ -41,9 +32,9 @@ BSData builds one model entry per *loadout* (`Sternguard Veteran w/ Bolt Rifle`,
 - `typeId`: identical for every group of a type, unique per type within the unit (a slug of `typeName`, suffixed `-2` on a clash).
 - `typeName`: the type's display name, identical for every member (`Sternguard Veteran`, `Battle Sister`).
 
-Every group of the generated data has both: 2,879 groups form 2,074 types over 1,653 units (a one-group unit is one type, 1,317 units have a single type, 336 have two to eleven). Groups are one type when they carry the same BSData Unit profile (name and M, T, SV, W, LD, OC) and the same model name once the loadout tail (`w/ ...`, `with ...`, a trailing `(...)`) is removed; the rule, its refinements and the hand-made override table are in `scripts/bsdata/modelTypes.ts` and the reasoning in `tasks/designs/8.00-wargear-by-model-type.md` (section 1). A two-type squad is usually leader and main models (`Sister Superior` and `Battle Sister`); when two types would share a name (Terminator Assault Squad's two Assault Terminators) the type is named by its group's full name. A one-group unit's `typeName` is the rule's name for it, so it can drop a tail the group name has (36 units: `Captain with Jump Pack` is the type `Captain`).
+Every group of the generated data has both. Groups are one type when they carry the same BSData Unit profile (name and M, T, SV, W, LD, OC) and the same model name once the loadout tail (`w/ ...`, `with ...`, a trailing `(...)`) is removed; the rule, its refinements and the hand-made override table are in `scripts/bsdata/modelTypes.ts` and the reasoning in `tasks/designs/8.00-wargear-by-model-type.md` (section 1). A two-type squad is usually leader and main models (`Sister Superior` and `Battle Sister`); when two types would share a name (Terminator Assault Squad's two Assault Terminators) the type is named by its group's full name. A one-group unit's `typeName` is the rule's name for it, so it can drop a tail the group name has (36 units: `Captain with Jump Pack` is the type `Captain`).
 
-The fields are additive: group ids, `pointTiers`, limits and `category` are unchanged (`category` is *not* the type's leader/main kind and is not derived from it; `getDisplayStats` reads it). Nothing in the app reads `typeId` / `typeName` yet; a reader treats a group without them (fixtures, old data) as its own type. Saved armies and exported files are unaffected: units are rebuilt from the datasheet, so the fields come from the data, not from a file (`import-roundtrip.ts` reports the same lost fields as before).
+The fields are additive: group ids, `pointTiers`, limits and `category` are unchanged (`category` is *not* the type's leader/main kind and is not derived from it; `getDisplayStats` reads it). The unit screen reads them through `src/utils/modelTypes.ts`; a group without them (fixtures, old data) is its own type. Saved armies and exported files don't hold them: they come from the datasheet.
 
 ### Wargear on a model group (task 6.9a)
 
@@ -76,21 +67,8 @@ Each chapter catalogue (Black Templars, Blood Angels, Dark Angels, Deathwatch, I
 
 - **Don't open a whole faction file to learn the shape.** `space-marines.json` is about 3.4 MB. Print one unit instead:
   `node -e "const u=require('./src/data/factions-v3/space-marines.json').find(x=>x.name==='Intercessor Squad');console.log(JSON.stringify(u,null,2))"`
-- **Byte-order marks:** 11 files each in `factions/` and `factions-v2/` start with a UTF-8 BOM, which makes `JSON.parse` throw; strip it with `.replace(/^﻿/, '')`. `factions-v3/` has none.
 - **Unit ids** in `factions-v3` are plain kebab-case (`intercessor-squad`) and unique within a faction file; older data used faction prefixes (`sm-...`). Saved armies store each unit's `datasheetId` (since 6.19d); a stored id that no longer exists re-links by exact name when that is unique in the roster, else the unit becomes a "datasheet unavailable" stub with its choices kept.
 - **Never omit a list key:** `weapons`, `abilities` and `options` are required on every unit; an empty `[]` is valid.
-
-## Known data issues
-
-- Chapter files hold only chapter units (see "Chapter rosters"). Only `hidden` modifiers are applied: the base catalogue's other chapter-conditioned modifiers (role or category changes, wargear groups) are not.
-- Emperor's Children is a standalone faction (its catalogue does not import Space Marines or Chaos Space Marines), like Death Guard.
-- Space Wolves has two "Wolf Guard Headtakers" (`wolf-guard-headtakers`, `-2`) with identical content: BSData has two datasheet entries, and the root link to the second carries the comment "Crusade variant". Both are kept in the data, so a saved army holding either loads by id; the unit picker lists the pair once (`dedupeIdenticalDatasheets`, task 8.20).
-- Faction file names collapse every non-alphanumeric run to `-`: `t-au-empire.json`, `emperor-s-children.json`. The parser's `factionFileName` and the app's `getFactionDataSlug` must agree (`subFactions.test.ts` checks the files exist).
-- **Wargear gaps 6.9b must handle:**
-  - *No default* (`defaultOptionIds: []`) where BSData's default id dangles (its target exists nowhere in `raw-data`) or is missing. Since 8.12 a required group (`min >= 1`) takes the one option named like the group (Cadian veteran "Laspistol"; Big Mek's mega-blasta; the Heavy bolter default (`db5e-9e8f-e4b-6ec7`) shared by Astra Militarum vehicles such as the Wyvern, Basilisk, Deathstrike, Hydra, Manticore and Griffon; Rogal Dorn's cannons), 29 groups. What is still without one: Dreadnought arms; the Sponsons of the Baneblade family (Baneblade, Banehammer, Banesword, Doomhammer, Hellhammer, Shadowsword, Stormlord, Stormsword; the Leman Russ Sponsons default is `"none"`, which is intended); and Black Templars Sternguard Veteran Sergeant "Weapon Option" (`816a-5359-89d4-ab0d`, so its bolt rifle isn't equipped, unlike the Space Marines version).
-  - *`min` > 1 and no default* (Boss Nob 2/2, Deff Dread 4/4, Deff Rolla Battle Fortress big-gunz 3/3): BSData doesn't say how the minimum is met; the UI must decide.
-  - *`min` > 1 with fewer default ids than `min`* (21 groups, e.g. Wraithlord "Arm Weapons" 2/2 with one default, Telemon "Wargear Options", Leviathan and Relic Contemptor "Arm weapons"): BSData means that many copies of the default, but the data has no count. Fill the minimum with copies of the default, or add a count to the parser.
-  - *`max: 0` groups* (6): "Fist weapons" on the five Relic Contemptor Dreadnought [Legends] entries (Space Marines, Chaos Space Marines, Death Guard, Thousand Sons, World Eaters) and "Relatavistic Tether" on Transcendent C'tan (Necrons).
-  - *An option named like an equipped item, without `replaces`:* 16 groups before 8.12. 8.12 changed C and D. C: a link a modifier cancels, or an in-group `min 1` whose group has a default, is no longer carried (6 Space Wolves Wolf Guard Pack Leader [Legends] items, Breaka Boyz Boss Nob, Deff Dread, Deff Rolla, Chaos Lord on Steed of Slaanesh). D: a group of at most one pick that offers a carried item takes it as its default (Chaos Rhino pintle in the Chaos Space Marines, Emperor's Children and Thousand Sons files, Repressor [Legends] Storm bolter, Ethereal Hover Drone); extended in 9.43 to absorb a single redundant defaulted 1-option addition into a `[0..1]` multi-option group (Death Guard and World Eaters Chaos Rhino "Pintle weapon"). Still open: Gladiator Valiant Multi-melta and Tankbustas Boss Nob Rokkit pistol, each carried and offered (an option's own `min` as a default, change B, waits for the owner); the four Sister Superior bolt pistols (the owner's reading of the datasheet); and four slot-crossing items that are correct by design (Venom and Ynnari Venom Splinter Cannon, Chaos Lord / Sorcerer on Bike Combi-bolter).
-  - *No options from a linked library group* (about 60 unit entries): 56 [Crucible] and similar units' "Weapons" wrapper, 4 Reaver "Reaver Wargear", 2 Broadside / XV9 "Drones (0-2)", 2 Deathwatch Terminator groups.
-  - *Limits the data doesn't express*: scope "model" (4 options), "roster" (2 options) or another entry (23 options, 2 groups); "1 per 5 models" on Sternguard (separate model entries plus a "10 models" condition in BSData, not a `repeat`).
+- **File names** collapse every non-alphanumeric run to `-`: `t-au-empire.json`, `emperor-s-children.json`. The parser's `factionFileName` and the app's `getFactionDataSlug` must agree (`subFactions.test.ts` checks the files exist).
+- **Duplicate datasheets are real.** Space Wolves has two identical "Wolf Guard Headtakers" (`wolf-guard-headtakers`, `-2`). Both stay, so saved armies load by id; only the picker lists them once (`dedupeIdenticalDatasheets`).
+- **A required group can have no default** (`min >= 1`, `defaultOptionIds: []`), and a group with `min` above 1 can list fewer defaults than `min`. Both come from BSData; `src/utils/wargearSelection.ts` handles them.
