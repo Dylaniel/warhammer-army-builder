@@ -122,7 +122,7 @@ describe('loadSchemaCheck', () => {
   it('names the path and the unknown field', () => {
     const unit = fixtureUnit();
     at(unit, 'weapons.0').wegiht = 1;
-    expect(loadSchemaCheck()?.(unit)).toEqual([
+    expect(loadSchemaCheck()(unit)).toEqual([
       "/weapons/0 should NOT have additional properties 'wegiht'",
     ]);
   });
@@ -130,7 +130,7 @@ describe('loadSchemaCheck', () => {
   it('caps the errors of one unit and counts the rest', () => {
     const unit = fixtureUnit();
     for (let i = 0; i < 20; i += 1) at(unit, '')[`extra${i}`] = i;
-    const errors = loadSchemaCheck()?.(unit) ?? [];
+    const errors = loadSchemaCheck()(unit);
     expect(errors).toHaveLength(MAX_SCHEMA_ERRORS + 1);
     expect(errors[MAX_SCHEMA_ERRORS]).toBe(`and ${20 - MAX_SCHEMA_ERRORS} more`);
   });
@@ -138,12 +138,13 @@ describe('loadSchemaCheck', () => {
   it('checks the unit as stored: NaN is null, undefined is absent', () => {
     const unit = fixtureUnit();
     unit.modelGroups!.trooper.typeId = undefined;
-    expect(loadSchemaCheck()?.(unit)).toEqual([]);
+    expect(loadSchemaCheck()(unit)).toEqual([]);
     unit.basePoints = NaN;
-    expect(loadSchemaCheck()?.(unit)).toEqual(['/basePoints should be integer']);
+    expect(loadSchemaCheck()(unit)).toEqual(['/basePoints should be integer']);
   });
 
-  it('is undefined when there is no schema file', () => {
-    expect(loadSchemaCheck(path.join(dataDir, 'no-such.schema.json'))).toBeUndefined();
+  it('throws, naming the file, when there is no schema file', () => {
+    const file = path.join(dataDir, 'no-such.schema.json');
+    expect(() => loadSchemaCheck(file)).toThrow(`Unit schema not found: ${file}`);
   });
 });

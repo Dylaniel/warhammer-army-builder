@@ -13,12 +13,11 @@ export const MAX_SCHEMA_ERRORS = 5;
 /** Returns a unit's schema errors as "<path> <message>", capped; [] when it is valid. */
 export type SchemaCheck = (unit: unknown) => string[];
 
-/**
- * Compiles the schema's `unit` definition. Undefined when the file is absent, which happens in
- * `repro-check.mjs`'s scratch copy (it copies `scripts/` and `src/types`, not the schema).
- */
-export function loadSchemaCheck(file: string = SCHEMA_FILE): SchemaCheck | undefined {
-  if (!fs.existsSync(file)) return undefined;
+/** Compiles the schema's `unit` definition. Throws if the file is absent: units are never unchecked. */
+export function loadSchemaCheck(file: string = SCHEMA_FILE): SchemaCheck {
+  if (!fs.existsSync(file)) {
+    throw new Error(`Unit schema not found: ${file}. Units can't be checked without it.`);
+  }
   const ajv = new Ajv({ allErrors: true, jsonPointers: true });
   ajv.addSchema(JSON.parse(fs.readFileSync(file, 'utf8')), 'units');
   const validate = ajv.getSchema('units#/definitions/unit');

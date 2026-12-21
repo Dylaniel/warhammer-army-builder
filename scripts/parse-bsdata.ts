@@ -728,8 +728,8 @@ const collectWrapperNames = (index: SourceIndex): Set<string> => {
   return names;
 };
 
-/** Set by `main()`; undefined when the schema file is absent. */
-let SCHEMA_CHECK: SchemaCheck | undefined;
+/** Set by `main()` before anything is read or written. */
+let SCHEMA_CHECK: SchemaCheck;
 
 const reportFor = (faction: string, file: string, units: Unit[]): FactionReport => {
   const report: FactionReport = {
@@ -775,7 +775,7 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
         break;
       }
     }
-    validateUnit(unit, report.schemaErrors, WRAPPER_GROUP_NAMES, SCHEMA_CHECK);
+    validateUnit(unit, report.schemaErrors, SCHEMA_CHECK, WRAPPER_GROUP_NAMES);
   }
   return report;
 };
@@ -1191,9 +1191,6 @@ const run = (): void => {
 
 const main = (): void => {
   SCHEMA_CHECK = loadSchemaCheck();
-  if (SCHEMA_CHECK === undefined) {
-    console.log('src/data/unit.schema.json not found: schema check skipped.');
-  }
   if (process.argv.indexOf('--validate') !== -1) runValidateOnly();
   else run();
 };

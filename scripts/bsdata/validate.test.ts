@@ -7,7 +7,7 @@ import { validateUnit } from './validate';
 
 const errorsOf = (unit: Unit): string[] => {
   const errors: string[] = [];
-  validateUnit(unit, errors, undefined, loadSchemaCheck());
+  validateUnit(unit, errors, loadSchemaCheck());
   return errors;
 };
 const WHERE = 'Test Faction / Test Squad: ';
@@ -45,13 +45,5 @@ describe('validateUnit', () => {
     const errors = errorsOf(unit);
     expect(errors[0]).toBe(WHERE + 'schema /pointTiers/0/composition should be object');
     expect(errors[1]).toContain(WHERE + 'checks stopped: ');
-  });
-
-  it('runs the other checks without a schema', () => {
-    const unit = fixtureUnit();
-    delete unit.pointTiers;
-    const errors: string[] = [];
-    validateUnit(unit, errors);
-    expect(errors).toEqual([WHERE + 'no pointTiers']);
   });
 });

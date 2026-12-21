@@ -26,13 +26,11 @@ export const isValidStats = (value: unknown): boolean => {
 export const validateUnit = (
   unit: Unit,
   errors: string[],
-  wrapperNames?: Set<string>,
-  schemaCheck?: SchemaCheck
+  schemaCheck: SchemaCheck,
+  wrapperNames?: Set<string>
 ): void => {
   const where = unit.faction + ' / ' + unit.name + ': ';
-  if (schemaCheck !== undefined) {
-    schemaCheck(unit).forEach((e) => errors.push(where + 'schema ' + e));
-  }
+  schemaCheck(unit).forEach((e) => errors.push(where + 'schema ' + e));
   try {
     checkUnit(unit, where, errors, wrapperNames);
   } catch (err) {

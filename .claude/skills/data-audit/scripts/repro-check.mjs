@@ -9,7 +9,7 @@
 //
 // Inputs scripts/parse-bsdata.ts (and its scripts/bsdata/ modules) reads: raw-data/*.cat|.gst (and optionally
 // src/data/factions-v2 for a count column only); type-only imports from
-// src/types/army.ts. Outputs it writes: src/data/factions-v3/*.json and
+// src/types/army.ts; and src/data/unit.schema.json, which every unit is checked against. Outputs it writes: src/data/factions-v3/*.json and
 // src/data/chapterOverlays.json. `--validate` reads factions-v3 back.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -36,7 +36,7 @@ const copy = (rel) => {
   fs.cpSync(src, path.join(tmp, rel), { recursive: true, dereference: true });
   return true;
 };
-['scripts', 'src/types', 'package.json', 'tsconfig.json', 'raw-data'].forEach((r) => {
+['scripts', 'src/types', 'src/data/unit.schema.json', 'package.json', 'tsconfig.json', 'raw-data'].forEach((r) => {
   if (!copy(r)) {
     console.error(`missing in repo: ${r}`);
     process.exit(2);
