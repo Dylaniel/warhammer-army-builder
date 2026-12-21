@@ -51,10 +51,10 @@ A branch can be checked out in only one place.
 
 - **Detach for reuse.** When a branch merges or moves, detach its worktree with `git -C <wt> checkout --detach`.
 - **Remove a worktree.**
-  1. Delete the junctions first: `cmd //c "rmdir ..\\openforge-wt<N>\\node_modules"`. `rmdir` on a junction removes only the link.
-  2. Then run `git worktree remove ../openforge-wt<N>`.
+  1. Use `worktree.mjs remove <path>`. It takes every link off first.
+  2. By hand, only if the script fails: remove **each** link with its own `cmd //c "rmdir ..\\openforge-wt<N>\\<link>"` (`node_modules`, `raw-data`, `src\\data\\factions-v3`), which removes only the link. Check that none is left, then run `git worktree remove ../openforge-wt<N>`.
   
-  Never let a recursive delete follow a junction into the main checkout's `node_modules` or `raw-data`.
+  `git worktree remove` **empties the folder a leftover link points to**, even without `--force` (tested 2026-12-21, Git for Windows 2.50.1). For `raw-data` and `factions-v3` that is the private data repo.
 - **At the end of the work:** remove the worktrees, and run `git worktree prune`.
 
 ## Parallelism checklist

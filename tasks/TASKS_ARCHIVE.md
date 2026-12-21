@@ -85,6 +85,7 @@
 | 11.53 Capture the 11th-edition sources into the private data repo | `e58290c` (in `Dylaniel/warhammerEditionData`) | No review agent or browser QA: capture only, no code or parsing. Checked by the orchestrator over all 865 files: 864/864 SHA-256 matches on the committed blobs, 648/648 git blob ids match the two GitHub sources, 551 JSON files parse, 30/30 official factions present; GitHub's copy confirmed after the push. |
 | 12.00 Context cleanup (12.01, 12.02) | `2089e16` (data repo `d89414e`) | 12.01: review APPROVE, no revision round, five low findings (three fixed, two in `parking-lot.md`); QA not required; CI green on `345a4fe`. 12.02: docs only. |
 | 13.00 Project-level guards, `npm run verify` | `c6941cb` | Review APPROVE after one revision round (7 findings: 1 high, 1 medium, 5 low, all fixed); QA not required; CI green on `9111016`. |
+| 13.20 One definition for the repeated lists | `b8f4723` | Review APPROVE, no revision round (6,336 cases against `main`, 0 differences; one low comment finding accepted); QA PASS, no loops (1,297 cases against `main`, plus the running app); CI green on `6e7bbd7`. |
 
 ---
 
@@ -664,6 +665,13 @@
   - **Review found:** the new tests wrote to the real repository when git variables were inherited (a hook, or `git rebase -x` in a worktree). `scripts/vitest.setup.ts` now removes `GIT_*` for every test. Checked with a real rebase in a scratch worktree: repository unchanged.
   - **Accepted limits:** `--no-verify` skips the hooks; content is inspected only in JSON; hooks don't run on branches without `.githooks/`. A push to a new remote checks the whole history and is blocked by old data files, on purpose.
   - **Docs:** `.agents/RUNBOOK.md`, `AGENTS.md` and `ORCHESTRATOR.md`; the brief, review-gate and reviewer skills; `scripts/README.md`; `src/components/README.md`.
+
+- [x] **13.20 One definition for the repeated lists** *(owner-approved and merged 2026-12-21, `b8f4723`)*
+  - **What changed:** new `src/utils/armyDefinitions.ts` holds the five unit categories (`CATEGORIES`, `UnitCategory`), `getArmyUnits` and `isValidPoints`. They replace copies in `storedArmies.ts`, `armyIO.ts`, `armyUnitIds.ts`, `unitNormalize.ts`, `unitUtils.ts`, `armyLimits.ts` and three components. It imports types only, so any module may import it.
+  - **Why:** a new category or a changed points rule had to be edited in several files by hand, and only a doc said so. Type-check now fails when `CATEGORIES`, `Army` and `StoredArmy` disagree. The mappings from category names and unit roles (`armyCategories.ts`, `ArmyDetailTab`'s handlers) are not covered; `src/utils/README.md` says so.
+  - **Checked:** behaviour is the same as before in 2,674 author, 6,336 reviewer and 1,297 QA comparisons, over damaged v1 and v2 storage, imports and hostile points. Only the text of one internal `TypeError` differs. QA took units of all five categories through add, resize, wargear, duplicate, delete, reload, export and import.
+  - **Accepted:** the comment on the re-export in `armyUnitIds.ts` says it serves callers; only tests use it.
+  - **Docs:** `src/utils/README.md` (in the branch); the new file added to the `paths:` of the persistence, points and import rules.
 
 ---
 

@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/utils/unitUtils.ts"
+  - "src/utils/armyDefinitions.ts"
   - "src/utils/unitNormalize.ts"
   - "src/utils/unitWarnings.ts"
   - "src/utils/wargearLimits.ts"

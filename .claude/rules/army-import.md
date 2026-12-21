@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/utils/armyIO.ts"
+  - "src/utils/armyDefinitions.ts"
   - "src/utils/armyImport.ts"
   - "src/utils/rosterLoader.ts"
   - "src/utils/armyId.ts"
@@ -36,4 +37,4 @@ Imported text, pasted or from a file, is untrusted. Parsing and validation live 
 - **Export format.** `serializeArmy` writes `{ format: 'openforge-army', schemaVersion, ...toStoredArmy(army) }` and `serializeAllArmies` writes `{ format: 'openforge-armies', schemaVersion, armies: [...] }` pretty-printed (header first): choices only (including optional `source`), no prices or datasheet content, a few KB per army. Unknown army fields and any field named `format` or `schemaVersion` are left out, so export, import, export is identical apart from the id. An older build refuses such a file loudly (its units have `instanceId`, not `id`). Old full-copy exports must keep importing: legacy chapter factions, units with only `profiles`, `pointsTiers` or `stats`, and missing unit arrays, optional fields, `subFaction`, `source` and `modelGroups`. Do not make a new field required on import.
 - **File names.** `toArmyFileName` strips `\ / : * ? " < > |` and control characters, collapses whitespace, trims leading and trailing dots and spaces, cuts to 100 code points (never half an emoji), drops one trailing `.json`, and falls back to `army.json` for empty or reserved Windows names (CON, PRN, AUX, NUL, COM1-9, LPT1-9, with or without an extension). `toAllArmiesFileName` returns deterministic UTC openforge-armies-YYYY-MM-DD.json.
 - **Download and copy.** `DownloadArmyButton` and `ExportArmyControl` both use `serializeArmy`; `ExportAllArmiesControl` uses `serializeAllArmies` and `toAllArmiesFileName`, so file and clipboard text are identical. Failures show a visible message and never throw. Revoke the object URL after use.
-- **Unit prices are never negative.** `sanitizeUnit` turns a negative or non-finite `basePoints` into 0 (the `>= 0` rule of `toFinitePoints`). Neither stored armies nor exports carry prices: `basePoints` comes from the datasheet at load or import.
+- **Unit prices are never negative.** `sanitizeUnit` turns a negative or non-finite `basePoints` into 0 (`isValidPoints`). Neither stored armies nor exports carry prices: `basePoints` comes from the datasheet at load or import.

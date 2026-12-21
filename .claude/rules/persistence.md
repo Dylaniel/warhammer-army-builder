@@ -1,6 +1,7 @@
 ---
 paths:
   - "src/utils/storedArmies.ts"
+  - "src/utils/armyDefinitions.ts"
   - "src/utils/unitNormalize.ts"
   - "src/utils/armyUnitIds.ts"
   - "src/utils/saveOutcome.ts"
