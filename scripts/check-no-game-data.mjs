@@ -3,6 +3,8 @@
 // Run by .githooks/pre-commit (--staged), .githooks/pre-push (--push <remote>, git's ref lines on
 // stdin), and CI and `npm run verify` (--all). Node standard library only.
 // Content is read from git's objects, never the working tree. Deletions are never blocked.
+// GIT_* variables are kept on purpose: for `git commit -a` and `git commit <path>` git names the
+// index being committed in GIT_INDEX_FILE, and that is the one to check.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +18,8 @@ const BLOCKED_DIRS = [
   '10th',
   '11th',
 ];
+// Any later or renamed copy of the unit data too: factions-v4/, factions-old/.
+const FACTIONS_DIR = /^src\/data\/factions[^/]*\//;
 const DATA_KEYS = /^(pointTiers|modelGroups)$/;
 const DATA_KEYS_IN_TEXT = /"(pointTiers|modelGroups)"\s*:/;
 const ZERO_SHA = /^0+$/;
@@ -24,7 +28,7 @@ const ZERO_SHA = /^0+$/;
 function hasDataKey(text) {
   let found = false;
   try {
-    JSON.parse(text.replace(/^\uFEFF/, ''), (key, value) => {
+    JSON.parse(text, (key, value) => {
       if (DATA_KEYS.test(key)) found = true;
       return value;
     });
@@ -44,6 +48,8 @@ export function classify(filePath, readContent) {
   const name = filePath.replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
   const dir = BLOCKED_DIRS.find((d) => name === d || name.startsWith(`${d}/`));
   if (dir) return `is under ${dir}/`;
+  const factions = FACTIONS_DIR.exec(name);
+  if (factions) return `is under ${factions[0]}`;
   if (name === 'src/data/chapteroverlays.json') return 'is the generated chapter overlay data';
   if (name.endsWith('.cat') || name.endsWith('.gst')) return 'is a BattleScribe catalogue';
   if (!name.endsWith('.json') || name === 'src/data/units.json') return null;
@@ -59,6 +65,17 @@ function git(repo, args, input) {
   });
 }
 
+/** Decodes by byte order mark: PowerShell 5.1's `>` writes UTF-16. No mark means UTF-8. */
+function decodeText(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return bytes.toString('utf16le', 2);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) {
+    // Node has no big-endian decoder: swap a copy of the whole byte pairs.
+    const pairs = Buffer.from(bytes.subarray(2, bytes.length - (bytes.length % 2)));
+    return pairs.swap16().toString('utf16le');
+  }
+  return bytes.toString('utf8').replace(/^\uFEFF/, '');
+}
+
 /** Reads many blobs with one git process. */
 function readBlobs(repo, shas) {
   const blobs = new Map();
@@ -70,7 +87,7 @@ function readBlobs(repo, shas) {
     const [, type, size] = out.toString('utf8', at, headerEnd).split(' ');
     if (type !== 'blob') throw new Error(`cannot read git object ${sha}`);
     const end = headerEnd + 1 + Number(size);
-    blobs.set(sha, out.toString('utf8', headerEnd + 1, end));
+    blobs.set(sha, decodeText(out.subarray(headerEnd + 1, end)));
     at = end + 1;
   }
   return blobs;

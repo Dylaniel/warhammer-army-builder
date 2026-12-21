@@ -2,12 +2,14 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { checkPush, checkStaged, checkTracked, classify } from './check-no-game-data.mjs';
 
 const UNIT_JSON = '[{"id":"x","pointTiers":[]}]';
 const ZERO = '0'.repeat(40);
+const SCRIPT = fileURLToPath(new URL('./check-no-game-data.mjs', import.meta.url));
 
 describe('classify', () => {
   const blocked = (file: string, content = '{}'): boolean => classify(file, () => content) !== null;
@@ -17,6 +19,8 @@ describe('classify', () => {
     'src/data/factions-v2/orks.json',
     'src/data/factions-v3/notes.md',
     'src/data/factions-v3',
+    'src/data/factions-v4/orks.json',
+    'src/data/factions-old/orks.txt',
     'src\\data\\factions-v3\\orks.json',
     'raw-data/readme.txt',
     '10th/anything.txt',
@@ -54,13 +58,18 @@ describe('classify', () => {
 describe('in a git repo', () => {
   let repo = '';
 
-  const git = (...args: string[]): string =>
+  const gitIn = (cwd: string, ...args: string[]): string =>
     execFileSync('git', args, {
-      cwd: repo,
+      cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...process.env, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: path.join(repo, 'no-global-config') },
+      env: {
+        ...process.env,
+        GIT_CONFIG_NOSYSTEM: '1',
+        GIT_CONFIG_GLOBAL: path.join(repo, 'no-global-config'),
+      },
     }).trim();
+  const git = (...args: string[]): string => gitIn(repo, ...args);
   const write = (file: string, content: string): void => {
     fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true });
     fs.writeFileSync(path.join(repo, file), content);
@@ -145,6 +154,46 @@ describe('in a git repo', () => {
 
     expect(push(tip, base)).toEqual(['merged.json']);
   });
+
+  it.each([
+    ['UTF-16 LE', Buffer.from(`\uFEFF${UNIT_JSON}`, 'utf16le')],
+    ['UTF-16 BE', Buffer.from(`\uFEFF${UNIT_JSON}`, 'utf16le').swap16()],
+    ['UTF-8 with a BOM', Buffer.from(`\uFEFF${UNIT_JSON}`, 'utf8')],
+    ['UTF-16 LE that does not parse', Buffer.from(`\uFEFF// note\n${UNIT_JSON}`, 'utf16le')],
+  ])('reads the keys of %s JSON', (_name, bytes) => {
+    fs.writeFileSync(path.join(repo, 'a.json'), bytes);
+    git('add', '-A');
+
+    expect(checkStaged(repo).map((b) => b.path)).toEqual(['a.json']);
+  });
+
+  // `commit -a` and `commit <path>` build a temporary index, named to the hook in GIT_INDEX_FILE.
+  it.each(['the main checkout', 'a linked worktree'])(
+    'blocks commit -a and commit by path through the hook in %s',
+    (where) => {
+      write('a.json', '{}');
+      commit('a');
+      let dir = repo;
+      if (where === 'a linked worktree') {
+        dir = path.join(repo, 'linked');
+        git('worktree', 'add', '-q', '-b', 'linked', dir);
+      }
+      write('hooks/pre-commit', `#!/bin/sh\nexec node "${SCRIPT.replace(/\\/g, '/')}" --staged\n`);
+      fs.chmodSync(path.join(repo, 'hooks', 'pre-commit'), 0o755);
+      git('config', 'core.hooksPath', path.join(repo, 'hooks'));
+      const head = gitIn(dir, 'rev-parse', 'HEAD');
+      fs.writeFileSync(path.join(dir, 'a.json'), UNIT_JSON);
+
+      expect(() => gitIn(dir, 'commit', '-a', '-m', 'data')).toThrow(/a\.json/);
+      expect(() => gitIn(dir, 'commit', '-m', 'data', 'a.json')).toThrow(/a\.json/);
+      expect(gitIn(dir, 'rev-parse', 'HEAD')).toBe(head);
+
+      fs.writeFileSync(path.join(dir, 'a.json'), '[1]');
+      gitIn(dir, 'commit', '-a', '-m', 'fine');
+      expect(gitIn(dir, 'rev-parse', 'HEAD')).not.toBe(head);
+    },
+    30_000
+  );
 
   it('ignores a deleted branch', () => {
     expect(checkPush(repo, `(delete) ${ZERO} refs/heads/b ${base}\n`)).toEqual([]);
