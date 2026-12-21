@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { describe, expect, it } from 'vitest';
+import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 import { XMLParser } from 'fast-xml-parser';
 
 import type { ModelGroup, Unit } from '../../src/types/army';
@@ -365,8 +366,8 @@ describe('missing Unit profile fallback', () => {
 /* Real-data regression checks in src/data/factions-v3                 */
 /* ------------------------------------------------------------------ */
 
-describe('model bounds and profiles in src/data/factions-v3', () => {
-  const dir = path.join(__dirname, '..', '..', 'src', 'data', 'factions-v3');
+describe.runIf(HAS_REAL_DATA)('model bounds and profiles in src/data/factions-v3', () => {
+  const dir = REAL_DATA_DIR;
   const readFaction = (file: string): Unit[] =>
     JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as Unit[];
   const findUnit = (file: string, id: string): Unit => {

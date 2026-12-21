@@ -1,8 +1,5 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 import type { ModelGroup, Unit } from '../types/army';
-import blackTemplars from '../data/factions-v3/black-templars.json';
-import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import {
   applyModelGroupDelta,
   calculateArmyPoints,
@@ -18,6 +15,18 @@ import {
   resolveModelGroupPoints,
 } from './unitUtils';
 import { composeChapterRoster } from './chapterRoster';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
+
+let blackTemplars: Unit[] = [];
+let adeptaSororitas: Unit[] = [];
+let spaceMarines: Unit[] = [];
+
+beforeAll(() => {
+  if (!HAS_REAL_DATA) return;
+  blackTemplars = loadRealFactionSync('black-templars');
+  adeptaSororitas = loadRealFactionSync('adepta-sororitas');
+  spaceMarines = loadRealFactionSync('space-marines');
+});
 
 const stats = {
   movement: 6,
@@ -100,25 +109,28 @@ describe('resolveModelGroupPoints', () => {
     expect(resolveModelGroupPoints(makeUnit({ basePoints: 55, pointTiers: [] }), {})).toBe(55);
   });
 
-  it('prices a real Intercessor Squad: 5 models 80, 7 models 160, 10 models 160', () => {
-    const intercessors = (spaceMarines as unknown as Unit[]).find(
-      (u) => u.id === 'intercessor-squad'
-    );
-    expect(intercessors).toBeDefined();
-    const unit = intercessors as Unit;
-    const price = (grunts: number): number =>
-      calculateUnitPoints({
-        ...unit,
-        composition: {
-          'intercessor-sergeant': 1,
-          intercessor: grunts,
-          'intercessor-w-grenade-launcher': 0,
-        },
-      });
-    expect(price(4)).toBe(80); // 5 models
-    expect(price(6)).toBe(160); // 7 models
-    expect(price(9)).toBe(160); // 10 models
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'prices a real Intercessor Squad: 5 models 80, 7 models 160, 10 models 160',
+    () => {
+      const intercessors = (spaceMarines as unknown as Unit[]).find(
+        (u) => u.id === 'intercessor-squad'
+      );
+      expect(intercessors).toBeDefined();
+      const unit = intercessors as Unit;
+      const price = (grunts: number): number =>
+        calculateUnitPoints({
+          ...unit,
+          composition: {
+            'intercessor-sergeant': 1,
+            intercessor: grunts,
+            'intercessor-w-grenade-launcher': 0,
+          },
+        });
+      expect(price(4)).toBe(80); // 5 models
+      expect(price(6)).toBe(160); // 7 models
+      expect(price(9)).toBe(160); // 10 models
+    }
+  );
 
   it('skips a tier whose composition is null and prices as if it were absent', () => {
     const nullTier = { composition: null as unknown as Record<string, number>, points: 1 };
@@ -462,13 +474,13 @@ describe('createArmyUnit', () => {
   });
 });
 
-describe('composition bounds with limit modifiers (task 6.9b)', () => {
-  const sternguardSheet = (spaceMarines as unknown as Unit[]).find(
-    (u) => u.id === 'sternguard-veteran-squad'
-  ) as Unit;
-  const scoutSheet = (spaceMarines as unknown as Unit[]).find(
-    (u) => u.id === 'scout-squad'
-  ) as Unit;
+describe.runIf(HAS_REAL_DATA)('composition bounds with limit modifiers (task 6.9b)', () => {
+  let sternguardSheet: Unit;
+  let scoutSheet: Unit;
+  beforeAll(() => {
+    sternguardSheet = spaceMarines.find((u) => u.id === 'sternguard-veteran-squad') as Unit;
+    scoutSheet = spaceMarines.find((u) => u.id === 'scout-squad') as Unit;
+  });
   const SPECIAL = 'sternguard-veteran-w-special-weapon';
   const BOLT = 'sternguard-veteran-w-bolt-rifle';
   const sgt = 'sternguard-veteran-sergeant';
@@ -587,10 +599,11 @@ describe('composition bounds with limit modifiers (task 6.9b)', () => {
   });
 });
 
-describe('moveModel (task 8.03)', () => {
-  const sternguard = (spaceMarines as unknown as Unit[]).find(
-    (u) => u.id === 'sternguard-veteran-squad'
-  ) as Unit;
+describe.runIf(HAS_REAL_DATA)('moveModel (task 8.03)', () => {
+  let sternguard: Unit;
+  beforeAll(() => {
+    sternguard = spaceMarines.find((u) => u.id === 'sternguard-veteran-squad') as Unit;
+  });
   const SGT = 'sternguard-veteran-sergeant';
   const BOLT = 'sternguard-veteran-w-bolt-rifle';
   const SPECIAL = 'sternguard-veteran-w-special-weapon';
@@ -680,13 +693,17 @@ describe('moveModel (task 8.03)', () => {
 describe('describeUnitComposition (task 8.04: counted by model type)', () => {
   const real = (roster: unknown, id: string): Unit =>
     (roster as Unit[]).find((u) => u.id === id) as Unit;
-  const sternguard = createArmyUnit(real(spaceMarines, 'sternguard-veteran-squad'));
+  let sternguard: Unit;
+  beforeAll(() => {
+    if (!HAS_REAL_DATA) return;
+    sternguard = createArmyUnit(real(spaceMarines, 'sternguard-veteran-squad'));
+  });
   const BOLT = 'sternguard-veteran-w-bolt-rifle';
   const SGT = 'sternguard-veteran-sergeant';
   const SPECIAL = 'sternguard-veteran-w-special-weapon';
   const COMBI = 'sternguard-veteran-w-combi-weapon';
 
-  it('sums the loadout groups of one type (Sternguard at 5, 9 and 10)', () => {
+  it.runIf(HAS_REAL_DATA)('sums the loadout groups of one type (Sternguard at 5, 9 and 10)', () => {
     expect(describeUnitComposition(sternguard)).toBe(
       '4x Sternguard Veteran, 1x Sternguard Veteran Sergeant'
     );
@@ -706,7 +723,7 @@ describe('describeUnitComposition (task 8.04: counted by model type)', () => {
     );
   });
 
-  it('leaves out a type whose models are all zero', () => {
+  it.runIf(HAS_REAL_DATA)('leaves out a type whose models are all zero', () => {
     const unit: Unit = {
       ...sternguard,
       composition: { [BOLT]: 0, [SGT]: 1, [SPECIAL]: 0, [COMBI]: 4 },
@@ -716,7 +733,7 @@ describe('describeUnitComposition (task 8.04: counted by model type)', () => {
     );
   });
 
-  it('counts Battle Sisters by type over their four loadout groups', () => {
+  it.runIf(HAS_REAL_DATA)('counts Battle Sisters by type over their four loadout groups', () => {
     const sisters = createArmyUnit(real(adeptaSororitas, 'battle-sisters-squad'));
     const composition: Record<string, number> = {
       'sister-superior': 1,

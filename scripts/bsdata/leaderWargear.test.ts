@@ -1,10 +1,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { ModelGroup, Unit } from '../../src/types/army';
 import { createArmyUnit } from '../../src/utils/unitUtils';
 import { getUnitTypeWarnings } from '../../src/utils/unitTypeWargear';
+import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 
 /*
  * Task 8.12 on the generated data (`src/data/factions-v3/`): the defaults, carried items and
@@ -13,13 +14,18 @@ import { getUnitTypeWarnings } from '../../src/utils/unitTypeWargear';
  * itself is not run here; `wargear.test.ts` covers the rules on small fixtures.
  */
 
-const dir = path.join(__dirname, '..', '..', 'src', 'data', 'factions-v3');
 const factions = new Map<string, Unit[]>();
-fs.readdirSync(dir)
-  .filter((file) => file.endsWith('.json'))
-  .forEach((file) => {
-    factions.set(file.replace(/\.json$/, ''), JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as Unit[]);
-  });
+const ensureFactionsLoaded = (): void => {
+  if (factions.size > 0 || !HAS_REAL_DATA) return;
+  fs.readdirSync(REAL_DATA_DIR)
+    .filter((file) => file.endsWith('.json'))
+    .forEach((file) => {
+      factions.set(
+        file.replace(/\.json$/, ''),
+        JSON.parse(fs.readFileSync(path.join(REAL_DATA_DIR, file), 'utf8')) as Unit[]
+      );
+    });
+};
 
 const unitOf = (faction: string, id: string): Unit => {
   const unit = (factions.get(faction) ?? []).find((u) => u.id === id);
@@ -54,14 +60,18 @@ const equippedAndOffered = (): string[] => {
   return pairs;
 };
 
-describe('fresh units with warnings', () => {
-  const warned: { faction: string; unit: Unit; warnings: string[] }[] = [];
-  factions.forEach((units, faction) =>
-    units.forEach((unit) => {
-      const warnings = getUnitTypeWarnings(createArmyUnit(unit));
-      if (warnings.length > 0) warned.push({ faction, unit, warnings });
-    })
-  );
+describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
+  let warned: { faction: string; unit: Unit; warnings: string[] }[] = [];
+  beforeAll(() => {
+    ensureFactionsLoaded();
+    warned = [];
+    factions.forEach((units, faction) =>
+      units.forEach((unit) => {
+        const warnings = getUnitTypeWarnings(createArmyUnit(unit));
+        if (warnings.length > 0) warned.push({ faction, unit, warnings });
+      })
+    );
+  });
 
   it('left 62 units with 68 warnings (61/67 after 9.41; +1 Devastator Squad after 9.42 default-entry priority)', () => {
     expect(warned).toHaveLength(62);
@@ -86,8 +96,12 @@ describe('fresh units with warnings', () => {
   });
 });
 
-describe('equipped and offered pairs', () => {
-  const pairs = equippedAndOffered();
+describe.runIf(HAS_REAL_DATA)('equipped and offered pairs', () => {
+  let pairs: string[] = [];
+  beforeAll(() => {
+    ensureFactionsLoaded();
+    pairs = equippedAndOffered();
+  });
 
   it('no longer has the cancelled or in-group min 1 pairs of change C', () => {
     const gone = [
@@ -125,7 +139,10 @@ describe('equipped and offered pairs', () => {
   });
 });
 
-describe('the changed defaults on the data', () => {
+describe.runIf(HAS_REAL_DATA)('the changed defaults on the data', () => {
+  beforeAll(() => {
+    ensureFactionsLoaded();
+  });
   it('does not carry the Space Wolves Pack Leader\'s bolt pistol: its "Pistols" group is optional', () => {
     const unit = unitOf('space-wolves', 'wolf-guard-pack-leader-legends');
     const group = groupOf(unit, 'wolf-guard-pack-leader-legends');

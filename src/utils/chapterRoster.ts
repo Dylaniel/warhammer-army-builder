@@ -1,5 +1,5 @@
 import { Unit } from '../types/army';
-import chapterOverlaysJson from '../data/chapterOverlays.json';
+import chapterOverlaysJson from '@openforge-data/chapterOverlays.json';
 
 /** Which base roster a chapter imports and which of its units the chapter cannot take. */
 export interface ChapterOverlay {

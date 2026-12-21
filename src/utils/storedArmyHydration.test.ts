@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { Army, ModelGroup, Unit, UnitOption } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
-import { createRosterLoader } from './rosterLoader';
 import type { RosterLoader } from './rosterLoader';
+import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
 import { CATEGORIES } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
 import {
@@ -31,9 +31,7 @@ import {
 } from './unitUtils';
 
 /** The real faction files, as the app loads them, with no browser. */
-const real: RosterLoader = createRosterLoader(
-  (slug: string): Promise<unknown> => import(`../data/factions-v3/${slug}.json`)
-);
+const real: RosterLoader = createRealDataLoader();
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -191,7 +189,7 @@ const SQUAD_V1: FixtureSpec = {
 // toStored*
 // ---------------------------------------------------------------------------
 
-describe('toStoredUnit and toStoredArmy', () => {
+describe.runIf(HAS_REAL_DATA)('toStoredUnit and toStoredArmy', () => {
   it('stores the references and choices of a unit as created, and nothing derived', async () => {
     const roster: Unit[] = await real.loadRoster('Orks');
     const sheet: Unit = roster.find((u: Unit) => u.options.length > 0)!;
@@ -265,7 +263,7 @@ describe('toStoredUnit and toStoredArmy', () => {
 // Round trip
 // ---------------------------------------------------------------------------
 
-describe('toStoredArmy -> hydrateArmy -> toStoredArmy', () => {
+describe.runIf(HAS_REAL_DATA)('toStoredArmy -> hydrateArmy -> toStoredArmy', () => {
   const CASES: [string, string, string | undefined][] = [
     ['Orks', 'Orks', undefined],
     ['Astra Militarum', 'Astra Militarum', undefined],
@@ -345,7 +343,7 @@ describe('toStoredArmy -> hydrateArmy -> toStoredArmy', () => {
 // Missing datasheets, re-link, failed rosters
 // ---------------------------------------------------------------------------
 
-describe('a datasheet that is not found', () => {
+describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
   const ghost: StoredUnit = storedUnit({
     instanceId: 'ghost-17',
     datasheetId: 'no-such-unit',
@@ -706,7 +704,7 @@ describe('armies follow the data', () => {
 // Legacy conversion
 // ---------------------------------------------------------------------------
 
-describe('legacyArmyToStored', () => {
+describe.runIf(HAS_REAL_DATA)('legacyArmyToStored', () => {
   const legacyUnit = (overrides: Partial<Unit>): Unit => ({
     ...createArmyUnit(fixtureUnit(SQUAD_V1)),
     ...overrides,
@@ -842,7 +840,7 @@ describe('legacyArmyToStored', () => {
 // Did every choice carry over?
 // ---------------------------------------------------------------------------
 
-describe('compareArmyChoices', () => {
+describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
   const V1: Unit = fixtureUnit(SQUAD_V1);
 
   const legacyArmy = (overrides: Partial<Unit> = {}): Army => ({
@@ -1002,7 +1000,7 @@ describe('compareArmyChoices', () => {
 // ---------------------------------------------------------------------------
 // Wargear (task 6.9b)
 // ---------------------------------------------------------------------------
-describe('wargear', () => {
+describe.runIf(HAS_REAL_DATA)('wargear', () => {
   /** The fixture squad with a choice group on its boss: `fist` or `hammer`. */
   const withChoices = (spec: FixtureSpec = SQUAD_V1): Unit => {
     const sheet: Unit = fixtureUnit(spec);
@@ -1139,7 +1137,7 @@ describe('wargear', () => {
     expect(army.characters[0].wargear).not.toBe(ghostRecord.wargear);
   });
 
-  describe('compareArmyChoices', () => {
+  describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
     it('reports picks the data no longer has, once per pick, and nothing when all carried over', async () => {
       const stored: StoredArmy = savedWith({
         boss: { 'weapon-fist': 1, 'weapon-gone': 2 },
@@ -1175,7 +1173,7 @@ describe('wargear', () => {
 // ---------------------------------------------------------------------------
 // Units edited through the type layer (task 8.03, design 8.00 section 7)
 // ---------------------------------------------------------------------------
-describe(
+describe.runIf(HAS_REAL_DATA)(
   'units edited by model type store and load as the same version 3 state',
   { timeout: 30_000 },
   () => {

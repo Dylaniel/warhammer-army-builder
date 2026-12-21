@@ -1,8 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { ModelGroup, Unit, WargearChoiceGroup, WargearOption } from '@/types/army';
-import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import {
   changeWargear,
   defaultCopies,
@@ -12,6 +10,7 @@ import {
   getWargearWarnings,
 } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const STATS = {
   movement: 6,
@@ -28,8 +27,14 @@ const realUnit = (list: unknown, id: string): Unit => {
   return found;
 };
 
-const sternguard = realUnit(spaceMarines, 'sternguard-veteran-squad');
-const battleSisters = realUnit(adeptaSororitas, 'battle-sisters-squad');
+let sternguard: Unit;
+let battleSisters: Unit;
+
+beforeAll(() => {
+  if (!HAS_REAL_DATA) return;
+  sternguard = realUnit(loadRealFactionSync('space-marines'), 'sternguard-veteran-squad');
+  battleSisters = realUnit(loadRealFactionSync('adepta-sororitas'), 'battle-sisters-squad');
+});
 
 /** Sternguard ids. */
 const SERGEANT = 'sternguard-veteran-sergeant';
@@ -111,7 +116,7 @@ const opt = (id: string, extra: Partial<WargearOption> = {}): Partial<WargearOpt
 });
 
 describe('derived defaults', () => {
-  it('gives each model of the group one copy of its default', () => {
+  it.runIf(HAS_REAL_DATA)('gives each model of the group one copy of its default', () => {
     expect(derivedDefaults(sternguard, sternguardAt(5), undefined)).toEqual({
       [SERGEANT]: { [SERGEANT_BOLT_RIFLE]: 1 },
     });
@@ -152,7 +157,7 @@ describe('derived defaults', () => {
     expect(getWargearWarnings(unit, { m: 1 }, undefined)).toEqual(['Choose a weapon for Model']);
   });
 
-  it('has no default for a group without one', () => {
+  it.runIf(HAS_REAL_DATA)('has no default for a group without one', () => {
     expect(derivedDefaults(battleSisters, sistersWith(1), undefined)[HEAVY_SISTER]).toBeUndefined();
   });
 
@@ -167,7 +172,7 @@ describe('derived defaults', () => {
   });
 });
 
-describe('effective wargear', () => {
+describe.runIf(HAS_REAL_DATA)('effective wargear', () => {
   it('is the defaults plus the stored picks', () => {
     expect(
       effectiveWargear(sternguard, sternguardAt(5), { [SERGEANT]: { [POWER_FIST]: 1 } })
@@ -204,7 +209,7 @@ describe('effective wargear', () => {
   });
 });
 
-describe('Sternguard Veteran Squad', () => {
+describe.runIf(HAS_REAL_DATA)('Sternguard Veteran Squad', () => {
   const view = (composition: Record<string, number>, picks?: WargearCounts) =>
     getWargearView(sternguard, composition, picks);
 
@@ -343,7 +348,7 @@ describe('Sternguard Veteran Squad', () => {
   });
 });
 
-describe('Battle Sisters Squad', () => {
+describe.runIf(HAS_REAL_DATA)('Battle Sisters Squad', () => {
   const sections = (heavy: number, picks?: WargearCounts) =>
     getWargearView(battleSisters, sistersWith(heavy), picks);
   const chosen = (name: string) => `weapon-${name}`;
@@ -550,11 +555,14 @@ describe('counters and limits', () => {
 });
 
 describe('view', () => {
-  it('renders nothing for a model group with no choice groups and no options', () => {
-    expect(getWargearView(sternguard, sternguardAt(5), undefined).map((s) => s.id)).toEqual([
-      SERGEANT,
-    ]);
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'renders nothing for a model group with no choice groups and no options',
+    () => {
+      expect(getWargearView(sternguard, sternguardAt(5), undefined).map((s) => s.id)).toEqual([
+        SERGEANT,
+      ]);
+    }
+  );
 
   it('renders nothing for a unit with no model groups', () => {
     expect(getWargearView({ modelGroups: undefined }, {}, undefined)).toEqual([]);

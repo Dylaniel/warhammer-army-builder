@@ -3,8 +3,7 @@ import type { Unit } from '../types/army';
 import { composeChapterRoster, getChapterOverlay } from './chapterRoster';
 import { SUB_FACTIONS } from '../data/subFactions';
 import { getFactionDataSlug } from './unitUtils';
-import spaceMarines from '../data/factions-v3/space-marines.json';
-import ultramarines from '../data/factions-v3/ultramarines.json';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const unit = (id: string, faction: string, extra: Partial<Unit> = {}): Unit => ({
   id,
@@ -91,19 +90,24 @@ describe('composeChapterRoster', () => {
     expect(composeChapterRoster([], [], [], 'Iron Hands')).toEqual([]);
   });
 
-  it('composes the real Ultramarines roster: all units stamped, ids unique, base minus nothing', () => {
-    const overlay = getChapterOverlay('Ultramarines');
-    expect(overlay).toBeDefined();
-    const result = composeChapterRoster(
-      spaceMarines as unknown as Unit[],
-      ultramarines as unknown as Unit[],
-      overlay?.excludedBaseUnitIds ?? [],
-      'Ultramarines'
-    );
-    expect(result.every((u) => u.faction === 'Ultramarines')).toBe(true);
-    expect(new Set(result.map((u) => u.id)).size).toBe(result.length);
-    expect(result.length).toBe(spaceMarines.length + ultramarines.length);
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'composes the real Ultramarines roster: all units stamped, ids unique, base minus nothing',
+    () => {
+      const spaceMarines = loadRealFactionSync('space-marines');
+      const ultramarines = loadRealFactionSync('ultramarines');
+      const overlay = getChapterOverlay('Ultramarines');
+      expect(overlay).toBeDefined();
+      const result = composeChapterRoster(
+        spaceMarines,
+        ultramarines,
+        overlay?.excludedBaseUnitIds ?? [],
+        'Ultramarines'
+      );
+      expect(result.every((u) => u.faction === 'Ultramarines')).toBe(true);
+      expect(new Set(result.map((u) => u.id)).size).toBe(result.length);
+      expect(result.length).toBe(spaceMarines.length + ultramarines.length);
+    }
+  );
 });
 
 describe('chapter data', () => {

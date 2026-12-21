@@ -67,6 +67,10 @@ Thumbs.db
 # --- Compiled CSS artefacts ---
 src/styles/output.css
 
-# --- Raw Data (Not version controlled) ---
+# --- Private Game Data (linked locally via npm run link:data) ---
 /raw-data/
-/official_sources/
+/official_sources/
+/src/data/factions/
+/src/data/factions-v2/
+/src/data/factions-v3/
+/src/data/chapterOverlays.json

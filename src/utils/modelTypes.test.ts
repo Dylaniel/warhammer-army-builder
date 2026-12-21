@@ -1,13 +1,8 @@
 import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { ModelGroup, Unit } from '@/types/army';
-import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
-import aeldari from '../data/factions-v3/aeldari.json';
-import astraMilitarum from '../data/factions-v3/astra-militarum.json';
-import chaosSpaceMarines from '../data/factions-v3/chaos-space-marines.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import {
   getBaseMember,
   getMemberPriority,
@@ -16,6 +11,22 @@ import {
   isPlainMember,
 } from './modelTypes';
 import type { ModelTypeKind } from './modelTypes';
+import { HAS_REAL_DATA, loadRealFactionSync, REAL_DATA_DIR } from './testRealData';
+
+let adeptaSororitas: Unit[] = [];
+let aeldari: Unit[] = [];
+let astraMilitarum: Unit[] = [];
+let chaosSpaceMarines: Unit[] = [];
+let spaceMarines: Unit[] = [];
+
+beforeAll(() => {
+  if (!HAS_REAL_DATA) return;
+  adeptaSororitas = loadRealFactionSync('adepta-sororitas');
+  aeldari = loadRealFactionSync('aeldari');
+  astraMilitarum = loadRealFactionSync('astra-militarum');
+  chaosSpaceMarines = loadRealFactionSync('chaos-space-marines');
+  spaceMarines = loadRealFactionSync('space-marines');
+});
 
 const realUnit = (list: unknown, id: string): Unit => {
   const found = (list as Unit[]).find((u) => u.id === id);
@@ -71,7 +82,7 @@ const sheet = (groups: ModelGroup[], tiers: Record<string, number>[]): Unit => (
   pointTiers: tiers.map((composition, i) => ({ composition, points: 10 * (i + 1) })),
 });
 
-describe('getModelTypes and getModelTypeKind on real units', () => {
+describe.runIf(HAS_REAL_DATA)('getModelTypes and getModelTypeKind on real units', () => {
   it('Infernus Squad: a pool of marines and a one-model sergeant', () => {
     const unit = realUnit(spaceMarines, 'infernus-squad');
     expect(getModelTypes(unit).map((t) => [t.id, t.name])).toEqual([
@@ -144,7 +155,7 @@ describe('getModelTypes and getModelTypeKind on real units', () => {
   });
 });
 
-describe('the base member (design 8.00 section 3.5)', () => {
+describe.runIf(HAS_REAL_DATA)('the base member (design 8.00 section 3.5)', () => {
   it('is the plain member with the most models in a tier', () => {
     const sternguard = realUnit(spaceMarines, 'sternguard-veteran-squad');
     const veterans = getModelTypes(sternguard)[0];
@@ -257,9 +268,9 @@ describe('the fallback when a group has no typeId (fixtures, old data)', () => {
   });
 });
 
-describe('every real unit', () => {
+describe.runIf(HAS_REAL_DATA)('every real unit', () => {
   it('has a base member in every type, and one-model types are a single group (except two-loadout Sicarian Princeps)', () => {
-    const dir = join(process.cwd(), 'src', 'data', 'factions-v3');
+    const dir = REAL_DATA_DIR;
     const units = readdirSync(dir)
       .filter((f) => f.endsWith('.json'))
       .flatMap((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as Unit[]);

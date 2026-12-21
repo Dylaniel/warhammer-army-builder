@@ -1,13 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import path from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { Unit } from '@/types/army';
-import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
-import deathwatch from '../data/factions-v3/deathwatch.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import { getHeaderReasons, getItemReason, isUnavailableType } from './typeReasons';
 import type { TypeItemView, TypeView } from './typeWargear';
 import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from './unitTypeWargear';
 import { createArmyUnit } from './unitUtils';
+import { HAS_REAL_DATA, loadRealFactionSync, REAL_DATA_DIR } from './testRealData';
 
 const real = (list: unknown, id: string): Unit =>
   createArmyUnit((list as Unit[]).find((u) => u.id === id) as Unit);
@@ -28,8 +27,11 @@ const click = (unit: Unit, ...steps: Array<[string, string]>): Unit =>
     unit
   );
 
-describe('header reasons', { timeout: 30_000 }, () => {
-  const start = real(spaceMarines, 'sternguard-veteran-squad');
+describe.runIf(HAS_REAL_DATA)('header reasons', { timeout: 30_000 }, () => {
+  let start: Unit;
+  beforeAll(() => {
+    start = real(loadRealFactionSync('space-marines'), 'sternguard-veteran-squad');
+  });
 
   it('Sternguard at the fewest models: "-" says so, "+" has no reason', () => {
     const reasons = getHeaderReasons(start, getUnitTypeView(start))[VET];
@@ -60,9 +62,8 @@ describe('header reasons', { timeout: 30_000 }, () => {
   });
 
   it('every disabled header button of every real unit has a reason, an enabled one has none', () => {
-    const dir = new URL('../data/factions-v3/', import.meta.url);
-    for (const file of readdirSync(dir)) {
-      const units = JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Unit[];
+    for (const file of readdirSync(REAL_DATA_DIR)) {
+      const units = JSON.parse(readFileSync(path.join(REAL_DATA_DIR, file), 'utf8')) as Unit[];
       for (const raw of units) {
         if (raw.modelGroups === undefined) continue;
         const unit = createArmyUnit(raw);
@@ -81,8 +82,11 @@ describe('header reasons', { timeout: 30_000 }, () => {
   });
 });
 
-describe('item reasons', { timeout: 30_000 }, () => {
-  const start = real(spaceMarines, 'sternguard-veteran-squad');
+describe.runIf(HAS_REAL_DATA)('item reasons', { timeout: 30_000 }, () => {
+  let start: Unit;
+  beforeAll(() => {
+    start = real(loadRealFactionSync('space-marines'), 'sternguard-veteran-squad');
+  });
 
   it('an option "+" at its limit says so (Heavy bolter once a special is taken)', () => {
     // At 5 models the unit allows one special weapon.
@@ -96,7 +100,7 @@ describe('item reasons', { timeout: 30_000 }, () => {
   });
 
   it('Battle Sisters: the other specials say "At its limit" after a Meltagun and a Heavy bolter', () => {
-    const sisters = real(adeptaSororitas, 'battle-sisters-squad');
+    const sisters = real(loadRealFactionSync('adepta-sororitas'), 'battle-sisters-squad');
     const typeId = 'battle-sister';
     const next = (u: Unit, key: string): Unit => applyTypeItemChange(u, typeId, key, 'add');
     const unit = next(next(sisters, 'meltagun'), 'heavy bolter');
@@ -122,22 +126,21 @@ describe('item reasons', { timeout: 30_000 }, () => {
   });
 });
 
-describe('unavailable types', { timeout: 30_000 }, () => {
+describe.runIf(HAS_REAL_DATA)('unavailable types', { timeout: 30_000 }, () => {
   it('Talonstrike Kill Team: the Heavy Intercessor type has no models and cannot get one', () => {
-    const unit = real(deathwatch, 'talonstrike-kill-team');
+    const unit = real(loadRealFactionSync('deathwatch'), 'talonstrike-kill-team');
     const dead = getUnitTypeView(unit).filter(isUnavailableType);
     expect(dead.map((v) => v.name)).toContain('Heavy Intercessor');
   });
 
   it('a type with models, or whose "+" works, is not unavailable', () => {
-    const unit = real(spaceMarines, 'sternguard-veteran-squad');
+    const unit = real(loadRealFactionSync('space-marines'), 'sternguard-veteran-squad');
     expect(getUnitTypeView(unit).filter(isUnavailableType)).toEqual([]);
   });
 
   it('crusader-squad and jakhals are now reachable; the 3 fixed-size 10m units remain unavailable at default', () => {
-    const dir = new URL('../data/factions-v3/', import.meta.url);
-    const all = readdirSync(dir).flatMap(
-      (f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Unit[]
+    const all = readdirSync(REAL_DATA_DIR).flatMap(
+      (f) => JSON.parse(readFileSync(path.join(REAL_DATA_DIR, f), 'utf8')) as Unit[]
     );
     const fixedNow: Array<[string, string]> = [
       ['crusader-squad', 'Neophyte'],

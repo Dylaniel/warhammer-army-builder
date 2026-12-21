@@ -35,8 +35,8 @@ const unwrapModule = (data: unknown): unknown => {
  */
 const importFactionFile: FileImporter = (slug: string): Promise<unknown> =>
   slug === 'space-marines'
-    ? import('../data/factions-v3/space-marines.json')
-    : import(`../data/factions-v3/${slug}.json`);
+    ? import('@openforge-data/factions-v3/space-marines.json')
+    : import(`@openforge-data/factions-v3/${slug}.json`);
 
 /**
  * Builds a roster loader over an importer. Two caches, both evicting a rejected promise so a

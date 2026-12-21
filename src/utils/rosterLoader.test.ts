@@ -5,6 +5,7 @@ import { SUB_FACTIONS } from '../data/subFactions';
 import { composeChapterRoster, getChapterOverlay } from './chapterRoster';
 import { createRosterLoader, isKnownRoster, loadRoster, type FileImporter } from './rosterLoader';
 import { SUPPORTED_FACTIONS, getFactionDataSlug } from './unitUtils';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const genericUnits: Unit[] = genericUnitsJson as unknown as Unit[];
 
@@ -162,13 +163,13 @@ describe('createRosterLoader', () => {
   });
 });
 
-describe('loadRoster with the real faction files', () => {
+describe.runIf(HAS_REAL_DATA)('loadRoster with the real faction files', () => {
   const rosters: string[] = [...SUPPORTED_FACTIONS, ...Object.values(SUB_FACTIONS).flat()];
 
   /** The units the picker used to get: the faction file (a chapter composed) then the generics. */
   const expectedUnits = async (roster: string): Promise<Unit[]> => {
     const read = async (name: string): Promise<Unit[]> =>
-      (await import(`../data/factions-v3/${getFactionDataSlug(name)}.json`)).default as Unit[];
+      loadRealFactionSync(getFactionDataSlug(name));
     const overlay = getChapterOverlay(roster);
     const factionUnits: Unit[] =
       overlay === undefined
@@ -246,11 +247,14 @@ describe('isKnownRoster and the guard on loadRoster (task 6.19e)', () => {
     }
   });
 
-  it('loadRoster still loads a known roster, and the empty name still gives the generic units', async () => {
+  it.runIf(HAS_REAL_DATA)('loadRoster still loads a known roster', async () => {
     expect((await loadRoster('Orks')).length).toBeGreaterThan(genericUnits.length);
     expect((await loadRoster('Blood Angels')).some((unit) => unit.faction === 'Blood Angels')).toBe(
       true
     );
+  });
+
+  it('loadRoster with the empty name still gives the generic units', async () => {
     expect((await loadRoster('')).map((unit) => unit.id)).toEqual(genericUnits.map((u) => u.id));
   });
 });

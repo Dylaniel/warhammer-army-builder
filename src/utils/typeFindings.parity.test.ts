@@ -9,6 +9,7 @@ import { getUnitTypeWarnings } from './unitTypeWargear';
 import { createArmyUnit, normalizeModelGroupComposition } from './unitUtils';
 import { getUnitWarnings } from './unitWarnings';
 import type { WargearCounts } from './wargearSelection';
+import { HAS_REAL_DATA, REAL_DATA_DIR } from './testRealData';
 
 /**
  * Parity of the structured findings (`typeFindings.ts`) and the type warnings (`typeWarnings.ts`)
@@ -25,7 +26,7 @@ import type { WargearCounts } from './wargearSelection';
  *   `getUnitTypeWarnings`.
  */
 
-const DATA = join(process.cwd(), 'src', 'data', 'factions-v3');
+const DATA = REAL_DATA_DIR;
 const STATES_PER_UNIT = 30;
 
 const rng = (seed: number): (() => number) => {
@@ -91,78 +92,82 @@ const findingNumbers = (
   return { over: sorted(over), under: sorted(under), missing };
 };
 
-describe('findings and type warnings against the per-group warnings (real units)', () => {
-  it('agree on every random over-limit state of every unit', () => {
-    let states = 0;
-    let withLimitWarnings = 0;
-    let withChoose = 0;
-    const failures: string[] = [];
-    readdirSync(DATA)
-      .filter((f) => f.endsWith('.json'))
-      .sort()
-      .forEach((file) => {
-        const list = JSON.parse(readFileSync(join(DATA, file), 'utf8')) as Unit[];
-        list.forEach((sheet, index) => {
-          if (sheet.modelGroups === undefined) return;
-          const random = rng(hash(`parity|${file}|${sheet.id}|${index}`));
-          const base = createArmyUnit(sheet);
-          const groups = Object.values(sheet.modelGroups);
-          for (let n = 0; n < STATES_PER_UNIT; n += 1) {
-            const composition: Record<string, number> = {};
-            groups.forEach((g) => {
-              composition[g.id] = Math.floor(random() * (g.maxQuantity + 4));
-            });
-            const wargear: WargearCounts = {};
-            groups.forEach((g) => {
-              if (g.availableOptions.length === 0 || random() < 0.5) return;
-              const picks: Record<string, number> = {};
-              const count = 1 + Math.floor(random() * 3);
-              for (let i = 0; i < count; i += 1) {
-                const option = g.availableOptions[Math.floor(random() * g.availableOptions.length)];
-                picks[option.id] = (picks[option.id] ?? 0) + 1 + Math.floor(random() * 3);
+describe.runIf(HAS_REAL_DATA)(
+  'findings and type warnings against the per-group warnings (real units)',
+  () => {
+    it('agree on every random over-limit state of every unit', () => {
+      let states = 0;
+      let withLimitWarnings = 0;
+      let withChoose = 0;
+      const failures: string[] = [];
+      readdirSync(DATA)
+        .filter((f) => f.endsWith('.json'))
+        .sort()
+        .forEach((file) => {
+          const list = JSON.parse(readFileSync(join(DATA, file), 'utf8')) as Unit[];
+          list.forEach((sheet, index) => {
+            if (sheet.modelGroups === undefined) return;
+            const random = rng(hash(`parity|${file}|${sheet.id}|${index}`));
+            const base = createArmyUnit(sheet);
+            const groups = Object.values(sheet.modelGroups);
+            for (let n = 0; n < STATES_PER_UNIT; n += 1) {
+              const composition: Record<string, number> = {};
+              groups.forEach((g) => {
+                composition[g.id] = Math.floor(random() * (g.maxQuantity + 4));
+              });
+              const wargear: WargearCounts = {};
+              groups.forEach((g) => {
+                if (g.availableOptions.length === 0 || random() < 0.5) return;
+                const picks: Record<string, number> = {};
+                const count = 1 + Math.floor(random() * 3);
+                for (let i = 0; i < count; i += 1) {
+                  const option =
+                    g.availableOptions[Math.floor(random() * g.availableOptions.length)];
+                  picks[option.id] = (picks[option.id] ?? 0) + 1 + Math.floor(random() * 3);
+                }
+                wargear[g.id] = picks;
+              });
+              const unit: Unit = { ...base, composition, wargear };
+              const normal = normalizeModelGroupComposition(unit, composition);
+              const oldW = getUnitWarnings(unit);
+              const typeW = getUnitTypeWarnings(unit);
+              const found = findingNumbers(collectFindings(unit, normal, wargear));
+              const old = oldNumbers(oldW);
+              states += 1;
+              if (old.limits > 0) withLimitWarnings += 1;
+              if (old.missing > 0) withChoose += 1;
+              const where = `${file}/${sheet.id} #${n}`;
+              if (JSON.stringify(found.over) !== JSON.stringify(old.over)) {
+                failures.push(`${where}: over ${found.over} vs ${old.over}`);
               }
-              wargear[g.id] = picks;
-            });
-            const unit: Unit = { ...base, composition, wargear };
-            const normal = normalizeModelGroupComposition(unit, composition);
-            const oldW = getUnitWarnings(unit);
-            const typeW = getUnitTypeWarnings(unit);
-            const found = findingNumbers(collectFindings(unit, normal, wargear));
-            const old = oldNumbers(oldW);
-            states += 1;
-            if (old.limits > 0) withLimitWarnings += 1;
-            if (old.missing > 0) withChoose += 1;
-            const where = `${file}/${sheet.id} #${n}`;
-            if (JSON.stringify(found.over) !== JSON.stringify(old.over)) {
-              failures.push(`${where}: over ${found.over} vs ${old.over}`);
+              if (JSON.stringify(found.under) !== JSON.stringify(old.under)) {
+                failures.push(`${where}: under ${found.under} vs ${old.under}`);
+              }
+              if (found.missing !== old.missing) {
+                failures.push(`${where}: missing ${found.missing} vs ${old.missing}`);
+              }
+              const typeLimits = typeW.filter((w) => !w.startsWith('Choose')).length;
+              if (typeLimits !== old.limits) {
+                failures.push(`${where}: limit sentences ${typeLimits} vs ${old.limits}`);
+              }
+              if (typeW.some((w) => w.startsWith('Choose')) !== old.missing > 0) {
+                failures.push(`${where}: Choose presence differs`);
+              }
             }
-            if (JSON.stringify(found.under) !== JSON.stringify(old.under)) {
-              failures.push(`${where}: under ${found.under} vs ${old.under}`);
-            }
-            if (found.missing !== old.missing) {
-              failures.push(`${where}: missing ${found.missing} vs ${old.missing}`);
-            }
-            const typeLimits = typeW.filter((w) => !w.startsWith('Choose')).length;
-            if (typeLimits !== old.limits) {
-              failures.push(`${where}: limit sentences ${typeLimits} vs ${old.limits}`);
-            }
-            if (typeW.some((w) => w.startsWith('Choose')) !== old.missing > 0) {
-              failures.push(`${where}: Choose presence differs`);
-            }
-          }
+          });
         });
-      });
-    // eslint-disable-next-line no-console
-    console.log(
-      `parity states: ${states}, with limit warnings ${withLimitWarnings}, with Choose ${withChoose}`
-    );
-    expect(failures.slice(0, 10)).toEqual([]);
-    expect(states).toBeGreaterThan(49000);
-    // The states must really carry warnings, or the comparison proves nothing.
-    expect(withLimitWarnings).toBeGreaterThan(states / 4);
-    // The floor was states / 25 until task 8.12 gave 29 required groups a default: fewer states
-    // are missing a pick (1,885 of 49,590 now, 3.8%), so the floor is states / 30.
-    expect(withChoose).toBeGreaterThan(states / 30);
-  }, 120_000);
-  // The 5 s default is too tight: 1,653 units x 30 states, each judged three ways.
-});
+      // eslint-disable-next-line no-console
+      console.log(
+        `parity states: ${states}, with limit warnings ${withLimitWarnings}, with Choose ${withChoose}`
+      );
+      expect(failures.slice(0, 10)).toEqual([]);
+      expect(states).toBeGreaterThan(49000);
+      // The states must really carry warnings, or the comparison proves nothing.
+      expect(withLimitWarnings).toBeGreaterThan(states / 4);
+      // The floor was states / 25 until task 8.12 gave 29 required groups a default: fewer states
+      // are missing a pick (1,885 of 49,590 now, 3.8%), so the floor is states / 30.
+      expect(withChoose).toBeGreaterThan(states / 30);
+    }, 120_000);
+    // The 5 s default is too tight: 1,653 units x 30 states, each judged three ways.
+  }
+);

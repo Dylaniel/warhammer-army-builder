@@ -8,6 +8,7 @@ Everything runs in the browser: armies are saved to `localStorage`, and there is
 
 ```bash
 npm install
+npm run link:data   # optional: link local warhammerEditionData/10th/ for full faction data
 npm run dev
 ```
 
@@ -18,6 +19,7 @@ Then open [http://localhost:3000](http://localhost:3000). The UI is designed aro
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
 | `npm run lint` | ESLint with Prettier (auto-fix) |
+| `npm run link:data` | Link local `warhammerEditionData/10th/` into gitignored `src/data/` and `raw-data/` |
 | `npm run parse:bsdata` | Regenerate unit data from BattleScribe catalogues (see `scripts/README.md`) |
 | `npm test` | Unit tests (Vitest) |
 

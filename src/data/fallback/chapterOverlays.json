@@ -1,0 +1,46 @@
+{
+  "Black Templars": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Blood Angels": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Dark Angels": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Deathwatch": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Imperial Fists": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Iron Hands": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Raven Guard": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Salamanders": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Space Wolves": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "Ultramarines": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  },
+  "White Scars": {
+    "baseFaction": "Space Marines",
+    "excludedBaseUnitIds": []
+  }
+}

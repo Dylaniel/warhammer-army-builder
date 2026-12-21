@@ -1,19 +1,26 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { Unit } from '@/types/army';
-import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import { applyWargearChange, getUnitWargearView } from './unitWargear';
 import { createArmyUnit, getModelGroupCounterState } from './unitUtils';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const find = (list: unknown, id: string): Unit => (list as Unit[]).find((u) => u.id === id) as Unit;
 
-const sternguard = find(spaceMarines, 'sternguard-veteran-squad');
-const sisters = find(adeptaSororitas, 'battle-sisters-squad');
+let spaceMarines: Unit[] = [];
+let sternguard: Unit;
+let sisters: Unit;
 const SERGEANT = 'sternguard-veteran-sergeant';
 const HEAVY = 'battle-sister-w-special-or-heavy-weapon';
 
-describe('applyWargearChange', () => {
+beforeAll(() => {
+  if (!HAS_REAL_DATA) return;
+  spaceMarines = loadRealFactionSync('space-marines');
+  sternguard = find(spaceMarines, 'sternguard-veteran-squad');
+  sisters = find(loadRealFactionSync('adepta-sororitas'), 'battle-sisters-squad');
+});
+
+describe.runIf(HAS_REAL_DATA)('applyWargearChange', () => {
   it('stores a pick on a new unit object and leaves the original alone', () => {
     const unit = createArmyUnit(sternguard);
     const picked = applyWargearChange(unit, SERGEANT, 'weapon-option-combi-weapon', 'select');
@@ -52,7 +59,7 @@ describe('applyWargearChange', () => {
   });
 });
 
-describe('getUnitWargearView', () => {
+describe.runIf(HAS_REAL_DATA)('getUnitWargearView', () => {
   it('is empty for a stand-in, a unit without model groups, and a unit with nothing to choose', () => {
     expect(getUnitWargearView({ ...createArmyUnit(sternguard), missingDatasheet: true })).toEqual(
       []
@@ -74,7 +81,7 @@ describe('getUnitWargearView', () => {
   });
 });
 
-describe('getModelGroupCounterState', () => {
+describe.runIf(HAS_REAL_DATA)('getModelGroupCounterState', () => {
   const at = (models: number, specials: number): Unit => ({
     ...sternguard,
     composition: {

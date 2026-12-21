@@ -12,6 +12,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
 | `bsdata/wargear.ts` | `buildWargear` and what it needs (`wargearGroupsOf`, `classifyContainerEntry`, defaults, per-N limits). Also returns the BSData source nodes of every group and option it emits (`sources`). Importable by tests. |
 | `bsdata/limits.ts` | Limit modifiers (task 6.9c): `bakeStaticBounds` (called while a group is built) and `attachLimits` (called once per unit, after every model group exists). Importable by tests. |
 | `bsdata/modelTypes.ts` | Model types (task 8.02): `assignModelTypes` decides which of a unit's loadout ModelGroups are one model type (same Unit profile and same model name once the loadout tail is removed; loadout-named entries; R2), and the `MODEL_TYPE_OVERRIDES` table (empty) forces groups together or apart by datasheet id. Pure; importable by tests. |
+| `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
 | `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction (`node scripts/fetch-data.js`). `raw-data/` is gitignored. |
 | `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
 
@@ -21,7 +22,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced. Wh
 - `npm run parse:bsdata -- --validate` only validates the files already in `factions-v3/` (`runValidateOnly`).
 - `LIMIT_EXAMPLES=1 npm run parse:bsdata` also prints up to three example modifiers under each limit-modifier count in the run report.
 - 10th edition data is final upstream, so rerun only for a parser change. A rerun with an unchanged parser and `raw-data` must reproduce the committed files byte for byte (`data-audit`'s `repro-check.mjs`).
-- `raw-data/` exists only in the main checkout; a worktree needs it linked (`worktree.mjs add --raw-data`, `orchestrator-worktree`).
+- `raw-data/` is gitignored and linked locally from `warhammerEditionData/10th/raw-data/` via `npm run link:data`; a worktree needs it linked (`worktree.mjs add --raw-data`, `orchestrator-worktree`).
 - **Pinned `raw-data/` snapshot:** commit `52914f259d4e509379fc653e3b13d2e38edb102e` (`52914f2`, 2026-06-24, `"Fixes #7405"`). Because 10th edition data is final and upstream availability is uncertain, do not run `fetch-data.js` casually against live upstream.
 
 ## Pipeline (`run`)

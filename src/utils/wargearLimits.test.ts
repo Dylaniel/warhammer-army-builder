@@ -1,8 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { LimitModifier, ModelGroup, Unit } from '@/types/army';
-import blackTemplars from '../data/factions-v3/black-templars.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import {
   countOf,
   effectiveGroupBounds,
@@ -12,6 +10,7 @@ import {
   holds,
 } from './wargearLimits';
 import type { LimitEnv } from './wargearLimits';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const STATS = {
   movement: 6,
@@ -160,18 +159,18 @@ describe('countOf', () => {
   });
 });
 
-describe('real Sternguard Veteran Squad data', () => {
-  const cases: [string, Unit[]][] = [
-    ['Space Marines', unitsOf(spaceMarines)],
-    ['Black Templars', unitsOf(blackTemplars)],
+describe.runIf(HAS_REAL_DATA)('real Sternguard Veteran Squad data', () => {
+  const cases: [string, () => Unit[]][] = [
+    ['Space Marines', () => unitsOf(loadRealFactionSync('space-marines'))],
+    ['Black Templars', () => unitsOf(loadRealFactionSync('black-templars'))],
   ];
 
-  cases.forEach(([name, units]) => {
-    const unit = units.find((u) => u.name === 'Sternguard Veteran Squad') as Unit;
+  cases.forEach(([name, getUnits]) => {
     const special = 'sternguard-veteran-w-special-weapon';
     const rifle = 'sternguard-veteran-w-bolt-rifle';
 
     it(name + ': the special weapon veteran has max 1 at 9 models and 2 at 10', () => {
+      const unit = getUnits().find((u) => u.name === 'Sternguard Veteran Squad') as Unit;
       expect(unit.modelGroups?.[special].maxQuantity).toBe(1);
       const nine = effectiveModelBounds(unit, special, {
         composition: { [rifle]: 7, [special]: 1, 'sternguard-veteran-sergeant': 1 },
@@ -191,6 +190,7 @@ describe('real Sternguard Veteran Squad data', () => {
     });
 
     it(name + ": the sergeant's melee group has max 0 once a combi-weapon is taken", () => {
+      const unit = getUnits().find((u) => u.name === 'Sternguard Veteran Squad') as Unit;
       const composition = { [rifle]: 4, [special]: 1, 'sternguard-veteran-sergeant': 1 };
       const none = effectiveGroupBounds(unit, 'sternguard-veteran-sergeant', 'melee-option', {
         composition,
@@ -206,7 +206,9 @@ describe('real Sternguard Veteran Squad data', () => {
   });
 
   it('answers undefined for ids the unit does not have', () => {
-    const unit = unitsOf(spaceMarines).find((u) => u.name === 'Sternguard Veteran Squad') as Unit;
+    const unit = unitsOf(loadRealFactionSync('space-marines')).find(
+      (u) => u.name === 'Sternguard Veteran Squad'
+    ) as Unit;
     expect(effectiveModelBounds(unit, 'nope', { composition: {}, wargear: {} })).toBeUndefined();
     expect(
       effectiveGroupBounds(unit, 'sternguard-veteran-sergeant', 'nope', {
@@ -223,8 +225,13 @@ describe('real Sternguard Veteran Squad data', () => {
   });
 });
 
-describe('real Crusader Squad (Black Templars) data', () => {
-  const unit = unitsOf(blackTemplars).find((u) => u.name === 'Crusader Squad') as Unit;
+describe.runIf(HAS_REAL_DATA)('real Crusader Squad (Black Templars) data', () => {
+  let unit: Unit;
+  beforeAll(() => {
+    unit = unitsOf(loadRealFactionSync('black-templars')).find(
+      (u) => u.name === 'Crusader Squad'
+    ) as Unit;
+  });
   const fist = 'initiate-w-power-fist-heavy-bolt-pistol';
   const pyre = 'initiate-w-pyreblaster';
   const squad = (total: number): Record<string, number> => ({

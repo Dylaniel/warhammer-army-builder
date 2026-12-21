@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import type { Unit } from '../types/army';
 import { SUB_FACTIONS } from '../data/subFactions';
-import { createRosterLoader } from './rosterLoader';
 import { dedupeIdenticalDatasheets } from './uniqueDatasheets';
 import { SUPPORTED_FACTIONS } from './unitUtils';
+import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
 
-const real = createRosterLoader(
-  (slug: string): Promise<unknown> => import(`../data/factions-v3/${slug}.json`)
-);
+const real = createRealDataLoader();
 
 const unit = (id: string, extra: Record<string, unknown> = {}): Unit =>
   ({
@@ -32,7 +30,7 @@ const unit = (id: string, extra: Record<string, unknown> = {}): Unit =>
 
 const ids = (units: Unit[]): string[] => units.map((u: Unit) => u.id);
 
-describe('dedupeIdenticalDatasheets, real data', () => {
+describe.runIf(HAS_REAL_DATA)('dedupeIdenticalDatasheets, real data', () => {
   it('lists Space Wolves Wolf Guard Headtakers once, as the first id', async () => {
     const roster: Unit[] = await real.loadRoster('Space Wolves');
     expect(roster.filter((u: Unit) => u.name === 'Wolf Guard Headtakers')).toHaveLength(2);

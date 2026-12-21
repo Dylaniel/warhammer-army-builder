@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 
 import type { ModelGroup, Unit, WargearOption } from '../../src/types/army';
 import { assignModelTypes, isLoadoutNamed, MODEL_TYPE_OVERRIDES, stemOf } from './modelTypes';
@@ -355,13 +356,17 @@ describe('assignModelTypes: override table', () => {
 /* The generated data                                                  */
 /* ------------------------------------------------------------------ */
 
-describe('model types in src/data/factions-v3', () => {
-  const dir = path.join(__dirname, '..', '..', 'src', 'data', 'factions-v3');
-  const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
-  const units: { file: string; unit: Unit }[] = [];
-  files.forEach((file) => {
-    const parsed = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as Unit[];
-    parsed.forEach((unit) => units.push({ file, unit }));
+describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
+  const dir = REAL_DATA_DIR;
+  let files: string[] = [];
+  let units: { file: string; unit: Unit }[] = [];
+  beforeAll(() => {
+    files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort();
+    units = [];
+    files.forEach((file) => {
+      const parsed = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')) as Unit[];
+      parsed.forEach((unit) => units.push({ file, unit }));
+    });
   });
   const groupsOf = (unit: Unit): ModelGroup[] => Object.keys(unit.modelGroups ?? {}).map((id) => (unit.modelGroups as Record<string, ModelGroup>)[id]);
   /** typeId -> member groups, in data order. */

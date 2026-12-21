@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Army, Unit } from '../types/army';
 import { ARMIES_BACKUP_PREFIX, ARMIES_KEY, loadArmiesFromStorage } from './storedArmies';
-import { createRosterLoader } from './rosterLoader';
+import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
 import { FakeStorage } from './fakeStorage';
 import { CATEGORIES } from './armyUnitIds';
 import {
@@ -17,9 +17,7 @@ import {
 
 /** Task 6.18: old (legacy `armies`) units that were hand-edited or damaged must never crash the app. */
 
-const real = createRosterLoader(
-  (slug: string): Promise<unknown> => import(`../data/factions-v3/${slug}.json`)
-);
+const real = createRealDataLoader();
 const load = real.loadRoster;
 
 beforeEach(() => {
@@ -110,53 +108,59 @@ const HOSTILE: Record<string, (unit: Raw) => Raw> = {
   'a junk quantity and warlord flag': (u) => ({ ...u, quantity: 'x', isWarlord: 'yes' }),
 };
 
-describe('a hand-edited legacy unit never crashes load or the unit screen', () => {
-  for (const [name, hostile] of Object.entries(HOSTILE)) {
-    it(`${name}: a datasheet that exists`, async () => {
-      const result = await loadLegacy([hostile(await savedSquad())]);
-      expect(result.blocked).toBe(false);
-      expect(unitsOf(result.armies)).toHaveLength(1);
-      unitsOf(result.armies).forEach(useLikeTheApp);
-    });
+describe.runIf(HAS_REAL_DATA)(
+  'a hand-edited legacy unit never crashes load or the unit screen',
+  () => {
+    for (const [name, hostile] of Object.entries(HOSTILE)) {
+      it(`${name}: a datasheet that exists`, async () => {
+        const result = await loadLegacy([hostile(await savedSquad())]);
+        expect(result.blocked).toBe(false);
+        expect(unitsOf(result.armies)).toHaveLength(1);
+        unitsOf(result.armies).forEach(useLikeTheApp);
+      });
 
-    it(`${name}: a datasheet that is gone (placeholder)`, async () => {
-      const ghost = { ...hostile(await savedSquad()), id: 'ghost-1', name: 'Ghost' };
-      const result = await loadLegacy([ghost]);
+      it(`${name}: a datasheet that is gone (placeholder)`, async () => {
+        const ghost = { ...hostile(await savedSquad()), id: 'ghost-1', name: 'Ghost' };
+        const result = await loadLegacy([ghost]);
+        expect(result.blocked).toBe(false);
+        const [stub] = unitsOf(result.armies);
+        expect(stub.missingDatasheet).toBe(true);
+        useLikeTheApp(stub);
+      });
+    }
+
+    it('names a selected option it cannot find in a junk options list by its id', async () => {
+      const unit = { ...(await savedSquad()), options: 'junk', selectedOptions: ['an-old-option'] };
+      const result = await loadLegacy([unit]);
       expect(result.blocked).toBe(false);
-      const [stub] = unitsOf(result.armies);
-      expect(stub.missingDatasheet).toBe(true);
-      useLikeTheApp(stub);
+      expect(result.notice).toContain('an-old-option');
     });
   }
+);
 
-  it('names a selected option it cannot find in a junk options list by its id', async () => {
-    const unit = { ...(await savedSquad()), options: 'junk', selectedOptions: ['an-old-option'] };
-    const result = await loadLegacy([unit]);
-    expect(result.blocked).toBe(false);
-    expect(result.notice).toContain('an-old-option');
-  });
-});
+describe.runIf(HAS_REAL_DATA)(
+  'a legacy unit with only `profiles` is rebuilt from current data',
+  () => {
+    it('loads with the datasheet model groups and at least one model, however the profiles read', async () => {
+      const unit = await savedSquad();
+      delete unit.modelGroups;
+      delete unit.pointTiers;
+      delete unit.composition;
+      unit.profiles = [{ name: 'Boy', minQuantity: 0, maxQuantity: 0 }];
+      const result = await loadLegacy([unit]);
+      const [loaded] = unitsOf(result.armies);
+      // Data has no profiles-only unit (1,653 datasheets, all with model groups), so the saved
+      // `profiles` is never read: the loaded unit is the datasheet with the saved choices.
+      expect(loaded.profiles).toBeUndefined();
+      expect(Object.keys(loaded.modelGroups ?? {}).length).toBeGreaterThan(0);
+      const total = Object.values(loaded.composition ?? {}).reduce((sum, n) => sum + n, 0);
+      expect(total).toBeGreaterThanOrEqual(getUnitMinModels(loaded));
+      expect(total).toBeGreaterThanOrEqual(1);
+    });
+  }
+);
 
-describe('a legacy unit with only `profiles` is rebuilt from current data', () => {
-  it('loads with the datasheet model groups and at least one model, however the profiles read', async () => {
-    const unit = await savedSquad();
-    delete unit.modelGroups;
-    delete unit.pointTiers;
-    delete unit.composition;
-    unit.profiles = [{ name: 'Boy', minQuantity: 0, maxQuantity: 0 }];
-    const result = await loadLegacy([unit]);
-    const [loaded] = unitsOf(result.armies);
-    // Data has no profiles-only unit (1,653 datasheets, all with model groups), so the saved
-    // `profiles` is never read: the loaded unit is the datasheet with the saved choices.
-    expect(loaded.profiles).toBeUndefined();
-    expect(Object.keys(loaded.modelGroups ?? {}).length).toBeGreaterThan(0);
-    const total = Object.values(loaded.composition ?? {}).reduce((sum, n) => sum + n, 0);
-    expect(total).toBeGreaterThanOrEqual(getUnitMinModels(loaded));
-    expect(total).toBeGreaterThanOrEqual(1);
-  });
-});
-
-describe('a legacy unit with an empty or blank id (task 6.18)', () => {
+describe.runIf(HAS_REAL_DATA)('a legacy unit with an empty or blank id (task 6.18)', () => {
   it('gets fresh unique ids on migration, silently: no notice, no backup', async () => {
     const result = await loadLegacy([
       { ...(await savedSquad()), id: '' },

@@ -15,6 +15,7 @@ import {
   unitMatchesArmy,
 } from './subFactions';
 import { SUPPORTED_FACTIONS, getFactionDataSlug } from './unitUtils';
+import { HAS_REAL_DATA, REAL_DATA_DIR } from './testRealData';
 
 const NEW_CHAPTERS = [
   'Ultramarines',
@@ -25,7 +26,7 @@ const NEW_CHAPTERS = [
   'White Scars',
 ];
 
-const FACTIONS_DIR = path.join(__dirname, '..', 'data', 'factions-v3');
+const FACTIONS_DIR = REAL_DATA_DIR;
 
 describe('Space Marines sub-factions', () => {
   it('lists the eleven chapters', () => {
@@ -90,14 +91,17 @@ describe('Space Marines sub-factions', () => {
     expect(getDetachmentOptions('Space Marines', 'White Scars')).not.toContain('Blade of Ultramar');
   });
 
-  it('every sub-faction has a faction data file named by getFactionDataSlug', () => {
-    Object.values(SUB_FACTIONS)
-      .flat()
-      .forEach((chapter: string) => {
-        const file = path.join(FACTIONS_DIR, `${getFactionDataSlug(chapter)}.json`);
-        expect(fs.existsSync(file), file).toBe(true);
-      });
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'every sub-faction has a faction data file named by getFactionDataSlug',
+    () => {
+      Object.values(SUB_FACTIONS)
+        .flat()
+        .forEach((chapter: string) => {
+          const file = path.join(FACTIONS_DIR, `${getFactionDataSlug(chapter)}.json`);
+          expect(fs.existsSync(file), file).toBe(true);
+        });
+    }
+  );
 });
 
 describe("Emperor's Children", () => {
@@ -117,10 +121,13 @@ describe("Emperor's Children", () => {
 
   it('maps its name to the file the parser writes', () => {
     expect(getFactionDataSlug("Emperor's Children")).toBe('emperor-s-children');
+  });
+
+  it.runIf(HAS_REAL_DATA)("has an Emperor's Children data file", () => {
     expect(fs.existsSync(path.join(FACTIONS_DIR, 'emperor-s-children.json'))).toBe(true);
   });
 
-  it('every supported faction has a data file', () => {
+  it.runIf(HAS_REAL_DATA)('every supported faction has a data file', () => {
     SUPPORTED_FACTIONS.forEach((faction: string) => {
       const file = path.join(FACTIONS_DIR, `${getFactionDataSlug(faction)}.json`);
       expect(fs.existsSync(file), file).toBe(true);

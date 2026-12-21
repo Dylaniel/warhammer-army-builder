@@ -1,9 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { Unit } from '@/types/army';
-import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import { getUnitWarnings } from './unitWarnings';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const find = (list: unknown, id: string): Unit => {
   const found = (list as Unit[]).find((u) => u.id === id);
@@ -11,7 +10,8 @@ const find = (list: unknown, id: string): Unit => {
   return found;
 };
 
-const sternguard = find(spaceMarines, 'sternguard-veteran-squad');
+let adeptaSororitas: Unit[] = [];
+let sternguard: Unit;
 const SPECIAL = 'sternguard-veteran-w-special-weapon';
 const BOLT = 'sternguard-veteran-w-bolt-rifle';
 const SERGEANT = 'sternguard-veteran-sergeant';
@@ -22,7 +22,11 @@ const squadOf = (models: number, specials: number, wargear?: Unit['wargear']): U
   wargear,
 });
 
-describe('getUnitWarnings', () => {
+describe.runIf(HAS_REAL_DATA)('getUnitWarnings', () => {
+  beforeAll(() => {
+    adeptaSororitas = loadRealFactionSync('adepta-sororitas');
+    sternguard = find(loadRealFactionSync('space-marines'), 'sternguard-veteran-squad');
+  });
   const picks = {
     [SPECIAL]: { 'weapon-option-pyrecannon': 1, 'weapon-option-sternguard-heavy-bolter': 1 },
   };

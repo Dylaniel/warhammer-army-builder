@@ -65,7 +65,7 @@ const isLink = (p) => {
     return false;
   }
 };
-const LINKS = ['node_modules', 'raw-data'];
+const LINKS = ['node_modules', 'raw-data', 'src/data/factions-v3'];
 
 function junction(link, target) {
   try {

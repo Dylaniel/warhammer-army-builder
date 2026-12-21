@@ -3,7 +3,7 @@ import type { Army, ModelGroup, Unit } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { CATEGORIES } from './armyUnitIds';
 import type { UnitCategory } from './armyUnitIds';
-import { createRosterLoader } from './rosterLoader';
+import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
 import { hydrateArmies, toStoredArmy, toStoredUnit } from './storedArmyHydration';
 import {
   applyModelGroupDelta,
@@ -34,9 +34,7 @@ const deepFreeze = <T>(value: T): T => {
   return value;
 };
 
-const real = createRosterLoader(
-  (slug: string): Promise<unknown> => import(`../data/factions-v3/${slug}.json`)
-);
+const real = createRealDataLoader();
 
 const storedUnitFor = (sheet: Unit, roster: string, n: number): StoredUnit => {
   const created: Unit = createArmyUnit(
@@ -81,7 +79,7 @@ const storedArmyOf = async (rosters: string[]): Promise<StoredArmy> => {
   return army;
 };
 
-describe('hydrated units and the shared datasheet objects', () => {
+describe.runIf(HAS_REAL_DATA)('hydrated units and the shared datasheet objects', () => {
   it('hydrates, prices, edits, duplicates and stores units without writing into the roster', async () => {
     const rosters = ['Orks', 'Blood Angels', 'Necrons'];
     const stored: StoredArmy = await storedArmyOf(rosters);
@@ -148,7 +146,7 @@ describe('hydrated units and the shared datasheet objects', () => {
   });
 });
 
-describe('a stub (datasheet unavailable)', () => {
+describe.runIf(HAS_REAL_DATA)('a stub (datasheet unavailable)', () => {
   const stubArmy = async (): Promise<Army> => {
     const stored: StoredArmy = {
       id: 'a',

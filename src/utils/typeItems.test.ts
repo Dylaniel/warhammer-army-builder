@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import type { ModelGroup, Unit, WargearOption } from '@/types/army';
-import adeptaSororitas from '../data/factions-v3/adepta-sororitas.json';
 import { getModelTypes } from './modelTypes';
 import type { ModelType } from './modelTypes';
 import { buildItems, countItem, itemKeyOf, loadoutTail } from './typeItems';
 import type { ItemModel } from './typeItems';
 import { effectiveWargear } from './wargearSelection';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const STATS = {
   movement: 6,
@@ -270,14 +270,16 @@ describe('buildItems: labels', () => {
     expect(keyed(items).banner).toBe('option');
   });
 
-  it('real data: Sisters Novitiate Squad names its Sacred Banner model', () => {
-    const sheet = (adeptaSororitas as unknown as Unit[]).find(
-      (u) => u.id === 'sisters-novitiate-squad'
-    ) as Unit;
-    const type = getModelTypes(sheet).find((t) => t.id === 'sister-novitiate') as ModelType;
-    const banner = buildItems(sheet, type).find((i) => i.key === 'sacred banner') as ItemModel;
-    expect(banner.itemClass).toBe('label');
-    expect(banner.labelOf?.id).toBe('novitiate-with-sacred-banner');
-    expect(banner.providers.map((p) => p.member.id)).toEqual(['novitiate-with-sacred-banner']);
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'real data: Sisters Novitiate Squad names its Sacred Banner model',
+    () => {
+      const adeptaSororitas = loadRealFactionSync('adepta-sororitas');
+      const sheet = adeptaSororitas.find((u) => u.id === 'sisters-novitiate-squad') as Unit;
+      const type = getModelTypes(sheet).find((t) => t.id === 'sister-novitiate') as ModelType;
+      const banner = buildItems(sheet, type).find((i) => i.key === 'sacred banner') as ItemModel;
+      expect(banner.itemClass).toBe('label');
+      expect(banner.labelOf?.id).toBe('novitiate-with-sacred-banner');
+      expect(banner.providers.map((p) => p.member.id)).toEqual(['novitiate-with-sacred-banner']);
+    }
+  );
 });

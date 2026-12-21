@@ -1,7 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import type { Unit } from '@/types/army';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import {
   applyTypeCountChange,
   applyTypeItemChange,
@@ -10,14 +9,18 @@ import {
   getUnitTypeWarnings,
 } from './unitTypeWargear';
 import { calculateUnitPoints, createArmyUnit } from './unitUtils';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const find = (id: string): Unit =>
-  (spaceMarines as unknown as Unit[]).find((u) => u.id === id) as Unit;
+  loadRealFactionSync('space-marines').find((u) => u.id === id) as Unit;
 
 // Real units from factions-v3, with an explicit timeout so a loaded suite cannot trip the default.
-describe('the type wrappers over an army unit', { timeout: 30_000 }, () => {
-  const sternguard = find('sternguard-veteran-squad');
+describe.runIf(HAS_REAL_DATA)('the type wrappers over an army unit', { timeout: 30_000 }, () => {
+  let sternguard: Unit;
   const VET = 'sternguard-veteran';
+  beforeAll(() => {
+    sternguard = find('sternguard-veteran-squad');
+  });
 
   it('return the same object when nothing changes, and a new one otherwise', () => {
     const unit = createArmyUnit(sternguard);

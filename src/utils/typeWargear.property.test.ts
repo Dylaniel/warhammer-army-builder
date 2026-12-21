@@ -29,6 +29,7 @@ import { applyWargearChange, getUnitWargearView } from './unitWargear';
 import { getUnitWarnings } from './unitWarnings';
 import { effectiveWargear } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
+import { HAS_REAL_DATA, REAL_DATA_DIR } from './testRealData';
 
 /**
  * The property test of design 8.00 section 3.5: over every real unit (all of `factions-v3`), a
@@ -41,7 +42,7 @@ import type { WargearCounts } from './wargearSelection';
  * Deterministic: the seed is the unit's file, id and position.
  */
 
-const DATA = join(process.cwd(), 'src', 'data', 'factions-v3');
+const DATA = REAL_DATA_DIR;
 /** Steps of a walk; units with a type of several loadouts get more, and visit those types more. */
 const STEPS_PER_UNIT = 18;
 const STEPS_MULTI = 28;
@@ -467,7 +468,7 @@ const oldSaveState = (sheet: Unit, random: () => number): Unit => {
   return unit;
 };
 
-describe('type actions over every real unit (random walks)', () => {
+describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)', () => {
   it('keeps every invariant of the type layer for all units of factions-v3', () => {
     const coverage: Coverage = {
       units: 0,

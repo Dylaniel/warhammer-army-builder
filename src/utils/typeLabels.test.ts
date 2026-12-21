@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ModelGroup, Unit } from '../types/army';
-import agentsOfTheImperium from '../data/factions-v3/agents-of-the-imperium.json';
-import spaceMarines from '../data/factions-v3/space-marines.json';
 import { getTypeLabels } from './typeLabels';
+import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const stats = {
   movement: 6,
@@ -29,7 +28,8 @@ const find = (roster: unknown, id: string): Unit =>
   (roster as Unit[]).find((u) => u.id === id) as Unit;
 
 describe('getTypeLabels', () => {
-  it('uses the type name, once per type, for a real unit', () => {
+  it.runIf(HAS_REAL_DATA)('uses the type name, once per type, for a real unit', () => {
+    const spaceMarines = loadRealFactionSync('space-marines');
     const labels = getTypeLabels(find(spaceMarines, 'sternguard-veteran-squad'));
     expect(labels).toEqual({
       'sternguard-veteran': 'Sternguard Veteran',
@@ -37,11 +37,15 @@ describe('getTypeLabels', () => {
     });
   });
 
-  it('tells the two Kill Team Heavy Intercessor types of the Indomitor Kill Team apart', () => {
-    const labels = getTypeLabels(find(agentsOfTheImperium, 'indomitor-kill-team-legends'));
-    expect(labels['kill-team-heavy-intercessor']).toBe('Kill Team Heavy Intercessor');
-    expect(labels['kill-team-heavy-intercessor-2']).toBe('Kill Team Heavy Intercessor (2)');
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'tells the two Kill Team Heavy Intercessor types of the Indomitor Kill Team apart',
+    () => {
+      const agentsOfTheImperium = loadRealFactionSync('agents-of-the-imperium');
+      const labels = getTypeLabels(find(agentsOfTheImperium, 'indomitor-kill-team-legends'));
+      expect(labels['kill-team-heavy-intercessor']).toBe('Kill Team Heavy Intercessor');
+      expect(labels['kill-team-heavy-intercessor-2']).toBe('Kill Team Heavy Intercessor (2)');
+    }
+  );
 
   it('numbers a third type of the same name, and skips a name that is already taken', () => {
     const unit = {

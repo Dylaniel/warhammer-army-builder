@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "next lint --fix",
+    "link:data": "node scripts/link-data.mjs",
     "parse:bsdata": "node --max-old-space-size=8192 ./node_modules/tsx/dist/cli.mjs scripts/parse-bsdata.ts"
   },
   "dependencies": {
