@@ -13,11 +13,14 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, an
 | `bsdata/limits.ts` | Limit modifiers (task 6.9c): `bakeStaticBounds` (called while a group is built) and `attachLimits` (called once per unit, after every model group exists). Importable by tests. |
 | `bsdata/modelTypes.ts` | Model types (task 8.02): `assignModelTypes` decides which of a unit's loadout ModelGroups are one model type (same Unit profile and same model name once the loadout tail is removed; loadout-named entries; R2), and the `MODEL_TYPE_OVERRIDES` table (empty) forces groups together or apart by datasheet id. Pure; importable by tests. |
 | `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
-| `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
+| `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction. Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
 | `check-no-game-data.mjs` | Blocks game data from this public repo: staged files (`--staged`), commits being pushed (`--push <remote>`), tracked files (`--all`). The rules are `classify`. Run by `.githooks/` and CI. |
+| `vitest.setup.ts` | Loaded before every test file (`vitest.config.mts`): removes inherited `GIT_*` variables, so a test run from a hook or `git rebase -x` can't write to the real repository. |
 | `install-hooks.mjs` | The `prepare` script: sets `core.hooksPath` to `.githooks` on `npm install`, except in CI or outside a git checkout. |
 | `verify.mjs` | `npm run verify`: see below. |
 | `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
+
+A push to a remote with no tracking refs, or by URL, has its whole history checked, so old data files in that history block it. That is intended, because the push really would publish them: ask the owner, don't skip the hook.
 
 ## Running it
 
