@@ -20,11 +20,12 @@ import { withNewArmyId } from '../utils/armyId';
 import { appendImportedArmies } from '../utils/armyLimits';
 import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
-
-type TabType = 'reference' | 'openForge' | 'profile';
+import { INITIAL_EDITION_VIEW, dismissImportNotice, headerPillLabel } from '../utils/editionView';
+import type { AppTab } from '../utils/editionView';
 
 export default function OpenForgeApp() {
-  const [activeTab, setActiveTab] = useState<TabType>('openForge');
+  const [activeTab, setActiveTab] = useState<AppTab>('openForge');
+  const [editionView, setEditionView] = useState(INITIAL_EDITION_VIEW); // never stored
   const [armies, setArmies] = useState<Army[]>([]);
   // Becomes true only after the initial load has been applied. The save effect
   // is gated on it so the initial `[]` never overwrites stored data (including
@@ -136,7 +137,10 @@ export default function OpenForgeApp() {
     tracker.current = step.tracker;
     const after = settleAfterSave(step);
     if (after.saveError !== undefined) setSaveError(after.saveError);
-    if (after.revertArmies !== null) setArmies(after.revertArmies);
+    if (after.revertArmies !== null) {
+      setArmies(after.revertArmies);
+      setEditionView(dismissImportNotice); // it may speak of an army the undo removed
+    }
     if (after.usageNotice !== undefined) {
       if (after.usageNotice === null) dismissedUsage.current = null;
       setUsageNotice(after.usageNotice === dismissedUsage.current ? null : after.usageNotice);
@@ -174,6 +178,8 @@ export default function OpenForgeApp() {
         loadNotice={loadNotice}
         onDismissLoad={() => setLoadNotice(null)}
         readOnly={readOnly}
+        importNotice={editionView.importNotice}
+        onDismissImport={() => setEditionView(dismissImportNotice)}
         viewNotice={viewNotice}
         onDismissView={() => setViewNotice(null)}
       />
@@ -183,6 +189,8 @@ export default function OpenForgeApp() {
         readOnly={readOnly}
         replaceToken={replaceToken}
         onNotice={setViewNotice}
+        edition={editionView.edition}
+        onEditionViewChange={setEditionView}
       />
     </>
   );
@@ -244,7 +252,7 @@ export default function OpenForgeApp() {
 
         {/* App Bar - Row 2: Fixed height */}
         <div style={{ gridArea: 'header', height: '40px' }}>
-          <Header />
+          <Header editionLabel={headerPillLabel(activeTab, editionView.edition)} />
         </div>
 
         {/* Main Content Area - Row 3: Fixed height, scrollable */}

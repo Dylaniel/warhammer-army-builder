@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatFactionLabel } from '../utils/subFactions';
+import { getEdition } from '../editions/registry';
 import { Army } from '../types/army';
 import ActionButton from './ActionButton';
 import ExportArmyControl from './ExportArmyControl';
@@ -23,6 +24,9 @@ export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
             Edit
           </ActionButton>
         </div>
+      </div>
+      <div className="mb-1 text-sm text-of-muted dark:text-of-muted-dark">
+        Edition: {getEdition(army.edition).pillLabel}
       </div>
       <div className="mb-1 text-sm text-of-muted dark:text-of-muted-dark">
         Faction: {formatFactionLabel(army)}

@@ -5,6 +5,7 @@ import { Army } from '../types/army';
 import ArmySourceField from './ArmySourceField';
 import FactionSelects from './FactionSelects';
 import { getArmyFormError, parsePointsText } from '../utils/armyForm';
+import { getEdition } from '../editions/registry';
 import ActionButton from './ActionButton';
 import SurfaceCard from './SurfaceCard';
 
@@ -81,6 +82,13 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
               className={INPUT_CLASS}
               required
             />
+          </div>
+          <div className="text-sm text-of-muted dark:text-of-muted-dark">
+            <div className="flex items-center">
+              <span className={LABEL_CLASS}>Edition</span>
+              <span className="font-semibold">{getEdition(army.edition).pillLabel}</span>
+            </div>
+            <p className="mt-1 text-xs">The edition can&apos;t be changed after creation.</p>
           </div>
           <FactionSelects
             edition={army.edition}

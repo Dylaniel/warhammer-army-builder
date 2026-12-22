@@ -1,5 +1,5 @@
 import { Army } from '../types/army';
-import { getEdition } from '../editions/registry';
+import { EDITIONS, getEdition } from '../editions/registry';
 
 /**
  * The most points any army may hold (owner decision 2026-12-14, task 6.21).
@@ -19,6 +19,18 @@ export const ARMY_LIMIT_MESSAGE = `Army limit reached (${MAX_ARMIES}). Delete an
 
 /** Whether the list already holds `MAX_ARMIES` armies, so nothing more may be added. */
 export const isArmyListFull = (armyCount: number): boolean => armyCount >= MAX_ARMIES;
+
+/**
+ * What the Armies tab says while the list is full, else null: how many armies each edition holds,
+ * so a list filtered to one edition that shows few or none isn't confusing. Every edition counts.
+ */
+export const describeFullList = (armies: readonly Pick<Army, 'edition'>[]): string | null => {
+  if (!isArmyListFull(armies.length)) return null;
+  const counts = EDITIONS.map(
+    ({ id, pillLabel }) => `${armies.filter((army) => army.edition === id).length} in ${pillLabel}`
+  );
+  return `Your ${armies.length} armies: ${counts.join(', ')}.`;
+};
 
 /**
  * Reason `incomingCount` armies cannot be added to a list currently holding `currentCount`

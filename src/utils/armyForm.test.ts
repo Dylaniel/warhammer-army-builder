@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import type { Army } from '../types/army';
 import {
   applyArmyEdit,
+  buildNewArmy,
   getArmyFormError,
   getPointsTextError,
   parsePointsText,
@@ -21,6 +22,29 @@ const baseArmy = (extra: Partial<Army> = {}): Army => ({
   otherDatasheets: [],
   alliedUnits: [],
   ...extra,
+});
+
+describe('buildNewArmy', () => {
+  const values = {
+    armyName: 'New',
+    faction: 'Orks',
+    subFaction: undefined,
+    detachment: 'War Horde',
+    points: 1000,
+    source: '  ',
+  };
+
+  it('makes an empty army of the edition it is given, leaving a blank source out', () => {
+    for (const edition of ['10th', '11th'] as const) {
+      const { id, ...empty } = baseArmy({ edition, armyName: 'New', points: 1000 });
+      expect(id).toBe('army-1');
+      expect(buildNewArmy(values, edition)).toStrictEqual({ ...empty, subFaction: undefined });
+    }
+  });
+
+  it('keeps a trimmed source', () => {
+    expect(buildNewArmy({ ...values, source: ' Event ' }, '10th').source).toBe('Event');
+  });
 });
 
 const valid: ArmyFormValues = {

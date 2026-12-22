@@ -5,6 +5,7 @@ import {
   ARMY_POINTS_CEILING,
   MAX_ARMIES,
   appendImportedArmies,
+  describeFullList,
   getArmiesImportLimitError,
   isArmyListFull,
   getArmyTotalPoints,
@@ -215,5 +216,26 @@ describe('getArmyTotalPoints by edition (task 11.02)', () => {
     expect(getArmyTotalPoints(army(100))).toBe(100);
     expect(spy).toHaveBeenCalledTimes(1);
     spy.mockRestore();
+  });
+});
+
+describe('describeFullList', () => {
+  const armies = (tenth: number, eleventh: number): Pick<Army, 'edition'>[] => [
+    ...Array<Pick<Army, 'edition'>>(tenth).fill({ edition: '10th' }),
+    ...Array<Pick<Army, 'edition'>>(eleventh).fill({ edition: '11th' }),
+  ];
+
+  it('says nothing below the limit', () => {
+    expect(describeFullList(armies(0, 0))).toBeNull();
+    expect(describeFullList(armies(5, MAX_ARMIES - 6))).toBeNull();
+  });
+
+  it('gives each edition’s count at the limit, hidden editions included', () => {
+    expect(describeFullList(armies(7, 3))).toBe('Your 10 armies: 7 in 10th Ed, 3 in 11th Ed.');
+    expect(describeFullList(armies(0, 10))).toBe('Your 10 armies: 0 in 10th Ed, 10 in 11th Ed.');
+  });
+
+  it('still counts a list above the limit', () => {
+    expect(describeFullList(armies(12, 0))).toBe('Your 12 armies: 12 in 10th Ed, 0 in 11th Ed.');
   });
 });

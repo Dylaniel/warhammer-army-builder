@@ -7,13 +7,14 @@ Components render only. Business logic (points, validation, unit lookups, import
 `src/app/layout.tsx` wraps the page in `ThemeProvider` (`ThemeContext.tsx`); `src/app/page.tsx` renders `OpenForgeApp`.
 
 ```
-OpenForgeApp              armies state, async load/save effects, active tab, all notice state
+OpenForgeApp              armies state, async load/save effects, active tab, edition toggle's choice, all notice state
   Header, BottomNavigation   tabs: reference | openForge | profile
   ReferenceTab               static rules text
   ProfileTab                 theme, Clear All
     ExportAllArmiesControl, ImportAllArmiesPanel, BackupsSection
   ArmiesNotices              every notice about saved armies (DismissibleNotice); only above OpenForgeTab
-  OpenForgeTab               army list (its ArmyCard is unexported), New modal flag
+  OpenForgeTab               the chosen edition's army list, New modal flag
+    EditionToggle, ArmyCard  the toggle; one army in the list, with its edition bookmark
     NewArmyModal             create form, inline in the list; contains ImportArmyPanel
     EditArmyModal            overlay; opened from a list card or from ArmyHeaderCard
     ArmyDetailTab            one army; unit add, delete, duplicate, warlord; the 4,000-point ceiling
@@ -35,6 +36,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, all
 
 - Army state lives only in `OpenForgeApp` and is passed down as props. No store or context.
 - **Always update with functional updaters** (`(prev) => next`), so several quick clicks all apply. `ArmyDetailTab` gets `onArmyUpdate(update)`; `UnitDetailTab` gets `onUpdate(update)`, resolved by unit id. The open army and unit are kept as ids and re-derived each render, so they never go stale.
+- **Edition** (task 11.03): `OpenForgeApp` holds the toggle's choice (`EditionViewState`, never stored), so it survives a tab visit and the `Header` pill matches it. `OpenForgeTab` lists, opens, edits and creates only that edition's armies (`src/utils/editionView.ts`), and a switch closes the New Army card and Edit modal. An army's edition is never editable. Limits (`MAX_ARMIES`), Profile and Import All cover both editions.
 - Screens are swapped by early returns, not routes: list, then army, then unit or Battle Mode.
 - `useArmyViewState` holds which army is viewed or edited. The Edit modal opened from the army screen uses it too, so view and modal close together with one notice. They close only when another browser tab changed or removed that army's stored record, never on a same-tab edit.
 - **Read-only list** (task 8.31): `setArmies` reaches the tabs wrapped by `guardArmiesSetter`. A new button that changes armies or stored data must check `listPermissions(readOnly, saveBlocked)` (`src/utils/readOnlyList.ts`) and say why it is disabled in visible text: a `title` is invisible on touch screens.

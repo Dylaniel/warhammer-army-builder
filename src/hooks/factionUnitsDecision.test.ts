@@ -38,6 +38,18 @@ describe('pickerRoster', () => {
     expect(pickerRoster('10th', 'Space Marines', '').roster).toBe('Space Marines');
   });
 
+  it('judges a chapter by the edition given, not by 10th', () => {
+    // 'Iron Testers' is only in this fake 11th; 'Dark Angels' is only in 10th.
+    restore = fakeEleventhEdition({ subFactions: { 'Space Marines': ['Iron Testers'] } });
+    const roster = (edition: ArmyEdition, chapter: string): string =>
+      pickerRoster(edition, 'Space Marines', chapter).roster;
+
+    expect(roster('11th', 'Iron Testers')).toBe('Iron Testers');
+    expect(roster('10th', 'Iron Testers')).toBe('Space Marines');
+    expect(roster('10th', 'Dark Angels')).toBe('Dark Angels');
+    expect(roster('11th', 'Dark Angels')).toBe('Space Marines');
+  });
+
   it('is empty with no faction', () => {
     expect(pickerRoster('11th', '', undefined)).toEqual({ edition: '11th', roster: '' });
   });

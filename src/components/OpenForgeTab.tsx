@@ -1,19 +1,26 @@
 'use client';
 
 import { useState, Dispatch, SetStateAction } from 'react';
+import ArmyCard from './ArmyCard';
+import EditionToggle from './EditionToggle';
 import { useArmyViewState } from '../hooks/useArmyViewState';
-import { formatFactionLabel } from '../utils/subFactions';
 import NewArmyModal from './NewArmyModal';
-import { Army } from '../types/army';
+import { Army, ArmyEdition } from '../types/army';
 import ArmyDetailTab from './ArmyDetailTab';
 import EditArmyModal from './EditArmyModal';
 import { applyArmyEdit } from '../utils/armyForm';
 import { withNewArmyId } from '../utils/armyId';
-import { getArmyTotalPoints, MAX_ARMIES } from '../utils/armyLimits';
+import { describeFullList, MAX_ARMIES } from '../utils/armyLimits';
+import {
+  armiesOfEdition,
+  chooseEdition,
+  findArmyInEdition,
+  hiddenArmiesMessages,
+  showAddedArmy,
+} from '../utils/editionView';
+import type { EditionViewState } from '../utils/editionView';
 import { READ_ONLY_REASON, listPermissions, shouldCloseScreens } from '../utils/readOnlyList';
 import ActionButton from './ActionButton';
-import PointsBadge from './PointsBadge';
-import SurfaceCard from './SurfaceCard';
 
 interface OpenForgeTabProps {
   armies: Army[];
@@ -24,76 +31,9 @@ interface OpenForgeTabProps {
   onNotice: (message: string) => void;
   /** The list is shown but nothing may change (task 8.31). */
   readOnly: boolean;
-}
-
-function ArmyCard({
-  army,
-  onDelete,
-  onView,
-  onEdit,
-  readOnly,
-}: {
-  army: Army;
-  onDelete: () => void;
-  onView: () => void;
-  onEdit: () => void;
-  readOnly: boolean;
-}) {
-  const { canChange, canView } = listPermissions(readOnly);
-  const currentPoints = getArmyTotalPoints(army);
-  const isOverPoints = currentPoints > army.points;
-  const metaCls = 'mb-1 text-sm text-of-muted dark:text-of-muted-dark';
-
-  return (
-    <SurfaceCard className="mb-3">
-      <div className="mb-1 flex items-start justify-between gap-2">
-        <h2 className="min-w-0 pr-2 text-lg font-bold uppercase text-of-ink dark:text-of-ink-dark">
-          {army.armyName}
-        </h2>
-        <PointsBadge
-          label={`${currentPoints} / ${army.points} pts`}
-          isZero={currentPoints === 0}
-          overLimit={isOverPoints}
-          size="sm"
-          className="shrink-0"
-        />
-      </div>
-      <div className={metaCls}>Faction: {formatFactionLabel(army)}</div>
-      <div className={metaCls}>Detachment: {army.detachment}</div>
-      {army.source && <div className={`${metaCls} break-words`}>Source: {army.source}</div>}
-      <div className="mt-4 flex items-center justify-between">
-        <ActionButton
-          variant="danger"
-          size="sm"
-          onClick={onDelete}
-          disabled={!canChange}
-          title={canChange ? 'Delete Army' : READ_ONLY_REASON}
-        >
-          Delete Army
-        </ActionButton>
-        <div className="flex gap-2">
-          <ActionButton
-            variant="secondary"
-            size="sm"
-            onClick={onEdit}
-            disabled={!canChange}
-            title={canChange ? 'Edit Army' : READ_ONLY_REASON}
-          >
-            Edit
-          </ActionButton>
-          <ActionButton
-            variant="primary"
-            size="sm"
-            onClick={onView}
-            disabled={!canView}
-            title={canView ? 'View Army' : READ_ONLY_REASON}
-          >
-            View Army
-          </ActionButton>
-        </div>
-      </div>
-    </SurfaceCard>
-  );
+  /** The edition toggle's choice: only its armies are listed, opened and created. */
+  edition: ArmyEdition;
+  onEditionViewChange: Dispatch<SetStateAction<EditionViewState>>;
 }
 
 export default function OpenForgeTab({
@@ -102,6 +42,8 @@ export default function OpenForgeTab({
   replaceToken,
   onNotice,
   readOnly,
+  edition,
+  onEditionViewChange,
 }: OpenForgeTabProps) {
   const { canCreate, canChange, canView } = listPermissions(readOnly);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -124,6 +66,14 @@ export default function OpenForgeTab({
     }
   }
 
+  // A New Army card or Edit modal never carries over to the other edition.
+  const [lastEdition, setLastEdition] = useState(edition);
+  if (lastEdition !== edition) {
+    setLastEdition(edition);
+    setIsModalOpen(false);
+    setEditingArmyId(null);
+  }
+
   const handleCreateArmy = (formData: Omit<Army, 'id'>) => {
     if (armies.length < MAX_ARMIES) {
       // Functional updater — resolves against the latest committed armies
@@ -138,18 +88,15 @@ export default function OpenForgeTab({
         prevArmies.length < MAX_ARMIES ? [...prevArmies, created] : prevArmies
       );
       setIsModalOpen(false);
+      // An imported file may be of the other edition: the toggle follows it.
+      onEditionViewChange((view) => showAddedArmy(view, created));
     }
   };
 
   // A reload can turn read-only on while a screen is open: then the screens are not shown at all.
-  const viewingArmy =
-    viewingArmyId === null || !canView
-      ? undefined
-      : armies.find((army) => army.id === viewingArmyId);
-  const editingArmy =
-    editingArmyId === null || !canChange
-      ? undefined
-      : armies.find((army) => army.id === editingArmyId);
+  const viewingArmy = canView ? findArmyInEdition(armies, viewingArmyId, edition) : undefined;
+  const editingArmy = canChange ? findArmyInEdition(armies, editingArmyId, edition) : undefined;
+  const fullList = describeFullList(armies);
 
   if (viewingArmyId !== null && viewingArmy !== undefined) {
     return (
@@ -182,6 +129,10 @@ export default function OpenForgeTab({
 
   return (
     <section className="mx-4 mt-4">
+      <EditionToggle
+        edition={edition}
+        onChoose={(next) => onEditionViewChange((view) => chooseEdition(view, next))}
+      />
       <ActionButton
         variant="create"
         fullWidth
@@ -194,32 +145,40 @@ export default function OpenForgeTab({
           ? `Army Limit Reached (${MAX_ARMIES})`
           : 'Create Army'}
       </ActionButton>
+      {[...(fullList === null ? [] : [fullList]), ...hiddenArmiesMessages(armies)].map((line) => (
+        <p key={line} className="mb-3 text-sm text-of-muted dark:text-of-muted-dark">
+          {line}
+        </p>
+      ))}
 
       {isModalOpen && canCreate && (
         <NewArmyModal
           isOpen={true}
           onClose={() => setIsModalOpen(false)}
           armyCount={armies.length}
+          edition={edition}
           onSubmit={handleCreateArmy}
         />
       )}
 
       <div>
-        {[...armies].reverse().map((army) => (
-          <ArmyCard
-            key={army.id}
-            army={army}
-            // Resolve against the army this card renders by its id, not a render-time
-            // index, so several updates queued in one tick each hit their own army.
-            onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a.id !== army.id))}
-            onView={() => {
-              setEditingArmyId(null);
-              setViewingArmyId(army.id);
-            }}
-            onEdit={() => setEditingArmyId(army.id)}
-            readOnly={readOnly}
-          />
-        ))}
+        {armiesOfEdition(armies, edition)
+          .reverse()
+          .map((army) => (
+            <ArmyCard
+              key={army.id}
+              army={army}
+              // Resolve against the army this card renders by its id, not a render-time
+              // index, so several updates queued in one tick each hit their own army.
+              onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a.id !== army.id))}
+              onView={() => {
+                setEditingArmyId(null);
+                setViewingArmyId(army.id);
+              }}
+              onEdit={() => setEditingArmyId(army.id)}
+              readOnly={readOnly}
+            />
+          ))}
       </div>
 
       {editingArmyId !== null && editingArmy !== undefined && (

@@ -86,7 +86,8 @@
 
   // ---- armies ---------------------------------------------------------------------
   // seed(envelope object | raw string). Reload afterwards (and re-paste this file).
-  // Envelope: {schemaVersion: 5, armies: [StoredArmy]} (src/types/storedArmy.ts); 1 to 4 still load.
+  // Envelope: {schemaVersion: 6, armies: [StoredArmy]}, each army with its `edition`
+  // (src/types/storedArmy.ts); 1 to 5 still load.
   qa.seed = (v) => {
     const s = typeof v === 'string' ? v : JSON.stringify(v);
     rawSet(ARMIES_KEY, s);

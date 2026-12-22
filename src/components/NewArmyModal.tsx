@@ -1,13 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Army } from '../types/army';
+import { Army, ArmyEdition } from '../types/army';
 import ArmySourceField from './ArmySourceField';
 import FactionSelects from './FactionSelects';
 import ImportArmyPanel from './ImportArmyPanel';
-import { getArmyFormError, parsePointsText } from '../utils/armyForm';
+import { buildNewArmy, getArmyFormError, parsePointsText } from '../utils/armyForm';
 import { ARMY_LIMIT_MESSAGE, isArmyListFull } from '../utils/armyLimits';
-import { DEFAULT_NEW_ARMY_EDITION } from '../editions/registry';
 import ActionButton from './ActionButton';
 import SurfaceCard from './SurfaceCard';
 
@@ -20,10 +19,18 @@ interface NewArmyModalProps {
   onClose: () => void;
   /** How many armies the list holds now; at the maximum a create or import is refused. */
   armyCount: number;
+  /** The Armies toggle's edition: a created army is of it. An imported one keeps the file's. */
+  edition: ArmyEdition;
   onSubmit: (formData: Omit<Army, 'id'>) => void;
 }
 
-export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: NewArmyModalProps) {
+export default function NewArmyModal({
+  isOpen,
+  onClose,
+  armyCount,
+  edition,
+  onSubmit,
+}: NewArmyModalProps) {
   const [formData, setFormData] = useState({
     armyName: '',
     faction: '',
@@ -44,19 +51,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
       : getArmyFormError({ ...formData, points });
     setFormError(problem);
     if (problem !== null) return;
-    const { source, ...rest } = formData;
-    const trimmedSource = source.trim();
-    onSubmit({
-      ...rest,
-      edition: DEFAULT_NEW_ARMY_EDITION,
-      ...(trimmedSource === '' ? {} : { source: trimmedSource }),
-      points,
-      characters: [],
-      battleline: [],
-      dedicatedTransports: [],
-      otherDatasheets: [],
-      alliedUnits: [],
-    });
+    onSubmit(buildNewArmy({ ...formData, points }, edition));
     setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '', source: '' });
     setPointsText('2000');
   };
@@ -97,7 +92,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
           />
         </div>
         <FactionSelects
-          edition={DEFAULT_NEW_ARMY_EDITION}
+          edition={edition}
           value={{
             faction: formData.faction,
             subFaction: formData.subFaction,
