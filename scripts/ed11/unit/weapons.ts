@@ -35,9 +35,22 @@ type Rows = Partial<Record<Source, SheetWeapon>>;
 const content = (row: SheetWeapon): string =>
   JSON.stringify([row.values, row.tags.map(formatTag).sort(compareText)]);
 
-/** How many of the characteristics two rows share. */
-const likeness = (a: SheetWeapon, b: SheetWeapon): number =>
-  WEAPON_KEYS.filter((key) => a.values[key] === b.values[key]).length;
+/**
+ * How alike two rows are, most telling first: characteristics shared, tags shared, then (as a
+ * negative) tags only one of them has.
+ */
+function likeness(a: SheetWeapon, b: SheetWeapon): number[] {
+  const theirs = new Set(b.tags.map(formatTag));
+  const shared = a.tags.filter((tag) => theirs.has(formatTag(tag))).length;
+  return [
+    WEAPON_KEYS.filter((key) => a.values[key] === b.values[key]).length,
+    shared,
+    2 * shared - a.tags.length - b.tags.length,
+  ];
+}
+
+const closestFirst = (a: number[], b: number[]): number =>
+  b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
 
 interface Group {
   rows: Rows;
@@ -67,7 +80,7 @@ function groupsOf(sheets: Sheet[], rows: Map<Source, SheetWeapon[]>): Group[] {
           score: likeness(same[0], Object.values(group.rows)[0]),
         }))
       )
-      .sort((a, b) => b.score - a.score);
+      .sort((a, b) => closestFirst(a.score, b.score));
     const partner = new Map<SheetWeapon[], Group>();
     const taken = new Set<Group>();
     for (const { same, group } of pairs) {
@@ -165,7 +178,8 @@ function weapon(
 }
 
 export function buildWeapons(sheets: Sheet[], findings: Findings): Weapon[] {
-  // Exact names first; a name only differing in number joins an exact one.
+  // Rows are grouped by melee or ranged and the loose name (so names differing only in number
+  // fall together); within a group, profiles are paired by their values.
   const byName = new Map<string, { kind: SheetWeapon['kind']; rows: Map<Source, SheetWeapon[]> }>();
   for (const sheet of sheets) {
     for (const row of sheet.weapons) {

@@ -84,6 +84,37 @@ describe('buildWeapons pairing', () => {
   });
 });
 
+describe('buildWeapons pairing by ability tags', () => {
+  const tagged = (change: SheetWeapon['values'], ...tags: string[]) =>
+    row('Tin Lamp', change, { tags: tags.map((key) => ({ key, value: '' })) });
+  const shown = (out: ReturnType<typeof build>['out']) => out.map((w) => w.abilities);
+
+  it('pairs profiles that differ only in tags when the sources order them differently', () => {
+    const { out, findings } = build(
+      [tagged({}, 'glow'), tagged({}, 'hum')],
+      [tagged({}, 'hum'), tagged({}, 'glow')]
+    );
+    expect(shown(out)).toEqual([['Glow'], ['Hum']]);
+    expect(findings).toEqual([]);
+  });
+
+  it('prefers the row with no further tags when two share as many', () => {
+    const { out } = build([tagged({}, 'glow', 'hum'), tagged({}, 'glow')], [tagged({}, 'glow')]);
+    expect(out.map((w) => [w.abilities, w.strength])).toEqual([
+      [[], null],
+      [['Glow'], 4],
+    ]);
+  });
+
+  it('never puts shared tags above a shared characteristic', () => {
+    const { out } = build(
+      [tagged({ strength: '3' }, 'glow', 'hum'), tagged({ strength: '8' })],
+      [tagged({ strength: '8' }, 'glow', 'hum')]
+    );
+    expect(out.map((w) => w.strength)).toEqual([null, 8]);
+  });
+});
+
 describe('buildWeapons ids and values', () => {
   it('adds -melee and -ranged when both kinds share a name, then -2', () => {
     const melee = (values: SheetWeapon['values']) =>
