@@ -23,9 +23,9 @@ export interface FactionSelection {
 }
 
 /**
- * Maps a legacy `{ faction: 'Blood Angels' }` to `{ faction: 'Space Marines', subFaction:
- * 'Blood Angels' }`. Anything else (a normal faction, an unknown faction, an already
- * migrated army) is returned unchanged.
+ * Maps a chapter given as the faction (`{ faction: 'Blood Angels' }`) to `{ faction: 'Space
+ * Marines', subFaction: 'Blood Angels' }`. Anything else (a normal faction, an unknown faction,
+ * one already in that shape) is returned unchanged.
  */
 export const resolveFactionSelection = (faction: string, subFaction?: string): FactionSelection => {
   const parent = getParentFaction(faction);
@@ -59,14 +59,6 @@ export const unitMatchesArmy = (
   subFaction !== undefined && isSubFactionOf(faction, subFaction)
     ? unitFaction === subFaction
     : unitFaction === faction;
-
-/** Migrates a legacy saved army (chapter as `faction`) to the sub-faction shape. */
-export const migrateLegacyArmy = (army: Army): Army => {
-  if (typeof army !== 'object' || army === null || typeof army.faction !== 'string') return army;
-  const parent = getParentFaction(army.faction);
-  if (parent === undefined) return army;
-  return { ...army, faction: parent, subFaction: army.faction };
-};
 
 export interface FactionFormValue {
   faction: string;

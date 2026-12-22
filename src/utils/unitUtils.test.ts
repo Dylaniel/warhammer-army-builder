@@ -7,13 +7,16 @@ import {
   createArmyUnit,
   describeUnitComposition,
   getModelGroupBounds,
+  getDisplayStats,
   getSafeUnitPoints,
   getUnitModelCeiling,
+  getUnitPickerPrice,
   getUnitMinModels,
   moveModel,
   normalizeModelGroupComposition,
   resolveModelGroupPoints,
 } from './unitUtils';
+import unitsJson from '../data/units.json';
 import { composeChapterRoster } from './chapterRoster';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
@@ -793,16 +796,38 @@ describe('describeUnitComposition (task 8.04: counted by model type)', () => {
     expect(describeUnitComposition(unit)).toBe('No models selected (choose from: Tough, Cee)');
   });
 
-  it('keeps the legacy fallbacks', () => {
-    expect(
-      describeUnitComposition(
-        makeUnit({ composition: { Sergeant: 1, Marine: 4, Gone: 0, Bad: -2, Frac: 2.9 } })
-      )
-    ).toBe('1x Sergeant, 4x Marine, 2x Frac');
+  it('counts a unit with no model groups by its quantity', () => {
     expect(describeUnitComposition(makeUnit({ quantity: 3 }))).toBe('3x Test Unit Models');
     expect(describeUnitComposition(makeUnit())).toBe('1x Test Unit Models');
-    expect(describeUnitComposition(makeUnit({ composition: { Gone: 0 }, quantity: 2 }))).toBe(
-      '2x Test Unit Models'
-    );
+  });
+});
+
+describe('a unit with no modelGroups (task 15.02)', () => {
+  const tester = (unitsJson as unknown as Unit[])[0];
+
+  it('keeps its price, text and flat stats', () => {
+    const unit = createArmyUnit(tester);
+    expect(unit.totalPoints).toBe(2500);
+    expect(calculateUnitPoints(unit)).toBe(2500);
+    expect(getUnitPickerPrice(tester)).toBe(2500);
+    expect(describeUnitComposition(unit)).toBe('1x Max Point Tester Models');
+    expect(getDisplayStats(unit)).toBe(tester.stats);
+  });
+
+  it('is priced from basePoints whatever its quantity or composition', () => {
+    const unit = { ...createArmyUnit(tester), quantity: 7, composition: { Anything: 30 } };
+    expect(calculateUnitPoints(unit)).toBe(2500);
+    expect(describeUnitComposition(unit)).toBe('7x Max Point Tester Models');
+  });
+
+  it('never shows the counts of a placeholder, hostile ones included', () => {
+    const composition = { Bad: -2, Frac: 2.9, Huge: 1e9, Text: 'x', Nan: NaN } as unknown;
+    const stub = makeUnit({
+      missingDatasheet: true,
+      basePoints: 0,
+      composition: composition as Record<string, number>,
+    });
+    expect(describeUnitComposition(stub)).toBe('1x Test Unit Models');
+    expect(calculateUnitPoints(stub)).toBe(0);
   });
 });

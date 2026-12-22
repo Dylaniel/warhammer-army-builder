@@ -10,7 +10,7 @@ Components render only. Business logic (points, validation, unit lookups, import
 OpenForgeApp              armies state, async load/save effects, active tab, all notice state
   Header, BottomNavigation   tabs: reference | openForge | profile
   ReferenceTab               static rules text
-  ProfileTab                 theme, Clear All, Delete old copy
+  ProfileTab                 theme, Clear All
     ExportAllArmiesControl, ImportAllArmiesPanel, BackupsSection
   ArmiesNotices              every notice about saved armies (DismissibleNotice); only above OpenForgeTab
   OpenForgeTab               army list (its ArmyCard is unexported), New modal flag
@@ -23,7 +23,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, all
         UnitStatsCard        StatGrid per model type, weapons
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
           WargearTypeBlock   WargearItemRow per item, or WargearGroupBlock for a one-model type; WargearEffectNote
-        UnitCompositionSection   legacy units only (no modelGroups)
+        UnitCompositionSection   units with no modelGroups
         UnitAbilitiesSection
       BattleModeTab          read-only rules by phase; also exports useBattleModeRules
 ```
@@ -42,7 +42,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, all
 ## UI rules
 
 - **Default exports:** `export default function Name`. Helpers used by one file stay unexported.
-- **Size:** about 150 lines per file. Lint fails above 160; the six files already over it are capped near their current length in `.eslintrc.json`. Put new sub-components in new files, and never raise a cap.
+- **Size:** about 150 lines per file. Lint fails above 160; the five files already over it are capped near their current length in `.eslintrc.json`. Put new sub-components in new files, and never raise a cap.
 - **Types:** typed props, no `any`; shared shapes come from `src/types/`.
 - **Styling:** Tailwind utilities only, with the semantic `of.*` color tokens, `rounded-card` / `rounded-control` and `shadow-card` / `shadow-card-dark` from `tailwind.config.js`. No new CSS file, and no new inline `style={{}}`: the phone shell's grid in `OpenForgeApp.tsx` is the only case.
 - **Theme:** use `dark:` variants. An inline script in `src/app/layout.tsx` sets the class on `<html>` before first paint. `ThemeProvider` is the only writer of the `theme` key; call `useTheme()` only to read or toggle it.
@@ -63,7 +63,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, all
 - **How an item class is drawn** is `ITEM_PRESENTATION` in `WargearItemRow.tsx` (owner questions Q1 and Q2 in `tasks/parking-lot.md`). Change the answer there only.
 - **Names:** use the `getTypeLabels` label, never `view.name`, in anything the user reads: two types can share a name. Accessible names carry the item and the type ("Add Pyrecannon to Sternguard Veteran"); QA finds buttons by them.
 - **Reasons:** every disabled button has one (`title` plus hidden text), except a "-" at 0. Render hidden text only when a control's `aria-describedby` points at it.
-- A legacy unit still uses `UnitCompositionSection`, and a `missingDatasheet` stub shows only its message.
+- A unit with no `modelGroups` uses `UnitCompositionSection`, and a `missingDatasheet` stub shows only its message.
 
 ## Rules that load with some files
 

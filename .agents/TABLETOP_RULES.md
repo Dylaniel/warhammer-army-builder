@@ -8,7 +8,7 @@ This document serves as the domain knowledge anchor for all AI agents working on
 Models move and fight in **Units**. A Unit is a container for one or more Models from a single datasheet.
 - **CRITICAL ARCHITECTURE RULE:** A Unit is a container for Models. A Unit does not have a single flat statline if it contains mixed models. Instead, a Unit contains **Profiles** (e.g., Sergeant, Heavy Weapons Specialist, Standard Troop), and each Profile defines the specific characteristics (M, T, SV, W, LD, OC) for that model type.
 - Example: A "Space Marine Intercessor Squad" is the Unit. It contains 1 "Intercessor Sergeant" Profile and 4 "Intercessor" Profiles.
-- **In the code, a Profile is a model group:** `Unit.modelGroups` in `src/types/army.ts`, each with its own stats and `minQuantity` / `maxQuantity`. The `profiles` field on `Unit` is a deprecated legacy shape; don't build on it.
+- **In the code, a Profile is a model group:** `Unit.modelGroups` in `src/types/army.ts`, each with its own stats and `minQuantity` / `maxQuantity`.
 
 ### Point Scaling (Tier-Based)
 - **CRITICAL POINT RULE:** In 10th Edition, points are **strictly tier-based by total squad size** (e.g., 5 models cost 90 pts, 10 models cost 180 pts). Points are **NEVER** calculated on a per-model basis (e.g., you cannot buy 6 models for 108 pts).

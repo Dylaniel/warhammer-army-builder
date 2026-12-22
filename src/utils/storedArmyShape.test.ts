@@ -235,7 +235,7 @@ describe('sanitizeStoredArmy', () => {
     }
   });
 
-  it('validates army fields as sanitizeArmy does', () => {
+  it('validates army fields: detachment defaults silently, points with a loss', () => {
     // detachment defaults silently, points defaults with a loss
     const quiet = run(army({ detachment: undefined }));
     expect(quiet.army?.detachment).toBe('');
@@ -315,17 +315,6 @@ describe('sanitizeStoredArmies and army ids', () => {
       'legacy-2',
     ]);
     expect(result.lossy).toBe(1);
-  });
-
-  it('assigns the same ids as parseStoredArmies would for the same entries', () => {
-    const entries: unknown[] = [
-      army({ id: undefined }),
-      army({ id: undefined }),
-      army({ id: 'x' }),
-    ];
-    expect(sanitizeStoredArmies(entries, assignArmyIds).armies.map((a) => a.id)).toEqual(
-      assignArmyIds(entries)
-    );
   });
 });
 

@@ -5,7 +5,7 @@
   if (window.__qa && window.__qa._installed) return 'already installed';
 
   const SNAP_KEY = '__qa_snapshot';
-  const ARMIES_KEY = 'armies';
+  const ARMIES_KEY = 'armies-v2';
   const THEME_KEY = 'theme'; // never written, removed or compared by restore(); reported only
   const proto = Storage.prototype;
   const origSetItem = proto.setItem; // pristine reference, taken before any stub
@@ -85,7 +85,8 @@
   };
 
   // ---- armies ---------------------------------------------------------------------
-  // seed(array | object | raw string). Reload afterwards (and re-paste this file).
+  // seed(envelope object | raw string). Reload afterwards (and re-paste this file).
+  // Envelope: {schemaVersion: 4, armies: [StoredArmy]} (src/types/storedArmy.ts).
   qa.seed = (v) => {
     const s = typeof v === 'string' ? v : JSON.stringify(v);
     rawSet(ARMIES_KEY, s);
@@ -93,11 +94,12 @@
   };
   qa.read = () => {
     const raw = localStorage.getItem(ARMIES_KEY);
-    if (raw === null) return { armies: null, chars: 0 };
+    if (raw === null) return { schemaVersion: null, armies: null, chars: 0 };
     try {
-      return { armies: JSON.parse(raw), chars: raw.length };
+      const { schemaVersion = null, armies = null } = JSON.parse(raw) || {};
+      return { schemaVersion, armies, chars: raw.length };
     } catch (e) {
-      return { armies: null, chars: raw.length, parseError: String(e), raw: raw.slice(0, 200) };
+      return { schemaVersion: null, armies: null, chars: raw.length, parseError: String(e), raw: raw.slice(0, 200) };
     }
   };
   qa.listBackups = () =>

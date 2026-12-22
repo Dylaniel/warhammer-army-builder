@@ -4,7 +4,6 @@ import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 import { parseAndValidateArmiesJson, parseAndValidateArmyJson } from './armyIO';
 import { CATEGORIES } from './armyDefinitions';
 import type { UnitCategory } from './armyDefinitions';
-import { describeLoss, MAX_LISTED_LOSSES } from './migrationNotice';
 import { isKnownRoster, loadRoster } from './rosterLoader';
 import {
   compareArmyChoices,
@@ -51,6 +50,13 @@ const IMPORT_ALL_FAILED_MESSAGE =
 
 /** How many unit names a sentence lists before it says "and N more". */
 const MAX_LISTED_UNITS = 3;
+
+/** How many lost choices a warning lists before it says "and N more". */
+const MAX_LISTED_LOSSES = 3;
+
+/** `Boyz in "Waaagh": its datasheet was not found`. */
+const describeLoss = (loss: ChoiceLoss): string =>
+  `${loss.unitName} in "${loss.armyName}": ${loss.reason}`;
 
 /** An untrusted name cut to a readable length for a message. */
 const clip = (text: string, max = 40): string =>
@@ -121,7 +127,7 @@ const describeUnavailable = (stubs: readonly Unit[]): string[] => {
   return sentences;
 };
 
-/** The choices current data changed or dropped, in `migrationNotice.ts`'s wording. */
+/** The choices current data changed or dropped, as one sentence. */
 const describeChoiceLosses = (losses: readonly ChoiceLoss[]): string | null => {
   const lost: ChoiceLoss[] = losses.filter(
     (loss: ChoiceLoss) => !UNAVAILABLE_KINDS.includes(loss.kind)
@@ -156,13 +162,11 @@ const failedRosterResult = (
 const collectArmyWarnings = (
   stored: StoredArmy,
   army: Army,
-  failedRosters: readonly string[],
-  legacy?: Army
+  failedRosters: readonly string[]
 ): string[] => {
-  // What the file's choices were: the old file's own units, or a reference file's stored choices
-  // (placeholders built from the stored army carry them exactly).
-  const before: Army = legacy ?? hydrateArmyWithRosters(stored, new Map()).army;
-  const losses: ChoiceLoss[] = compareArmyChoices(before, army, failedRosters);
+  // The file's stored choices: placeholders built from the stored army carry them exactly.
+  const chosen: Army = hydrateArmyWithRosters(stored, new Map()).army;
+  const losses: ChoiceLoss[] = compareArmyChoices(chosen, army, failedRosters);
 
   const warnings: string[] = [...describeUnavailable(stubsOf(army))];
   const choices: string | null = describeChoiceLosses(losses);
@@ -174,15 +178,14 @@ const collectArmyWarnings = (
  * Imports army text: the sync parse, then hydration from current data, the 4,000-point check and
  * the warnings. Never throws and never rejects: every failure is `{ ok: false, error }`.
  *
- * - **Both formats** end in `hydrateArmy`, the function storage uses, so prices and counts come
- *   from current data. A file's own prices are never read.
+ * - **Hydration** is `hydrateArmy`, the function storage uses, so prices and counts come from
+ *   current data. A file holds no prices.
  * - **Ceiling.** The total of the hydrated army above `ARMY_POINTS_CEILING` refuses the import
  *   (task 6.21). Placeholders count 0, so this is the real total of what loaded.
  * - **Losses are warnings, not errors**: units whose datasheet is missing become placeholders
- *   that count 0 points, and the warning names them. For an old file the hydrated army is
- *   compared with the file's own choices (`compareArmyChoices`); for a reference file with the
- *   choices it stored.
- * - **Untrusted roster names.** A unit's `roster` (or a legacy `faction`) decides which faction
+ *   that count 0 points, and the warning names them. The hydrated army is compared with the
+ *   choices the file stored (`compareArmyChoices`).
+ * - **Untrusted roster names.** A unit's `roster` decides which faction
  *   file is loaded, so only a known roster (`isKnownRoster`) ever reaches `load`. Anything else
  *   becomes a placeholder and the warning says the faction is unknown (it can never load, so it
  *   can't grow later).
@@ -218,7 +221,7 @@ export const importArmy = async (
 
     const warnings: string[] = [];
     if (parsed.warning !== undefined) warnings.push(parsed.warning);
-    warnings.push(...collectArmyWarnings(parsed.army, army, hydrated.failedRosters, parsed.legacy));
+    warnings.push(...collectArmyWarnings(parsed.army, army, hydrated.failedRosters));
 
     return warnings.length > 0
       ? { ok: true, army, warning: warnings.join(' ') }

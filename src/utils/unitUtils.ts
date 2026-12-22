@@ -200,13 +200,11 @@ export const getModelGroupBounds = (
 };
 
 /**
- * Normalize a (possibly stale or legacy) composition map against a unit's
- * current `modelGroups`. Armies persisted in localStorage before Task 6.4
- * may carry a `composition` keyed by legacy Profile *name* rather than
- * ModelGroup id, or reference groups that no longer exist. Unknown keys are
- * dropped and missing groups are filled in at a sensible default so the
- * app can never crash on load. Returns `{}` when the unit has no
- * `modelGroups` (legacy/unmigrated data).
+ * Normalize a (possibly stale) composition map against a unit's current
+ * `modelGroups`. A stored composition may reference groups that no longer
+ * exist. Unknown keys are dropped and missing groups are filled in at a
+ * sensible default so the app can never crash on load. Returns `{}` when the
+ * unit has no `modelGroups`.
  */
 export const normalizeModelGroupComposition = (
   unit: Unit,
@@ -427,32 +425,10 @@ export const getModelGroupCounterState = (
 };
 
 /**
- * The legacy (profile-name keyed) composition after one +/- click, clamped to
- * the profile's [min, max] and never leaving the whole unit with 0 models.
- */
-export const applyLegacyProfileDelta = (
-  unit: Unit,
-  profileName: string,
-  delta: number,
-  min: number,
-  max: number
-): Record<string, number> => {
-  const prev = unit.composition ?? {};
-  const current = prev[profileName] ?? min;
-  const next = Math.max(min, Math.min(max, current + delta));
-  const composition = { ...prev, [profileName]: next };
-  const total = (unit.profiles ?? []).reduce(
-    (sum, p) => sum + (composition[p.name] ?? p.minQuantity),
-    0
-  );
-  return total < 1 && next < current ? prev : composition;
-};
-
-/**
  * Resolve a representative statline for display purposes (e.g. the
  * unit-picker preview stat block). Prefers the first `leader` model group,
- * then the first defined model group, then falls back to legacy
- * `profiles`/`stats` so unmigrated or malformed data can never crash the UI.
+ * then the first defined model group; a unit with no model groups shows its
+ * flat `stats`.
  */
 export const getDisplayStats = (unit: Unit): UnitStats => {
   const groups = unit.modelGroups ? Object.values(unit.modelGroups) : [];
@@ -460,16 +436,13 @@ export const getDisplayStats = (unit: Unit): UnitStats => {
     const leader = groups.find((g) => g.category === 'leader');
     return (leader || groups[0]).stats;
   }
-  if (unit.profiles && unit.profiles.length > 0) {
-    return unit.profiles[0].stats;
-  }
   return unit.stats;
 };
 
 /**
  * Resolve the price to advertise for a unit that has NOT yet been added to
- * an army (e.g. the unit-picker "Add" row). `basePoints` is only a legacy
- * fallback and can disagree with the real cheapest `pointTiers` entry for
+ * an army (e.g. the unit-picker "Add" row). `basePoints` is only used
+ * without tiers and can disagree with the real cheapest `pointTiers` entry for
  * generated Task 6.6 data (7 of 1597 units, e.g. `aquila-kill-team`:
  * `basePoints` 100 vs a real cheapest tier of 200) — prefer the cheapest
  * defined tier when tiers exist. 0 is a legitimate price (e.g. Spore
@@ -484,52 +457,21 @@ export const getUnitPickerPrice = (unit: Unit): number => {
 };
 
 /**
- * Most models a single legacy composition entry may show or price when its
- * profile gives no maximum (stops `1e9` rendering as a billion models).
- */
-const MAX_LEGACY_MODEL_COUNT = 1000;
-
-/**
- * The legacy (keyed by profile name) composition with every count made safe:
- * non-finite or non-numeric counts become 0, fractions are floored, and each
- * count is clamped into [0, profile maxQuantity] (or the legacy cap when no
- * profile matches). Used by both the legacy display and the legacy points path.
- */
-const sanitizeLegacyComposition = (unit: Unit): Record<string, number> => {
-  const sanitized: Record<string, number> = {};
-  for (const [name, raw] of Object.entries(unit.composition ?? {})) {
-    const profile = unit.profiles?.find((p) => p.name === name);
-    const max =
-      profile && Number.isFinite(profile.maxQuantity)
-        ? profile.maxQuantity
-        : MAX_LEGACY_MODEL_COUNT;
-    const count = typeof raw === 'number' && Number.isFinite(raw) ? Math.floor(raw) : 0;
-    sanitized[name] = Math.max(0, Math.min(max, count));
-  }
-  return sanitized;
-};
-
-/**
  * Build a human-readable "4x Sternguard Veteran, 1x Sternguard Veteran Sergeant" summary of a
  * unit's current composition, counted by model type (task 8.04, as the unit screen shows it) and
- * resolving each key against `modelGroups` (falling back to legacy `composition`/`quantity` for
- * unmigrated data).
+ * resolving each key against `modelGroups`. A unit with no `modelGroups` is described by its
+ * `quantity` and name.
  *
  * Types are grouped here by `typeId` / `typeName` directly, not through `getModelTypes`:
  * `modelTypes.ts` imports this file, and an import back would be a cycle. A group without
  * `typeId` (a fixture, old data) is its own type under its own name, as `getModelTypes` has it.
  * Types are listed in the order their first group appears in the data.
  *
- * When a unit HAS `modelGroups`, that branch is authoritative and always
- * returns from within it — it must never fall through to the legacy
- * `unit.composition` branch below, which formats entries as
- * `${count}x ${name}` treating its keys as display names. For `modelGroups`
- * composition maps, the keys are ModelGroup *ids* (kebab-case, e.g.
- * "warrior-w-gauss-reaper"), not names, so falling through there would leak
- * raw ids into the UI. This matters especially for the all-zero-count case
- * (every group's `minQuantity` is 0, e.g. Necron Warriors' interchangeable
- * weapon-loadout followers) — that case must still resolve using the
- * groups' `name` fields, never their ids.
+ * A `composition` map is keyed by ModelGroup *id* (kebab-case, e.g.
+ * "warrior-w-gauss-reaper"), never shown raw. This matters especially for the
+ * all-zero-count case (every group's `minQuantity` is 0, e.g. Necron
+ * Warriors' interchangeable weapon-loadout followers), which must still
+ * resolve using the groups' `name` fields.
  */
 export const describeUnitComposition = (unit: Unit): string => {
   if (unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
@@ -557,16 +499,6 @@ export const describeUnitComposition = (unit: Unit): string => {
     return `No models selected (choose from: ${typeNames.join(', ')})`;
   }
 
-  // Legacy fallback: keys are display names. A corrupted `composition`
-  // (negative, fractional, huge, null or non-numeric counts) must never leak
-  // into the UI, so only the sanitised, still-positive counts are shown.
-  if (unit.composition && Object.keys(unit.composition).length > 0) {
-    const legacyParts = Object.entries(sanitizeLegacyComposition(unit))
-      .filter(([, count]) => count > 0)
-      .map(([name, count]) => `${count}x ${name}`);
-    if (legacyParts.length > 0) return legacyParts.join(', ');
-  }
-
   return `${unit.quantity || 1}x ${unit.name} Models`;
 };
 
@@ -585,31 +517,6 @@ export const calculateUnitPoints = (unit: Unit, selectedOptionIds: string[] = []
     // Task 6.4 schema: resolve points from the per-model-group composition.
     const composition = normalizeModelGroupComposition(unit, unit.composition);
     baseCost = resolveModelGroupPoints(unit, composition);
-  } else if (unit.pointsTiers && unit.pointsTiers.length > 0) {
-    // Legacy 10th edition tiered point costing based on total models in the unit.
-    let totalModels = 0;
-    if (unit.composition && Object.keys(unit.composition).length > 0) {
-      totalModels = sumCounts(sanitizeLegacyComposition(unit));
-    } else if (unit.quantity) {
-      totalModels = unit.quantity;
-    } else if (unit.profiles) {
-      totalModels = unit.profiles.reduce((sum, p) => sum + p.minQuantity, 0);
-    } else {
-      totalModels = 1;
-    }
-
-    // Sort tiers by models ascending
-    const sortedTiers = [...unit.pointsTiers].sort((a, b) => a.models - b.models);
-
-    // Find the tier that accommodates the total models
-    const applicableTier = sortedTiers.find((tier) => totalModels <= tier.models);
-
-    // If we exceed the max tier, use the highest tier cost (or a custom formula, but typically max tier)
-    if (applicableTier) {
-      baseCost = applicableTier.points;
-    } else {
-      baseCost = sortedTiers[sortedTiers.length - 1].points;
-    }
   }
 
   return baseCost + optionPoints;
@@ -697,7 +604,7 @@ export const validateUnitOptions = (unit: Unit, selectedOptionIds: string[]): bo
 /**
  * Coerce a value that is supposed to be a point total into a finite,
  * non-negative number, returning `undefined` for anything else (a
- * non-numeric string smuggled in via corrupt/legacy localStorage, `NaN`,
+ * non-numeric string smuggled in via corrupt localStorage, `NaN`,
  * `Infinity`, a negative number, `null`, `undefined`, etc.) so callers can
  * safely fall back instead of silently string-concatenating, propagating
  * `NaN`/`Infinity`, or letting a negative total reduce the army's points.

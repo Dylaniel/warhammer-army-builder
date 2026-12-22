@@ -102,7 +102,7 @@ const defaultLoader: RosterLoader = createRosterLoader(importFactionFile);
 
 /**
  * True for a roster name the app knows: a supported faction or a chapter (sub-faction), matched
- * exactly. A stored unit's `roster` and a legacy file's `faction` are untrusted text, and the
+ * exactly. A stored unit's `roster` is untrusted text, and the
  * roster name decides which faction file is imported (`getFactionDataSlug`), so only these names
  * may reach the loader (task 6.19e).
  */

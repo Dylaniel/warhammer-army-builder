@@ -28,16 +28,16 @@ export interface ListPermissions {
   canChange: boolean;
   /** "View Army": opens the army and unit screens, which only exist to change armies. */
   canView: boolean;
-  /** Profile: Delete old copy and deleting a backup. Downloading stays on. */
+  /** Profile: deleting a backup. Downloading stays on. */
   canDeleteStored: boolean;
-  /** Profile: Clear All Armies (saves an empty list, then removes any retained old copy). */
+  /** Profile: Clear All Armies (saves an empty list). */
   canClearAll: boolean;
 }
 
 /**
  * What the army list and Profile may do. Read-only turns off everything but looking and
- * downloading. When saving is blocked without read-only, Clear All Armies is off too (it waits
- * on saving the empty list), while Delete old copy and backup Delete stay enabled.
+ * downloading. When saving is blocked without read-only, Clear All Armies is off too (the empty
+ * list could not be saved), while backup Delete stays enabled.
  */
 export const listPermissions = (
   readOnly: boolean,

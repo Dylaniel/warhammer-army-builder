@@ -13,8 +13,7 @@ interface AvailableUnitRowProps {
 export default function AvailableUnitRow({ unit, onAdd }: AvailableUnitRowProps) {
   const [expanded, setExpanded] = useState(false);
   // Task 6.4 schema: prefer the unit's modelGroups for the preview
-  // statline, falling back to legacy profiles/stats so unmigrated or
-  // malformed data can never crash this row.
+  // statline; a unit with no model groups shows its flat stats.
   const displayStats = getDisplayStats(unit);
   const price = getUnitPickerPrice(unit);
 

@@ -36,10 +36,9 @@
     // Components already over 160 lines, capped at their length when the limit came in plus 10:
     // room for a small fix, not for growth. Lower a cap when its file shrinks; drop it under 160.
     { "files": "src/components/ArmyDetailTab.tsx", "rules": { "max-lines": ["error", 345] } },
-    { "files": "src/components/OpenForgeApp.tsx", "rules": { "max-lines": ["error", 334] } },
+    { "files": "src/components/OpenForgeApp.tsx", "rules": { "max-lines": ["error", 273] } },
     { "files": "src/components/OpenForgeTab.tsx", "rules": { "max-lines": ["error", 263] } },
     { "files": "src/components/BattleModeTab.tsx", "rules": { "max-lines": ["error", 216] } },
-    { "files": "src/components/ProfileTab.tsx", "rules": { "max-lines": ["error", 198] } },
     { "files": "src/components/WargearTypeBlock.tsx", "rules": { "max-lines": ["error", 197] } }
   ]
 }

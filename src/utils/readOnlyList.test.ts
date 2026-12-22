@@ -34,7 +34,7 @@ describe('listPermissions', () => {
     expect(listPermissions(true, true).canClearAll).toBe(false);
   });
 
-  it('turns off Clear All when saving is blocked without read-only, while keeping Delete old copy and backup Delete enabled', () => {
+  it('turns off Clear All when saving is blocked without read-only, while keeping backup Delete enabled', () => {
     expect(listPermissions(false, true)).toEqual({
       canCreate: true,
       canChange: true,

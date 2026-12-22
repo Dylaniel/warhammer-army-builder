@@ -11,18 +11,10 @@ import ArmiesNotices from './ArmiesNotices';
 import {
   LoadOutcome,
   blockedOutcome,
-  deleteLegacyArmies,
-  finishRefusedMigration,
   loadArmiesFromStorage,
   shouldReloadForStorageEvent,
 } from '../utils/storedArmies';
-import {
-  SaveTracker,
-  runSave,
-  settleAfterSave,
-  settleOldCopyRequest,
-  trackerAfterLoad,
-} from '../utils/saveOutcome';
+import { SaveTracker, runSave, settleAfterSave, trackerAfterLoad } from '../utils/saveOutcome';
 import { guardArmiesSetter } from '../utils/readOnlyList';
 import { withNewArmyId } from '../utils/armyId';
 import { appendImportedArmies } from '../utils/armyLimits';
@@ -49,8 +41,6 @@ export default function OpenForgeApp() {
   // Why the army view or edit closed (another tab changed the army). Kept here, not in the tab,
   // so it is still there after a visit to another tab.
   const [viewNotice, setViewNotice] = useState<string | null>(null);
-  // True while a lossy migration's notice offers "Delete old copy" (the old `armies` key kept).
-  const [oldCopyKept, setOldCopyKept] = useState(false);
   const [saveBlocked, setSaveBlocked] = useState(false);
   // True while the list is shown but read-only (the backup a lossy load needed could not be
   // made, task 8.31). State for the screens; the ref is what `setArmiesGuarded` reads at call time.
@@ -65,33 +55,19 @@ export default function OpenForgeApp() {
   // keeps it true while any reload is pending, so a superseded one cannot clear it early or leave it stuck.
   const [reloading, setReloading] = useState(false);
   const pendingReloads = useRef(createPendingTracker()).current;
-  // The first load, shared when StrictMode runs the mount effect twice (one migration, one notice).
+  // The first load, shared when StrictMode runs the mount effect twice (one read, one backup).
   const firstLoad = useRef<Promise<LoadOutcome> | null>(null);
-  // Text of the old `armies` copy still to remove once a later save has written `armies-v2`.
-  const pendingOldCopy = useRef<string | null>(null);
-  // Set by "Clear All Armies": the retained old `armies` copy goes only once the cleared list is
-  // really saved (the save effect), never ahead of it (task 8.32). Any load drops the request.
-  const clearOldCopyAfterSave = useRef(false);
-  // Counts removals of the old copy made by the save effect, so Profile re-reads storage after it.
-  const [oldCopyRemovals, setOldCopyRemovals] = useState(0);
-  // Error deleting the retained old copy after Clear All saved; shown on Profile.
-  const [oldCopyError, setOldCopyError] = useState<string | null>(null);
 
   // Stable (only refs and state setters inside), so the effects below can list it as their
   // one dependency and still run once. Applies a load and, only then, marks armies as loaded.
   const applyLoaded = useCallback((outcome: LoadOutcome) => {
-    tracker.current = trackerAfterLoad(outcome.armies, outcome.saveError !== null);
-    pendingOldCopy.current = outcome.pendingOldCopyRemoval;
-    clearOldCopyAfterSave.current = false;
-    setOldCopyError(null);
+    // A load never clears a save warning (6.20: only a later save or a dismiss does).
+    tracker.current = trackerAfterLoad(outcome.armies);
     setArmies(outcome.armies);
     setLoadNotice(outcome.notice);
-    setOldCopyKept(outcome.oldCopyKept);
     setSaveBlocked(outcome.saveBlocked);
     readOnlyRef.current = outcome.readOnly;
     setReadOnly(outcome.readOnly);
-    // A load never clears a save warning (6.20: only a later save or a dismiss does).
-    if (outcome.saveError !== null) setSaveError(outcome.saveError);
     setIsLoaded(true);
   }, []);
 
@@ -116,12 +92,12 @@ export default function OpenForgeApp() {
     return () => latestLoad.cancel();
   }, [applyLoaded, latestLoad]);
 
-  // Another tab changed the stored list (`armies-v2`; the legacy `armies` only while no v2
-  // exists). Ignore the event payload and re-read CURRENT storage through the safe-load path,
-  // asynchronously; the request counter makes sure a slower, older load never applies after a
-  // newer one. Loop-free: `storage` events never fire in the writing tab, and the save below
-  // writes nothing when its JSON already equals storage. Loading normalises at most once (the
-  // result is stable under a second load), so at worst one extra write/reload settles it.
+  // Another tab changed the stored list (`armies-v2`, or storage was cleared). Ignore the event
+  // payload and re-read CURRENT storage through the safe-load path, asynchronously; the request
+  // counter makes sure a slower, older load never applies after a newer one. Loop-free: `storage`
+  // events never fire in the writing tab, and the save below writes nothing when its JSON already
+  // equals storage. Loading normalises at most once (the result is stable under a second load), so
+  // at worst one extra write/reload settles it.
   useEffect(() => {
     const storage = getBrowserStorage(window);
     if (storage === null) return;
@@ -158,26 +134,9 @@ export default function OpenForgeApp() {
     if (storage === null) return;
     const step = runSave(storage, armies, tracker.current);
     tracker.current = step.tracker;
-    const oldCopy = settleOldCopyRequest(step, clearOldCopyAfterSave.current);
-    clearOldCopyAfterSave.current = oldCopy.requested;
-    let oldCopyFailure: string | null = null;
-    if (oldCopy.removeOldCopy) {
-      // The cleared list is saved: the old copy goes with it.
-      oldCopyFailure = deleteLegacyArmies(storage);
-      setOldCopyRemovals((n) => n + 1);
-    }
-    const after = settleAfterSave(step, {
-      attempted: oldCopy.removeOldCopy,
-      failure: oldCopyFailure,
-    });
+    const after = settleAfterSave(step);
     if (after.saveError !== undefined) setSaveError(after.saveError);
-    if (after.oldCopyError !== undefined) setOldCopyError(after.oldCopyError);
     if (after.revertArmies !== null) setArmies(after.revertArmies);
-    if (after.finishMigration && pendingOldCopy.current !== null) {
-      // A migration that lost nothing but could not write `armies-v2` finishes now it is written.
-      finishRefusedMigration(storage, pendingOldCopy.current);
-      pendingOldCopy.current = null;
-    }
     if (after.usageNotice !== undefined) {
       if (after.usageNotice === null) dismissedUsage.current = null;
       setUsageNotice(after.usageNotice === dismissedUsage.current ? null : after.usageNotice);
@@ -191,29 +150,14 @@ export default function OpenForgeApp() {
     []
   );
 
-  // "Clear All Armies": empty the list; the save effect then removes the old copy, if the save worked.
+  // "Clear All Armies": empty the list; a refused save brings the armies back (the save effect).
   const handleClearAll = () => {
     if (readOnlyRef.current || saveBlocked) return;
-    setOldCopyError(null);
-    clearOldCopyAfterSave.current = true;
     setArmiesGuarded([]);
   };
 
   const handleImportArmies = (imported: Army[]) => {
     setArmiesGuarded((prev) => appendImportedArmies(prev, imported.map(withNewArmyId)));
-  };
-
-  const handleDeleteOldCopy = () => {
-    if (readOnlyRef.current) return;
-    const storage = typeof window === 'undefined' ? null : getBrowserStorage(window);
-    const failure = storage === null ? STORAGE_UNAVAILABLE_NOTICE : deleteLegacyArmies(storage);
-    if (failure !== null) {
-      setSaveError(failure);
-      return;
-    }
-    setOldCopyError(null);
-    setOldCopyKept(false);
-    setLoadNotice(null);
   };
 
   // The notices about the saved armies belong to this tab alone (owner decision 2026-12-16).
@@ -229,7 +173,6 @@ export default function OpenForgeApp() {
         }}
         loadNotice={loadNotice}
         onDismissLoad={() => setLoadNotice(null)}
-        onDeleteOldCopy={oldCopyKept && !readOnly ? handleDeleteOldCopy : null}
         readOnly={readOnly}
         viewNotice={viewNotice}
         onDismissView={() => setViewNotice(null)}
@@ -265,9 +208,6 @@ export default function OpenForgeApp() {
             onClearAll={handleClearAll}
             readOnly={readOnly}
             saveBlocked={saveBlocked}
-            oldCopyRemovals={oldCopyRemovals}
-            oldCopyError={oldCopyError}
-            onClearOldCopyError={() => setOldCopyError(null)}
             onImportArmies={handleImportArmies}
             saveError={saveError}
           />
