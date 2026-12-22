@@ -4,6 +4,7 @@ paths:
   - "src/utils/pointTiers.ts"
   - "src/utils/itemPrice.ts"
   - "src/utils/typeItems.ts"
+  - "src/utils/modelTypes.ts"
   - "src/utils/wargearSelection.ts"
   - "src/utils/unitWargear.ts"
   - "src/utils/armyDefinitions.ts"

@@ -55,7 +55,7 @@ Each `ModelGroup` carries its default loadout and its choices. The parser keys o
 - **`max: 0`** is the static cap of a group that a BSData modifier enables at runtime. Treat the group as unavailable until `limitModifiers` (next bullet) say otherwise; its options carry `exclusiveWith: []`.
 - `perModels: N` ("for every N models"): `max` is then the allowance per block of N models. The current data has none.
 - **`limitModifiers`** (task 6.9c; omitted when empty) on a `ModelGroup`, a `WargearChoiceGroup` or a `WargearOption`: limits BSData changes with the unit's state, e.g. Sternguard's second special weapon at exactly 10 models. The shape and how to read it are on `LimitModifier` in `src/types/army.ts`; evaluate with `src/utils/wargearLimits.ts`. Things to know:
-  - The base bounds, `minQuantity` / `maxQuantity` and the point tiers keep their unmodified values. Judge clicks by the effective bounds (`getModelGroupBounds`, `wargearSelection.ts`), prices by `pointTiers` only.
+  - The base bounds, `minQuantity` / `maxQuantity` and the point tiers keep their unmodified values. Judge clicks by the effective bounds (`getModelGroupBounds`, `wargearSelection.ts`). A modifier never changes a price (prices: `.claude/rules/points-and-unit-size.md`).
   - A modifier with no condition on a group is already baked into its `min` / `max`.
   - An option whose own `max` a modifier changes carries the base as `max`, which can be 0 (Cthonian Beserks' squad-weapon options).
   - What the parser reads and what it leaves out: `scripts/bsdata/README.md`.

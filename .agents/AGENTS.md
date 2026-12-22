@@ -36,7 +36,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 ### Type evolution
 
 - When a new field is needed across **3 or more units**, promote it to the `Unit` interface in `army.ts` (use `?:` if backward-compatible, required if non-nullable for all units).
-- Never widen an existing field type (e.g. `number` → `any`). Introduce a proper union instead, following the existing pattern: `number | string` for dice-notation fields like `attacks` and `damage`.
+- Never widen an existing field type (e.g. `number` → `any`). Introduce a proper union instead, following the existing pattern: `Characteristic` (`number | string | null`, `null` for unknown) for statline and weapon values.
 - A change to the `Unit` or `Army` shape also changes what saved armies and imported files must be read into: see the coupling notes in `src/utils/README.md`.
 
 ---

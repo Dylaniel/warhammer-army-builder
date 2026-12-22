@@ -21,7 +21,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, edi
       ArmyTopBar, ArmyHeaderCard (ExportArmyControl, DownloadArmyButton), WarlordWarningBanner, CeilingAlert
       CategorySection        ArmyUnitRow (in the army), AvailableUnitRow (the picker)
       UnitDetailTab          one unit
-        UnitStatsCard        StatGrid per model type, WeaponRows (both also used by AvailableUnitRow); StatCell is one labelled value of either
+        UnitStatsCard        StatGrid per model type, WeaponRows (both also used by AvailableUnitRow); StatCell is one labelled value of a statline or an 11th weapon
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
           WargearTypeBlock   WargearItemRow per item; a one-model type adds a WargearGroupBlock per choice group; WargearEffectNote
         UnitCompositionSection   units with no modelGroups
@@ -61,7 +61,8 @@ OpenForgeApp              armies state, async load/save effects, active tab, edi
 
 - **One view per render.** `UnitDetailTab` builds `getUnitTypeView`, `getTypeLabels`, `getHeaderReasons` and `getUnitTypeWarnings` once (`useMemo` on the unit) and passes slices down. A view can take about 11 ms, so a block or row must never build its own.
 - **Clicks derive from `prevUnit`** inside `onUpdate((prevUnit) => ...)`, through `applyTypeCountChange`, `applyTypeItemChange` or `applyTypeWargearChange`. They set `totalPoints` themselves: a header click changes the tier, and any click can add or take a paid item.
-- **Paid items:** `WargearItemRow` and `WargearGroupBlock` show the view's `points` with `WargearPriceChip`, on items that can't be changed too. A one-model type's row for a paid item that a group also offers counts its equipped copies only; the group shows the picked ones.
+- **Paid items:** `WargearItemRow` and `WargearGroupBlock` show the view's `points` with `WargearPriceChip`, on items that can't be changed too. What a one-model type lists: `.claude/rules/points-and-unit-size.md`.
+- **Characteristics:** show a statline or weapon value only through `formatCharacteristic` (`src/utils/characteristics.ts`): 11th data holds `null` for unknown, text, and rolls without their "+". A weapon with no `type` is 11th data.
 - **A button draws a flag the view computed by running the click** (`canIncrease`, `canDecrease`, `canAdd`, `canRemove`), so the two never disagree.
 - **How an item class is drawn** is `ITEM_PRESENTATION` in `WargearItemRow.tsx` (owner questions Q1 and Q2 in `tasks/parking-lot.md`). Change the answer there only.
 - **Names:** use the `getTypeLabels` label, never `view.name`, in anything the user reads: two types can share a name. Accessible names carry the item and the type ("Add Pyrecannon to Sternguard Veteran"); QA finds buttons by them.
