@@ -184,6 +184,7 @@ describe('officialMinimums', () => {
       'note min-from-official',
     ]);
     expect(findings[0].result).toBe('0');
+    expect(findings[0].odd).toBeUndefined();
     expect(findings[1].detail).toBe(
       'the official squad "2 keepers" has none of warden; as a minimum the sources gave: ' +
         '40kdc 1, game-datacards 1'

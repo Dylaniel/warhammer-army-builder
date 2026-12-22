@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Factions, ReportItem } from './faction';
-import { gapJson, gapMarkdown } from './gapReport';
+import { KINDS, gapJson, gapMarkdown } from './gapReport';
 
 const item = (change: Partial<ReportItem>): ReportItem => ({
   faction: 'lampers',
@@ -336,5 +336,19 @@ describe('the summary table', () => {
         '| A weapon swap that is in the data but not in the printed text, or the reverse | 1 | `wargear-option` |',
       ].join('\n')
     );
+  });
+});
+
+describe('row labels', () => {
+  it('has a label of its own for every kind the value rules add', () => {
+    const added = [
+      'add-on-price',
+      'composition-line-not-read',
+      'min-from-official',
+      'listing-links-differ',
+      'record-not-used',
+      'model-rows-shared',
+    ];
+    expect(added.filter((kind) => !KINDS[kind])).toEqual([]);
   });
 });

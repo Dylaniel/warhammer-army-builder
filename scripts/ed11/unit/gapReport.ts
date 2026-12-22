@@ -81,9 +81,10 @@ export const KINDS: Record<string, string> = {
   'add-on-price': 'A price added to a squad rather than for a whole squad',
   'composition-line-not-read': 'A line about which models make up the unit that was not read',
   'min-from-official': 'A model the official site lets a squad do without',
-  'listing-links-differ': 'Another official page lists different units to join',
-  'record-not-used': 'A source entry shared by two units is used for only one of them',
-  'model-rows-shared': 'A swap rule names several kinds of model at once; the first is used',
+  'listing-links-differ': 'Another official page gives a different Leader or Support list',
+  'record-not-used': 'A source entry that carries two units\u2019 ids is not used for this one',
+  'model-rows-shared':
+    'A swap rule\u2019s model name fits several kinds of model; the first is taken',
 };
 
 const countsOf = (items: ReportItem[]): Record<string, number> => {

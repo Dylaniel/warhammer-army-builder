@@ -46,7 +46,9 @@ export class Findings {
       const finding = this.list[i];
       if (finding.path !== path) continue;
       if (finding.category === 'gap') this.list.splice(i, 1);
-      else if (finding.category === 'disagreement') this.list[i] = { ...finding, result };
+      // Nobody is outvoted on a value the vote did not set.
+      else if (finding.category === 'disagreement')
+        this.list[i] = { ...finding, odd: undefined, result };
     }
   }
 
