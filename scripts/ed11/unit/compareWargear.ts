@@ -5,7 +5,7 @@
 
 import type { WargearName } from '../aliases';
 import { sorted } from '../text';
-import { combinations } from './combine';
+import { combinations, without } from './combine';
 import type { Holding, Join, PrintedRule } from './combine';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
@@ -24,6 +24,34 @@ import type { Squad, Way } from './swapLimits';
 import { SOURCES, vote } from './vote';
 import type { Source, Statements } from './vote';
 
+/**
+ * What a model keeps of its starting items (40kdc `defaults`) when it gives up `replaces`: for no
+ * model type, what every type that starts with all of them is left with.
+ */
+function stays(
+  defaults: StructuredWargear['defaults'],
+  modelId: string | null,
+  replaces: string[],
+  keyOf: (itemId: string) => string
+): string[] {
+  const held = defaults.map((d) => ({
+    modelId: d.modelId,
+    items: d.items.flatMap((i) => Array.from({ length: i.count }, () => keyOf(i.itemId))),
+  }));
+  const types = held.filter((h) =>
+    modelId === null ? without(h.items, replaces) !== null : h.modelId === modelId
+  );
+  const [first = [], ...others] = types.map(({ items }) => {
+    const rest = [...items];
+    for (const given of replaces) {
+      const at = rest.indexOf(given);
+      if (at >= 0) rest.splice(at, 1);
+    }
+    return rest;
+  });
+  return first.filter((key) => others.every((other) => other.includes(key)));
+}
+
 export function structuredSwaps(
   wargear: StructuredWargear,
   keyOf: (itemId: string) => string,
@@ -34,7 +62,17 @@ export function structuredSwaps(
       const model = option.modelId === null ? null : modelKey(option.modelId);
       // The rule's own cap is for printed sentences; `kdcLimits` says what limits this one.
       const free: Cap = { kind: 'free' };
-      const rule = netRule(model, option.replaces.map(keyOf), choice.map(keyOf), free);
+      const written = netRule(model, option.replaces.map(keyOf), choice.map(keyOf), free);
+      // It also keeps the starting items it does not give up, written in the option or not.
+      const keeps = sorted(
+        Array.from(
+          new Set([
+            ...(written.keeps ?? []),
+            ...stays(wargear.defaults, option.modelId, written.replaces, keyOf),
+          ])
+        )
+      );
+      const rule = { ...written, ...(keeps.length && { keeps }) };
       return { rule, option, choice, takes: rule.gives };
     })
   );

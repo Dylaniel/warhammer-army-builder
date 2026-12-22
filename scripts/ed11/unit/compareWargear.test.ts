@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WargearName } from '../aliases';
-import { compareWargear } from './compareWargear';
+import { compareWargear, structuredSwaps } from './compareWargear';
 import type { Comparison, PrintedText } from './compareWargear';
 import { Findings } from './findings';
 import type { Option, StructuredWargear } from './kdcWargear';
@@ -155,10 +155,11 @@ describe('compareWargear: items kept and conditions', () => {
     expect(notes).toEqual([]);
   });
 
-  it('lists an addition the data does not make depend on the item', () => {
-    const { differences } = compare([option([], ['flag'])], [gdc([conditional])]);
+  it('lists an addition whose needed item the model does not start with', () => {
+    const sentence = conditional.replace(/Bell/g, 'Net');
+    const { differences } = compare([option([], ['flag'])], [gdc([sentence])]);
     expect(differences.map((d) => d.values)).toEqual([
-      { kdc: '(no row)', gdc: 'add Flag (only with Bell)' },
+      { kdc: '(no row)', gdc: 'add Flag (only with Net)' },
       { kdc: 'add Flag', gdc: '(no row)' },
     ]);
   });
@@ -168,6 +169,65 @@ describe('compareWargear: items kept and conditions', () => {
       "If this model is equipped with 1 Bell, it can be equipped with 1 Flag (this model's 1 Rake cannot be replaced).";
     const { notes } = compare([option(['bell'], ['flag', 'bell'])], [gdc([sentence])]);
     expect(notes.map((n) => n.kind)).toContain('printed-option-not-compared');
+  });
+});
+
+describe('compareWargear: starting items a swap does not give up', () => {
+  const needing = (item: string) => `1 model equipped with a ${item} can be equipped with 1 Flag.`;
+  const flag = (modelId: string | null): Option => ({
+    ...option([], ['flag'], { any_number: undefined }),
+    modelId,
+  });
+  const listed = (modelId: string | null, item: string) =>
+    compare([flag(modelId)], [gdc([needing(item)])]).differences.map((d) => d.kind);
+  const keeps = (options: Option[], defaults: StructuredWargear['defaults']) =>
+    structuredSwaps(
+      { ...structured(options), defaults },
+      (id) => id,
+      (id) => id
+    ).map((s) => s.rule.keeps);
+  const starts = (modelId: string, ...items: string[]) => ({
+    modelId,
+    items: items.map((itemId) => ({ itemId, count: 1 })),
+  });
+
+  it('matches a swap that needs an item its model starts with', () => {
+    expect(listed('keeper', 'Bell')).toEqual([]);
+    expect(listed(null, 'Bell')).toEqual([]);
+  });
+
+  it('does not match one that needs an item the model does not start with', () => {
+    expect(listed('keeper', 'Net')).toEqual(['wargear-option', 'wargear-option']);
+    expect(listed('keeper', 'Bell')).toEqual([]);
+  });
+
+  it('keeps no item the swap gives up, but keeps the other copy of one', () => {
+    const { defaults } = structured([]);
+    const swaps = [option(['rake'], ['hoe']), option(['lamp'], ['net'])];
+    expect(keeps(swaps, defaults)).toEqual([
+      ['bell', 'lamp'],
+      ['bell', 'lamp', 'rake'],
+    ]);
+  });
+
+  it('keeps, naming no type, what every type starting with all it gives up keeps', () => {
+    const defaults = [
+      starts('keeper', 'rake', 'bell', 'lamp'),
+      starts('warden', 'rake', 'bell', 'net'),
+      // It has no Rake to give up, so it does not count.
+      starts('moth', 'hoe'),
+    ];
+    expect(keeps([option(['rake'], ['flag'])], defaults)).toEqual([['bell']]);
+    expect(keeps([option([], ['flag'])], defaults)).toEqual([undefined]);
+  });
+
+  it('words a limit item without the model type only 40kdc names', () => {
+    const { differences } = compare(
+      [flag('keeper')],
+      [gdc(['2 models equipped with a Bell can be equipped with 1 Flag.'])]
+    );
+    expect(differences.map((d) => d.kind)).toEqual(['wargear-limit']);
+    expect(differences[0].detail).toMatch(/^add Flag \(only with Bell\); printed: /);
   });
 });
 
@@ -617,6 +677,28 @@ describe('compareWargear: which 40kdc options of one swap are joined', () => {
       .filter((f) => f.kind === 'wargear-option')
       .map((f) => (f.values as { kdc: string }).kdc);
   };
+
+  it('joins two types of which only one writes the needed item, adding their limits', () => {
+    const one = (modelId: string, keepsBell: boolean): Option => ({
+      ...add(modelId, keepsBell),
+      constraint: {},
+    });
+    const findings = new Findings();
+    compareWargear(
+      {
+        // Only the keeper starts with a Bell by the defaults; the warden's option writes it.
+        wargear: structured([one('keeper', false), one('warden', true)]),
+        texts: [gdc([needsBell], [])],
+        models: rows,
+        squads: [{ size: 5, composition: { keeper: 4, warden: 1 } }],
+      },
+      findings
+    );
+    const differences = findings.list.filter((f) => f.category === 'disagreement');
+    expect(differences.map((f) => [f.kind, f.values])).toEqual([
+      ['wargear-limit', { kdc: 'at most 2 at 5 models', gdc: 'at most 1 at 5 models' }],
+    ]);
+  });
 
   it('lists an option no printed swap is the same as apart, naming its model', () => {
     expect(swaps([add('keeper', true), add('warden')])).toContain('Warden: add Flag');
