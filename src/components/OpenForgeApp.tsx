@@ -137,7 +137,10 @@ export default function OpenForgeApp() {
     tracker.current = step.tracker;
     const after = settleAfterSave(step);
     if (after.saveError !== undefined) setSaveError(after.saveError);
-    if (after.revertArmies !== null) setArmies(after.revertArmies);
+    if (after.revertArmies !== null) {
+      setArmies(after.revertArmies);
+      setEditionView(dismissImportNotice); // it may speak of an army the undo removed
+    }
     if (after.usageNotice !== undefined) {
       if (after.usageNotice === null) dismissedUsage.current = null;
       setUsageNotice(after.usageNotice === dismissedUsage.current ? null : after.usageNotice);
