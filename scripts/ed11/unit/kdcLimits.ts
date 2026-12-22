@@ -2,7 +2,6 @@
 // budgets, composition limits, item caps and whole-model variants, all applying together
 // (FORMAT.md "What each source says of a swap"). Pure.
 
-import { without } from './combine';
 import type {
   Budget,
   ItemCount,
@@ -84,14 +83,38 @@ function breakpointLimit(breakpoints: Limit['breakpoints']): SwapLimit {
   };
 }
 
-function compositionLimits({ limits }: StructuredWargear, swap: Swap, keyOf: KeyOf): SwapLimit[] {
+/** What one model carries: `items` less each of `replaced` it has, plus the choice. */
+function carriedAfter(items: ItemCount[], { option, choice }: Swap, keyOf: KeyOf) {
+  const rest = keysOf(items, keyOf);
+  let startsWithAll = true;
+  for (const key of option.replaces.map(keyOf)) {
+    const at = rest.indexOf(key);
+    if (at >= 0) rest.splice(at, 1);
+    else startsWithAll = false;
+  }
+  return { startsWithAll, after: [...rest, ...choice.map(keyOf)] };
+}
+
+/**
+ * The composition limits with a choice that holds something the swap takes and nothing a model
+ * would not have after it, so that one pairing a new item with a kept one counts.
+ */
+function compositionLimits(wargear: StructuredWargear, swap: Swap, keyOf: KeyOf): SwapLimit[] {
   const { modelId } = swap.option;
-  return limits
+  // The model type the swap names, else each that starts with all it gives up.
+  const carried = wargear.defaults
+    .map((d) => ({ ...carriedAfter(d.items, swap, keyOf), id: d.modelId }))
+    .filter((t) => (modelId === null ? t.startsWithAll : t.id === modelId));
+  const fits = (items: ItemCount[]): boolean => {
+    const keys = items.map((i) => keyOf(i.itemId));
+    return (
+      keys.some((key) => swap.takes.includes(key)) &&
+      carried.some(({ after }) => keys.every((key) => after.includes(key)))
+    );
+  };
+  return wargear.limits
     .filter((l) => l.modelId === null || modelId === null || l.modelId === modelId)
-    .filter((l) =>
-      l.choices.some((items) => items.every((i) => swap.takes.includes(keyOf(i.itemId))))
-    )
-    .filter((l) => l.breakpoints.length)
+    .filter((l) => l.breakpoints.length && l.choices.some(fits))
     .map((l) => breakpointLimit(l.breakpoints));
 }
 
@@ -198,25 +221,18 @@ function variantLimits(
   keyOf: KeyOf,
   squads: Squad[]
 ): SwapLimit[] {
-  const { option, choice } = swap;
-  const replaced = option.replaces.map(keyOf);
-  const given = choice.map(keyOf);
-  const types = wargear.defaults
+  const { option } = swap;
+  const starting = wargear.defaults
     .filter((d) => option.modelId === null || d.modelId === option.modelId)
-    .map((d) => {
-      const rest = keysOf(d.items, keyOf);
-      const starts = without(rest, replaced) !== null;
-      for (const key of replaced) {
-        const at = rest.indexOf(key);
-        if (at >= 0) rest.splice(at, 1);
-      }
-      const after = JSON.stringify([...rest, ...given].sort());
+    .map((d) => ({ ...carriedAfter(d.items, swap, keyOf), id: d.modelId }))
+    .filter((t) => t.startsWithAll)
+    .map(({ id, after }) => {
+      const carried = JSON.stringify(after.sort());
       const matching = wargear.variants.filter(
-        (v) => v.modelId === d.modelId && JSON.stringify(keysOf(v.items, keyOf).sort()) === after
+        (v) => v.modelId === id && JSON.stringify(keysOf(v.items, keyOf).sort()) === carried
       );
-      return { starts, matching };
+      return { id, matching };
     });
-  const starting = types.filter((t) => t.starts);
   if (!starting.length || starting.some((t) => !t.matching.length)) return [];
   const matched = starting.flatMap((t) => t.matching);
 
@@ -228,7 +244,10 @@ function variantLimits(
   ];
   const most = (squad: Squad): number => mostModels(matched, entries, squad);
   // Variants with no stated ceiling limit nothing unless they leave some model out.
-  if (!entries.length && squads.every((s) => most(s) >= modelsOf(s, option.modelId))) return [];
+  const able = Array.from(new Set(starting.map((t) => t.id)));
+  const couldTake = (squad: Squad): number =>
+    Math.min(squad.size, able.reduce((sum, id) => sum + modelsOf(squad, id), 0));
+  if (!entries.length && squads.every((s) => most(s) >= couldTake(s))) return [];
   let deciding: Entry | undefined;
   if (matched.length === 1) {
     if (entries.length === 1) deciding = entries[0];

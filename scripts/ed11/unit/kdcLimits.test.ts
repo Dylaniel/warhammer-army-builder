@@ -229,6 +229,53 @@ describe('item caps', () => {
   });
 });
 
+describe('a composition limit that pairs the new item with another', () => {
+  const pairing = (names: string[], modelId: string | null = null) => ({
+    modelId,
+    breakpoints: [{ models: 0, choices: 1 }],
+    choices: [items(...names)],
+  });
+  const words = (names: string[], change: Partial<Option> = {}) =>
+    limited({ limits: [pairing(names)] }, at, change).words;
+
+  it('counts where the other item is one the model keeps', () => {
+    expect(words(['hoe', 'bell'])).toBe('at most 1');
+    expect(words(['hoe', 'bell'], { modelId: 'keeper' })).toBe('at most 1');
+  });
+
+  it('does not count with an item the model gives up, or never had', () => {
+    expect(words(['hoe', 'rake'])).toBe('no limit');
+    expect(words(['hoe', 'net'])).toBe('no limit');
+  });
+
+  it('needs something the swap takes among its items', () => {
+    expect(words(['bell'])).toBe('no limit');
+  });
+
+  it('looks at a type the swap can be made on, and at no other', () => {
+    const defaults = [
+      { modelId: 'keeper', items: items('rake', 'bell') },
+      { modelId: 'warden', items: items('lamp') },
+    ];
+    const lamp = { defaults, limits: [pairing(['hoe', 'lamp'])] };
+    // The Warden has no Rake to give up, unless the swap names it.
+    expect(limited(lamp, at).words).toBe('no limit');
+    expect(limited(lamp, [keepers(4, 1)], { modelId: 'warden' }).words).toBe('at most 1');
+  });
+});
+
+describe('variants where only some model types can make the swap', () => {
+  const variants = [{ modelId: 'keeper', name: 'Hoer', items: items('bell', 'hoe') }];
+  const defaults = [
+    { modelId: 'keeper', items: items('rake', 'bell') },
+    { modelId: 'warden', items: items('lamp') },
+  ];
+
+  it('limit nothing when every model of those types may take one', () => {
+    expect(limited({ variants, defaults }, [keepers(4, 1)]).words).toBe('no limit');
+  });
+});
+
 describe('whole-model variants', () => {
   const variant = (name: string, ids: string[], maxCount?: number): Variant => ({
     modelId: 'keeper',
