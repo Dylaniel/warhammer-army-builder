@@ -288,6 +288,34 @@ describe('the unit record', () => {
   });
 });
 
+describe('a ruling in the report', () => {
+  const rule = (field: string, value: number) =>
+    parseRulings(
+      JSON.stringify({
+        rulings: [{ unit: 'official-1', field, value, source: 'page 2', reason: 'It says so.' }],
+      }),
+      'rulings.json'
+    );
+
+  it('lists a ruling that was applied, with its value, reason and source', () => {
+    const built = build({}, rule('models[keeper].max', 6));
+    expect(built.record.models[1].max).toBe(6);
+    expect(built.findings.list.filter((f) => f.kind === 'ruling-applied')).toEqual([
+      {
+        category: 'note',
+        kind: 'ruling-applied',
+        path: 'models[keeper].max',
+        detail: 'set to "6" by rulings.json. It says so. Source: page 2',
+      },
+    ]);
+  });
+
+  it('does not list a ruling nothing used', () => {
+    const built = build({}, rule('models[nobody].max', 6));
+    expect(kinds(built, 'note').filter((k) => k.startsWith('ruling'))).toEqual([]);
+  });
+});
+
 describe('a hand-confirmed wargear name', () => {
   const card = gdcUnit().card;
   const gdc = gdcUnit({

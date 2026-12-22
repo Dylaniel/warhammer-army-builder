@@ -241,6 +241,14 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
       wahapedia: waha ? waha.id : null,
     },
   };
+  for (const ruling of context.rulings) {
+    if (ruling.unit !== official.id || !findings.ruled.has(ruling.field)) continue;
+    findings.note(
+      'ruling-applied',
+      ruling.field,
+      `set to "${ruling.value}" by rulings.json. ${ruling.reason} Source: ${ruling.source}`
+    );
+  }
   return { record, findings };
 }
 

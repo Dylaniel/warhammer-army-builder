@@ -2,6 +2,7 @@
 // unit, the field (a report path), the value, the line it comes from and why.
 
 import { asObject, asRecords, parseJson, requireString } from '../json';
+import { fieldValues } from './rulingValues';
 
 export interface Ruling {
   /** Official unit id. */
@@ -12,16 +13,29 @@ export interface Ruling {
   reason: string;
 }
 
+/** The value, when the field can hold it; else an error that names the ruling. */
+function valueOf(value: unknown, field: string, ruling: string): string | number {
+  if (value === undefined) throw new Error(`${ruling} has no "value"`);
+  const values = fieldValues(field);
+  const expected = values?.expected ?? 'text or a number';
+  if (
+    (typeof value !== 'string' && typeof value !== 'number') ||
+    (values && !values.accepts(String(value)))
+  )
+    throw new Error(`${ruling} has the value ${JSON.stringify(value)}; it takes ${expected}`);
+  return value;
+}
+
 export function parseRulings(text: string, file: string): Ruling[] {
   const rows = asRecords(asObject(parseJson(text, file), file).rulings, file);
   const seen = new Set<string>();
   return rows.map((row) => {
-    const { value } = row;
-    if (typeof value !== 'string' && typeof value !== 'number')
-      throw new Error(`${file}: a ruling has no "value"`);
+    const unit = requireString(row, 'unit', file);
+    const field = requireString(row, 'field', file);
+    const value = valueOf(row.value, field, `${file}: the ruling ${unit} ${field}`);
     const ruling = {
-      unit: requireString(row, 'unit', file),
-      field: requireString(row, 'field', file),
+      unit,
+      field,
       value,
       source: requireString(row, 'source', file),
       reason: requireString(row, 'reason', file),
