@@ -138,6 +138,24 @@ function namesOf({ wargear, models, names = [] }: Comparison): Names {
   };
 }
 
+/**
+ * Some cards print one swap twice, in another spelling: the first sentence of a source that says
+ * it stands for both.
+ */
+const onceEach = (rules: PrintedRule[]): PrintedRule[] =>
+  rules.filter(
+    ({ rule, index }, at) =>
+      !rules
+        .slice(0, at)
+        .some(
+          (first) =>
+            first.index !== index &&
+            first.rule.model === rule.model &&
+            shape(first.rule) === shape(rule) &&
+            needsOf(first.rule) === needsOf(rule)
+        )
+  );
+
 /** Reads each source's sentences; one that could not be read is noted for a check by hand. */
 function readTexts(texts: PrintedText[], names: Names, findings: Findings): Read[] {
   const noted = new Set<string>();
@@ -161,6 +179,7 @@ function readTexts(texts: PrintedText[], names: Names, findings: Findings): Read
         }
       }
     });
+    read.rules = onceEach(read.rules);
     read.speaks = read.rules.length > 0 || sentences.length === 0;
     return read;
   });
@@ -381,8 +400,12 @@ function compareDefaults(
     const values: Statements = { kdc: listed(mine) };
     const meanings: Statements = { kdc: loose(mine, (key) => key) };
     for (const { source, lines } of read) {
+      const named = (fits: (key: string) => boolean) =>
+        lines.find((l) => l.model !== null && fits(looseKey(l.model)));
+      // The model's own name before the one it shares with other rows.
       const line =
-        lines.find((l) => l.model !== null && model.keys.includes(looseKey(l.model))) ??
+        named((key) => model.keys.includes(key)) ??
+        named((key) => key === model.common) ??
         lines.find((l) => l.model === null);
       values[source] = listed(line?.items);
       meanings[source] = loose(line?.items, rename(source));

@@ -234,7 +234,104 @@ describe('buildStatlines invulnerable save', () => {
     const detail = (a: string, b: string) =>
       invulnerable(save('5', a), save('6', b)).findings[0].detail;
     expect(detail('At night.', 'at night')).toBeUndefined();
-    expect(detail('At night', '')).toBeUndefined();
+    expect(detail('At night', '')).toBe('the condition wording differs');
     expect(detail('At night', 'At dawn')).toBe('the condition wording differs');
+  });
+});
+
+describe('pairing by the end of a name', () => {
+  it('pairs a name that ends, in whole words, with the whole of the other', () => {
+    expect(
+      paired(['Iron Keeper Warden', 'Lamp', 'Hook'], ['Moth', 'Keeper Warden', 'Net'])
+    ).toEqual(['Keeper Warden', undefined, undefined]);
+    expect(paired(['Warden', 'Lamp', 'Hook'], ['Moth', 'Iron Warden', 'Net'])).toEqual([
+      'Iron Warden',
+      undefined,
+      undefined,
+    ]);
+    expect(paired(['Warden', 'Lamp'], ['Ironwarden', 'Net'])).toEqual([undefined, undefined]);
+  });
+
+  it('does not choose between two that fit', () => {
+    expect(paired(['Iron Warden', 'Tin Warden'], ['Warden', 'Net'])).toEqual([
+      undefined,
+      undefined,
+    ]);
+    expect(paired(['Warden', 'Net'], ['Iron Warden', 'Tin Warden'])).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+});
+
+describe('a source without composition lines', () => {
+  it('is not one that lacks a model type', () => {
+    const gdc = sheet('gdc', { models: of('Warden') });
+    const alone = models([gdc, sheet('wahapedia')]).findings;
+    expect(kinds(alone)).not.toContain('disagreement:model-missing:models[warden]');
+    const kdc = sheet('kdc', { models: of('Warden', 'Keeper') });
+    const [missing] = models([gdc, sheet('wahapedia'), kdc]).findings.list.filter(
+      (f) => f.kind === 'model-missing'
+    );
+    expect(missing.values).toEqual({ gdc: '(no row)', kdc: '1-1' });
+  });
+});
+
+describe('statlines of rows that share a name', () => {
+  const rows = [line('Lantern'), line('Warden', { toughness: '6' })];
+  const run = (names: string[]) => {
+    const sheets = [
+      sheet('gdc', { statlines: rows }),
+      sheet('kdc', { models: of(...names), statlines: rows }),
+    ];
+    const findings = new Findings();
+    const types = buildModels(sheets, findings);
+    const out = buildStatlines(sheets, types, new Map(), findings);
+    return types.map((t) => out.find((s) => s.id === t.statlineId)?.toughness);
+  };
+
+  it('are found by the common name', () => {
+    expect(run(['Warden with lamp', 'Warden with hook'])).toEqual([6, 6]);
+  });
+
+  it('are not for a row that shares no name', () => {
+    expect(run(['Warden with lamp', 'Keeper'])).toEqual([undefined, undefined]);
+  });
+});
+
+describe('a statline named without a model\u2019s bracketed remark', () => {
+  it('is that model\u2019s', () => {
+    const rows = [line('Lantern'), line('Warden', { toughness: '6' })];
+    const sheets = [
+      sheet('gdc', { models: of('Warden (lamp)'), statlines: rows }),
+      sheet('wahapedia', { statlines: rows }),
+    ];
+    const findings = new Findings();
+    const types = buildModels(sheets, findings);
+    const out = buildStatlines(sheets, types, new Map(), findings);
+    expect(out.find((s) => s.id === types[0].statlineId)?.toughness).toBe(6);
+  });
+});
+
+describe('the invulnerable save in the report', () => {
+  const items = (gdc: ReturnType<typeof save> | null, waha: ReturnType<typeof save> | null) =>
+    invulnerable(gdc, waha).findings.filter((f) => f.category === 'disagreement');
+
+  it('has nothing for a silent source', () => {
+    expect(items(save('5', 'At night'), null)).toEqual([]);
+  });
+
+  it('has two texts for one save, also when only one source has a condition', () => {
+    expect(items(save('5', 'At night'), save('5'))[0].detail).toBe('the condition wording differs');
+  });
+
+  it('has nothing for 40kdc\u2019s lack of a condition', () => {
+    const sheets = both(
+      [line('Warden', {}, save('5', 'At night'))],
+      [line('Warden', {}, save('5', 'at night'))]
+    );
+    sheets.push(sheet('kdc', { statlines: [line('Warden', {}, save('5'))] }));
+    const { findings } = statlines(sheets, ['Warden']);
+    expect(findings.list.filter((f) => f.category === 'disagreement')).toEqual([]);
   });
 });

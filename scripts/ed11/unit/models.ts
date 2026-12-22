@@ -4,8 +4,8 @@ import { SOURCE_NAMES } from './compareWargear';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
 import { idMaker } from './ids';
-import { looseKey, slugify } from './notation';
-import { pair } from './pairing';
+import { commonName, looseKey, slugify } from './notation';
+import { pair, sharedNames } from './pairing';
 import type { Sheet, SheetModel } from './sheet';
 import type { Source, Statements } from './vote';
 
@@ -17,6 +17,8 @@ export interface ModelType {
   statlineId: string | null;
   /** Lookup keys of every name a source has for this model. */
   keys: string[];
+  /** The name it shares with other 40kdc rows, which is a name of it too. */
+  common?: string;
   /** The name each source uses. */
   names: Partial<Record<Source, string>>;
   /** The minimum each source that speaks gives. */
@@ -79,8 +81,10 @@ export function buildModels(sheets: Sheet[], findings: Findings): ModelType[] {
     // Only another source's lines can speak for 40kdc's rows together.
     sheets.map((s) => [s.source, claims(lead, s, lead.source === 'kdc' && s !== lead, used)])
   );
+  const shared = lead.source === 'kdc' ? sharedNames(lead.models) : new Map<string, number[]>();
   const nextId = idMaker();
   const models = lead.models.map((leading, index): ModelType => {
+    const common = commonName(leading.name);
     const names: ModelType['names'] = {};
     const mins: Statements = {};
     const maxes: Statements = {};
@@ -88,7 +92,8 @@ export function buildModels(sheets: Sheet[], findings: Findings): ModelType[] {
     const unfit: Source[] = [];
     for (const sheet of sheets) {
       const claim = claimed.get(sheet.source)![index];
-      shown[sheet.source] = claim.shown;
+      // A source with no composition lines is not one that lacks this model.
+      if (sheet.models.length) shown[sheet.source] = claim.shown;
       if (claim.name !== undefined) names[sheet.source] = claim.name;
       if (claim.min !== undefined) mins[sheet.source] = claim.min;
       if (claim.max !== undefined) maxes[sheet.source] = claim.max;
@@ -126,6 +131,7 @@ export function buildModels(sheets: Sheet[], findings: Findings): ModelType[] {
       max,
       statlineId: null,
       keys: Array.from(new Set(Object.values(names).map(looseKey))),
+      ...(shared.has(common) && { common }),
       names,
       mins,
     };

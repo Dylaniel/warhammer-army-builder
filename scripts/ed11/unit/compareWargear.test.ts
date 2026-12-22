@@ -320,3 +320,37 @@ describe('compareWargear: combinations that keep an item', () => {
     expect(found([RAKE, flag, handBack('Bell')], [all])).toContain('(no row)');
   });
 });
+
+describe('compareWargear: a swap one source prints twice', () => {
+  const lamp = "This model's Lamp can be replaced with 1 Hoe.";
+  const again = "This model's lamp can be replaced with 1 hoe";
+  const listed = (options: Option[], sentences: string[]) =>
+    compare(options, [gdc(sentences)]).differences.map((d) => [d.kind, d.values]);
+
+  it('counts once', () => {
+    expect(listed([], [lamp, again])).toHaveLength(1);
+    expect(listed([], [lamp, again])).toEqual(listed([], [lamp]));
+  });
+
+  it('does not make two swaps of one', () => {
+    const doubled = [option(['lamp', 'lamp'], ['hoe', 'hoe'])];
+    expect(listed(doubled, [lamp, again])).toEqual(listed(doubled, [lamp]));
+  });
+});
+
+describe('compareWargear: a starting equipment line with a shared name', () => {
+  it('speaks for a row by the name it shares, after the row\u2019s own', () => {
+    const lines = ['Every Keeper is equipped with: 1 Hoe.', 'Every model is equipped with: 1 Net.'];
+    const said = (common?: string) => {
+      const findings = new Findings();
+      const models = [{ ...keeper, keys: ['keeper lamp'], common }];
+      compareWargear(
+        { wargear: structured([]), texts: [gdc([], lines)], models, squads: [] },
+        findings
+      );
+      return findings.list.find((f) => f.kind === 'wargear-default')?.values?.gdc;
+    };
+    expect(said('keeper')).toBe('1 Hoe');
+    expect(said()).toBe('1 Net');
+  });
+});

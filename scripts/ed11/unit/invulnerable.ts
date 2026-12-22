@@ -77,8 +77,15 @@ export function voteSave(rows: Rows, path: string, out: SaveFields, findings: Fi
   const result = vote(statements);
   const value = ruling ?? result.value;
   if (conditions.length && value !== 'none') out.invulnerableSaveCondition = conditions[0];
-  if (new Set(Object.values(shown)).size > 1) {
-    const differentCondition = new Set(conditions.map(wordingKey)).size > 1;
+  // Only the counted values and two texts for one save are differences: a silent source and
+  // 40kdc, which never has a condition, leave nothing to decide.
+  const [gdc, waha] = [rows.gdc?.invulnerable, rows.wahapedia?.invulnerable];
+  const reworded =
+    gdc?.value != null &&
+    waha?.value != null &&
+    wordingKey(gdc.condition) !== wordingKey(waha.condition);
+  if (new Set(Object.values(statements)).size > 1 || reworded) {
+    const differentCondition = reworded || new Set(conditions.map(wordingKey)).size > 1;
     findings.differ('invulnerable-save', path, shown, {
       odd: result.odd,
       result: value,

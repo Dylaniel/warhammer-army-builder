@@ -62,7 +62,7 @@ export function parseSquad(printed: string, models: ModelType[]): Composition | 
     const counted = /^\s*(\d+) (.+?)\s*$/.exec(part);
     if (!counted) return null;
     const key = looseKey(modelName(counted[2]).replace(/ models?$/i, ''));
-    const named = models.filter((m) => m.keys.includes(key));
+    const named = models.filter((m) => m.keys.includes(key) || m.common === key);
     // A name several rows have does not say which of them is meant.
     if (named.length !== 1 || out[named[0].id] !== undefined) return null;
     out[named[0].id] = Number(counted[1]);
@@ -117,16 +117,19 @@ export function squadSizes(
   findings: Findings,
   cap: number | null = null
 ): SquadSize[] {
+  let overCap = false;
   return squadTexts(card).map((label, index) => {
     const path = `squadSizes[${index}].composition`;
     const composition = parseSquad(label, models);
     const total = totalOf(label, composition);
-    if (cap !== null && total !== null && total > cap)
+    if (!overCap && cap !== null && total !== null && total > cap) {
+      overCap = true;
       findings.note(
         'squad-outside-composition',
         path,
         `official squad "${label}" has ${total} models, and 40kdc allows at most ${cap} in all`
       );
+    }
     if (!composition) {
       findings.gap('squad-composition', path, `cannot tell which models "${label}" means`);
       return { printed: label, composition };

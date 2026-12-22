@@ -230,3 +230,31 @@ describe('squadSizes and the cap on a squad', () => {
     expect(run(['some moths'], 4).notes).toEqual([]);
   });
 });
+
+describe('a squad text with the common name of several rows', () => {
+  const rows = [
+    { ...model('warden', 0, 4), common: 'warden' },
+    { ...model('warden-lamp', 0, 4), keys: ['warden lamp'], common: 'warden' },
+  ];
+
+  it('says nothing of which row is meant', () => {
+    expect(parseSquad('4 Wardens', rows)).toBeNull();
+    expect(parseSquad('1 Warden (lamp)', rows)).toEqual({ 'warden-lamp': 1 });
+  });
+});
+
+describe('40kdc\u2019s cap on a squad', () => {
+  it('is remarked on once for a unit, however many squads pass it', () => {
+    const line = (squad: string) => ({ key: squad, squad, points: 10, change: null, price: '10' });
+    const card = gwCard({
+      costBlocks: [
+        { key: 'a', heading: 'ANY', copies: null, lines: [line('5 models'), line('6 models')] },
+      ],
+    });
+    const findings = new Findings();
+    squadSizes(card, [model('keeper', 1, 9)], findings, 4);
+    expect(findings.list.map((f) => [f.kind, f.path])).toEqual([
+      ['squad-outside-composition', 'squadSizes[0].composition'],
+    ]);
+  });
+});

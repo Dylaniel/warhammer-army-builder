@@ -18,7 +18,7 @@ export interface Pairing {
 }
 
 /** Rows of each common name that two or more rows have. */
-function sharedNames(models: SheetModel[]): Map<string, number[]> {
+export function sharedNames(models: SheetModel[]): Map<string, number[]> {
   const out = new Map<string, number[]>();
   models.forEach((model, index) => {
     const name = commonName(model.name);
@@ -27,10 +27,32 @@ function sharedNames(models: SheetModel[]): Map<string, number[]> {
   return new Map(Array.from(out).filter(([, rows]) => rows.length > 1));
 }
 
+/** Whether one name ends, in whole words, with the whole of the other. */
+const endsWithOther = (a: string, b: string): boolean => a.endsWith(` ${b}`) || b.endsWith(` ${a}`);
+
+/**
+ * Pairs still open models and lines where one name ends with the other, when neither fits a
+ * second one. Takes the paired lines out of `left`.
+ */
+function pairByEnding(keys: string[], open: number[], left: SheetModel[]): Map<number, SheetModel> {
+  const out = new Map<number, SheetModel>();
+  const fits = (index: number, line: SheetModel): boolean =>
+    endsWithOther(keys[index], looseKey(line.name));
+  for (const index of open) {
+    const lines = left.filter((line) => fits(index, line));
+    if (lines.length === 1 && open.filter((i) => fits(i, lines[0])).length === 1)
+      out.set(index, lines[0]);
+  }
+  // Taken out only now, so that the order of the models decides nothing.
+  for (const line of Array.from(out.values())) left.splice(left.indexOf(line), 1);
+  return out;
+}
+
 /**
  * The counterpart of each of `base` in `other`: by name; else, for a name `shared` by rows (when
  * the base is 40kdc's) that no single row has, the lines of that name for those rows together;
- * else by a name that only adds "with ..."; else the only one left over.
+ * else by a name that only adds "with ..."; else by a name ending with the whole of the other;
+ * else the only one left over.
  */
 export function pair(base: SheetModel[], other: SheetModel[], shared: boolean): Pairing {
   const left = [...other];
@@ -57,11 +79,14 @@ export function pair(base: SheetModel[], other: SheetModel[], shared: boolean): 
     else left.push(...lines);
   }
   const grouped = new Set(together.flatMap((t) => t.rows));
-  const found = exact.map((match, i) =>
+  const added = exact.map((match, i) =>
     match || grouped.has(i) ? match : take((name) => name.startsWith(`${keys[i]} with `))
   );
-  const open = found.filter((f, i) => f === undefined && !grouped.has(i)).length;
-  const last = open === 1 && left.length === 1 ? left[0] : undefined;
+  const unpaired = (list: (SheetModel | undefined)[]): number[] =>
+    keys.map((_, i) => i).filter((i) => list[i] === undefined && !grouped.has(i));
+  const ending = pairByEnding(keys, unpaired(added), left);
+  const found = added.map((match, i) => match ?? ending.get(i));
+  const last = unpaired(found).length === 1 && left.length === 1 ? left[0] : undefined;
   return {
     each: found.map((f, i) => f ?? (grouped.has(i) ? undefined : last)),
     together,

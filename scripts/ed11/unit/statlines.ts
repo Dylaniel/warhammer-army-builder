@@ -16,12 +16,17 @@ import type { Statements } from './vote';
 export type Statline = { id: string; name: string } & SaveFields &
   Record<StatKey, number | string | null>;
 
+/** Every loose name a model type answers to. */
+const namesOf = ({ keys, common }: ModelType): string[] =>
+  common === undefined ? keys : [...keys, common];
+
 /** The row a source has for a model: by name, else the one 40kdc names, else its only row. */
 function rowFor(sheet: Sheet, model: ModelType, profileName: string | undefined) {
   const find = (keys: string[]) => sheet.statlines.find((row) => keys.includes(looseKey(row.name)));
   const byName =
     find(model.keys) ??
-    find(Object.values(model.names).map((name) => looseKey(withoutRemark(name))));
+    find(Object.values(model.names).map((name) => looseKey(withoutRemark(name)))) ??
+    (model.common === undefined ? undefined : find([model.common]));
   if (byName) return byName;
   if (sheet.source === 'kdc' && profileName !== undefined) {
     const named = find([looseKey(profileName)]);
@@ -78,7 +83,7 @@ export function buildStatlines(
   findings: Findings
 ): Statline[] {
   const known = new Set([
-    ...models.flatMap((m) => m.keys),
+    ...models.flatMap(namesOf),
     ...sheets.flatMap((s) => s.statlines.map((row) => looseKey(row.name))),
   ]);
   const picked = models.map((model) => {
@@ -96,7 +101,7 @@ export function buildStatlines(
   const statlines: Statline[] = [];
   const add = (name: string, rows: Rows, users: ModelType[]): string => {
     const id = nextId(slugify(name));
-    const names = new Set([looseKey(name), ...users.flatMap((m) => m.keys)]);
+    const names = new Set([looseKey(name), ...users.flatMap(namesOf)]);
     const own = rows.gdc ? { ...rows, gdc: scoped(rows.gdc, names, known) } : rows;
     statlines.push(statline(id, name, own, sheets, findings));
     return id;
