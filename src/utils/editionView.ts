@@ -28,7 +28,10 @@ export const chooseEdition = (view: EditionViewState, edition: ArmyEdition): Edi
  * The view after an army was added from the New Army card. An army of the shown edition changes
  * nothing. Only an imported file can be of the other one: the toggle follows it, with a notice.
  */
-export const showAddedArmy = (view: EditionViewState, army: Pick<Army, 'edition'>) => {
+export const showAddedArmy = (
+  view: EditionViewState,
+  army: Pick<Army, 'edition'>
+): EditionViewState => {
   if (army.edition === view.edition) return view;
   const label = getEdition(army.edition).pillLabel;
   return {
