@@ -13,6 +13,7 @@ import type { WahaUnit } from '../wahapedia';
 import { buildAbilities } from './abilities';
 import type { Ability } from './abilities';
 import { compareWargear } from './compareWargear';
+import { squadsOf } from './swapLimits';
 import { Findings } from './findings';
 import { gdcSheet } from './fromGdc';
 import { kdcModels, kdcSheet } from './fromKdc';
@@ -298,10 +299,8 @@ function wargearOf(
       loadout: s.loadout,
     }));
   if (texts.length) {
-    const totals = sizes.flatMap((s) =>
-      s.composition ? [Object.values(s.composition).reduce((a, b) => a + b, 0)] : []
-    );
-    compareWargear({ wargear: structured, texts, models, sizes: totals, names }, findings);
+    const squads = squadsOf(sizes);
+    compareWargear({ wargear: structured, texts, models, squads, names }, findings);
   }
   const rules = inexpressible(structured).sort(compareBy((r) => r.reason));
   for (const rule of rules) findings.note('app-shape', 'wargear.inexpressible', rule.reason);

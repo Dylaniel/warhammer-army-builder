@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { inexpressible } from './kdcWargear';
-import type { Limit, Option, StructuredWargear } from './kdcWargear';
+import { Findings } from './findings';
+import { inexpressible, structuredWargear } from './kdcWargear';
+import type { Limit, Option, StructuredWargear, VariantBudget } from './kdcWargear';
+import type { ModelType } from './models';
+import { kdcUnit } from './unitFixture';
 
 const wargear = (change: Partial<StructuredWargear> = {}): StructuredWargear => ({
   items: [],
@@ -9,7 +12,10 @@ const wargear = (change: Partial<StructuredWargear> = {}): StructuredWargear => 
   slots: [],
   limits: [],
   uniform: [],
+  itemCaps: [],
   budgets: [],
+  variants: [],
+  variantBudgets: [],
   ...change,
 });
 
@@ -80,5 +86,151 @@ describe('inexpressible', () => {
   it('accepts overlaps between model types and swaps giving up the same items', () => {
     const other = option('o2', { modelId: 'warden', replaces: ['staff', 'hook'] });
     expect(reasons(wargear({ options: [option('o1'), other, option('o3')] }))).toEqual([]);
+  });
+});
+
+describe('inexpressible: variant budgets', () => {
+  const budget = (variants: string[]): VariantBudget => ({
+    modelId: 'keeper',
+    variants,
+    count: 1,
+    perModels: 5,
+    scope: 'unit',
+    stepped: false,
+  });
+
+  it('names a budget shared by several variants, and not one on a single variant', () => {
+    const shared = budget(['Hoer', 'Netter']);
+    expect(inexpressible(wargear({ variantBudgets: [budget(['Hoer']), shared] }))).toEqual([
+      { reason: 'one cap shared by several choices', rule: shared },
+    ]);
+  });
+});
+
+describe('structuredWargear: the limits read from the composition and unit', () => {
+  const type = (id: string, name: string): ModelType => ({
+    id,
+    name,
+    min: 1,
+    max: 5,
+    statlineId: id,
+    keys: [name.toLowerCase()],
+    names: {},
+  });
+  const widget = (model: string | undefined, id: string, input: string, start = 0) => ({
+    ...(model !== undefined && { model }),
+    id,
+    input,
+    default: start,
+  });
+  const read = () => {
+    const compositions = [
+      {
+        unit_id: 'keeper-watch',
+        models: [
+          { name: 'Warden', default_weapon_ids: ['staff'] },
+          {
+            name: 'Keeper',
+            default_weapon_ids: ['rake'],
+            loadout_variants: [
+              { name: 'Plain', weapon_ids: ['rake'] },
+              { name: 'Lamper', weapon_ids: ['tin-lamp', 'tin-lamp'], max_count: 2 },
+            ],
+            loadout_variant_budgets: [
+              { variant_names: ['Lamper'], count: 1, per_models: 5, scope: 'model-row' },
+              { variant_names: ['Lamper'], count: 2, per_models: 0, scope: 'unit', stepped: true },
+            ],
+          },
+          { name: 'Elder', default_weapon_ids: [] },
+        ],
+        loadout: {
+          stock: [
+            { model: 'Warden', models: 1, items: [] },
+            { model: 'Keeper', models: 4, items: [{ id: 'flag', count: 3 }] },
+            { model: 'Elder', models: 2, individual: true, items: [] },
+          ],
+          slots: [],
+          uniform: [],
+          limits: [
+            {
+              breakpoints: [
+                { models: 0, choices: 2, per_choice: 1 },
+                { models: 5, choices: 3 },
+              ],
+              choices: [],
+            },
+          ],
+          options: [
+            widget('Keeper', 'bell', 'checkbox'),
+            widget('Keeper', 'bell', 'checkbox'),
+            widget('Keeper', 'flag', 'checkbox', 3),
+            widget('Keeper', 'net', 'checkbox'),
+            widget('Keeper', 'net', 'stepper'),
+            widget('Warden', 'bell', 'checkbox'),
+            widget('Elder', 'bell', 'checkbox'),
+            widget(undefined, 'horn', 'checkbox'),
+          ],
+        },
+      },
+    ];
+    const record = {
+      wargear_budgets: [
+        { items: ['bell'], count: 2, per_models: 5, duplicate_limit: 1 },
+        { items: ['flag'], count: 1, per_models: 0 },
+      ],
+    };
+    return structuredWargear(
+      kdcUnit({ compositions, record }),
+      [type('warden', 'Warden'), type('keeper', 'Keeper'), type('elder', 'Elder')],
+      new Map(),
+      new Findings(),
+      () => undefined
+    );
+  };
+  const cap = (modelId: string | null, itemId: string, count: number, perModel: boolean) => ({
+    modelId,
+    itemId,
+    count,
+    perModel,
+  });
+
+  it('caps the items a row offers only as checkboxes', () => {
+    expect(read().itemCaps).toEqual([
+      // Two checkboxes; a row of four shows its widgets once.
+      cap('keeper', 'bell', 2, false),
+      // The stock copies are more than the one checkbox.
+      cap('keeper', 'flag', 3, false),
+      // A single model whose starting widgets are all checkboxes, and a row listed one by one.
+      cap('warden', 'bell', 1, true),
+      cap('elder', 'bell', 1, true),
+      // The unit's own row is never per model.
+      cap(null, 'horn', 1, false),
+    ]);
+  });
+
+  it('copies budgets, variants and their budgets, omitting what the source lacks', () => {
+    const { budgets, variants, variantBudgets, limits } = read();
+    expect(budgets).toEqual([
+      { itemIds: ['bell'], count: 2, perModels: 5, duplicateLimit: 1 },
+      { itemIds: ['flag'], count: 1, perModels: 0 },
+    ]);
+    expect(variants).toEqual([
+      { modelId: 'keeper', name: 'Plain', items: [{ itemId: 'rake', count: 1 }] },
+      {
+        modelId: 'keeper',
+        name: 'Lamper',
+        items: [{ itemId: 'tin-lamp', count: 2 }],
+        maxCount: 2,
+      },
+    ]);
+    const budget = { modelId: 'keeper', variants: ['Lamper'] };
+    expect(variantBudgets).toEqual([
+      { ...budget, count: 1, perModels: 5, scope: 'model-row', stepped: false },
+      { ...budget, count: 2, perModels: 0, scope: 'unit', stepped: true },
+    ]);
+    expect(limits[0].breakpoints).toEqual([
+      { models: 0, choices: 2, perChoice: 1 },
+      { models: 5, choices: 3 },
+    ]);
   });
 });

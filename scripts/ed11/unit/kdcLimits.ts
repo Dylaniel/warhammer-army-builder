@@ -1,0 +1,260 @@
+// What 40kdc says limits one choice of one of its options: the option's constraint, unit
+// budgets, composition limits, item caps and whole-model variants, all applying together
+// (FORMAT.md "What each source says of a swap"). Pure.
+
+import { without } from './combine';
+import type {
+  Budget,
+  ItemCount,
+  Limit,
+  Option,
+  StructuredWargear,
+  Variant,
+  VariantBudget,
+} from './kdcWargear';
+import { countLimit, modelsOf, ratioLimit } from './swapLimits';
+import type { Squad, SwapLimit } from './swapLimits';
+
+export interface Swap {
+  option: Option;
+  /** One of the option's choices: item ids, repeats counted. */
+  choice: string[];
+  /** Loose name keys of what the choice gives after cancelling kept items. */
+  takes: string[];
+}
+
+type KeyOf = (itemId: string) => string;
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+const times = (list: string[], key: string): number => list.filter((k) => k === key).length;
+
+const keysOf = (items: ItemCount[], keyOf: KeyOf): string[] =>
+  items.flatMap((i) => Array.from({ length: i.count }, () => keyOf(i.itemId)));
+
+/** The option's own constraint, unless a `uniform` rule on what the swap takes lifts it. */
+function constraintLimits({ uniform }: StructuredWargear, swap: Swap, keyOf: KeyOf): SwapLimit[] {
+  const lifted = uniform.some((u) =>
+    u.choices.some((c) => c.items.some((i) => swap.takes.includes(keyOf(i.itemId))))
+  );
+  const { any_number: any, per_n_models: per, max_count: most } = swap.option.constraint;
+  if (lifted || any === true) return [];
+  if (typeof per !== 'number') return [countLimit(typeof most === 'number' ? most : 1)];
+  return [ratioLimit(1, per), ...(typeof most === 'number' ? [countLimit(most)] : [])];
+}
+
+/** `count` items for every `perModels` models, over a swap that takes `copies` of them. */
+function itemBudget(count: number, perModels: number, copies: number): SwapLimit {
+  if (!perModels) return countLimit(Math.floor(count / copies));
+  const divisor = gcd(count, perModels * copies);
+  const n = count / divisor;
+  const per = (perModels * copies) / divisor;
+  return {
+    most: ({ size }) => Math.floor((size * count) / (perModels * copies)),
+    words: n === 1 ? `1 for every ${per} models` : `${n} per ${per} models, pro rata`,
+  };
+}
+
+/** A unit budget, and its limit on any one item. */
+function budgetLimits(budget: Budget, takes: string[], keyOf: KeyOf): SwapLimit[] {
+  const named = Array.from(new Set(budget.itemIds.map(keyOf)));
+  const copies = named.map((key) => times(takes, key));
+  const all = copies.reduce((a, b) => a + b, 0);
+  if (!all) return [];
+  const { count, perModels, duplicateLimit } = budget;
+  return [
+    itemBudget(count, perModels, all),
+    ...(duplicateLimit === undefined
+      ? []
+      : [itemBudget(duplicateLimit, perModels, Math.max(...copies))]),
+  ];
+}
+
+/** A composition limit: the last step the squad reaches, and nothing below the first. */
+function breakpointLimit(breakpoints: Limit['breakpoints']): SwapLimit {
+  const steps = [...breakpoints]
+    .sort((a, b) => a.models - b.models)
+    .map((s) => ({ models: s.models, n: Math.min(s.choices, s.perChoice ?? s.choices) }));
+  const flat = steps.length === 1 && steps[0].models === 0;
+  return {
+    most: ({ size }) => steps.filter((s) => s.models <= size).at(-1)?.n ?? 0,
+    words: flat
+      ? `at most ${steps[0].n}`
+      : steps.map((s) => `at most ${s.n} from ${s.models} models`).join(', '),
+  };
+}
+
+function compositionLimits({ limits }: StructuredWargear, swap: Swap, keyOf: KeyOf): SwapLimit[] {
+  const { modelId } = swap.option;
+  return limits
+    .filter((l) => l.modelId === null || modelId === null || l.modelId === modelId)
+    .filter((l) =>
+      l.choices.some((items) => items.every((i) => swap.takes.includes(keyOf(i.itemId))))
+    )
+    .filter((l) => l.breakpoints.length)
+    .map((l) => breakpointLimit(l.breakpoints));
+}
+
+/** Rows offering only checkboxes for an item carry at most so many of it. */
+function itemCapLimits(wargear: StructuredWargear, swap: Swap, keyOf: KeyOf): SwapLimit[] {
+  const { modelId } = swap.option;
+  const { itemCaps, slots } = wargear;
+  const taken = Array.from(new Set(swap.takes)).filter((key) =>
+    itemCaps.some((cap) => keyOf(cap.itemId) === key)
+  );
+  const first = (key: string): number => itemCaps.findIndex((cap) => keyOf(cap.itemId) === key);
+  return taken
+    .sort((a, b) => first(a) - first(b))
+    .flatMap((key) => {
+      // The rows that count: the swap's model type (else every type) and the unit's own.
+      const rows = Array.from(
+        new Set(
+          slots
+            .filter((s) => s.choices.some((c) => c.some((i) => keyOf(i.itemId) === key)))
+            .map((s) => s.modelId)
+        )
+      ).filter((row) => modelId === null || row === null || row === modelId);
+      const caps = rows.map((row) =>
+        itemCaps.filter((cap) => cap.modelId === row && keyOf(cap.itemId) === key)
+      );
+      if (!rows.length || caps.some((mine) => !mine.length || mine.some((c) => c.perModel)))
+        return [];
+      const sum = caps.flat().reduce((total, cap) => total + cap.count, 0);
+      return [countLimit(Math.floor(sum / times(swap.takes, key)))];
+    });
+}
+
+/** A limit one entry of the data puts on how many models take some variants. */
+interface Entry {
+  modelId: string | null;
+  names: string[];
+  allows: (squad: Squad) => number;
+  words: string;
+}
+
+const maxEntry = ({ modelId, name, maxCount }: Variant): Entry[] =>
+  maxCount === undefined
+    ? []
+    : [{ modelId, names: [name], allows: () => maxCount, words: `at most ${maxCount}` }];
+
+function budgetEntry({ modelId, variants, ...budget }: VariantBudget): Entry {
+  const { count, perModels, scope, stepped } = budget;
+  const scaled = (n: number): number =>
+    stepped ? count * Math.floor(n / perModels) : Math.floor((n * count) / perModels);
+  const divisor = gcd(count, perModels);
+  let words = `at most ${count}`;
+  if (perModels) {
+    words =
+      stepped || count === 1
+        ? `${count} for every ${perModels} models`
+        : `${count / divisor} per ${perModels / divisor} models, pro rata`;
+  }
+  return {
+    modelId,
+    names: variants,
+    allows: (squad) => {
+      if (!perModels) return count;
+      return scaled(scope === 'model-row' ? modelsOf(squad, modelId) : squad.size);
+    },
+    words,
+  };
+}
+
+/** The most models that can take the variants, with every entry obeyed. */
+function mostModels(variants: Variant[], entries: Entry[], squad: Squad): number {
+  const taken = variants.map(() => 0);
+  const applies = (entry: Entry, v: Variant): boolean =>
+    entry.modelId === v.modelId && entry.names.includes(v.name);
+  const sum = (mine: (v: Variant) => boolean): number =>
+    variants.reduce((total, v, i) => total + (mine(v) ? taken[i] : 0), 0);
+  const allowed = (): boolean =>
+    variants.every((v) => sum((o) => o.modelId === v.modelId) <= modelsOf(squad, v.modelId)) &&
+    entries.every((e) => sum((v) => applies(e, v)) <= e.allows(squad));
+  let best = 0;
+  const search = (at: number, total: number): void => {
+    if (at === variants.length) {
+      best = Math.max(best, total);
+      return;
+    }
+    for (let n = 0; n <= modelsOf(squad, variants[at].modelId); n += 1) {
+      taken[at] = n;
+      // Every entry is a ceiling, so no larger `n` can be allowed either.
+      if (!allowed()) break;
+      search(at + 1, total + n);
+    }
+    taken[at] = 0;
+  };
+  search(0, 0);
+  return best;
+}
+
+/**
+ * The limit whole-model variants put on a swap: one exists when every model type that can make
+ * it has a variant holding exactly what the model carries afterwards.
+ */
+function variantLimits(
+  wargear: StructuredWargear,
+  swap: Swap,
+  keyOf: KeyOf,
+  squads: Squad[]
+): SwapLimit[] {
+  const { option, choice } = swap;
+  const replaced = option.replaces.map(keyOf);
+  const given = choice.map(keyOf);
+  const types = wargear.defaults
+    .filter((d) => option.modelId === null || d.modelId === option.modelId)
+    .map((d) => {
+      const rest = keysOf(d.items, keyOf);
+      const starts = without(rest, replaced) !== null;
+      for (const key of replaced) {
+        const at = rest.indexOf(key);
+        if (at >= 0) rest.splice(at, 1);
+      }
+      const after = JSON.stringify([...rest, ...given].sort());
+      const matching = wargear.variants.filter(
+        (v) => v.modelId === d.modelId && JSON.stringify(keysOf(v.items, keyOf).sort()) === after
+      );
+      return { starts, matching };
+    });
+  const starting = types.filter((t) => t.starts);
+  if (!starting.length || starting.some((t) => !t.matching.length)) return [];
+  const matched = types.flatMap((t) => t.matching);
+
+  const entries = [
+    ...matched.flatMap(maxEntry),
+    ...wargear.variantBudgets
+      .map(budgetEntry)
+      .filter((e) => matched.some((v) => v.modelId === e.modelId && e.names.includes(v.name))),
+  ];
+  const most = (squad: Squad): number => mostModels(matched, entries, squad);
+  // Variants with no stated ceiling limit nothing unless they leave some model out.
+  if (!entries.length && squads.every((s) => most(s) >= modelsOf(s, option.modelId))) return [];
+  let deciding: Entry | undefined;
+  if (matched.length === 1) {
+    if (entries.length === 1) deciding = entries[0];
+    else if (squads.length)
+      deciding = entries.find((e) => squads.every((s) => mostModels(matched, [e], s) === most(s)));
+  }
+  const atSizes = squads.map((s) => `at most ${most(s)} at ${s.size} models`).join(', ');
+  const stated = Array.from(new Set(entries.map((e) => e.words))).join(' and ');
+  return [{ most, words: deciding?.words ?? (atSizes || stated) }];
+}
+
+/**
+ * Every limit on the swap, in the order the report words them. `squads` are the printed ones,
+ * which a variant limit's words can depend on.
+ */
+export function kdcLimits(
+  wargear: StructuredWargear,
+  swap: Swap,
+  keyOf: KeyOf,
+  squads: Squad[]
+): SwapLimit[] {
+  return [
+    ...constraintLimits(wargear, swap, keyOf),
+    ...wargear.budgets.flatMap((budget) => budgetLimits(budget, swap.takes, keyOf)),
+    ...compositionLimits(wargear, swap, keyOf),
+    ...itemCapLimits(wargear, swap, keyOf),
+    ...variantLimits(wargear, swap, keyOf, squads),
+  ];
+}

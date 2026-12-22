@@ -19,7 +19,7 @@ function walk(value: unknown, path: string, out: string[]): void {
 
 // Kept as the sources have them; an empty value there is theirs, not an unknown.
 const VERBATIM =
-  /^(wargear\.structured\.options\[[^\]]*\]\.(constraint|modelId)|wargear\.(structured\.(limits|uniform|slots)|inexpressible)\b.*modelId|wargear\.structured\.(limits|uniform|slots)\[[^\]]*\]\.modelId|otherListings\[[^\]]*\]\.section|sourceRefs\.official\[[^\]]*\]\.section)/;
+  /^(wargear\.structured\.options\[[^\]]*\]\.(constraint|modelId)|wargear\.(structured\.(limits|uniform|slots|itemCaps|variants|variantBudgets)|inexpressible)\b.*modelId|wargear\.structured\.(limits|uniform|slots|itemCaps|variants|variantBudgets)\[[^\]]*\]\.modelId|otherListings\[[^\]]*\]\.section|sourceRefs\.official\[[^\]]*\]\.section)/;
 
 const covers = (gap: string, path: string): boolean =>
   path === gap || path.startsWith(`${gap}.`) || path.startsWith(`${gap}[`);
