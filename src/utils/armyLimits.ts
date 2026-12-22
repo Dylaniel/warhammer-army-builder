@@ -1,6 +1,5 @@
 import { Army } from '../types/army';
-import { calculateArmyPoints } from './unitUtils';
-import { getArmyUnits } from './armyDefinitions';
+import { getEdition } from '../editions/registry';
 
 /**
  * The most points any army may hold (owner decision 2026-12-14, task 6.21).
@@ -53,8 +52,9 @@ export const appendImportedArmies = (prevArmies: Army[], incoming: readonly Army
   return [...prevArmies, ...incoming];
 };
 
-/** The army's current total, priced with `getSafeUnitPoints` (via `calculateArmyPoints`). */
-export const getArmyTotalPoints = (army: Army): number => calculateArmyPoints(getArmyUnits(army));
+/** The army's current total, counted by its own edition. */
+export const getArmyTotalPoints = (army: Army): number =>
+  getEdition(army.edition).calculateArmyPoints(army);
 
 /** The reason an army's points limit can't be used, or null when it is a whole number from 1 to the ceiling. */
 export const getPointsLimitError = (points: number): string | null => {

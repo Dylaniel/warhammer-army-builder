@@ -1,7 +1,9 @@
+import type { ArmyEdition } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { ARMIES_SCHEMA_VERSION } from '../types/storedArmy';
+import { DEFAULT_LEGACY_EDITION, isArmyEdition } from '../editions/registry';
 import { CATEGORIES, isValidPoints } from './armyDefinitions';
-import { isSubFactionOf } from './subFactions';
+import { isStoredChapter } from './subFactions';
 
 /**
  * The one sanitizer for the stored (reference) army format, shared by storage (`armies-v2`)
@@ -93,6 +95,7 @@ const STORED_UNIT_FIELDS: readonly string[] = [
 export const KNOWN_ARMY_FIELDS: readonly string[] = [
   'id',
   'armyName',
+  'edition',
   'faction',
   'subFaction',
   'detachment',
@@ -248,11 +251,22 @@ const readStoredUnits = (value: unknown, label: string, ctx: ShapeContext): Stor
 };
 
 /**
+ * The edition of a stored or imported army: a missing one is data from before editions existed.
+ * `null` for a value that is there but is not an edition.
+ */
+export const readArmyEdition = (value: unknown): ArmyEdition | null => {
+  if (value === undefined) return DEFAULT_LEGACY_EDITION;
+  return isArmyEdition(value) ? value : null;
+};
+
+/**
  * A stored army read from untrusted text, or null if it has no usable shape (a record with
  * string `armyName` and `faction`; the caller counts that as lossy). Army fields are validated:
- * `detachment` defaults to `''` silently, `points` to 0 (lossy), an
- * invalid or foreign `subFaction` is dropped (lossy). Unknown fields survive. `id` is kept when
- * it is a non-blank string and is `''` otherwise: the caller owns id repair.
+ * `edition` is read by `readArmyEdition` (an invalid one is lossy and read as a missing one),
+ * `detachment` defaults to `''` silently, `points` to 0 (lossy), an invalid or foreign
+ * `subFaction` is dropped (lossy; judged by the army's edition, see `isStoredChapter`). Unknown
+ * fields survive. `id` is kept when it is a non-blank string and is `''` otherwise: the caller
+ * owns id repair.
  */
 export const sanitizeStoredArmy = (
   entry: unknown,
@@ -270,10 +284,14 @@ export const sanitizeStoredArmy = (
   });
   if (!isValidPoints(entry.points))
     noteLoss(ctx, `${label}: points missing or invalid; defaulted to 0.`);
+  const read: ArmyEdition | null = readArmyEdition(entry.edition);
+  if (read === null) noteLoss(ctx, `${label}: invalid edition dropped.`);
+  const edition: ArmyEdition = read ?? DEFAULT_LEGACY_EDITION;
   const army: StoredArmy = {
     ...extra,
     id: isUsableId(entry.id) ? entry.id : '',
     armyName: entry.armyName,
+    edition,
     faction: entry.faction,
     detachment: typeof entry.detachment === 'string' ? entry.detachment : '',
     points: isValidPoints(entry.points) ? entry.points : 0,
@@ -284,7 +302,8 @@ export const sanitizeStoredArmy = (
     alliedUnits: readStoredUnits(entry.alliedUnits, label, ctx),
   };
   if (typeof entry.subFaction === 'string') {
-    if (isSubFactionOf(entry.faction, entry.subFaction)) army.subFaction = entry.subFaction;
+    if (isStoredChapter(entry.faction, entry.subFaction, edition))
+      army.subFaction = entry.subFaction;
     else
       noteLoss(
         ctx,
@@ -358,8 +377,9 @@ export const readStoredEnvelope = (
 
 /**
  * Parses envelope text into a result. Never throws. There are no per-version steps for lower
- * versions: what 3 and 4 added (`wargear`, `source`) is optional, and what 5 leaves out (`roster`,
- * empty `selectedOptions`) is still read when an earlier version wrote it.
+ * versions: what 3 and 4 added (`wargear`, `source`) is optional, what 5 leaves out (`roster`,
+ * empty `selectedOptions`) is still read when an earlier version wrote it, and a missing `edition`
+ * (added by 6) is read by `readArmyEdition`.
  */
 export const parseStoredEnvelope = (raw: string, assignIds?: AssignIds): StoredEnvelopeResult => {
   let parsed: unknown;

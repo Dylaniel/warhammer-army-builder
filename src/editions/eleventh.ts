@@ -9,6 +9,7 @@ export const ELEVENTH_EDITION: EditionDefinition = {
   id: '11th',
   shortLabel: '11th',
   pillLabel: '11th Ed',
+  rosterNameSuffix: ' (11th Edition)',
   selectable: false,
   factions: [],
   subFactions: {},

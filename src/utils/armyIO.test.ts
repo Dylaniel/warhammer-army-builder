@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import type { Army, ModelGroup, Unit } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import {
@@ -11,6 +11,7 @@ import {
   serializeArmy,
 } from './armyIO';
 import { buildRosterIndex, hydrateUnit, toStoredArmy } from './storedArmyHydration';
+import { fakeEleventhEdition } from './testEditions';
 
 const stats = {
   movement: 6,
@@ -56,6 +57,7 @@ const squad = (id: string, extra: Partial<Unit> = {}): Unit => ({
 const makeArmy = (extra: Partial<Army> = {}): Army => ({
   id: 'id-in-the-file',
   armyName: 'Test Army',
+  edition: '10th',
   faction: 'Orks',
   detachment: 'War Horde',
   points: 2000,
@@ -230,7 +232,7 @@ describe('parseAndValidateArmyJson: a file with no format (task 15.01)', () => {
 
 describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', () => {
   it('refuses a schemaVersion above the known one as made by a newer version', () => {
-    for (const schemaVersion of [6, 99, 2.5e9]) {
+    for (const schemaVersion of [7, 99, 2.5e9]) {
       expectRejected(
         parse(referenceFile({ schemaVersion })),
         'made by a newer version of OpenForge'
@@ -254,8 +256,8 @@ describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', (
     expectRejected(parseAndValidateArmyJson(infinite), '"schemaVersion" must be');
   });
 
-  it('reads schemaVersion 1 to 5', () => {
-    for (const schemaVersion of [1, 2, 3, 4, 5]) {
+  it('reads schemaVersion 1 to 6', () => {
+    for (const schemaVersion of [1, 2, 3, 4, 5, 6]) {
       expect(parse(referenceFile({ schemaVersion })).ok).toBe(true);
     }
   });
@@ -552,7 +554,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = fullArmy();
     const text = serializeArmy(army);
     expect(text).toBe(
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 5, ...toStoredArmy(army) }, null, 2)
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 6, ...toStoredArmy(army) }, null, 2)
     );
     expect(Object.keys(JSON.parse(text)).slice(0, 2)).toEqual(['format', 'schemaVersion']);
     expect(text).toContain('\n  "format"');
@@ -586,7 +588,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = { ...makeArmy(), format: 'hacked', schemaVersion: 99, extra: 'x' } as Army;
     const parsed = JSON.parse(serializeArmy(army));
     expect(parsed.format).toBe('openforge-army');
-    expect(parsed.schemaVersion).toBe(5);
+    expect(parsed.schemaVersion).toBe(6);
     expect('extra' in parsed).toBe(false);
   });
 
@@ -656,9 +658,9 @@ describe('wargear in export and import files (task 6.9b)', () => {
       ],
     });
 
-  it('writes schemaVersion 5 and a unit’s wargear, and leaves the field out of a unit without', () => {
+  it('writes schemaVersion 6 and a unit’s wargear, and leaves the field out of a unit without', () => {
     const parsed = JSON.parse(serializeArmy(withWargear()));
-    expect(parsed.schemaVersion).toBe(5);
+    expect(parsed.schemaVersion).toBe(6);
     expect(parsed.battleline[0].wargear).toEqual({
       boss: { 'weapon-fist': 1 },
       grunt: { 'weapon-axe': 2 },
@@ -710,9 +712,9 @@ describe('wargear in export and import files (task 6.9b)', () => {
     expect(expectOk(hostile).battleline[0].wargear).toEqual({ constructor: { ok: 1 } });
   });
 
-  it('refuses version 6 as made by a newer version, so no choice is dropped silently', () => {
+  it('refuses version 7 as made by a newer version, so no choice is dropped silently', () => {
     expectRejected(
-      parse(referenceFile({ schemaVersion: 6 })),
+      parse(referenceFile({ schemaVersion: 7 })),
       'made by a newer version of OpenForge'
     );
   });
@@ -751,7 +753,7 @@ describe('army source in export and import (task 9.01)', () => {
     const first = serializeArmy(makeArmy({ source: 'Regional GT' }));
     const parsed = expectOk(parseAndValidateArmyJson(first));
     const reExported = JSON.stringify(
-      { format: 'openforge-army', schemaVersion: 5, ...parsed },
+      { format: 'openforge-army', schemaVersion: 6, ...parsed },
       null,
       2
     );
@@ -779,10 +781,10 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
     ...extra,
   });
 
-  it('serializeAllArmies writes openforge-armies header, schemaVersion 5, known fields, source and empty list', () => {
+  it('serializeAllArmies writes openforge-armies header, schemaVersion 6, known fields, source and empty list', () => {
     expect(JSON.parse(serializeAllArmies([]))).toEqual({
       format: ARMIES_FILE_FORMAT,
-      schemaVersion: 5,
+      schemaVersion: 6,
       armies: [],
     });
 
@@ -809,7 +811,7 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
     const text = serializeAllArmies([dirty, second]);
     const parsed = JSON.parse(text);
     expect(parsed.format).toBe('openforge-armies');
-    expect(parsed.schemaVersion).toBe(5);
+    expect(parsed.schemaVersion).toBe(6);
     expect(parsed.armies).toHaveLength(2);
     expect(parsed.armies[0].source).toBe('GT Heat 1');
     expect(parsed.armies[0].battleline[0].wargear).toEqual({ boss: { 'weapon-fist': 1 } });
@@ -880,7 +882,7 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
 
   it('refuses newer or invalid schemaVersion and gives clear cross-format errors', () => {
     const newer = parseAndValidateArmiesJson(
-      JSON.stringify(armiesEnvelope(undefined, { schemaVersion: 6 }))
+      JSON.stringify(armiesEnvelope(undefined, { schemaVersion: 7 }))
     );
     expect(newer.ok).toBe(false);
     if (!newer.ok) expect(newer.error).toContain('made by a newer version of OpenForge');
@@ -989,7 +991,7 @@ describe('the trimmed file format (schema version 5, task 15.10)', () => {
     const first = serializeArmy(mixedArmy());
     const read = expectOk(parseAndValidateArmyJson(first));
     const second = JSON.stringify(
-      { format: ARMY_FILE_FORMAT, schemaVersion: 5, ...read, id: 'id-in-the-file' },
+      { format: ARMY_FILE_FORMAT, schemaVersion: 6, ...read, id: 'id-in-the-file' },
       null,
       2
     );
@@ -1023,5 +1025,117 @@ describe('the trimmed file format (schema version 5, task 15.10)', () => {
     expect(unit.roster).toBe('__proto__');
     expect(unit.instanceId).toBe('__proto__');
     expect(Object.getPrototypeOf(unit)).toBe(Object.prototype);
+  });
+});
+
+describe('the edition of an imported army (task 11.02)', () => {
+  let restore: () => void = () => {};
+  afterEach(() => {
+    restore();
+    restore = () => {};
+  });
+
+  const file = (extra: Record<string, unknown> = {}): Record<string, unknown> =>
+    referenceFile({ schemaVersion: 6, ...extra });
+
+  const allFile = (...editions: unknown[]): string =>
+    JSON.stringify({
+      format: ARMIES_FILE_FORMAT,
+      schemaVersion: 6,
+      armies: editions.map((edition, index) => {
+        const { format, schemaVersion, ...entry } = file({ armyName: 'Army ' + index, edition });
+        void format;
+        void schemaVersion;
+        return entry;
+      }),
+    });
+
+  const errorOf = (text: string): string => {
+    const result = parseAndValidateArmyJson(text);
+    if (result.ok) throw new Error('expected a refusal');
+    return result.error;
+  };
+
+  const UNAVAILABLE = "This army is for 11th Edition, which OpenForge doesn't support yet.";
+
+  it('writes each army’s edition on export', () => {
+    expect(JSON.parse(serializeArmy(makeArmy())).edition).toBe('10th');
+    const both = [makeArmy(), makeArmy({ edition: '11th' })];
+    const { armies } = JSON.parse(serializeAllArmies(both));
+    expect(armies.map((a: StoredArmy) => a.edition)).toEqual(['10th', '11th']);
+  });
+
+  it('reads a file with no edition as 10th, silently', () => {
+    for (const schemaVersion of [1, 2, 3, 4, 5, 6]) {
+      const result = parse(referenceFile({ schemaVersion }));
+      expect(expectOk(result).edition).toBe('10th');
+      expect(warningOf(result)).toBeUndefined();
+    }
+  });
+
+  it.each<[unknown, string]>([
+    ['9th', '"9th"'],
+    ['10TH', '"10TH"'],
+    ['', '""'],
+    ['__proto__', '"__proto__"'],
+    ['constructor', '"constructor"'],
+    ['toString', '"toString"'],
+    ['x'.repeat(5000), '"' + 'x'.repeat(40) + '…"'],
+    [12, '12'],
+    [null, 'null'],
+    [false, 'false'],
+    [['11th'], 'a list'],
+    [{ toString: 'not a function', valueOf: null }, 'an object'],
+  ])('refuses an unrecognised edition, naming it (%#)', (edition, named) => {
+    expect(errorOf(JSON.stringify(file({ edition })))).toBe(
+      `"edition" is ${named}, which isn't an edition OpenForge knows. The editions it knows are "10th" and "11th".`
+    );
+  });
+
+  it('never throws on a deeply nested or infinite edition', () => {
+    const deep = '['.repeat(100_000) + ']'.repeat(100_000);
+    const text = JSON.stringify(file({ edition: 'HERE' }));
+    for (const value of [deep, '1e999']) {
+      expect(errorOf(text.replace('"HERE"', value))).toContain('"edition" is ');
+    }
+  });
+
+  it('refuses 11th while it is not selectable, before anything else about the army', () => {
+    expect(errorOf(JSON.stringify(file({ edition: '11th' })))).toBe(UNAVAILABLE);
+    expect(errorOf(JSON.stringify(file({ edition: '11th', faction: 5 })))).toBe(UNAVAILABLE);
+    expect(errorOf(JSON.stringify(file({ edition: '9th', faction: 5 })))).toContain('"edition"');
+  });
+
+  it.each(['9th', '11th'])('refuses a whole all-armies file for one %s army', (edition) => {
+    const result = parseAndValidateArmiesJson(allFile('10th', edition));
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error.startsWith('Army #2 ("Army 1"): ')).toBe(true);
+      expect(result.error).toContain(edition === '11th' ? UNAVAILABLE : '"9th"');
+    }
+  });
+
+  it('accepts 11th as soon as it is selectable, judged by 11th tables', () => {
+    restore = fakeEleventhEdition({ selectable: true });
+    const chapter = parse(
+      file({ edition: '11th', faction: 'Blood Angels', detachment: 'Fake Detachment' })
+    );
+    expect(expectOk(chapter)).toMatchObject({
+      edition: '11th',
+      faction: 'Space Marines',
+      subFaction: 'Blood Angels',
+    });
+    expect(warningOf(chapter)).toBeUndefined();
+    // Necrons is a 10th faction that this 11th does not have.
+    expect(warningOf(parse(file({ edition: '11th', faction: 'Necrons' })))).toContain(
+      "isn't a recognized faction"
+    );
+    expect(warningOf(parse(file({ edition: '10th', faction: 'Necrons' })))).toBeUndefined();
+    const foreign = parse(
+      file({ edition: '11th', faction: 'Space Marines', subFaction: 'Ultramarines' })
+    );
+    expect(expectOk(foreign).subFaction).toBeUndefined();
+    expect(warningOf(foreign)).toContain("isn't a known sub-faction");
+    expect(parseAndValidateArmiesJson(allFile('10th', '11th', undefined)).ok).toBe(true);
   });
 });

@@ -27,6 +27,7 @@ import { decideArmyView } from '../hooks/armyViewDecision';
 import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from './unitTypeWargear';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
+import { fakeEditionLoader, fakeEleventhEdition } from './testEditions';
 
 /** The real faction files, as the app loads them, with no browser. */
 const real = createRealDataLoader();
@@ -94,6 +95,7 @@ const stored = (
 const emptyArmy = (id: string, armyName = 'Test Army'): Army => ({
   id,
   armyName,
+  edition: '10th',
   faction: 'Orks',
   detachment: 'War Horde',
   points: 2000,
@@ -247,7 +249,7 @@ const backupKeys = (storage: FakeStorage): string[] =>
 
 /** A real catalogue datasheet. */
 const sheetOf = async (roster: string, id: string): Promise<Unit> => {
-  const found = (await load(roster)).find((u) => u.id === id);
+  const found = (await load(roster, '10th')).find((u) => u.id === id);
   if (found === undefined) throw new Error(`no datasheet ${id} in ${roster}`);
   return found;
 };
@@ -281,8 +283,8 @@ const chosenArmies = async (): Promise<Army[]> => {
   ];
 };
 
-describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 4 envelopes keep every choice', () => {
-  it.each([1, 2, 3, 4])('loads version %i and saves it back as version 5', async (version) => {
+describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 5 envelopes keep every choice', () => {
+  it.each([1, 2, 3, 4, 5])('loads version %i and saves it back as version 6', async (version) => {
     const expected = (await chosenArmies()).map(toStoredArmy);
     // Each version holds only what existed then: wargear from 3, source from 4.
     for (const record of expected) {
@@ -291,13 +293,18 @@ describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 4 envelopes keep every choice'
     }
     if (version >= 3) expect(expected[1].battleline[0].wargear).toBeDefined();
     if (version >= 4) expect(expected[0].source).toBe('Heat 2');
-    // Before version 5 every unit also named its roster and its selected options.
-    const records = expected.map((record) => {
-      const asVersion4 = (u: StoredUnit): StoredUnit => ({
-        ...u,
-        roster: u.roster ?? record.subFaction ?? record.faction,
-        selectedOptions: u.selectedOptions ?? [],
-      });
+    // Before version 6 no army named its edition. Before version 5 every unit also named its
+    // roster and its selected options.
+    const records = expected.map(({ edition, ...record }) => {
+      expect(edition).toBe('10th');
+      const asVersion4 = (u: StoredUnit): StoredUnit =>
+        version === 5
+          ? u
+          : {
+              ...u,
+              roster: u.roster ?? record.subFaction ?? record.faction,
+              selectedOptions: u.selectedOptions ?? [],
+            };
       return {
         ...record,
         characters: record.characters.map(asVersion4),
@@ -312,7 +319,7 @@ describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 4 envelopes keep every choice'
     expect(outcome.saveBlocked).toBe(false);
     expect(backupKeys(storage)).toEqual([]);
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
-    expect(JSON.parse(storage.getItem(ARMIES_V2_KEY) as string).schemaVersion).toBe(5);
+    expect(JSON.parse(storage.getItem(ARMIES_V2_KEY) as string).schemaVersion).toBe(6);
     expect(v2Armies(storage)).toEqual(expected);
   });
 });
@@ -420,7 +427,7 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     expect(storage.writes).toEqual([]);
   });
 
-  it('loads a version 2 envelope unchanged, with no write, and the next save writes version 5', async () => {
+  it('loads a version 2 envelope unchanged, with no write, and the next save writes version 6', async () => {
     const storage = newStorage();
     const text = v2Of([storedArmy()], 2);
     storage.setItem(ARMIES_V2_KEY, text);
@@ -433,7 +440,7 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(5);
+    expect(saved.schemaVersion).toBe(6);
     expect(saved.armies[0].battleline[0].name).toBe('Beast Snagga Boyz');
     expect('wargear' in saved.armies[0].battleline[0]).toBe(false);
     // And what the next load sees is the same army.
@@ -475,15 +482,15 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     });
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(5);
+    expect(saved.schemaVersion).toBe(6);
     expect(saved.armies[0].battleline[0].wargear).toEqual({
       'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
     });
   });
 
-  it('refuses a version 6 envelope with the newer-version notice and writes nothing', async () => {
+  it('refuses a version 7 envelope with the newer-version notice and writes nothing', async () => {
     const storage = newStorage();
-    const text = v2Of([storedArmy()], 6);
+    const text = v2Of([storedArmy()], 7);
     storage.setItem(ARMIES_V2_KEY, text);
     storage.writes.length = 0;
     const outcome = await loadArmiesFromStorage(storage, load);
@@ -708,7 +715,7 @@ describe.runIf(HAS_REAL_DATA)('saveArmiesToStorage', () => {
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
     const text = storage.getItem(ARMIES_V2_KEY) as string;
-    expect(text).toBe(JSON.stringify({ schemaVersion: 5, armies: [JSON.parse(text).armies[0]] }));
+    expect(text).toBe(JSON.stringify({ schemaVersion: 6, armies: [JSON.parse(text).armies[0]] }));
     expect(JSON.parse(text).armies[0]).toMatchObject({ id: 'legacy-0', armyName: 'Test Army' });
   });
 
@@ -791,6 +798,7 @@ describe.runIf(HAS_REAL_DATA)('an imported army survives save and reload', () =>
     const exported: Army = {
       id: 'x',
       armyName: 'Exported',
+      edition: '10th',
       faction: 'Orks',
       detachment: 'War Horde',
       points: 2000,
@@ -836,6 +844,7 @@ describe.runIf(HAS_REAL_DATA)(
       const armyOf = (units: Unit[]): Army => ({
         id: 'a',
         armyName: 'Real',
+        edition: '10th',
         faction: 'Orks',
         detachment: 'War Horde',
         points: 2000,
@@ -1113,7 +1122,7 @@ describe.runIf(HAS_REAL_DATA)('backups: list, read and delete (task 6.18)', () =
 
 describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeout: 30_000 }, () => {
   const sheetOf = async (roster: string, id: string): Promise<Unit> =>
-    ((await load(roster)) as Unit[]).find((u) => u.id === id) as Unit;
+    ((await load(roster, '10th')) as Unit[]).find((u) => u.id === id) as Unit;
 
   const editedUnits = async (): Promise<Unit[]> => {
     let sternguard: Unit = createArmyUnit(
@@ -1133,6 +1142,7 @@ describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeou
   const armyOf = (faction: string, unit: Unit): Army => ({
     id: `a-${faction}`,
     armyName: faction,
+    edition: '10th',
     faction,
     detachment: 'D',
     points: 2000,
@@ -1143,7 +1153,7 @@ describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeou
     alliedUnits: [],
   });
 
-  it('saves a version 5 envelope and loads the same units back, with the same type view', async () => {
+  it('saves a version 6 envelope and loads the same units back, with the same type view', async () => {
     const [sternguard, sisters] = await editedUnits();
     const armies: Army[] = [
       armyOf('Space Marines', sternguard),
@@ -1152,7 +1162,7 @@ describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeou
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(5);
+    expect(saved.schemaVersion).toBe(6);
     // Stored as per-group composition and picks: no type-level field exists.
     expect(Object.keys(saved.armies[0].battleline[0]).sort()).toEqual(
       ['composition', 'datasheetId', 'instanceId', 'name', 'wargear'].sort()
@@ -1175,6 +1185,7 @@ describe.runIf(HAS_REAL_DATA)('army source in storage (task 9.01)', () => {
   const makeArmy = (id: string, source?: string): Army => ({
     id,
     armyName: `Army ${id}`,
+    edition: '10th',
     faction: 'Orks',
     detachment: 'War Horde',
     points: 2000,
@@ -1265,7 +1276,7 @@ describe.runIf(HAS_REAL_DATA)('the trimmed stored format (schema version 5, task
     return storage;
   };
 
-  it('loads version 4 silently and saves it as version 5 with nothing lost', async () => {
+  it('loads version 4 silently and saves it as version 6 with nothing lost', async () => {
     const storage = v4Store();
     const outcome = await loadArmiesFromStorage(storage, load);
     expect(outcome.notice).toBeNull();
@@ -1273,10 +1284,13 @@ describe.runIf(HAS_REAL_DATA)('the trimmed stored format (schema version 5, task
     expect(backupKeys(storage)).toEqual([]);
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
 
-    // Exactly what may differ: the version, a roster equal to the army's and empty options.
+    // Exactly what may differ: the version, the added edition (10th), a roster equal to the
+    // army's and empty options.
     const expected = JSON.parse(V4_TEXT);
-    expected.schemaVersion = 5;
-    const [army] = expected.armies;
+    expected.schemaVersion = 6;
+    const { id, armyName, ...rest } = expected.armies[0];
+    const army = { id, armyName, edition: '10th', ...rest };
+    expected.armies = [army];
     delete army.battleline[0].roster;
     delete army.battleline[0].selectedOptions;
     delete army.alliedUnits[0].selectedOptions;
@@ -1343,5 +1357,106 @@ describe.runIf(HAS_REAL_DATA)('the trimmed stored format (schema version 5, task
     expect(v2Armies(storage)[0].battleline[0]).toEqual(
       stored('__proto__', { roster: '__proto__' })
     );
+  });
+});
+
+describe('the stored army edition (schema version 6, task 11.02)', () => {
+  const textOf = (armies: unknown[], schemaVersion = 6): string =>
+    JSON.stringify({ schemaVersion, armies });
+
+  const record = (extra: Record<string, unknown> = {}): Record<string, unknown> =>
+    army({
+      id: 'e1',
+      faction: 'Space Marines',
+      battleline: [
+        { instanceId: 'u1', datasheetId: 'intercessor-squad', name: 'Name of intercessor-squad' },
+      ],
+      ...extra,
+    });
+
+  const holding = (text: string): FakeStorage => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, text);
+    storage.writes.length = 0;
+    return storage;
+  };
+
+  const backups = (storage: FakeStorage): string[] =>
+    listBackups(storage).map((backup) => readBackup(storage, backup.key) ?? '');
+
+  const savedArmy = (storage: FakeStorage): Record<string, unknown> =>
+    JSON.parse(storage.getItem(ARMIES_V2_KEY) as string).armies[0];
+
+  it.each([1, 2, 3, 4, 5])(
+    'upgrades version %i silently as 10th, with no backup, and then stores 6',
+    async (version) => {
+      const storage = holding(textOf([record()], version));
+      const outcome = await loadArmiesFromStorage(storage, fakeEditionLoader().loadRoster);
+      expect(outcome).toMatchObject({ notice: null, saveBlocked: false, readOnly: false });
+      expect(storage.writes).toEqual([]);
+      expect(outcome.armies[0].edition).toBe('10th');
+      expect(outcome.armies[0].battleline[0].totalPoints).toBe(80);
+      expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
+      expect(JSON.parse(storage.getItem(ARMIES_V2_KEY) as string).schemaVersion).toBe(6);
+      expect(savedArmy(storage).edition).toBe('10th');
+      expect(backups(storage)).toEqual([]);
+    }
+  );
+
+  it.each<unknown>(['9th', 12, null, '10TH'])(
+    'backs up the original text before edition %j can be saved over',
+    async (edition) => {
+      const text = textOf([record({ edition })]);
+      const storage = holding(text);
+      const outcome = await loadArmiesFromStorage(storage, fakeEditionLoader().loadRoster);
+      expect(backups(storage)).toEqual([text]);
+      // The backup is the only write so far: the armies are untouched until the next save.
+      expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
+      expect(outcome.saveBlocked).toBe(false);
+      expect(outcome.notice).toContain('set aside');
+      expect(outcome.armies[0].edition).toBe('10th');
+    }
+  );
+
+  it('is read-only and writes nothing when a corrupt edition cannot be backed up', async () => {
+    const text = textOf([record({ edition: '9th' })]);
+    const storage = holding(text);
+    storage.failSet = () => true;
+    const outcome = await loadArmiesFromStorage(storage, fakeEditionLoader().loadRoster);
+    expect(outcome).toMatchObject({ saveBlocked: true, readOnly: true });
+    expect(outcome.armies).toHaveLength(1);
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
+    expect(storage.length).toBe(1);
+  });
+
+  it('loads a stored 11th army as 11th, not gated, and saves it back unchanged', async () => {
+    const text = textOf([record({ edition: '11th', subFaction: 'Blood Angels' })]);
+    const storage = holding(text);
+    // The default loader and the real 11th definition: no data, so every roster is refused.
+    const outcome = await loadArmiesFromStorage(storage);
+    expect(outcome.armies[0]).toMatchObject({ edition: '11th', subFaction: 'Blood Angels' });
+    expect(outcome.armies[0].battleline[0].missingDatasheet).toBe(true);
+    expect(outcome.notice).toBe(
+      'The Blood Angels (11th Edition) faction data could not be loaded, so those units show as unavailable and are not counted in points. Your choices for them are kept; reload the page to try again.'
+    );
+    expect(backups(storage)).toEqual([]);
+    saveArmiesToStorage(storage, outcome.armies);
+    expect(savedArmy(storage)).toEqual(JSON.parse(text).armies[0]);
+  });
+
+  it('names each edition’s failed roster in the notice', async () => {
+    const restore = fakeEleventhEdition();
+    try {
+      const storage = holding(textOf([record(), record({ id: 'e2', edition: '11th' })]));
+      const outcome = await loadArmiesFromStorage(
+        storage,
+        fakeEditionLoader(() => true).loadRoster
+      );
+      expect(outcome.notice).toContain(
+        'The Space Marines and Space Marines (11th Edition) faction data could not be loaded'
+      );
+    } finally {
+      restore();
+    }
   });
 });

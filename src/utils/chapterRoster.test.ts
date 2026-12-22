@@ -95,7 +95,7 @@ describe('composeChapterRoster', () => {
     () => {
       const spaceMarines = loadRealFactionSync('space-marines');
       const ultramarines = loadRealFactionSync('ultramarines');
-      const overlay = getChapterOverlay('Ultramarines');
+      const overlay = getChapterOverlay('Ultramarines', '10th');
       expect(overlay).toBeDefined();
       const result = composeChapterRoster(
         spaceMarines,
@@ -115,7 +115,7 @@ describe('chapter data', () => {
     Object.values(SUB_FACTIONS)
       .flat()
       .forEach((chapter: string) => {
-        const overlay = getChapterOverlay(chapter);
+        const overlay = getChapterOverlay(chapter, '10th');
         expect(overlay?.baseFaction, chapter).toBe('Space Marines');
         expect(getFactionDataSlug(chapter).length, chapter).toBeGreaterThan(0);
       });
@@ -125,14 +125,13 @@ describe('chapter data', () => {
 describe('getChapterOverlay by edition', () => {
   const chapters: string[] = Object.values(SUB_FACTIONS).flat();
 
-  it.each(chapters)('%s: none in 11th, and no argument means 10th', (chapter) => {
+  it.each(chapters)('%s: an overlay in 10th, none in 11th', (chapter) => {
     expect(getChapterOverlay(chapter, '11th')).toBeUndefined();
-    expect(getChapterOverlay(chapter)).toBeDefined();
-    expect(getChapterOverlay(chapter)).toBe(getChapterOverlay(chapter, '10th'));
+    expect(getChapterOverlay(chapter, '10th')).toBeDefined();
   });
 
   it.each(['__proto__', 'constructor', 'toString'])('%s is not an overlay', (name) => {
-    expect(getChapterOverlay(name)).toBeUndefined();
+    expect(getChapterOverlay(name, '10th')).toBeUndefined();
     expect(getChapterOverlay(name, '11th')).toBeUndefined();
   });
 });

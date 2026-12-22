@@ -58,6 +58,7 @@ const storedArmyOf = async (rosters: string[]): Promise<StoredArmy> => {
   const army: StoredArmy = {
     id: 'frozen',
     armyName: 'Frozen',
+    edition: '10th',
     faction: 'Space Marines',
     detachment: 'D',
     points: 2000,
@@ -69,7 +70,7 @@ const storedArmyOf = async (rosters: string[]): Promise<StoredArmy> => {
   };
   for (const roster of rosters) {
     const taken: Record<string, number> = {};
-    for (const sheet of await real.loadRoster(roster)) {
+    for (const sheet of await real.loadRoster(roster, '10th')) {
       const category: UnitCategory = categoryOf(sheet);
       if (sheet.id === 'max-point-tester' || (taken[category] ?? 0) >= 4) continue;
       taken[category] = (taken[category] ?? 0) + 1;
@@ -84,9 +85,11 @@ describe.runIf(HAS_REAL_DATA)('hydrated units and the shared datasheet objects',
     const rosters = ['Orks', 'Blood Angels', 'Necrons'];
     const stored: StoredArmy = await storedArmyOf(rosters);
     // Freeze every cached datasheet, deeply, before anything hydrates from it.
-    for (const roster of rosters) deepFreeze(await real.loadRoster(roster));
+    for (const roster of rosters) deepFreeze(await real.loadRoster(roster, '10th'));
     // The guard is real: the nested objects units share are frozen, so a write would throw.
-    const sample: Unit = (await real.loadRoster('Orks')).find((u) => u.id === 'big-mek') as Unit;
+    const sample: Unit = (await real.loadRoster('Orks', '10th')).find(
+      (u) => u.id === 'big-mek'
+    ) as Unit;
     expect(Object.isFrozen(sample.modelGroups)).toBe(true);
     expect(Object.isFrozen(sample.options)).toBe(true);
     expect(Object.isFrozen(sample.weapons)).toBe(true);
@@ -129,7 +132,7 @@ describe.runIf(HAS_REAL_DATA)('hydrated units and the shared datasheet objects',
     const stored: StoredArmy = await storedArmyOf(['Orks']);
     const { armies } = await hydrateArmies([stored], real.loadRoster);
     const units: Unit[] = CATEGORIES.flatMap((category: UnitCategory) => armies[0][category]);
-    const roster: Unit[] = await real.loadRoster('Orks');
+    const roster: Unit[] = await real.loadRoster('Orks', '10th');
     const compositions = new Set<unknown>();
     for (const unit of units) {
       expect(unit.composition).toBeDefined();
@@ -151,6 +154,7 @@ describe.runIf(HAS_REAL_DATA)('a stub (datasheet unavailable)', () => {
     const stored: StoredArmy = {
       id: 'a',
       armyName: 'A',
+      edition: '10th',
       faction: 'Orks',
       detachment: 'D',
       points: 2000,

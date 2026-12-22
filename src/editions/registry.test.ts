@@ -45,6 +45,7 @@ const unit = (id: string, extra: Partial<Unit> = {}): Unit => ({
 const army: Army = {
   id: 'a',
   armyName: 'Test',
+  edition: '10th',
   faction: 'Space Marines',
   detachment: '',
   points: 2000,
@@ -107,7 +108,7 @@ describe('10th edition', () => {
     expect(chapters.length).toBeGreaterThan(0);
     chapters.forEach((chapter) => {
       expect(tenth.chapterOverlays[chapter], chapter).toBeDefined();
-      expect(getChapterOverlay(chapter), chapter).toBe(tenth.chapterOverlays[chapter]);
+      expect(getChapterOverlay(chapter, '10th'), chapter).toBe(tenth.chapterOverlays[chapter]);
     });
   });
 

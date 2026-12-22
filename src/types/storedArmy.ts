@@ -1,3 +1,5 @@
+import type { ArmyEdition } from './army';
+
 /**
  * The stored form of an army (task 6.19, design `tasks/designs/6.19-stored-army-references.md`):
  * the army's own choices, with each unit a reference to a datasheet. The datasheet itself
@@ -11,9 +13,11 @@
  * `source`; 5 (task 15.10) trims what repeats: a unit's `roster` is left out when it is the army's
  * own, `selectedOptions` when empty, and new unit ids are short. Versions 1–4 read as they are
  * (there is no conversion step: every field 5 leaves out is optional on read); the next
- * save/export writes 5, so an older build refuses it instead of dropping units with no `roster`.
+ * save/export writes 5, so an older build refuses it instead of dropping units with no `roster`;
+ * 6 (task 11.02) adds an army's `edition`. An army with none is 10th edition, so versions 1–5 read
+ * as they are too, and an older build refuses 6 instead of reading an 11th army as 10th.
  */
-export const ARMIES_SCHEMA_VERSION = 5;
+export const ARMIES_SCHEMA_VERSION = 6;
 
 /** The `localStorage` key of the saved armies, in the reference format. */
 export const ARMIES_V2_KEY = 'armies-v2';
@@ -27,8 +31,8 @@ export interface StoredUnit {
   /** The datasheet's id inside its roster, e.g. `intercessor-squad`. */
   datasheetId: string;
   /**
-   * The roster to load: the unit's `faction` when added (`Blood Angels`, `Orks`, ...). Left out
-   * when it is the army's own (`getRosterName(faction, subFaction)`); read it with `withRoster`
+   * The roster to load: the unit's `faction` when added (`Blood Angels`, `Orks`, ...), in the
+   * army's edition. Left out when it is the army's own; read it with `withRoster`
    * (`storedArmyHydration.ts`), never directly.
    */
   roster?: string;
@@ -57,6 +61,8 @@ export interface StoredArmy {
   /** The stable army id (task 6.19b). */
   id: string;
   armyName: string;
+  /** Since version 6. A stored army without it is read as 10th. */
+  edition: ArmyEdition;
   faction: string;
   subFaction?: string;
   detachment: string;

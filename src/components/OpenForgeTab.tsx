@@ -8,10 +8,8 @@ import { Army } from '../types/army';
 import ArmyDetailTab from './ArmyDetailTab';
 import EditArmyModal from './EditArmyModal';
 import { applyArmyEdit } from '../utils/armyForm';
-import { calculateArmyPoints } from '../utils/unitUtils';
 import { withNewArmyId } from '../utils/armyId';
-import { getArmyUnits } from '../utils/armyDefinitions';
-import { MAX_ARMIES } from '../utils/armyLimits';
+import { getArmyTotalPoints, MAX_ARMIES } from '../utils/armyLimits';
 import { READ_ONLY_REASON, listPermissions, shouldCloseScreens } from '../utils/readOnlyList';
 import ActionButton from './ActionButton';
 import PointsBadge from './PointsBadge';
@@ -42,8 +40,7 @@ function ArmyCard({
   readOnly: boolean;
 }) {
   const { canChange, canView } = listPermissions(readOnly);
-  const allArmyUnits = getArmyUnits(army);
-  const currentPoints = calculateArmyPoints(allArmyUnits);
+  const currentPoints = getArmyTotalPoints(army);
   const isOverPoints = currentPoints > army.points;
   const metaCls = 'mb-1 text-sm text-of-muted dark:text-of-muted-dark';
 

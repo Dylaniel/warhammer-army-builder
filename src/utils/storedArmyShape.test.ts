@@ -15,6 +15,7 @@ import {
 import type { ShapeContext, StoredEnvelopeResult } from './storedArmyShape';
 import { toStoredArmy, toStoredUnit } from './storedArmyHydration';
 import { createArmyUnit } from './unitUtils';
+import { fakeEleventhEdition } from './testEditions';
 
 const unit = (overrides: Record<string, unknown> = {}): Record<string, unknown> => ({
   instanceId: 'u-1',
@@ -81,7 +82,7 @@ describe('real-shaped stored data is not lossy on read (task 6.19e quantity rule
 describe('constants', () => {
   it('names the v2 key and version', () => {
     expect(ARMIES_V2_KEY).toBe('armies-v2');
-    expect(ARMIES_SCHEMA_VERSION).toBe(5);
+    expect(ARMIES_SCHEMA_VERSION).toBe(6);
   });
 });
 
@@ -258,7 +259,7 @@ describe('sanitizeStoredArmy', () => {
 
   it('keeps a well-formed army without loss', () => {
     const { army: out, ctx } = run(army());
-    expect(out).toEqual(army());
+    expect(out).toEqual({ ...army(), edition: '10th' });
     expect(ctx.lossy).toBe(0);
   });
 
@@ -357,7 +358,7 @@ describe('parseStoredEnvelope', () => {
   it('reads an envelope of the current version', () => {
     const result: StoredEnvelopeResult = parseStoredEnvelope(envelope([army()]));
     expect(result.status).toBe('ok');
-    expect(okArmies(result)).toEqual([army()]);
+    expect(okArmies(result)).toEqual([{ ...army(), edition: '10th' }]);
     if (result.status === 'ok') expect(result.lossy).toBe(0);
   });
 
@@ -369,7 +370,7 @@ describe('parseStoredEnvelope', () => {
   });
 
   it('reports a newer version without parsing anything', () => {
-    for (const version of [6, 99, 1_000_000]) {
+    for (const version of [7, 99, 1_000_000]) {
       expect(parseStoredEnvelope(envelope([army()], version))).toEqual({
         status: 'newer',
         schemaVersion: version,
@@ -447,7 +448,7 @@ describe('parseStoredEnvelope', () => {
 
 describe('the sanitizer on what toStoredArmy writes', () => {
   it('reads it back unchanged with no loss', () => {
-    const base = { ...army() } as unknown as Army;
+    const base = { ...army(), edition: '10th' } as unknown as Army;
     const sheet = {
       id: 'boyz',
       name: 'Boyz',
@@ -583,10 +584,10 @@ describe('stored wargear (task 6.9b)', () => {
     expect(v3[0].battleline[0].wargear).toEqual({ g: { a: 1 } });
   });
 
-  it('refuses version 6 as newer, so an older build never drops the choices', () => {
-    expect(parseStoredEnvelope(envelope([army()], 6))).toEqual({
+  it('refuses version 7 as newer, so an older build never drops the choices', () => {
+    expect(parseStoredEnvelope(envelope([army()], 7))).toEqual({
       status: 'newer',
-      schemaVersion: 6,
+      schemaVersion: 7,
     });
   });
 });
@@ -627,7 +628,7 @@ describe('army source (task 9.01)', () => {
     }
   });
 
-  it('reads a v3 envelope losslessly, a v4 envelope with source, and refuses v6 as newer', () => {
+  it('reads a v3 envelope losslessly, a v4 envelope with source, and refuses v7 as newer', () => {
     const v3 = parseStoredEnvelope(envelope([army()], 3));
     expect(v3.status).toBe('ok');
     if (v3.status === 'ok') {
@@ -642,14 +643,19 @@ describe('army source (task 9.01)', () => {
       expect(v4.armies[0].source).toBe('Grand Tournament');
     }
 
-    expect(parseStoredEnvelope(envelope([army()], 6))).toEqual({
+    expect(parseStoredEnvelope(envelope([army()], 7))).toEqual({
       status: 'newer',
-      schemaVersion: 6,
+      schemaVersion: 7,
     });
   });
 
   it('round-trips through toStoredArmy cleanly with and without source', () => {
-    const base = { ...army(), characters: [], battleline: [] } as unknown as Army;
+    const base = {
+      ...army(),
+      edition: '10th',
+      characters: [],
+      battleline: [],
+    } as unknown as Army;
     const withSource = toStoredArmy({ ...base, source: '  Bob  ' });
     expect(withSource.source).toBe('Bob');
     const blankSource = toStoredArmy({ ...base, source: '   ' });
@@ -660,5 +666,74 @@ describe('army source (task 9.01)', () => {
     );
     expect(okArmies(parsed)).toEqual([withSource, blankSource]);
     if (parsed.status === 'ok') expect(parsed.lossy).toBe(0);
+  });
+});
+
+describe('the stored army edition (schema version 6, task 11.02)', () => {
+  const run = (value: unknown): { army: StoredArmy | null; ctx: ShapeContext } => {
+    const ctx: ShapeContext = newShapeContext();
+    return { army: sanitizeStoredArmy(value, 0, ctx), ctx };
+  };
+
+  it('reads a missing edition as 10th, silently', () => {
+    const { army: out, ctx } = run(army());
+    expect(out?.edition).toBe('10th');
+    expect(ctx).toEqual({ warnings: [], lossy: 0 });
+  });
+
+  it.each(['10th', '11th'])('keeps %s', (edition) => {
+    const { army: out, ctx } = run(army({ edition }));
+    expect(out?.edition).toBe(edition);
+    expect(ctx.lossy).toBe(0);
+  });
+
+  it.each<unknown>(['9th', 12, null, '10TH', '', ' 11th', true, {}, ['11th'], '__proto__'])(
+    'keeps an army with edition %j as 10th, counted as lossy',
+    (edition) => {
+      const { army: out, ctx } = run(army({ edition }));
+      expect(out?.edition).toBe('10th');
+      expect(out?.battleline).toHaveLength(1);
+      expect(ctx.lossy).toBe(1);
+      expect(ctx.warnings).toEqual(['Army "Waaagh": invalid edition dropped.']);
+    }
+  );
+
+  it.each([1, 2, 3, 4, 5])('reads a version %i envelope as 10th with nothing lossy', (version) => {
+    const result = parseStoredEnvelope(envelope([army()], version));
+    expect(result).toMatchObject({ status: 'ok', lossy: 0, warnings: [] });
+    expect(okArmies(result)[0].edition).toBe('10th');
+  });
+
+  const chapterArmy = (edition: string, subFaction: string): Record<string, unknown> =>
+    army({ faction: 'Space Marines', edition, subFaction });
+
+  it('keeps any chapter of an 11th army while there is no 11th data to judge it by', () => {
+    for (const chapter of ['Blood Angels', 'A Chapter Nobody Has Yet']) {
+      const { army: out, ctx } = run(chapterArmy('11th', chapter));
+      expect(out?.subFaction).toBe(chapter);
+      expect(ctx.lossy).toBe(0);
+    }
+  });
+
+  it.each(['10th', '11th'])('drops a blank chapter of a %s army as lossy', (edition) => {
+    for (const blank of ['', '   ']) {
+      const { army: out, ctx } = run(chapterArmy(edition, blank));
+      expect(out).not.toHaveProperty('subFaction');
+      expect(ctx.lossy).toBe(1);
+    }
+  });
+
+  it('judges a chapter by the army’s edition once it has data', () => {
+    const restore = fakeEleventhEdition({ subFactions: { 'Space Marines': ['New Chapter'] } });
+    try {
+      expect(run(chapterArmy('11th', 'New Chapter')).army?.subFaction).toBe('New Chapter');
+      const dropped = run(chapterArmy('11th', 'Blood Angels'));
+      expect(dropped.army?.subFaction).toBeUndefined();
+      expect(dropped.ctx.lossy).toBe(1);
+      expect(run(chapterArmy('10th', 'Blood Angels')).army?.subFaction).toBe('Blood Angels');
+      expect(run(chapterArmy('10th', 'New Chapter')).ctx.lossy).toBe(1);
+    } finally {
+      restore();
+    }
   });
 });

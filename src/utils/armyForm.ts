@@ -10,11 +10,12 @@ export interface ArmyFormValues {
 }
 
 /**
- * Merges edited form fields onto `prevArmy`, keeping `prevArmy.id`, normalizing `source` via
+ * Merges edited form fields onto `prevArmy`, keeping `prevArmy.id` and `prevArmy.edition` (the
+ * units are that edition's, whatever the form data carries), normalizing `source` via
  * `sanitizeArmySource`, and removing `source` / `subFaction` properties completely when absent.
  */
 export const applyArmyEdit = (prevArmy: Army, updatedData: Partial<Army>): Army => {
-  const merged = { ...prevArmy, ...updatedData, id: prevArmy.id };
+  const merged = { ...prevArmy, ...updatedData, id: prevArmy.id, edition: prevArmy.edition };
   const { source: rawSource, subFaction, ...rest } = merged;
   const { source } = sanitizeArmySource(rawSource);
   return {

@@ -1,13 +1,8 @@
 import React, { useState } from 'react';
 import { Army, Unit } from '../types/army';
-import {
-  createArmyUnit,
-  calculateArmyPoints,
-  generateArmyUnitId,
-  getSafeUnitPoints,
-} from '../utils/unitUtils';
-import { getArmyCompositionWarnings } from '../utils/armyCompositionWarnings';
-import { getCeilingGrowthError, keepWithinCeiling } from '../utils/armyLimits';
+import { createArmyUnit, generateArmyUnitId, getSafeUnitPoints } from '../utils/unitUtils';
+import { getArmyTotalPoints, getCeilingGrowthError, keepWithinCeiling } from '../utils/armyLimits';
+import { getEdition } from '../editions/registry';
 import { applyArmyEdit } from '../utils/armyForm';
 import { getCategoryRoles, getUnitsForCategory } from '../utils/armyCategories';
 import { CATEGORIES, getArmyUnits } from '../utils/armyDefinitions';
@@ -57,12 +52,12 @@ export default function ArmyDetailTab({
   const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
   // Why the last add, duplicate or model-count change was refused (4,000-point ceiling).
   const [ceilingError, setCeilingError] = useState<string | null>(null);
-  const { units: allUnits, loading } = useFactionUnits(army.faction, army.subFaction);
+  const { units: allUnits, loading } = useFactionUnits(army.edition, army.faction, army.subFaction);
 
   const allArmyUnits = getArmyUnits(army);
-  const currentPoints = calculateArmyPoints(allArmyUnits);
+  const currentPoints = getArmyTotalPoints(army);
   const isOverPoints = currentPoints > army.points;
-  const compositionWarnings = getArmyCompositionWarnings(army);
+  const compositionWarnings = getEdition(army.edition).getCompositionWarnings(army);
   const selectedUnit = selectedUnitId
     ? (allArmyUnits.find((u) => u.id === selectedUnitId) ?? null)
     : null;
@@ -81,7 +76,7 @@ export default function ArmyDetailTab({
       ? allUnits.filter((unit: Unit) => categoryRoles.includes(unit.role))
       : allUnits;
     filteredUnits = filteredUnits.filter((unit: Unit) =>
-      unitMatchesArmy(unit.faction, army.faction, army.subFaction)
+      unitMatchesArmy(unit.faction, army.faction, army.subFaction, army.edition)
     );
     return filteredUnits;
   };

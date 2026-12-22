@@ -1,13 +1,13 @@
 import { ArmyEdition, Unit } from '../types/army';
 import type { ChapterOverlay } from '../editions/chapterOverlays';
-import { DEFAULT_LEGACY_EDITION, getEdition } from '../editions/registry';
+import { getEdition } from '../editions/registry';
 
 export type { ChapterOverlay };
 
 /** The overlay for a chapter faction, or undefined if it is not a chapter that imports a base roster. */
 export const getChapterOverlay = (
   faction: string,
-  edition: ArmyEdition = DEFAULT_LEGACY_EDITION
+  edition: ArmyEdition
 ): ChapterOverlay | undefined => {
   const overlays = getEdition(edition).chapterOverlays;
   return Object.prototype.hasOwnProperty.call(overlays, faction) ? overlays[faction] : undefined;

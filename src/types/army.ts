@@ -13,6 +13,7 @@ export type ArmyEdition = '10th' | '11th';
 export interface Army {
   id: string; // stable, unique within the list; set on create, import and load (see `armyId.ts`)
   armyName: string;
+  edition: ArmyEdition; // set on create; an edit never changes it
   faction: string;
   subFaction?: string; // e.g. 'Blood Angels' under 'Space Marines'
   detachment: string;

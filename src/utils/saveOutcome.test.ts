@@ -8,6 +8,7 @@ import { runSave, settleAfterSave, trackerAfterLoad, type SaveStep } from './sav
 const army = (armyName: string, pad = 0): Army => ({
   id: `id-${armyName}`,
   armyName,
+  edition: '10th',
   faction: 'Orks',
   detachment: 'War Horde',
   points: 2000,

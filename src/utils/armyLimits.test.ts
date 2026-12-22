@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { Army, Unit } from '../types/army';
 import {
   ARMY_LIMIT_MESSAGE,
@@ -13,6 +13,7 @@ import {
   keepWithinCeiling,
   wouldExceedCeiling,
 } from './armyLimits';
+import { getEdition } from '../editions/registry';
 
 const unit = (id: string, totalPoints: number): Unit => ({
   id,
@@ -37,6 +38,7 @@ const unit = (id: string, totalPoints: number): Unit => ({
 const army = (...points: number[]): Army => ({
   id: 'army-1',
   armyName: 'Test',
+  edition: '10th',
   faction: 'Orks',
   detachment: 'War Horde',
   points: 2000,
@@ -203,5 +205,15 @@ describe('appendImportedArmies', () => {
     expect(next.slice(0, 5)).toEqual(prev);
     expect(next.slice(5)).toEqual(incoming);
     expect(prev).toHaveLength(5);
+  });
+});
+
+describe('getArmyTotalPoints by edition (task 11.02)', () => {
+  it('counts an army with its own edition’s total', () => {
+    const spy = vi.spyOn(getEdition('11th'), 'calculateArmyPoints').mockReturnValue(7);
+    expect(getArmyTotalPoints({ ...army(100), edition: '11th' })).toBe(7);
+    expect(getArmyTotalPoints(army(100))).toBe(100);
+    expect(spy).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
   });
 });

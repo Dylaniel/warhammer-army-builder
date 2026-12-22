@@ -7,6 +7,8 @@ import {
   getDetachmentOptions,
   getParentFaction,
   getRosterName,
+  getStoredRosterName,
+  isStoredChapter,
   changeSubFaction,
   formatFactionLabel,
   getSubFactions,
@@ -30,7 +32,7 @@ const FACTIONS_DIR = REAL_DATA_DIR;
 
 describe('Space Marines sub-factions', () => {
   it('lists the eleven chapters', () => {
-    expect([...getSubFactions('Space Marines')].sort()).toEqual(
+    expect([...getSubFactions('Space Marines', '10th')].sort()).toEqual(
       [
         'Black Templars',
         'Blood Angels',
@@ -45,8 +47,8 @@ describe('Space Marines sub-factions', () => {
   it.each(NEW_CHAPTERS)(
     '%s is a sub-faction of Space Marines and not a top-level faction',
     (chapter) => {
-      expect(isSubFactionOf('Space Marines', chapter)).toBe(true);
-      expect(getParentFaction(chapter)).toBe('Space Marines');
+      expect(isSubFactionOf('Space Marines', chapter, '10th')).toBe(true);
+      expect(getParentFaction(chapter, '10th')).toBe('Space Marines');
       expect(SUPPORTED_FACTIONS).not.toContain(chapter);
     }
   );
@@ -54,34 +56,38 @@ describe('Space Marines sub-factions', () => {
   it.each(NEW_CHAPTERS)(
     '%s: the chapter given as the faction resolves to Space Marines plus sub-faction',
     (chapter) => {
-      expect(resolveFactionSelection(chapter)).toEqual({
+      expect(resolveFactionSelection(chapter, undefined, '10th')).toEqual({
         faction: 'Space Marines',
         subFaction: chapter,
       });
-      expect(getRosterName('Space Marines', chapter)).toBe(chapter);
+      expect(getRosterName('Space Marines', chapter, '10th')).toBe(chapter);
     }
   );
 
   it.each(NEW_CHAPTERS)(
     '%s: unitMatchesArmy keeps its units and drops base-stamped ones',
     (chapter) => {
-      expect(unitMatchesArmy(chapter, 'Space Marines', chapter)).toBe(true);
-      expect(unitMatchesArmy('Space Marines', 'Space Marines', chapter)).toBe(false);
-      expect(unitMatchesArmy('Blood Angels', 'Space Marines', chapter)).toBe(false);
+      expect(unitMatchesArmy(chapter, 'Space Marines', chapter, '10th')).toBe(true);
+      expect(unitMatchesArmy('Space Marines', 'Space Marines', chapter, '10th')).toBe(false);
+      expect(unitMatchesArmy('Blood Angels', 'Space Marines', chapter, '10th')).toBe(false);
     }
   );
 
   it('a chapter is not a sub-faction of another faction', () => {
-    expect(isSubFactionOf('Chaos Space Marines', 'Ultramarines')).toBe(false);
-    expect(getRosterName('Orks', 'Ultramarines')).toBe('Orks');
+    expect(isSubFactionOf('Chaos Space Marines', 'Ultramarines', '10th')).toBe(false);
+    expect(getRosterName('Orks', 'Ultramarines', '10th')).toBe('Orks');
   });
 
   it('offers the Space Marines detachments plus the chapter own ones', () => {
     const generic = FACTION_DETACHMENTS['Space Marines'];
-    const ultra = getDetachmentOptions('Space Marines', 'Ultramarines');
+    const ultra = getDetachmentOptions('Space Marines', 'Ultramarines', '10th');
     expect(ultra).toEqual([...generic, 'Blade of Ultramar', 'Reclamation Force']);
-    expect(getDetachmentOptions('Space Marines', 'Imperial Fists')).toContain("Emperor's Shield");
-    expect(getDetachmentOptions('Space Marines', 'White Scars')).not.toContain('Blade of Ultramar');
+    expect(getDetachmentOptions('Space Marines', 'Imperial Fists', '10th')).toContain(
+      "Emperor's Shield"
+    );
+    expect(getDetachmentOptions('Space Marines', 'White Scars', '10th')).not.toContain(
+      'Blade of Ultramar'
+    );
   });
 
   it.runIf(HAS_REAL_DATA)(
@@ -100,16 +106,18 @@ describe('Space Marines sub-factions', () => {
 describe("Emperor's Children", () => {
   it('is a standalone supported faction, not a sub-faction', () => {
     expect(SUPPORTED_FACTIONS).toContain("Emperor's Children");
-    expect(getParentFaction("Emperor's Children")).toBeUndefined();
-    expect(resolveFactionSelection("Emperor's Children")).toEqual({
+    expect(getParentFaction("Emperor's Children", '10th')).toBeUndefined();
+    expect(resolveFactionSelection("Emperor's Children", undefined, '10th')).toEqual({
       faction: "Emperor's Children",
     });
-    expect(getSubFactions("Emperor's Children")).toEqual([]);
+    expect(getSubFactions("Emperor's Children", '10th')).toEqual([]);
   });
 
   it('has its own detachments', () => {
-    expect(getDetachmentOptions("Emperor's Children").length).toBeGreaterThan(0);
-    expect(getDetachmentOptions("Emperor's Children")).toContain('Mercurial Host');
+    expect(getDetachmentOptions("Emperor's Children", undefined, '10th').length).toBeGreaterThan(0);
+    expect(getDetachmentOptions("Emperor's Children", undefined, '10th')).toContain(
+      'Mercurial Host'
+    );
   });
 
   it('maps its name to the file the parser writes', () => {
@@ -148,9 +156,9 @@ describe('the edition argument', () => {
     expect(getRosterName('Space Marines', chapter, '11th')).toBe('Space Marines');
     expect(unitMatchesArmy('Space Marines', 'Space Marines', chapter, '11th')).toBe(true);
     expect(unitMatchesArmy(chapter, 'Space Marines', chapter, '11th')).toBe(false);
-    expect(formatFactionLabel({ faction: 'Space Marines', subFaction: chapter }, '11th')).toBe(
-      'Space Marines'
-    );
+    expect(
+      formatFactionLabel({ faction: 'Space Marines', subFaction: chapter, edition: '11th' })
+    ).toBe('Space Marines');
   });
 
   it('11th offers no detachment for any faction, so changing sub-faction clears it', () => {
@@ -159,27 +167,26 @@ describe('the edition argument', () => {
     });
     expect(changeSubFaction(value, '', '11th').detachment).toBe('');
   });
+});
 
-  it.each(chapters)('leaving it out is the same as 10th for %s', (chapter) => {
-    const army = { faction: 'Space Marines', subFaction: chapter };
-    expect(getSubFactions('Space Marines')).toBe(getSubFactions('Space Marines', '10th'));
-    expect(isSubFactionOf('Space Marines', chapter)).toBe(
-      isSubFactionOf('Space Marines', chapter, '10th')
-    );
-    expect(getParentFaction(chapter)).toBe(getParentFaction(chapter, '10th'));
-    expect(resolveFactionSelection(chapter)).toEqual(
-      resolveFactionSelection(chapter, undefined, '10th')
-    );
-    expect(getDetachmentOptions('Space Marines', chapter)).toEqual(
-      getDetachmentOptions('Space Marines', chapter, '10th')
-    );
-    expect(getRosterName('Space Marines', chapter)).toBe(
-      getRosterName('Space Marines', chapter, '10th')
-    );
-    expect(unitMatchesArmy(chapter, 'Space Marines', chapter)).toBe(
-      unitMatchesArmy(chapter, 'Space Marines', chapter, '10th')
-    );
-    expect(changeSubFaction(value, chapter)).toEqual(changeSubFaction(value, chapter, '10th'));
-    expect(formatFactionLabel(army)).toBe(formatFactionLabel(army, '10th'));
+describe('a saved army’s chapter (task 11.02)', () => {
+  it('is judged by an edition that has factions', () => {
+    expect(isStoredChapter('Space Marines', 'Blood Angels', '10th')).toBe(true);
+    expect(isStoredChapter('Orks', 'Blood Angels', '10th')).toBe(false);
+    expect(getStoredRosterName('Orks', 'Blood Angels', '10th')).toBe('Orks');
+    expect(getStoredRosterName('Space Marines', 'Blood Angels', '10th')).toBe('Blood Angels');
+  });
+
+  it('is taken as stored for an edition with no factions', () => {
+    expect(isStoredChapter('Space Marines', 'Anything', '11th')).toBe(true);
+    expect(getStoredRosterName('Space Marines', 'Anything', '11th')).toBe('Anything');
+    expect(getStoredRosterName('Space Marines', undefined, '11th')).toBe('Space Marines');
+  });
+
+  it.each(['', ' ', ' \t\n'])('is never blank (%j), in any edition', (blank) => {
+    for (const edition of ['10th', '11th'] as const) {
+      expect(isStoredChapter('Space Marines', blank, edition), edition).toBe(false);
+      expect(getStoredRosterName('Space Marines', blank, edition), edition).toBe('Space Marines');
+    }
   });
 });

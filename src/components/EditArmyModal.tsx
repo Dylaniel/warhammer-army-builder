@@ -83,6 +83,7 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
             />
           </div>
           <FactionSelects
+            edition={army.edition}
             value={{
               faction: formData.faction,
               subFaction: formData.subFaction,

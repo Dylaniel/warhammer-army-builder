@@ -1,10 +1,11 @@
-import type { Army, Unit } from '../types/army';
+import type { Army, ArmyEdition, Unit } from '../types/army';
 import type { StoredArmy } from '../types/storedArmy';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 import { parseAndValidateArmiesJson, parseAndValidateArmyJson } from './armyIO';
 import { CATEGORIES } from './armyDefinitions';
 import type { UnitCategory } from './armyDefinitions';
-import { isKnownRoster, loadRoster } from './rosterLoader';
+import { formatRosterName, isKnownRoster, loadRoster } from './rosterLoader';
+import type { RosterRef } from './rosterLoader';
 import {
   compareArmyChoices,
   hydrateArmies,
@@ -109,9 +110,9 @@ const stubsOf = (army: Army): Unit[] =>
  * damaged), or the faction loaded but has no such datasheet (the data changed since the army was
  * made). A known faction whose data failed to load never gets here: `importArmy` refuses first.
  */
-const describeUnavailable = (stubs: readonly Unit[]): string[] => {
-  const unknown: Unit[] = stubs.filter((unit: Unit) => !isKnownRoster(unit.roster));
-  const missing: Unit[] = stubs.filter((unit: Unit) => isKnownRoster(unit.roster));
+const describeUnavailable = (stubs: readonly Unit[], edition: ArmyEdition): string[] => {
+  const unknown: Unit[] = stubs.filter((unit: Unit) => !isKnownRoster(unit.roster, edition));
+  const missing: Unit[] = stubs.filter((unit: Unit) => isKnownRoster(unit.roster, edition));
   const sentences: string[] = [];
   if (unknown.length > 0) {
     const rosters: string[] = Array.from(new Set(unknown.map((unit: Unit) => unit.roster ?? '')));
@@ -141,34 +142,36 @@ const describeChoiceLosses = (losses: readonly ChoiceLoss[]): string | null => {
 /** Wraps `load` so only known roster names reach it (untrusted names become stubs). */
 const makeGuardedLoad = (load: RosterLoad): RosterLoad => {
   // `async` so a loader that throws before returning a promise is a rejection too.
-  return async (roster: string): Promise<Unit[]> => {
-    if (!isKnownRoster(roster)) throw new Error('Unknown roster.');
-    return load(roster);
+  return async (roster: string, edition: ArmyEdition): Promise<Unit[]> => {
+    if (!isKnownRoster(roster, edition)) throw new Error('Unknown roster.');
+    return load(roster, edition);
   };
 };
 
 const failedRosterResult = (
-  failedRosters: readonly string[],
+  failedRosters: readonly RosterRef[],
   scopePhrase: string
 ): { ok: false; error: string } | null => {
-  const failedKnown: string[] = failedRosters.filter((roster: string) => isKnownRoster(roster));
+  const failedKnown: RosterRef[] = failedRosters.filter(({ roster, edition }: RosterRef) =>
+    isKnownRoster(roster, edition)
+  );
   if (failedKnown.length === 0) return null;
   return {
     ok: false,
-    error: `The ${listRosters(failedKnown)} faction data could not be loaded, so ${scopePhrase} points can't be checked. Nothing was imported; please try again.`,
+    error: `The ${listRosters(failedKnown.map(formatRosterName))} faction data could not be loaded, so ${scopePhrase} points can't be checked. Nothing was imported; please try again.`,
   };
 };
 
 const collectArmyWarnings = (
   stored: StoredArmy,
   army: Army,
-  failedRosters: readonly string[]
+  failedRosters: readonly RosterRef[]
 ): string[] => {
   // The file's stored choices: placeholders built from the stored army carry them exactly.
   const chosen: Army = hydrateArmyWithRosters(stored, new Map()).army;
   const losses: ChoiceLoss[] = compareArmyChoices(chosen, army, failedRosters);
 
-  const warnings: string[] = [...describeUnavailable(stubsOf(army))];
+  const warnings: string[] = [...describeUnavailable(stubsOf(army), army.edition)];
   const choices: string | null = describeChoiceLosses(losses);
   if (choices !== null) warnings.push(choices);
   return warnings;

@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import type { Army, ModelGroup, Unit, UnitRole } from '../types/army';
+import { describe, it, expect, afterEach } from 'vitest';
+import type { Army, ArmyEdition, ModelGroup, Unit, UnitRole } from '../types/army';
 import { importAllArmies, importArmy } from './armyImport';
 import type { ArmiesImportResult, ArmyImportResult } from './armyImport';
 import {
@@ -17,6 +17,7 @@ import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from './un
 import { calculateUnitPoints, createArmyUnit } from './unitUtils';
 import { getArmyTotalPoints } from './armyLimits';
 import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
+import { fakeEditionLoader, fakeEleventhEdition } from './testEditions';
 
 /** The real faction files, as the app loads them, with no browser. */
 const real = createRealDataLoader();
@@ -57,7 +58,7 @@ const buildRealArmy = async (
   faction: string,
   subFaction?: string
 ): Promise<Army> => {
-  const sheets: Unit[] = (await load(roster)).filter(
+  const sheets: Unit[] = (await load(roster, '10th')).filter(
     (unit: Unit) => unit.id !== 'max-point-tester' && (unit.pointTiers ?? []).length > 0
   );
   const pick = (roles: UnitRole[], count: number): Unit[] =>
@@ -76,6 +77,7 @@ const buildRealArmy = async (
   const army: Army = {
     id: 'original-army-id',
     armyName: `${roster} test army`,
+    edition: '10th',
     faction,
     ...(subFaction === undefined ? {} : { subFaction }),
     detachment: 'Some Detachment',
@@ -217,7 +219,7 @@ describe.runIf(HAS_REAL_DATA)(
 describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every choice', () => {
   const chosenArmy = async (): Promise<Army> => {
     const army = await buildRealArmy('Blood Angels', 'Space Marines', 'Blood Angels');
-    const sheet = (await load('Blood Angels')).find(
+    const sheet = (await load('Blood Angels', '10th')).find(
       (u: Unit) => u.id === 'sternguard-veteran-squad'
     ) as Unit;
     const sternguard = applyTypeItemChange(
@@ -429,7 +431,7 @@ describe('importArmy: refusals never reach the loader', () => {
     ['empty text', '   ', 'Paste an exported army JSON string'],
     [
       'a newer version',
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 6, armyName: 'x' }),
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 7, armyName: 'x' }),
       'made by a newer version of OpenForge',
     ],
     [
@@ -911,6 +913,7 @@ describe('a stored army from importArmy is what storage reads', () => {
     expect({ ...stored, id: '' }).toEqual({
       ...JSON.parse(text),
       id: '',
+      edition: '10th',
       format: undefined,
       schemaVersion: undefined,
     });
@@ -919,7 +922,7 @@ describe('a stored army from importArmy is what storage reads', () => {
 
 describe.runIf(HAS_REAL_DATA)('importArmy: wargear choices (task 6.9b)', () => {
   const sheetOf = async (roster: string, id: string): Promise<Unit> =>
-    (await load(roster)).find((u: Unit) => u.id === id) as Unit;
+    (await load(roster, '10th')).find((u: Unit) => u.id === id) as Unit;
 
   /** A Space Marines army with a Sternguard squad (sergeant combi-weapon, two special weapon veterans) and Battle Sisters. */
   const armyWithPicks = async (): Promise<Army> => {
@@ -943,6 +946,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: wargear choices (task 6.9b)', () => {
     return {
       id: 'army-picks',
       armyName: 'Picks',
+      edition: '10th',
       faction: 'Space Marines',
       detachment: 'Some Detachment',
       points: 2000,
@@ -954,10 +958,10 @@ describe.runIf(HAS_REAL_DATA)('importArmy: wargear choices (task 6.9b)', () => {
     };
   };
 
-  it('exports schemaVersion 5, and export, import, export is identical with the wargear kept', async () => {
+  it('exports schemaVersion 6, and export, import, export is identical with the wargear kept', async () => {
     const army = await armyWithPicks();
     const first = serializeArmy(army);
-    expect(JSON.parse(first).schemaVersion).toBe(5);
+    expect(JSON.parse(first).schemaVersion).toBe(6);
     expect(JSON.parse(first).battleline[0].wargear).toEqual(army.battleline[0].wargear);
     const result = await importArmy(first, load);
     const imported = expectOk(result);
@@ -984,10 +988,10 @@ describe.runIf(HAS_REAL_DATA)('importArmy: wargear choices (task 6.9b)', () => {
     expect(imported.battleline[0].wargear).toBeDefined();
   });
 
-  it('refuses a version 6 file as made by a newer version', async () => {
+  it('refuses a version 7 file as made by a newer version', async () => {
     const text = JSON.stringify({
       ...JSON.parse(serializeArmy(await armyWithPicks())),
-      schemaVersion: 6,
+      schemaVersion: 7,
     });
     const result = await importArmy(text, load);
     expect(result.ok).toBe(false);
@@ -1054,11 +1058,12 @@ describe.runIf(HAS_REAL_DATA)(
   { timeout: 30_000 },
   () => {
     const sheetOf = async (roster: string, id: string): Promise<Unit> =>
-      ((await load(roster)) as Unit[]).find((u) => u.id === id) as Unit;
+      ((await load(roster, '10th')) as Unit[]).find((u) => u.id === id) as Unit;
 
     const armyWith = (faction: string, unit: Unit): Army => ({
       id: 'original-army-id',
       armyName: 'Typed',
+      edition: '10th',
       faction,
       detachment: 'D',
       points: 2000,
@@ -1108,13 +1113,16 @@ describe.runIf(HAS_REAL_DATA)('importArmy: army source field (task 9.01)', () =>
     const army: Army = {
       id: 'orig',
       armyName: 'Sourced',
+      edition: '10th',
       faction: 'Orks',
       detachment: 'War Horde',
       source: '  Player One — Heat 2  ',
       points: 2000,
       characters: [],
       battleline: [
-        createArmyUnit((await load('Orks')).find((u) => u.id === 'beast-snagga-boyz') as Unit),
+        createArmyUnit(
+          (await load('Orks', '10th')).find((u) => u.id === 'beast-snagga-boyz') as Unit
+        ),
       ],
       dedicatedTransports: [],
       otherDatasheets: [],
@@ -1139,7 +1147,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
     const orks = { ...(await buildRealArmy('Orks', 'Orks')), source: 'Player One' };
     const bloodAngels = await buildRealArmy('Blood Angels', 'Space Marines', 'Blood Angels');
 
-    const sternguardSheet = (await load('Space Marines')).find(
+    const sternguardSheet = (await load('Space Marines', '10th')).find(
       (u: Unit) => u.id === 'sternguard-veteran-squad'
     ) as Unit;
     let sternguard = createArmyUnit(sternguardSheet);
@@ -1149,6 +1157,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
     const marinesWithWargear: Army = {
       id: 'sm-wargear',
       armyName: 'Sternguard List',
+      edition: '10th',
       faction: 'Space Marines',
       detachment: 'Gladius Task Force',
       source: 'Heat 2',
@@ -1184,7 +1193,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
 
   it('refuses when any hydrated army exceeds the 4,000-point ceiling on current prices', async () => {
     const orks = await buildRealArmy('Orks', 'Orks');
-    const heavySheet = (await load('Orks')).find(
+    const heavySheet = (await load('Orks', '10th')).find(
       (u: Unit) => (u.pointTiers ?? []).length > 0
     ) as Unit;
     const tooManyUnits = Array.from({ length: 60 }, (_, i) => ({
@@ -1210,7 +1219,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
     const necrons = await buildRealArmy('Necrons', 'Necrons');
     const flakyLoad: RosterLoad = async (roster: string): Promise<Unit[]> => {
       if (roster === 'Necrons') throw new Error('network down');
-      return load(roster);
+      return load(roster, '10th');
     };
     const result = await importAllArmies(serializeAllArmies([orks, necrons]), flakyLoad);
     expect(result.ok).toBe(false);
@@ -1231,7 +1240,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
       name: 'Retired Boss',
       selectedOptions: ['old-opt'],
     };
-    const validOrkSheet = (await load('Orks')).find(
+    const validOrkSheet = (await load('Orks', '10th')).find(
       (u: Unit) => u.id === 'beast-snagga-boyz'
     ) as Unit;
     const choiceLossUnit = {
@@ -1297,7 +1306,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
 
   it('omits empty quotes from Army #N prefix when armyName is blank or whitespace', async () => {
     const orks = await buildRealArmy('Orks', 'Orks');
-    const heavySheet = (await load('Orks')).find(
+    const heavySheet = (await load('Orks', '10th')).find(
       (u: Unit) => (u.pointTiers ?? []).length > 0
     ) as Unit;
     const tooManyUnits = Array.from({ length: 60 }, (_, i) => ({
@@ -1402,7 +1411,9 @@ describe('importArmy: a unit with no roster is from the army’s own (task 15.10
     'exports a chapter army with an allied unit, imports it and exports the same text',
     async () => {
       const army = await buildRealArmy('Blood Angels', 'Space Marines', 'Blood Angels');
-      const ally = (await load('Orks')).find((u: Unit) => u.id === 'beast-snagga-boyz') as Unit;
+      const ally = (await load('Orks', '10th')).find(
+        (u: Unit) => u.id === 'beast-snagga-boyz'
+      ) as Unit;
       const first = serializeArmy({ ...army, alliedUnits: [createArmyUnit(ally)] });
       const file = JSON.parse(first) as StoredArmyFile;
       expect(file.characters.map((u) => u.roster)).toEqual([undefined, undefined]);
@@ -1420,5 +1431,99 @@ describe('importArmy: a unit with no roster is from the army’s own (task 15.10
     expect(asked).toEqual([]);
     expect(army.battleline[0]).toMatchObject({ missingDatasheet: true, roster: '__proto__' });
     expect(warning).toContain('a faction OpenForge doesn\'t know ("__proto__")');
+  });
+});
+
+describe('importing by edition (task 11.02)', () => {
+  let restore: () => void = () => {};
+  afterEach(() => {
+    restore();
+    restore = () => {};
+  });
+
+  const editionArmy = (id: string, edition: ArmyEdition, subFaction?: string): Army => ({
+    id,
+    armyName: id,
+    edition,
+    faction: 'Space Marines',
+    ...(subFaction === undefined ? {} : { subFaction }),
+    detachment: 'Some Detachment',
+    points: 2000,
+    characters: [],
+    battleline: [
+      {
+        ...createArmyUnit({
+          id: subFaction === undefined ? 'intercessor-squad' : 'death-company',
+          name: 'Stored name',
+          faction: subFaction ?? 'Space Marines',
+          role: 'TROOPS',
+          basePoints: 0,
+          stats: {
+            movement: 6,
+            toughness: 4,
+            save: '3+',
+            wounds: 2,
+            leadership: '6+',
+            objectiveControl: 2,
+          },
+          options: [],
+          weapons: [],
+          abilities: [],
+        }),
+        name: subFaction === undefined ? 'Name of intercessor-squad' : 'Name of death-company',
+      },
+    ],
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+  });
+
+  const UNAVAILABLE = "This army is for 11th Edition, which OpenForge doesn't support yet.";
+
+  it('refuses an unavailable edition before any roster is loaded', async () => {
+    const asked: string[] = [];
+    const single = await importArmy(
+      serializeArmy(editionArmy('a', '11th')),
+      recordingLoader([], asked)
+    );
+    expect(single).toEqual({ ok: false, error: UNAVAILABLE });
+    const all = await importAllArmies(
+      serializeAllArmies([editionArmy('a', '10th'), editionArmy('b', '11th')]),
+      recordingLoader([], asked)
+    );
+    expect(all).toEqual({ ok: false, error: 'Army #2 ("b"): ' + UNAVAILABLE });
+    expect(asked).toEqual([]);
+  });
+
+  const mixed = (): Army[] => [
+    editionArmy('ten', '10th'),
+    editionArmy('eleven', '11th'),
+    editionArmy('ten-chapter', '10th', 'Blood Angels'),
+    editionArmy('eleven-chapter', '11th', 'Blood Angels'),
+  ];
+
+  it('round-trips a mixed all-armies file, each army priced by its own edition', async () => {
+    restore = fakeEleventhEdition({ selectable: true });
+    const text = serializeAllArmies(mixed());
+    const result = await importAllArmies(text, fakeEditionLoader().loadRoster);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.warning).toBeUndefined();
+    expect(result.armies.map((a) => a.edition)).toEqual(['10th', '11th', '10th', '11th']);
+    expect(result.armies.map(getArmyTotalPoints)).toEqual([80, 111, 120, 222]);
+    const ids = (json: string): string => json.replace(/"id": "[^"]*"/g, '"id": ""');
+    expect(ids(serializeAllArmies(result.armies))).toBe(ids(text));
+  });
+
+  it('names the edition of a roster that failed to load, and imports nothing', async () => {
+    restore = fakeEleventhEdition({ selectable: true });
+    const loader = fakeEditionLoader((_slug, edition) => edition === '11th');
+    const single = await importArmy(serializeArmy(editionArmy('a', '11th')), loader.loadRoster);
+    expect(single).toEqual({
+      ok: false,
+      error:
+        "The Space Marines (11th Edition) faction data could not be loaded, so this army's points can't be checked. Nothing was imported; please try again.",
+    });
+    const tenth = await importArmy(serializeArmy(editionArmy('a', '10th')), loader.loadRoster);
+    expect(expectOk(tenth).battleline[0].totalPoints).toBe(80);
   });
 });
