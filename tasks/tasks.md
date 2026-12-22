@@ -131,6 +131,17 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
   - The gaps report should say when a unit is a Legends unit: all 7 units without a 40kdc entry in the first two factions are.
   - Of 284 Legends units, 1 is in three sources, 46 in two, 206 in one and 31 in none, so the two-of-three rule can't cover most. Ask the owner; the recommendation is to use the single source and mark the unit as not cross-checked.
 - [ ] **11.59 Final audit**
+- [/] **11.20 11th datasheet schema extensions, `InSv`/weapons UI & paid wargear pricing** *(from `10.20`; High tier — points maths & wargear engine)*
+  - Adds additive 11th datasheet fields (`InSv`, bracketed weapon abilities, `CopyPointBracket`, paid wargear, `LEADER`/`SUPPORT` metadata) and wires MFM `- per <Item> <N> pts` wargear costs into the `8.00` engine.
+  - Subtasks: `11.21`–`11.22`. Design: `tasks/designs/10.20-11th-datasheets-wargear.md`.
+- [/] **11.21 11th datasheet schema extensions, `InSv` 7th stat & weapon ability UI** *(Standard tier; review + screenshot check)*
+  - **Re-scoped 2026-12-22 (orchestrator):** saved armies and exports hold references, not stats or weapons, so `armyIO.ts` has nothing to clean; the 11th values come from the private data repo's `11th/FORMAT.md`, where a value can be text (`20+"`, `D6+1`, `-`) or unknown (`null`). Turning those files into units is 11.60.
+  - Add the optional 11th fields to `src/types/army.ts` (`invulnerableSave` and its condition, text and unknown characteristics, `Weapon.type` optional, `profileGroup`, `WargearOption.points`, `Unit.wargearPoints`, `CopyPointBracket` / `Unit.copyPointTiers`, `leaderTargets`, `supportTargets`, `isLegends`); a tested helper that formats characteristics; a 7th `InSv` column in `StatGrid.tsx` only when a statline of the unit has one; weapon ability tags and roll to hit in `UnitStatsCard.tsx` / `AvailableUnitRow.tsx` for 11th units.
+  - Acceptance criteria: 10th units render identically; 11th fixtures show `InSv`, its condition, unknown values and weapon tags cleanly at 390px, light and dark; the helper's tests cover text, unknown and missing values.
+  - Running since 2026-12-22, 09:40: branch `task-11.21-datasheet-fields`, worktree `openforge-wt3`.
+- [ ] **11.22 Paid wargear pricing engine & wargear screen badges** *(High tier — points maths; review + QA)*
+  - Add `calculateUnitWargearPoints` to `src/utils/unitUtils.ts` (`calculateUnitPoints`), reprice on wargear edits in `unitTypeWargear.ts` / `unitWargear.ts`, expose `points` on `TypeItemView` (`typeWargear.ts`) and `WargearOptionView` (`wargearSelection.ts`), show `+N pts` chips in `WargearItemRow.tsx` / `WargearGroupBlock.tsx`, and verify 4,000-pt ceiling refusal on paid wargear clicks.
+  - Acceptance criteria: 10th units stay 0-pt wargear unchanged; paid option and `move`-provider swaps add/refund points accurately and refuse growth past 4,000 pts; tests in `unitUtils.test.ts`, `unitWargear.test.ts`, and `typeWargear.test.ts`.
 - [/] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
   - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
   - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.

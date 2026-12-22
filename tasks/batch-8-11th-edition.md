@@ -27,15 +27,7 @@
 
 - **11.00–11.03** (edition support): done 2026-12-21, in `TASKS_ARCHIVE.md`.
 - **11.10–11.12** (Reference tab and Battle Mode): in progress, in `tasks.md`.
-- [ ] **11.20 11th datasheet schema extensions, `InSv`/weapons UI & paid wargear pricing** *(from `10.20`; High tier — points maths & wargear engine)*
-  - Adds additive 11th datasheet fields (`InSv`, bracketed weapon abilities, `CopyPointBracket`, paid wargear, `LEADER`/`SUPPORT` metadata) and wires MFM `- per <Item> <N> pts` wargear costs into the `8.00` engine.
-  - Subtasks: `11.21`–`11.22`. Design: `tasks/designs/10.20-11th-datasheets-wargear.md`.
-- [ ] **11.21 11th datasheet schema extensions, `InSv` 7th stat & weapon ability UI** *(Standard tier; review + screenshot check)*
-  - Extend `src/types/army.ts` & `src/utils/armyIO.ts` with optional `UnitStats.invulnerableSave`, optional `Weapon.type` + `profileGroup`/`targetKeywords`, `WargearOption.points`, `Unit.wargearPoints`, `CopyPointBracket` / `Unit.copyPointTiers`, and `keywords`/`leaderTargets`/`supportTargets`/`isEpicHero`/`isSupport`; render 7th `InSv` column in `StatGrid.tsx` when present (preserving 6-col 10th layout) and weapon ability tags in `UnitStatsCard.tsx` / `AvailableUnitRow.tsx`.
-  - Acceptance criteria: 10th units render identically; 11th fixtures show `InSv` and weapon tags cleanly at 390px; `armyIO.test.ts` covers round-trip and hostile input for all new fields.
-- [ ] **11.22 Paid wargear pricing engine & wargear screen badges** *(High tier — points maths; review + QA)*
-  - Add `calculateUnitWargearPoints` to `src/utils/unitUtils.ts` (`calculateUnitPoints`), reprice on wargear edits in `unitTypeWargear.ts` / `unitWargear.ts`, expose `points` on `TypeItemView` (`typeWargear.ts`) and `WargearOptionView` (`wargearSelection.ts`), show `+N pts` chips in `WargearItemRow.tsx` / `WargearGroupBlock.tsx`, and verify 4,000-pt ceiling refusal on paid wargear clicks.
-  - Acceptance criteria: 10th units stay 0-pt wargear unchanged; paid option and `move`-provider swaps add/refund points accurately and refuse growth past 4,000 pts; tests in `unitUtils.test.ts`, `unitWargear.test.ts`, and `typeWargear.test.ts`.
+- **11.20–11.22** (datasheet fields, paid wargear): in progress, in `tasks.md`.
 - [ ] **11.30 Army-context scaling duplicate-unit pricing & ceiling checks** *(from `10.10` & `10.20`; High tier — points maths & hydration; review + QA)*
   - Add pure `src/utils/armyPricing.ts` (`repriceArmyUnits`, `getNextCopyBracket`, `getArmyPickerPrice`) supporting all 3 MFM copy-bracket patterns (`1st/2nd+`, `1st-2nd/3rd+`, `1st-3rd/4th+`) in roster order plus paid wargear and enhancement costs; wire into `EditionDefinition.calculateArmyPoints`, `ArmyDetailTab` add/duplicate/delete/edit before `keepWithinCeiling`, `hydrateArmyWithRosters` before `importArmy` ceiling checks, `AvailableUnitRow` ("next copy" price), and `ArmyUnitRow` (`Copy #N` badge).
   - Acceptance criteria: adding/duplicating/deleting copies reprices remaining copies live and checks true army delta against 4,000 pts; 10th armies keep existing prices bit-for-bit; tests in `armyPricing.test.ts`, `armyImport.test.ts`, and `storedArmies.test.ts`. Design: `tasks/designs/10.10-11th-army-construction.md`, `10.20-11th-datasheets-wargear.md`.
