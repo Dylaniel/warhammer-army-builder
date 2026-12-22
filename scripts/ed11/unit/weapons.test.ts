@@ -106,12 +106,79 @@ describe('buildWeapons pairing by ability tags', () => {
     ]);
   });
 
+  it('counts the tags two rows share before the tags only one has', () => {
+    const { out } = build(
+      [tagged({}, 'glow'), tagged({}, 'glow', 'hum', 'kite', 'moth')],
+      [tagged({}, 'glow', 'hum')]
+    );
+    expect(out.map((w) => w.strength)).toEqual([null, 4]);
+  });
+
   it('never puts shared tags above a shared characteristic', () => {
     const { out } = build(
       [tagged({ strength: '3' }, 'glow', 'hum'), tagged({ strength: '8' })],
       [tagged({ strength: '8' }, 'glow', 'hum')]
     );
     expect(out.map((w) => w.strength)).toEqual([null, 8]);
+  });
+});
+
+describe('buildWeapons ability tags', () => {
+  const glow = (value = '') => row('Tin Lamp', {}, { tags: [{ key: 'glow', value }] });
+  const three = (a: SheetWeapon, b: SheetWeapon, c: SheetWeapon) => {
+    const findings = new Findings();
+    const sheets = [sheet('gdc', [a]), sheet('wahapedia', [b]), sheet('kdc', [c])];
+    return { out: buildWeapons(sheets, findings)[0], findings: findings.list };
+  };
+
+  it('writes an agreed tag with its rating, and lists nothing unresolved', () => {
+    const [out] = build([glow('2')], [glow('2')]).out;
+    expect(out.abilities).toEqual(['Glow 2']);
+    expect('unresolvedAbilities' in out).toBe(false);
+  });
+
+  it('leaves a tag two ratings dispute unresolved', () => {
+    const [out] = build([glow('1')], [glow('2')]).out;
+    expect(out.abilities).toEqual([]);
+    expect(out.unresolvedAbilities).toEqual(['Glow 1']);
+  });
+
+  it('says "present" or "absent" for an unrated tag', () => {
+    const { out, findings } = build([glow()], [row('Tin Lamp')]);
+    expect(out[0].unresolvedAbilities).toEqual(['Glow']);
+    expect(findings[0].values).toEqual({ gdc: 'present', wahapedia: 'absent' });
+  });
+
+  it('drops a tag the other two sources lack', () => {
+    const { out } = three(glow(), row('Tin Lamp'), row('Tin Lamp'));
+    expect(out.abilities).toEqual([]);
+    expect('unresolvedAbilities' in out).toBe(false);
+  });
+
+  it('votes no tags for a profile only one source has', () => {
+    const { out, findings } = build([glow('2')], []);
+    expect(out[0].unresolvedAbilities).toEqual(['Glow 2']);
+    expect(findings.map((f) => f.kind)).toEqual(['weapon-missing', 'weapon-single-source']);
+  });
+});
+
+describe('buildWeapons record', () => {
+  it('writes weaponSkill for melee, and no profile group for a plain name', () => {
+    const hook = row('Hook', { range: 'Melee' }, { kind: 'melee' });
+    const [weapon] = build([hook], [hook]).out;
+    expect(weapon.weaponSkill).toBe(3);
+    expect('ballisticSkill' in weapon).toBe(false);
+    expect('profileGroup' in weapon).toBe(false);
+  });
+
+  it('shows a lone profile with "?" for what it does not give', () => {
+    const { findings } = build(
+      [row('Tin Lamp', { damage: undefined }, { tags: [{ key: 'glow', value: '' }] })],
+      []
+    );
+    expect(findings[1].values).toEqual({
+      gdc: 'range 9, attacks 2, skill 3, strength 4, armourPenetration -1, damage ?, [Glow]',
+    });
   });
 });
 

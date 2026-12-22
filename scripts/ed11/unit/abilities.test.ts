@@ -55,7 +55,42 @@ describe('buildAbilities', () => {
       'disagreement:ability-presence:abilities[glow]',
       'disagreement:ability-presence:abilities[hum]',
     ]);
+    expect(findings[0].values).toEqual({ gdc: 'Glow', wahapedia: '(no row)' });
     expect(findings[1].values).toEqual({ gdc: '(no row)', wahapedia: 'Hum' });
+  });
+
+  it('prefers the exact name over one that differs in its bracketed remark', () => {
+    const { out } = build(
+      [ability('Hum (Aura)')],
+      [ability('Hum (Psychic)', { text: 'Other.' }), ability('Hum (Aura)')]
+    );
+    expect(out.map((a) => a.name)).toEqual(['Hum (Aura)', 'Hum (Psychic)']);
+  });
+
+  it('reads Wahapedia alone without reporting every ability as one-sided', () => {
+    const findings = new Findings();
+    const out = buildAbilities([sheet('wahapedia', [ability('Glow')])], null, findings);
+    expect(out.map((a) => [a.name, a.textSource])).toEqual([['Glow', 'wahapedia']]);
+    expect(findings.list).toEqual([]);
+  });
+
+  it('reads game-datacards alone without reporting every ability as one-sided', () => {
+    const findings = new Findings();
+    buildAbilities([sheet('gdc', [ability('Glow')])], null, findings);
+    expect(findings.list).toEqual([]);
+  });
+
+  it('writes null and a gap for a one-sided ability with no text', () => {
+    const { out, findings } = build([ability('Glow', { text: null })], []);
+    expect(out[0].text).toBeNull();
+    expect(kinds(findings)).toContain('gap:ability-text:abilities[glow].text');
+  });
+
+  it('reports a one-sided ability of another type that reads like a Support list', () => {
+    const like = ability('Glow', { text: 'This model can be attached to a lamp.' });
+    expect(kinds(build([like], []).findings)).toEqual([
+      'disagreement:ability-presence:abilities[glow]',
+    ]);
   });
 
   it('numbers a second and third ability of the same name in list order', () => {
@@ -79,6 +114,8 @@ describe('buildAbilities', () => {
     const same = build([ability('Glow', { value: '6"' })], [ability('Glow', { value: '6' })]);
     expect(same.out[0].value).toBe('6"');
     expect(same.findings).toEqual([]);
+    const reversed = build([ability('Glow', { value: '6' })], [ability('Glow', { value: '6"' })]);
+    expect(reversed.findings).toEqual([]);
     const second = build([ability('Glow')], [ability('Glow', { value: 'D3' })]);
     expect(second.out[0].value).toBe('D3');
     expect('value' in build([ability('Glow')], [ability('Glow')]).out[0]).toBe(false);
@@ -149,6 +186,22 @@ describe('buildAbilities', () => {
       itemIds: ['tin-lamp'],
     });
     expect(build([ability('Hum')], [ability('Hum')], kdc).out[0].requiresWargear).toBeUndefined();
+  });
+});
+
+describe('buildAbilities wargear', () => {
+  it('passes over a same-named 40kdc ability that names no wargear', () => {
+    const definition = { name: 'Glow' };
+    const kdc = kdcUnit({
+      abilities: [
+        { id: 'a1', value: null, wargear: null, definition },
+        { id: 'a2', value: null, wargear: 'tin-lamp', definition },
+      ],
+    });
+    expect(build([ability('Glow')], [ability('Glow')], kdc).out[0].requiresWargear).toEqual({
+      name: 'Tin lamp',
+      itemIds: ['tin-lamp'],
+    });
   });
 });
 
