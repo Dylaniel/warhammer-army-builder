@@ -19,10 +19,10 @@
  *    The one place `catalogueLink` is read is the chapter overlay step (task 6.12):
  *    chapter catalogues that import the base Space Marines roster get an entry in
  *    `src/data/chapterOverlays.json` listing base units hidden for that chapter.
- *  - `modifier` elements are only interpreted for point costs, and only the simple
- *    `set` / `increment` / `decrement` forms driven by an `atLeast` / `greaterThan`
- *    `selections` condition. Conditional-on-anything-else and `repeats`-driven cost
- *    modifiers are counted and reported as UNSUPPORTED rather than guessed at.
+ *  - Point cost `modifier` elements are read when their conditions count the unit's own
+ *    models. Conditions on anything else, and `repeats`-driven costs, are counted and
+ *    reported as UNSUPPORTED rather than guessed at. (Wargear limit modifiers:
+ *    `bsdata/limits.ts`.)
  *  - Nothing is invented. Ability text is copied verbatim. Where a schema field has
  *    no source (e.g. the 9th-edition-era `Weapon.type`), the fallback used is stated
  *    in the report.
@@ -57,6 +57,7 @@ import {
   characteristics,
   collectSquadLayout,
   buildPointTiers,
+  costModelOf,
   modelGroupBounds,
   ptsCostOf,
   readCostModifiers,
@@ -510,12 +511,10 @@ const buildUnit = (
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
-  const costModifiers = readCostModifiers(
-    datasheet,
-    index.ptsTypeId,
-    diagnostics,
-    squadLayout.branchUpgradeMins
-  );
+  const costModifiers = readCostModifiers(index, datasheet, diagnostics, {
+    models: bareGroups.map((b) => costModelOf(b.entry, b.id)),
+    branchUpgradeMins: squadLayout.branchUpgradeMins,
+  });
 
   const squadTree = bindSquadTree(
     squadLayout.draftTree,
@@ -525,7 +524,7 @@ const buildUnit = (
 
   const groupCosts: Record<string, number> = {};
   for (let i = 0; i < bareGroups.length; i += 1) groupCosts[bareGroups[i].id] = bareGroups[i].entry.ownCost;
-  const { pointTiers, usePerModelCost } = buildPointTiers({
+  const { pointTiers, usePerModelCost, unsupported } = buildPointTiers({
     groups: orderedGroups,
     boundInputs: bareGroups.map((b) => ({
       id: b.id,
@@ -543,6 +542,7 @@ const buildUnit = (
     extraTotals: squadLayout.branchCandidateTotals,
   });
   if (usePerModelCost) diagnostics.perModelCostedUnits.push(faction + ' / ' + name);
+  diagnostics.unsupportedCostModifiers += unsupported;
 
   // --- model types (task 8.02) ----------------------------------------
   // Which loadout groups are one model type on the printed datasheet; needs the tiers (rule R2).

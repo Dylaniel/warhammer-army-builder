@@ -17,6 +17,8 @@ import {
   toNumber,
 } from './common';
 import type { Bounds, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { conditionOf, rawModifiersOf } from './limits';
+import type { CondTree } from './limits';
 import { stemOf } from './modelTypes';
 
 export const UNIT_PROFILE = 'Unit';
@@ -1644,12 +1646,6 @@ export const isValidSquadTotal = (total: number, tree: SquadTree): boolean => {
 /* Point tiers & squad bounds                                          */
 /* ------------------------------------------------------------------ */
 
-export interface CostModifier {
-  kind: 'set' | 'increment' | 'decrement';
-  value: number;
-  threshold: number;
-}
-
 export const gatherModifiers = (node: XmlNode): XmlNode[] => {
   let out = listOf(node, 'modifiers', 'modifier');
   const groups = listOf(node, 'modifierGroups', 'modifierGroup');
@@ -1659,91 +1655,221 @@ export const gatherModifiers = (node: XmlNode): XmlNode[] => {
   return out;
 };
 
+export type CostOp = 'atLeast' | 'atMost' | 'greaterThan' | 'lessThan' | 'equalTo';
+
 /**
- * Reads the datasheet's point cost modifiers. Only the simple shape
- * `<modifier type="set|increment|decrement" field="<ptsTypeId>">` gated by a single
- * `atLeast` / `greaterThan` `selections` condition is understood. When `branchUpgradeMins`
- * is provided, a single `atLeast 1` / `greaterThan 0` condition checking a `[1..1]`
- * composition branch upgrade id translates its threshold to `branchMin_k`.
- * Everything else (repeat-driven per-model costs, multi-condition groups) is counted as unsupported.
+ * A test on the unit's model counts. A leaf counts every model, or only those of `groupIds`;
+ * `always` is a test whose answer is the same for every unit of this datasheet.
+ */
+export type CostCondition =
+  | { op: CostOp; value: number; groupIds?: string[] }
+  | { all: CostCondition[] }
+  | { any: CostCondition[] }
+  | { always: boolean };
+
+export interface CostModifier {
+  kind: 'set' | 'increment' | 'decrement';
+  value: number;
+  when: CostCondition;
+}
+
+/** What a cost condition may name in one unit. */
+export interface CostUnit {
+  /** Every model group, with the BSData ids its model entry goes by and the groups around it. */
+  models: ReadonlyArray<{ groupId: string; ids: ReadonlyArray<string>; wrapperPath: ReadonlyArray<string> }>;
+  /** `[1..1]` composition branch upgrades, with the fewest models each brings. */
+  branchUpgradeMins?: ReadonlyMap<string, number>;
+}
+
+/** What a cost condition needs to know about one model group. */
+export const costModelOf = (entry: RawModelEntry, groupId: string): CostUnit['models'][number] => ({
+  groupId,
+  ids: [entry.node, entry.linkNode].flatMap((node) =>
+    node === undefined ? [] : [attr(node, 'id'), attr(node, 'targetId')].filter((id): id is string => id !== undefined)
+  ),
+  wrapperPath: entry.wrapperPath,
+});
+
+const COST_OPS: Record<string, CostOp> = {
+  atLeast: 'atLeast',
+  atMost: 'atMost',
+  greaterThan: 'greaterThan',
+  lessThan: 'lessThan',
+  equalTo: 'equalTo',
+};
+
+const compare = (count: number, op: CostOp, value: number): boolean => {
+  if (op === 'atLeast') return count >= value;
+  if (op === 'atMost') return count <= value;
+  if (op === 'greaterThan') return count > value;
+  if (op === 'lessThan') return count < value;
+  return count === value;
+};
+
+interface SourceIds {
+  /** Catalogue root entryLink ids, by the entry they target: a condition may name the unit by one. */
+  unitLinks: Map<string, Set<string>>;
+  categories: Set<string>;
+}
+
+const sourceIdsCache = new WeakMap<SourceIndex, SourceIds>();
+
+const sourceIdsOf = (index: SourceIndex): SourceIds => {
+  const cached = sourceIdsCache.get(index);
+  if (cached !== undefined) return cached;
+  const out: SourceIds = { unitLinks: new Map(), categories: new Set() };
+  index.catalogues.forEach((catalogue) => {
+    listOf(catalogue.root, 'categoryEntries', 'categoryEntry').forEach((category) => {
+      const id = attr(category, 'id');
+      if (id !== undefined) out.categories.add(id);
+    });
+    listOf(catalogue.root, 'entryLinks', 'entryLink').forEach((link) => {
+      const id = attr(link, 'id');
+      const targetId = attr(link, 'targetId');
+      if (id === undefined || targetId === undefined) return;
+      const ids = out.unitLinks.get(targetId) ?? new Set<string>();
+      ids.add(id);
+      out.unitLinks.set(targetId, ids);
+    });
+  });
+  sourceIdsCache.set(index, out);
+  return out;
+};
+
+/** True when the datasheet, or anything selectable inside it, carries the category. */
+const carriesCategory = (index: SourceIndex, datasheet: XmlNode, categoryId: string): boolean => {
+  const seen = new Set<XmlNode>();
+  const visit = (node: XmlNode): boolean => {
+    if (seen.has(node)) return false;
+    seen.add(node);
+    if (listOf(node, 'categoryLinks', 'categoryLink').some((c) => attr(c, 'targetId') === categoryId)) return true;
+    const links = listOf(node, 'entryLinks', 'entryLink');
+    const targets = links.map((link) => resolve(index, attr(link, 'targetId'))).filter((t): t is XmlNode => t !== undefined);
+    return links
+      .concat(targets, listOf(node, 'selectionEntries', 'selectionEntry'), listOf(node, 'selectionEntryGroups', 'selectionEntryGroup'))
+      .some(visit);
+  };
+  return visit(datasheet);
+};
+
+/** One `<condition>`, or undefined when it asks about anything but this unit's model counts. */
+const costLeaf = (index: SourceIndex, datasheet: XmlNode, unit: CostUnit, condition: XmlNode): CostCondition | undefined => {
+  const op = COST_OPS[attr(condition, 'type') ?? ''];
+  const value = toNumber(attr(condition, 'value'));
+  const childId = attr(condition, 'childId');
+  const scope = attr(condition, 'scope');
+  if (op === undefined || value === undefined || childId === undefined || scope === undefined) return undefined;
+  if (attr(condition, 'field') !== 'selections' || attr(condition, 'percentValue') === 'true') return undefined;
+  // `self` is the datasheet: its modifiers are the only ones read.
+  const datasheetId = attr(datasheet, 'id');
+  const ids = sourceIdsOf(index);
+  const isUnit =
+    scope === 'unit' ||
+    scope === 'self' ||
+    scope === 'root-entry' ||
+    scope === datasheetId ||
+    (datasheetId !== undefined && ids.unitLinks.get(datasheetId)?.has(scope) === true);
+  if (!isUnit) return undefined;
+  if (childId === 'model') return { op, value };
+
+  // A [1..1] composition branch being picked means the unit has that branch's models.
+  const branchMin = unit.branchUpgradeMins?.get(childId);
+  if (branchMin !== undefined && ((op === 'atLeast' && value === 1) || (op === 'greaterThan' && value === 0))) {
+    return { op: 'atLeast', value: branchMin };
+  }
+  // Some of the models: a model entry, or a group of model entries.
+  const counted = unit.models.filter((m) => m.ids.indexOf(childId) !== -1 || m.wrapperPath.indexOf(childId) !== -1);
+  if (counted.length > 0) {
+    return counted.length >= unit.models.length
+      ? { op, value }
+      : { op, value, groupIds: counted.map((m) => m.groupId) };
+  }
+  // A category nothing in this datasheet carries (another unit's, joined at the table): always 0.
+  if (ids.categories.has(childId) && !carriesCategory(index, datasheet, childId)) {
+    return { always: compare(0, op, value) };
+  }
+  // A wargear pick, an enhancement or anything else is not a unit size.
+  return undefined;
+};
+
+/** A condition tree with every leaf read, constants folded away; undefined if any leaf can't be read. */
+const costCondition = (
+  index: SourceIndex,
+  datasheet: XmlNode,
+  unit: CostUnit,
+  tree: CondTree
+): CostCondition | undefined => {
+  if ('test' in tree) return costLeaf(index, datasheet, unit, tree.test);
+  const isAll = 'all' in tree;
+  const children = 'all' in tree ? tree.all : tree.any;
+  const kept: CostCondition[] = [];
+  let decided = false;
+  for (let i = 0; i < children.length; i += 1) {
+    const child = costCondition(index, datasheet, unit, children[i]);
+    if (child === undefined) return undefined;
+    if (!('always' in child)) kept.push(child);
+    else if (child.always !== isAll) decided = true;
+  }
+  if (decided) return { always: !isAll };
+  if (kept.length === 0) return { always: isAll };
+  if (kept.length === 1) return kept[0];
+  return isAll ? { all: kept } : { any: kept };
+};
+
+/**
+ * Reads the datasheet's point cost modifiers: `set`, `increment` and `decrement` whose
+ * conditions (its own and those of its modifierGroups, with and/or nesting) count this unit's
+ * models. Everything else is counted as unsupported, never guessed: army state (force, roster,
+ * catalogue, `instanceOf`), counts of wargear, repeat-driven costs, no condition at all.
  */
 export const readCostModifiers = (
+  index: SourceIndex,
   datasheet: XmlNode,
-  ptsTypeId: string,
   diagnostics: RunDiagnostics,
-  branchUpgradeMins?: ReadonlyMap<string, number>
+  unit: CostUnit
 ): CostModifier[] => {
   const out: CostModifier[] = [];
-  const modifiers = gatherModifiers(datasheet);
+  const modifiers = rawModifiersOf(datasheet);
 
   for (let i = 0; i < modifiers.length; i += 1) {
-    const modifier = modifiers[i];
-    if (attr(modifier, 'field') !== ptsTypeId) continue;
-    const kindRaw = attr(modifier, 'type');
-    if (kindRaw !== 'set' && kindRaw !== 'increment' && kindRaw !== 'decrement') {
+    const { node, type, field, groups } = modifiers[i];
+    if (field !== index.ptsTypeId) continue;
+    const value = toNumber(attr(node, 'value'));
+    const tree = conditionOf(modifiers[i]);
+    // Repeat-driven costs are per-N-models pricing. TABLETOP_RULES.md forbids
+    // synthesising per-model pricing, so these are reported, not guessed.
+    const repeated = [node, ...groups].some((holder) => isNode(holder.repeats));
+    const when = tree === undefined || repeated ? undefined : costCondition(index, datasheet, unit, tree);
+    if ((type !== 'set' && type !== 'increment' && type !== 'decrement') || value === undefined || when === undefined) {
       diagnostics.unsupportedCostModifiers += 1;
       continue;
     }
-    const value = toNumber(attr(modifier, 'value'));
-    if (value === undefined) {
-      diagnostics.unsupportedCostModifiers += 1;
-      continue;
-    }
-    if (isNode(modifier.repeats)) {
-      // Repeat-driven costs are per-N-models pricing. TABLETOP_RULES.md forbids
-      // synthesising per-model pricing, so these are reported, not guessed.
-      diagnostics.unsupportedCostModifiers += 1;
-      continue;
-    }
-    const conditions = listOf(modifier, 'conditions', 'condition');
-    if (conditions.length !== 1) {
-      diagnostics.unsupportedCostModifiers += 1;
-      continue;
-    }
-    const condition = conditions[0];
-    if (attr(condition, 'field') !== 'selections') {
-      diagnostics.unsupportedCostModifiers += 1;
-      continue;
-    }
-    const conditionValue = toNumber(attr(condition, 'value'));
-    if (conditionValue === undefined) {
-      diagnostics.unsupportedCostModifiers += 1;
-      continue;
-    }
-    const conditionType = attr(condition, 'type');
-    let threshold: number;
-    if (conditionType === 'atLeast') threshold = conditionValue;
-    else if (conditionType === 'greaterThan') threshold = conditionValue + 1;
-    else {
-      diagnostics.unsupportedCostModifiers += 1;
-      continue;
-    }
-    const childId = attr(condition, 'childId');
-    if (
-      branchUpgradeMins !== undefined &&
-      childId !== undefined &&
-      branchUpgradeMins.has(childId) &&
-      threshold === 1
-    ) {
-      threshold = branchUpgradeMins.get(childId) as number;
-    }
-    out.push({ kind: kindRaw, value, threshold });
+    out.push({ kind: type, value, when });
   }
   return out;
 };
 
-export const costAtTotal = (base: number, modifiers: CostModifier[], total: number): number => {
-  let cost = base;
-  const applicable = modifiers.filter((m) => total >= m.threshold);
-  // `set` wins over increments; apply the highest-threshold `set` first.
-  const sets = applicable.filter((m) => m.kind === 'set').sort((a, b) => a.threshold - b.threshold);
-  if (sets.length > 0) cost = sets[sets.length - 1].value;
-  for (let i = 0; i < applicable.length; i += 1) {
-    if (applicable[i].kind === 'increment') cost += applicable[i].value;
-    if (applicable[i].kind === 'decrement') cost -= applicable[i].value;
-  }
-  return cost;
+const holds = (when: CostCondition, total: number, composition: Record<string, number>): boolean => {
+  if ('always' in when) return when.always;
+  if ('all' in when) return when.all.every((w) => holds(w, total, composition));
+  if ('any' in when) return when.any.some((w) => holds(w, total, composition));
+  const count =
+    when.groupIds === undefined ? total : when.groupIds.reduce((sum, id) => sum + (composition[id] ?? 0), 0);
+  return compare(count, when.op, when.value);
 };
+
+/** The unit's cost: the modifiers that hold, applied in source order (a later `set` wins). */
+export const costAtTotal = (
+  base: number,
+  modifiers: CostModifier[],
+  total: number,
+  composition: Record<string, number> = {}
+): number =>
+  modifiers.reduce((cost, m) => {
+    if (!holds(m.when, total, composition)) return cost;
+    if (m.kind === 'set') return m.value;
+    return m.kind === 'increment' ? cost + m.value : cost - m.value;
+  }, base);
 
 const resolvedNodeContainsDefault = (node: ResolvedNode, defaultId: string): boolean => {
   if (node.sourceIds.indexOf(defaultId) !== -1) return true;
@@ -2003,9 +2129,81 @@ export interface PointTierInput {
   extraTotals: ReadonlyArray<number>;
 }
 
-/** A unit's point tiers, and whether it was priced from its models' own costs. */
-export const buildPointTiers = (input: PointTierInput): { pointTiers: UnitPointTier[]; usePerModelCost: boolean } => {
-  const { groups, boundInputs, tree, basePoints, costModifiers, groupCosts, extraTotals } = input;
+export interface PointTiers {
+  pointTiers: UnitPointTier[];
+  usePerModelCost: boolean;
+  /** Modifiers read but left out because the tiers cannot express them. */
+  unsupported: number;
+}
+
+/** The most group-count combinations priced one by one. */
+export const MAX_PRICED_COMPOSITIONS = 100;
+
+/** The totals on either side of every point where one of the condition's totals tests changes. */
+const boundaryTotals = (when: CostCondition): number[] => {
+  if ('always' in when) return [];
+  if ('all' in when) return when.all.flatMap(boundaryTotals);
+  if ('any' in when) return when.any.flatMap(boundaryTotals);
+  if (when.groupIds !== undefined) return [];
+  if (when.op === 'atLeast' || when.op === 'lessThan') return [when.value - 1, when.value];
+  if (when.op === 'greaterThan' || when.op === 'atMost') return [when.value, when.value + 1];
+  return [when.value - 1, when.value, when.value + 1];
+};
+
+const countsSomeModels = (when: CostCondition): boolean => {
+  if ('always' in when) return false;
+  if ('all' in when) return when.all.some(countsSomeModels);
+  if ('any' in when) return when.any.some(countsSomeModels);
+  return when.groupIds !== undefined;
+};
+
+/**
+ * A lone "at least N of these models" test, where "these" leaves some model out (the Outriders
+ * without their ATV). It is read as the unit's size: the tiers price a size, and taking the
+ * count literally would give the extra model away, since a model's own cost is not charged.
+ */
+const isSizeStep = (when: CostCondition): when is { op: CostOp; value: number; groupIds?: string[] } =>
+  'op' in when && (when.op === 'atLeast' || when.op === 'greaterThan');
+
+/** Every legal combination of group counts, or undefined when there are too many to list. */
+const legalCompositions = (
+  boundInputs: ReadonlyArray<SquadBoundInput>,
+  tree: SquadTree
+): Record<string, number>[] | undefined => {
+  const size = boundInputs.reduce((n, g) => n * (g.maxQuantity - g.minQuantity + 1), 1);
+  if (size > MAX_PRICED_COMPOSITIONS) return undefined;
+  let all: Record<string, number>[] = [{}];
+  boundInputs.forEach((g) => {
+    const next: Record<string, number>[] = [];
+    all.forEach((composition) => {
+      for (let n = g.minQuantity; n <= g.maxQuantity; n += 1) next.push({ ...composition, [g.id]: n });
+    });
+    all = next;
+  });
+  return all.filter((composition) => {
+    const sums = new Map<string, { sum: number; bounds: Bounds }>();
+    boundInputs.forEach((g) => {
+      (g.wrapperPath ?? []).forEach((wrapperId, depth) => {
+        const entry = sums.get(wrapperId) ?? { sum: 0, bounds: normalizeBounds(g.wrapperBoundsPath?.[depth] ?? {}) };
+        entry.sum += composition[g.id];
+        sums.set(wrapperId, entry);
+      });
+    });
+    const inWrappers = Array.from(sums.values()).every(
+      ({ sum, bounds }) => sum >= (bounds.min ?? 0) && sum <= (bounds.max ?? Infinity)
+    );
+    const total = Object.values(composition).reduce((sum, n) => sum + n, 0);
+    return inWrappers && total > 0 && isValidSquadTotal(total, tree);
+  });
+};
+
+/**
+ * A unit's point tiers. A price that depends only on the unit's size gets one tier per distinct
+ * cost. A price that depends on which models are in it gets one tier per legal composition (the
+ * app matches a composition exactly before it looks at the size).
+ */
+export const buildPointTiers = (input: PointTierInput): PointTiers => {
+  const { groups, boundInputs, tree, basePoints, groupCosts, extraTotals } = input;
   const { totalMin, totalMax } = computeSquadBounds(boundInputs, tree);
 
   // Some datasheets (mostly 1-3 identical walkers/bikes) price per model in the
@@ -2015,14 +2213,44 @@ export const buildPointTiers = (input: PointTierInput): { pointTiers: UnitPointT
   const hasPerModelCost = boundInputs.some((b) => (groupCosts[b.id] ?? 0) > 0);
   const usePerModelCost = basePoints === 0 && hasPerModelCost;
 
-  // Candidate totals: the declared bounds plus each cost threshold and the model
-  // count immediately below it, plus any [1..1] branch totals. Nothing between
-  // thresholds is interpolated — except for per-model-costed units, where every
-  // legal size has its own cost.
-  const candidates: number[] = [totalMin, totalMax, ...extraTotals];
-  for (let i = 0; i < costModifiers.length; i += 1) {
-    candidates.push(costModifiers[i].threshold - 1, costModifiers[i].threshold);
+  // Which models matter, or is every test about the unit's size?
+  let costModifiers = input.costModifiers;
+  let unsupported = 0;
+  let compositions: Record<string, number>[] | undefined;
+  if (costModifiers.some((m) => countsSomeModels(m.when) && !isSizeStep(m.when))) {
+    compositions = legalCompositions(boundInputs, tree);
   }
+  if (compositions === undefined) {
+    const bySize: CostModifier[] = [];
+    costModifiers.forEach((m) => {
+      if (!countsSomeModels(m.when)) bySize.push(m);
+      else if (isSizeStep(m.when)) bySize.push({ ...m, when: { op: m.when.op, value: m.when.value } });
+      else unsupported += 1;
+    });
+    costModifiers = bySize;
+  }
+
+  const pointsFor = (composition: Record<string, number>): number => {
+    const ids = Object.keys(composition);
+    const total = ids.reduce((sum, id) => sum + composition[id], 0);
+    let points = costAtTotal(basePoints, costModifiers, total, composition);
+    if (!usePerModelCost) return points;
+    for (let i = 0; i < ids.length; i += 1) points += composition[ids[i]] * (groupCosts[ids[i]] ?? 0);
+    return points;
+  };
+  const tier = (composition: Record<string, number>): UnitPointTier => ({ composition, points: pointsFor(composition) });
+  const size = (t: UnitPointTier): number => Object.values(t.composition).reduce((sum, n) => sum + n, 0);
+
+  if (compositions !== undefined) {
+    const pointTiers = compositions.map(tier).sort((a, b) => a.points - b.points || size(a) - size(b));
+    return { pointTiers, usePerModelCost, unsupported };
+  }
+
+  // Candidate totals: the declared bounds plus the totals around each cost boundary,
+  // plus any [1..1] branch totals. Nothing between boundaries is interpolated — except
+  // for per-model-costed units, where every legal size has its own cost.
+  const candidates: number[] = [totalMin, totalMax, ...extraTotals];
+  costModifiers.forEach((m) => candidates.push(...boundaryTotals(m.when)));
   if (usePerModelCost) {
     for (let t = totalMin; t <= Math.min(totalMax, 60); t += 1) candidates.push(t);
   }
@@ -2030,25 +2258,13 @@ export const buildPointTiers = (input: PointTierInput): { pointTiers: UnitPointT
     new Set(candidates.filter((t) => t >= totalMin && t <= totalMax && isValidSquadTotal(t, tree)))
   ).sort((a, b) => a - b);
 
-  const pointsForTotal = (total: number, composition: Record<string, number>): number => {
-    let points = costAtTotal(basePoints, costModifiers, total);
-    if (!usePerModelCost) return points;
-    const ids = Object.keys(composition);
-    for (let i = 0; i < ids.length; i += 1) {
-      points += composition[ids[i]] * (groupCosts[ids[i]] === undefined ? 0 : groupCosts[ids[i]]);
-    }
-    return points;
-  };
-
   // Collapse to one tier per distinct cost, keeping the largest legal model count
   // for that cost — that is the real 10th-edition tier breakpoint.
-  const byCost = new Map<number, Record<string, number>>();
+  const byCost = new Map<number, UnitPointTier>();
   for (let i = 0; i < totals.length; i += 1) {
-    const composition = compositionFor(groups, totals[i], tree);
-    byCost.set(pointsForTotal(totals[i], composition), composition);
+    const priced = tier(compositionFor(groups, totals[i], tree));
+    byCost.set(priced.points, priced);
   }
-  const pointTiers: UnitPointTier[] = Array.from(byCost.entries())
-    .map(([points, composition]) => ({ composition, points }))
-    .sort((a, b) => a.points - b.points);
-  return { pointTiers, usePerModelCost };
+  const pointTiers = Array.from(byCost.values()).sort((a, b) => a.points - b.points);
+  return { pointTiers, usePerModelCost, unsupported };
 };
