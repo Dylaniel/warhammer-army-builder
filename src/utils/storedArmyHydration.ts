@@ -10,8 +10,9 @@ import {
   sanitizeArmySource,
   sanitizeWargear,
 } from './storedArmyShape';
+import { getRosterName } from './subFactions';
 import { normalizeStoredUnit } from './unitNormalize';
-import { compositionsMatch, stripUniqueSuffix } from './unitUtils';
+import { compositionsMatch } from './unitUtils';
 
 /**
  * Stored (reference) armies <-> in-memory armies (task 6.19, design sections 1 and 2).
@@ -20,6 +21,8 @@ import { compositionsMatch, stripUniqueSuffix } from './unitUtils';
  *
  * A stored unit holds the army's own choices; hydration looks the datasheet up in current data
  * and puts the choices back on it. Prices always come from current data, never from storage.
+ * A stored unit with no `roster` is from the army's own (`withRoster`); in memory every unit
+ * names its roster.
  */
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -39,15 +42,23 @@ const toCounts = (value: unknown): Record<string, number> | undefined => {
   return counts;
 };
 
-const buildStoredUnit = (unit: Unit, datasheetId: string, roster: string): StoredUnit => {
-  const stored: StoredUnit = { instanceId: unit.id, datasheetId, roster, name: unit.name };
+const buildStoredUnit = (
+  unit: Unit,
+  datasheetId: string,
+  roster: string | undefined
+): StoredUnit => {
+  const stored: StoredUnit = {
+    instanceId: unit.id,
+    datasheetId,
+    ...(roster === undefined ? {} : { roster }),
+    name: unit.name,
+  };
   const composition: Record<string, number> | undefined = toCounts(unit.composition);
   if (composition !== undefined) stored.composition = composition;
-  if (Array.isArray(unit.selectedOptions)) {
-    stored.selectedOptions = unit.selectedOptions.filter(
-      (id: unknown): id is string => typeof id === 'string'
-    );
-  }
+  const options: string[] = Array.isArray(unit.selectedOptions)
+    ? unit.selectedOptions.filter((id: unknown): id is string => typeof id === 'string')
+    : [];
+  if (options.length > 0) stored.selectedOptions = options;
   // Same rule as `sanitizeStoredUnit`: wargear it would drop is not stored (task 6.9b).
   const wargear = sanitizeWargear(unit.wargear).wargear;
   if (wargear !== undefined) stored.wargear = wargear;
@@ -59,28 +70,36 @@ const buildStoredUnit = (unit: Unit, datasheetId: string, roster: string): Store
 
 const nonBlank = (value: unknown): value is string => typeof value === 'string' && value !== '';
 
-/** The datasheet id of an army unit: its own, else the instance id without its uniqueness suffix, else the raw id. */
-const datasheetIdOf = (unit: Unit): string =>
-  nonBlank(unit.datasheetId) ? unit.datasheetId : stripUniqueSuffix(unit.id) || unit.id;
+/**
+ * Written for a unit with no `datasheetId`. Every army unit has one (`createArmyUnit`, hydration
+ * and stubs set it, copies keep it); the field is optional on `Unit` only for catalogue
+ * datasheets. No datasheet has this id, so such a unit would be re-found by its name or kept as a
+ * stub rather than dropped as malformed.
+ */
+const UNKNOWN_DATASHEET_ID = 'unknown';
 
 /**
  * The stored form of one army unit: `id` becomes `instanceId`; `datasheetId` and `roster` come
- * from the unit. Both are optional on `Unit`, so a unit without them falls back to the instance id
- * without its suffix and to its `faction`. `composition` and `selectedOptions` are kept as they
- * are, `wargear` as `sanitizeWargear` reads it (task 6.9b), `quantity` only when it is not 1 and
+ * from the unit (a unit with no `roster` is taken to be from its `faction`). `roster` is left out
+ * when it equals `armyRoster`, the army's own (`toStoredArmy` passes it; without it the roster is
+ * always written). `composition` is kept as it is, `selectedOptions` only when not empty,
+ * `wargear` as `sanitizeWargear` reads it (task 6.9b), `quantity` only when it is not 1 and
  * `isWarlord` only when true. Nothing derived is stored: no price and no datasheet content. A
  * `missingDatasheet` stand-in gives back the record it was made from.
  */
-export const toStoredUnit = (unit: Unit): StoredUnit =>
-  buildStoredUnit(
-    unit,
-    datasheetIdOf(unit),
+export const toStoredUnit = (unit: Unit, armyRoster?: string): StoredUnit => {
+  const roster: string =
     typeof unit.roster === 'string'
       ? unit.roster
       : typeof unit.faction === 'string'
         ? unit.faction
-        : ''
+        : '';
+  return buildStoredUnit(
+    unit,
+    nonBlank(unit.datasheetId) ? unit.datasheetId : UNKNOWN_DATASHEET_ID,
+    roster === armyRoster ? undefined : roster
   );
+};
 
 /** The stored form of an army (see `toStoredUnit`). Unknown army fields are kept. */
 export const toStoredArmy = (army: Army): StoredArmy => {
@@ -89,6 +108,8 @@ export const toStoredArmy = (army: Army): StoredArmy => {
   KNOWN_ARMY_FIELDS.forEach((field: string) => {
     delete extra[field];
   });
+  const armyRoster: string = getRosterName(army.faction, army.subFaction);
+  const toStored = (unit: Unit): StoredUnit => toStoredUnit(unit, armyRoster);
   const stored: StoredArmy = {
     ...extra,
     id: army.id,
@@ -96,11 +117,11 @@ export const toStoredArmy = (army: Army): StoredArmy => {
     faction: army.faction,
     detachment: army.detachment,
     points: army.points,
-    characters: army.characters.map(toStoredUnit),
-    battleline: army.battleline.map(toStoredUnit),
-    dedicatedTransports: army.dedicatedTransports.map(toStoredUnit),
-    otherDatasheets: army.otherDatasheets.map(toStoredUnit),
-    alliedUnits: army.alliedUnits.map(toStoredUnit),
+    characters: army.characters.map(toStored),
+    battleline: army.battleline.map(toStored),
+    dedicatedTransports: army.dedicatedTransports.map(toStored),
+    otherDatasheets: army.otherDatasheets.map(toStored),
+    alliedUnits: army.alliedUnits.map(toStored),
   };
   if (army.subFaction !== undefined) stored.subFaction = army.subFaction;
   const { source } = sanitizeArmySource(army.source);
@@ -111,6 +132,22 @@ export const toStoredArmy = (army: Army): StoredArmy => {
 // ---------------------------------------------------------------------------
 // Hydration: stored -> in-memory
 // ---------------------------------------------------------------------------
+
+/** A stored unit with its roster filled in. */
+export type RosteredUnit = StoredUnit & { roster: string };
+
+/**
+ * The one place that decides what a missing `roster` means: the army's own roster, from the
+ * faction and sub-faction the stored army has (so after the sanitizer or import dropped or
+ * resolved one). Every reader of a stored unit's roster goes through this.
+ */
+export const withRoster = (
+  unit: StoredUnit,
+  army: Pick<StoredArmy, 'faction' | 'subFaction'>
+): RosteredUnit => ({
+  ...unit,
+  roster: unit.roster ?? getRosterName(army.faction, army.subFaction),
+});
 
 /** One roster's units, looked up by datasheet id and by name (for the re-link). */
 export interface RosterIndex {
@@ -156,7 +193,7 @@ const CATEGORY_ROLES: Record<UnitCategory, UnitRole> = {
  * no options, weapons or abilities, 0 points, and the stored choices kept exactly so that
  * `toStoredUnit` gives the stored record back.
  */
-const buildStub = (stored: StoredUnit, category: UnitCategory): Unit => {
+const buildStub = (stored: RosteredUnit, category: UnitCategory): Unit => {
   const stub: Unit = {
     id: stored.instanceId,
     name: stored.name,
@@ -174,13 +211,13 @@ const buildStub = (stored: StoredUnit, category: UnitCategory): Unit => {
     options: [],
     weapons: [],
     abilities: [],
+    selectedOptions: [...(stored.selectedOptions ?? [])],
     totalPoints: 0,
     datasheetId: stored.datasheetId,
     roster: stored.roster,
     missingDatasheet: true,
   };
   if (stored.composition !== undefined) stub.composition = { ...stored.composition };
-  if (stored.selectedOptions !== undefined) stub.selectedOptions = [...stored.selectedOptions];
   if (stored.wargear !== undefined) stub.wargear = structuredClone(stored.wargear);
   if (stored.quantity !== undefined) stub.quantity = stored.quantity;
   if (stored.isWarlord === true) stub.isWarlord = true;
@@ -199,7 +236,7 @@ const findDatasheet = (
 };
 
 /** The current datasheet with the stored instance state on it, then repaired by `normalizeStoredUnit`. */
-const applyStoredState = (stored: StoredUnit, sheet: Unit): Unit => {
+const applyStoredState = (stored: RosteredUnit, sheet: Unit): Unit => {
   // Share the cached datasheet's nested objects (no deep copy), but never inherit instance state.
   const unit: Unit = { ...sheet };
   delete unit.composition;
@@ -213,13 +250,14 @@ const applyStoredState = (stored: StoredUnit, sheet: Unit): Unit => {
   unit.datasheetId = sheet.id;
   unit.roster = stored.roster;
   if (stored.composition !== undefined) unit.composition = { ...stored.composition };
-  if (stored.selectedOptions !== undefined) {
-    // An option the datasheet no longer has resets to its default: it is dropped.
-    const known = new Set<string>(
-      (Array.isArray(sheet.options) ? sheet.options : []).map((o) => o.id)
-    );
-    unit.selectedOptions = stored.selectedOptions.filter((id: string) => known.has(id));
-  }
+  // None stored means none selected, as on a newly added unit. An option the datasheet no longer
+  // has resets to its default: it is dropped.
+  const knownOptions = new Set<string>(
+    (Array.isArray(sheet.options) ? sheet.options : []).map((o) => o.id)
+  );
+  unit.selectedOptions = (stored.selectedOptions ?? []).filter((id: string) =>
+    knownOptions.has(id)
+  );
   if (stored.wargear !== undefined) {
     // A pick for a model group or option the datasheet no longer has goes back to the default
     // (or to unpicked); counts above the current limits are kept and warned about, not clamped.
@@ -250,7 +288,7 @@ const applyStoredState = (stored: StoredUnit, sheet: Unit): Unit => {
  * (`missingDatasheet`, 0 points) keeps the stored choices. Prices come from current data.
  */
 export const hydrateUnit = (
-  stored: StoredUnit,
+  stored: RosteredUnit,
   index: RosterIndex | null,
   category: UnitCategory
 ): HydratedUnit => {
@@ -292,7 +330,8 @@ export const hydrateArmyWithRosters = (
   const missing: UnitReport[] = [];
   const relinked: UnitReport[] = [];
   const hydrateCategory = (category: UnitCategory): Unit[] =>
-    stored[category].map((unit: StoredUnit): Unit => {
+    stored[category].map((entry: StoredUnit): Unit => {
+      const unit: RosteredUnit = withRoster(entry, stored);
       const result: HydratedUnit = hydrateUnit(unit, indexes.get(unit.roster) ?? null, category);
       const report: UnitReport = {
         armyId: stored.id,
@@ -345,7 +384,7 @@ const collectRosters = (armies: readonly StoredArmy[]): string[] => {
   const rosters = new Set<string>();
   armies.forEach((army: StoredArmy) =>
     CATEGORIES.forEach((category: UnitCategory) =>
-      army[category].forEach((unit: StoredUnit) => rosters.add(unit.roster))
+      army[category].forEach((unit: StoredUnit) => rosters.add(withRoster(unit, army).roster))
     )
   );
   return Array.from(rosters);

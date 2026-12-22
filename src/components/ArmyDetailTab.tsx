@@ -146,12 +146,12 @@ export default function ArmyDetailTab({
 
   const handleDuplicateUnit = (unit: Unit, category: string) => {
     // Generated once per click (not inside the updater, which may be
-    // re-invoked by React) so each of N rapid clicks yields a distinct,
-    // full-base-id-preserving id — see generateArmyUnitId in unitUtils.
+    // re-invoked by React) so each of N rapid clicks yields a distinct id
+    // (see generateArmyUnitId in unitUtils).
     // The copy is never the Warlord, so the army can't end up with two HQ-marked units.
     const duplicatedUnit = {
       ...unit,
-      id: generateArmyUnitId(unit.id),
+      id: generateArmyUnitId(),
       ...(unit.isWarlord ? { isWarlord: false } : {}),
     };
     if (refuseIfOverCeiling(currentPoints + getSafeUnitPoints(unit))) {

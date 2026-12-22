@@ -8,26 +8,38 @@
 /**
  * Version of the `armies-v2` envelope. A higher number on disk is a newer build's data. History: 1 and 2
  * had no wargear; 3 (task 6.9b) adds a unit's `wargear`; 4 (task 9.01) adds an army's optional
- * `source`. Versions 1–3 read cleanly as a no-op since `source` is optional; the next save/export
- * writes 4 so an older v3 build refuses it instead of dropping `source`.
+ * `source`; 5 (task 15.10) trims what repeats: a unit's `roster` is left out when it is the army's
+ * own, `selectedOptions` when empty, and new unit ids are short. Versions 1–4 read as they are
+ * (there is no conversion step: every field 5 leaves out is optional on read); the next
+ * save/export writes 5, so an older build refuses it instead of dropping units with no `roster`.
  */
-export const ARMIES_SCHEMA_VERSION = 4;
+export const ARMIES_SCHEMA_VERSION = 5;
 
 /** The `localStorage` key of the saved armies, in the reference format. */
 export const ARMIES_V2_KEY = 'armies-v2';
 
 export interface StoredUnit {
-  /** Today's `Unit.id` on an army unit: unique within the army. */
+  /**
+   * `Unit.id` on an army unit: unique within the army, and nothing more (8 letters and digits for
+   * a new unit; units saved before version 5 keep their longer ids).
+   */
   instanceId: string;
   /** The datasheet's id inside its roster, e.g. `intercessor-squad`. */
   datasheetId: string;
-  /** The roster to load: the unit's `faction` when added (`Blood Angels`, `Orks`, ...). */
-  roster: string;
+  /**
+   * The roster to load: the unit's `faction` when added (`Blood Angels`, `Orks`, ...). Left out
+   * when it is the army's own (`getRosterName(faction, subFaction)`); read it with `withRoster`
+   * (`storedArmyHydration.ts`), never directly.
+   */
+  roster?: string;
   /** Readable label; shown if the datasheet is missing, and used to re-find a unit whose id changed. */
   name: string;
   /** Model group id -> model count. */
   composition?: Record<string, number>;
-  /** An id the datasheet no longer has is dropped at load (the option resets to its default). */
+  /**
+   * Left out when none is selected. An id the datasheet no longer has is dropped at load (the
+   * option resets to its default).
+   */
   selectedOptions?: string[];
   /**
    * Wargear chosen beyond the defaults (task 6.9b): ModelGroup id -> option id -> count, whole
@@ -35,7 +47,7 @@ export interface StoredUnit {
    * load (the choice goes back to the default, or to unpicked).
    */
   wargear?: Record<string, Record<string, number>>;
-  /** Legacy single counter; stored only when defined and not 1. */
+  /** The count of a unit with no `modelGroups`; stored only when defined and not 1. */
   quantity?: number;
   /** Stored only when true. */
   isWarlord?: true;

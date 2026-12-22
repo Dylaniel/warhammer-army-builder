@@ -118,7 +118,7 @@ describe.runIf(HAS_REAL_DATA)('hydrated units and the shared datasheet objects',
         }
       }
       // Duplicate (ArmyDetailTab) and save.
-      const copy: Unit = { ...unit, id: generateArmyUnitId(unit.id) };
+      const copy: Unit = { ...unit, id: generateArmyUnitId() };
       expect(toStoredUnit(copy).datasheetId).toBe(toStoredUnit(unit).datasheetId);
     }
     expect(calculateArmyPoints(units)).toBeGreaterThan(0);
@@ -185,7 +185,7 @@ describe.runIf(HAS_REAL_DATA)('a stub (datasheet unavailable)', () => {
   it('duplicates as a stub with the same stored choices and a new instance id', async () => {
     const [stub] = (await stubArmy()).characters;
     // As ArmyDetailTab duplicates: spread, new id, the copy is never the Warlord.
-    const copy: Unit = { ...stub, id: generateArmyUnitId(stub.id), isWarlord: false };
+    const copy: Unit = { ...stub, id: generateArmyUnitId(), isWarlord: false };
     expect(copy.missingDatasheet).toBe(true);
     const stored: StoredUnit = toStoredUnit(copy);
     expect(stored.instanceId).not.toBe('ghost-1');

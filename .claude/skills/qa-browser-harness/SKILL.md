@@ -28,7 +28,7 @@ Helper: `${CLAUDE_SKILL_DIR}/helpers.js`. If that variable isn't filled in, the 
 | Call | Does |
 |---|---|
 | `snapshot(force?)` / `restore(clear?)` | Save all localStorage to sessionStorage; put it back exactly, removing keys added since (backups, future keys). `restore` never writes, removes or compares `theme`. It reports `theme` as `'unchanged'` or `'differs from snapshot (left as is)'`. Returns `{byteEqual (every key except theme), differing, extra, removed, theme}`. |
-| `seed(envelopeOrString)` | Writes `armies-v2`. Reload after. Pass `{schemaVersion: 4, armies: [...]}`, each army a `StoredArmy` (`src/types/storedArmy.ts`: units are references `{instanceId, datasheetId, roster, name, ...}`, not full datasheets). A bare array is unreadable data to the app. Pass a raw string to test corrupt data. |
+| `seed(envelopeOrString)` | Writes `armies-v2`. Reload after. Pass `{schemaVersion: 5, armies: [...]}`, each army a `StoredArmy` (`src/types/storedArmy.ts`: units are references `{instanceId, datasheetId, name, ...}`, not full datasheets; `roster` only for a unit that is not from the army's faction or chapter). Versions 1 to 4, which name every roster, still load; the app rewrites them as 5. A bare array is unreadable data to the app. Pass a raw string to test corrupt data. |
 | `read()` / `listBackups()` | `{schemaVersion, armies, chars}` parsed from `armies-v2`; `armies-unreadable-backup*` keys with sizes. |
 | `setInput(el, v)` / `setSelect(el, v)` | Native setter plus `input`/`change`, so React sees it. |
 | `byText(text, selector?)` | Element by visible text (exact, else innermost substring). |

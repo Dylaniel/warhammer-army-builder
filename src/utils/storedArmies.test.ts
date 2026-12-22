@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import type { Army, Unit } from '../types/army';
 import { ARMIES_V2_KEY } from '../types/storedArmy';
-import type { StoredArmiesEnvelope } from '../types/storedArmy';
+import type { StoredArmiesEnvelope, StoredUnit } from '../types/storedArmy';
 import {
   ARMIES_BACKUP_PREFIX,
   NEWER_VERSION_NOTICE,
@@ -23,6 +23,7 @@ import { toStoredArmy } from './storedArmyHydration';
 import { serializeArmy } from './armyIO';
 import { importArmy } from './armyImport';
 import { createArmyUnit } from './unitUtils';
+import { decideArmyView } from '../hooks/armyViewDecision';
 import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from './unitTypeWargear';
 import { ARMY_POINTS_CEILING, getArmyTotalPoints } from './armyLimits';
 import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
@@ -281,15 +282,28 @@ const chosenArmies = async (): Promise<Army[]> => {
 };
 
 describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 4 envelopes keep every choice', () => {
-  it.each([1, 2, 3, 4])('loads version %i and saves it back as version 4', async (version) => {
-    const records = (await chosenArmies()).map(toStoredArmy);
+  it.each([1, 2, 3, 4])('loads version %i and saves it back as version 5', async (version) => {
+    const expected = (await chosenArmies()).map(toStoredArmy);
     // Each version holds only what existed then: wargear from 3, source from 4.
-    for (const record of records) {
+    for (const record of expected) {
       if (version < 4) delete record.source;
       if (version < 3) record.battleline.forEach((u) => delete u.wargear);
     }
-    if (version >= 3) expect(records[1].battleline[0].wargear).toBeDefined();
-    if (version >= 4) expect(records[0].source).toBe('Heat 2');
+    if (version >= 3) expect(expected[1].battleline[0].wargear).toBeDefined();
+    if (version >= 4) expect(expected[0].source).toBe('Heat 2');
+    // Before version 5 every unit also named its roster and its selected options.
+    const records = expected.map((record) => {
+      const asVersion4 = (u: StoredUnit): StoredUnit => ({
+        ...u,
+        roster: u.roster ?? record.subFaction ?? record.faction,
+        selectedOptions: u.selectedOptions ?? [],
+      });
+      return {
+        ...record,
+        characters: record.characters.map(asVersion4),
+        battleline: record.battleline.map(asVersion4),
+      };
+    });
     const storage = newStorage();
     storage.setItem(ARMIES_V2_KEY, envelope(records, version));
 
@@ -298,8 +312,8 @@ describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 4 envelopes keep every choice'
     expect(outcome.saveBlocked).toBe(false);
     expect(backupKeys(storage)).toEqual([]);
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
-    expect(JSON.parse(storage.getItem(ARMIES_V2_KEY) as string).schemaVersion).toBe(4);
-    expect(v2Armies(storage)).toEqual(records);
+    expect(JSON.parse(storage.getItem(ARMIES_V2_KEY) as string).schemaVersion).toBe(5);
+    expect(v2Armies(storage)).toEqual(expected);
   });
 });
 
@@ -406,7 +420,7 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     expect(storage.writes).toEqual([]);
   });
 
-  it('loads a version 2 envelope unchanged, with no write, and the next save writes version 4', async () => {
+  it('loads a version 2 envelope unchanged, with no write, and the next save writes version 5', async () => {
     const storage = newStorage();
     const text = v2Of([storedArmy()], 2);
     storage.setItem(ARMIES_V2_KEY, text);
@@ -419,7 +433,7 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(4);
+    expect(saved.schemaVersion).toBe(5);
     expect(saved.armies[0].battleline[0].name).toBe('Beast Snagga Boyz');
     expect('wargear' in saved.armies[0].battleline[0]).toBe(false);
     // And what the next load sees is the same army.
@@ -461,15 +475,15 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     });
     expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(4);
+    expect(saved.schemaVersion).toBe(5);
     expect(saved.armies[0].battleline[0].wargear).toEqual({
       'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 },
     });
   });
 
-  it('refuses a version 5 envelope with the newer-version notice and writes nothing', async () => {
+  it('refuses a version 6 envelope with the newer-version notice and writes nothing', async () => {
     const storage = newStorage();
-    const text = v2Of([storedArmy()], 5);
+    const text = v2Of([storedArmy()], 6);
     storage.setItem(ARMIES_V2_KEY, text);
     storage.writes.length = 0;
     const outcome = await loadArmiesFromStorage(storage, load);
@@ -694,7 +708,7 @@ describe.runIf(HAS_REAL_DATA)('saveArmiesToStorage', () => {
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
     const text = storage.getItem(ARMIES_V2_KEY) as string;
-    expect(text).toBe(JSON.stringify({ schemaVersion: 4, armies: [JSON.parse(text).armies[0]] }));
+    expect(text).toBe(JSON.stringify({ schemaVersion: 5, armies: [JSON.parse(text).armies[0]] }));
     expect(JSON.parse(text).armies[0]).toMatchObject({ id: 'legacy-0', armyName: 'Test Army' });
   });
 
@@ -706,7 +720,6 @@ describe.runIf(HAS_REAL_DATA)('saveArmiesToStorage', () => {
     expect(stored.characters[0]).toEqual({
       instanceId: mek.id,
       datasheetId: 'big-mek',
-      roster: 'Orks',
       name: 'Big Mek',
       composition: { 'big-mek': 1 },
       selectedOptions: ['supa-cybork-body'],
@@ -796,7 +809,8 @@ describe.runIf(HAS_REAL_DATA)('an imported army survives save and reload', () =>
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, [imported])).toBeNull();
     const [mek] = v2Armies(storage)[0].characters;
-    expect(mek).toMatchObject({ datasheetId: 'big-mek', roster: 'Orks', name: 'Big Mek' });
+    expect(mek).toMatchObject({ datasheetId: 'big-mek', name: 'Big Mek' });
+    expect('roster' in mek).toBe(false);
 
     const { armies, notice } = await loadArmiesFromStorage(storage, load);
     expect(notice).toBeNull();
@@ -1129,7 +1143,7 @@ describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeou
     alliedUnits: [],
   });
 
-  it('saves a version 4 envelope and loads the same units back, with the same type view', async () => {
+  it('saves a version 5 envelope and loads the same units back, with the same type view', async () => {
     const [sternguard, sisters] = await editedUnits();
     const armies: Army[] = [
       armyOf('Space Marines', sternguard),
@@ -1138,18 +1152,10 @@ describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeou
     const storage = newStorage();
     expect(saveArmiesToStorage(storage, armies)).toBeNull();
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.schemaVersion).toBe(4);
+    expect(saved.schemaVersion).toBe(5);
     // Stored as per-group composition and picks: no type-level field exists.
     expect(Object.keys(saved.armies[0].battleline[0]).sort()).toEqual(
-      [
-        'composition',
-        'datasheetId',
-        'instanceId',
-        'name',
-        'roster',
-        'selectedOptions',
-        'wargear',
-      ].sort()
+      ['composition', 'datasheetId', 'instanceId', 'name', 'wargear'].sort()
     );
     const outcome = await loadArmiesFromStorage(storage, load);
     expect(outcome.notice).toBeNull();
@@ -1202,5 +1208,140 @@ describe.runIf(HAS_REAL_DATA)('army source in storage (task 9.01)', () => {
     expect(outcome.notice).not.toBeNull();
     expect('source' in outcome.armies[0]).toBe(false);
     expect(backupKeys(storage)).toHaveLength(1);
+  });
+});
+
+describe.runIf(HAS_REAL_DATA)('the trimmed stored format (schema version 5, task 15.10)', () => {
+  /** A version 4 store as the app before task 15.10 wrote it: long ids, every roster, `[]`. */
+  const V4_TEXT: string = JSON.stringify({
+    schemaVersion: 4,
+    armies: [
+      {
+        id: 'ba',
+        armyName: 'Sons',
+        faction: 'Space Marines',
+        detachment: 'Gladius Task Force',
+        points: 2000,
+        characters: [],
+        battleline: [
+          {
+            instanceId: 'intercessor-squad-1766350000000-1',
+            datasheetId: 'intercessor-squad',
+            roster: 'Blood Angels',
+            name: 'Intercessor Squad',
+            composition: {
+              'intercessor-sergeant': 1,
+              intercessor: 4,
+              'intercessor-w-grenade-launcher': 0,
+            },
+            selectedOptions: [],
+          },
+        ],
+        dedicatedTransports: [],
+        otherDatasheets: [],
+        alliedUnits: [
+          {
+            instanceId: 'beast-snagga-boyz-1766350000001-2',
+            datasheetId: 'beast-snagga-boyz',
+            roster: 'Orks',
+            name: 'Beast Snagga Boyz',
+            composition: {
+              'beast-snagga-boy-w-thump-gun': 0,
+              'beast-snagga-boy': 9,
+              'beast-snagga-nob': 1,
+            },
+            selectedOptions: [],
+            isWarlord: true,
+          },
+        ],
+        subFaction: 'Blood Angels',
+      },
+    ],
+  });
+
+  const v4Store = (): FakeStorage => {
+    const storage = newStorage();
+    storage.setItem(ARMIES_V2_KEY, V4_TEXT);
+    return storage;
+  };
+
+  it('loads version 4 silently and saves it as version 5 with nothing lost', async () => {
+    const storage = v4Store();
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.notice).toBeNull();
+    expect(outcome.saveBlocked).toBe(false);
+    expect(backupKeys(storage)).toEqual([]);
+    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
+
+    // Exactly what may differ: the version, a roster equal to the army's and empty options.
+    const expected = JSON.parse(V4_TEXT);
+    expected.schemaVersion = 5;
+    const [army] = expected.armies;
+    delete army.battleline[0].roster;
+    delete army.battleline[0].selectedOptions;
+    delete army.alliedUnits[0].selectedOptions;
+    expect(storage.getItem(ARMIES_V2_KEY)).toBe(JSON.stringify(expected));
+  });
+
+  it('keeps the same text, with no write, through save, load and save', async () => {
+    const storage = v4Store();
+    const first = (await loadArmiesFromStorage(storage, load)).armies;
+    saveArmiesToStorage(storage, first);
+    const text = storage.getItem(ARMIES_V2_KEY) as string;
+    storage.setItemCalls.length = 0;
+    const again = (await loadArmiesFromStorage(storage, load)).armies;
+    expect(serializeStoredArmies(again)).toBe(text);
+    expect(saveArmiesToStorage(storage, again)).toBeNull();
+    expect(storage.setItemCalls).toEqual([]);
+    // Another tab's view of it: the same army, so an open view stays open.
+    expect(decideArmyView('ba', first, again, true)).toBe('keep');
+  });
+
+  it('keeps every unit its own datasheet when the army is edited after they were added', async () => {
+    const [loaded] = (await loadArmiesFromStorage(v4Store(), load)).armies;
+    const edits: Partial<Army>[] = [
+      { subFaction: 'Ultramarines' },
+      { subFaction: undefined },
+      { faction: 'Orks', subFaction: undefined },
+    ];
+    for (const edit of edits) {
+      const storage = newStorage();
+      saveArmiesToStorage(storage, [{ ...loaded, ...edit }]);
+      const outcome = await loadArmiesFromStorage(storage, load);
+      expect(outcome.notice, JSON.stringify(edit)).toBeNull();
+      const [back] = outcome.armies;
+      const units = [...back.battleline, ...back.alliedUnits];
+      expect(
+        units.map((u) => [u.datasheetId, u.roster, u.missingDatasheet]),
+        JSON.stringify(edit)
+      ).toEqual([
+        ['intercessor-squad', 'Blood Angels', undefined],
+        ['beast-snagga-boyz', 'Orks', undefined],
+      ]);
+    }
+  });
+
+  it('backs up and drops a unit whose roster is not a string', async () => {
+    const storage = storedAs([
+      army({ id: 'a', battleline: [stored('u1', { roster: 7 }), stored('u2')] }),
+    ]);
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.armies[0].battleline.map((u) => u.id)).toEqual(['u2']);
+    expect(outcome.notice).toContain('set aside');
+    expect(backupKeys(storage)).toHaveLength(1);
+  });
+
+  it('treats __proto__ as a roster or an id as plain text, and keeps the record', async () => {
+    const storage = storedAs([
+      army({ id: 'a', battleline: [stored('__proto__', { roster: '__proto__' })] }),
+    ]);
+    const outcome = await loadArmiesFromStorage(storage, load);
+    const [unit] = outcome.armies[0].battleline;
+    expect(unit).toMatchObject({ id: '__proto__', roster: '__proto__', missingDatasheet: true });
+    expect(Object.getPrototypeOf(unit)).toBe(Object.prototype);
+    saveArmiesToStorage(storage, outcome.armies);
+    expect(v2Armies(storage)[0].battleline[0]).toEqual(
+      stored('__proto__', { roster: '__proto__' })
+    );
   });
 });

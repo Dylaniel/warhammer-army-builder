@@ -33,9 +33,7 @@ export default function UnitCompositionSection({
             <div className="text-base font-medium text-of-ink dark:text-of-ink-dark">
               Model Quantity
             </div>
-            <div className="text-xs text-of-muted dark:text-of-muted-dark">
-              Scale the unit size (Legacy)
-            </div>
+            <div className="text-xs text-of-muted dark:text-of-muted-dark">Scale the unit size</div>
           </div>
           <div className="flex shrink-0 items-center space-x-3 rounded-control border border-of-border bg-of-inset p-1 dark:border-of-border-dark dark:bg-of-inset-dark">
             <StepperButton variant="secondary" onClick={() => onQuantityChange(-1)}>

@@ -206,7 +206,10 @@ interface Unit {
    * Absent on catalogue datasheets.
    */
   datasheetId?: string;
-  /** Army units only (task 6.19a): the roster the datasheet came from (the `faction` the loader stamped on it). */
+  /**
+   * Army units only (task 6.19a): the roster the datasheet came from (the `faction` the loader
+   * stamped on it). Always set in memory; the stored form leaves it out when it is the army's own.
+   */
   roster?: string;
   /**
    * Army units only (task 6.19c): set on a stand-in for a unit whose datasheet could not be found

@@ -1,7 +1,7 @@
 import { Army, Unit } from '../types/army';
 import { CATEGORIES } from './armyDefinitions';
 import type { UnitCategory } from './armyDefinitions';
-import { getWarlordStatus, stripUniqueSuffix, WarlordStatus } from './unitUtils';
+import { getWarlordStatus, WarlordStatus } from './unitUtils';
 
 export type ArmyCompositionWarningKind =
   | 'no-characters'
@@ -73,13 +73,10 @@ export const getArmyCompositionWarnings = (army: Army): ArmyCompositionWarning[]
       if (!unit || typeof unit !== 'object') continue;
 
       const rawName = typeof unit.name === 'string' ? unit.name.trim() : '';
-      const rawFallback =
-        typeof unit.datasheetId === 'string' && unit.datasheetId.trim() !== ''
-          ? unit.datasheetId.trim()
-          : typeof unit.id === 'string'
-            ? stripUniqueSuffix(unit.id).trim()
-            : '';
-      const fallbackId = rawFallback.toLowerCase();
+      // Copies are counted by name; a unit with a blank one by its datasheet. The unit's own
+      // `id` says nothing about which datasheet it is.
+      const fallbackId =
+        typeof unit.datasheetId === 'string' ? unit.datasheetId.trim().toLowerCase() : '';
       const key = rawName !== '' ? rawName.toLowerCase() : fallbackId;
 
       if (key === '') continue;

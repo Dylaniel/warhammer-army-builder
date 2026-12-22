@@ -299,18 +299,16 @@ describe('getArmyCompositionWarnings', () => {
     ]);
   });
 
-  it('handles legacy units without datasheetId using name or stripUniqueSuffix(id) when name is blank', () => {
-    const byName = makeArmy({
-      characters: [makeWarlord()],
-      battleline: [makeBattleline()],
-      otherDatasheets: [
-        makeUnit('legacy-1-1700000000000-1', 'Outrider Squad', 'FAST_ATTACK'),
-        makeUnit('legacy-2-1700000000001-2', 'Outrider Squad', 'FAST_ATTACK'),
-        makeUnit('legacy-3-1700000000002-3', 'Outrider Squad', 'FAST_ATTACK'),
-        makeUnit('legacy-4-1700000000003-4', 'Outrider Squad', 'FAST_ATTACK'),
-      ],
-    });
-    expect(getArmyCompositionWarnings(byName)).toEqual([
+  it('counts by name, or by datasheetId when the name is blank', () => {
+    const fourOf = (name: string, extra: Partial<Unit> = {}): Army =>
+      makeArmy({
+        characters: [makeWarlord()],
+        battleline: [makeBattleline()],
+        otherDatasheets: ['u1', 'u2', 'u3', 'u4'].map((id) =>
+          makeUnit(id, name, 'HEAVY_SUPPORT', extra)
+        ),
+      });
+    expect(getArmyCompositionWarnings(fourOf('Outrider Squad'))).toEqual([
       {
         kind: 'datasheet-limit',
         datasheetName: 'Outrider Squad',
@@ -319,18 +317,9 @@ describe('getArmyCompositionWarnings', () => {
         message: 'Outrider Squad: 4 copies in army (10th ed limit is 3).',
       },
     ]);
-
-    const byStrippedId = makeArmy({
-      characters: [makeWarlord()],
-      battleline: [makeBattleline()],
-      otherDatasheets: [
-        makeUnit('ballistus-dreadnought-1700000000000-1', '   ', 'HEAVY_SUPPORT'),
-        makeUnit('ballistus-dreadnought-1700000000000-2', '', 'HEAVY_SUPPORT'),
-        makeUnit('Ballistus-Dreadnought-1700000000000-3', '', 'HEAVY_SUPPORT'),
-        makeUnit('ballistus-dreadnought-1700000000000-4', '', 'HEAVY_SUPPORT'),
-      ],
-    });
-    expect(getArmyCompositionWarnings(byStrippedId)).toEqual([
+    expect(
+      getArmyCompositionWarnings(fourOf('   ', { datasheetId: 'ballistus-dreadnought' }))
+    ).toEqual([
       {
         kind: 'datasheet-limit',
         datasheetName: 'ballistus-dreadnought',
@@ -339,6 +328,18 @@ describe('getArmyCompositionWarnings', () => {
         message: 'ballistus-dreadnought: 4 copies in army (10th ed limit is 3).',
       },
     ]);
+  });
+
+  it('never takes a datasheet from the instance id (task 15.10)', () => {
+    const army = makeArmy({
+      characters: [makeWarlord()],
+      battleline: [makeBattleline()],
+      // Ids in the old long form, with no name and no datasheetId: nothing to group them by.
+      otherDatasheets: [1, 2, 3, 4].map((n) =>
+        makeUnit(`ballistus-dreadnought-1700000000000-${n}`, '', 'HEAVY_SUPPORT')
+      ),
+    });
+    expect(getArmyCompositionWarnings(army)).toEqual([]);
   });
 
   it('counts missingDatasheet stand-in units toward datasheet limits', () => {
