@@ -21,6 +21,10 @@ const SKIP_DIRS = new Set(['node_modules', '.git', '.next']);
 const MAX_DEPTH = 8;
 export const MAX_ENTRIES = 20000;
 const MAX_MATCHES = 500;
+/** Longer than any path in use: resolving one costs the square of its length. */
+const MAX_PATH_LENGTH = 4096;
+/** More `*` than this in one part of a glob can make matching it take minutes. */
+const MAX_STARS = 4;
 
 /** For comparing: forward slashes, no trailing slash, and no case on Windows. */
 function key(file) {
@@ -51,7 +55,8 @@ export function isDirectory(file) {
 }
 
 /**
- * The absolute path a command means, or null when it is relative and the folder isn't known.
+ * The absolute path a command means, or null when it is relative and the folder isn't known, or it
+ * is longer than MAX_PATH_LENGTH.
  * Takes either slash, Git Bash's `/c/...` and `/tmp`, `~`, and `file:` URLs.
  * @param {string} file
  * @param {string | null} cwd
@@ -60,14 +65,16 @@ export function absolute(file, cwd) {
   if (!file) return null;
   let name = file;
   if (name.startsWith('file://')) name = fileURLToPath(name);
+  if (name.length > MAX_PATH_LENGTH) return null;
   name = name.replace(/\\/g, '/').replace(/^\/\/\?\//, '');
   if (name === '~' || name.startsWith('~/')) name = os.homedir() + name.slice(1);
   if (WINDOWS) {
     name = name.replace(/^\/([a-z])(\/|$)/i, '$1:/');
     name = name.replace(/^\/tmp(?=\/|$)/, () => os.tmpdir());
   }
-  if (path.isAbsolute(name)) return path.resolve(name);
-  return cwd ? path.resolve(cwd, name) : null;
+  if (!path.isAbsolute(name) && !cwd) return null;
+  const resolved = path.isAbsolute(name) ? path.resolve(name) : path.resolve(cwd, name);
+  return resolved.length > MAX_PATH_LENGTH ? null : resolved;
 }
 
 /** `file` with every link resolved, including when its last parts don't exist. */
@@ -173,7 +180,9 @@ export const isSkipped = (file) => SKIP_DIRS.has(path.basename(file));
 export const hasGlob = (text) => /[*?[]/.test(text);
 
 function segmentPattern(segment) {
-  const source = segment
+  const collapsed = segment.replace(/\*+/g, '*');
+  if (collapsed.split('*').length > MAX_STARS + 1) return null;
+  const source = collapsed
     .replace(/[.+^${}()|\\]/g, '\\$&')
     .replace(/\*/g, '.*')
     .replace(/\?/g, '.');
@@ -186,10 +195,11 @@ function segmentPattern(segment) {
 
 /**
  * Splits an absolute path with wildcards into the literal folder before the first one and the
- * existing paths it matches (at most MAX_MATCHES).
+ * existing paths it matches (at most MAX_MATCHES; none once the deadline passes).
  * @param {string} file
+ * @param {number} deadline
  */
-export function expand(file) {
+export function expand(file, deadline) {
   const parts = file.split(path.sep);
   const first = parts.findIndex(hasGlob);
   const base = parts.slice(0, first).join(path.sep) + path.sep;
@@ -198,6 +208,7 @@ export function expand(file) {
     const pattern = segmentPattern(segment);
     const next = [];
     for (const dir of matches) {
+      if (Date.now() > deadline) return { base: path.resolve(base), matches: [] };
       if (!hasGlob(segment)) {
         if (lstat(path.join(dir, segment))) next.push(path.join(dir, segment));
         continue;

@@ -396,6 +396,61 @@ describe('checkCommand', () => {
   });
 });
 
+describe('limits on large input', () => {
+  const check = (command: string): string | null =>
+    checkCommand(command, { shell: 'bash', cwd: root });
+
+  // The clock passes the deadline at the first look for protected data, so a later target, which
+  // would be denied, is only reached by a loop that doesn't check the time.
+  it.each([
+    'rm -f plain/a data/11th/sources/index.md',
+    'cp data/10th/chapterOverlays.json data/10th/factions-v3 main/src',
+    'tee plain/a data/11th/sources/index.md',
+    'echo > plain/a > data/11th/sources/index.md',
+    'rm -f plain/a; rm data/11th/sources/index.md',
+  ])('stops between the targets of `%s` once the time limit passes', (command) => {
+    const exists = fs.existsSync;
+    let now = 0;
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const spy = vi.spyOn(fs, 'existsSync').mockImplementation((file) => {
+      now = 10_000;
+      return exists(file);
+    });
+    const reason = check(command);
+    spy.mockRestore();
+    clock.mockRestore();
+    expect(reason).toBeNull();
+  });
+
+  it('allows a path too long to be real instead of resolving it', () => {
+    const data = `${root}/data/11th/sources/`;
+    expect(checkWrite(`${data}${'a/'.repeat(500)}b`, { cwd: root })).not.toBeNull();
+    expect(checkWrite(`${data}${'a/'.repeat(3000)}b`, { cwd: root })).toBeNull();
+    expect(checkWrite('b', { cwd: `${data}${'a/'.repeat(3000)}` })).toBeNull();
+  });
+
+  const fill = (unit: string, head = '', tail = ''): string =>
+    head + unit.repeat(Math.floor((99_000 - head.length - tail.length) / unit.length)) + tail;
+
+  it.each([
+    ['one very long path', fill('a/', 'rm -rf ')],
+    ['many assignments', fill('a=1 ')],
+    ['many wrappers', fill('sudo ', '', 'rm plain/a')],
+    ['many targets', fill('a ', 'rm -f ')],
+    ['a variable that doubles itself', `a=xxxxxxxx;${'a=$a$a;'.repeat(40)}rm $a`],
+    ['a glob of many stars', `rm -f plain/sub/${'*e'.repeat(40)}z`],
+  ])(
+    'finishes in seconds on %s',
+    (_, command) => {
+      const start = performance.now();
+      expect(check(command)).toBeNull();
+      // The limit is 2 s plus parsing; the margin is for a busy test runner.
+      expect(performance.now() - start).toBeLessThan(6000);
+    },
+    60_000
+  );
+});
+
 describe('a worktree named by the end of its path', () => {
   const git = (...args: string[]): void => {
     const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid'];

@@ -32,6 +32,7 @@ import { parse } from './shell.mjs';
 /** Past either limit the call is allowed: the hook itself is given up on after 10 seconds. */
 const MAX_LENGTH = 100_000;
 const TIME_LIMIT_MS = 2000;
+const isLate = (state) => Date.now() > state.deadline;
 
 // The same in Git Bash, PowerShell and cmd, and it fails on a real folder that holds anything.
 const REMOVE_LINK =
@@ -112,7 +113,8 @@ function resolveWord(word, vars) {
       if (!part.quoted && hasGlob(part.text)) glob = true;
     } else {
       const found = part.variable === undefined ? undefined : vars.get(part.variable.toLowerCase());
-      if (found === undefined) known = false;
+      // Variables that repeat each other can grow past any real argument.
+      if (found === undefined || value.length + found.length > MAX_LENGTH) known = false;
       else value += found;
     }
   }
@@ -147,12 +149,12 @@ function checkDelete(target, options, state, cwd = state.cwd) {
   if (!file) return null;
   const trailing = /[^\\/:][\\/]+$/.test(target.value);
   if (target.glob && !options.literal) {
-    const { base, matches } = expand(file);
+    const { base, matches } = expand(file, state.deadline);
     if (options.recursive && lstat(base)?.isSymbolicLink() && isDirectory(base))
       return linkReason(target.value, `${base} (to ${realOf(base)})`);
     if (isProtected(base)) return dataReason('delete in', target.value);
     for (const match of matches) {
-      if (Date.now() > state.deadline) return null;
+      if (isLate(state)) return null;
       if (trailing && !isDirectory(match)) continue;
       const reason = deletionOf(
         match,
@@ -207,6 +209,7 @@ function deleteCommand(name, args, state) {
     }
   }
   for (const target of targets) {
+    if (isLate(state)) return null;
     const reason = checkDelete(target, options, state);
     if (reason) return reason;
   }
@@ -319,6 +322,7 @@ function copyCommand(name, args, state) {
   const folder = absolute(destination.value, state.cwd);
   if (!folder || !isDirectory(folder)) return null;
   for (const source of positional) {
+    if (isLate(state)) return null;
     const file = path.join(folder, path.basename(source.value.replace(/\\/g, '/')));
     if (source.known && !source.glob && isProtected(file)) return dataReason('write to', file);
   }
@@ -355,6 +359,7 @@ function filesCommand(name, args, state) {
   if (name === 'sed' && !args.some((a) => /^(-[a-zA-Z]*i|--in-place)/.test(a.value))) return null;
   const valued = { sed: /^-e$/, truncate: /^(-[sr]|--size|--reference)$/ }[name];
   for (let i = 0; i < args.length; i += 1) {
+    if (isLate(state)) return null;
     if (valued?.test(args[i].value)) i += 1;
     else if (!args[i].value.startsWith('-')) {
       const reason = checkTarget(args[i], state);
@@ -399,14 +404,16 @@ function takeAssignments(words, args, state) {
       return values.length === 1 ? [] : values;
     }
   }
+  // Only an assignment with no command after it lasts: where that run of assignments starts.
+  let lasting = words.length;
+  while (lasting > 0 && /^[A-Za-z_]\w*=/.test(words[lasting - 1].parts[0]?.text ?? ''))
+    lasting -= 1;
   let i = 0;
   for (; i < words.length; i += 1) {
     const part = words[i].parts[0];
     const match = part?.text !== undefined && !part.quoted && /^([A-Za-z_]\w*)=/.exec(part.text);
     if (!match) break;
-    // Only an assignment with no command after it lasts.
-    const last = words.slice(i + 1).every((w) => /^[A-Za-z_]\w*=/.test(w.parts[0]?.text ?? ''));
-    if (!last) continue;
+    if (i + 1 < lasting) continue;
     const name = match[1].toLowerCase();
     if (args[i].known) state.vars.set(name, args[i].value.slice(match[0].length));
     else state.vars.delete(name);
@@ -459,9 +466,9 @@ function innerCommand(name, args) {
 
 /** @param {State} state */
 function checkSimple(node, state) {
-  if (Date.now() > state.deadline) return null;
   const code = (word) => !state.quoted(word);
   for (const word of node.writes.filter(code)) {
+    if (isLate(state)) return null;
     const reason = checkTarget(resolveWord(word, state.vars), state);
     if (reason) return reason;
   }
@@ -520,6 +527,7 @@ function checkSimple(node, state) {
 /** @param {State} state */
 function checkNodes(nodes, state) {
   for (const node of nodes) {
+    if (isLate(state)) return null;
     // A subshell or substitution keeps its folder and variables to itself.
     const reason = node.nested
       ? checkNodes(node.nested, { ...state, vars: new Map(state.vars) })
