@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ReferenceEntry, ReferenceSection } from '../types/reference';
-import { getReferenceGuide, searchReferenceEntries } from './referenceData';
+import { REFERENCE_NOTE, getReferenceGuide, searchReferenceEntries } from './referenceData';
 
 const EDITIONS = ['10th', '11th'] as const;
 const PHASES = ['Command', 'Movement', 'Shooting', 'Charge', 'Fight'];
@@ -56,6 +56,13 @@ describe.each(EDITIONS)('the %s guide', (edition) => {
   });
 });
 
+describe('the note above either guide', () => {
+  it('says the official rules decide, in one short line', () => {
+    expect(REFERENCE_NOTE).toContain('official rules decide');
+    expect(REFERENCE_NOTE.length).toBeLessThanOrEqual(60);
+  });
+});
+
 describe('the 11th guide', () => {
   const { sections } = getReferenceGuide('11th');
 
@@ -93,6 +100,12 @@ describe('the 11th guide', () => {
     expect(abilities).toHaveLength(37);
     expect(abilities.filter((a) => a.group === 'Weapon')).toHaveLength(22);
     expect(abilities.filter((a) => a.group === 'Unit/Model')).toHaveLength(15);
+  });
+
+  it('says what happens to the units aboard a destroyed TRANSPORT', () => {
+    const found = searchReferenceEntries(allEntries(sections), 'emergency disembark');
+    expect(found.map((item) => item.id)).toEqual(['destroyed-transport']);
+    expect(found[0].citation).toContain('18.05');
   });
 
   it('cites a section on every entry', () => {

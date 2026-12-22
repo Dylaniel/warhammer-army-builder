@@ -9,6 +9,9 @@ const GUIDES: Record<ArmyEdition, ReferenceGuide> = {
   '11th': ELEVENTH_REFERENCE,
 };
 
+/** Shown above either edition's guide: ours is a summary, not the rules. */
+export const REFERENCE_NOTE = 'This is a short guide. The official rules decide.';
+
 export const getReferenceGuide = (edition: ArmyEdition): ReferenceGuide => GUIDES[edition];
 
 /**

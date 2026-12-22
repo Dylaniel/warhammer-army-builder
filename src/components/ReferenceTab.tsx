@@ -1,7 +1,7 @@
 'use client';
 
 import type { ArmyEdition } from '../types/army';
-import { getReferenceGuide } from '../utils/referenceData';
+import { REFERENCE_NOTE, getReferenceGuide } from '../utils/referenceData';
 import EditionToggle from './EditionToggle';
 import ReferenceSectionCard from './ReferenceSectionCard';
 
@@ -18,6 +18,9 @@ export default function ReferenceTab({ edition, onChooseEdition }: ReferenceTabP
         Quick Reference
       </h2>
       <EditionToggle edition={edition} onChoose={onChooseEdition} />
+      <p className="mb-3 text-sm text-of-muted dark:text-of-muted-dark">
+        <em>{REFERENCE_NOTE}</em>
+      </p>
       {getReferenceGuide(edition).sections.map((section) => (
         // Keyed by edition too, so a switch closes the cards and clears the searches.
         <ReferenceSectionCard key={`${edition}-${section.id}`} section={section} />
