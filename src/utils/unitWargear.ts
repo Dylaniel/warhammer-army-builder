@@ -1,5 +1,5 @@
 import type { Unit } from '../types/army';
-import { normalizeModelGroupComposition } from './unitUtils';
+import { calculateUnitPoints, normalizeModelGroupComposition } from './unitUtils';
 import { changeWargear, getWargearView, sameWargear } from './wargearSelection';
 import type { ModelGroupWargearView, WargearAction } from './wargearSelection';
 
@@ -15,8 +15,8 @@ export const getUnitWargearView = (unit: Unit): ModelGroupWargearView[] =>
 
 /**
  * The unit after one wargear change (`changeWargear`), or the same object when the change is not
- * possible. `wargear` is left off the unit when nothing is stored. Points never change: they
- * price from `pointTiers` only.
+ * possible. `wargear` is left off the unit when nothing is stored. `totalPoints` is recalculated
+ * (`calculateUnitPoints`): a pick changes it when it adds or takes a paid item.
  */
 export const applyWargearChange = (
   unit: Unit,
@@ -31,5 +31,6 @@ export const applyWargearChange = (
   const updated: Unit = { ...unit };
   if (next === undefined) delete updated.wargear;
   else updated.wargear = next;
+  updated.totalPoints = calculateUnitPoints(updated, updated.selectedOptions);
   return updated;
 };

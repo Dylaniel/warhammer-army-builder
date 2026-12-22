@@ -2,6 +2,11 @@ import { Army, ModelGroup, Unit, UnitOption, UnitPointTier, UnitStats } from '..
 import { effectiveLimit, limitEnvOf } from './wargearLimits';
 import { effectiveWargear } from './wargearSelection';
 import { isValidPoints } from './armyDefinitions';
+import { getItemPrice } from './itemPrice';
+import { getUsableTiers, isCountMap } from './pointTiers';
+import { countUnitItems } from './typeItems';
+
+export { getUsableTiers };
 
 export { SUPPORTED_FACTIONS } from '../data/factions';
 
@@ -40,24 +45,6 @@ export const compositionsMatch = (
 
 const sumCounts = (counts: Record<string, number>): number =>
   Object.values(counts).reduce((sum, count) => sum + count, 0);
-
-/** True for a map of finite, non-negative counts (a usable tier composition). */
-const isCountMap = (value: unknown): value is Record<string, number> =>
-  typeof value === 'object' &&
-  value !== null &&
-  !Array.isArray(value) &&
-  Object.values(value).every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
-
-/**
- * The unit's tiers that have a usable composition, in data order. A tier
- * whose composition is null, not an object or holds a bad count is skipped,
- * as `getSmallestTier` skips it: load keeps such units, so hand-edited
- * storage must not crash pricing.
- */
-export const getUsableTiers = (unit: Unit): UnitPointTier[] =>
-  (Array.isArray(unit.pointTiers) ? unit.pointTiers : []).filter(
-    (tier) => !!tier && isCountMap(tier.composition)
-  );
 
 /**
  * The tier with the fewest total models (ties: the cheapest). Tiers with a
@@ -421,8 +408,17 @@ export const getDisplayStats = (unit: Unit): UnitStats => {
  * defined tier when tiers exist. 0 is a legitimate price (e.g. Spore
  * Mines, Ripper Swarms, Mucolid Spores are genuinely free units) and must
  * never be treated as "missing".
+ *
+ * A unit with paid items is priced as `createArmyUnit` adds it (`calculateUnitPoints` over its
+ * default composition), so the copies it carries by default are in the picker's price too.
  */
 export const getUnitPickerPrice = (unit: Unit): number => {
+  if (unit.wargearPoints && unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
+    return calculateUnitPoints({
+      ...unit,
+      composition: normalizeModelGroupComposition(unit, undefined),
+    });
+  }
   if (unit.pointTiers && unit.pointTiers.length > 0) {
     return Math.min(...unit.pointTiers.map((tier) => tier.points));
   }
@@ -435,9 +431,8 @@ export const getUnitPickerPrice = (unit: Unit): number => {
  * resolving each key against `modelGroups`. A unit with no `modelGroups` is described by its
  * `quantity` and name.
  *
- * Types are grouped here by `typeId` / `typeName` directly, not through `getModelTypes`:
- * `modelTypes.ts` imports this file, and an import back would be a cycle. A group without
- * `typeId` (a fixture, old data) is its own type under its own name, as `getModelTypes` has it.
+ * Types are grouped here by `typeId` / `typeName`. A group without `typeId` (a fixture, old
+ * data) is its own type under its own name, as `getModelTypes` has it.
  * Types are listed in the order their first group appears in the data.
  *
  * A `composition` map is keyed by ModelGroup *id* (kebab-case, e.g.
@@ -476,7 +471,25 @@ export const describeUnitComposition = (unit: Unit): string => {
 };
 
 /**
- * Calculate total points for a unit with selected options
+ * What the paid items of a unit with model groups cost: copies times the price of one
+ * (`getItemPrice`), over everything it carries in its composition and stored picks. Every copy
+ * is charged, default ones included. The copies are counted as the unit screen counts them
+ * (`countUnitItems`). 0 for a unit without `wargearPoints`.
+ */
+export const calculateUnitWargearPoints = (unit: Unit): number => {
+  if (!unit.wargearPoints || !unit.modelGroups) return 0;
+  const composition = normalizeModelGroupComposition(unit, unit.composition);
+  const effective = effectiveWargear(unit, composition, unit.wargear);
+  let total = 0;
+  countUnitItems(unit, composition, effective).forEach((count, key) => {
+    total += count * (getItemPrice(unit, key) ?? 0);
+  });
+  return total;
+};
+
+/**
+ * Calculate total points for a unit: its tier price (or `basePoints`), its paid wargear and its
+ * selected options.
  */
 export const calculateUnitPoints = (unit: Unit, selectedOptionIds: string[] = []): number => {
   const optionPoints = selectedOptionIds.reduce((total, optionId) => {
@@ -489,7 +502,7 @@ export const calculateUnitPoints = (unit: Unit, selectedOptionIds: string[] = []
   if (unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
     // Task 6.4 schema: resolve points from the per-model-group composition.
     const composition = normalizeModelGroupComposition(unit, unit.composition);
-    baseCost = resolveModelGroupPoints(unit, composition);
+    baseCost = resolveModelGroupPoints(unit, composition) + calculateUnitWargearPoints(unit);
   }
 
   return baseCost + optionPoints;

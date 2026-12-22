@@ -10,7 +10,7 @@
  */
 
 import type { ModelGroup, Unit } from '@/types/army';
-import { getUsableTiers } from './unitUtils';
+import { getUsableTiers } from './pointTiers';
 import { ownEntry } from './wargearLimits';
 
 export interface ModelType {

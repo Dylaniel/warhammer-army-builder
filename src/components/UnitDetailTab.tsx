@@ -64,8 +64,8 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
     unit.modelGroups && Object.keys(unit.modelGroups).length > 0 ? unit.modelGroups : null;
 
   // Clicks go through the type wrappers, derived from the latest committed unit (prevUnit), never
-  // this render's `unit`, so clicks that land before a re-render aren't dropped. An item or
-  // choice click keeps the price; the header counter reprices (the wrappers set totalPoints).
+  // this render's `unit`, so clicks that land before a re-render aren't dropped. The wrappers
+  // set totalPoints: the header counter changes the tier, and any click can change paid wargear.
   const handleItemChange = (typeId: string, itemKey: string, action: 'add' | 'remove') =>
     onUpdate((prevUnit) => applyTypeItemChange(prevUnit, typeId, itemKey, action));
   const handleCountChange = (typeId: string, delta: number) =>

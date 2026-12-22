@@ -136,7 +136,6 @@ export interface WargearOption {
   max?: number; // Cap on this one option when tighter than its group's (only set inside pick-N groups), and whenever a BSData modifier changes the option's own max (then it is that constraint's base value, so `limitModifiers` can add to it)
   unitMax?: number; // BSData's plain `max` with scope="unit" (or the unit's own id): most copies of this option across the whole unit, whatever the per-model group max. This is the base value: `limitModifiers` may raise or lower it with the model count or other choices (evaluate with `effectiveLimit`). Absent when BSData sets none. Roster-, model- and other-entry-scoped caps are not expressed (see src/data/README.md)
   limitModifiers?: LimitModifier[]; // Modifiers of this option's `min` / `max` / `unitMax`; omitted when none
-  points?: number; // 11th: price of each copy of a paid item; absent when free
 }
 
 /**
@@ -225,7 +224,7 @@ interface Unit {
   abilities: (string | { name: string; description: string; phase?: GamePhase[] })[];
   detachmentBonuses?: DetachmentBonus[];
   selectedOptions?: string[]; // Array of selected option IDs (for army units)
-  totalPoints?: number; // Base points + selected options (for army units)
+  totalPoints?: number; // Tier or base points + paid wargear + selected options (for army units)
   quantity?: number; // The single counter of a unit with no `modelGroups`
   composition?: Record<string, number>; // Army units: model count per ModelGroup id
   isWarlord?: boolean; // Indicates if this unit is the army's Warlord (for army units)
@@ -260,7 +259,7 @@ interface Unit {
 
   // --- 11th edition datasheet fields (from the data, never stored) ---
   copyPointTiers?: CopyPointBracket[]; // Prices that depend on which copy the unit is
-  wargearPoints?: Record<string, number>; // Price per copy of a paid item, by item key
+  wargearPoints?: Record<string, number>; // Price per copy of a paid item, by item key; every copy carried is charged
   leaderTargets?: AttachTarget[]; // Units this one can join as their Leader
   supportTargets?: AttachTarget[]; // Units this one can join as their Support
   isLegends?: boolean; // A Legends datasheet
