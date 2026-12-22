@@ -16,6 +16,8 @@
 - **11th repeat-unit pricing follows list order.** Copies of a datasheet count in the order they appear in the army list, with a `Copy #N` badge; never auto-optimized. *(2026-12-21, Q7)*
 - **Paid wargear follows the official data and rules, never our preference.** What is charged, and whether a default item is, comes from the 11th points data and datasheets for each unit. Where the sources don't settle a case, ask the owner instead of picking a rule. *(2026-12-21, Q8)*
 - **11th stat grid and split datasheets.** Invulnerable save shows as a seventh stat column on 11th units only, and loadout-split datasheets (e.g. the Eradicator Squads) count separately towards copy limits. *(2026-12-21, Q8)*
+- **Paid items a unit has by default are charged.** The owner asked for this to be looked up, not chosen. The captured official prices settle it: for most of these units the printed options only allow swapping the paid item away, so its price could never apply if the default were free, and one tank sold under two datasheets costs the same only when its default weapons are charged. *(2026-12-21, 11.51)*
+- **Legends units are included, because they are allowed.** The owner's condition was finding confirmation. Games Workshop's [24 Aug 2026 article](https://www.warhammer-community.com/en-gb/articles/bbnskauh/big-space-marines-news/) says Legends rules can be used at home, in stores, clubs and campaigns; competitive events need the organiser's permission. Legends units keep a flag in the data. *(2026-12-21, 11.51)*
 - **An 11th-edition file is refused on import until 11.60.** Until the data is in, the army would be all 0-point placeholders in a list that can't be opened; there are no users yet to miss it. *(2026-12-21)*
 
 ## Tasks
