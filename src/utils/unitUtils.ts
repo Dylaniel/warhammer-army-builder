@@ -697,7 +697,7 @@ export const validateUnitOptions = (unit: Unit, selectedOptionIds: string[]): bo
 /**
  * Coerce a value that is supposed to be a point total into a finite,
  * non-negative number, returning `undefined` for anything else (a
- * non-numeric string smuggled in via corrupt/legacy localStorage, `NaN`,
+ * non-numeric string smuggled in via corrupt localStorage, `NaN`,
  * `Infinity`, a negative number, `null`, `undefined`, etc.) so callers can
  * safely fall back instead of silently string-concatenating, propagating
  * `NaN`/`Infinity`, or letting a negative total reduce the army's points.

@@ -3,14 +3,7 @@ import type { Army } from '../types/army';
 import { FakeStorage } from './fakeStorage';
 import { ARMIES_V2_KEY } from '../types/storedArmy';
 import { serializeStoredArmies } from './storedArmies';
-import {
-  runSave,
-  settleAfterSave,
-  settleOldCopyRequest,
-  trackerAfterLoad,
-  type SaveStep,
-} from './saveOutcome';
-import { ARMIES_KEY, deleteLegacyArmies } from './storedArmies';
+import { runSave, settleAfterSave, trackerAfterLoad, type SaveStep } from './saveOutcome';
 
 const army = (armyName: string, pad = 0): Army => ({
   id: `id-${armyName}`,
@@ -47,20 +40,6 @@ describe('trackerAfterLoad', () => {
   it('starts a loaded list as saved, with nothing to revert to', () => {
     const list = [army('A')];
     expect(trackerAfterLoad(list)).toEqual({ lastSaved: list, revertedTo: null });
-  });
-
-  it('holds a list the load could not write as reverted-to, so the first run does not retry it', () => {
-    // The migration's armies-v2 write was refused (task 6.19d): its warning must stay, and the
-    // next change the user makes is saved normally.
-    const list = [army('A')];
-    const storage = new FakeStorage();
-    const tracker = trackerAfterLoad(list, true);
-    const first = runSave(storage, list, tracker);
-    expect(first.kind).toBe('skipped');
-    expect(storage.setItemCalls).toEqual([]);
-    const next = runSave(storage, [army('A'), army('B')], tracker);
-    expect(next.kind).toBe('saved');
-    expect(storage.setItemCalls).toEqual([ARMIES_V2_KEY]);
   });
 });
 
@@ -175,117 +154,18 @@ describe('runSave', () => {
   });
 });
 
-describe('settleOldCopyRequest (Clear All and the retained old copy, task 8.32)', () => {
-  // The app's save effect, reduced: save the cleared list, then remove the old copy only if asked
-  // and only if the save went through.
-  const clearAll = (storage: FakeStorage, tracker: ReturnType<typeof trackerAfterLoad>) => {
-    const step = runSave(storage, [], tracker);
-    const settled = settleOldCopyRequest(step, true);
-    if (settled.removeOldCopy) deleteLegacyArmies(storage);
-    return { step, settled };
-  };
-
-  it('removes the old copy once the cleared list is saved', () => {
-    const { storage, tracker } = loaded([army('A')]);
-    storage.setItem(ARMIES_KEY, '[{"old":true}]');
-    const { step, settled } = clearAll(storage, tracker);
-    expect(step.kind).toBe('saved');
-    expect(settled).toEqual({ removeOldCopy: true, requested: false });
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies([]));
-  });
-
-  it('keeps the old copy when the save is refused (the armies come back)', () => {
-    const saved = [army('A')];
-    const { storage, tracker } = loaded(saved);
-    storage.setItem(ARMIES_KEY, '[{"old":true}]');
-    storage.failSet = (key) => key === ARMIES_V2_KEY;
-    const { step, settled } = clearAll(storage, tracker);
-    expect(step.kind).toBe('reverted');
-    expect(settled).toEqual({ removeOldCopy: false, requested: false });
-    expect(storage.getItem(ARMIES_KEY)).toBe('[{"old":true}]');
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(saved));
-  });
-
-  it('keeps the old copy when the save is skipped, and drops the request', () => {
-    const list = [army('A')];
-    const step = runSave(new FakeStorage(), list, trackerAfterLoad(list, true));
-    expect(step.kind).toBe('skipped');
-    expect(settleOldCopyRequest(step, true)).toEqual({ removeOldCopy: false, requested: false });
-  });
-
-  it('removes nothing when no clear was requested, even after a successful save', () => {
+describe('settleAfterSave (the state updates after a save)', () => {
+  it('clears the save warning after a successful save', () => {
     const { storage, tracker } = loaded([army('A')]);
     const step = runSave(storage, [army('A'), army('B')], tracker);
-    expect(step.kind).toBe('saved');
-    expect(settleOldCopyRequest(step, false)).toEqual({ removeOldCopy: false, requested: false });
-  });
-
-  it('removes the old copy when clearing an already empty list that still has one', () => {
-    const { storage, tracker } = loaded([]);
-    storage.setItem(ARMIES_KEY, '[{"old":true}]');
-    const { step, settled } = clearAll(storage, tracker);
-    expect(step.kind).toBe('saved');
-    expect(settled.removeOldCopy).toBe(true);
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-  });
-
-  it('keeps the old copy when the saved list is not empty (another change landed in the same render)', () => {
-    const { storage, tracker } = loaded([army('A')]);
-    storage.setItem(ARMIES_KEY, '[{"old":true}]');
-    const step = runSave(storage, [army('B')], tracker);
-    expect(step.kind).toBe('saved');
-    expect(settleOldCopyRequest(step, true)).toEqual({ removeOldCopy: false, requested: false });
-    expect(storage.getItem(ARMIES_KEY)).toBe('[{"old":true}]');
-  });
-});
-
-describe('settleAfterSave (after-save error and state decisions, task 8.32)', () => {
-  it('keeps an old-copy delete failure visible in oldCopyError and does not route it into saveError', () => {
-    const { storage, tracker } = loaded([army('A')]);
-    storage.setItem(ARMIES_KEY, '[{"old":true}]');
-    const step = runSave(storage, [], tracker);
-    expect(step.kind).toBe('saved');
-    const settled = settleOldCopyRequest(step, true);
-    expect(settled.removeOldCopy).toBe(true);
-
-    // Simulate removeItem throwing while armies-v2 already saved cleanly.
-    vi.spyOn(storage, 'removeItem').mockImplementation(() => {
-      throw new Error('blocked');
+    expect(settleAfterSave(step)).toEqual({
+      saveError: null,
+      revertArmies: null,
+      usageNotice: null,
     });
-    const failure = deleteLegacyArmies(storage);
-    expect(failure).not.toBeNull();
-
-    const after = settleAfterSave(step, { attempted: settled.removeOldCopy, failure });
-    expect(after.saveError).toBeNull();
-    expect(after.oldCopyError).toBe(failure);
-    expect(after.revertArmies).toBeNull();
-    expect(after.finishMigration).toBe(true);
   });
 
-  it('clears both saveError and oldCopyError when the cleared save and old-copy delete succeed', () => {
-    const { storage, tracker } = loaded([army('A')]);
-    storage.setItem(ARMIES_KEY, '[{"old":true}]');
-    const step = runSave(storage, [], tracker);
-    const settled = settleOldCopyRequest(step, true);
-    const failure = deleteLegacyArmies(storage);
-    expect(failure).toBeNull();
-
-    const after = settleAfterSave(step, { attempted: settled.removeOldCopy, failure });
-    expect(after.saveError).toBeNull();
-    expect(after.oldCopyError).toBeNull();
-  });
-
-  it('leaves oldCopyError untouched on an unrelated save', () => {
-    const { storage, tracker } = loaded([army('A')]);
-    const step = runSave(storage, [army('A'), army('B')], tracker);
-    const after = settleAfterSave(step);
-    expect(after.saveError).toBeNull();
-    expect(after.oldCopyError).toBeUndefined();
-    expect(after.finishMigration).toBe(true);
-  });
-
-  it('sets saveError and revertArmies when the save was refused', () => {
+  it('brings the armies back, with a warning, when saving a cleared list is refused', () => {
     const saved = [army('A')];
     const { storage, tracker } = loaded(saved);
     storage.failSet = (key) => key === ARMIES_V2_KEY;
@@ -295,22 +175,17 @@ describe('settleAfterSave (after-save error and state decisions, task 8.32)', ()
 
     const after = settleAfterSave(step);
     expect(after.saveError).toBe(step.message);
-    expect(after.oldCopyError).toBeUndefined();
     expect(after.revertArmies).toBe(saved);
-    expect(after.finishMigration).toBe(false);
     expect(after.usageNotice).toBeUndefined();
   });
 
   it('leaves state untouched when the save was skipped', () => {
     const list = [army('A')];
-    const step = runSave(new FakeStorage(), list, trackerAfterLoad(list, true));
+    const step = runSave(new FakeStorage(), list, { lastSaved: list, revertedTo: list });
     expect(step.kind).toBe('skipped');
-
     expect(settleAfterSave(step)).toEqual({
       saveError: undefined,
-      oldCopyError: undefined,
       revertArmies: null,
-      finishMigration: false,
       usageNotice: undefined,
     });
   });

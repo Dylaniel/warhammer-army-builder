@@ -10,7 +10,7 @@ Components render only. Business logic (points, validation, unit lookups, import
 OpenForgeApp              armies state, async load/save effects, active tab, all notice state
   Header, BottomNavigation   tabs: reference | openForge | profile
   ReferenceTab               static rules text
-  ProfileTab                 theme, Clear All, Delete old copy
+  ProfileTab                 theme, Clear All
     ExportAllArmiesControl, ImportAllArmiesPanel, BackupsSection
   ArmiesNotices              every notice about saved armies (DismissibleNotice); only above OpenForgeTab
   OpenForgeTab               army list (its ArmyCard is unexported), New modal flag

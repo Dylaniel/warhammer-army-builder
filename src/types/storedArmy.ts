@@ -13,7 +13,7 @@
  */
 export const ARMIES_SCHEMA_VERSION = 4;
 
-/** The `localStorage` key of the reference format. The legacy `armies` key is never edited. */
+/** The `localStorage` key of the saved armies, in the reference format. */
 export const ARMIES_V2_KEY = 'armies-v2';
 
 export interface StoredUnit {

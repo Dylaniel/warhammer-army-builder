@@ -56,36 +56,28 @@ const stub: Unit = {
 
 describe('normalizeStoredUnit', () => {
   it('still raises and reprices a real unit', () => {
-    const result = normalizeStoredUnit({
+    const unit = normalizeStoredUnit({
       ...sheet,
       composition: { g: 1 },
       selectedOptions: ['banner'],
     });
-    expect(result.unit.composition).toEqual({ g: 5 });
-    expect(result.unit.totalPoints).toBe(110);
-    expect(result.recomposed).toBe(true);
-    expect(result.repriced).toBe(true);
+    expect(unit.composition).toEqual({ g: 5 });
+    expect(unit.totalPoints).toBe(110);
   });
 
   it('returns a missing-datasheet stub unchanged, the same object', () => {
-    const result = normalizeStoredUnit(stub);
-    expect(result.unit).toBe(stub);
-    expect(result.recomposed).toBe(false);
-    expect(result.repriced).toBe(false);
+    expect(normalizeStoredUnit(stub)).toBe(stub);
   });
 
   it('does not reprice a stub whose stored total is stale or missing', () => {
-    expect(normalizeStoredUnit({ ...stub, totalPoints: 99 }).unit.totalPoints).toBe(99);
+    expect(normalizeStoredUnit({ ...stub, totalPoints: 99 }).totalPoints).toBe(99);
     const noTotal: Unit = { ...stub };
     delete noTotal.totalPoints;
-    expect(normalizeStoredUnit(noTotal).repriced).toBe(false);
-    expect('totalPoints' in normalizeStoredUnit(noTotal).unit).toBe(false);
+    expect('totalPoints' in normalizeStoredUnit(noTotal)).toBe(false);
   });
 
   it('keeps a stub composition that matches no model group', () => {
-    expect(
-      normalizeStoredUnit({ ...stub, composition: { zzz: 40, old: 1 } }).unit.composition
-    ).toEqual({
+    expect(normalizeStoredUnit({ ...stub, composition: { zzz: 40, old: 1 } }).composition).toEqual({
       zzz: 40,
       old: 1,
     });

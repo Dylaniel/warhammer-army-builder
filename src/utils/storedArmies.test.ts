@@ -4,27 +4,22 @@ import { ARMIES_V2_KEY } from '../types/storedArmy';
 import type { StoredArmiesEnvelope } from '../types/storedArmy';
 import {
   ARMIES_BACKUP_PREFIX,
-  ARMIES_KEY,
   NEWER_VERSION_NOTICE,
+  assignArmyIds,
   blockedOutcome,
   deleteBackup,
-  deleteLegacyArmies,
-  finishRefusedMigration,
-  hasRetainedLegacyCopy,
   listBackups,
   loadArmiesFromStorage,
-  parseStoredArmies,
   readBackup,
   saveArmiesToStorage,
-  retainedLegacyCopySize,
   serializeStoredArmies,
   shouldReloadForStorageEvent,
-  shouldReloadOnStorageEvent,
 } from './storedArmies';
-import type { LoadOutcome } from './storedArmies';
 import { FakeStorage } from './fakeStorage';
 import { getStorageUsageNotice } from './storageUsage';
 import { STORAGE_UNAVAILABLE_NOTICE } from './browserStorage';
+import { parseStoredEnvelope } from './storedArmyShape';
+import { toStoredArmy } from './storedArmyHydration';
 import { serializeArmy } from './armyIO';
 import { importArmy } from './armyImport';
 import { createArmyUnit } from './unitUtils';
@@ -44,20 +39,6 @@ const stats = {
   leadership: '6+',
   objectiveControl: 1,
 };
-
-const unit = (id: string, extra: Partial<Unit> = {}): Unit => ({
-  id,
-  name: `Unit ${id}`,
-  faction: 'Orks',
-  role: 'TROOPS',
-  basePoints: 60,
-  stats,
-  options: [],
-  weapons: [],
-  abilities: [],
-  totalPoints: 60,
-  ...extra,
-});
 
 const army = (extra: Record<string, unknown> = {}): Record<string, unknown> => ({
   armyName: 'Test Army',
@@ -83,145 +64,85 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('parseStoredArmies', () => {
-  it('treats null and empty input as an empty, readable list', () => {
-    for (const raw of [null, '']) {
-      expect(parseStoredArmies(raw)).toEqual({
-        armies: [],
-        unreadable: false,
-        lossy: 0,
-        warnings: [],
-      });
-    }
-  });
+/** The `armies-v2` text for stored army records. */
+const envelope = (armies: unknown[], schemaVersion: unknown = 4): string =>
+  JSON.stringify({ schemaVersion, armies });
 
-  it('flags invalid JSON as unreadable without throwing', () => {
-    const result = parseStoredArmies('{not json');
-    expect(result.unreadable).toBe(true);
-    expect(result.armies).toEqual([]);
-  });
+/** A storage holding these records as `armies-v2`, with the writes so far forgotten. */
+const storedAs = (armies: unknown[]): FakeStorage => {
+  const storage = newStorage();
+  storage.setItem(ARMIES_V2_KEY, envelope(armies));
+  storage.writes.length = 0;
+  storage.setItemCalls.length = 0;
+  return storage;
+};
 
-  it('flags a non-array value as unreadable', () => {
-    for (const raw of ['{}', '42', '"text"', 'null', 'true']) {
-      const result = parseStoredArmies(raw);
-      expect(result.unreadable).toBe(true);
-      expect(result.armies).toEqual([]);
-    }
-  });
+/** A stored unit: references only. */
+const stored = (
+  instanceId: string,
+  extra: Record<string, unknown> = {}
+): Record<string, unknown> => ({
+  instanceId,
+  datasheetId: 'beast-snagga-boyz',
+  roster: 'Orks',
+  name: 'Beast Snagga Boyz',
+  ...extra,
+});
 
-  it('round-trips a valid list', () => {
-    const stored = [
-      army({ armyName: 'A', battleline: [unit('u1')] }),
-      army({ armyName: 'B', faction: 'Necrons', detachment: '' }),
-    ];
-    const result = parseStoredArmies(JSON.stringify(stored));
-    expect(result.unreadable).toBe(false);
-    expect(result.lossy).toBe(0);
-    expect(result.armies).toHaveLength(2);
-    expect(result.armies.map((a) => a.armyName)).toEqual(['A', 'B']);
-    expect(result.armies[0].battleline.map((u) => u.id)).toEqual(['u1']);
-    expect(result.armies[1].faction).toBe('Necrons');
-  });
+/** An army with no units, as the app holds it. */
+const emptyArmy = (id: string, armyName = 'Test Army'): Army => ({
+  id,
+  armyName,
+  faction: 'Orks',
+  detachment: 'War Horde',
+  points: 2000,
+  characters: [],
+  battleline: [],
+  dedicatedTransports: [],
+  otherDatasheets: [],
+  alliedUnits: [],
+});
 
-  it('drops malformed armies and counts them as lossy', () => {
-    const stored = [army({ armyName: 'Keep' }), null, 'text', { armyName: 5, faction: 'Orks' }, {}];
-    const result = parseStoredArmies(JSON.stringify(stored));
-    expect(result.unreadable).toBe(false);
-    expect(result.armies.map((a) => a.armyName)).toEqual(['Keep']);
-    expect(result.lossy).toBe(4);
-  });
-
-  it('drops malformed units and counts them as lossy', () => {
-    const stored = [army({ battleline: [unit('ok'), { id: 1, name: 'x' }, 'junk', null] })];
-    const result = parseStoredArmies(JSON.stringify(stored));
-    expect(result.armies[0].battleline.map((u) => u.id)).toEqual(['ok']);
-    expect(result.lossy).toBe(3);
-  });
-
-  it('replaces a unit category that is not a list with [] and counts it', () => {
-    const result = parseStoredArmies(JSON.stringify([army({ characters: 'nope' })]));
-    expect(result.armies[0].characters).toEqual([]);
-    expect(result.lossy).toBe(1);
-  });
-
-  it('defaults invalid points to 0 and counts it as lossy', () => {
-    const result = parseStoredArmies(JSON.stringify([army({ points: 'lots' })]));
-    expect(result.armies[0].points).toBe(0);
-    expect(result.lossy).toBe(1);
-  });
-
-  it('treats a raw 1e999 points value as non-finite, not as null', () => {
+describe.runIf(HAS_REAL_DATA)('stored armies that are partly wrong', () => {
+  it('loads unusable points as 0, as a lossy load, including a raw 1e999', async () => {
     // Written as raw text: a JS literal 1e999 would be stored as null by JSON.stringify.
-    const raw =
-      '[{"armyName":"A","faction":"Orks","detachment":"","points":1e999,' +
-      '"characters":[],"battleline":[],"dedicatedTransports":[],"otherDatasheets":[],"alliedUnits":[]}]';
-    const result = parseStoredArmies(raw);
-    expect(result.armies[0].points).toBe(0);
-    expect(result.lossy).toBe(1);
-  });
-
-  it('leaves every returned army with finite points >= 0 and the required shape', () => {
-    // JSON.stringify turns NaN, Infinity and undefined into null, so `null` covers them.
-    // The raw 1e999 case is in its own test above.
-    const badPoints: unknown[] = [-100, 'abc', null, 'NaN', {}, [], true];
-    const stored = badPoints.map((points, i) => army({ armyName: `A${i}`, points }));
-    const result = parseStoredArmies(JSON.stringify(stored));
-    expect(result.armies).toHaveLength(badPoints.length);
-    for (const a of result.armies) {
-      expect(typeof a.points).toBe('number');
-      expect(Number.isFinite(a.points)).toBe(true);
-      expect(a.points).toBeGreaterThanOrEqual(0);
-      expect(typeof a.armyName).toBe('string');
-      expect(typeof a.faction).toBe('string');
-      for (const key of [
-        'characters',
-        'battleline',
-        'dedicatedTransports',
-        'otherDatasheets',
-        'alliedUnits',
-      ] as const) {
-        expect(Array.isArray(a[key])).toBe(true);
-      }
+    const huge = envelope([army({ id: 'a', points: 'HUGE' })]).replace('"HUGE"', '1e999');
+    for (const text of [
+      huge,
+      ...[-100, 'abc', null, {}, true].map((points) => envelope([army({ id: 'a', points })])),
+    ]) {
+      const storage = newStorage();
+      storage.setItem(ARMIES_V2_KEY, text);
+      const outcome = await loadArmiesFromStorage(storage, load);
+      expect(outcome.armies[0].points, text).toBe(0);
+      expect(outcome.notice, text).toContain('set aside');
+      expect(backupKeys(storage), text).toHaveLength(1);
     }
   });
 
-  it('keeps a valid points value, including 0', () => {
-    const result = parseStoredArmies(JSON.stringify([army({ points: 0 }), army({ points: 1500 })]));
-    expect(result.armies.map((a) => a.points)).toEqual([0, 1500]);
-    expect(result.lossy).toBe(0);
-  });
-
-  it('re-ids duplicate unit ids without counting it as lossy', () => {
-    const stored = [army({ battleline: [unit('dup'), unit('dup')], characters: [unit('dup')] })];
-    const result = parseStoredArmies(JSON.stringify(stored));
-    const ids = [...result.armies[0].characters, ...result.armies[0].battleline].map((u) => u.id);
+  it('re-ids duplicate unit ids silently: not lossy, no backup, no notice', async () => {
+    const storage = storedAs([
+      army({ id: 'a', characters: [stored('dup')], battleline: [stored('dup'), stored('dup')] }),
+    ]);
+    const outcome = await loadArmiesFromStorage(storage, load);
+    const [loaded] = outcome.armies;
+    const ids = [...loaded.characters, ...loaded.battleline].map((u) => u.id);
     expect(ids).toHaveLength(3);
     expect(new Set(ids).size).toBe(3);
-    // Units are checked in category order (characters first), so the first unit keeps its id.
-    expect(result.armies[0].characters[0].id).toBe('dup');
-    expect(result.armies[0].battleline[0].id).not.toBe('dup');
-    expect(result.lossy).toBe(0);
-  });
-
-  it('migrates a legacy chapter faction to Space Marines plus sub-faction, lossless', () => {
-    const result = parseStoredArmies(JSON.stringify([army({ faction: 'Blood Angels' })]));
-    expect(result.armies[0].faction).toBe('Space Marines');
-    expect(result.armies[0].subFaction).toBe('Blood Angels');
-    expect(result.lossy).toBe(0);
-  });
-
-  it('drops an unknown sub-faction and counts it as lossy', () => {
-    const result = parseStoredArmies(
-      JSON.stringify([army({ faction: 'Space Marines', subFaction: 'Not A Chapter' })])
-    );
-    expect(result.armies[0].subFaction).toBeUndefined();
-    expect(result.lossy).toBe(1);
+    // The first unit, in category order, keeps its id.
+    expect(loaded.characters[0].id).toBe('dup');
+    expect(outcome.notice).toBeNull();
+    expect(backupKeys(storage)).toEqual([]);
   });
 });
 
 describe.runIf(HAS_REAL_DATA)('army ids (task 6.19b)', () => {
-  const idsOf = (stored: unknown[]): string[] =>
-    parseStoredArmies(JSON.stringify(stored)).armies.map((a) => a.id);
+  const parsedIds = (text: string): string[] => {
+    const result = parseStoredEnvelope(text, assignArmyIds);
+    if (result.status !== 'ok') throw new Error(result.status);
+    return result.armies.map((a) => a.id);
+  };
+  const idsOf = (armies: unknown[]): string[] => parsedIds(envelope(armies));
 
   it('gives armies without an id legacy-<index>', () => {
     expect(
@@ -277,23 +198,21 @@ describe.runIf(HAS_REAL_DATA)('army ids (task 6.19b)', () => {
   });
 
   it('two loads of the same text give the same ids', () => {
-    const raw = JSON.stringify([army({}), army({ id: 'a' }), army({ id: 'a' }), army({ id: '' })]);
-    const first = parseStoredArmies(raw).armies.map((a) => a.id);
-    const second = parseStoredArmies(raw).armies.map((a) => a.id);
-    expect(first).toEqual(second);
+    const raw = envelope([army({}), army({ id: 'a' }), army({ id: 'a' }), army({ id: '' })]);
+    const first = parsedIds(raw);
+    expect(parsedIds(raw)).toEqual(first);
     expect(new Set(first).size).toBe(first.length);
   });
 
-  it('keeps unknown army fields next to the id', () => {
-    const [loaded] = parseStoredArmies(JSON.stringify([army({ notes: 'keep me' })])).armies;
+  it('keeps unknown army fields next to the id', async () => {
+    const [loaded] = (await loadArmiesFromStorage(storedAs([army({ notes: 'keep me' })]), load))
+      .armies;
     expect(loaded.id).toBe('legacy-0');
     expect((loaded as unknown as Record<string, unknown>).notes).toBe('keep me');
   });
 
-  it('migrates repaired ids silently: not lossy, no backup, no notice', async () => {
-    const storage = newStorage();
-    storage.setItem(ARMIES_KEY, JSON.stringify([army({}), army({ id: 'a' }), army({ id: 'a' })]));
-    expect(parseStoredArmies(storage.getItem(ARMIES_KEY)).lossy).toBe(0);
+  it('repairs ids silently: not lossy, no backup, no notice', async () => {
+    const storage = storedAs([army({}), army({ id: 'a' }), army({ id: 'a' })]);
     const outcome = await loadArmiesFromStorage(storage, load);
     expect(outcome.notice).toBeNull();
     expect(outcome.saveBlocked).toBe(false);
@@ -301,13 +220,11 @@ describe.runIf(HAS_REAL_DATA)('army ids (task 6.19b)', () => {
     expect(backupKeys(storage)).toEqual([]);
   });
 
-  it('keeps the migrated ids through a save and a load of armies-v2', async () => {
-    const storage = newStorage();
-    storage.setItem(ARMIES_KEY, JSON.stringify([army({}), army({ id: 'keep-me' })]));
+  it('keeps the repaired ids through a save and a load', async () => {
+    const storage = storedAs([army({}), army({ id: 'keep-me' })]);
     const loaded = (await loadArmiesFromStorage(storage, load)).armies;
     expect(saveArmiesToStorage(storage, loaded)).toBeNull();
-    const stored = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string) as StoredArmiesEnvelope;
-    expect(stored.armies.map((a) => a.id)).toEqual(['legacy-0', 'keep-me']);
+    expect(v2Armies(storage).map((a) => a.id)).toEqual(['legacy-0', 'keep-me']);
     const again = (await loadArmiesFromStorage(storage, load)).armies;
     expect(again.map((a) => a.id)).toEqual(['legacy-0', 'keep-me']);
     // Saving what was loaded writes nothing more: storage already holds these ids.
@@ -318,7 +235,7 @@ describe.runIf(HAS_REAL_DATA)('army ids (task 6.19b)', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Task 6.19d: armies-v2, migration, save
+// Task 6.19d: armies-v2, load and save
 // ---------------------------------------------------------------------------
 
 /** Keys of the unreadable-data backups in a storage. */
@@ -334,469 +251,111 @@ const sheetOf = async (roster: string, id: string): Promise<Unit> => {
   return found;
 };
 
-/**
- * A saved unit as an old build stored it: a full copy of a real datasheet, created as the UI
- * creates it, without the `datasheetId` and `roster` fields that 6.19a added.
- */
-const savedUnit = async (
-  roster: string,
-  id: string,
-  options: string[] = [],
-  tweak: (sheet: Unit) => Unit = (sheet) => sheet
-): Promise<Unit> => {
-  const unit: Unit = createArmyUnit(tweak(await sheetOf(roster, id)), options);
-  delete unit.datasheetId;
-  delete unit.roster;
-  return unit;
-};
-
-/** The legacy `armies` text for the given armies. */
-const legacyText = (armies: Record<string, unknown>[]): string => JSON.stringify(armies);
-
-/** A legacy army of real Ork units that all carry over (nothing is lost on migration). */
-const cleanLegacy = async (): Promise<Record<string, unknown>[]> => [
-  army({
-    armyName: 'Waaagh',
-    characters: [
-      { ...(await savedUnit('Orks', 'big-mek', ['supa-cybork-body'])), isWarlord: true },
-    ],
-    battleline: [await savedUnit('Orks', 'beast-snagga-boyz')],
-  }),
-  army({ armyName: 'Second', battleline: [await savedUnit('Orks', 'beast-snagga-boyz')] }),
-];
-
 const v2Armies = (storage: FakeStorage): StoredArmiesEnvelope['armies'] =>
   (JSON.parse(storage.getItem(ARMIES_V2_KEY) as string) as StoredArmiesEnvelope).armies;
 
-describe.runIf(HAS_REAL_DATA)('loadArmiesFromStorage: order of the keys', () => {
-  it('returns an empty list, and writes nothing, when neither key exists', async () => {
+/** Real armies holding every kind of choice a unit or army can have, as the app holds them. */
+const chosenArmies = async (): Promise<Army[]> => {
+  const mek = createArmyUnit(await sheetOf('Orks', 'big-mek'), ['supa-cybork-body']);
+  const boyz = createArmyUnit(await sheetOf('Orks', 'beast-snagga-boyz'), [], 2);
+  const sternguard: Unit = applyTypeItemChange(
+    createArmyUnit(await sheetOf('Space Marines', 'sternguard-veteran-squad')),
+    'sternguard-veteran',
+    'pyrecannon',
+    'add'
+  );
+  return [
+    {
+      ...emptyArmy('a1', 'Waaagh'),
+      source: 'Heat 2',
+      characters: [{ ...mek, isWarlord: true }],
+      battleline: [boyz],
+    },
+    {
+      ...emptyArmy('a2', 'Veterans'),
+      faction: 'Space Marines',
+      subFaction: 'Blood Angels',
+      battleline: [sternguard],
+    },
+  ];
+};
+
+describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 4 envelopes keep every choice', () => {
+  it.each([1, 2, 3, 4])('loads version %i and saves it back as version 4', async (version) => {
+    const records = (await chosenArmies()).map(toStoredArmy);
+    // Each version holds only what existed then: wargear from 3, source from 4.
+    for (const record of records) {
+      if (version < 4) delete record.source;
+      if (version < 3) record.battleline.forEach((u) => delete u.wargear);
+    }
+    if (version >= 3) expect(records[1].battleline[0].wargear).toBeDefined();
+    if (version >= 4) expect(records[0].source).toBe('Heat 2');
     const storage = newStorage();
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome).toEqual({
-      armies: [],
-      notice: null,
-      saveBlocked: false,
-      readOnly: false,
-      oldCopyKept: false,
-      saveError: null,
-      pendingOldCopyRemoval: null,
-    });
-    expect(storage.writes).toEqual([]);
-  });
+    storage.setItem(ARMIES_V2_KEY, envelope(records, version));
 
-  it('reads armies-v2 and ignores armies completely when both exist', async () => {
-    const storage = newStorage();
-    const v2 = serializeStoredArmies(
-      (await loadArmiesFromStorage(seeded(await cleanLegacy()), load)).armies.slice(0, 1)
-    );
-    storage.setItem(ARMIES_V2_KEY, v2);
-    // `armies` is garbage: it must not be parsed, backed up or touched.
-    storage.setItem(ARMIES_KEY, '{not even json');
-    storage.writes.length = 0;
     const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome.armies.map((a) => a.armyName)).toEqual(['Waaagh']);
     expect(outcome.notice).toBeNull();
-    expect(storage.writes).toEqual([]);
-    expect(storage.getItem(ARMIES_KEY)).toBe('{not even json');
-  });
-
-  it('migrates armies when there is no armies-v2', async () => {
-    const storage = seeded(await cleanLegacy());
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome.armies.map((a) => a.armyName)).toEqual(['Waaagh', 'Second']);
-    expect(storage.getItem(ARMIES_V2_KEY)).not.toBeNull();
-  });
-});
-
-/** A storage holding legacy armies (a pre-6.19d browser). */
-function seeded(armies: Record<string, unknown>[]): FakeStorage {
-  const storage = newStorage();
-  storage.setItem(ARMIES_KEY, legacyText(armies));
-  storage.writes.length = 0;
-  storage.setItemCalls.length = 0;
-  return storage;
-}
-
-describe.runIf(HAS_REAL_DATA)('migration: every choice carried over (lossless)', () => {
-  it('writes armies-v2, reads it back, then removes armies, silently', async () => {
-    const storage = seeded(await cleanLegacy());
-    const outcome = await loadArmiesFromStorage(storage, load);
-
-    expect(outcome.notice).toBeNull();
-    expect(outcome.oldCopyKept).toBe(false);
-    expect(outcome.saveError).toBeNull();
     expect(outcome.saveBlocked).toBe(false);
     expect(backupKeys(storage)).toEqual([]);
+    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
+    expect(JSON.parse(storage.getItem(ARMIES_V2_KEY) as string).schemaVersion).toBe(4);
+    expect(v2Armies(storage)).toEqual(records);
+  });
+});
 
-    // armies-v2 holds exactly what a save of the loaded armies writes.
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(outcome.armies));
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-    // The old key goes only after the new one was written.
+/** The key of the format before references. The app ignores it (task 15.01). */
+const OLD_KEY = 'armies';
+
+describe.runIf(HAS_REAL_DATA)('the old `armies` key is ignored (task 15.01)', () => {
+  const oldList = JSON.stringify([
+    army({ id: 'old', battleline: [{ id: 'boyz-1', name: 'Beast Snagga Boyz' }] }),
+  ]);
+
+  it.each([
+    ['a full-copy list', oldList],
+    ['text that is not JSON', '{not even json'],
+  ])('alone, loads an empty saveable list and keeps %s byte for byte', async (_name, text) => {
+    const storage = newStorage();
+    storage.setItem(OLD_KEY, text);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome).toEqual({ armies: [], notice: null, saveBlocked: false, readOnly: false });
+    expect(storage.writes).toEqual([]);
+
+    expect(saveArmiesToStorage(storage, [emptyArmy('new')])).toBeNull();
+    expect(saveArmiesToStorage(storage, [])).toBeNull(); // what Clear All Armies saves
     expect(storage.writes).toEqual([
       { op: 'setItem', key: ARMIES_V2_KEY },
-      { op: 'removeItem', key: ARMIES_KEY },
+      { op: 'setItem', key: ARMIES_V2_KEY },
     ]);
+    expect(storage.getItem(OLD_KEY)).toBe(text);
   });
 
-  it('rebuilds full units from current data, with a price, and stores references only', async () => {
-    const storage = seeded(await cleanLegacy());
+  it('next to armies-v2 changes nothing', async () => {
+    const records = [army({ id: 'a1', battleline: [stored('u1')] })];
+    const without = await loadArmiesFromStorage(storedAs(records), load);
+    const storage = storedAs(records);
+    storage.setItem(OLD_KEY, oldList);
+    storage.writes.length = 0;
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome).toEqual(without);
+    expect(storage.writes).toEqual([]);
+    expect(storage.getItem(OLD_KEY)).toBe(oldList);
+  });
+
+  it('is never asked for by a load or a save', async () => {
+    const storage = newStorage();
+    storage.setItem(OLD_KEY, oldList);
+    const asked: string[] = [];
+    const getItem = storage.getItem.bind(storage);
+    storage.getItem = (key: string) => {
+      asked.push(key);
+      return getItem(key);
+    };
     const { armies } = await loadArmiesFromStorage(storage, load);
-    const mek = armies[0].characters[0];
-    expect(mek.name).toBe('Big Mek');
-    expect(mek.missingDatasheet).toBeUndefined();
-    expect(mek.datasheetId).toBe('big-mek');
-    expect(mek.roster).toBe('Orks');
-    expect(mek.isWarlord).toBe(true);
-    expect(mek.selectedOptions).toEqual(['supa-cybork-body']);
-    expect(mek.totalPoints).toBeGreaterThan(0);
-    expect(mek.weapons.length).toBeGreaterThan(0);
-
-    const text = storage.getItem(ARMIES_V2_KEY) as string;
-    expect(text).not.toContain('weapons');
-    expect(text).not.toContain('totalPoints');
-    expect(text.length).toBeLessThan(5_000);
-    expect(JSON.parse(text).schemaVersion).toBe(4);
-    expect(text).not.toContain('\n');
-  });
-
-  it('uses the same ids in every tab, so two tabs migrating at once agree', async () => {
-    const legacy = await cleanLegacy();
-    const storage = seeded(legacy);
-    const [a, b] = await Promise.all([
-      loadArmiesFromStorage(storage, load),
-      loadArmiesFromStorage(storage, load),
-    ]);
-    expect(a.armies.map((x) => x.id)).toEqual(['legacy-0', 'legacy-1']);
-    expect(b.armies.map((x) => x.id)).toEqual(['legacy-0', 'legacy-1']);
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(a.armies));
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-    // A third tab starting now reads v2 and gets the same armies.
-    const c = await loadArmiesFromStorage(storage, load);
-    expect(serializeStoredArmies(c.armies)).toBe(serializeStoredArmies(a.armies));
-  });
-
-  it('does not write over armies-v2 that another tab wrote while it was loading rosters', async () => {
-    const legacy = await cleanLegacy();
-    const storage = seeded(legacy);
-    // Tab A migrates and then the user edits there: v2 holds a newer list than armies ever did.
-    const tabA = newStorageCopy(storage);
-    const migrated = (await loadArmiesFromStorage(tabA, load)).armies;
-    const edited = [{ ...migrated[0], armyName: 'Edited in tab A' }];
-    // Tab B (this storage) is slow: the other tab's work lands while B waits for its rosters.
-    let otherTabHasWritten = false;
-    const slowLoad = async (roster: string): Promise<Unit[]> => {
-      const units = await load(roster);
-      if (!otherTabHasWritten) {
-        otherTabHasWritten = true;
-        storage.setItem(ARMIES_V2_KEY, serializeStoredArmies(edited));
-        storage.removeItem(ARMIES_KEY);
-      }
-      return units;
-    };
-    storage.writes.length = 0;
-    const b = await loadArmiesFromStorage(storage, slowLoad);
-    expect(b.armies.map((x) => x.armyName)).toEqual(['Edited in tab A']);
-    // The only writes are the other tab's own: B re-read what it left and wrote nothing.
-    expect(storage.writes).toEqual([
-      { op: 'setItem', key: ARMIES_V2_KEY },
-      { op: 'removeItem', key: ARMIES_KEY },
-    ]);
-    expect(v2Armies(storage).map((x) => x.armyName)).toEqual(['Edited in tab A']);
-  });
-});
-
-/** A copy of a storage's contents, for a second tab acting on the same data. */
-function newStorageCopy(from: FakeStorage): FakeStorage {
-  const copy = newStorage();
-  for (let i = 0; i < from.length; i++) {
-    const key = from.key(i) as string;
-    copy.setItem(key, from.getItem(key) as string);
-  }
-  copy.writes.length = 0;
-  return copy;
-}
-
-describe.runIf(HAS_REAL_DATA)('migration: some choice did not carry over (lossy)', () => {
-  /** Asserts the shared guarantees of every lossy migration and returns the outcome. */
-  const migrateLossy = async (
-    armies: Record<string, unknown>[]
-  ): Promise<{ storage: FakeStorage; outcome: LoadOutcome; before: string }> => {
-    const storage = seeded(armies);
-    const before = storage.getItem(ARMIES_KEY) as string;
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(storage.getItem(ARMIES_KEY)).toBe(before); // untouched: it is the backup
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(serializeStoredArmies(outcome.armies));
-    expect(outcome.oldCopyKept).toBe(true);
-    expect(outcome.saveBlocked).toBe(false);
-    expect(outcome.saveError).toBeNull();
-    expect(outcome.notice).not.toBeNull();
-    expect(outcome.notice).toContain('old copy was kept');
-    expect(storage.writes.some((w) => w.op === 'removeItem')).toBe(false);
-    return { storage, outcome, before };
-  };
-
-  it('keeps armies and says so when a datasheet is gone', async () => {
-    const ghost = unit('ghost-squad', { name: 'Ghost Squad', faction: 'Orks' });
-    const { outcome } = await migrateLossy([
-      army({
-        armyName: 'Ghosts',
-        battleline: [ghost, await savedUnit('Orks', 'beast-snagga-boyz')],
-      }),
-    ]);
-    expect(outcome.notice).toContain('1 saved choice did not carry over');
-    expect(outcome.notice).toContain('Ghost Squad in "Ghosts"');
-    expect(outcome.notice).toContain('its datasheet was not found');
-    // The stub is kept in the list, with its choices.
-    expect(outcome.armies[0].battleline[0].missingDatasheet).toBe(true);
-    expect(outcome.armies[0].battleline).toHaveLength(2);
-  });
-
-  it('keeps armies and says so when a model count was changed', async () => {
-    // The saved copy allowed 30 Boyz; current data allows 19.
-    const wide = (sheet: Unit): Unit => ({
-      ...sheet,
-      modelGroups: {
-        ...sheet.modelGroups,
-        'beast-snagga-boy': {
-          ...(sheet.modelGroups as NonNullable<Unit['modelGroups']>)['beast-snagga-boy'],
-          maxQuantity: 40,
-        },
-      },
-      pointTiers: [
-        ...(sheet.pointTiers ?? []),
-        {
-          composition: {
-            'beast-snagga-boy-w-thump-gun': 0,
-            'beast-snagga-boy': 39,
-            'beast-snagga-nob': 1,
-          },
-          points: 400,
-        },
-      ],
-    });
-    const big: Unit = await savedUnit('Orks', 'beast-snagga-boyz', [], wide);
-    big.composition = { 'beast-snagga-boy': 30, 'beast-snagga-nob': 1 };
-    const { outcome } = await migrateLossy([army({ battleline: [big] })]);
-    expect(outcome.notice).toContain('Beast Snagga Boyz');
-    expect(outcome.notice).toContain('model counts changed');
-    expect(outcome.notice).toContain('31 to 20 models');
-  });
-
-  it('keeps armies and says so when a selected option no longer exists', async () => {
-    const withOld = async (): Promise<Unit> => {
-      const unit = await savedUnit('Orks', 'big-mek', ['supa-cybork-body'], (sheet) => ({
-        ...sheet,
-        options: [...sheet.options, { id: 'old-gone-option', name: 'Old Gone Option', points: 5 }],
-      }));
-      return { ...unit, selectedOptions: ['supa-cybork-body', 'old-gone-option'] };
-    };
-    const { outcome } = await migrateLossy([army({ characters: [await withOld()] })]);
-    expect(outcome.notice).toContain('Big Mek');
-    expect(outcome.notice).toContain('no longer available: Old Gone Option');
-    expect(outcome.armies[0].characters[0].selectedOptions).toEqual(['supa-cybork-body']);
-  });
-
-  it('keeps armies, makes a backup and says so when the old data was itself partly unreadable', async () => {
-    const { storage, outcome, before } = await migrateLossy([
-      army({ battleline: [await savedUnit('Orks', 'beast-snagga-boyz'), 'a malformed unit'] }),
-    ]);
-    expect(outcome.notice).toContain('could not be read and were set aside');
-    expect(outcome.armies[0].battleline).toHaveLength(1);
-    const [key] = backupKeys(storage);
-    expect(storage.getItem(key)).toBe(before);
-  });
-
-  it('lists the first losses and counts the rest when there are many', async () => {
-    const ghosts = ['A', 'B', 'C', 'D', 'E'].map((n) =>
-      unit(`ghost-${n}`, { name: `Ghost ${n}`, faction: 'Orks' })
-    );
-    const { outcome } = await migrateLossy([army({ battleline: ghosts })]);
-    expect(outcome.notice).toContain('5 saved choices did not carry over');
-    expect(outcome.notice).toContain('Ghost A');
-    expect(outcome.notice).toContain('Ghost C');
-    expect(outcome.notice).not.toContain('Ghost D');
-    expect(outcome.notice).toContain('and 2 more');
-  });
-
-  it('"Delete old copy" removes armies and never armies-v2', async () => {
-    const { storage, outcome } = await migrateLossy([
-      army({ battleline: [unit('ghost-squad', { name: 'Ghost Squad', faction: 'Orks' })] }),
-    ]);
-    const v2 = storage.getItem(ARMIES_V2_KEY);
-    expect(deleteLegacyArmies(storage)).toBeNull();
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(v2);
-    // Later loads read v2 alone, with the stub and no notice.
-    const again = await loadArmiesFromStorage(storage, load);
-    expect(again.notice).toBeNull();
-    expect(again.armies[0].battleline[0].missingDatasheet).toBe(true);
-    expect(again.armies[0].battleline[0].name).toBe(outcome.armies[0].battleline[0].name);
-  });
-
-  it('a stub saves back to exactly the record it was migrated from', async () => {
-    const { storage, outcome } = await migrateLossy([
-      army({ battleline: [unit('ghost-squad', { name: 'Ghost Squad', faction: 'Orks' })] }),
-    ]);
-    const stored = storage.getItem(ARMIES_V2_KEY);
-    storage.setItemCalls.length = 0;
-    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
-    expect(storage.setItemCalls).toEqual([]);
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(stored);
-  });
-});
-
-describe.runIf(HAS_REAL_DATA)(
-  'migration: the faction data could not be loaded (roster-unavailable)',
-  () => {
-    const failOrks = (roster: string): Promise<Unit[]> =>
-      roster === 'Orks' ? Promise.reject(new Error('network')) : load(roster);
-
-    it('keeps armies, still writes the stored choices to armies-v2, and says a reload retries', async () => {
-      const storage = seeded(await cleanLegacy());
-      const before = storage.getItem(ARMIES_KEY);
-      const outcome = await loadArmiesFromStorage(storage, failOrks);
-
-      expect(storage.getItem(ARMIES_KEY)).toBe(before);
-      expect(outcome.oldCopyKept).toBe(true);
-      expect(outcome.notice).toContain('Orks faction data could not be loaded');
-      expect(outcome.notice).toContain('could not be checked');
-      expect(outcome.notice).toContain('reload');
-      expect(outcome.notice).not.toContain('did not carry over');
-      // Everything is a stub; the stored record keeps the choices.
-      const units = outcome.armies.flatMap((a) => [...a.characters, ...a.battleline]);
-      expect(units.every((u) => u.missingDatasheet === true)).toBe(true);
-      const mek = v2Armies(storage)[0].characters[0];
-      expect(mek).toMatchObject({
-        datasheetId: 'big-mek',
-        roster: 'Orks',
-        selectedOptions: ['supa-cybork-body'],
-        isWarlord: true,
-      });
-    });
-
-    it('a reload with the data available rebuilds the real units from armies-v2', async () => {
-      const storage = seeded(await cleanLegacy());
-      await loadArmiesFromStorage(storage, failOrks);
-      const reloaded = await loadArmiesFromStorage(storage, load);
-      expect(reloaded.notice).toBeNull();
-      const mek = reloaded.armies[0].characters[0];
-      expect(mek.missingDatasheet).toBeUndefined();
-      expect(mek.totalPoints).toBeGreaterThan(0);
-      expect(mek.isWarlord).toBe(true);
-      expect(mek.selectedOptions).toEqual(['supa-cybork-body']);
-    });
-
-    it('reading armies-v2 while a roster fails shows stubs, a notice, and a save changes nothing', async () => {
-      const storage = seeded(await cleanLegacy());
-      await loadArmiesFromStorage(storage, load); // lossless: v2 written, armies removed
-      const stored = storage.getItem(ARMIES_V2_KEY);
-      const outcome = await loadArmiesFromStorage(storage, failOrks);
-      expect(outcome.notice).toContain('Orks faction data could not be loaded');
-      expect(outcome.notice).toContain('not counted in points');
-      expect(outcome.armies[0].characters[0].missingDatasheet).toBe(true);
-      storage.setItemCalls.length = 0;
-      expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
-      expect(storage.setItemCalls).toEqual([]);
-      expect(storage.getItem(ARMIES_V2_KEY)).toBe(stored);
-    });
-  }
-);
-
-describe.runIf(HAS_REAL_DATA)('migration: armies-v2 cannot be written', () => {
-  it('keeps armies and the in-memory list, shows the save error, and does not block saves', async () => {
-    const legacy = await cleanLegacy();
-    const storage = seeded(legacy);
-    const before = storage.getItem(ARMIES_KEY);
-    storage.failSet = (key) => key === ARMIES_V2_KEY;
-    const outcome = await loadArmiesFromStorage(storage, load);
-
-    expect(storage.getItem(ARMIES_KEY)).toBe(before);
-    expect(storage.getItem(ARMIES_V2_KEY)).toBeNull();
-    expect(storage.writes.some((w) => w.op === 'removeItem')).toBe(false);
-    expect(outcome.armies.map((a) => a.armyName)).toEqual(['Waaagh', 'Second']);
-    expect(outcome.armies[0].characters[0].totalPoints).toBeGreaterThan(0);
-    expect(outcome.saveError).toContain('could not be saved');
-    expect(outcome.saveError).toContain('nothing was lost');
-    expect(outcome.saveBlocked).toBe(false);
-    expect(outcome.oldCopyKept).toBe(false); // no button: v2 does not exist yet
-    // Lossless, so the old copy goes once a later save has written v2.
-    expect(outcome.pendingOldCopyRemoval).toBe(before);
-
-    // A later save succeeds once there is room, writes v2, and never writes `armies`.
-    storage.failSet = null;
-    storage.writes.length = 0;
-    const edited = outcome.armies.map((a) => ({ ...a, armyName: `${a.armyName}!` }));
-    expect(saveArmiesToStorage(storage, edited)).toBeNull();
-    expect(storage.writes).toEqual([{ op: 'setItem', key: ARMIES_V2_KEY }]);
-    expect(storage.getItem(ARMIES_KEY)).toBe(before);
-    expect(finishRefusedMigration(storage, outcome.pendingOldCopyRemoval as string)).toBe(true);
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-    expect(v2Armies(storage).map((a) => a.armyName)).toEqual(['Waaagh!', 'Second!']);
-  });
-
-  it('refused by a full storage (quota): same outcome, and nothing was lost', async () => {
-    const legacy = await cleanLegacy();
-    const storage = seeded(legacy);
-    storage.quota = (storage.getItem(ARMIES_KEY) as string).length + ARMIES_KEY.length + 10;
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome.saveError).not.toBeNull();
-    expect(storage.getItem(ARMIES_KEY)).not.toBeNull();
-    expect(outcome.armies).toHaveLength(2);
-  });
-
-  it('never removes armies when the migration was lossy, even after a later save', async () => {
-    const storage = seeded([
-      army({ battleline: [unit('ghost-squad', { name: 'Ghost Squad', faction: 'Orks' })] }),
-    ]);
-    storage.failSet = (key) => key === ARMIES_V2_KEY;
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome.saveError).not.toBeNull();
-    expect(outcome.pendingOldCopyRemoval).toBeNull();
-    expect(outcome.notice).toContain('Ghost Squad');
-    storage.failSet = null;
-    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
-    expect(storage.getItem(ARMIES_KEY)).not.toBeNull();
-  });
-
-  it('finishRefusedMigration keeps armies if an old build changed it, or v2 is missing or unclean', () => {
-    const storage = newStorage();
-    storage.setItem(ARMIES_KEY, 'old text');
-    expect(finishRefusedMigration(storage, 'old text')).toBe(false); // no v2
-    storage.setItem(ARMIES_V2_KEY, '{"schemaVersion":2,"armies":[]}');
-    expect(finishRefusedMigration(storage, 'different')).toBe(false);
-    expect(storage.getItem(ARMIES_KEY)).toBe('old text');
-    storage.setItem(ARMIES_V2_KEY, '{"schemaVersion":2,"armies":[5]}'); // a malformed army: lossy
-    expect(finishRefusedMigration(storage, 'old text')).toBe(false);
-    storage.setItem(ARMIES_V2_KEY, '{"schemaVersion":2,"armies":[]}');
-    expect(finishRefusedMigration(storage, 'old text')).toBe(true);
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-  });
-});
-
-describe.runIf(HAS_REAL_DATA)('migration: legacy text that is unreadable', () => {
-  it('backs it up, starts empty, and never writes armies-v2 itself', async () => {
-    const storage = newStorage();
-    storage.setItem(ARMIES_KEY, '{broken');
-    storage.writes.length = 0;
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome.armies).toEqual([]);
-    expect(outcome.saveBlocked).toBe(false);
-    expect(outcome.notice).not.toBeNull();
-    const [key] = backupKeys(storage);
-    expect(storage.getItem(key)).toBe('{broken');
-    expect(storage.getItem(ARMIES_KEY)).toBe('{broken');
-    expect(storage.writes).toEqual([{ op: 'setItem', key }]);
-  });
-
-  it('blocks saving, and leaves the value untouched, when the backup cannot be written', async () => {
-    const storage = newStorage();
-    storage.setItem(ARMIES_KEY, '{broken');
-    storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome.saveBlocked).toBe(true);
-    expect(outcome.notice).not.toBeNull();
-    expect(storage.getItem(ARMIES_KEY)).toBe('{broken');
-    expect(storage.getItem(ARMIES_V2_KEY)).toBeNull();
+    saveArmiesToStorage(storage, armies);
+    expect(asked).toContain(ARMIES_V2_KEY);
+    expect(asked).not.toContain(OLD_KEY);
   });
 });
 
@@ -807,58 +366,9 @@ describe('blockedOutcome (storage unavailable)', () => {
       notice: STORAGE_UNAVAILABLE_NOTICE,
       saveBlocked: true,
       readOnly: false,
-      oldCopyKept: false,
-      saveError: null,
-      pendingOldCopyRemoval: null,
     });
   });
 });
-
-describe.runIf(HAS_REAL_DATA)(
-  'migration: lossy legacy text whose backup cannot be made (8.31)',
-  () => {
-    it('returns the readable armies read-only and writes nothing (no armies-v2, armies untouched)', async () => {
-      const storage = newStorage();
-      const text = JSON.stringify([army({ armyName: 'Good' }), 'junk']);
-      storage.setItem(ARMIES_KEY, text);
-      storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
-      storage.writes.length = 0;
-      const outcome = await loadArmiesFromStorage(storage, load);
-      expect(outcome.saveBlocked).toBe(true);
-      expect(outcome.readOnly).toBe(true);
-      expect(outcome.armies.map((a) => a.armyName)).toEqual(['Good']);
-      expect(outcome.notice).toContain('a backup could not be made');
-      expect(storage.getItem(ARMIES_V2_KEY)).toBeNull();
-      expect(storage.getItem(ARMIES_KEY)).toBe(text);
-      expect(storage.writes.every((w) => w.key?.startsWith(ARMIES_BACKUP_PREFIX))).toBe(true);
-    });
-
-    it('is not read-only for unreadable legacy text whose backup fails (unchanged)', async () => {
-      const storage = newStorage();
-      storage.setItem(ARMIES_KEY, '{broken');
-      storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
-      const outcome = await loadArmiesFromStorage(storage, load);
-      expect(outcome.saveBlocked).toBe(true);
-      expect(outcome.readOnly).toBe(false);
-      expect(outcome.armies).toEqual([]);
-    });
-
-    it('is not read-only when every legacy entry is junk: the empty blocked load (8.32)', async () => {
-      const storage = newStorage();
-      const text = JSON.stringify(['junk', 42, null]);
-      storage.setItem(ARMIES_KEY, text);
-      storage.failSet = (key) => key.startsWith(ARMIES_BACKUP_PREFIX);
-      storage.writes.length = 0;
-      const outcome = await loadArmiesFromStorage(storage, load);
-      expect(outcome.saveBlocked).toBe(true);
-      expect(outcome.readOnly).toBe(false);
-      expect(outcome.armies).toEqual([]);
-      expect(outcome.notice).toContain('a backup could not be made');
-      expect(storage.getItem(ARMIES_V2_KEY)).toBeNull();
-      expect(storage.getItem(ARMIES_KEY)).toBe(text);
-    });
-  }
-);
 
 describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
   const v2Of = (armies: unknown[], schemaVersion: unknown = 2): string =>
@@ -1099,7 +609,6 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     const storage = newStorage();
     const text = v2Of([storedArmy()], 99);
     storage.setItem(ARMIES_V2_KEY, text);
-    storage.setItem(ARMIES_KEY, '[]');
     storage.writes.length = 0;
     const outcome = await loadArmiesFromStorage(storage, load);
     expect(outcome.saveBlocked).toBe(true);
@@ -1137,10 +646,40 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
     expect(storage.getItem(ARMIES_V2_KEY)).toBe(text);
   });
 
+  it('shows stubs and a notice while rosters fail, saves nothing new, and rebuilds them later', async () => {
+    const records = [
+      storedArmy({
+        characters: [
+          {
+            instanceId: 'm',
+            datasheetId: 'necron-warriors',
+            roster: 'Necrons',
+            name: 'Necron Warriors',
+          },
+        ],
+      }),
+    ];
+    const storage = storedAs(records);
+    const offline = (): Promise<Unit[]> => Promise.reject(new Error('network'));
+    const outcome = await loadArmiesFromStorage(storage, offline);
+    // Characters are read first, so Necrons is the first roster named.
+    expect(outcome.notice).toContain('The Necrons and Orks faction data could not be loaded');
+    expect(outcome.notice).toContain('not counted in points');
+    expect(outcome.notice).toContain('reload the page');
+    expect(outcome.saveBlocked).toBe(false);
+    expect(outcome.armies[0].battleline[0].missingDatasheet).toBe(true);
+
+    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
+    const reloaded = await loadArmiesFromStorage(storage, load);
+    expect(reloaded.notice).toBeNull();
+    expect(reloaded.armies[0].battleline[0].missingDatasheet).toBeUndefined();
+    expect(reloaded.armies[0].battleline[0].totalPoints).toBeGreaterThan(0);
+  });
+
   it('never touches the theme key', async () => {
     const storage = newStorage();
     storage.setItem('theme', 'dark');
-    storage.setItem(ARMIES_KEY, '{broken');
+    storage.setItem(ARMIES_V2_KEY, '{broken');
     storage.writes.length = 0;
     await loadArmiesFromStorage(storage, load);
     expect(storage.writes.filter((w) => w.key === 'theme' || w.op === 'clear')).toEqual([]);
@@ -1149,7 +688,7 @@ describe.runIf(HAS_REAL_DATA)('reading armies-v2', () => {
 });
 
 describe.runIf(HAS_REAL_DATA)('saveArmiesToStorage', () => {
-  const armies: Army[] = parseStoredArmies(JSON.stringify([army()])).armies;
+  const armies: Army[] = [emptyArmy('legacy-0')];
 
   it('writes the envelope of references to armies-v2, compact, and returns null', () => {
     const storage = newStorage();
@@ -1157,19 +696,6 @@ describe.runIf(HAS_REAL_DATA)('saveArmiesToStorage', () => {
     const text = storage.getItem(ARMIES_V2_KEY) as string;
     expect(text).toBe(JSON.stringify({ schemaVersion: 4, armies: [JSON.parse(text).armies[0]] }));
     expect(JSON.parse(text).armies[0]).toMatchObject({ id: 'legacy-0', armyName: 'Test Army' });
-  });
-
-  it('never writes armies, only armies-v2', () => {
-    const storage = newStorage();
-    storage.setItem(ARMIES_KEY, 'old copy');
-    storage.writes.length = 0;
-    saveArmiesToStorage(storage, armies);
-    saveArmiesToStorage(storage, [{ ...armies[0], armyName: 'Renamed' }]);
-    expect(storage.writes).toEqual([
-      { op: 'setItem', key: ARMIES_V2_KEY },
-      { op: 'setItem', key: ARMIES_V2_KEY },
-    ]);
-    expect(storage.getItem(ARMIES_KEY)).toBe('old copy');
   });
 
   it('stores no prices or datasheet content for a unit', async () => {
@@ -1233,7 +759,8 @@ describe.runIf(HAS_REAL_DATA)('saveArmiesToStorage', () => {
   });
 
   it('round trip: what is saved loads back as the same stored text', async () => {
-    const storage = seeded(await cleanLegacy());
+    const storage = newStorage();
+    expect(saveArmiesToStorage(storage, await chosenArmies())).toBeNull();
     const loaded = (await loadArmiesFromStorage(storage, load)).armies;
     const copy = newStorage();
     saveArmiesToStorage(copy, loaded);
@@ -1356,70 +883,21 @@ describe.runIf(HAS_REAL_DATA)(
   }
 );
 
-describe.runIf(HAS_REAL_DATA)('deleteLegacyArmies', () => {
-  it('removes only the armies key', () => {
-    const storage = newStorage();
-    storage.setItem(ARMIES_KEY, 'old');
-    storage.setItem(ARMIES_V2_KEY, 'new');
-    storage.setItem('theme', 'dark');
-    storage.writes.length = 0;
-    expect(deleteLegacyArmies(storage)).toBeNull();
-    expect(storage.writes).toEqual([{ op: 'removeItem', key: ARMIES_KEY }]);
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe('new');
-    expect(storage.getItem('theme')).toBe('dark');
-  });
-
-  it('is fine when there is nothing to delete, and reports a refusing browser', () => {
-    expect(deleteLegacyArmies(newStorage())).toBeNull();
-    const blocked = newStorage();
-    blocked.removeItem = () => {
-      throw new Error('blocked');
-    };
-    expect(deleteLegacyArmies(blocked)).toContain('could not be deleted');
-  });
-
-  it('delete all: the list saved as empty plus the old copy removed leaves no armies behind', async () => {
-    // What ProfileTab does: remove the retained legacy key, and the save effect writes `[]`.
-    const storage = seeded([
-      army({ battleline: [unit('ghost-squad', { name: 'Ghost Squad', faction: 'Orks' })] }),
-    ]);
-    await loadArmiesFromStorage(storage, load); // lossy: armies kept next to v2
-    expect(storage.getItem(ARMIES_KEY)).not.toBeNull();
-    expect(deleteLegacyArmies(storage)).toBeNull();
-    saveArmiesToStorage(storage, []);
-    expect(storage.getItem(ARMIES_KEY)).toBeNull();
-    expect((await loadArmiesFromStorage(storage, load)).armies).toEqual([]);
-  });
-});
-
-describe('shouldReloadOnStorageEvent', () => {
+describe('shouldReloadForStorageEvent', () => {
   it('reloads for armies-v2 and for a cleared storage', () => {
-    expect(shouldReloadOnStorageEvent(ARMIES_V2_KEY, true)).toBe(true);
-    expect(shouldReloadOnStorageEvent(ARMIES_V2_KEY, false)).toBe(true);
-    expect(shouldReloadOnStorageEvent(null, true)).toBe(true);
-  });
-
-  it('reloads for armies only while no armies-v2 exists', () => {
-    expect(shouldReloadOnStorageEvent(ARMIES_KEY, false)).toBe(true);
-    expect(shouldReloadOnStorageEvent(ARMIES_KEY, true)).toBe(false);
-  });
-
-  it('ignores every other key', () => {
-    expect(shouldReloadOnStorageEvent('theme', false)).toBe(false);
-    expect(shouldReloadOnStorageEvent(`${ARMIES_BACKUP_PREFIX}-2026`, false)).toBe(false);
-  });
-});
-
-describe('shouldReloadForStorageEvent (reads armies-v2 itself)', () => {
-  it('follows shouldReloadOnStorageEvent with the real state of storage', () => {
     const storage = newStorage();
-    expect(shouldReloadForStorageEvent(storage, ARMIES_KEY)).toBe(true);
     expect(shouldReloadForStorageEvent(storage, ARMIES_V2_KEY)).toBe(true);
     expect(shouldReloadForStorageEvent(storage, null)).toBe(true);
-    expect(shouldReloadForStorageEvent(storage, 'theme')).toBe(false);
     storage.setItem(ARMIES_V2_KEY, '{}');
-    expect(shouldReloadForStorageEvent(storage, ARMIES_KEY)).toBe(false);
     expect(shouldReloadForStorageEvent(storage, ARMIES_V2_KEY)).toBe(true);
+    expect(shouldReloadForStorageEvent(storage, null)).toBe(true);
+  });
+
+  it('ignores every other key, the old armies one included', () => {
+    const storage = newStorage();
+    for (const key of ['armies', 'theme', `${ARMIES_BACKUP_PREFIX}-2026`]) {
+      expect(shouldReloadForStorageEvent(storage, key), key).toBe(false);
+    }
   });
 
   it('does not reload when storage cannot be read', () => {
@@ -1431,56 +909,6 @@ describe('shouldReloadForStorageEvent (reads armies-v2 itself)', () => {
     expect(shouldReloadForStorageEvent(blocked, null)).toBe(false);
   });
 });
-
-describe.runIf(HAS_REAL_DATA)(
-  'retained old copy, read from storage (not from the load result)',
-  () => {
-    it('is true only when armies-v2 and armies both exist, and reports the old text size', () => {
-      const storage = newStorage();
-      expect(hasRetainedLegacyCopy(storage)).toBe(false);
-      storage.setItem(ARMIES_KEY, '[1,2,3]');
-      // armies alone is unmigrated data, not a kept copy
-      expect(hasRetainedLegacyCopy(storage)).toBe(false);
-      expect(retainedLegacyCopySize(storage)).toBeNull();
-      storage.setItem(ARMIES_V2_KEY, '{}');
-      expect(hasRetainedLegacyCopy(storage)).toBe(true);
-      expect(retainedLegacyCopySize(storage)).toBe(7);
-      deleteLegacyArmies(storage);
-      expect(hasRetainedLegacyCopy(storage)).toBe(false);
-    });
-
-    it('is false with only armies-v2, and when storage cannot be read', () => {
-      const storage = newStorage();
-      storage.setItem(ARMIES_V2_KEY, '{}');
-      expect(hasRetainedLegacyCopy(storage)).toBe(false);
-      storage.setItem(ARMIES_KEY, 'x');
-      storage.getItem = () => {
-        throw new Error('blocked');
-      };
-      expect(hasRetainedLegacyCopy(storage)).toBe(false);
-    });
-
-    it('stays true on a later load (the migration notice was one-shot) until deleted', async () => {
-      const storage = seeded([
-        army({ battleline: [unit('ghost-squad', { name: 'Ghost Squad', faction: 'Orks' })] }),
-      ]);
-      const first = await loadArmiesFromStorage(storage, load);
-      expect(first.oldCopyKept).toBe(true);
-      expect(hasRetainedLegacyCopy(storage)).toBe(true);
-      const later = await loadArmiesFromStorage(storage, load);
-      expect(later.oldCopyKept).toBe(false); // the load result forgets it...
-      expect(hasRetainedLegacyCopy(storage)).toBe(true); // ...storage does not
-      expect(deleteLegacyArmies(storage)).toBeNull();
-      expect(hasRetainedLegacyCopy(storage)).toBe(false);
-    });
-
-    it('is false after a lossless migration removed the old copy', async () => {
-      const storage = seeded(await cleanLegacy());
-      await loadArmiesFromStorage(storage, load);
-      expect(hasRetainedLegacyCopy(storage)).toBe(false);
-    });
-  }
-);
 
 describe('an army that is over the points ceiling after repricing (task 6.19d)', () => {
   const grunt = {
@@ -1546,7 +974,6 @@ describe('an army that is over the points ceiling after repricing (task 6.19d)',
     expect(getArmyTotalPoints(outcome.armies[0])).toBeGreaterThan(ARMY_POINTS_CEILING);
     expect(outcome.notice).toBeNull();
     expect(outcome.saveBlocked).toBe(false);
-    expect(outcome.saveError).toBeNull();
     expect(outcome.armies[0].battleline[0].missingDatasheet).toBeUndefined();
     expect(outcome.armies).toEqual(first.armies);
 
@@ -1558,20 +985,10 @@ describe('an army that is over the points ceiling after repricing (task 6.19d)',
 });
 
 describe.runIf(HAS_REAL_DATA)('storage usage with armies-v2 (task 6.20)', () => {
-  it('counts both keys, so a kept old copy can trigger the early warning and deleting it clears it', () => {
+  it('is quiet for a normal save, which is a few KB', async () => {
     const storage = newStorage();
-    storage.setItem(ARMIES_KEY, 'x'.repeat(4_100_000));
-    storage.setItem(ARMIES_V2_KEY, serializeStoredArmies([]));
-    expect(getStorageUsageNotice(storage)).toContain('estimated 5M characters');
-    deleteLegacyArmies(storage);
+    expect(saveArmiesToStorage(storage, await chosenArmies())).toBeNull();
     expect(getStorageUsageNotice(storage)).toBeNull();
-  });
-
-  it('is quiet for a normal v2 save, which is a few KB', async () => {
-    const storage = seeded(await cleanLegacy());
-    const { armies } = await loadArmiesFromStorage(storage, load);
-    expect(getStorageUsageNotice(storage)).toBeNull();
-    expect(saveArmiesToStorage(storage, armies)).toBeNull();
   });
 });
 
@@ -1617,7 +1034,7 @@ describe.runIf(HAS_REAL_DATA)('backups: list, read and delete (task 6.18)', () =
 
   it('lists the backups the load makes', async () => {
     const storage = newStorage();
-    storage.setItem(ARMIES_KEY, '{broken');
+    storage.setItem(ARMIES_V2_KEY, '{broken');
     await loadArmiesFromStorage(storage, load);
     const [only] = listBackups(storage);
     expect(listBackups(storage)).toHaveLength(1);
@@ -1656,7 +1073,7 @@ describe.runIf(HAS_REAL_DATA)('backups: list, read and delete (task 6.18)', () =
 
   it('refuses a key that is not a backup, and removes nothing', () => {
     const storage = withBackups();
-    for (const key of [ARMIES_V2_KEY, ARMIES_KEY, 'theme', '', 'armies-unreadable', 'x' + OLD]) {
+    for (const key of [ARMIES_V2_KEY, 'armies', 'theme', '', 'armies-unreadable', 'x' + OLD]) {
       expect(deleteBackup(storage, key), key).toBe('That is not a backup, so it was not deleted.');
     }
     expect(storage.writes.filter((w) => w.op === 'removeItem')).toEqual([]);
@@ -1748,7 +1165,7 @@ describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeou
   });
 });
 
-describe.runIf(HAS_REAL_DATA)('army source in storage and legacy migration (task 9.01)', () => {
+describe.runIf(HAS_REAL_DATA)('army source in storage (task 9.01)', () => {
   const makeArmy = (id: string, source?: string): Army => ({
     id,
     armyName: `Army ${id}`,
@@ -1779,20 +1196,11 @@ describe.runIf(HAS_REAL_DATA)('army source in storage and legacy migration (task
     expect('source' in outcome.armies[1]).toBe(false);
   });
 
-  it('migrates legacy armies with a valid source losslessly and drops an invalid source with backup', async () => {
-    const clean = newStorage();
-    clean.setItem(ARMIES_KEY, JSON.stringify([army({ id: 'a1', source: '  Legacy Player  ' })]));
-    const ok = await loadArmiesFromStorage(clean, load);
-    expect(ok.notice).toBeNull();
-    expect(ok.armies[0].source).toBe('Legacy Player');
-    expect(clean.getItem(ARMIES_KEY)).toBeNull();
-
-    const dirty = newStorage();
-    dirty.setItem(ARMIES_KEY, JSON.stringify([army({ id: 'a2', source: 123 })]));
-    const lossy = await loadArmiesFromStorage(dirty, load);
-    expect(lossy.notice).not.toBeNull();
-    expect('source' in lossy.armies[0]).toBe(false);
-    expect(backupKeys(dirty)).toHaveLength(1);
-    expect(dirty.getItem(ARMIES_KEY)).not.toBeNull();
+  it('drops an invalid stored source, with a backup', async () => {
+    const storage = storedAs([army({ id: 'a2', source: 123 })]);
+    const outcome = await loadArmiesFromStorage(storage, load);
+    expect(outcome.notice).not.toBeNull();
+    expect('source' in outcome.armies[0]).toBe(false);
+    expect(backupKeys(storage)).toHaveLength(1);
   });
 });

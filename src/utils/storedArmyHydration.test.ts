@@ -12,7 +12,6 @@ import {
   hydrateArmy,
   hydrateArmyWithRosters,
   hydrateUnit,
-  legacyArmyToStored,
   toStoredArmy,
   toStoredUnit,
 } from './storedArmyHydration';
@@ -256,6 +255,30 @@ describe.runIf(HAS_REAL_DATA)('toStoredUnit and toStoredArmy', () => {
       roster: 'Orks',
     });
     expect((stored as unknown as Record<string, unknown>).notes).toBe('keep me');
+  });
+
+  it('keeps an sm- style id whole, and the raw id when stripping the suffix leaves nothing', () => {
+    const base: Unit = createArmyUnit(fixtureUnit(SQUAD_V1));
+    delete base.datasheetId;
+    const datasheetIds: string[] = [
+      'sm-intercessors-1700000000000-3',
+      '-1700000000000',
+      'sm-plain',
+    ].map((id) => toStoredUnit({ ...base, id }).datasheetId);
+    expect(datasheetIds).toEqual(['sm-intercessors', '-1700000000000', 'sm-plain']);
+  });
+
+  it('does not store malformed values of a unit', () => {
+    const hostile = {
+      ...createArmyUnit(fixtureUnit(SQUAD_V1)),
+      composition: 'nope',
+      selectedOptions: [1, 'ok', null],
+      quantity: 'many',
+    } as unknown as Unit;
+    const stored: StoredUnit = toStoredUnit(hostile);
+    expect(stored.selectedOptions).toEqual(['ok']);
+    expect('composition' in stored).toBe(false);
+    expect('quantity' in stored).toBe(false);
   });
 });
 
@@ -701,150 +724,14 @@ describe('armies follow the data', () => {
 });
 
 // ---------------------------------------------------------------------------
-// Legacy conversion
-// ---------------------------------------------------------------------------
-
-describe.runIf(HAS_REAL_DATA)('legacyArmyToStored', () => {
-  const legacyUnit = (overrides: Partial<Unit>): Unit => ({
-    ...createArmyUnit(fixtureUnit(SQUAD_V1)),
-    ...overrides,
-  });
-  const withoutRefs = (unit: Unit): Unit => {
-    const copy: Unit = { ...unit };
-    delete copy.datasheetId;
-    delete copy.roster;
-    return copy;
-  };
-
-  it('uses the datasheetId and roster the unit already has', () => {
-    const unit: Unit = legacyUnit({ datasheetId: 'own-id', roster: 'Necrons', faction: 'Orks' });
-    const stored: StoredArmy = legacyArmyToStored({
-      ...emptyArmy('a', 'Orks'),
-      battleline: [unit],
-    });
-    expect(stored.battleline[0]).toMatchObject({ datasheetId: 'own-id', roster: 'Necrons' });
-  });
-
-  it('strips the uniqueness suffix from a generated id', () => {
-    const unit: Unit = withoutRefs(
-      legacyUnit({ id: 'intercessor-squad-1700000000000-12', faction: 'Space Marines' })
-    );
-    const stored: StoredArmy = legacyArmyToStored({
-      ...emptyArmy('a', 'Space Marines'),
-      battleline: [unit],
-    });
-    expect(stored.battleline[0]).toMatchObject({
-      instanceId: 'intercessor-squad-1700000000000-12',
-      datasheetId: 'intercessor-squad',
-      roster: 'Space Marines',
-    });
-  });
-
-  it('keeps an old sm- style id and falls back to the raw id when stripping leaves nothing', () => {
-    const old: Unit = withoutRefs(legacyUnit({ id: 'sm-intercessors-1700000000000-3' }));
-    const odd: Unit = withoutRefs(legacyUnit({ id: '-1700000000000' }));
-    const plain: Unit = withoutRefs(legacyUnit({ id: 'sm-plain' }));
-    const stored: StoredArmy = legacyArmyToStored({
-      ...emptyArmy('a', 'Orks'),
-      battleline: [old, odd, plain],
-    });
-    expect(stored.battleline.map((u: StoredUnit) => u.datasheetId)).toEqual([
-      'sm-intercessors',
-      '-1700000000000',
-      'sm-plain',
-    ]);
-  });
-
-  it('takes the roster from the unit faction when loadable, else from the army', () => {
-    const chapter: Unit = withoutRefs(legacyUnit({ id: 'a-1', faction: 'Blood Angels' }));
-    const unknown: Unit = withoutRefs(legacyUnit({ id: 'b-1', faction: 'Made Up Faction' }));
-    const notText: Unit = withoutRefs(
-      legacyUnit({ id: 'c-1', faction: undefined as unknown as string })
-    );
-    const stored: StoredArmy = legacyArmyToStored({
-      ...emptyArmy('a', 'Space Marines', 'Ultramarines'),
-      characters: [chapter, unknown, notText],
-    });
-    expect(stored.characters.map((u: StoredUnit) => u.roster)).toEqual([
-      'Blood Angels',
-      'Ultramarines',
-      'Ultramarines',
-    ]);
-    const plainArmy: StoredArmy = legacyArmyToStored({
-      ...emptyArmy('b', 'Orks'),
-      characters: [unknown],
-    });
-    expect(plainArmy.characters[0].roster).toBe('Orks');
-  });
-
-  it('keeps army fields, unknown fields, composition, options and the warlord flag', () => {
-    const unit: Unit = legacyUnit({ isWarlord: true, selectedOptions: ['banner'] });
-    const stored: StoredArmy = legacyArmyToStored({
-      ...emptyArmy('keep', 'Orks'),
-      characters: [unit],
-      extra: 1,
-    } as Army);
-    expect(stored).toMatchObject({
-      id: 'keep',
-      armyName: 'keep army',
-      detachment: 'Some Detachment',
-      extra: 1,
-    });
-    expect(stored.characters[0]).toMatchObject({
-      composition: unit.composition,
-      selectedOptions: ['banner'],
-      isWarlord: true,
-    });
-    expect(JSON.stringify(stored)).not.toContain('totalPoints');
-  });
-
-  it('does not crash on malformed units (hostile storage)', () => {
-    const hostile = {
-      ...legacyUnit({}),
-      composition: 'nope',
-      selectedOptions: [1, 'ok', null],
-      quantity: 'many',
-    } as unknown as Unit;
-    const stored: StoredArmy = legacyArmyToStored({
-      ...emptyArmy('h', 'Orks'),
-      battleline: [hostile],
-    });
-    expect(stored.battleline[0].selectedOptions).toEqual(['ok']);
-    expect('composition' in stored.battleline[0]).toBe(false);
-    expect('quantity' in stored.battleline[0]).toBe(false);
-  });
-
-  it('converts and hydrates a real old army: sm- ids re-link by name, suffixed ids by id', async () => {
-    const sm: Unit[] = await real.loadRoster('Space Marines');
-    const squad: Unit = sm.find((u: Unit) => u.id === 'intercessor-squad')!;
-    const inUse: Unit = withoutRefs({
-      ...createArmyUnit(squad),
-      id: 'intercessor-squad-1700000000000-7',
-    });
-    const oldStyle: Unit = withoutRefs({
-      ...createArmyUnit(squad),
-      id: 'sm-intercessors-1700000000000-8',
-    });
-    const army: Army = { ...emptyArmy('old', 'Space Marines'), battleline: [inUse, oldStyle] };
-    const result = await hydrateArmies([legacyArmyToStored(army)], real.loadRoster);
-    const [a, b] = result.armies[0].battleline;
-    expect(a.datasheetId).toBe('intercessor-squad');
-    expect(b.datasheetId).toBe('intercessor-squad');
-    expect(b.id).toBe('sm-intercessors-1700000000000-8');
-    expect(result.relinked.map((r) => r.datasheetId)).toEqual(['sm-intercessors']);
-    expect(result.missing).toEqual([]);
-  });
-});
-
-// ---------------------------------------------------------------------------
 // Did every choice carry over?
 // ---------------------------------------------------------------------------
 
 describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
   const V1: Unit = fixtureUnit(SQUAD_V1);
 
-  const legacyArmy = (overrides: Partial<Unit> = {}): Army => ({
-    ...emptyArmy('legacy-0', 'Orks'),
+  const chosenArmy = (overrides: Partial<Unit> = {}): Army => ({
+    ...emptyArmy('army-0', 'Orks'),
     battleline: [
       {
         ...createArmyUnit(V1, ['banner']),
@@ -856,11 +743,11 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
   });
 
   const compare = async (
-    legacy: Army,
+    chosen: Army,
     load: (roster: string) => Promise<Unit[]>
   ): Promise<ChoiceLoss[]> => {
-    const result = await hydrateArmies([legacyArmyToStored(legacy)], load);
-    return compareArmyChoices(legacy, result.armies[0], result.failedRosters);
+    const result = await hydrateArmies([toStoredArmy(chosen)], load);
+    return compareArmyChoices(chosen, result.armies[0], result.failedRosters);
   };
 
   it('is empty when every choice carried over (real data, several factions)', async () => {
@@ -869,7 +756,7 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
       ['Astra Militarum', undefined],
       ['Space Marines', 'Blood Angels'],
     ] as [string, string | undefined][]) {
-      const army: Army = await realArmy('legacy-0', faction, subFaction, 4);
+      const army: Army = await realArmy('army-0', faction, subFaction, 4);
       expect(await compare(army, real.loadRoster), faction).toEqual([]);
     }
   });
@@ -882,9 +769,9 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
         { composition: { grunt: 10, boss: 1 }, points: 2 },
       ],
     });
-    expect(await compare(legacyArmy(), fixtureLoad({ Orks: [repriced] }))).toEqual([]);
+    expect(await compare(chosenArmy(), fixtureLoad({ Orks: [repriced] }))).toEqual([]);
     // nor a stale stored price
-    expect(await compare(legacyArmy({ totalPoints: 1 }), fixtureLoad({ Orks: [V1] }))).toEqual([]);
+    expect(await compare(chosenArmy({ totalPoints: 1 }), fixtureLoad({ Orks: [V1] }))).toEqual([]);
   });
 
   it('ignores zero counts, and a unit with no stored counts', async () => {
@@ -896,17 +783,17 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
         { composition: { grunt: 10, boss: 1, extra: 0 }, points: 200 },
       ],
     });
-    expect(await compare(legacyArmy(), fixtureLoad({ Orks: [withZero] }))).toEqual([]);
-    const noCounts: Army = legacyArmy({ composition: undefined });
+    expect(await compare(chosenArmy(), fixtureLoad({ Orks: [withZero] }))).toEqual([]);
+    const noCounts: Army = chosenArmy({ composition: undefined });
     expect(await compare(noCounts, fixtureLoad({ Orks: [V1] }))).toEqual([]);
   });
 
   it('reports a datasheet that was not found', async () => {
-    const losses: ChoiceLoss[] = await compare(legacyArmy(), fixtureLoad({ Orks: [] }));
+    const losses: ChoiceLoss[] = await compare(chosenArmy(), fixtureLoad({ Orks: [] }));
     expect(losses).toEqual([
       {
-        armyId: 'legacy-0',
-        armyName: 'legacy-0 army',
+        armyId: 'army-0',
+        armyName: 'army-0 army',
         unitName: 'Squad',
         kind: 'datasheet-missing',
         reason: 'its datasheet was not found',
@@ -915,7 +802,7 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
   });
 
   it('reports a roster that could not be loaded as unavailable, not missing', async () => {
-    const losses: ChoiceLoss[] = await compare(legacyArmy(), fixtureLoad({}));
+    const losses: ChoiceLoss[] = await compare(chosenArmy(), fixtureLoad({}));
     expect(losses).toHaveLength(1);
     expect(losses[0]).toMatchObject({ unitName: 'Squad', kind: 'roster-unavailable' });
   });
@@ -926,7 +813,7 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
       groups: { grunt: [3, 6], boss: [1, 1] },
       tiers: [{ composition: { grunt: 3, boss: 1 }, points: 70 }],
     });
-    const losses: ChoiceLoss[] = await compare(legacyArmy(), fixtureLoad({ Orks: [smaller] }));
+    const losses: ChoiceLoss[] = await compare(chosenArmy(), fixtureLoad({ Orks: [smaller] }));
     expect(losses).toHaveLength(1);
     expect(losses[0]).toMatchObject({ kind: 'model-counts', unitName: 'Squad' });
     expect(losses[0].reason).toContain('9 to 7 models');
@@ -938,7 +825,7 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
       groups: { brute: [5, 10], boss: [1, 1] },
       tiers: [{ composition: { brute: 5, boss: 1 }, points: 100 }],
     });
-    const losses: ChoiceLoss[] = await compare(legacyArmy(), fixtureLoad({ Orks: [renamed] }));
+    const losses: ChoiceLoss[] = await compare(chosenArmy(), fixtureLoad({ Orks: [renamed] }));
     expect(losses.map((l: ChoiceLoss) => l.kind)).toEqual(['model-counts']);
   });
 
@@ -947,14 +834,14 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
       ...SQUAD_V1,
       options: [{ id: 'horn', name: 'Horn', points: 5 }],
     });
-    const losses: ChoiceLoss[] = await compare(legacyArmy(), fixtureLoad({ Orks: [noBanner] }));
+    const losses: ChoiceLoss[] = await compare(chosenArmy(), fixtureLoad({ Orks: [noBanner] }));
     expect(losses).toHaveLength(1);
     expect(losses[0]).toMatchObject({ kind: 'options', unitName: 'Squad' });
     expect(losses[0].reason).toContain('Banner');
   });
 
   it('reports every reason for every unit', async () => {
-    const army: Army = legacyArmy();
+    const army: Army = chosenArmy();
     army.characters = [{ ...army.battleline[0], id: 'gone-1', datasheetId: 'x', name: 'Gone' }];
     const noBanner: Unit = fixtureUnit({ ...SQUAD_V1, options: [] });
     const losses: ChoiceLoss[] = await compare(army, fixtureLoad({ Orks: [noBanner] }));
@@ -965,13 +852,13 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
   });
 
   describe('against a hand-edited hydrated army', () => {
-    const hydratedFor = async (legacy: Army): Promise<Army> =>
-      (await hydrateArmies([legacyArmyToStored(legacy)], fixtureLoad({ Orks: [V1] }))).armies[0];
+    const hydratedFor = async (chosen: Army): Promise<Army> =>
+      (await hydrateArmies([toStoredArmy(chosen)], fixtureLoad({ Orks: [V1] }))).armies[0];
 
     it('reports changed army details', async () => {
-      const legacy: Army = legacyArmy();
-      const hydrated: Army = { ...(await hydratedFor(legacy)), detachment: 'Other', points: 1500 };
-      const losses: ChoiceLoss[] = compareArmyChoices(legacy, hydrated);
+      const chosen: Army = chosenArmy();
+      const hydrated: Army = { ...(await hydratedFor(chosen)), detachment: 'Other', points: 1500 };
+      const losses: ChoiceLoss[] = compareArmyChoices(chosen, hydrated);
       expect(losses).toHaveLength(1);
       expect(losses[0]).toMatchObject({ kind: 'army-details', unitName: null });
       expect(losses[0].reason).toContain('detachment');
@@ -979,18 +866,18 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
     });
 
     it('reports a lost warlord and a lost unit', async () => {
-      const legacy: Army = legacyArmy({ isWarlord: true });
-      const hydrated: Army = await hydratedFor(legacy);
-      expect(compareArmyChoices(legacy, hydrated)).toEqual([]);
+      const chosen: Army = chosenArmy({ isWarlord: true });
+      const hydrated: Army = await hydratedFor(chosen);
+      expect(compareArmyChoices(chosen, hydrated)).toEqual([]);
       const unwarlorded: Army = {
         ...hydrated,
         battleline: [{ ...hydrated.battleline[0], isWarlord: false }],
       };
-      expect(compareArmyChoices(legacy, unwarlorded).map((l: ChoiceLoss) => l.kind)).toEqual([
+      expect(compareArmyChoices(chosen, unwarlorded).map((l: ChoiceLoss) => l.kind)).toEqual([
         'warlord',
       ]);
       const lost: Army = { ...hydrated, battleline: [] };
-      expect(compareArmyChoices(legacy, lost).map((l: ChoiceLoss) => l.kind)).toEqual([
+      expect(compareArmyChoices(chosen, lost).map((l: ChoiceLoss) => l.kind)).toEqual([
         'unit-lost',
       ]);
     });

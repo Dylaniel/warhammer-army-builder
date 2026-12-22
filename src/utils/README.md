@@ -14,10 +14,10 @@ Business logic lives here, not in components. Components render and call these f
 |---|---|
 | `armyDefinitions.ts` | The unit categories (`CATEGORIES`, checked against `Army` and `StoredArmy`), `getArmyUnits` and `isValidPoints`. Imports types only, so any module may import it |
 | `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS`, `createArmyUnit`, `describeUnitComposition` (the roster line). Must not import `modelTypes.ts`, which imports it |
-| `unitNormalize.ts` | `normalizeStoredUnit`: repairs one stored or imported unit; leaves a `missingDatasheet` stub alone |
+| `unitNormalize.ts` | `normalizeStoredUnit`: repairs one unit built from storage or a file; leaves a `missingDatasheet` stub alone |
 | `rosterLoader.ts` | `loadRoster`: a faction's or chapter's units plus the generic ones, cached; `isKnownRoster` |
 | `chapterRoster.ts` | `composeChapterRoster`: base faction units plus a chapter's overlay |
-| `subFactions.ts` | Faction and chapter rules: `getRosterName`, `unitMatchesArmy`, `resolveFactionSelection`, `migrateLegacyArmy`, `getDetachmentOptions` |
+| `subFactions.ts` | Faction and chapter rules: `getRosterName`, `unitMatchesArmy`, `resolveFactionSelection`, `getDetachmentOptions` |
 | `uniqueDatasheets.ts` | `dedupeIdenticalDatasheets`: the picker lists identical datasheets once |
 | `armyCategories.ts` | Category name to unit roles and army arrays |
 | `armyLimits.ts` | The 4,000-point ceiling and the 10-army limit |
@@ -43,7 +43,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 
 | File | Owns |
 |---|---|
-| `storedArmies.ts` | Every read and write of saved armies: load, migrate, save, back up |
+| `storedArmies.ts` | Every read and write of saved armies: load, save, back up |
 | `types/storedArmy.ts` | The stored types, `ARMIES_V2_KEY`, `ARMIES_SCHEMA_VERSION` |
 | `storedArmyShape.ts` | The one sanitizer for the stored format, shared by storage and import |
 | `storedArmyHydration.ts` | Stored to in-memory and back (`toStoredArmy`, `hydrateArmies`), stubs, `compareArmyChoices` |
@@ -52,7 +52,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 | `readOnlyList.ts` | What is allowed while the list is read-only or saving is blocked |
 | `latestRequest.ts` | Keeps an older, slower load from replacing a newer one |
 | `browserStorage.ts`, `storageUsage.ts` | Safe access to `localStorage`; the estimate of space used |
-| `backupDisplay.ts`, `migrationNotice.ts` | Wording for backups and migration notices |
+| `backupDisplay.ts` | Wording for backups |
 
 ### Import, export, hooks and test helpers
 
@@ -77,7 +77,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 
 The rules files hold the storage, import and points invariants. Also:
 
-- `parseStoredArmies`, `saveArmiesToStorage`, `getBrowserStorage`, `parseAndValidateArmyJson` and `importArmy` never throw or reject.
+- `parseStoredEnvelope`, `saveArmiesToStorage`, `getBrowserStorage`, `parseAndValidateArmyJson` and `importArmy` never throw or reject.
 - `getSafeUnitPoints` returns a finite number of at least 0 for any data; `getUnitMinModels` is at least 1.
 - A refused click in the type layer, and a refused change in `keepWithinCeiling`, returns the same object, so `===` means nothing changed.
 - Lookups by id from data or files use own properties only, so a key such as `__proto__` is harmless.
@@ -86,8 +86,8 @@ The rules files hold the storage, import and points invariants. Also:
 
 ## Before you change X, also check Y
 
-- **`Unit` shape (`types/army.ts`):** `sanitizeUnit` in `armyIO.ts` rebuilds old-file units field by field, so a new field vanishes from their import until added there. Reference files use `sanitizeStoredUnit`. Also check `normalizeStoredUnit` and `src/data/README.md`.
-- **`Army` shape:** `sanitizeArmy` keeps unknown fields, but `parseAndValidateArmyJson` lists fields by hand. `EditArmyModal` must not send an `id`.
+- **`Unit` shape (`types/army.ts`):** a unit's own choice is stored and imported only through `sanitizeStoredUnit` and `toStoredUnit`. Also check `normalizeStoredUnit` and `src/data/README.md`.
+- **`Army` shape:** `sanitizeStoredArmy` keeps unknown fields, but `parseAndValidateArmyJson` lists fields by hand. `EditArmyModal` must not send an `id`.
 - **Stored unit shape:** `sanitizeStoredUnit`, `toStoredUnit` and `hydrateUnit` must read and write the same fields. A new field bumps `ARMIES_SCHEMA_VERSION`.
 - **A new unit category:** add it to `CATEGORIES`, `Army` and `StoredArmy`. The type check then finds the objects that build an army field by field, but not the mappings from category names and unit roles: `armyCategories.ts`, and the add, delete and duplicate handlers and category list in `ArmyDetailTab`.
 - **Model types:** renaming a `typeId` in the data hides saved picks, which the next click on that type then drops. `moveModel` (`unitUtils.ts`) is the only way a model changes group inside a type. It refuses a move that load would clamp away (`getPotentialBounds`).
@@ -97,7 +97,7 @@ The rules files hold the storage, import and points invariants. Also:
 - **Unit ids:** `ensureUniqueUnitIds` and duplicate-unit rely on the format of `generateArmyUnitId` and `stripUniqueSuffix`. `handleDeleteUnit` filters by id, so a duplicate id would delete both units.
 - **Faction or chapter data:** `subFactions.ts` is used by load, import, `useFactionUnits` and the picker.
 - **Storage key or format:** also the `storage` listener in `OpenForgeApp`, `useArmyViewState` and the backup key prefix.
-- **Export format:** old files must keep importing (`army-import.md`).
+- **Export format:** files at every `schemaVersion` up to the current one must keep importing (`army-import.md`). A file with no `format` is refused.
 
 ## Easy mistakes
 

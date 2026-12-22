@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import type { Army } from '../types/army';
 import { FACTION_DETACHMENTS } from '../data/detachments';
 import { SUB_FACTIONS } from '../data/subFactions';
 import {
@@ -10,7 +9,6 @@ import {
   getRosterName,
   getSubFactions,
   isSubFactionOf,
-  migrateLegacyArmy,
   resolveFactionSelection,
   unitMatchesArmy,
 } from './subFactions';
@@ -52,7 +50,7 @@ describe('Space Marines sub-factions', () => {
   );
 
   it.each(NEW_CHAPTERS)(
-    '%s: a legacy faction value resolves to Space Marines plus sub-faction',
+    '%s: the chapter given as the faction resolves to Space Marines plus sub-faction',
     (chapter) => {
       expect(resolveFactionSelection(chapter)).toEqual({
         faction: 'Space Marines',
@@ -61,13 +59,6 @@ describe('Space Marines sub-factions', () => {
       expect(getRosterName('Space Marines', chapter)).toBe(chapter);
     }
   );
-
-  it.each(NEW_CHAPTERS)('%s: a saved legacy army is migrated', (chapter) => {
-    const legacy = { faction: chapter } as unknown as Army;
-    const migrated = migrateLegacyArmy(legacy);
-    expect(migrated.faction).toBe('Space Marines');
-    expect(migrated.subFaction).toBe(chapter);
-  });
 
   it.each(NEW_CHAPTERS)(
     '%s: unitMatchesArmy keeps its units and drops base-stamped ones',

@@ -4,16 +4,15 @@ import DismissibleNotice from './DismissibleNotice';
 import { READ_ONLY_LIST_NOTICE } from '../utils/readOnlyList';
 
 interface ArmiesNoticesProps {
-  /** A save the browser refused (or a failed "Delete old copy"). */
+  /** A save the browser refused. */
   saveError: string | null;
   onDismissSaveError: () => void;
   /** The storage-nearly-full warning. */
   usageNotice: string | null;
   onDismissUsage: () => void;
-  /** The load or migration notice; offers "Delete old copy" while the old copy is kept. */
+  /** What the load has to say: a backup made, a roster that failed, or a problem. */
   loadNotice: string | null;
   onDismissLoad: () => void;
-  onDeleteOldCopy: (() => void) | null;
   /** The army view or edit closed because another tab changed the army. */
   viewNotice: string | null;
   onDismissView: () => void;
@@ -33,7 +32,6 @@ export default function ArmiesNotices({
   onDismissUsage,
   loadNotice,
   onDismissLoad,
-  onDeleteOldCopy,
   viewNotice,
   onDismissView,
   readOnly,
@@ -54,17 +52,7 @@ export default function ArmiesNotices({
       {usageNotice !== null && (
         <DismissibleNotice message={usageNotice} onDismiss={onDismissUsage} />
       )}
-      {loadNotice !== null && (
-        <DismissibleNotice
-          message={loadNotice}
-          onDismiss={onDismissLoad}
-          action={
-            onDeleteOldCopy === null
-              ? undefined
-              : { label: 'Delete old copy', onClick: onDeleteOldCopy }
-          }
-        />
-      )}
+      {loadNotice !== null && <DismissibleNotice message={loadNotice} onDismiss={onDismissLoad} />}
       {viewNotice !== null && <DismissibleNotice message={viewNotice} onDismiss={onDismissView} />}
     </>
   );

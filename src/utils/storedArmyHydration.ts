@@ -3,19 +3,18 @@ import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { ensureUniqueUnitIds } from './armyUnitIds';
 import { CATEGORIES } from './armyDefinitions';
 import type { UnitCategory } from './armyDefinitions';
-import { isKnownRoster, loadRoster } from './rosterLoader';
+import { loadRoster } from './rosterLoader';
 import {
   KNOWN_ARMY_FIELDS,
   isValidQuantity,
   sanitizeArmySource,
   sanitizeWargear,
 } from './storedArmyShape';
-import { getRosterName } from './subFactions';
 import { normalizeStoredUnit } from './unitNormalize';
 import { compositionsMatch, stripUniqueSuffix } from './unitUtils';
 
 /**
- * Stored (reference) armies <-> in-memory armies (task 6.19, design sections 1, 2 and 3a).
+ * Stored (reference) armies <-> in-memory armies (task 6.19, design sections 1 and 2).
  * All pure apart from `hydrateArmy(ies)`, which awaits the roster loader it is given.
  * Used by storage (6.19d) and import (6.19e).
  *
@@ -66,12 +65,11 @@ const datasheetIdOf = (unit: Unit): string =>
 
 /**
  * The stored form of one army unit: `id` becomes `instanceId`; `datasheetId` and `roster` come
- * from the unit. A unit saved before 6.19a lacks them, so the datasheet id falls back to the
- * instance id without its suffix and the roster to the unit's `faction` (`legacyArmyToStored`
- * applies the fuller rule for those). `composition` and `selectedOptions` are kept as they are,
- * `wargear` as `sanitizeWargear` reads it (task 6.9b), `quantity` only when it is not 1 and `isWarlord` only when true. Nothing derived is stored: no
- * price and no datasheet content. A `missingDatasheet` stand-in gives back the record it was
- * made from.
+ * from the unit. Both are optional on `Unit`, so a unit without them falls back to the instance id
+ * without its suffix and to its `faction`. `composition` and `selectedOptions` are kept as they
+ * are, `wargear` as `sanitizeWargear` reads it (task 6.9b), `quantity` only when it is not 1 and
+ * `isWarlord` only when true. Nothing derived is stored: no price and no datasheet content. A
+ * `missingDatasheet` stand-in gives back the record it was made from.
  */
 export const toStoredUnit = (unit: Unit): StoredUnit =>
   buildStoredUnit(
@@ -84,8 +82,9 @@ export const toStoredUnit = (unit: Unit): StoredUnit =>
         : ''
   );
 
-const storeArmy = (army: Army, storeUnit: (unit: Unit) => StoredUnit): StoredArmy => {
-  // Unknown army fields survive (persistence rule), exactly as `sanitizeArmy` keeps them.
+/** The stored form of an army (see `toStoredUnit`). Unknown army fields are kept. */
+export const toStoredArmy = (army: Army): StoredArmy => {
+  // Unknown army fields survive (persistence rule), exactly as `sanitizeStoredArmy` keeps them.
   const extra: Record<string, unknown> = { ...army };
   KNOWN_ARMY_FIELDS.forEach((field: string) => {
     delete extra[field];
@@ -97,20 +96,17 @@ const storeArmy = (army: Army, storeUnit: (unit: Unit) => StoredUnit): StoredArm
     faction: army.faction,
     detachment: army.detachment,
     points: army.points,
-    characters: army.characters.map(storeUnit),
-    battleline: army.battleline.map(storeUnit),
-    dedicatedTransports: army.dedicatedTransports.map(storeUnit),
-    otherDatasheets: army.otherDatasheets.map(storeUnit),
-    alliedUnits: army.alliedUnits.map(storeUnit),
+    characters: army.characters.map(toStoredUnit),
+    battleline: army.battleline.map(toStoredUnit),
+    dedicatedTransports: army.dedicatedTransports.map(toStoredUnit),
+    otherDatasheets: army.otherDatasheets.map(toStoredUnit),
+    alliedUnits: army.alliedUnits.map(toStoredUnit),
   };
   if (army.subFaction !== undefined) stored.subFaction = army.subFaction;
   const { source } = sanitizeArmySource(army.source);
   if (source !== undefined) stored.source = source;
   return stored;
 };
-
-/** The stored form of an army (see `toStoredUnit`). Unknown army fields are kept. */
-export const toStoredArmy = (army: Army): StoredArmy => storeArmy(army, toStoredUnit);
 
 // ---------------------------------------------------------------------------
 // Hydration: stored -> in-memory
@@ -244,7 +240,7 @@ const applyStoredState = (stored: StoredUnit, sheet: Unit): Unit => {
   }
   unit.quantity = stored.quantity ?? 1;
   if (stored.isWarlord === true) unit.isWarlord = true;
-  return normalizeStoredUnit(unit).unit;
+  return normalizeStoredUnit(unit);
 };
 
 /**
@@ -398,31 +394,7 @@ export const hydrateArmy = async (
 };
 
 // ---------------------------------------------------------------------------
-// Legacy (full-copy) armies -> stored
-// ---------------------------------------------------------------------------
-
-/**
- * Converts a legacy army (full unit copies, as `parseStoredArmies` returns it) to the stored
- * form (design 3a). Per unit: `datasheetId` is the unit's own when set (6.19a onwards), else the
- * instance id without its uniqueness suffix (`stripUniqueSuffix`), else the raw id; `roster` is the
- * unit's own, else its `faction` when that is a loadable roster, else the army's roster
- * (`getRosterName`). A datasheet whose id changed since is re-linked by name at hydration.
- */
-export const legacyArmyToStored = (army: Army): StoredArmy => {
-  const armyRoster: string = getRosterName(army.faction, army.subFaction);
-  return storeArmy(army, (unit: Unit): StoredUnit => {
-    const roster: string =
-      typeof unit.roster === 'string'
-        ? unit.roster
-        : isKnownRoster(unit.faction)
-          ? unit.faction
-          : armyRoster;
-    return buildStoredUnit(unit, datasheetIdOf(unit), roster);
-  });
-};
-
-// ---------------------------------------------------------------------------
-// Did every choice carry over? (design 3a, owner Q3)
+// Did every choice carry over? (owner Q3)
 // ---------------------------------------------------------------------------
 
 export type ChoiceLossKind =
@@ -462,17 +434,9 @@ const ARMY_DETAIL_FIELDS = [
   'points',
 ] as const;
 
-/**
- * The name of the option `id` on a legacy unit, or the id itself. The legacy unit comes from old
- * storage text, so its `options` may not be a list of records: never assume it is.
- */
-const legacyOptionName = (legacy: Unit, id: string): string => {
-  const options: unknown = legacy.options;
-  const found: unknown = Array.isArray(options)
-    ? options.find((option: unknown) => isRecord(option) && option.id === id)
-    : undefined;
-  return isRecord(found) && typeof found.name === 'string' ? found.name : id;
-};
+/** The name of the option `id` on `unit`, or the id itself when the unit does not list it. */
+const optionName = (unit: Unit, id: string): string =>
+  unit.options.find((option) => option.id === id)?.name ?? id;
 
 /** How many (model group, option) picks `before` has that `after` lacks (counts are not compared). */
 const countLostWargear = (before: unknown, after: unknown): number => {
@@ -491,16 +455,16 @@ const countLostWargear = (before: unknown, after: unknown): number => {
   return lost;
 };
 
-/** Compares one legacy unit with its hydrated counterpart. Prices are not choices and are not compared. */
+/** Compares one unit's choices with its hydrated counterpart. Prices are not choices and are not compared. */
 const compareUnitChoices = (
-  legacy: Unit,
+  chosen: Unit,
   hydrated: Unit | undefined,
   failedRosters: readonly string[],
   at: { armyId: string; armyName: string }
 ): ChoiceLoss[] => {
   const loss = (kind: ChoiceLossKind, reason: string): ChoiceLoss => ({
     ...at,
-    unitName: legacy.name,
+    unitName: chosen.name,
     kind,
     reason,
   });
@@ -511,7 +475,7 @@ const compareUnitChoices = (
       : [loss('datasheet-missing', 'its datasheet was not found')];
   }
   const losses: ChoiceLoss[] = [];
-  const before: Record<string, number> | undefined = toCounts(legacy.composition);
+  const before: Record<string, number> | undefined = toCounts(chosen.composition);
   if (before !== undefined && Object.keys(before).length > 0) {
     const after: Record<string, number> = toCounts(hydrated.composition) ?? {};
     if (!compositionsMatch(before, after)) {
@@ -524,11 +488,11 @@ const compareUnitChoices = (
     }
   }
   const kept = new Set<string>(hydrated.selectedOptions ?? []);
-  const gone: string[] = (Array.isArray(legacy.selectedOptions) ? legacy.selectedOptions : [])
+  const gone: string[] = (Array.isArray(chosen.selectedOptions) ? chosen.selectedOptions : [])
     .filter((id: unknown): id is string => typeof id === 'string' && !kept.has(id))
-    .map((id: string) => legacyOptionName(legacy, id));
+    .map((id: string) => optionName(chosen, id));
   if (gone.length > 0) losses.push(loss('options', `no longer available: ${gone.join(', ')}`));
-  const goneWargear: number = countLostWargear(legacy.wargear, hydrated.wargear);
+  const goneWargear: number = countLostWargear(chosen.wargear, hydrated.wargear);
   if (goneWargear > 0) {
     losses.push(
       loss(
@@ -537,28 +501,28 @@ const compareUnitChoices = (
       )
     );
   }
-  if (legacy.isWarlord === true && hydrated.isWarlord !== true) {
+  if (chosen.isWarlord === true && hydrated.isWarlord !== true) {
     losses.push(loss('warlord', 'it is no longer the Warlord'));
   }
   return losses;
 };
 
 /**
- * Did every choice of a legacy army carry over to its hydrated form? Returns what did not, as a
- * list for a notice; empty means yes. Checks only the army's own choices, never datasheet text or
+ * Did every choice of `chosen` carry over to its hydrated form? Returns what did not, as a list
+ * for a warning; empty means yes. Checks only the army's own choices, never datasheet text or
  * prices: the army details are the same, and per unit its datasheet was found, its model counts
  * are equal (zero counts ignored), every selected option still exists and the Warlord is kept.
  * Units are paired by category and position, which hydration preserves. `failedRosters` is the
  * `HydrationResult` field: a stub from a failed roster is reported as unavailable, not missing.
  */
 export const compareArmyChoices = (
-  legacy: Army,
+  chosen: Army,
   hydrated: Army,
   failedRosters: readonly string[] = []
 ): ChoiceLoss[] => {
-  const at = { armyId: hydrated.id, armyName: legacy.armyName };
+  const at = { armyId: hydrated.id, armyName: chosen.armyName };
   const losses: ChoiceLoss[] = [];
-  const changed: string[] = ARMY_DETAIL_FIELDS.filter((field) => legacy[field] !== hydrated[field]);
+  const changed: string[] = ARMY_DETAIL_FIELDS.filter((field) => chosen[field] !== hydrated[field]);
   if (changed.length > 0) {
     losses.push({
       ...at,
@@ -568,7 +532,7 @@ export const compareArmyChoices = (
     });
   }
   CATEGORIES.forEach((category: UnitCategory) => {
-    legacy[category].forEach((unit: Unit, position: number) => {
+    chosen[category].forEach((unit: Unit, position: number) => {
       losses.push(...compareUnitChoices(unit, hydrated[category][position], failedRosters, at));
     });
   });

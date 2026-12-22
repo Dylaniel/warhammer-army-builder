@@ -7,10 +7,10 @@ import { isSubFactionOf } from './subFactions';
  * The one sanitizer for the stored (reference) army format, shared by storage (`armies-v2`)
  * and import (task 6.19 design section 3b). Pure: never throws, no I/O.
  *
- * Rules, mirroring `readUnits`/`sanitizeArmy` in `storedArmies.ts`:
+ * Rules:
  * - A malformed stored unit is dropped and counted as lossy; a unit category that is not a list
  *   becomes an empty one (lossy).
- * - Army fields are checked as `sanitizeArmy` checks them; unknown army fields survive.
+ * - Army fields are checked (`sanitizeStoredArmy`); unknown army fields survive.
  * - Unknown fields on a stored unit are dropped and counted as lossy (decision, see
  *   `sanitizeStoredUnit`).
  * - Army ids are left as stored when usable and `''` otherwise; callers repair them with
@@ -247,8 +247,8 @@ const readStoredUnits = (value: unknown, label: string, ctx: ShapeContext): Stor
 
 /**
  * A stored army read from untrusted text, or null if it has no usable shape (a record with
- * string `armyName` and `faction`; the caller counts that as lossy). Army fields are validated
- * as `sanitizeArmy` does: `detachment` defaults to `''` silently, `points` to 0 (lossy), an
+ * string `armyName` and `faction`; the caller counts that as lossy). Army fields are validated:
+ * `detachment` defaults to `''` silently, `points` to 0 (lossy), an
  * invalid or foreign `subFaction` is dropped (lossy). Unknown fields survive. `id` is kept when
  * it is a non-blank string and is `''` otherwise: the caller owns id repair.
  */

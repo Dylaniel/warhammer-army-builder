@@ -237,7 +237,7 @@ interface Unit {
   /**
    * Army units only (task 6.19a): the catalogue datasheet id this unit was created from. `id`
    * is replaced by a fresh instance id when a unit joins an army, so this keeps the original.
-   * Absent on armies saved or imported before 6.19a.
+   * Absent on catalogue datasheets.
    */
   datasheetId?: string;
   /** Army units only (task 6.19a): the roster the datasheet came from (the `faction` the loader stamped on it). */
