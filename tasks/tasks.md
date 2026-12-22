@@ -94,7 +94,19 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-No batch is in progress.
+## Batch 12 — Slimmer, simpler saves (owner-approved 2026-12-21)
+
+Done before Batch 8, so the 11th-edition `edition` field goes onto a clean format. **Owner decision (2026-12-21):** the app isn't live and every saved army so far is test data, so the code that exists only to read old saves goes, and old full-copy saves and files may stop loading. Backups of unreadable saves, refusing a save that doesn't fit, and two-tab handling stay. Saves and exports keep one shared, readable shape that includes unit names; compression, one-letter keys, unlabelled lists and IndexedDB were considered and rejected.
+
+- [ ] **15.00 Remove the code that only reads old saves** *(High tier; one branch, review, then browser QA)*
+- [ ] **15.01 Old full-copy saves and files** *(storage, import, Profile and Armies screens)*
+  - Remove the migration from `localStorage['armies']` (load path, loss notice, kept old copy, "Delete old copy" on both screens) and the import of single-army files with no `format`. The `armies` key is then never read, written or removed. A file with no `format` is refused with a clear message.
+  - Keep: `armies-v2` at schema versions 1–4, backups, `saveBlocked`, the read-only list, refused-save undo, cross-tab reload, and import's warnings about choices that didn't carry over.
+- [ ] **15.02 Old unit fields** *(points code, unit screens)*
+  - Remove `Unit.profiles` and `Unit.pointsTiers` with their display, counter and points fallbacks: none of the 1,653 units has them (checked 2026-12-21). No unit's points or text may change.
+- [ ] **15.10 Trim the save and export format (schema version 5)** *(High tier; after 15.00; review, then browser QA)*
+  - Store a unit's `roster` only when it differs from the army's own (its chapter, else its faction), leave out empty `selectedOptions`, and give new units a short id that no longer repeats the datasheet's name. Expected about 4,000 to 2,700 characters for a 2,000-point army.
+  - Versions 1–4 keep loading and importing as they are: the new format only makes fields optional, so no conversion code is needed. An older build refuses version 5.
 
 **To check in the next session** (Batch 11 follow-up; delete once done):
 - the first call is well below 78,000 tokens, and the five built-in tools denied in 14.00 are gone;
