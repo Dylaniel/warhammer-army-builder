@@ -137,7 +137,7 @@ describe('matchUnits', () => {
     );
     expect(result.units.map((u) => u.matches.kdc.status)).toEqual(['matched', 'matched']);
     expect(result.notes.map((n) => n.message)).toEqual([
-      'k/lamp carries 2 official ids and matches each',
+      'k/lamp carries 2 official ids and matches each: Lamp Wardens (orks, id o1) and Lamp Wardens (necrons, id o2)',
     ]);
   });
 

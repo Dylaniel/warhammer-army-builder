@@ -157,11 +157,12 @@ export function matchUnits(
 
     if (source === 'kdc') {
       for (const record of records.kdc) {
-        const ids = record.officialIds.filter((id) => official.some((u) => u.id === id));
-        if (ids.length > 1) {
+        const units = official.filter((u) => record.officialIds.includes(u.id));
+        if (units.length > 1) {
+          const named = units.map((u) => `${u.name} (${u.faction}, id ${u.id})`).join(' and ');
           result.notes.push({
             source,
-            message: `${record.ref} carries ${ids.length} official ids and matches each`,
+            message: `${record.ref} carries ${units.length} official ids and matches each: ${named}`,
           });
         }
       }
