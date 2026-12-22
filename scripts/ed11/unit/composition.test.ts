@@ -95,3 +95,39 @@ describe('readComposition marks', () => {
     expect(read(line).unread).toEqual([line]);
   });
 });
+
+describe('readComposition remarks', () => {
+  it('takes a numbered sentence, or one going on past a full stop, for no model', () => {
+    const remarks = [
+      '1 Keeper is always the leader',
+      '2 Wardens are lamps',
+      '1 Keeper can hold a Moth',
+      '4 Keepers MUST stand together',
+      '1 Moth. See the notes below',
+    ];
+    expect(read(...remarks)).toEqual({ models: [], unread: remarks });
+  });
+
+  it('keeps a model line whose words only hold those letters, or that ends in marks', () => {
+    expect(read('1 Mister Isle', '1 Canary Areopagus.*', '2 Mustard Keepers.').models).toEqual([
+      '1-1 Mister Isle',
+      '1-1 Canary Areopagus',
+      '2-2 Mustard Keepers',
+    ]);
+  });
+});
+
+describe('readComposition of a loadout', () => {
+  it('does not read again a line the composition has, bulleted or not', () => {
+    const out = readComposition(['1 Warden', '2 Keepers'], ['\u25a0 2 Keepers', '1 Moth']);
+    expect(out.models.map((m) => `${m.min}-${m.max} ${m.name}`)).toEqual([
+      '1-1 Warden',
+      '2-2 Keepers',
+      '1-1 Moth',
+    ]);
+  });
+
+  it('adds up a line the loadout alone gives twice', () => {
+    expect(readComposition([], ['2 Keepers', '2 Keepers']).models[0].max).toBe(4);
+  });
+});

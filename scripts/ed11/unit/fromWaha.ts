@@ -91,10 +91,8 @@ export function wahaSheet(unit: WahaUnit): Sheet {
       abilities.push({ type: 'special', name: 'Transport', text: sheet.transport });
   }
   const loadout = plainLines(sheet.loadout);
-  const { models, unread } = readComposition([
-    ...plainLines(unit.composition.map((row) => row.description)),
-    ...loadout.filter((line) => !isEquipped(line)),
-  ]);
+  const composition = plainLines(unit.composition.map((row) => row.description));
+  const { models, unread } = readComposition(composition, loadout);
   return {
     source: 'wahapedia',
     name: cleanName(unit.name),

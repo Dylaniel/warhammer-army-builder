@@ -27,6 +27,8 @@ export interface SheetStatline {
   invulnerable: Invulnerable | null;
   /** Set when the source says "none" of this row though the card has a save for others. */
   statesNone?: boolean;
+  /** Set when the card's save is for a model the unit does not have, so it says nothing. */
+  silent?: boolean;
 }
 
 export const WEAPON_KEYS = [

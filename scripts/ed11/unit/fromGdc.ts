@@ -135,10 +135,7 @@ export function gdcSheet(unit: GdcUnit, discard: Discard): Sheet {
   const composition = plainLines(card.composition);
   const loadout = plainLines(card.loadout);
   // Some cards put composition lines and their footnotes in the loadout.
-  const { models, unread } = readComposition([
-    ...composition,
-    ...loadout.filter((line) => !isEquipped(line)),
-  ]);
+  const { models, unread } = readComposition(composition, loadout);
   const equipped = [...composition, ...loadout].filter(isEquipped);
   return {
     source: 'gdc',

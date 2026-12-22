@@ -76,6 +76,14 @@ describe('composition lines in the loadout', () => {
       expect(sheet.loadout).toEqual([equipped]);
     }
   });
+
+  it('are not read again where they repeat the composition', () => {
+    const gdc = gdcSheet(gdcUnit({ composition: ['2 Keepers'], loadout: '2 Keepers' }), none);
+    const waha = wahaUnit({ composition: [{ description: '2 Keepers' }] });
+    const wahapedia = wahaSheet({ ...waha, sheet: { ...waha.sheet, loadout: '2 Keepers' } });
+    for (const sheet of [gdc, wahapedia])
+      expect(sheet.models.map((m) => m.max)).toEqual([2]);
+  });
 });
 
 describe('printed option sentences', () => {

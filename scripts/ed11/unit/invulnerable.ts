@@ -30,7 +30,8 @@ export function namedOnly(condition: string): string[] | null {
 /**
  * The game-datacards row of one statline: a save for named models only is kept for the statlines
  * those models use, and every other statline is said to have none. `users` are the loose names
- * of this statline and its models, `known` every model and statline name of the unit.
+ * of this statline and its models, `known` every model and statline name of the unit. A name the
+ * unit does not have leaves the card silent for every statline.
  */
 export function scoped(
   row: SheetStatline,
@@ -38,12 +39,15 @@ export function scoped(
   known: ReadonlySet<string>
 ): SheetStatline {
   const names = row.invulnerable && namedOnly(row.invulnerable.condition);
-  if (!names || !names.every((name) => known.has(name))) return row;
+  if (!names) return row;
+  if (!names.every((name) => known.has(name)))
+    return { ...row, invulnerable: null, silent: true };
   if (names.some((name) => users.has(name))) return row;
   return { ...row, invulnerable: null, statesNone: true };
 }
 
-export const saidSave = ({ invulnerable }: SheetStatline): string => {
+export const saidSave = ({ invulnerable, silent }: SheetStatline): string => {
+  if (silent) return 'silent';
   if (!invulnerable) return 'none';
   const condition = invulnerable.condition ? ` (${invulnerable.condition})` : '';
   return `${invulnerable.value ?? 'not stated'}${condition}`;
@@ -65,7 +69,8 @@ export function voteSave(rows: Rows, path: string, out: SaveFields, findings: Fi
     const row = rows[source]!;
     const stated = row.invulnerable?.value ?? null;
     // A source with no value says nothing about a save that only holds under a condition.
-    if (stated === null && conditions.length && !row.statesNone) shown[source] = 'silent';
+    const unsaid = stated === null && conditions.length > 0 && !row.statesNone;
+    if (row.silent || unsaid) shown[source] = 'silent';
     else {
       shown[source] = saidSave(row);
       statements[source] = stated ?? 'none';

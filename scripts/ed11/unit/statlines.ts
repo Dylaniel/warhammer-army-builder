@@ -1,10 +1,11 @@
 // Statlines: which row of each source a model uses, and the voted characteristics.
 
 import { sorted } from '../text';
+import { SOURCE_NAMES } from './compareWargear';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
 import { idMaker } from './ids';
-import { saidSave, scoped, voteSave } from './invulnerable';
+import { namedOnly, saidSave, scoped, voteSave } from './invulnerable';
 import type { Rows, SaveFields } from './invulnerable';
 import type { ModelType } from './models';
 import { looseKey, outputValue, slugify, withoutRemark } from './notation';
@@ -35,6 +36,48 @@ function rowFor(sheet: Sheet, model: ModelType, profileName: string | undefined)
   return sheet.statlines.length === 1 ? sheet.statlines[0] : undefined;
 }
 
+/** A row's characteristics and save, for the report. */
+const inWords = (row: SheetStatline): string =>
+  [
+    ...STAT_KEYS.map((k) => `${k} ${row.stats[k] ?? '?'}`),
+    `invulnerable ${saidSave(row)}`,
+  ].join(', ');
+
+/**
+ * One row of each source from rows of one name. A source's first counts; `differing` says what
+ * its others say, where they differ.
+ */
+function firstRows(mine: { source: Sheet['source']; row: SheetStatline }[]) {
+  const rows: Rows = {};
+  const differing: string[] = [];
+  for (const source of SOURCES) {
+    const [first, ...rest] = mine.filter((s) => s.source === source).map((s) => s.row);
+    if (!first) continue;
+    rows[source] = first;
+    const others = new Set(rest.map(inWords));
+    others.delete(inWords(first));
+    if (others.size)
+      differing.push(
+        `${SOURCE_NAMES[source]} has lines of this name that differ; the first is used. ` +
+          `The others: ${Array.from(others).join('; ')}`
+      );
+  }
+  return { rows, differing };
+}
+
+/** Says once that the card's save names a model the unit does not have. */
+function noteSaveModel(sheets: Sheet[], known: ReadonlySet<string>, findings: Findings): void {
+  const card = sheets.find((s) => s.source === 'gdc')?.statlines[0]?.invulnerable;
+  const names = card && namedOnly(card.condition);
+  if (!names || names.every((name) => known.has(name))) return;
+  findings.note(
+    'save-model-unknown',
+    'statlines',
+    `game-datacards' save names a model the unit does not have, so it is not counted: ` +
+      `"${card.condition}"`
+  );
+}
+
 function statline(
   id: string,
   name: string,
@@ -54,10 +97,7 @@ function statline(
   const out = { id, name } as Statline;
   if (have.length < 2) {
     findings.gap('statline-single-source', path, 'only one source has this statline', {
-      [have[0]]: [
-        ...STAT_KEYS.map((k) => `${k} ${rows[have[0]]!.stats[k] ?? '?'}`),
-        `invulnerable ${saidSave(rows[have[0]]!)}`,
-      ].join(', '),
+      [have[0]]: inWords(rows[have[0]]!),
     });
     for (const key of STAT_KEYS) out[key] = null;
     out.invulnerableSave = null;
@@ -86,6 +126,7 @@ export function buildStatlines(
     ...models.flatMap(namesOf),
     ...sheets.flatMap((s) => s.statlines.map((row) => looseKey(row.name))),
   ]);
+  noteSaveModel(sheets, known, findings);
   const picked = models.map((model) => {
     const rows: Rows = {};
     const profile = profileNames.get(model.id);
@@ -124,10 +165,11 @@ export function buildStatlines(
   );
   for (const key of sorted(new Set(spare.map((s) => looseKey(s.row.name))))) {
     const mine = spare.filter((s) => looseKey(s.row.name) === key);
-    const rows: Rows = {};
-    for (const { source, row } of mine) rows[source] = row;
+    const { rows, differing } = firstRows(mine);
     const id = add(mine[0].row.name, rows, []);
     findings.note('statline-without-model', `statlines[${id}]`, 'no model type uses this statline');
+    for (const detail of differing)
+      findings.note('statline-rows-differ', `statlines[${id}]`, detail);
   }
   return statlines;
 }

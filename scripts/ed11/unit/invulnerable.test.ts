@@ -3,6 +3,7 @@ import { Findings } from './findings';
 import { cardSave, namedOnly, scoped, voteSave } from './invulnerable';
 import type { SaveFields } from './invulnerable';
 import { buildStatlines } from './statlines';
+import { KINDS } from './gapReport';
 import { buildModels } from './models';
 import type { Sheet, SheetStatline } from './sheet';
 
@@ -10,6 +11,94 @@ const row = (name: string, invulnerable: SheetStatline['invulnerable'] = null): 
   name,
   stats: { toughness: '3' },
   invulnerable,
+});
+
+const sheetOf = (source: Sheet['source'], statlines: SheetStatline[]): Sheet => ({
+  source,
+  name: 'Keeper Watch',
+  statlines,
+  weapons: [],
+  models: [],
+  keywords: [],
+  factionKeywords: [],
+  abilities: [],
+  options: [],
+  loadout: [],
+});
+
+describe('a save for a model the unit does not have', () => {
+  const info = 'Moth model only';
+  const card = row('Keeper', { value: '4', condition: info });
+  const run = (others: SheetStatline['invulnerable']) => {
+    const findings = new Findings();
+    const sheets = [
+      sheetOf('gdc', [card]),
+      sheetOf('kdc', [row('Keeper', others)]),
+      sheetOf('wahapedia', [row('Keeper', others)]),
+    ];
+    const [out] = buildStatlines(sheets, buildModels(sheets, findings), new Map(), findings);
+    return { out, list: findings.list };
+  };
+
+  it('leaves game-datacards silent for every statline, and says so once', () => {
+    const { out, list } = run(null);
+    expect(out.invulnerableSave).toBeUndefined();
+    expect(out.invulnerableSaveCondition).toBeUndefined();
+    expect(list.filter((f) => f.kind === 'save-model-unknown')).toMatchObject([
+      { category: 'note', path: 'statlines', detail: expect.stringContaining(info) },
+    ]);
+    expect(list.filter((f) => f.kind === 'invulnerable-save')).toEqual([]);
+  });
+
+  it('takes the save the other two give', () => {
+    const { out, list } = run({ value: '5', condition: '' });
+    expect(out.invulnerableSave).toBe(5);
+    expect(list.filter((f) => f.kind === 'invulnerable-save')).toEqual([]);
+  });
+
+  it('shows the card as silent where it cannot be voted', () => {
+    const findings = new Findings();
+    const sheets = [sheetOf('gdc', [card])];
+    buildStatlines(sheets, buildModels(sheets, findings), new Map(), findings);
+    expect(findings.list.find((f) => f.kind === 'statline-single-source')?.values?.gdc).toContain(
+      'invulnerable silent'
+    );
+  });
+});
+
+describe('the report rows of the new notes', () => {
+  it('have plain words', () => {
+    for (const kind of ['save-model-unknown', 'statline-rows-differ'])
+      expect(KINDS[kind], kind).toBeTruthy();
+  });
+});
+
+describe('rows of one name that differ, used by no model', () => {
+  const spare = (toughness: string): SheetStatline => ({
+    ...row('Moth'),
+    stats: { toughness },
+  });
+  const run = (gdc: SheetStatline[]) => {
+    const findings = new Findings();
+    const sheets = [
+      { ...sheetOf('gdc', [row('Keeper'), ...gdc]), models: [{ name: 'Keeper', min: 1, max: 1 }] },
+      sheetOf('kdc', [row('Keeper'), spare('3')]),
+    ];
+    const statlines = buildStatlines(sheets, buildModels(sheets, findings), new Map(), findings);
+    return { statlines, notes: findings.list.filter((f) => f.kind === 'statline-rows-differ') };
+  };
+
+  it('takes each source\u2019s first, and says what its others have', () => {
+    const { statlines, notes } = run([spare('3'), spare('7')]);
+    expect(statlines.find((s) => s.id === 'moth')?.toughness).toBe(3);
+    expect(notes.map((n) => [n.category, n.path])).toEqual([['note', 'statlines[moth]']]);
+    expect(notes[0].detail).toContain('game-datacards');
+    expect(notes[0].detail).toContain('toughness 7');
+  });
+
+  it('says nothing of rows that agree', () => {
+    expect(run([spare('3'), spare('3')]).notes).toEqual([]);
+  });
 });
 
 describe('cardSave', () => {
@@ -67,10 +156,13 @@ describe('a save for named models only', () => {
     expect(findings).toEqual([]);
   });
 
-  it('stays on every statline when a name is none of the unit’s', () => {
-    const { out } = saves('Moth model only');
-    expect(out[1].invulnerableSave).toBeNull();
-    expect(out[1].invulnerableSaveCondition).toBe('Moth model only');
+  it('is not counted at all when a name is none of the unit’s', () => {
+    const { out } = saves('Moth model only', cardSave({ value: '5' }).invulnerable);
+    // One other source cannot settle either statline.
+    expect(out.map((s) => [s.invulnerableSave, s.invulnerableSaveCondition])).toEqual([
+      [null, undefined],
+      [null, undefined],
+    ]);
   });
 
   it('leaves a row with a condition of its own out of it', () => {

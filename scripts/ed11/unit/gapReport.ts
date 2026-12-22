@@ -71,6 +71,8 @@ export const KINDS: Record<string, string> = {
   'link-other-faction': 'A Leader or Support target that belongs to another faction',
   'name-differs': 'The sources spell the unit name differently from the official site',
   'statline-without-model': 'A characteristics line no model uses',
+  'statline-rows-differ': 'One source gives differing characteristics lines of one name',
+  'save-model-unknown': 'An invulnerable save printed for a model the unit does not have',
   'wargear-model-unknown': 'A swap rule for a model type that cannot be found',
   'source-problem': 'Something in a source that could not be read',
   'no-update-page': 'No official update page was read',
