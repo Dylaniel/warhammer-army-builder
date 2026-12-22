@@ -133,3 +133,12 @@ describe('a Wahapedia ability type', () => {
     ]);
   });
 });
+
+describe('starting equipment sentences', () => {
+  it('are listed once, and a numbered list ends their lines too', () => {
+    const sentence = 'Every Keeper is equipped with: 1 Staff.';
+    const waha = wahaUnit();
+    const sheet = { ...waha.sheet, loadout: `<ol><li>${sentence}</li></ol>${sentence}` };
+    expect(wahaSheet({ ...waha, sheet }).loadout).toEqual([sentence]);
+  });
+});
