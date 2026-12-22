@@ -45,6 +45,11 @@ describe('parseSquad "N models"', () => {
     expect(parseSquad('5 models', [model('warden', 1, 1), model('keeper', 2, null)])).toBeNull();
   });
 
+  it('refuses a ranged type whose minimum is unknown', () => {
+    const models = [model('warden', 1, 1), model('keeper', null, 4)];
+    expect(parseSquad('5 models', models)).toBeNull();
+  });
+
   it('records a split that cannot be decided as a gap', () => {
     const findings = new Findings();
     const card = gwCard({
