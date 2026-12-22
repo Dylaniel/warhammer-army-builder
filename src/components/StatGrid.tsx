@@ -1,23 +1,13 @@
 import React from 'react';
 import { UnitStats } from '../types/army';
 import { formatCharacteristic } from '../utils/characteristics';
+import StatCell from './StatCell';
 
 interface StatGridProps {
   label?: string;
   stats: UnitStats;
   /** Adds the INV column: set for every statline of a unit with an invulnerable save. */
   showInvulnerable?: boolean;
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <div className="text-[10px] font-semibold text-of-subtle dark:text-of-subtle-dark">
-        {label}
-      </div>
-      <div className="font-semibold text-of-ink tabular-nums dark:text-of-ink-dark">{value}</div>
-    </div>
-  );
 }
 
 /**
@@ -36,13 +26,13 @@ export default function StatGrid({ label, stats, showInvulnerable = false }: Sta
       <div
         className={`grid ${showInvulnerable ? 'grid-cols-7' : 'grid-cols-6'} gap-1 rounded-control border border-of-create-border bg-of-inset p-2 text-center dark:border-of-create-border-dark dark:bg-of-inset-dark`}
       >
-        <Stat label="M" value={formatCharacteristic(stats.movement, 'distance')} />
-        <Stat label="T" value={formatCharacteristic(stats.toughness, 'plain')} />
-        <Stat label="SV" value={formatCharacteristic(stats.save, 'roll')} />
-        {showInvulnerable && <Stat label="INV" value={invulnerable} />}
-        <Stat label="W" value={formatCharacteristic(stats.wounds, 'plain')} />
-        <Stat label="LD" value={formatCharacteristic(stats.leadership, 'roll')} />
-        <Stat label="OC" value={formatCharacteristic(stats.objectiveControl, 'plain')} />
+        <StatCell label="M" value={formatCharacteristic(stats.movement, 'distance')} />
+        <StatCell label="T" value={formatCharacteristic(stats.toughness, 'plain')} />
+        <StatCell label="SV" value={formatCharacteristic(stats.save, 'roll')} />
+        {showInvulnerable && <StatCell label="INV" value={invulnerable} />}
+        <StatCell label="W" value={formatCharacteristic(stats.wounds, 'plain')} />
+        <StatCell label="LD" value={formatCharacteristic(stats.leadership, 'roll')} />
+        <StatCell label="OC" value={formatCharacteristic(stats.objectiveControl, 'plain')} />
       </div>
       {showInvulnerable && invulnerable !== '—' && stats.invulnerableSaveCondition && (
         <p className="mt-1 break-words text-xs text-of-muted dark:text-of-muted-dark">

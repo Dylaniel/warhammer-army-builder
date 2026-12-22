@@ -52,13 +52,16 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
           <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
             Weapons
           </h4>
-          <div className="mb-1 grid grid-cols-12 gap-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-of-subtle dark:text-of-subtle-dark">
-            <div className="col-span-5">Weapon</div>
-            <div className="col-span-2 text-center">Range</div>
-            <div className="col-span-1 text-center">A</div>
-            <div className="col-span-3 text-center">S / AP</div>
-            <div className="col-span-1 text-center">D</div>
-          </div>
+          {/* The columns of 10th rows; an 11th row labels its own cells. */}
+          {unit.weapons.some((w) => w.type !== undefined) && (
+            <div className="mb-1 grid grid-cols-12 gap-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-of-subtle dark:text-of-subtle-dark">
+              <div className="col-span-5">Weapon</div>
+              <div className="col-span-2 text-center">Range</div>
+              <div className="col-span-1 text-center">A</div>
+              <div className="col-span-3 text-center">S / AP</div>
+              <div className="col-span-1 text-center">D</div>
+            </div>
+          )}
           <WeaponRows weapons={unit.weapons} />
         </div>
       )}
