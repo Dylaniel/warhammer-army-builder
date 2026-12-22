@@ -1,6 +1,6 @@
-# scripts: the BSData parser
+# scripts: the parsers
 
-How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, and the repo's guard scripts. What the output means is in `src/data/README.md`; this file covers the scripts and how to run them. **Before changing the parser, read `scripts/bsdata/README.md`** (the pipeline, what the parser models and what it leaves out) and `.claude/skills/data-audit/SKILL.md`.
+How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced (10th edition, from BSData), the 11th-edition parser, and the repo's guard scripts. What the output means is in `src/data/README.md`; this file covers the scripts and how to run them. **Before changing the parser, read `scripts/bsdata/README.md`** (the pipeline, what the parser models and what it leaves out) and `.claude/skills/data-audit/SKILL.md`.
 
 ## Files
 
@@ -14,6 +14,8 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, an
 | `bsdata/modelTypes.ts` | Model types (task 8.02): `assignModelTypes` decides which of a unit's loadout ModelGroups are one model type (same Unit profile and same model name once the loadout tail is removed; loadout-named entries; R2), and the `MODEL_TYPE_OVERRIDES` table (empty) forces groups together or apart by datasheet id. Pure; importable by tests. |
 | `bsdata/validate.ts` | `validateUnit`: the per-unit checks behind the run report and `--validate`: the unit schema, then what a schema can't express (ids matching keys, min not above max, points). Pure; importable by tests. |
 | `bsdata/schema.ts` | `loadSchemaCheck`: compiles `src/data/unit.schema.json` with `ajv` (scripts and tests only, never the app) and returns one unit's errors, capped at `MAX_SCHEMA_ERRORS`. If the file is absent the run fails before reading or writing data. `schemaFixture.ts` is the tests' small valid unit; `schemaDrift.test.ts` holds the schema to `src/types/army.ts`: a change to the unit shape updates all three. |
+| `parse-11e.ts` | Entry point of the 11th-edition parser (task 11.54): a thin CLI over `ed11/run.ts`. |
+| `ed11/` | The 11th-edition parser: reads the four captured sources and matches their units. Modules and rules in `scripts/ed11/README.md`. |
 | `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
 | `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction. Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
 | `check-no-game-data.mjs` | Blocks game data from this public repo: staged files (`--staged`), commits being pushed (`--push <remote>`), tracked files (`--all`). The rules are `classify`; `src/data/unit.schema.json` alone may name the data keys. Run by `.githooks/` and CI. |
@@ -61,6 +63,7 @@ To remove only a link, in Git Bash, PowerShell or cmd: `node -e "require('fs').r
 ## Running it
 
 - `npm run parse:bsdata` parses every mapped catalogue, writes the files and prints a run report. It needs `raw-data/` and runs with an 8 GB heap.
+- `npm run parse:11e` reads `warhammerEditionData/11th/sources/` in the private data repo and writes `warhammerEditionData/11th/reports/` there; `-- --data <data repo>` points at another copy. It needs no link (`scripts/ed11/README.md`).
 - `npm run parse:bsdata -- --validate` only validates the files already in `factions-v3/` (`runValidateOnly`).
 - `LIMIT_EXAMPLES=1 npm run parse:bsdata` also prints up to three example modifiers under each limit-modifier count in the run report.
 - 10th edition data is final upstream, so rerun only for a parser change. A rerun with an unchanged parser and `raw-data` must reproduce the committed files byte for byte (`data-audit`'s `repro-check.mjs`).
