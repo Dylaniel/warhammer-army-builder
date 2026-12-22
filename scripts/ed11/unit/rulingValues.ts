@@ -18,12 +18,15 @@ function whole(min: number, max: number, ...words: string[]): FieldValues {
   };
 }
 
+/** A dice roll: "D3" or "D6", with a count before ("2D6") and "+N" after ("D6+1"). */
+const DICE = /^([1-9]\d*)?D[36](\+[1-9]\d*)?$/;
+
 /** A number, or a dice roll such as "D6+1". */
 function amount(min: number, ...words: string[]): FieldValues {
   const number = whole(min, Infinity, ...words);
   return {
     expected: `${number.expected} or dice such as "D6+1"`,
-    accepts: (value) => number.accepts(value) || /^([1-9]\d*)?D[36](\+[1-9]\d*)?$/.test(value),
+    accepts: (value) => number.accepts(value) || DICE.test(value),
   };
 }
 
@@ -52,10 +55,19 @@ const WEAPON: Record<string, FieldValues> = {
   damage: amount(0),
 };
 
+/** A rating a rule can carry: a whole number, optionally with a "+" ("4+"), or a dice roll. */
+const RATING = /^(\d+\+?|([1-9]\d*)?D[36](\+[1-9]\d*)?)$/;
+
 const TAG: FieldValues = {
   expected: '"present", "absent", a rating such as "2" or "4+", or ": <condition>"',
-  accepts: (value) =>
-    /^(present|absent|([dD]?\d+(\+\d+)?\+?)?(: \S.*)?)$/.test(value) && value !== '',
+  accepts: (value) => {
+    if (value === 'present' || value === 'absent') return true;
+    // The condition starts at the first ": " and must say something.
+    const condition = /: \S.*$/.exec(value);
+    if (!condition) return RATING.test(value);
+    const rating = value.slice(0, condition.index);
+    return rating === '' || RATING.test(rating);
+  },
 };
 
 const PRESENCE = oneOf('present', 'absent');
