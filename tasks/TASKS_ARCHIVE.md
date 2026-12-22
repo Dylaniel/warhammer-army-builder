@@ -82,6 +82,7 @@
 | 10.30 Rules text in the app | no merge: read-only; `05a266c` | Verified against Core Rules v1.7 (`01–25`: 37 Core Abilities, 10 Core Stratagems), Update Log v1.7, and live `factions-v3/` census (1,653 units / 31,044 abilities / 0 phase-tagged); design `tasks/designs/10.30-11th-rules-text.md`. |
 | 10.40 Edition architecture | no merge: read-only; `05a266c` | Verified all hardcoded 10th paths/caches/components across `src/` and `.claude/skills/data-audit/`; design `tasks/designs/10.40-edition-architecture.md`. |
 | 10.50 Write batch 8 | docs only, 2026-12-19 | Synthesized `tasks/designs/10.00`–`10.40` into Batch 8 (`11.00–11.60`, ending with 11th datasheet & wargear hydration) in `tasks/tasks.md` and surfaced 9 consolidated owner questions; stopped for owner approval before starting Batch 8. |
+| 11.01 Edition type, registry & 10th-edition extraction | `7baef02` | APPROVE (2 low: one fixed by 11.02, one in its brief); QA not required; 1,654 units, 34 rosters and 1,500 generated armies identical to main; CI green on `b747289`. |
 | 11.53 Capture the 11th-edition sources into the private data repo | `e58290c` (in `Dylaniel/warhammerEditionData`) | No review agent or browser QA: capture only, no code or parsing. Checked by the orchestrator over all 865 files: 864/864 SHA-256 matches on the committed blobs, 648/648 git blob ids match the two GitHub sources, 551 JSON files parse, 30/30 official factions present; GitHub's copy confirmed after the push. |
 | 12.00 Context cleanup (12.01, 12.02) | `2089e16` (data repo `d89414e`) | 12.01: review APPROVE, no revision round, five low findings (three fixed, two in `parking-lot.md`); QA not required; CI green on `345a4fe`. 12.02: docs only. |
 | 13.00 Project-level guards, `npm run verify` | `c6941cb` | Review APPROVE after one revision round (7 findings: 1 high, 1 medium, 5 low, all fixed); QA not required; CI green on `9111016`. |
@@ -652,6 +653,11 @@
 
 - [x] **10.50 Write batch 8** *(docs only, 2026-12-19)*
   - Harmonized all five design docs into ordered Batch 8 tasks (`11.00–11.60`, ending with 11th datasheet and wargear hydration) in `tasks/tasks.md`, aligned `ArmyEdition = '10th' | '11th'` and `src/data/editions/<edition>/`, updated the `BSData backup` note in *Waiting on the owner*, and surfaced 9 consolidated owner questions before stopping for owner approval.
+
+- [x] **11.01 Edition type, registry & 10th-edition extraction** *(owner-approved 2026-12-21; merged 2026-12-21)*
+  - **What:** `ArmyEdition` and `src/editions/` (`registry.ts`, `tenth.ts`, `eleventh.ts`, `types.ts`). 10th points at the existing tables in `src/data/`; 11th is empty, not selectable and never falls back to 10th. The faction and chapter helpers take an optional `edition`.
+  - **Why:** 10th edition was implicit in module globals, so a second edition had nowhere to go. Overlay parsing moved out of `chapterRoster.ts` because the design's layout would have been an import cycle; Reference-tab sections were left to 11.11.
+  - **Checked:** a snapshot of all 1,654 units (points at every size, summary, stats) and 34 composed rosters, taken on main before the task started, was byte-identical after; 1,500 seeded armies with faction and chapter edits, saves, reloads and imports gave the same results. The reviewer repeated the roster comparison and traced 99 modules for import cycles (none).
 
 - [x] **11.53 Capture the 11th-edition sources into the private data repo** *(owner-approved 2026-12-21; merged 2026-12-21, `e58290c` in `Dylaniel/warhammerEditionData`)*
   - Saved unmodified copies under `11th/sources/` (865 files, 180 MB): the official 40k rules site v1.7 (95 pages, English, faction pages with and without Legends), `wn-mitch/40kdc-data` at `3020ada`, `game-datacards/datasources` `11th/` at `adf96f5`, and Wahapedia's 22-table data export of 2026-12-19. Its README records origin, version, licence and gaps per source; `MANIFEST.sha256` covers every file.
