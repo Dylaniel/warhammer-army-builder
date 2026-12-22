@@ -40,6 +40,34 @@ Helper: `${CLAUDE_SKILL_DIR}/helpers.js`. If that variable isn't filled in, the 
 | `waitFor(pred, ms)` | Async poll; returns the truthy value or `false`. |
 | `releaseAll()` | Releases downloads, quota and console stubs. |
 
+## Blocked storage
+
+A browser that refuses storage throws on reading `localStorage`, which `stubQuota` can't imitate because the app reads it as it starts. Run the app in a same-origin frame and block the frame's storage before its first script (tried 2026-12-21). From `http://localhost:3000/__none`:
+
+```js
+document.body.innerHTML = '';
+const f = document.createElement('iframe');
+f.id = 'f'; f.style = 'position:fixed;left:0;top:0;width:430px;height:760px;border:0;z-index:9999'; f.src = '/';
+document.body.appendChild(f);
+const first = f.contentWindow.document, mc = new MessageChannel(), t0 = performance.now();
+const blockedInTime = await new Promise((res) => {
+  mc.port1.onmessage = () => {
+    const w = f.contentWindow;
+    if (w.document !== first && w.location.href.startsWith('http')) {
+      const scripts = w.document.scripts.length;
+      Object.defineProperty(w, 'localStorage', { configurable: true, get() { throw new DOMException('denied', 'SecurityError'); } });
+      return res(scripts === 0);
+    }
+    if (performance.now() - t0 > 8000) return res(false);
+    mc.port2.postMessage(0);
+  };
+  mc.port2.postMessage(0);
+});
+blockedInTime; // must be true, else reload and try again
+```
+
+Then read and click through `f.contentDocument`. The outer page's real storage must stay byte-equal. A `sandbox` frame without `allow-same-origin` shows blank in the pane, so don't use one.
+
 ## Cleanup checklist
 
 1. `__qa.releaseAll()` (stubs are in-page and also vanish on reload).
