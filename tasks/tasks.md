@@ -41,7 +41,7 @@ State on 2026-12-22, evening. Nothing is running: no agents, no dev server, no s
 
 Nothing here blocks work.
 
-- **The Chaos Daemons faction pack** (promised), when convenient. Orks, Space Marines and Adeptus Custodes have none on the official site (owner, 2026-12-22): they have an 11th edition Codex instead. Our data already has stats for all their units except 31 Legends units of Blood Angels, Dark Angels and Space Wolves (11.58).
+- **The Chaos Daemons faction pack** (promised), when convenient. Orks, Space Marines and Adeptus Custodes have none on the official site (owner, 2026-12-22): they have an 11th edition Codex instead. Nothing more is needed for them.
 - **Defaults they can change any time:** two wargear display choices, in [`parking-lot.md`](parking-lot.md).
 
 ---
@@ -81,7 +81,7 @@ Plan, owner's 11th-edition decisions and the later tasks: [`batch-8-11th-edition
 - [/] **11.56 Unit files for all 30 factions** *(High tier; review + data QA)*
   - **Done:** 1,299 units (284 Legends) built; parser `69efa4c` and checker `31be7dc` agree with 0 differences; report committed (6,867 items). The parser's last review: APPROVE (3 low, in 11.59).
   - **Left, in this order:**
-    1. **Official faction packs: saved 2026-12-22** in the data repo, `11th/faction-packs/` (text of 20 packs, with versions and checksums in its `README.md`). Outside `11th/sources/` on the owner's OK, because the agent guard blocks that folder. Add the Chaos Daemons pack there when it comes. The PDFs themselves are not in git.
+    1. **Official faction packs: saved 2026-12-22** in the data repo, `11th/faction-packs/` (text of 23 packs, with versions and checksums in its `README.md`). Outside `11th/sources/` on the owner's OK, because the agent guard blocks that folder. Add the Chaos Daemons pack there when it comes. The PDFs themselves are not in git.
     2. **`FORMAT.md` rules** (orchestrator). The packs' datasheets come first for stats, saves, weapons, keywords and wargear text of the units they hold. Chaos Titans use the loyalist titan cards with the keywords swapped (the Titanicus pack says so). 40kdc's `invuln_sv_melee` and `invuln_sv_ranged` are read, and a game-datacards save note counts when its value is empty (Judiciar, Wyches). The printed limit wins where the text sources agree, and limits of one swap in two sentences add up (Cadian Recon Squad: two long-las, confirmed by its official card). Rulings: Aleya's `Anathema Psykana` is an ordinary keyword, Oan Mkoll has no special save, the four Torrent weapons have no roll to hit.
     3. **Parser and checker** updated separately; compare over all 30 factions.
     4. **Reviews:** the parser's change; and the checker from `b210251` on, never reviewed since its fixes. The checker's one REQUEST_CHANGES is used: anything but APPROVE is a BLOCK.
@@ -92,7 +92,7 @@ Plan, owner's 11th-edition decisions and the later tasks: [`batch-8-11th-edition
   - Settled by the lookup (Q8 to Q11): the official text first, now including the packs' detachments and rules updates; then Wahapedia for nine named stratagems and wherever game-datacards has only part of the text; then game-datacards with its `secondary_effect` fields. 40kdc's "no enhancements" for Harlequins and Anathema Psykana and "no Warlord" for Ynnari are wrong. Stratagem types aren't printed in 11th: record none.
   - Open: 21 phase and 11 turn differences between sources, and four stratagems with no official wording found (Combat Embarkation is in the Adepta Sororitas pack).
 - [ ] **11.58 Legends units** *(Standard tier; review)*
-  - Flag them in the data and the report. Use the packs' Legends cards; mark a unit as not cross-checked only where no official card exists. Of 284, 31 are in no source: 10 Blood Angels, 3 Dark Angels and 18 Space Wolves units. The packs we have don't cover those chapters, so look for another source (the chapter packs of June 2026, or Legends documents), and list what is still missing.
+  - Flag them in the data and the report. Use the packs' Legends cards; mark a unit as not cross-checked only where no official card exists. Of 284, 31 were in no source: 10 Blood Angels, 3 Dark Angels and 18 Space Wolves units. The three chapter packs supplied on 2026-12-22 hold a card for every one of them, so 11.56's step 2 can fill them.
 - [ ] **11.59 Final audit** *(High tier)*
   - 68 `weapon-missing` items (29 units): at least two are one weapon under two names (Defiler, Acolyte Hybrids). Needs hand-confirmed weapon names, like `wargearNames`, before 11.60.
   - 170 `wargear-option` items: some differ only in what a source calls the model (Paladin Squad's banner), and about 17 are printed swaps chained together, so "(no row)" doesn't mean "not allowed". Check them against the packs.
