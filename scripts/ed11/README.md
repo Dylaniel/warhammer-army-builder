@@ -1,6 +1,6 @@
 # scripts/ed11: the 11th-edition parser
 
-Reads the captured 11th-edition sources in the private data repo (`warhammerEditionData/11th/sources/`, read-only) into typed records and matches every unit on the official site to its record in the three other sources. It writes only the match report; no faction data files yet. The entry point is `scripts/parse-11e.ts`, run with `npm run parse:11e` (`-- --data <data repo>` to point elsewhere). It shares no code with the 10th-edition parser. The plan and the owner's decisions are in `tasks/batch-8-11th-edition.md`.
+Reads the captured 11th-edition sources in the private data repo (`warhammerEditionData/11th/sources/`, read-only) into typed records, matches every unit on the official site to its record in the three other sources, and writes the unit files of the factions in `BUILT` (`unit/faction.ts`) with a gaps-and-disagreements report. The format is `warhammerEditionData/11th/FORMAT.md` in the data repo. The entry point is `scripts/parse-11e.ts`, run with `npm run parse:11e` (`-- --data <data repo>` to point elsewhere). It shares no code with the 10th-edition parser. The plan and the owner's decisions are in `tasks/batch-8-11th-edition.md`.
 
 Modules have no side effects on import. Readers take strings and objects, so tests pass invented ones; only `load.ts` reads files and only `output.ts` writes them. This repo is public: no game text, stats or prices from the sources in code, tests or comments.
 
@@ -8,7 +8,7 @@ Modules have no side effects on import. Readers take strings and objects, so tes
 
 | File | What it does |
 |---|---|
-| `run.ts` | The whole run: finds the data repo as `link-data.mjs` does, then load, read, match, write. `buildReport` is the pure part. |
+| `run.ts` | The whole run: finds the data repo as `link-data.mjs` does, then load, read, match, build, write. `readSources` and `buildReport` are pure. |
 | `load.ts`, `output.ts` | File reading (errors name the file) and writing (only inside `warhammerEditionData/11th/`, never `warhammerEditionData/11th/sources/`). Both reports are written to temporary files and renamed, so a failed run leaves the old pair. |
 | `flight.ts` | The page data of an official page: rows, the nested stream, row references, and a tree of elements. |
 | `gwPage.ts` | One official page: unit cards (prices by copy range, paid wargear, Leader and Support lists, notices) and detachment names. |
@@ -20,6 +20,22 @@ Modules have no side effects on import. Readers take strings and objects, so tes
 | `report.ts` | `warhammerEditionData/11th/reports/matching.json` and `warhammerEditionData/11th/reports/matching.md`. |
 | `types.ts`, `text.ts`, `json.ts` | Shared types, name normalisation and ordering, JSON narrowing. |
 | `pageFixture.ts` | Builds invented official pages for the tests. |
+
+## `unit/`: from matched records to unit files
+
+Pure; `unit/unitFixture.ts` is the tests' invented unit.
+
+| File | What it does |
+|---|---|
+| `unit/faction.ts` | Which factions are built, unit slugs, and the list of report items. |
+| `unit/build.ts` | One unit record; the record's shape is `UnitRecord`. |
+| `unit/fromKdc.ts`, `unit/fromGdc.ts`, `unit/fromWaha.ts`, `unit/sheet.ts`, `unit/printedText.ts` | Each datasheet source in one common shape, so they can be compared. |
+| `unit/notation.ts`, `unit/vote.ts`, `unit/findings.ts` | Normalisation, the two-of-three vote, and what the report lists. |
+| `unit/models.ts`, `unit/weapons.ts`, `unit/lists.ts`, `unit/abilities.ts` | Models and statlines, weapon profiles, keywords, abilities. |
+| `unit/points.ts`, `unit/links.ts` | What the official card decides: squad sizes, copy brackets, paid wargear, Leader and Support. |
+| `unit/kdcWargear.ts`, `unit/printedRules.ts`, `unit/compareWargear.ts` | Structured wargear, what the app cannot express of it, and its comparison with the printed sentences. |
+| `unit/rulings.ts`, `unit/updatePage.ts` | The hand-kept `warhammerEditionData/11th/rulings.json` and quotes from the official update pages. |
+| `unit/gapReport.ts`, `unit/nulls.ts`, `unit/ids.ts` | The report; the check that fails the run when a `null` has no gap; unique ids. |
 
 ## Not read yet
 
@@ -38,5 +54,6 @@ Of each detachment card only the id and name are kept. Detachment points, enhanc
 
 ## Change X, check Y
 
-- A reader or matching change: `npm run parse:11e`, read the diff of `warhammerEditionData/11th/reports/matching.md` in the data repo, and commit both reports there. A second run must give identical files.
+- A reader, matching or unit change: `npm run parse:11e`, read the diffs of `warhammerEditionData/11th/reports/` and `warhammerEditionData/11th/factions/` in the data repo, and commit them there. A second run must give identical files.
+- A change to a unit field or a value rule: update `warhammerEditionData/11th/FORMAT.md`; an independent checker is written from it.
 - A new official block or price format: the report names it. Add it to `gwPage.ts` with a test.

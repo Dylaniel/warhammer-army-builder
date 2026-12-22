@@ -1,4 +1,5 @@
-// The whole run: find the data repo, read the sources, match, write the report.
+// The whole run: find the data repo, read the sources, match, build the faction files and write
+// them with both reports.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +16,8 @@ import { collectOfficial } from './official';
 import { writeOutputs } from './output';
 import { reportJson, reportMarkdown, summaries } from './report';
 import type { ReportInput } from './report';
+import { buildFactions } from './unit/faction';
+import { gapJson, gapMarkdown } from './unit/gapReport';
 import type { SourceRecordRef } from './types';
 import { readWahapedia } from './wahapedia';
 import type { WahaUnit } from './wahapedia';
@@ -54,7 +57,7 @@ export function wahaRef(unit: WahaUnit): SourceRecordRef {
   };
 }
 
-export function buildReport(sources: Sources): ReportInput {
+export function readSources(sources: Sources) {
   const official = collectOfficial(sources.pages);
   const kdc = readKdc(sources.kdcFolders, sources.kdcAbilities);
   const gdc = readGdc(sources.gdcFiles);
@@ -64,6 +67,11 @@ export function buildReport(sources: Sources): ReportInput {
     { kdc: kdc.units.map(kdcRef), gdc: gdc.units.map(gdcRef), wahapedia: waha.units.map(wahaRef) },
     sources.aliases
   );
+  return { official, kdc, gdc, waha, match };
+}
+
+export function buildReport(sources: Sources, read = readSources(sources)): ReportInput {
+  const { official, kdc, gdc, waha, match } = read;
   return {
     match,
     official,
@@ -99,10 +107,27 @@ export function findDataRoot(repoRoot: string, args: string[]): string {
 
 export function run(repoRoot: string, args: string[], log: (line: string) => void): void {
   const dataRoot = findDataRoot(repoRoot, args);
-  const report = buildReport(loadSources(dataRoot));
+  const sources = loadSources(dataRoot);
+  const read = readSources(sources);
+  const report = buildReport(sources, read);
+  const factions = buildFactions({
+    match: read.match,
+    official: read.official.units,
+    kdc: read.kdc.units,
+    gdc: read.gdc.units,
+    waha: read.waha.units,
+    updates: sources.updates,
+    rulings: sources.rulings,
+  });
   writeOutputs(dataRoot, [
     { relative: 'reports/matching.json', content: reportJson(report) },
     { relative: 'reports/matching.md', content: reportMarkdown(report) },
+    ...factions.files.map((file) => ({
+      relative: `factions/${file.faction}.json`,
+      content: `${JSON.stringify(file, null, 2)}\n`,
+    })),
+    { relative: 'reports/gaps-and-conflicts.json', content: gapJson(factions) },
+    { relative: 'reports/gaps-and-conflicts.md', content: gapMarkdown(factions) },
   ]);
   log('faction: official | matched/ambiguous/unmatched in 40kdc, game-datacards, Wahapedia');
   for (const s of summaries(report.match)) {
@@ -113,4 +138,6 @@ export function run(repoRoot: string, args: string[], log: (line: string) => voi
   }
   log(`${report.match.units.length} official units, ${report.problems.length} unexpected items`);
   log('wrote 11th/reports/matching.json and matching.md');
+  for (const file of factions.files) log(`${file.faction}: ${file.units.length} units written`);
+  log(`${factions.items.length} items in 11th/reports/gaps-and-conflicts.json`);
 }

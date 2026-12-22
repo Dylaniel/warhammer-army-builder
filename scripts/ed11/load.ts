@@ -13,6 +13,9 @@ import type { GwPage } from './gwPage';
 import { asRecords, parseJson } from './json';
 import type { JsonObject } from './json';
 import type { KdcAbilities, KdcFolder } from './kdc';
+import { BUILT } from './unit/faction';
+import { parseRulings } from './unit/rulings';
+import type { Ruling } from './unit/rulings';
 import { compareText, sorted } from './text';
 import { WAHAPEDIA_COLUMNS, WAHAPEDIA_TABLES } from './wahapedia';
 import type { WahaTables } from './wahapedia';
@@ -24,6 +27,9 @@ export interface Sources {
   gdcFiles: GdcFile[];
   wahaTables: WahaTables;
   aliases: Alias[];
+  /** Plain text of the official update page of each built faction that has one. */
+  updates: Record<string, string>;
+  rulings: Ruling[];
 }
 
 /** A reader of one data repo whose errors name files relative to its `11th/` folder. */
@@ -112,5 +118,13 @@ export function loadSources(dataRoot: string): Sources {
   const aliases = data.exists('aliases.json')
     ? parseAliases(data.text('aliases.json'), '11th/aliases.json')
     : [];
-  return { pages, kdcFolders, kdcAbilities, gdcFiles, wahaTables, aliases };
+  const updates: Record<string, string> = {};
+  for (const slug of BUILT) {
+    const relative = `sources/gw-40k-rules/text/updates/${slug}.txt`;
+    if (data.exists(relative)) updates[slug] = data.text(relative);
+  }
+  const rulings = data.exists('rulings.json')
+    ? parseRulings(data.text('rulings.json'), '11th/rulings.json')
+    : [];
+  return { pages, kdcFolders, kdcAbilities, gdcFiles, wahaTables, aliases, updates, rulings };
 }
