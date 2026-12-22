@@ -68,7 +68,11 @@ describe('gapJson', () => {
 
 describe('gapMarkdown', () => {
   const text = gapMarkdown(factions);
-  const listed = text.split('\n').filter((l) => l.startsWith('- '));
+  // The list of sources at the top is bulleted too.
+  const listed = text
+    .slice(text.indexOf('## Every item'))
+    .split('\n')
+    .filter((l) => l.startsWith('- '));
 
   it('prints every item once, under counts that match', () => {
     expect(listed).toHaveLength(factions.items.length);
@@ -76,13 +80,13 @@ describe('gapMarkdown', () => {
     expect(text).toContain('## Disagreements: 2');
     expect(text).toContain('## Notes: 1');
     expect(text).toContain(
-      '| `stat` | A characteristic (movement, toughness, save and so on) | 2 |'
+      '| A characteristic (movement, toughness, save and so on) | 2 | `stat` |'
     );
-    expect(text).toContain('| `invented-kind` | invented-kind | 1 |');
+    expect(text).toContain('| invented-kind | 1 | `invented-kind` |');
   });
 
   it('keeps the given item order and names each unit and update page', () => {
-    expect(listed.slice(0, 3).map((l) => l.split('`')[1])).toEqual([
+    expect(listed.slice(0, 3).map((l) => l.split('`').at(-2))).toEqual([
       'statlines[keeper].save',
       'points',
       'statlines[warden].save',
@@ -95,14 +99,89 @@ describe('gapMarkdown', () => {
 
   it('says what each source gave and what was used', () => {
     expect(text).toContain(
-      '- `weapons[staff].damage` | 40kdc: 1; game-datacards: 2; Wahapedia: 2 | outvoted: 40kdc | used: 2'
+      '- Weapon "staff": damage | 40kdc: 1; game-datacards: 2; Wahapedia: 2 | outvoted: 40kdc | used: 2 | `weapons[staff].damage`'
     );
   });
 
   it('keeps quotes, pipes and brackets, and folds line breaks into one line', () => {
     expect(text).toContain(
-      '- `models[bearer].max` | game-datacards: a | "b" <c>; Wahapedia: d | left empty'
+      '- Model "bearer": most allowed | game-datacards: a | "b" <c>; Wahapedia: d | left empty | `models[bearer].max`'
     );
-    expect(text).toContain('- `invented-kind` | first second');
+    expect(text).toContain('- invented-kind | first second');
+  });
+});
+
+const keyword = (unitName: string, key: string, values: ReportItem['values']): ReportItem =>
+  item({
+    category: 'disagreement',
+    kind: 'keyword',
+    unit: unitName,
+    unitName,
+    path: `keywords[${key}]`,
+    values,
+    result: values?.gdc === 'present' ? 'present' : values?.wahapedia ? 'absent' : null,
+  });
+
+describe("the unit's own name as a keyword", () => {
+  const own = { kdc: 'present', gdc: 'absent', wahapedia: 'absent' };
+  const mixed: Factions = {
+    files: [],
+    items: [
+      keyword('Keeper Watch', 'keeper watch', own),
+      keyword("Lamp's Bearers", 'lamps bearer', own),
+      keyword('Keeper Watch', 'lantern', own),
+      keyword('Bell Ringer', 'bell ringer', { ...own, gdc: 'present' }),
+      keyword('Moth Catcher', 'moth catcher', { kdc: 'present', gdc: 'absent' }),
+    ],
+  };
+  const text = gapMarkdown(mixed);
+
+  it('is one entry in the readable report, with a count and the units', () => {
+    expect(text).toContain("### The unit's own name as a keyword: 2");
+    expect(text).toContain("- lampers: Keeper Watch, Lamp's Bearers");
+  });
+
+  it('leaves other keyword differences listed one by one', () => {
+    expect(text).toContain('- Keyword "lantern" |');
+    expect(text).toContain('- Keyword "bell ringer" |');
+    expect(text).toContain('- Keyword "moth catcher" |');
+    expect(text).not.toContain('- Keyword "keeper watch"');
+  });
+
+  it('stays one item each in the complete report', () => {
+    expect(JSON.parse(gapJson(mixed)).items).toEqual(JSON.parse(JSON.stringify(mixed.items)));
+    expect(JSON.parse(gapJson(mixed)).counts.disagreement.keyword).toBe(5);
+  });
+});
+
+describe('a weapon-swap item in the readable report', () => {
+  const swap = (change: Partial<ReportItem>): string =>
+    gapMarkdown({
+      files: [],
+      items: [item({ category: 'disagreement', path: 'wargear.structured', ...change })],
+    });
+
+  it('leads with the swap and shows a silent source and what the unit file holds', () => {
+    const text = swap({
+      kind: 'wargear-limit',
+      values: { kdc: 'no limit', gdc: 'at most 1' },
+      result: 'no limit',
+      detail: 'add Flag; printed: "1 model can be equipped with 1 Flag."',
+    });
+    expect(text).toContain(
+      '- How many times a swap may be made: add Flag | 40kdc: no limit; game-datacards: at most 1; Wahapedia: says nothing | in the unit file now (40kdc): no limit | printed: "1 model can be equipped with 1 Flag." | `wargear.structured`'
+    );
+  });
+
+  it('says in words that a source does not have a swap', () => {
+    const text = swap({
+      kind: 'wargear-option',
+      values: { kdc: '(no row)', gdc: 'add Flag', wahapedia: 'add Flag' },
+      odd: ['kdc'],
+      result: '(no row)',
+    });
+    expect(text).toContain(
+      '- A swap only some sources have: add Flag | 40kdc: does not have it; game-datacards: add Flag; Wahapedia: add Flag | outvoted: 40kdc | in the unit file now (40kdc): does not have it'
+    );
   });
 });

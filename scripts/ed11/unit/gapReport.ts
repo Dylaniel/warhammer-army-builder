@@ -2,8 +2,12 @@
 // sources and the hand-kept files.
 
 import { sorted } from '../text';
+import { SOURCE_NAMES } from './compareWargear';
 import type { Factions, ReportItem } from './faction';
+import { NO_ROW } from './findings';
 import type { Category } from './findings';
+import { looseKey } from './notation';
+import { SOURCES } from './vote';
 
 const CATEGORIES: [Category, string, string][] = [
   [
@@ -14,7 +18,8 @@ const CATEGORIES: [Category, string, string][] = [
   [
     'disagreement',
     'Disagreements',
-    'The sources do not say the same thing. Where two of them agree, their value is used.',
+    'The sources do not say the same thing. Where two of them agree, their value is used. Weapon ' +
+      'swaps and starting equipment are the exception: the unit file holds what 40kdc says.',
   ],
   ['note', 'Notes', 'Things worth knowing that are neither of the above.'],
 ];
@@ -68,6 +73,9 @@ export const KINDS: Record<string, string> = {
   'source-problem': 'Something in a source that could not be read',
   'no-update-page': 'No official update page was read',
   'ruling-unused': 'A hand-made ruling that had no effect',
+  'ruling-applied': 'A value set by a hand-made ruling',
+  'wargear-name': 'Two names taken as the same item, confirmed by hand',
+  'wargear-name-unused': 'A hand-confirmed item name that had no effect',
 };
 
 const countsOf = (items: ReportItem[]): Record<string, number> => {
@@ -90,23 +98,122 @@ export function gapJson({ items, files }: Factions): string {
   return `${JSON.stringify(data, null, 2)}\n`;
 }
 
-const NAMES: Record<string, string> = {
-  kdc: '40kdc',
-  gdc: 'game-datacards',
-  wahapedia: 'Wahapedia',
+const FIELDS: Record<string, string> = {
+  movement: 'movement',
+  toughness: 'toughness',
+  save: 'armour save',
+  wounds: 'wounds',
+  leadership: 'leadership',
+  objectiveControl: 'objective control',
+  invulnerableSave: 'invulnerable save',
+  range: 'range',
+  attacks: 'number of attacks',
+  skill: 'roll needed to hit',
+  strength: 'strength',
+  armourPenetration: 'armour penetration',
+  damage: 'damage',
+  min: 'fewest allowed',
+  max: 'most allowed',
+  text: 'rules text',
+  value: 'its number',
 };
 
-function line(item: ReportItem): string {
-  const parts = [`\`${item.path || item.kind}\``];
-  if (item.values) {
-    const said = Object.entries(item.values).map(([source, value]) => `${NAMES[source]}: ${value}`);
-    parts.push(said.join('; '));
+const THINGS: Record<string, string> = {
+  statlines: 'Characteristics of',
+  weapons: 'Weapon',
+  models: 'Model',
+  abilities: 'Ability',
+  paidWargear: 'Paid item',
+};
+
+/** An id as words. */
+const words = (id: string): string => id.replace(/-/g, ' ');
+
+/** What an item is about, without its path. */
+function subject({ kind, path }: ReportItem): string {
+  const source = /^sourceRefs\.(kdc|gdc|wahapedia)$/.exec(path);
+  if (source)
+    return `No entry for this unit in ${SOURCE_NAMES[source[1] as keyof typeof SOURCE_NAMES]}`;
+  const keyword = /^(keywords|factionKeywords)\[(.+)\]$/.exec(path);
+  if (keyword)
+    return `${keyword[1] === 'keywords' ? 'Keyword' : 'Faction keyword'} "${keyword[2]}"`;
+  const thing = /^(\w+)\[([^\]]+)\](?:\.abilities\[(.+)\]|\.(\w+))?/.exec(path);
+  if (thing && Object.hasOwn(THINGS, thing[1])) {
+    const [, list, id, tag, field] = thing;
+    const name = `"${words(id)}"`;
+    if (tag !== undefined) return `${THINGS[list]} ${name}: the "${tag}" rule tag`;
+    if (field !== undefined && Object.hasOwn(FIELDS, field))
+      return `${THINGS[list]} ${name}: ${FIELDS[field]}`;
+    return `${KINDS[kind] ?? kind}: ${name}`;
   }
-  if (item.odd?.length) parts.push(`outvoted: ${item.odd.map((s) => NAMES[s]).join(', ')}`);
-  if (item.category === 'disagreement' && item.result !== undefined)
-    parts.push(item.result === null ? 'left empty' : `used: ${String(item.result)}`);
-  if (item.detail) parts.push(item.detail);
+  return KINDS[kind] ?? kind;
+}
+
+const isWargear = (item: ReportItem): boolean =>
+  item.category === 'disagreement' && /^wargear-(option|limit|default)$/.test(item.kind);
+
+const said = (value: string): string => (value === NO_ROW ? 'does not have it' : value);
+
+/** A weapon-swap item led by the swap or model it is about, and the rest of its detail. */
+function wargearSubject({ kind, values = {}, detail }: ReportItem): [string, string?] {
+  if (kind === 'wargear-default') return [`What a model starts with: ${detail}`];
+  if (kind === 'wargear-option') {
+    const swap = SOURCES.map((s) => values[s]).find((v) => v !== undefined && v !== NO_ROW);
+    return [`A swap only some sources have: ${swap}`, detail];
+  }
+  if (detail === undefined) return ['Whether all models must take the same weapon'];
+  // "<swap>; printed: ..."; item names hold no semicolon.
+  const [swap, ...rest] = detail.split('; ');
+  return [`How many times a swap may be made: ${swap}`, rest.join('; ') || undefined];
+}
+
+function line(item: ReportItem): string {
+  const wargear = isWargear(item);
+  const [about, detail] = wargear ? wargearSubject(item) : [subject(item), item.detail];
+  const parts = [about];
+  if (item.values) {
+    const { values } = item;
+    // For weapon swaps all three are named, so that a silent source shows.
+    const sources = wargear ? SOURCES : SOURCES.filter((s) => values[s] !== undefined);
+    parts.push(
+      sources.map((s) => `${SOURCE_NAMES[s]}: ${said(values[s] ?? 'says nothing')}`).join('; ')
+    );
+  }
+  if (item.odd?.length) parts.push(`outvoted: ${item.odd.map((s) => SOURCE_NAMES[s]).join(', ')}`);
+  if (item.category === 'disagreement' && item.result !== undefined) {
+    if (wargear) parts.push(`in the unit file now (40kdc): ${said(String(item.result))}`);
+    else parts.push(item.result === null ? 'left empty' : `used: ${String(item.result)}`);
+  }
+  // The missing entry's own line already says it all.
+  if (detail && item.kind !== 'no-record') parts.push(detail);
+  if (item.path) parts.push(`\`${item.path}\``);
   return `- ${parts.join(' | ').replace(/\s*[\r\n]+\s*/g, ' ')}`;
+}
+
+/** 40kdc alone listing the unit's own name as a keyword, and so outvoted. */
+function isOwnName({ kind, path, values, result, unitName }: ReportItem): boolean {
+  const keyword = /^keywords\[(.+)\]$/.exec(path);
+  if (kind !== 'keyword' || !keyword || result !== 'absent' || values?.kdc !== 'present')
+    return false;
+  const others = [values.gdc, values.wahapedia].filter((v) => v !== undefined);
+  return others.every((v) => v === 'absent') && looseKey(keyword[1]) === looseKey(unitName);
+}
+
+function ownNames(items: ReportItem[]): string[] {
+  if (!items.length) return [];
+  const units = sorted(new Set(items.map((i) => i.faction))).map((faction) => {
+    const names = items.filter((i) => i.faction === faction).map((i) => i.unitName);
+    return `- ${faction}: ${names.join(', ')}`;
+  });
+  return [
+    '',
+    `### The unit's own name as a keyword: ${items.length}`,
+    '',
+    "Only 40kdc lists the unit's name as one of its keywords; the other sources that have the",
+    'unit do not. It is left out of the unit files. (`keywords[<unit name>]`)',
+    '',
+    ...units,
+  ];
 }
 
 export function gapMarkdown({ items, files }: Factions): string {
@@ -114,22 +221,34 @@ export function gapMarkdown({ items, files }: Factions): string {
     '# 11th edition: gaps and disagreements',
     '',
     'Generated by `npm run parse:11e`; do not edit. The complete list is `gaps-and-conflicts.json`.',
-    'The official site decides names, points, squad sizes, paid items and Leader lists. Everything',
-    'else is what at least two of 40kdc, game-datacards and Wahapedia agree on.',
+    '',
+    'The sources:',
+    '',
+    "- **The official site** (Games Workshop's): decides which units exist, their names, points,",
+    '  squad sizes, paid items and Leader lists.',
+    '- **40kdc:** a community data set with stats, weapons and weapon swaps as structured data.',
+    '- **game-datacards:** community datasheet files that quote the printed rules text.',
+    "- **Wahapedia:** a community site's data tables, which also quote the printed rules text.",
+    '',
+    'Where the official site does not decide, a value is used when at least two of the last three',
+    'give it. **Weapon swaps and starting equipment are the exception:** for now the unit files',
+    "hold 40kdc's version, whatever the other two say, next to the printed sentences word for word.",
     '',
     `Units written: ${files.map((f) => `${f.name} ${f.units.length}`).join(', ')}.`,
   ];
   for (const [category, title, meaning] of CATEGORIES) {
     const mine = items.filter((i) => i.category === category);
     out.push('', `## ${title}: ${mine.length}`, '', meaning, '');
-    out.push('| Kind | What it is | Count |', '|---|---|---|');
+    out.push('| What it is | Count | Kind |', '|---|---|---|');
     for (const [kind, count] of Object.entries(countsOf(mine)))
-      out.push(`| \`${kind}\` | ${KINDS[kind] ?? kind} | ${count} |`);
+      out.push(`| ${KINDS[kind] ?? kind} | ${count} | \`${kind}\` |`);
   }
   for (const [category, title] of CATEGORIES) {
     out.push('', `## Every item: ${title.toLowerCase()}`);
+    const mine = items.filter((i) => i.category === category);
+    out.push(...ownNames(mine.filter(isOwnName)));
     let heading = '';
-    for (const item of items.filter((i) => i.category === category)) {
+    for (const item of mine.filter((i) => !isOwnName(i))) {
       const unit = item.unit ? `${item.faction}: ${item.unitName}` : 'Not about one unit';
       if (unit !== heading) {
         heading = unit;

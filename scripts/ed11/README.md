@@ -15,7 +15,7 @@ Modules have no side effects on import. Readers take strings and objects, so tes
 | `official.ts` | One entry per official id across pages, keeping every listing; checks a chapter page's shared section against the Space Marines page. |
 | `kdc.ts`, `gdc.ts`, `wahapedia.ts`, `csv.ts` | The other three sources. Each record keeps everything its source holds. |
 | `factions.ts` | The 30 official factions and what each source calls them. |
-| `aliases.ts` | Reads `warhammerEditionData/11th/aliases.json` (data repo): hand-confirmed spelling differences, each with a reason. |
+| `aliases.ts` | Reads `warhammerEditionData/11th/aliases.json` (data repo): hand-confirmed name differences, each with a reason (unit names between sources; wargear names between a printed sentence and the unit's data). |
 | `match.ts` | The matching rules (its header comment). |
 | `report.ts` | `warhammerEditionData/11th/reports/matching.json` and `warhammerEditionData/11th/reports/matching.md`. |
 | `types.ts`, `text.ts`, `json.ts` | Shared types, name normalisation and ordering, JSON narrowing. |
@@ -33,8 +33,8 @@ Pure; `unit/unitFixture.ts` is the tests' invented unit.
 | `unit/notation.ts`, `unit/vote.ts`, `unit/findings.ts` | Normalisation, the two-of-three vote, and what the report lists. |
 | `unit/models.ts`, `unit/weapons.ts`, `unit/lists.ts`, `unit/abilities.ts` | Models and statlines, weapon profiles, keywords, abilities. |
 | `unit/points.ts`, `unit/links.ts` | What the official card decides: squad sizes, copy brackets, paid wargear, Leader and Support. |
-| `unit/kdcWargear.ts`, `unit/printedRules.ts`, `unit/compareWargear.ts` | Structured wargear, what the app cannot express of it, and its comparison with the printed sentences. |
-| `unit/rulings.ts`, `unit/updatePage.ts` | The hand-kept `warhammerEditionData/11th/rulings.json` and quotes from the official update pages. |
+| `unit/kdcWargear.ts`, `unit/printedRules.ts`, `unit/compareWargear.ts`, `unit/combine.ts` | Structured wargear, what the app cannot express of it, and its comparison with both text sources' printed sentences, including swaps made of several printed ones. |
+| `unit/rulings.ts`, `unit/rulingValues.ts`, `unit/updatePage.ts` | The hand-kept `warhammerEditionData/11th/rulings.json`, what each field of it can hold, and quotes from the official update pages. |
 | `unit/gapReport.ts`, `unit/nulls.ts`, `unit/ids.ts` | The report; the check that fails the run when a `null` has no gap; unique ids. |
 
 ## Not read yet
