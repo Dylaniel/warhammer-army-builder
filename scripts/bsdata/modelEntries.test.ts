@@ -1032,7 +1032,7 @@ describe('point cost modifiers', () => {
 
     const range = parseUnit(troupeShape(direct(modifier(30, groupOf('and', test('greaterThan', 6), test('lessThan', 12))))));
     expect(pricesAt(range, [6, 7, 11, 12])).toEqual([10, 30, 30, 10]);
-    expect(range.sizes).toEqual([[12, 10], [11, 30]]);
+    expect(range.sizes).toEqual([[6, 10], [12, 10], [11, 30]]);
 
     const either = parseUnit(troupeShape(direct(modifier(40, groupOf('or', test('atMost', 5), test('atLeast', 11))))));
     expect(pricesAt(either, [5, 6, 10, 11])).toEqual([40, 10, 10, 40]);
@@ -1076,6 +1076,29 @@ describe('point cost modifiers', () => {
       )
     );
     expect(pricesAt(parsed, [5, 6, 7, 8, 9])).toEqual([10, 20, 30, 35, 34]);
+  });
+
+  it('lets a later set win even when its threshold is the lower one', () => {
+    const parsed = parseUnit(
+      troupeShape(direct(modifier(30, conditions(test('atLeast', 8))), modifier(20, conditions(test('atLeast', 6)))))
+    );
+    expect(pricesAt(parsed, [5, 6, 8, 12])).toEqual([10, 20, 20, 20]);
+  });
+
+  it('overwrites an increment with a later set', () => {
+    const parsed = parseUnit(
+      troupeShape(
+        direct(modifier(5, conditions(test('atLeast', 6)), 'increment'), modifier(20, conditions(test('atLeast', 7))))
+      )
+    );
+    expect(pricesAt(parsed, [5, 6, 7, 12])).toEqual([10, 15, 20, 20]);
+  });
+
+  it('gives a price that comes back after another one a tier for each run of sizes', () => {
+    const parsed = parseUnit(troupeShape(direct(modifier(20, conditions(test('equalTo', 6))))));
+    // Sizes 5 and 7 to 12 cost the same: one tier for both would charge 5 models the 6-model
+    // price and make 6 the smallest unit.
+    expect(parsed.sizes).toEqual([[5, 10], [12, 10], [6, 20]]);
   });
 
   it('drops and counts army state, repeats and a missing condition', () => {

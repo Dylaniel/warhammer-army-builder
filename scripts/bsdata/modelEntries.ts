@@ -2198,9 +2198,9 @@ const legalCompositions = (
 };
 
 /**
- * A unit's point tiers. A price that depends only on the unit's size gets one tier per distinct
- * cost. A price that depends on which models are in it gets one tier per legal composition (the
- * app matches a composition exactly before it looks at the size).
+ * A unit's point tiers. A price that depends only on the unit's size gets one tier for each run
+ * of sizes with one cost. A price that depends on which models are in it gets one tier per legal
+ * composition (the app matches a composition exactly before it looks at the size).
  */
 export const buildPointTiers = (input: PointTierInput): PointTiers => {
   const { groups, boundInputs, tree, basePoints, groupCosts, extraTotals } = input;
@@ -2258,13 +2258,16 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
     new Set(candidates.filter((t) => t >= totalMin && t <= totalMax && isValidSquadTotal(t, tree)))
   ).sort((a, b) => a - b);
 
-  // Collapse to one tier per distinct cost, keeping the largest legal model count
-  // for that cost — that is the real 10th-edition tier breakpoint.
-  const byCost = new Map<number, UnitPointTier>();
+  // Collapse each run of one cost to a tier at its largest legal model count — that is the
+  // real 10th-edition tier breakpoint. A cost that comes back after another one starts a new
+  // run: the app prices a size by the smallest tier at or above it, so one tier for both runs
+  // would charge the first run the price in between and could raise the unit's minimum size.
+  const runs: UnitPointTier[] = [];
   for (let i = 0; i < totals.length; i += 1) {
     const priced = tier(compositionFor(groups, totals[i], tree));
-    byCost.set(priced.points, priced);
+    if (runs.length > 0 && runs[runs.length - 1].points === priced.points) runs[runs.length - 1] = priced;
+    else runs.push(priced);
   }
-  const pointTiers = Array.from(byCost.values()).sort((a, b) => a.points - b.points);
+  const pointTiers = runs.sort((a, b) => a.points - b.points);
   return { pointTiers, usePerModelCost, unsupported };
 };

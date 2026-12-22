@@ -26,7 +26,7 @@ The pipeline in `scripts/parse-bsdata.ts` and its modules here, what they model,
   - an `increment` with a `repeat` on a max constraint, for `perModels`;
   - **limit modifiers** (task 6.9c), below.
 - **Point cost modifiers** (`readCostModifiers`, task 16.00). Read when every condition, the modifier's own and its modifierGroups', counts this unit's models: `atLeast`, `atMost`, `greaterThan`, `lessThan`, `equalTo` with and/or nesting, scoped to the datasheet or a root link to it. A category nothing in the datasheet carries counts 0 (the Windriders' attached Warlocks). The rest is counted as UNSUPPORTED, never guessed: army state (force, roster, catalogue, `instanceOf`), wargear or upgrade picks, `repeats`, no condition. Modifiers on child entries are not read. They apply in source order, so a later `set` wins.
-- **Point tiers** (`buildPointTiers`). One tier per distinct cost, at the largest size with that cost. Two cases count only some of the models:
+- **Point tiers** (`buildPointTiers`). One tier for each run of sizes with one cost, at the run's largest size; a cost that comes back after another gets a second tier. Two cases count only some of the models:
   - a lone `atLeast` / `greaterThan` (Outrider Squad without its ATV) is read as the unit's size;
   - anything more (Wolf Guard Headtakers and their Hunting Wolves) is priced per composition, one tier for each, up to `MAX_PRICED_COMPOSITIONS`. Past that, those modifiers are left out and counted, and the lone ones stay (Crusader Squad [Legends]).
   - A model entry's own `pts` is charged only when the datasheet's cost is 0.
