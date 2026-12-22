@@ -87,6 +87,7 @@
 | 11.02 Editions in saves, imports and roster loading (schema 6) | `ee881b1` | REQUEST_CHANGES (picker hook untested), fixed, then APPROVE by a fresh reviewer (1 low, to 11.03); QA PASS in the browser, no loops; 1,654 units and 1,500 generated armies identical to main; CI green on `c2b2d08`. |
 | 11.03 Edition toggle on the Armies tab | `efd6be8` | APPROVE (4 low), a polish pass, then APPROVE of it (2 low, accepted); QA PASS at 390x844 in light and dark, no loops (3 minor, to 11.60); CI green on `3123e98`. |
 | 11.53 Capture the 11th-edition sources into the private data repo | `e58290c` (in `Dylaniel/warhammerEditionData`) | No review agent or browser QA: capture only, no code or parsing. Checked by the orchestrator over all 865 files: 864/864 SHA-256 matches on the committed blobs, 648/648 git blob ids match the two GitHub sources, 551 JSON files parse, 30/30 official factions present; GitHub's copy confirmed after the push. |
+| 11.54 11th source readers and id matching | `24b0569` (data repo `6750c3c`) | REQUEST_CHANGES (weapons of added models lost), fixed, then APPROVE by a fresh reviewer; data QA FAIL (abilities written as objects lost on 618 units), PASS after loop 1; CI green on `196c23c`. |
 | 12.00 Context cleanup (12.01, 12.02) | `2089e16` (data repo `d89414e`) | 12.01: review APPROVE, no revision round, five low findings (three fixed, two in `parking-lot.md`); QA not required; CI green on `345a4fe`. 12.02: docs only. |
 | 13.00 Project-level guards, `npm run verify` | `c6941cb` | Review APPROVE after one revision round (7 findings: 1 high, 1 medium, 5 low, all fixed); QA not required; CI green on `9111016`. |
 | 13.10 Claude Code and Antigravity hooks | `cd427e6` | Review APPROVE after three rounds (the third allowed by the owner); tests and notes from the live trial added afterwards, no logic change; QA not required; live trials in Antigravity (practice copy) and Claude Code; CI green on `a95ffa3`. |
@@ -682,6 +683,12 @@
   - Saved unmodified copies under `11th/sources/` (865 files, 180 MB): the official 40k rules site v1.7 (95 pages, English, faction pages with and without Legends), `wn-mitch/40kdc-data` at `3020ada`, `game-datacards/datasources` `11th/` at `adf96f5`, and Wahapedia's 22-table data export of 2026-12-19. Its README records origin, version, licence and gaps per source; `MANIFEST.sha256` covers every file.
   - Why: the November 2026 DMCA notice removed BSData, and these sources could go the same way. Sources follow the audit in `warhammerEditionData/docs/10.00-11th-data-sources.md` §8–§9.
   - Not captured: Games Workshop's PDFs (Faction Packs, Legends, Event Companion), because that site blocks AI crawlers; known links are in the capture README. Findings for the parser went into `11.51`.
+
+- [x] **11.54 11th source readers and id matching** *(owner-approved 2026-12-21; merged 2026-12-21)*
+  - `scripts/ed11/` reads the official pages, 40kdc-data, game-datacards and Wahapedia into typed records and matches all 1,299 official units (284 of them Legends) to the other three; `npm run parse:11e` writes `11th/reports/matching.{json,md}` in the data repo. Hand-confirmed spelling differences are in its `11th/aliases.json` (3).
+  - Matched / unmatched: 40kdc 1,016 / 283 (all Legends), game-datacards 1,036 / 263 (237 Legends, 22 allied Daemons, 4 Chaos Titans), Wahapedia 1,264 / 35 (31 Legends, 4 Chaos Titans); none ambiguous.
+  - Checked: 3,098 price lines, 158 paid wargear lines and 2,004 Leader and Support names against an independent parser, no differences; every record field against the raw files. Both losses found (added-model weapons, object abilities) came from helpers that filtered by type in silence, so `stringList` and `recordList` now have to report what they discard.
+  - Accepted: `writeOutputs` could leave a partial temp file if the disk fills mid-write.
 
 ---
 

@@ -97,7 +97,7 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
 
 ## Batch 8 — 11th edition (11.51 in progress)
 
-11.00 (edition support) and 11.53 are done. **In progress: 11.51** (11th data parser), one step at a time: 11.54, then 11.55, then stop for the owner. The 11th-edition toggle stays disabled until 11.60, and 11.51 changes nothing under `src/`. Ask the owner before starting or planning anything else in this batch.
+11.00 (edition support) and 11.53 are done. **In progress: 11.51** (11th data parser), one step at a time: 11.54 is done, 11.55 is next, then stop for the owner. The 11th-edition toggle stays disabled until 11.60, and 11.51 changes nothing under `src/`. Ask the owner before starting or planning anything else in this batch.
 
 - [/] **11.50 Private data repo migration (10th + 11th) & 11th data ingestion pipeline** *(from `10.00`, updated 2026-12-21; High tier — parser, data loading, tests & storage; `11.53`, the source capture, is done)*
   - Moves all 10th data out of the public repo and builds the 11th data scraper/parser targeting the new private GitHub data repo so agents have exact rules while the public repo stays code-only (minimal synthetic fixtures for public CI).
@@ -112,15 +112,16 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
     - Traps: 40kdc-data's `models` is the smallest squad paying a price, not the printed size; it drops most conditional invulnerable saves; its Combat Patrol records must be filtered out. Wolf Guard Headtakers have two 6-model squads at different prices, so model count alone can't price them. About 52 units have wargear rules the current app shape can't express: store the full rule and count it.
     - Double-check: in the planning comparison 40kdc-data was the odd one out in about 60 of the roughly 70 invulnerable-save differences, but not usually for statlines or weapon profiles.
     - Output: one generated file per official faction in the private repo, chapters holding only their own units, plus a gaps-and-conflicts report. Nothing under `src/` changes.
-- [ ] **11.54 11th source readers and id matching** *(High tier; review + data QA)*
-  - Pure readers in `scripts/ed11/` for the four captures, a map of the 30 official factions to each source's names, and the matching of every official unit to its records in the other three. Tests use invented fixtures only.
-  - Acceptance criteria: every official unit in all 30 factions is matched, or listed with a reason, in a generated match report in the private repo; two runs are byte-identical.
-- [ ] **11.55 First slice: Adeptus Custodes and Black Templars, with an independent checker** *(High tier; review + data QA)*
+- [/] **11.55 First slice: Adeptus Custodes and Black Templars, with an independent checker** *(High tier; review + data QA)*
   - Generates the two faction files and the gaps-and-conflicts report. A separate checker reads the sources itself and shares no code with the parser. Then stop and show the owner.
   - Test cases: Shield-Captain (paid default shield), Crusader Squad (mixed squad sizes), Black Templars Gladiator Valiant (145 + 2 x 10 = the standard version's 165).
+  - From 11.54: 40kdc's flat `weapons` includes weapons only added models have; Wahapedia files a wargear price under the last heading only (`WahaCost.section`); some Wahapedia ability types hold Russian words and one weapon name a Cyrillic letter.
 - [ ] **11.56 All 30 factions** *(not approved to start: needs the owner's OK after 11.55)*
+  - Ask the owner first how to treat the 22 allied Daemon units (Death Guard, Emperor's Children, Thousand Sons, World Eaters): game-datacards has only the Chaos Daemons versions, which differ in price (8) or stats (6), so two sources cover them.
+  - Imperial Agents lists 29 units twice, 18 at different prices. One 40kdc Venerable Dreadnought record serves two official units and fits only the Space Wolves one. Wolf Guard Headtakers: 40kdc lacks the price of the squad without wolves.
 - [ ] **11.57 Detachments, enhancements, stratagems, army rules, allies**
 - [ ] **11.58 Legends units**, flagged; those with no datasheet in any source are listed as gaps
+  - Of 284 Legends units, 1 is in three sources, 46 in two, 206 in one and 31 in none, so the two-of-three rule can't cover most. Ask the owner; the recommendation is to use the single source and mark the unit as not cross-checked.
 - [ ] **11.59 Final audit**
 
 ---
