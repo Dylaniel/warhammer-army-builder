@@ -1,4 +1,15 @@
 {
+  "permissions": {
+    "deny": [
+      "Workflow",
+      "ScheduleWakeup",
+      "SuggestPluginInstall",
+      "SuggestSkills",
+      "SearchPlugins",
+      "mcp__visualize",
+      "mcp__claude-artifacts"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
