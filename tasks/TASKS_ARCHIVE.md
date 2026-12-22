@@ -91,6 +91,9 @@
 | 13.40 A command that prints one unit from any source | data repo `7c73b0f` | Review APPROVE after one revision round (11 findings: 4 high, 2 medium, 5 low, all fixed); two new low findings fixed before merge; QA not required; 38 `node --test` tests pass (the data repo has no CI). |
 | 14.00 Remove unused tools from context | `a00070c` | Review APPROVE (Haiku), no findings, no revision round; QA not required; CI green on `cad7b7a`. |
 | 14.10 A code outline command | `6166a15` | Review REQUEST_CHANGES (Sonnet; 2 medium, 5 low), all fixed, fresh re-review APPROVE (4 low, in `parking-lot.md`); QA not required; CI green on `e65d2da`. |
+| 15.00 Remove the code that only read old saves | `5e9f1ce` | REQUEST_CHANGES (one stale rules line, 2 low), fixed, then APPROVE; QA PASS in pass 1; CI green on `6fd24ce`. |
+| 15.01 Old full-copy saves and files | `5e9f1ce` | Merged with 15.00. |
+| 15.02 Old unit fields | `5e9f1ce` | Merged with 15.00. |
 
 ---
 
@@ -718,6 +721,19 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - **Review found:** a local helper named `test` was listed as 28 false tests, and tests inside a helper function were missing without notice. Both fixed, each with a test.
   - **Checked:** over all 186 tracked source files every range and printed body matched the source; output is 12% of the source size; about 0.6 s per command. Not yet measured: how much it saves in real runs, or that agents choose to use it.
   - **Docs:** `scripts/README.md` (in the branch); `.agents/AGENTS.md` §0 and `reviewer-checklist`.
+
+- [x] **15.00 Remove the code that only reads old saves** *(owner decision 2026-12-21; merged 2026-12-21)*
+  - Why: the app isn't live and all saved armies are test data, so nobody needs the pre-6.19 formats. 48 files, +907/-3,732, about half of the removal tests. Done before Batch 8 so 11th edition builds on simpler storage code.
+  - Review compared load, save, undo, Clear All and cross-tab with `main` and found no change and no lost coverage. QA pass 1 found no defects over nine areas; its Schema 1 to 3 check relabelled version 4 data. Not covered: the file picker, clipboard copy, the Edit modal during a cross-tab change, blocked storage, layout screenshots.
+  - Docs: `persistence.md`, `army-import.md`, `points-and-unit-size.md`, `RUNBOOK.md`, `TABLETOP_RULES.md`, the reviewer checklist and the folder READMEs, updated on the branch.
+
+- [x] **15.01 Old full-copy saves and files** *(merged 2026-12-21 with 15.00)*
+  - Removed: the migration from `localStorage['armies']`, its notices and "Delete old copy" buttons, and import of files with no `format` (refused with `NO_FORMAT_ERROR`). An existing `armies` key is ignored, not erased; it still counts in the storage estimate.
+  - Kept: `armies-v2` at schema versions 1 to 4, backups, `saveBlocked`, the read-only list, refused-save undo, cross-tab reload. `describeLoss` moved to `armyImport.ts`. The QA helper now seeds `armies-v2`.
+
+- [x] **15.02 Old unit fields** *(merged 2026-12-21 with 15.00)*
+  - Removed `Unit.profiles`, `Unit.pointsTiers`, `Profile`, `applyLegacyProfileDelta` and `sanitizeLegacyComposition`; no unit had either field. `compareArmyChoices` lost its `army-details` and `unit-lost` kinds, which could no longer occur.
+  - Points, text and stats were identical to `main` for all 1,654 units. A unit with no `modelGroups` (only Max Point Tester) keeps its flat stats and quantity counter.
 
 ---
 
