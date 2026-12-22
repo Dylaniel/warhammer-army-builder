@@ -46,7 +46,7 @@ const turnSequence: ReferenceEntry[] = [
   entry(
     'movement-phase',
     '3. Movement Phase:',
-    '03.01, 03.03, 03.04, 06.03, 09.02–09.07, 17.01, 18.03, 18.04, 20.03, 20.04, 23.02',
+    '03.01, 03.03, 03.04, 06.03, 09.02–09.07, 17.01, 18.02, 18.03, 18.04, 20.03, 20.04, 23.02',
     'Pick each of your units once, including reserves and passengers, and choose a move type. Engaged means within 2" of an enemy (5" vertically). End each move in coherency: every model within 2" of another in its unit and within 9" of all of them, both also within 5" vertically.',
     [
       'Remain stationary',
@@ -57,6 +57,7 @@ const turnSequence: ReferenceEntry[] = [
       'Fall back: engaged units, up to M, must end unengaged. No shooting, charge or new action this turn',
       'Desperate Escape fall back (optional, but compulsory if battle-shocked): first a hazard roll per model (1–2: 1 mortal wound, or 3 if all MONSTER/VEHICLE). Its models can move through enemy models',
       'After Desperate Escape, a unit that is not battle-shocked takes a battle-shock roll',
+      'Embark: after a Normal move, Advance or fall back, if every model is within 3" of a friendly TRANSPORT with room that may carry the unit. Not if the unit was set up this turn',
       'Disembark: not if the TRANSPORT Advanced or fell back this phase, or the unit embarked this phase. Set up unengaged, wholly within 3" of it',
       'If the TRANSPORT has made its Normal or ingress move, disembarkers cannot move again this phase or charge this turn; after an ingress they also obey its arrival limits',
       'If it is stationary or has not moved yet, a unit that disembarks within 3" then makes a Normal move or Advance',
@@ -214,7 +215,7 @@ const terrain: ReferenceEntry[] = [
       'MOBILE models can move through it horizontally',
       'Others go straight through only parts 2" or lower. To pass taller parts they climb up and down them, not through floors or ceilings',
       'Any model climbing any terrain stays within ½" of it, and the height moved, up and down, counts as distance',
-      'On any terrain, only INFANTRY, BEASTS, SWARM, FLY or MONSTER may end above ground level, stable and with no base overhang',
+      'On any terrain, only INFANTRY, BEASTS, SWARM, FLY or MONSTER may end above ground level, stable and with no base overhang. If a FLY or MONSTER model climbed dense terrain to get there, the rules are unclear: agree with your opponent first',
       'FLY units may take to the skies on Normal, Advance, fall-back and charge moves only, declared before any advance or charge roll: 2" less distance, and their FLY models pass all models and terrain, ignoring height',
     ]
   ),
@@ -368,7 +369,7 @@ const stratagems: StratagemEntry[] = [
     1,
     ['Charge'],
     'Your Charge phase, after your MONSTER/VEHICLE unit makes a charge move',
-    'Pick an enemy unit engaged with it, then one of your models engaged with that enemy. Roll as many D6 as that model’s T: each 1 is a mortal wound on your unit, each 5+ one on the enemy (max 6 per unit).'
+    'Pick an enemy unit engaged with it, then a model in your charging unit that is engaged with that enemy. Roll as many D6 as that model’s T: each 1 is a mortal wound on your unit, each 5+ one on the enemy (max 6 per unit).'
   ),
   stratagem(
     'explosives',
@@ -391,14 +392,14 @@ const stratagems: StratagemEntry[] = [
   stratagem(
     'fire-overwatch',
     'Fire Overwatch',
-    '15.08, 15.09, 04.02',
+    '15.08, 15.09, 04.02, 24.37, 01.05.01',
     1,
     ['Movement'],
     'End of the enemy Movement phase',
     'Your unengaged, non-TITANIC unit uses snap shooting:',
     [
       'All attacks at one unengaged enemy unit, visible and within 24" (weapons still need range)',
-      'Hit rolls succeed only on a natural 6, and are never critical hits',
+      'Hit rolls succeed only on a natural 6, and are never critical hits. [TORRENT] makes no hit roll; the rules do not say outright that it still hits here, so agree with your opponent first',
       'No hit re-rolls',
     ]
   ),
