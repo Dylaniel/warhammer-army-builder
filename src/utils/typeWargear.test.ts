@@ -6,7 +6,10 @@ import { buildRosterIndex, hydrateUnit, toStoredArmy, toStoredUnit } from './sto
 import { CHIEF, HOOK, paidUnit, WALKER } from './testPaidUnit';
 import { normalizeStoredUnit } from './unitNormalize';
 import type { WargearOptionView } from './wargearSelection';
+import { itemKeyOf } from './itemPrice';
 import { getModelTypes } from './modelTypes';
+import { countUnitItems } from './typeItems';
+import { effectiveWargear } from './wargearSelection';
 import { changeTypeCount, changeTypeItem, getTypeViews } from './typeWargear';
 import type { TypeItemView, TypeView } from './typeWargear';
 import {
@@ -17,7 +20,7 @@ import {
   getUnitTypeWarnings,
 } from './unitTypeWargear';
 import { applyWargearChange } from './unitWargear';
-import { calculateUnitPoints, createArmyUnit } from './unitUtils';
+import { calculateUnitPoints, createArmyUnit, normalizeModelGroupComposition } from './unitUtils';
 import { getUnitWarnings } from './unitWarnings';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
@@ -1067,6 +1070,75 @@ describe('paid items by type', () => {
       view.items.forEach((item) => expect('points' in item).toBe(false));
       view.groups?.forEach((g) => g.options.forEach((o) => expect('points' in o).toBe(false)));
     });
+  });
+
+  /** Copies on screen by item key: the rows plus the choice groups, over every type. */
+  const shownCopies = (unit: Unit): Record<string, number> => {
+    const shown: Record<string, number> = {};
+    const put = (key: string, n: number): void => {
+      if (n > 0) shown[key] = (shown[key] ?? 0) + n;
+    };
+    getUnitTypeView(unit).forEach((view) => {
+      view.items.forEach((item) => put(item.key, item.count));
+      view.groups?.forEach((g) => g.options.forEach((o) => put(itemKeyOf(o.name), o.count)));
+    });
+    return shown;
+  };
+  const chargedCopies = (unit: Unit): Record<string, number> => {
+    const composition = normalizeModelGroupComposition(unit, unit.composition);
+    const effective = effectiveWargear(unit, composition, unit.wargear);
+    return Object.fromEntries(countUnitItems(unit, composition, effective));
+  };
+
+  it('shows every charged copy once, however it arrives', () => {
+    const start = fresh();
+    const starred = applyTypeWargearChange(start, CHIEF, 'star-blade', 'select');
+    const charmed = applyTypeWargearChange(starred, CHIEF, 'bone-charm', 'add');
+    [
+      start,
+      add(start, TYPE, 'ember hook'),
+      add(start, TYPE, 'dawn shield'),
+      add(start, TYPE, 'flat gun'),
+      applyTypeCountChange(start, TYPE, 1),
+      starred,
+      charmed,
+      applyTypeWargearChange(charmed, CHIEF, 'salt-charm', 'add'),
+    ].forEach((unit, i) => {
+      if (i > 0) expect(unit).not.toBe(start);
+      expect(shownCopies(unit)).toEqual(chargedCopies(unit));
+    });
+  });
+
+  it('lists a one-model type’s equipped copy of a paid item its groups offer too', () => {
+    const sheet = paidUnit();
+    const chief = (sheet.modelGroups as Record<string, ModelGroup>)[CHIEF];
+    chief.wargearGroups?.push({ id: 'spare', name: 'spare', min: 0, max: 1, defaultOptionIds: [] });
+    chief.availableOptions.push(
+      { id: 'spare-lamp', name: 'Glow Lamp', groupId: 'spare', description: 'Glow Lamp' },
+      { id: 'spare-rope', name: 'Rope', groupId: 'spare', description: 'Rope' }
+    );
+    const before = createArmyUnit(sheet);
+    const lamps = (unit: Unit): number | undefined => chargedCopies(unit)['glow lamp'];
+    expect(itemOf(before, CHIEF, 'glow lamp')).toMatchObject({
+      count: 1,
+      points: 2,
+      itemClass: 'fixed',
+      canAdd: false,
+      canRemove: false,
+    });
+    expect(optionView(before, 'spare-lamp').count).toBe(0);
+    expect(shownCopies(before)).toEqual(chargedCopies(before));
+
+    const after = applyTypeWargearChange(before, CHIEF, 'spare-lamp', 'select');
+    expect(itemOf(after, CHIEF, 'glow lamp').count).toBe(1);
+    expect(optionView(after, 'spare-lamp').count).toBe(1);
+    expect(lamps(after)).toBe((lamps(before) as number) + 1);
+    expect(total(after)).toBe(total(before) + 2);
+    expect(shownCopies(after)).toEqual(chargedCopies(after));
+
+    // Without a price the type keeps its groups only, as before.
+    const free = createArmyUnit({ ...sheet, wargearPoints: undefined });
+    expect(typeOf(free, CHIEF).items.map((i) => i.key)).not.toContain('glow lamp');
   });
 
   it('reprices a swap by moving a model, for equipment and for a loadout name', () => {

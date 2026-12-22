@@ -30,7 +30,8 @@
  * A one-model type (min = max = 1, or an optional single, with one member) is drawn with
  * checkboxes: its view carries the per-group choice view (`getWargearView`) and its clicks are
  * `changeWargear` (`changeTypeWargear`), with no extra refusal: a cascade is warned, not
- * prevented, as today. Pure, no React.
+ * prevented, as today. Its item rows are the `fixed` items, plus the equipped copies of a paid
+ * item that a group offers too (shown as `fixed`; the group shows the picked copies). Pure, no React.
  */
 
 import type { ModelGroup, Unit } from '@/types/army';
@@ -601,8 +602,14 @@ const typeViewOf = (
   const itemViews: TypeItemView[] = [];
   const before = items.map((it) => countItem(it, state.composition, effective));
   items.forEach((item) => {
-    if (single && item.itemClass !== 'fixed') return;
-    const count = countItem(item, state.composition, effective);
+    const price = getItemPrice(unit, item.key);
+    // A one-model type's picks show in its groups, so its rows are what no pick changes: the fixed
+    // items, and the equipped copies of a paid item that a group offers too (they are charged,
+    // and an untaken choice does not show them). Such a row counts equipped copies only.
+    const equippedRow = single && item.itemClass !== 'fixed';
+    if (equippedRow && (price === undefined || item.equippedBy.length === 0)) return;
+    const counted = equippedRow ? { ...item, options: [] } : item;
+    const count = countItem(counted, state.composition, effective);
     if (
       count === 0 &&
       item.providers.length > 0 &&
@@ -620,12 +627,11 @@ const typeViewOf = (
     };
     const add = click('add');
     const remove = click('remove');
-    const price = getItemPrice(unit, item.key);
     itemViews.push({
       key: item.key,
       name: item.name,
       count,
-      itemClass: item.itemClass,
+      itemClass: equippedRow ? 'fixed' : item.itemClass,
       canAdd: add.ok,
       canRemove: remove.ok,
       addEffects: add.effects,
