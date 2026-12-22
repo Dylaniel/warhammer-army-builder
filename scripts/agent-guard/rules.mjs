@@ -524,10 +524,22 @@ function checkSimple(node, state) {
   return runsFetch && args.some((a) => a.value === '--force-live-fetch') ? FETCH_REASON : null;
 }
 
+/**
+ * PowerShell's `foreach ($d in ...)` gives `$d` values this command line doesn't show. The header
+ * is parsed as a group of its own, so the variable is forgotten for the commands around it.
+ */
+function forgetLoopVariable(header, vars) {
+  for (const { words } of header) {
+    const name = words?.[0]?.parts[0].variable;
+    if (name && words[1]?.parts[0].text?.toLowerCase() === 'in') vars.delete(name.toLowerCase());
+  }
+}
+
 /** @param {State} state */
 function checkNodes(nodes, state) {
   for (const node of nodes) {
     if (isLate(state)) return null;
+    if (node.nested) forgetLoopVariable(node.nested, state.vars);
     // A subshell or substitution keeps its folder and variables to itself.
     const reason = node.nested
       ? checkNodes(node.nested, { ...state, vars: new Map(state.vars) })

@@ -172,6 +172,7 @@ const BLOCKED: Row[] = [
   ['link', 'bash', '.', 'arr=($(rm -rf wt))'],
   ['link', 'bash', '.', "cat <<'END OF FILE'\nx\nEND OF FILE\nrm -rf wt"],
   ['link', 'bash', '.', 'd=wt; for x in a b; do rm -rf "$d"; done'],
+  ['link', 'powershell', '.', "$d = 'wt'; foreach ($x in 'a', 'b') { Remove-Item $d -Recurse }"],
 ];
 
 const ALLOWED: Row[] = [
@@ -311,6 +312,15 @@ const ALLOWED: Row[] = [
   ['allow', 'bash', '.', 'd=wt; printf plain | while read -r d; do rm -rf "$d"; done'],
   ['allow', 'bash', '.', 'arr=(rm -rf wt); echo "${arr[@]}"'],
   ['allow', 'unknown', '.', 'arr=(rm -rf wt); echo "${arr[@]}"'],
+  // PowerShell's loop variable.
+  ['allow', 'powershell', '.', "$d = 'wt'; foreach ($d in 'plain') { Remove-Item $d -Recurse }"],
+  [
+    'allow',
+    'powershell',
+    '.',
+    "$D = 'wt'\nforeach($d in (Get-ChildItem plain)) {\n  Remove-Item -Recurse -Force $d\n}",
+  ],
+  ['allow', 'unknown', '.', "$d = 'wt'; foreach ($d in 'plain') { Remove-Item $d -Recurse }"],
 ];
 
 const run = (shell: Shell, folder: string, command: string): string | null =>
