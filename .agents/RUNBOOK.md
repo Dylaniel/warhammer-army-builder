@@ -36,7 +36,7 @@ The dev server, the browser profile and `localStorage` are shared. Two agents dr
 
 `npm install` (or `npm run prepare`) points git at `.githooks/`, for the main checkout and every worktree. The commit and push hooks run only `scripts/check-no-game-data.mjs`. If one blocks you, take the file out; if it blocks something legitimate, stop and report. Never pass `--no-verify`.
 
-In Claude Code, `scripts/agent-guard/` also checks each command and file write before it runs, and blocks deletes that could reach the linked data, edits to that data, and skipping the git hooks. If it blocks you, do what its message says or report it; don't reach the same end another way. Its known gaps are in `scripts/README.md`.
+In Claude Code and Antigravity, `scripts/agent-guard/` also checks each command and file write before it runs, and blocks deletes that could reach the linked data, edits to that data, and skipping the git hooks. If it blocks you, do what its message says or report it; don't reach the same end another way. Its known gaps are in `scripts/README.md`.
 
 ## CI
 

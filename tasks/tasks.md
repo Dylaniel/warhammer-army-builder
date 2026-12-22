@@ -79,7 +79,6 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **Go-ahead for Batch 8 beyond 11.53 (2026-12-21):** all its design questions are settled (`batch-8-11th-edition.md`), and the sources are captured (`11.53`, done 2026-12-21), but the owner wants to be asked before anything else in the batch starts, planning included.
-- **Turn on the guard hook in Antigravity? (2026-12-21)** It works there (13.10) but is off, because it is not known whether it skips permission prompts. In turbo mode there are none to skip. How: `scripts/README.md`, "The agent guard".
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
 ---

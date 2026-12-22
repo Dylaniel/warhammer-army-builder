@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Antigravity's PreToolUse hook (scripts/agent-guard/antigravity-hooks.json), which runs for every
-// tool call. Antigravity runs the tool anyway if a hook exits non-zero or prints bad JSON, so this
-// always exits 0 with JSON: a deny, or {}.
+// Antigravity's PreToolUse hook (.agents/hooks.json), which runs for every tool call. Antigravity
+// runs the tool anyway if a hook exits non-zero or prints bad JSON, so this always exits 0 with
+// JSON: a deny, or {}.
 //
 // The arguments decide what is checked, not the tool's name: live it was write_file and edit_file
 // with Path, the program's own docs name others.
