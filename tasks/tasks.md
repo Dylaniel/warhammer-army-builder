@@ -101,9 +101,10 @@ Owner, 2026-12-21: do the rest of the batch without stopping between tasks. Not 
 
 - [/] **13.10 Claude Code and Antigravity hooks** *(Standard tier; review; then a live test in Claude Code and a trial the owner runs in Antigravity)*
   - One shared script that blocks recursive deletes through a linked folder, edits to captured or generated data, `--no-verify` and `--force-live-fetch`, with a tested adapter per tool. The tools differ: exit code 2 blocks in Claude Code, but Antigravity ignores a hook that exits non-zero and wants exit 0 with a JSON `deny`. Codex gets an adapter when it joins.
-- [/] **13.40 A command that prints one unit from any source** *(Standard tier; review; data repo)*
-  - In the data repo's `data-checks` skill: one unit from the 10th-edition data or any 11th-edition capture, so nobody opens files of several MB. It reads; it doesn't parse into our format.
-
+  - **Second review: REQUEST_CHANGES. Owner, 2026-12-21: do one more round, limited to these findings.** Branch `task-13.10-agent-hooks` at `f1c45bc`, CI green, worktree `../openforge-wt4`. The Claude Code half met its criteria apart from the time limit below.
+  - *High:* `.agents/hooks.json` and `antigravity.mjs` listen for `write_file` and `edit_file`, names taken from online docs. The installed Antigravity's built-in hook docs derive the name from the step type (`CORTEX_STEP_TYPE_CODE_ACTION` gives `code_action`), and its file tools are `write_to_file`, `replace_file_content` and `multi_replace_file_content` with a `TargetFile` argument. File edits there would go unchecked; shell commands (`run_command`) are covered. The same docs confirm `cmd /c`, a start folder of `.agents/`, and regex matchers, with `*` for all tools.
+  - *Medium:* a command of 50,000 targets takes about 10 s, the hook's timeout (3,000 targets: 0.6 s). It is then allowed, so nothing gets stuck.
+  - *Low:* PowerShell `foreach` keeps an old loop value; `./.githooks` isn't accepted as the hooks folder; the denial tells sub-agents to run `worktree.mjs remove`, which only the orchestrator may do.
 ---
 **Batch 10 (end)**
 

@@ -87,6 +87,7 @@
 | 13.00 Project-level guards, `npm run verify` | `c6941cb` | Review APPROVE after one revision round (7 findings: 1 high, 1 medium, 5 low, all fixed); QA not required; CI green on `9111016`. |
 | 13.20 One definition for the repeated lists | `b8f4723` | Review APPROVE, no revision round (6,336 cases against `main`, 0 differences; one low comment finding accepted); QA PASS, no loops (1,297 cases against `main`, plus the running app); CI green on `6e7bbd7`. |
 | 13.30 A machine-checked schema for unit data | `436131e` | Review APPROVE after one revision round (3 findings: 1 high, 2 low, all fixed); one new low finding fixed before merge; QA not required; CI green on `8c22126`. |
+| 13.40 A command that prints one unit from any source | data repo `7c73b0f` | Review APPROVE after one revision round (11 findings: 4 high, 2 medium, 5 low, all fixed); two new low findings fixed before merge; QA not required; 38 `node --test` tests pass (the data repo has no CI). |
 
 ---
 
@@ -681,6 +682,14 @@
   - **Checked:** all 1,653 units pass; 14,289 injected unknown fields and 18,299 misspelled ones were all rejected; parser output byte-identical; the run report's counts unchanged for all 34 files.
   - **Accepted limits:** the drift test doesn't compare value types or enum values; a unit that is itself `null` crashes `--validate`; `reportFor` has no unit test because `parse-bsdata.ts` runs on import.
   - **Docs:** `src/data/README.md`, `scripts/README.md` and the `data-audit` skill, in the branch.
+
+- [x] **13.40 A command that prints one unit from any source** *(owner-approved and merged 2026-12-21, data repo `7c73b0f`)*
+  - **What:** `unit-find.mjs <name>` in the data repo's `data-checks` skill prints one unit from the 10th-edition data or any of the four 11th-edition captures, with its file and line. `--source`, `--faction` and `--id` narrow the match; `--full` and `--json` give the whole record. All five sources take under a second. It only reads and displays: it is not an 11th-edition parser, and Batch 8 is untouched.
+  - **Why:** agents opened faction files of several MB, and captures totalling about 180 MB, to look at one unit.
+  - **Review found:** wrong or missing values that samples didn't show: a stray `0` on nearly every 40kdc weapon keyword, shared abilities never joined, leader links without their conditions, and units sharing a name that could not be printed at all.
+  - **Checked:** all 7,104 units can be reached and printed; about 37,000 printed lines and 70,000 joined Wahapedia rows match the raw records; the main points of every unit sharing a name with the official site agree in all sources.
+  - **Accepted limits:** wargear wording was not compared with the rules; `--full` and `--json` for the JSON sources were not compared field by field; 40kdc links are joined within one faction folder.
+  - **Docs:** the data repo's `SKILL.md`, stub, `AGENTS.md` and `README.md`; here, `src/data/README.md` and `scripts/README.md`.
 
 ---
 
