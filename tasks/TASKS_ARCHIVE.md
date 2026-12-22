@@ -86,7 +86,9 @@
 | 11.01 Edition type, registry & 10th-edition extraction | `7baef02` | APPROVE (2 low: one fixed by 11.02, one in its brief); QA not required; 1,654 units, 34 rosters and 1,500 generated armies identical to main; CI green on `b747289`. |
 | 11.02 Editions in saves, imports and roster loading (schema 6) | `ee881b1` | REQUEST_CHANGES (picker hook untested), fixed, then APPROVE by a fresh reviewer (1 low, to 11.03); QA PASS in the browser, no loops; 1,654 units and 1,500 generated armies identical to main; CI green on `c2b2d08`. |
 | 11.03 Edition toggle on the Armies tab | `efd6be8` | APPROVE (4 low), a polish pass, then APPROVE of it (2 low, accepted); QA PASS at 390x844 in light and dark, no loops (3 minor, to 11.60); CI green on `3123e98`. |
+| 11.10 Per-edition Reference tab and Battle Mode rules | `64781db` | Done through 11.11 and 11.12; see their rows. |
 | 11.11 Per-edition Reference data and edition switcher | `38046c3` | Three REQUEST_CHANGES for 11th wording only, then the owner chose the fixes; every entry re-checked against the core rules, APPROVE by a fresh reviewer (4 low, applied word for word); no QA, screen checked at 390 px in light and dark; CI green on `d9fd7ed`. |
+| 11.12 Battle Mode rules by phase | `64781db` | REQUEST_CHANGES (held objectives hidden outside the Command phase), fixed, APPROVE by a fresh reviewer (3 low); all 369 distinct texts that get a phase read twice; no QA, screens checked at 390 px in both editions; CI green on `1e2d4ca`. |
 | 11.20 Datasheet cards and paid wargear for the 11th edition | `30ff7bf`, `12e7f21` | Both subtasks approved by fresh reviewers; browser QA of 11.22 PASS; doc sync. |
 | 11.21 11th fields on datasheet cards | `30ff7bf` | APPROVE (4 low); the layout fix after the screenshot check, APPROVE by a fresh reviewer (3 low); QA not required; screen check at 390 px, light and dark; 1,653 units rendered as before; CI green on `32eb2fb`. |
 | 11.22 Paid wargear prices | `12e7f21` | REQUEST_CHANGES (a charged copy not shown, a wrong comment, a test gap), fixed, APPROVE by a fresh reviewer (1 low); QA passed on Pass 1 (1 minor); 1,653 units unchanged; CI green on `97c19a1`. |
@@ -684,11 +686,20 @@
   - **Why:** owner decisions of 2026-12-20 and 2026-12-21. An army opens only if it is of the shown edition (`findArmyInEdition`), so the pill, the list and the open army can't disagree. Armies of an edition that can't be chosen are counted in a line instead of vanishing.
   - **Checked:** nine planted breakages each failed a test, and `buildNewArmy` matched main's object over 216 form states. QA switched 11th on in the page's memory (recipe now in `qa-browser-harness`) to test creating, cross-edition imports, other-tab edits, a refused save, blocked storage and the read-only list.
 
+- [x] **11.10 Per-edition Reference tab and Battle Mode rules** *(from `10.30`; approved 2026-12-22; completed 2026-12-22)*
+  - Subtasks 11.11 and 11.12, both merged 2026-12-22. Design: `tasks/designs/10.30-11th-rules-text.md`. Its later ideas (detachment rules and stratagems, Leader and Enhancement badges in Battle Mode) need the 11th data and aren't scheduled.
+
 - [x] **11.11 Per-edition Reference data and edition switcher** *(approved 2026-12-22; merged 2026-12-22)*
   - The Reference tab has a guide per edition under its own toggle: the 10th edition cards moved unchanged into `src/data/editions/10th/reference.ts`, and 77 original short summaries of the 11th edition core rules v1.7 with section citations in `src/data/editions/11th/reference.ts`, with search in the stratagem and ability cards. A line above both guides says the official rules decide. The 11th edition button stays disabled until 11.60.
   - Lesson: the first criteria asked for entries that are present and cited, not correct ones, so three reviews in a row each found other wrong entries. What worked was one criterion (following only the entry never leads to a wrong play) with evidence for every entry: a search of the whole rules text for its terms, not only the cited section. The last pass and its review ran on Opus at the owner's request (2026-12-22) and corrected 24 entries that earlier passes had left.
   - Unsettled in the official text, and said so in the guide: whether a FLY or MONSTER model that climbed dense terrain may stop on an upper floor (13.06), and whether [TORRENT] hits automatically in Fire Overwatch (15.09 against 24.37).
   - Not covered by the guide: how objective control is counted (14.02), how actions work (16), surge moves (21.02). Not checked: datasheet rules that override the core rules.
+
+- [x] **11.12 Battle Mode rules by phase** *(approved 2026-12-22; merged 2026-12-22)*
+  - `src/utils/battleModeRules.ts` holds the logic and `BattleModeTab.tsx` only renders. `src/utils/rulePhases.ts` reads a rule's phase from its own text, because none of the 31,044 abilities in the 10th data has a `phase`. A rule gets a phase only where its text says when it is used and nothing it does lasts beyond that phase; every other rule sits in a "Passive or no set phase" group that opens in every phase. 11th edition armies also list the Core Stratagems for the phase with whose turn they are for (`StratagemEntry.turn`). Guide bullets have a hanging indent.
+  - Result: 369 of 3,352 distinct texts (2,364 copies, 8%) get a phase; the rest are in the open group. Being too cautious was the chosen side: a hidden rule costs a player more than an extra one to scroll past.
+  - The review caught what the author's own reading had judged harmless: rules that keep an objective yours were listed only under Command. The orchestrator also overruled the reviewer once: "cannot declare a charge" rules are shown in the Charge phase.
+  - Docs checked: `src/components/README.md`, `src/utils/README.md`.
 
 - [x] **11.20 11th datasheet schema extensions, `InSv`/weapons UI & paid wargear pricing** *(owner-approved 2026-12-22; merged 2026-12-22)*
   - Two subtasks, below: 11.21 (types and cards for the 11th fields) and 11.22 (prices of single items). Design: `tasks/designs/10.20-11th-datasheets-wargear.md`.

@@ -81,7 +81,8 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **Rules questions are looked up first** (owner, 2026-12-22: knows no 11th and little 10th): bring back only what is a choice about the app. Both lookups are done (data repo, `docs/11th-open-questions-lookup.md` and `10th-open-questions-lookup.md`); the 10th edition findings are in `parking-lot.md`, led by the Troupe's wrong size and price.
-- **Asked 2026-12-22, all recommended yes:** (1) finish 11.56; (2) fix the Troupe's size and price now and check for other lost price steps (`parking-lot.md`); (3) use the 206 Legends units found in one source only, marked as not cross-checked (11.58); (4) keep the 11th Reference tab off until 11.60; (5) a separate block for each named model (8.00 Q3); (6) fill required picks from BSData's starting loadout, replacing the 2026-12-16 decision to leave them open (Deff Dread; `parking-lot.md`). Optional: the owner may download official faction pack PDFs to check datasheets against.
+- **Asked 2026-12-22, all recommended yes:** (1) finish 11.56; (2) fix the Troupe's size and price now and check for other lost price steps (`parking-lot.md`); (3) replaced by the official packs, see the next item; (4) keep the 11th Reference tab off until 11.60; (5) a separate block for each named model (8.00 Q3); (6) fill required picks from BSData's starting loadout, replacing the 2026-12-16 decision to leave them open (Deff Dread; `parking-lot.md`). Optional: the owner may download official faction pack PDFs to check datasheets against.
+- **Official faction packs (owner, 2026-12-22):** 20 PDFs in `C:/Users/xboxl/.claude/uploads/28fd2477-9797-4f20-bb96-87f00214b009/`, all 11th edition (legal from 9 December 2026; Titanicus 22 July). They hold full datasheets: a card for all 196 single-source units of their factions; the Titanicus pack says Chaos Titans use the loyalist cards with keywords swapped, so only 10 Chaos Daemons are left. First comparison on 11.56's data: 81 cards with the same stats, 0 contradictions, 181 units whose empty stats a card can fill, 18 cards the quick script couldn't read. Codex-only units (Wyches, Gaunt's Ghosts, Oan Mkoll) are not in them. **Asked:** may the extracted text be saved in the data repo under `11th/sources/gw-faction-packs/` (a hook blocks that folder); make the packs the first source for datasheets, as a step before 11.56 merges. Still to come: Chaos Daemons, Orks, Space Marines and chapters, Adeptus Custodes.
 - **No Opus sub-agents** (owner, 2026-12-22) until the owner decides that a collected set of questions is worth it.
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
@@ -97,9 +98,9 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 8 — 11th edition (11.51 and 11.10 in progress)
+## Batch 8 — 11th edition (11.51 in progress)
 
-11.00 (edition support) and 11.53 are done. **In progress: 11.51** (11th data parser), one step at a time: 11.54 and 11.55 are done; 11.56 is next, starting with its fix-first list. 11.11 is done; **11.12** runs beside it. The 11th-edition toggle stays disabled until 11.60, and 11.51 changes nothing under `src/`. The whole batch is approved (2026-12-22).
+11.00 (edition support) and 11.53 are done. **In progress: 11.51** (11th data parser), one step at a time: 11.54 and 11.55 are done; 11.56 is next, starting with its fix-first list. 11.10 (11.11, 11.12) is done. The 11th-edition toggle stays disabled until 11.60, and 11.51 changes nothing under `src/`. The whole batch is approved (2026-12-22).
 
 - [/] **11.50 Private data repo migration (10th + 11th) & 11th data ingestion pipeline** *(from `10.00`, updated 2026-12-21; High tier — parser, data loading, tests & storage; `11.53`, the source capture, is done)*
   - Moves all 10th data out of the public repo and builds the 11th data scraper/parser targeting the new private GitHub data repo so agents have exact rules while the public repo stays code-only (minimal synthetic fixtures for public CI).
@@ -133,15 +134,6 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
   - Go through the 68 `weapon-missing` items (29 units): at least two are one weapon under two names (Defiler, Acolyte Hybrids), so the item 40kdc's swaps use has no stats. Needs hand-confirmed weapon names, like `wargearNames`, before 11.60.
   - Go through the 170 `wargear-option` items: some differ only in what a source calls the model (Paladin Squad's banner), and about 17 of 40kdc's are printed swaps chained together, so "(no row)" must not be read as "not allowed".
   - From 11.56's last review, both low: several `uniform` rules for one pick read as a contradiction (Wraithblades); no test covers what the text sources say on a `uniform` item (`compareWargear.ts:553`).
-- [/] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
-  - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
-  - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.
-- [/] **11.12 Pure `battleModeRules.ts` engine, phase grouping & 11th Core Stratagems** *(Standard tier; review)*
-  - Extract `getBattleModeRules` into `src/utils/battleModeRules.ts` (trimming `BattleModeTab.tsx` under 150 lines), separate phase-matched abilities (conservative phrase inference) from passive/untagged abilities, accept single or multiple detachment keys, and surface phase-relevant 11th Core Stratagems for 11th armies.
-  - Acceptance criteria: `src/utils/battleModeRules.test.ts` covers phase filtering, passive grouping, `missingDatasheet` stubs, single/multi-detachment matching, and 10th vs 11th Core Stratagem filtering.
-  - From 11.11: a stratagem's `phases` says which phase but not whose turn (only its `timing` text does), so filtering by turn needs another field.
-  - From 11.11's screen check: the 11th entries are about 45% longer after the accuracy pass, and bullets have no indent or spacing, so the Movement and Fight phases read as a wall of text on a phone. In the shared bullet renderer (`ReferenceEntries.tsx`), add a hanging indent and space between bullets, with a before/after screenshot in both editions.
-
 ---
 
 **Batch 8 (end)**
