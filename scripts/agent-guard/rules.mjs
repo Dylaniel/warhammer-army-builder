@@ -43,9 +43,9 @@ const REMOVE_LINK =
 const linkReason = (target, link, byGit) =>
   `Blocked: ${byGit ? 'git worktree remove of' : 'recursive delete of'} ${target}, because it ` +
   `${byGit ? 'would' : 'can'} go through the link ${link} and erase the files in the folder it ` +
-  'points to. Instead: for a worktree, run ' +
-  '`node .claude/skills/orchestrator-worktree/scripts/worktree.mjs remove <path>`; ' +
-  `${REMOVE_LINK}; otherwise ask the owner.`;
+  'points to. Instead: for a worktree, only the orchestrator removes it, with ' +
+  '`node .claude/skills/orchestrator-worktree/scripts/worktree.mjs remove <path>` (a sub-agent ' +
+  `reports it instead); ${REMOVE_LINK}; otherwise ask the owner.`;
 
 const dataReason = (action, target) =>
   `Blocked: ${action} ${target}, because it is or holds private game data that only the parser ` +

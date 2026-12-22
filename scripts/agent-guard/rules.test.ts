@@ -394,6 +394,9 @@ describe('checkCommand', () => {
     expect(run('bash', '.', 'rm -rf wt')).toMatch(
       /of wt, because .*Instead: .*worktree\.mjs remove/
     );
+    expect(run('bash', '.', 'rm -rf wt')).toMatch(
+      /only the orchestrator removes it.*\(a sub-agent reports it instead\)/
+    );
     // Only git is known to follow the link; other deletes do in some versions.
     expect(run('bash', '.', 'rm -rf wt')).toMatch(/because it can go through the link/);
     expect(run('powershell', '.', 'ri -r link')).toMatch(/because it can go through the link/);
