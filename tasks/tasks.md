@@ -52,7 +52,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Each batch ends with the orchestrator's proposal for the next batch**, plus an assessment of how much open work is left and whether the list is running out, for the owner to approve. *(2026-12-16)*
 - **Task numbers, from 8.00 on.** Always two decimal places. A batch takes the next whole number after the highest finished task (batch 5 is 8, since 7.11 was the highest). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a primary task large enough to need them (8.01–8.04): typically four or fewer, only as many as it takes to manage the work. A subtask is listed straight after its primary task and archived when it merges; the primary task is archived after its last subtask. Finished tasks keep their old ids (6.9b, 7.11b). *(2026-12-17)*
 - **This project gives up artifacts, workflows and `/loop` self-pacing** to keep their tools out of context; implementers have no browser. *(2026-12-21, task 14.00)*
-- **Ask the owner before starting any further Batch 8 work, planning included.** Approved so far: 11.53 and 11.00 with 11.01–11.03, all done. 11.10 and later are not covered. *(2026-12-21)*
+- **Ask the owner before starting any further Batch 8 work, planning included.** Approved so far: 11.53 and 11.00 with 11.01–11.03 (done), and planning and starting 11.51. Nothing else in the batch is covered. *(2026-12-21)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -80,8 +80,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Waiting on the owner
 
-- **Go-ahead for Batch 8 beyond 11.00 (2026-12-21):** 11.53 and 11.00 (with 11.01–11.03) are done. The owner wants to be asked before 11.10 or anything later starts, planning included; the design questions are settled (`batch-8-11th-edition.md`).
-- **Importing an 11th-edition file before 11.60 (default taken 2026-12-21).** It is refused with a message, because until 11.60 brings the data the army would be all 0-point placeholders behind a disabled toggle. Import under its own edition, with the tab switching, starts working when 11.60 makes 11th selectable.
+- **Go-ahead for Batch 8 beyond 11.51 (2026-12-21):** 11.53 and 11.00 (with 11.01–11.03) are done, and 11.51 is approved to plan and start. The owner wants to be asked before anything else in the batch starts, planning included; the design questions are settled (`batch-8-11th-edition.md`).
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
 ---
@@ -98,7 +97,7 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
 
 ## Batch 8 — 11th edition (no task in progress)
 
-11.00 (edition support) and 11.53 are done. The 11th-edition toggle stays disabled until 11.60. Ask the owner before starting or planning anything else in this batch.
+11.00 (edition support) and 11.53 are done. **Next: 11.51** (11th data parser), approved to plan and start 2026-12-21. The 11th-edition toggle stays disabled until 11.60. Ask the owner before starting or planning anything else in this batch.
 
 ---
 
