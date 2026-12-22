@@ -25,6 +25,31 @@ export function rowTypes(unit: KdcUnit, models: ModelType[]): (string | null)[] 
   });
 }
 
+/** The rows a plain name stands for: those of that name, else the several that share it. */
+function rowsNamed(rows: JsonObject[], name: string): number[] {
+  const key = looseKey(modelName(name));
+  const all = rows.map((_, i) => i);
+  const found = all.filter((i) => rowKey(rows[i]) === key);
+  if (found.length) return found;
+  const sharing = all.filter((i) => commonName(String(rows[i].name)) === key);
+  return sharing.length > 1 ? sharing : [];
+}
+
+/** The model types of the rows a plain name is shared by; null for any other name. */
+export function sharedTypes(
+  unit: KdcUnit,
+  models: ModelType[]
+): (name: unknown) => string[] | null {
+  const rows = kdcModels(unit, 'models');
+  const types = rowTypes(unit, models);
+  return (name) => {
+    // "name#k" is one row, not a plain name.
+    if (typeof name !== 'string' || /#\d+$/.test(name)) return null;
+    const ids = new Set(rowsNamed(rows, name).flatMap((i) => types[i] ?? []));
+    return ids.size > 1 ? Array.from(ids) : null;
+  };
+}
+
 /** Whether `held` has every item of `wanted`, repeats counted. */
 function holds(held: string[], wanted: string[]): boolean {
   const left = [...held];
@@ -71,12 +96,7 @@ export function modelOwner(unit: KdcUnit, models: ModelType[], findings: Finding
           holds(defaultsOf(rows[i]), items)
       );
     }
-    const key = looseKey(modelName(name));
-    let found = all.filter((i) => rowKey(rows[i]) === key);
-    if (!found.length) {
-      const sharing = all.filter((i) => commonName(String(rows[i].name)) === key);
-      found = sharing.length > 1 ? sharing : [];
-    }
+    const found = rowsNamed(rows, name);
     if (found.length < 2) return found[0];
     const starting = found.filter((i) => holds(defaultsOf(rows[i]), gives));
     if (starting.length === 1) return starting[0];

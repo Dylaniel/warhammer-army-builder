@@ -65,14 +65,31 @@ function onePerType(same: StructuredSwap[], printed: Rule[]): StructuredSwap[] |
   return firsts.length > 1 && !typed ? firsts : null;
 }
 
-/** The 40kdc swaps that make its statement of a swap: none when it does not have it. */
-export function statementOf(
-  { rule }: Candidate,
+const isPrinted = ({ from }: Candidate): boolean => Object.keys(from).length > 0;
+
+/** The 40kdc swaps that no printed swap is the same as. */
+export const unprinted = (
   structured: StructuredSwap[],
+  candidates: Candidate[],
+  join: Join
+): StructuredSwap[] => {
+  const printed = candidates.filter(isPrinted);
+  return structured.filter((s) => !printed.some((c) => covers(s.rule, c.rule, join)));
+};
+
+/**
+ * The 40kdc swaps that make its statement of a swap: none when it does not have it. Options a
+ * printed swap is the same as are joined only with each other, and the `rest` only likewise.
+ */
+export function statementOf(
+  candidate: Candidate,
+  structured: StructuredSwap[],
+  rest: StructuredSwap[],
   printed: Rule[],
   join: Join
 ): StructuredSwap[] {
-  const same = structured.filter((s) => covers(s.rule, rule, join));
+  const pool = isPrinted(candidate) ? structured : rest;
+  const same = pool.filter((s) => covers(s.rule, candidate.rule, join));
   return onePerType(same, printed) ?? same.slice(0, 1);
 }
 
@@ -99,9 +116,9 @@ export function candidatesOf(
   }
   const printedCount = out.length;
   const sentences = reads.flatMap((r) => r.rules.map((p) => p.rule));
-  for (const { rule } of structured) {
-    if (out.slice(0, printedCount).some((c) => covers(rule, c.rule, join))) continue;
-    const same = structured.filter((s) => shape(s.rule) === shape(rule));
+  const rest = unprinted(structured, out, join);
+  for (const { rule } of rest) {
+    const same = rest.filter((s) => shape(s.rule) === shape(rule));
     // Written once for each type, it is listed once, naming none.
     const mine = onePerType(same, sentences) ? { ...rule, model: null } : rule;
     const listed = out

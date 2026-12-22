@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { JsonObject } from '../json';
 import { Findings } from './findings';
 import { kdcDefaults, structuredWargear } from './kdcWargear';
-import { modelOwner } from './modelRows';
+import { modelOwner, sharedTypes } from './modelRows';
 import type { ModelType } from './models';
 import { kdcUnit } from './unitFixture';
 
@@ -125,5 +125,54 @@ describe('modelOwner and a name no row has', () => {
       'no model type is called "Moth"',
       'no model type is called "Net"',
     ]);
+  });
+});
+
+describe('sharedTypes', () => {
+  it('gives the types of the rows a plain name is shared by', () => {
+    expect(sharedTypes(unit(rows), types)('Keepers')).toEqual(['keeper', 'keeper-2']);
+    const named = [row('Keeper (Hook)', 'hook'), row('Keeper with lamp', 'lamp')];
+    const both = [type('a', 'keeper hook'), type('b', 'keeper with lamp')];
+    expect(sharedTypes(unit(named), both)('Keeper')).toEqual(['a', 'b']);
+  });
+
+  it('gives none for one row, a numbered name, an unknown name or no name', () => {
+    const shared = sharedTypes(unit(rows), types);
+    expect(shared('Keeper#1')).toBeNull();
+    expect(shared('Moth')).toBeNull();
+    expect(shared(undefined)).toBeNull();
+    expect(sharedTypes(unit([rows[0]]), [types[0]])('Keeper')).toBeNull();
+  });
+});
+
+describe('the slots and item caps under a shared name', () => {
+  const slot = { model: 'Keeper', picks: 1, choices: [[{ id: 'hook', count: 1 }]] };
+  const loadout = {
+    slots: [slot],
+    options: [{ model: 'Keeper', id: 'hook', input: 'checkbox', default: 1 }],
+  };
+  const build = (shared: Map<object, string[]>, models = rows) =>
+    structuredWargear(
+      unit(models, loadout),
+      types,
+      new Map(),
+      new Findings(),
+      () => undefined,
+      shared
+    );
+
+  it('are remembered for every row, and written to one row as before', () => {
+    const shared = new Map<object, string[]>();
+    const out = build(shared);
+    expect(out.slots.map((s) => shared.get(s))).toEqual([['keeper', 'keeper-2']]);
+    expect(out.itemCaps.map((c) => shared.get(c))).toEqual([['keeper', 'keeper-2']]);
+    expect([out.slots[0].modelId, out.itemCaps[0].modelId]).toEqual(['keeper', 'keeper-2']);
+    expect(Object.keys(out.itemCaps[0])).toEqual(['modelId', 'itemId', 'count', 'perModel']);
+  });
+
+  it('are not remembered for a name of one row', () => {
+    const shared = new Map<object, string[]>();
+    build(shared, [rows[0]]);
+    expect(shared.size).toBe(0);
   });
 });

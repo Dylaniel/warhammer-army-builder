@@ -596,3 +596,78 @@ describe('compareWargear: a footnote a quoted sentence points to', () => {
     ]);
   });
 });
+
+describe('compareWargear: which 40kdc options of one swap are joined', () => {
+  const type = (id: string, name: string): ModelType => ({ ...keeper, id, name, keys: [id] });
+  const rows = [keeper, type('warden', 'Warden'), type('moth', 'Moth')];
+  const add = (modelId: string | null, keepsBell = false): Option => ({
+    ...option(keepsBell ? ['bell'] : [], keepsBell ? ['bell', 'flag'] : ['flag']),
+    id: `${modelId}-${keepsBell}`,
+    modelId,
+  });
+  const needsBell = '1 model equipped with a Bell can be equipped with 1 Flag.';
+  const swaps = (options: Option[]) => {
+    const findings = new Findings();
+    compareWargear(
+      {
+        wargear: structured(options),
+        texts: [gdc([needsBell], [])],
+        models: rows,
+        squads: [{ size: 6, composition: { keeper: 4, warden: 1, moth: 1 } }],
+      },
+      findings
+    );
+    return findings.list
+      .filter((f) => f.kind === 'wargear-option')
+      .map((f) => (f.values as { kdc: string }).kdc);
+  };
+
+  it('lists an option no printed swap is the same as apart, naming its model', () => {
+    expect(swaps([add('keeper', true), add('warden')])).toContain('Warden: add Flag');
+  });
+
+  it('joins the options no printed swap is the same as with each other', () => {
+    const listed = swaps([add('keeper', true), add('warden'), add('moth')]);
+    expect(listed).toContain('add Flag');
+    expect(listed.filter((text) => text.startsWith('Warden') || text.startsWith('Moth'))).toEqual(
+      []
+    );
+  });
+
+  it('joins none when one of them names no model type', () => {
+    const findings = new Findings();
+    const options = [add('warden'), add('moth'), add(null)];
+    compareWargear(
+      { wargear: structured(options), texts: [gdc([], [])], models: rows, squads: [] },
+      findings
+    );
+    const listed = findings.list.filter((f) => f.kind === 'wargear-option');
+    expect(listed.map((f) => (f.values as { kdc: string }).kdc)).toEqual([
+      'Warden: add Flag',
+      'Moth: add Flag',
+      'add Flag',
+    ]);
+  });
+});
+
+describe('compareWargear: a uniform rule', () => {
+  it('writes a choice without items as "nothing"', () => {
+    const wargear: StructuredWargear = {
+      ...structured([]),
+      uniform: [
+        {
+          modelId: 'keeper',
+          choices: [
+            { substitute: false, items: [] },
+            { substitute: false, items: [{ itemId: 'flag', count: 1 }] },
+          ],
+        },
+      ],
+    };
+    const findings = new Findings();
+    compareWargear({ wargear, texts: [gdc([], [])], models: [keeper], squads: [] }, findings);
+    expect(findings.list.find((f) => f.kind === 'wargear-limit')?.values?.kdc).toBe(
+      'all models alike: nothing or Flag'
+    );
+  });
+});

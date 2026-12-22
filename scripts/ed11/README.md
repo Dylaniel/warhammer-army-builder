@@ -36,9 +36,9 @@ Pure; `unit/unitFixture.ts` is the tests' invented unit.
 | `unit/statlines.ts`, `unit/invulnerable.ts` | Which row a model uses, the voted characteristics, the invulnerable save. |
 | `unit/weapons.ts`, `unit/lists.ts`, `unit/abilities.ts` | Weapon profiles, keywords, abilities. |
 | `unit/squads.ts`, `unit/points.ts`, `unit/links.ts` | What the official card decides: squad sizes and the minimums they show, copy brackets, paid wargear, Leader and Support. |
-| `unit/modelRows.ts` | Which model type a 40kdc row, or a name in its wargear (`name#k`, a shared name), is. |
+| `unit/modelRows.ts` | Which model type a 40kdc row, or a name in its wargear (`name#k`, a shared name), is, and which rows share a plain name (their item caps and slots count for all of them in the comparison). |
 | `unit/kdcWargear.ts`, `unit/printedRules.ts`, `unit/compareWargear.ts`, `unit/combine.ts` | Structured wargear, what the app cannot express of it, and its comparison with both text sources' printed sentences (only the forms the format lists are read, in `printedRules.ts`) and starting equipment (`printedText.ts`), including swaps made of several printed ones. |
-| `unit/swapMatch.ts` | Which printed and 40kdc swaps are one, and which 40kdc options make its statement of it (one for each model type, when no sentence names a type). |
+| `unit/swapMatch.ts` | Which printed and 40kdc swaps are one, and which 40kdc options make its statement of it (one for each model type, when no sentence names a type; options a printed swap is the same as and the rest are joined apart). |
 | `unit/kdcLimits.ts`, `unit/swapLimits.ts` | How often a swap may be made: the limits 40kdc states, worked out per printed squad and per model type (and added up over the types of one statement), and how limits combine and are worded. |
 | `unit/rulings.ts`, `unit/rulingValues.ts`, `unit/updatePage.ts` | The hand-kept `warhammerEditionData/11th/rulings.json`, what each field of it can hold, and quotes from the official update pages. |
 | `unit/gapReport.ts`, `unit/nulls.ts`, `unit/ids.ts` | The report; the check that fails the run when a `null` has no gap; unique ids. |

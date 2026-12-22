@@ -474,3 +474,85 @@ describe('one swap written once for each model type', () => {
     expect(most({ slots: [slot(null)], itemCaps: [cap(null)] })).toBe(1);
   });
 });
+
+describe('an item cap under a name several rows share', () => {
+  const rows = ['keeper', 'warden'];
+  const slot = (modelId: string) => ({
+    modelId,
+    picks: 1,
+    repeats: false,
+    alternate: false,
+    choices: [items('hoe')],
+  });
+  const cap = (modelId: string) => ({ modelId, itemId: 'hoe', count: 1, perModel: false });
+  // Both stand under the shared name, and the unit file gives them to the Keeper's row.
+  const data = wargear({
+    defaults: rows.map((modelId) => ({ modelId, items: items('rake') })),
+    slots: [slot('keeper')],
+    itemCaps: [cap('keeper')],
+  });
+  const shared = new Map<object, string[]>([data.slots[0], data.itemCaps[0]].map((e) => [e, rows]));
+  const squad = keepers(4, 2);
+  const swap = (modelId: string | null) => ({
+    option: option({ modelId }),
+    choice: ['hoe'],
+    takes: ['hoe'],
+  });
+  const uses = (modelId: string | null, by?: Map<object, string[]>): number =>
+    mostOfWay({ modelId, limits: kdcLimits(data, swap(modelId), (id) => id, [squad], by) }, squad);
+
+  it('counts for each of those rows', () => {
+    expect(uses('warden')).toBe(2);
+    expect(uses('warden', shared)).toBe(1);
+    expect(uses('keeper', shared)).toBe(1);
+  });
+
+  it('is for their models together', () => {
+    expect(uses(null, shared)).toBe(1);
+    const both = rows.map(swap);
+    const limit = perTypeLimit(
+      data,
+      both,
+      (id) => id,
+      [squad],
+      (id) => id,
+      shared
+    );
+    expect(limit.most(squad)).toBe(1);
+  });
+
+  it('adds a cap of one of the rows to the shared one', () => {
+    const own = { ...data, slots: [data.slots[0]], itemCaps: [data.itemCaps[0], cap('warden')] };
+    const limits = kdcLimits(own, swap('warden'), (id) => id, [squad], shared);
+    expect(mostOfWay({ modelId: 'warden', limits }, squad)).toBe(2);
+  });
+});
+
+describe('variants of a swap written once for each model type', () => {
+  it('are read for each type', () => {
+    const variant = (modelId: string, maxCount: number): Variant => ({
+      modelId,
+      name: 'Hoer',
+      items: items('hoe'),
+      maxCount,
+    });
+    const data = wargear({
+      defaults: ['keeper', 'warden'].map((modelId) => ({ modelId, items: items('rake') })),
+      variants: [variant('keeper', 2), variant('warden', 1)],
+    });
+    const swaps = ['keeper', 'warden'].map((modelId) => ({
+      option: option({ modelId }),
+      choice: ['hoe'],
+      takes: ['hoe'],
+    }));
+    const squad = keepers(4, 2);
+    const limit = perTypeLimit(
+      data,
+      swaps,
+      (id) => id,
+      [squad],
+      (id) => id
+    );
+    expect(limit.most(squad)).toBe(3);
+  });
+});

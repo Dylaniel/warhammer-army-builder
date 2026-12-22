@@ -344,7 +344,8 @@ function wargearOf(
     for (const item of weapon.itemIds)
       byItem.set(item, sorted([...(byItem.get(item) ?? []), weapon.id]));
   }
-  const structured = structuredWargear(kdc, models, byItem, findings, discard);
+  const shared = new Map<object, string[]>();
+  const structured = structuredWargear(kdc, models, byItem, findings, discard, shared);
   // The text source whose sentences are written out comes first.
   const texts = sheets
     .filter((s) => s.source === 'gdc' || s.source === 'wahapedia')
@@ -355,7 +356,7 @@ function wargearOf(
     }));
   if (texts.length) {
     const squads = squadsOf(sizes);
-    compareWargear({ wargear: structured, texts, models, squads, names }, findings);
+    compareWargear({ wargear: structured, texts, models, squads, names, shared }, findings);
   }
   const rules = inexpressible(structured).sort(compareBy((r) => r.reason));
   for (const rule of rules) findings.note('app-shape', 'wargear.inexpressible', rule.reason);

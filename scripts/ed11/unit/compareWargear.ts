@@ -9,7 +9,7 @@ import type { Holding, Join, PrintedRule } from './combine';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
 import { kdcLimits, perTypeLimit } from './kdcLimits';
-import type { StructuredWargear } from './kdcWargear';
+import type { SharedRows, StructuredWargear } from './kdcWargear';
 import type { ModelType } from './models';
 import { looseKey, wordingKey, withoutRemark } from './notation';
 import { netRule, readSentence } from './printedRules';
@@ -17,7 +17,7 @@ import type { Cap, Rule } from './printedRules';
 import { readLoadout } from './printedText';
 import type { LoadoutLine } from './printedText';
 import { capLimits, describeWays, mostAt } from './swapLimits';
-import { candidatesOf, joiner, needsOf, shape, statementOf, typesOf } from './swapMatch';
+import { candidatesOf, joiner, needsOf, shape, statementOf, typesOf, unprinted } from './swapMatch';
 import type { Candidate, StructuredSwap } from './swapMatch';
 import type { Squad, Way } from './swapLimits';
 import { SOURCES, vote } from './vote';
@@ -65,6 +65,8 @@ export interface Comparison {
   squads: Squad[];
   /** This unit's hand-confirmed names. */
   names?: WargearName[];
+  /** The slots and item caps of `wargear` that stand under a name several rows share. */
+  shared?: SharedRows;
 }
 
 interface Read {
@@ -261,6 +263,8 @@ const oddOnes = (meanings: Statements): Source[] => vote(meanings).odd;
 interface Context {
   input: Comparison;
   structured: StructuredSwap[];
+  /** The 40kdc swaps no printed swap is the same as. */
+  rest: StructuredSwap[];
   reads: Read[];
   holdings: Holding[];
   names: Names;
@@ -268,20 +272,20 @@ interface Context {
 }
 
 function compareSwap(candidate: Candidate, context: Context): void {
-  const { input, structured, reads, holdings, names, findings } = context;
-  const { wargear, models, squads } = input;
+  const { input, structured, rest, reads, holdings, names, findings } = context;
+  const { wargear, models, squads, shared } = input;
   const { keyOf, shown } = names;
   const path = 'wargear.structured';
   const sentences = reads.flatMap((r) => r.rules.map((p) => p.rule));
-  const mine = statementOf(candidate, structured, sentences, names.join);
+  const mine = statementOf(candidate, structured, rest, sentences, names.join);
   const kdcSays = (swaps: StructuredSwap[]): Said => {
     const [first] = swaps;
     if (swaps.length === 1) {
-      const limits = kdcLimits(wargear, first, keyOf, squads);
+      const limits = kdcLimits(wargear, first, keyOf, squads, shared);
       return { ways: [{ modelId: first.option.modelId, limits }] };
     }
     const named = (id: string): string => shown(names.modelKey(id));
-    const limits = [perTypeLimit(wargear, swaps, keyOf, squads, named)];
+    const limits = [perTypeLimit(wargear, swaps, keyOf, squads, named, shared)];
     return { ways: [{ modelId: null, limits }] };
   };
   const said = new Map<Source, Said | null>([['kdc', mine.length ? kdcSays(mine) : null]]);
@@ -353,12 +357,15 @@ export function compareWargear(input: Comparison, findings: Findings): void {
     model: modelKey(d.modelId),
     items: d.items.flatMap((i) => Array.from({ length: i.count }, () => keyOf(i.itemId))),
   }));
-  const context = { input, structured, reads, holdings, names, findings };
-  for (const candidate of candidatesOf(reads, structured, names.join))
-    compareSwap(candidate, context);
+  const candidates = candidatesOf(reads, structured, names.join);
+  const rest = unprinted(structured, candidates, names.join);
+  const context = { input, structured, rest, reads, holdings, names, findings };
+  for (const candidate of candidates) compareSwap(candidate, context);
 
   for (const rule of wargear.uniform) {
-    const items = rule.choices.map((c) => c.items.map((i) => shown(keyOf(i.itemId))).join(' + '));
+    const items = rule.choices.map(
+      (c) => c.items.map((i) => shown(keyOf(i.itemId))).join(' + ') || 'nothing'
+    );
     const values: Statements = { kdc: `all models alike: ${items.join(' or ')}` };
     for (const { source } of texts)
       values[source] = 'no such limit read from the printed sentences';

@@ -390,6 +390,48 @@ describe('buildFactions', () => {
   });
 });
 
+describe('buildUnit with an item cap under a name two rows share', () => {
+  it('counts it in the comparison for the row the swap is made on', () => {
+    const row = (name: string, weapon: string, min: number) => ({
+      name,
+      min,
+      max: min,
+      default_weapon_ids: [weapon],
+    });
+    const slot = { model: 'Keeper', picks: 1, choices: [[{ id: 'flag', count: 1 }]] };
+    const kdc = kdcUnit({
+      compositions: [
+        {
+          models: [row('Keeper', 'staff', 1), row('Keeper', 'wand', 2)],
+          loadout: {
+            slots: [slot],
+            // Three models in all, so the cap is not one for each model.
+            stock: [{ model: 'Keeper', models: 3, items: [] }],
+            options: [{ model: 'Keeper', id: 'flag', input: 'checkbox', default: 0 }],
+          },
+        },
+      ],
+      wargear: [{ id: 'flag', name: 'Flag' }],
+      wargearOptions: [
+        {
+          id: 'o1',
+          replaces: ['wand'],
+          replacement: ['flag'],
+          model_constraint: { model_name: 'Keeper', any_number: true },
+        },
+      ],
+    });
+    const sentence = 'Any number of Keeper models can each have their Wand replaced with 1 Flag.';
+    const { record, findings } = build({ kdc, gdc: gdcUnit({ wargear: [sentence] }), waha: null });
+    // The unit file gives the cap to the first of the rows.
+    expect(record.wargear.structured?.itemCaps.map((c) => c.modelId)).toEqual(['keeper']);
+    expect(findings.list.find((f) => f.kind === 'wargear-limit')?.values).toEqual({
+      kdc: 'at most 1',
+      gdc: 'no limit',
+    });
+  });
+});
+
 describe('buildFactions with rulings', () => {
   const ruling = (field: string, value: string | number, unit = 'official-1'): Ruling => ({
     unit,

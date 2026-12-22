@@ -7,7 +7,7 @@ import type { KdcUnit } from '../kdc';
 import type { Findings } from './findings';
 import type { ModelType } from './models';
 import { cleanName, looseKey } from './notation';
-import { defaultsOf, modelOwner, rowTypes } from './modelRows';
+import { defaultsOf, modelOwner, rowTypes, sharedTypes } from './modelRows';
 import type { ModelOwner } from './modelRows';
 import { kdcModels } from './fromKdc';
 
@@ -131,8 +131,22 @@ const optional = <K extends string>(key: K, value: unknown): Partial<Record<K, n
     Record<K, number>
   >;
 
+/**
+ * The slots and item caps 40kdc writes under a plain name several rows share, with the model
+ * types of those rows. The unit file gives each to one of them; the comparison counts it for all.
+ */
+export type SharedRows = ReadonlyMap<object, string[]>;
+
+/** Records an entry written under `name`, when that name is shared. */
+type Under = <T extends object>(name: unknown, entry: T) => T;
+
 /** The items a loadout's rows limit by offering only checkboxes (FORMAT.md "Wargear"). */
-function itemCapsOf(loadout: JsonObject, owner: ModelOwner, discard: Discard): ItemCap[] {
+function itemCapsOf(
+  loadout: JsonObject,
+  owner: ModelOwner,
+  under: Under,
+  discard: Discard
+): ItemCap[] {
   const options = recordList(loadout.options, 'loadout.options', discard);
   const stock = recordList(loadout.stock, 'loadout.stock', discard);
   const rowOf = (record: JsonObject): string | null =>
@@ -159,12 +173,12 @@ function itemCapsOf(loadout: JsonObject, owner: ModelOwner, discard: Discard): I
             options
               .filter((o) => rowOf(o) === row && Number(o.default) > 0)
               .every((o) => o.input === 'checkbox')));
-      return {
+      return under(model, {
         modelId: owner(model, [String(id)]),
         itemId: String(id),
         count: Math.max(group.length, copies),
         perModel,
-      };
+      });
     });
 }
 
@@ -173,9 +187,17 @@ export function structuredWargear(
   models: ModelType[],
   weaponsOfItem: ReadonlyMap<string, string[]>,
   findings: Findings,
-  discard: Discard
+  discard: Discard,
+  /** Filled with the slots and item caps written under a shared name. */
+  shared = new Map<object, string[]>()
 ): StructuredWargear {
   const owner = modelOwner(unit, models, findings);
+  const sharing = sharedTypes(unit, models);
+  const under: Under = (name, entry) => {
+    const ids = sharing(name);
+    if (ids) shared.set(entry, ids);
+    return entry;
+  };
   const types = rowTypes(unit, models);
   const items = (value: unknown): ItemCount[] =>
     recordList(value, 'items', discard).map((i) => ({
@@ -215,13 +237,15 @@ export function structuredWargear(
       items: counted(ids),
     })),
     options,
-    slots: rows('slots').map((s) => ({
-      modelId: owner(s.model),
-      picks: Number(s.picks),
-      repeats: s.repeats === true,
-      alternate: s.alternate === true,
-      choices: groups(s.choices),
-    })),
+    slots: rows('slots').map((s) =>
+      under(s.model, {
+        modelId: owner(s.model),
+        picks: Number(s.picks),
+        repeats: s.repeats === true,
+        alternate: s.alternate === true,
+        choices: groups(s.choices),
+      })
+    ),
     limits: rows('limits').map((l) => ({
       modelId: owner(l.model),
       breakpoints: recordList(l.breakpoints, 'breakpoints', discard).map((b) => ({
@@ -238,7 +262,7 @@ export function structuredWargear(
         items: items(c.items),
       })),
     })),
-    itemCaps: loadouts.flatMap((l) => itemCapsOf(l, owner, discard)),
+    itemCaps: loadouts.flatMap((l) => itemCapsOf(l, owner, under, discard)),
     budgets: recordList(unit.record.wargear_budgets, 'wargear_budgets', discard).map((b) => ({
       itemIds: stringList(b.items, 'budget items', discard),
       count: Number(b.count),
