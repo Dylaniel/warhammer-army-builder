@@ -81,16 +81,9 @@ describe('claude-code.mjs', () => {
 
 const read = (file: string) => JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
 
-/** The Antigravity hook file: `.agents/hooks.json` where it is turned on, else where it is kept. */
-function antigravityHooks(): ReturnType<typeof read> {
-  const on = '.agents/hooks.json';
-  const kept = 'scripts/agent-guard/antigravity-hooks.json';
-  return read(fs.existsSync(path.join(repo, on)) ? on : kept);
-}
-
-/** The command in the Antigravity hook file as it stands. `true` is `cmd /c` on Windows and sh elsewhere. */
+/** The command in .agents/hooks.json as it stands. `true` is `cmd /c` on Windows and sh elsewhere. */
 function hook(input: string, shell: boolean | string = true, cwd = path.join(repo, '.agents')) {
-  const [entry] = antigravityHooks()['openforge-guard'].PreToolUse;
+  const [entry] = read('.agents/hooks.json')['openforge-guard'].PreToolUse;
   return spawnSync(entry.hooks[0].command, { input, cwd, shell, encoding: 'utf8' });
 }
 
@@ -330,7 +323,7 @@ describe('the hook configurations', () => {
   });
 
   it('runs the Antigravity hook for every tool', () => {
-    expect(antigravityHooks()['openforge-guard'].PreToolUse[0].matcher).toBe('*');
+    expect(read('.agents/hooks.json')['openforge-guard'].PreToolUse[0].matcher).toBe('*');
   });
 
   // Antigravity runs the command with `cmd /c` from .agents/; the others cover another tool or a
