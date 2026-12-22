@@ -13,7 +13,8 @@ const CATEGORIES: [Category, string, string][] = [
   [
     'gap',
     'Gaps',
-    'Something we do not know. The unit file leaves it empty (`null`) rather than guessing.',
+    'Something the sources do not settle or do not cover. The unit file leaves it empty or marks ' +
+      'it as unsettled rather than guessing.',
   ],
   [
     'disagreement',
@@ -207,6 +208,13 @@ function valueParts(item: ReportItem, wargear: boolean): string[] {
   return parts;
 }
 
+/** Kinds whose unsettled entries the unit file names in an `unresolved` list, not as `null`. */
+const LISTED = new Set(['keyword', 'weapon-ability']);
+
+/** What the unit file holds for something the vote could not settle. */
+const unsettled = (kind: string): string =>
+  LISTED.has(kind) ? 'listed as unsettled' : 'left empty';
+
 function line(item: ReportItem): string {
   const wargear = isWargear(item);
   const [about, detail] = wargear ? wargearSubject(item) : [subject(item), item.detail];
@@ -214,7 +222,7 @@ function line(item: ReportItem): string {
   if (item.odd?.length) parts.push(`outvoted: ${item.odd.map((s) => SOURCE_NAMES[s]).join(', ')}`);
   if (item.category === 'disagreement' && item.result !== undefined) {
     if (wargear) parts.push(`in the unit file now (40kdc): ${said(String(item.result))}`);
-    else parts.push(item.result === null ? 'left empty' : `used: ${String(item.result)}`);
+    else parts.push(item.result === null ? unsettled(item.kind) : `used: ${String(item.result)}`);
   }
   // The missing entry's own line already says it all.
   // So does "the ruling's" on an ability's wording.

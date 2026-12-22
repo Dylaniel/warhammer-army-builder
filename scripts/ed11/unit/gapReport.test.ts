@@ -282,6 +282,38 @@ describe("an ability's wording difference", () => {
   });
 });
 
+describe('something the vote could not settle', () => {
+  const unsettled = (kind: string, path: string): string =>
+    only({
+      category: 'disagreement',
+      kind,
+      path,
+      values: { gdc: 'present', wahapedia: 'absent' },
+      result: null,
+    });
+
+  it.each([
+    ['keyword', 'keywords[lantern]'],
+    ['keyword', 'factionKeywords[lampers]'],
+    ['weapon-ability', 'weapons[staff].abilities[glow]'],
+  ])('is listed as unsettled for a %s at %s, not left empty', (kind, path) => {
+    const text = unsettled(kind, path);
+    expect(text).toContain(`| listed as unsettled | \`${path}\``);
+    expect(text).not.toContain('left empty |');
+  });
+
+  it('is left empty where the unit file holds null', () => {
+    expect(unsettled('weapon-value', 'weapons[staff].damage')).toContain('| left empty |');
+  });
+
+  it('is not said to be left null by the opening of the gaps', () => {
+    expect(only({})).toContain(
+      'Something the sources do not settle or do not cover. The unit file leaves it empty or ' +
+        'marks it as unsettled rather than guessing.'
+    );
+  });
+});
+
 describe('the summary table', () => {
   it('splits swap limits into the limit and the same-weapon rule, each with its count', () => {
     const limit = (detail?: string): ReportItem =>
