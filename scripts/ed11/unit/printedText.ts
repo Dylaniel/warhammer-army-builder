@@ -4,7 +4,14 @@
 import { cleanName } from './notation';
 import type { SheetModel } from './sheet';
 
-/** The lines of a field that mixes HTML lists, breaks and bullet characters. */
+/** For reading a line only: what is output keeps the source's own characters. */
+const readable = (line: string): string =>
+  line.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ');
+
+/**
+ * The lines of a field that mixes HTML lists, breaks and bullet characters. Markup and runs of
+ * ordinary spaces go; every other character stays, as printed sentences are output verbatim.
+ */
 export function plainLines(value: unknown): string[] {
   const values = Array.isArray(value) ? value : [value];
   return values
@@ -16,12 +23,7 @@ export function plainLines(value: unknown): string[] {
         .replace(/\*\*/g, '')
         .split(/[\r\n\u2022]+/)
     )
-    .map((line) =>
-      line
-        .replace(/[\u2010-\u2015]/g, '-')
-        .replace(/\s+/g, ' ')
-        .trim()
-    )
+    .map((line) => line.replace(/[ \t\f\v]+/g, ' ').trim())
     .filter(Boolean);
 }
 
@@ -30,8 +32,8 @@ export function readComposition(lines: string[]): { models: SheetModel[]; other:
   const models: SheetModel[] = [];
   const other: string[] = [];
   for (const line of lines) {
-    const match = /^(\d+)(?:-(\d+))? (.+?)(?: models?)?$/.exec(line);
-    if (!match || /equipped with/.test(line)) other.push(line);
+    const match = /^(\d+)(?:-(\d+))? (.+?)(?: models?)?$/.exec(readable(line));
+    if (!match || /equipped\s+with/.test(line)) other.push(line);
     else {
       const min = Number(match[1]);
       models.push({ name: cleanName(match[3]), min, max: Number(match[2] ?? match[1]) });
@@ -48,7 +50,9 @@ export interface LoadoutLine {
 
 /** "Every Keeper is equipped with: 1 A; 2 B." null when the line is not of that form. */
 export function readLoadout(line: string): LoadoutLine | null {
-  const match = /^(?:Every|The|This) (.+?) (?:is|are) equipped with: (.+?)\.?$/i.exec(line);
+  const match = /^(?:Every|The|This) (.+?) (?:is|are) equipped with: (.+?)\.?$/i.exec(
+    readable(line)
+  );
   if (!match) return null;
   const items = match[2]
     .split(';')

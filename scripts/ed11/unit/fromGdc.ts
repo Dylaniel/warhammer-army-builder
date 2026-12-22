@@ -126,7 +126,7 @@ export function gdcSheet(unit: GdcUnit, discard: Discard): Sheet {
   const groups = isObject(card.abilities) ? card.abilities : {};
   const composition = plainLines(card.composition);
   const equipped = [...composition, ...plainLines(card.loadout)].filter((line) =>
-    /equipped with:/.test(line)
+    /equipped\s+with:/.test(line)
   );
   return {
     source: 'gdc',

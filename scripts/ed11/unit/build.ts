@@ -54,8 +54,8 @@ export interface UnitRecord {
   faction: string;
   legends: boolean;
   keywords: string[];
-  unresolvedKeywords?: string[];
   factionKeywords: string[];
+  unresolvedKeywords?: string[];
   unresolvedFactionKeywords?: string[];
   statlines: Statline[];
   models: {
@@ -207,8 +207,8 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
     faction: official.faction,
     legends: official.legends,
     keywords: keywords.agreed,
-    ...(keywords.unresolved.length && { unresolvedKeywords: keywords.unresolved }),
     factionKeywords: factionKeywords.agreed,
+    ...(keywords.unresolved.length && { unresolvedKeywords: keywords.unresolved }),
     ...(factionKeywords.unresolved.length && {
       unresolvedFactionKeywords: factionKeywords.unresolved,
     }),

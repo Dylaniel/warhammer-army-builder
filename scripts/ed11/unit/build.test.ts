@@ -263,6 +263,27 @@ describe('buildUnit', () => {
   });
 });
 
+describe('the unit record', () => {
+  it('keeps a printed starting sentence character for character', () => {
+    const sentence = 'Every Keeper is equipped with: 1 Tin\u2011hook.';
+    const gdc = gdcUnit();
+    const { record } = build({ gdc: { ...gdc, card: { ...gdc.card, loadout: sentence } } });
+    expect(record.wargear.printed.loadout).toContain(sentence);
+  });
+
+  it('lists both keyword lists before both unresolved lists', () => {
+    const gdc = gdcUnit();
+    const card = { ...gdc.card, keywords: ['Lantern'] };
+    const { record } = build({ gdc: { ...gdc, card, factions: ['Moth'] }, waha: null });
+    expect(Object.keys(record).filter((key) => /keywords$/i.test(key))).toEqual([
+      'keywords',
+      'factionKeywords',
+      'unresolvedKeywords',
+      'unresolvedFactionKeywords',
+    ]);
+  });
+});
+
 describe('unitSlugs', () => {
   it('numbers a repeated name within a faction, in official id order', () => {
     const unit = (id: string, faction: string) => ({ ...officialUnit(), id, faction });

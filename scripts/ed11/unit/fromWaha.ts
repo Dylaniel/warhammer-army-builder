@@ -105,6 +105,6 @@ export function wahaSheet(unit: WahaUnit): Sheet {
           .trim()
       )
       .filter((v) => v && v !== 'None'),
-    loadout: plainLines(sheet.loadout).filter((line) => /equipped with:/.test(line)),
+    loadout: plainLines(sheet.loadout).filter((line) => /equipped\s+with:/.test(line)),
   };
 }
