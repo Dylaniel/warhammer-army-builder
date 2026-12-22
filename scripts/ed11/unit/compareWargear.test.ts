@@ -931,3 +931,18 @@ describe('compareWargear: a uniform rule with substitutes', () => {
     ]);
   });
 });
+
+describe('compareWargear: one limit note for a sentence both sources print', () => {
+  it('quotes it once, with the footnotes of both', () => {
+    const starred = "This model's Rake can be replaced with 1 Hoe*.";
+    const run = withItems(
+      [],
+      [],
+      [gdc([starred, '* Once a day.']), waha([starred, '* Once a week.'])]
+    );
+    expect(run.of('printed-limit-not-compared').map((f) => f.detail)).toEqual([
+      `check its limit by hand against the structured options: "${starred}"; ` +
+        'footnote: "* Once a day."; footnote: "* Once a week."',
+    ]);
+  });
+});

@@ -402,3 +402,18 @@ describe('row labels', () => {
     expect(added.filter((kind) => !KINDS[kind])).toEqual([]);
   });
 });
+
+describe('a printed limit that was not compared', () => {
+  it('has its own row, saying to check it by hand', () => {
+    const note = item({
+      category: 'note',
+      kind: 'printed-limit-not-compared',
+      path: 'wargear.printed',
+      detail: 'check its limit by hand',
+    });
+    expect(gapMarkdown({ files: [], items: [note] })).toContain(
+      '| A printed swap has a limit in words that was not compared; check it by hand | 1 | ' +
+        '`printed-limit-not-compared` |'
+    );
+  });
+});
