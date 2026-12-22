@@ -38,9 +38,47 @@ export function assertWritable(dataRoot: string, target: string): void {
   }
 }
 
-export function writeOutput(dataRoot: string, relative: string, content: string): void {
-  const target = path.join(dataRoot, '11th', ...relative.split('/'));
-  assertWritable(dataRoot, target);
-  fs.mkdirSync(path.dirname(target), { recursive: true });
-  fs.writeFileSync(target, content, 'utf8');
+export interface Output {
+  /** Path inside `11th/`, with `/`. */
+  relative: string;
+  content: string;
+}
+
+/**
+ * Writes the files as one set. Each goes to a temporary file first and is renamed into place;
+ * if anything fails, those already replaced are put back and no temporary file is left.
+ */
+export function writeOutputs(
+  dataRoot: string,
+  outputs: Output[],
+  rename: (from: string, to: string) => void = fs.renameSync
+): void {
+  const files = outputs.map(({ relative, content }) => {
+    const target = path.join(dataRoot, '11th', ...relative.split('/'));
+    assertWritable(dataRoot, target);
+    return { target, temp: `${target}.${process.pid}.tmp`, content };
+  });
+  const temps: string[] = [];
+  const replaced: { target: string; before: Buffer | null }[] = [];
+  try {
+    for (const { target, temp, content } of files) {
+      fs.mkdirSync(path.dirname(target), { recursive: true });
+      // 'wx' fails on anything already there, a link included.
+      fs.writeFileSync(temp, content, { encoding: 'utf8', flag: 'wx' });
+      temps.push(temp);
+    }
+    for (const { target, temp } of files) {
+      const before = fs.existsSync(target) ? fs.readFileSync(target) : null;
+      rename(temp, target);
+      replaced.push({ target, before });
+    }
+  } catch (error) {
+    for (const { target, before } of replaced) {
+      if (before === null) fs.rmSync(target, { force: true });
+      else fs.writeFileSync(target, before);
+    }
+    throw error;
+  } finally {
+    for (const temp of temps) fs.rmSync(temp, { force: true });
+  }
 }

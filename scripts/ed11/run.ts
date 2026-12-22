@@ -12,7 +12,7 @@ import { loadSources } from './load';
 import type { Sources } from './load';
 import { matchUnits } from './match';
 import { collectOfficial } from './official';
-import { writeOutput } from './output';
+import { writeOutputs } from './output';
 import { reportJson, reportMarkdown, summaries } from './report';
 import type { ReportInput } from './report';
 import type { SourceRecordRef } from './types';
@@ -100,8 +100,10 @@ export function findDataRoot(repoRoot: string, args: string[]): string {
 export function run(repoRoot: string, args: string[], log: (line: string) => void): void {
   const dataRoot = findDataRoot(repoRoot, args);
   const report = buildReport(loadSources(dataRoot));
-  writeOutput(dataRoot, 'reports/matching.json', reportJson(report));
-  writeOutput(dataRoot, 'reports/matching.md', reportMarkdown(report));
+  writeOutputs(dataRoot, [
+    { relative: 'reports/matching.json', content: reportJson(report) },
+    { relative: 'reports/matching.md', content: reportMarkdown(report) },
+  ]);
   log('faction: official | matched/ambiguous/unmatched in 40kdc, game-datacards, Wahapedia');
   for (const s of summaries(report.match)) {
     const cells = [s.sources.kdc, s.sources.gdc, s.sources.wahapedia];
