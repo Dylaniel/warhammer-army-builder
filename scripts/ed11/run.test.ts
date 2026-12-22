@@ -208,6 +208,13 @@ describe('run', () => {
     expect(fs.readdirSync(path.join(root, '11th')).sort()).toEqual(before);
   });
 
+  it('reads the update page of each faction being built, built by default or not', () => {
+    const root = dataRepo();
+    put(root, '11th/sources/gw-40k-rules/text/updates/necrons.txt', 'Invented line');
+    expect(loadSources(root, ['necrons']).updates).toEqual({ necrons: 'Invented line' });
+    expect(loadSources(root).updates).toEqual({});
+  });
+
   it('rejects a folder that is not the data repo', () => {
     expect(() => findDataRoot('unused', tempDir())).toThrow('holds no 11th/sources/ folder');
   });

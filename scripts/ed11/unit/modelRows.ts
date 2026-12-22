@@ -1,7 +1,7 @@
 // 40kdc's composition rows and the model types they are: what a row starts with, and which row a
 // name in its wargear means ("name#k", a name several rows share). Pure.
 
-import { recordList, stringList } from '../json';
+import { isObject, recordList, stringList } from '../json';
 import type { JsonObject } from '../json';
 import type { KdcUnit } from '../kdc';
 import type { Findings } from './findings';
@@ -38,7 +38,9 @@ function holds(held: string[], wanted: string[]): boolean {
 /** The items of the `stock` entry of that exact name, repeats counted; null when there is none. */
 function stockItems(unit: KdcUnit, name: string): string[] | null {
   const entry = unit.compositions
-    .flatMap((c) => recordList((c.loadout as JsonObject | undefined)?.stock, 'loadout.stock', none))
+    .flatMap((c) =>
+      isObject(c.loadout) ? recordList(c.loadout.stock, 'loadout.stock', none) : []
+    )
     .find((s) => s.model === name);
   if (!entry) return null;
   return recordList(entry.items, 'loadout.stock items', none).flatMap((i) =>

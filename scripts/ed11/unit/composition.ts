@@ -26,7 +26,7 @@ function modelsOfLine(line: string): SheetModel[] | null {
   if (!/^\d/.test(text)) return null;
   // Split only where a number follows, so that a name holding "and" stays whole.
   const parts = text.split(/(?:, | and )(?=\d)/).map(modelOf);
-  return parts.every((part) => part !== null) ? (parts as SheetModel[]) : null;
+  return parts.every((part): part is SheetModel => part !== null) ? parts : null;
 }
 
 /** Rows of one name added together: one alternative may name a model twice. */

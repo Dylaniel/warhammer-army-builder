@@ -113,4 +113,20 @@ describe('voteSave with a condition and no value', () => {
     expect(out.invulnerableSaveCondition).toBe('At night');
     expect(vote({ gdc: none, wahapedia: { ...none } }).out).toEqual({});
   });
+
+  it('counts "none" for a statline a named save leaves out, though others give a condition', () => {
+    const none = { ...row('Keeper'), statesNone: true };
+    const five = row('Keeper', { value: '5', condition: '' });
+    const waha = row('Keeper', { value: '5', condition: 'At night' });
+    const agreed = vote({ gdc: none, kdc: five, wahapedia: waha });
+    expect(agreed.out.invulnerableSave).toBe(5);
+    expect(agreed.findings[0]).toMatchObject({ values: { gdc: 'none' }, odd: ['gdc'] });
+    // Against one other source it leaves the save unsettled, and is listed.
+    const split = vote({ gdc: none, wahapedia: waha });
+    expect(split.out.invulnerableSave).toBeNull();
+    expect(split.findings.map((f) => [f.category, f.values])).toEqual([
+      ['disagreement', { gdc: 'none', wahapedia: '5 (At night)' }],
+      ['gap', { gdc: 'none', wahapedia: '5 (At night)' }],
+    ]);
+  });
 });
