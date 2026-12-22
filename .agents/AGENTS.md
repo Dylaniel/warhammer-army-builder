@@ -45,7 +45,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 - **`src/data/factions-v3/` is the live unit data;** it is linked in from the owner's private data repo (`warhammerEditionData`) and never committed here: git hooks and CI block it, and you never bypass them. Read `src/data/README.md` before any data work: it covers the unit shape, chapter rosters and the data's known issues.
 - The game rules behind the shapes are in `.agents/TABLETOP_RULES.md`. Points are tier-based by total model count, never per model, and a unit never has fewer models than its minimum.
-- Ability and rules text is copied verbatim from the source. Nothing is invented.
+- Datasheet ability and rules text is copied verbatim from the source. Nothing is invented. The Reference tab is the exception: its 11th edition guide is our own short summaries with section citations, never copied wording.
 
 ---
 
