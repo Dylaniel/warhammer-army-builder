@@ -731,7 +731,8 @@ describe('compareWargear: which item a printed name is', () => {
     const run = withItems([], [option(['rake'], ['hoe'])], [gdc([read])], [pair]);
     expect(run.of('wargear-option')).toEqual([]);
     expect(run.findings.namesUsed.has(pair)).toBe(true);
-    const unread = "This model's Leaf Comb can be replaced with 1 Hoe or 1 Net.";
+    // Unread only once its names are looked up: the other item is not the unit's.
+    const unread = "This model's Leaf Comb and Torch can be replaced with 1 Hoe.";
     const other = withItems([], [], [gdc([unread])], [pair]);
     expect(other.findings.namesUsed.size).toBe(0);
   });
@@ -767,7 +768,9 @@ describe('compareWargear: a sentence that was not read', () => {
       )
         .of('wargear-option')
         .filter((f) => f.values!.kdc?.includes('Moth'));
-    expect(run('A moth lamp may glow.')).toHaveLength(1);
+    expect(run('A moth lamp may glow.').map((f) => Object.keys(f.values!))).toEqual([
+      ['kdc', 'gdc'],
+    ]);
     // Only one source says something then: nothing is listed.
     const silent = withItems(
       ['Moth Lamp (spare)'],
