@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { parseTable } from './csv';
+import { WAHAPEDIA_TABLES, readCosts, readWahapedia } from './wahapedia';
+import type { WahaTables } from './wahapedia';
+
+describe('parseTable', () => {
+  it('keeps line breaks inside fields and drops the BOM', () => {
+    const text = '\uFEFFid|note|\r\n1|first line\r\nsecond <b>line</b>|\r\n2||\r\n';
+    expect(parseTable(text, 't.csv')).toEqual([
+      { id: '1', note: 'first line\r\nsecond <b>line</b>' },
+      { id: '2', note: '' },
+    ]);
+  });
+
+  it('refuses a record with the wrong field count, naming the file', () => {
+    expect(() => parseTable('a|b|\n1|\n2|3|\n4|5|\n', 't.csv')).toThrow('t.csv: wrong field count');
+    expect(() => parseTable('a|b|\n1|2|\n3|\n', 't.csv')).toThrow(
+      't.csv: the last record is incomplete'
+    );
+    expect(() => parseTable('', 't.csv')).toThrow('t.csv: no header row');
+  });
+});
+
+const cost = (description: string, value = ''): Record<string, string> => ({
+  description,
+  cost: value,
+});
+
+describe('readCosts', () => {
+  it('drops repeated rows and keeps each price under its heading', () => {
+    const block = [
+      cost('YOUR 1ST UNIT COSTS'),
+      cost('1 model', '10'),
+      cost('WARGEAR OPTIONS'),
+      cost('per Brass Lantern', '2'),
+    ];
+    const doubled = block.reduce<Record<string, string>[]>((all, row) => [...all, row, row], []);
+    expect(readCosts([...doubled, ...block])).toEqual([
+      { heading: 'YOUR 1ST UNIT COSTS', composition: [], description: '1 model', cost: '10' },
+      { heading: 'WARGEAR OPTIONS', composition: [], description: 'per Brass Lantern', cost: '2' },
+    ]);
+  });
+
+  it('keeps the same squad under different headings apart', () => {
+    const rows = [cost('A'), cost('1 model', '10'), cost('B'), cost('1 model', '10')];
+    expect(readCosts(rows).map((c) => c.heading)).toEqual(['A', 'B']);
+  });
+});
+
+describe('readWahapedia', () => {
+  const tables = Object.fromEntries(
+    WAHAPEDIA_TABLES.map((name) => [name, []])
+  ) as unknown as WahaTables;
+  tables.Factions = [{ id: 'XX', name: 'Testers' }];
+  tables.Source = [{ id: 's1', name: 'Testers (Warhammer Legends)', type: 'App' }];
+  const sheet = (id: string, extra: Record<string, string> = {}): Record<string, string> => ({
+    id,
+    name: `Unit ${id}`,
+    faction_id: 'XX',
+    source_id: 's1',
+    virtual: 'false',
+    ...extra,
+  });
+  tables.Datasheets = [sheet('1'), sheet('2', { virtual: 'true' }), sheet('3', { source_id: '' })];
+  tables.Datasheets_keywords = [
+    { datasheet_id: '1', keyword: 'Glow', model: '', is_faction_keyword: 'true' },
+  ];
+  tables.Datasheets_abilities = [{ datasheet_id: '1', ability_id: 'a1' }];
+  tables.Abilities = [{ id: 'a1', faction_id: 'XX', name: 'Shine' }];
+  tables.Datasheets_leader = [{ leader_id: '1', attached_id: '3' }];
+  const data = readWahapedia(tables);
+
+  it('joins the linked tables, marks Legends and leaves out virtual sheets', () => {
+    expect(data.virtual).toEqual(['2']);
+    expect(data.units.map((u) => u.id)).toEqual(['1', '3']);
+    expect(data.units[0]).toMatchObject({
+      legends: true,
+      keywords: [{ keyword: 'Glow', faction: true }],
+      leads: ['3'],
+    });
+    expect(data.units[0].abilities[0].ability?.name).toBe('Shine');
+  });
+
+  it('reports a datasheet with no known source', () => {
+    expect(data.problems.map((p) => p.message)).toEqual(['3 Unit 3: unknown source id ""']);
+  });
+});
