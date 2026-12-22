@@ -17,7 +17,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, an
 | `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
 | `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction. Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
 | `check-no-game-data.mjs` | Blocks game data from this public repo: staged files (`--staged`), commits being pushed (`--push <remote>`), tracked files (`--all`). The rules are `classify`; `src/data/unit.schema.json` alone may name the data keys. Run by `.githooks/` and CI. |
-| `agent-guard/` | Stops an agent's dangerous tool call before it runs (task 13.10): a recursive delete or `git worktree remove` through a link or of protected data, a write to the data by hand, `git commit`/`push`/`merge` skipping hooks (`--no-verify`, `core.hooksPath`), and a live BSData fetch. `rules.mjs` (`checkCommand`, `checkWrite`; no tool-specific shapes) with `shell.mjs` and `paths.mjs`; one adapter per tool, `claude-code.mjs` (`.claude/settings.json`) and `antigravity.mjs` (`.agents/hooks.json`). A new tool such as Codex needs only an adapter: read its hook's input, call one of the two checks, answer in its format, and allow on any internal error. |
+| `agent-guard/` | Stops an agent's dangerous tool call before it runs (task 13.10): a recursive delete or `git worktree remove` through a link or of protected data, a write to the data by hand, `git commit`/`push`/`merge` skipping hooks (`--no-verify`, `core.hooksPath`), and a live BSData fetch. `rules.mjs` (`checkCommand`, `checkWrite`, `checkRemove`; no tool-specific shapes) with `shell.mjs` and `paths.mjs`; one adapter per tool, `claude-code.mjs` (`.claude/settings.json`) and `antigravity.mjs` (`.agents/hooks.json`). A new tool such as Codex needs only an adapter: read its hook's input, call one of the checks, answer in its format, and allow on any internal error. |
 | `vitest.setup.ts` | Loaded before every test file (`vitest.config.mts`): removes inherited `GIT_*` variables, so a test run from a hook or `git rebase -x` can't write to the real repository. |
 | `install-hooks.mjs` | The `prepare` script: sets `core.hooksPath` to `.githooks` on `npm install`, except in CI or outside this project's own git checkout. |
 | `verify.mjs` | `npm run verify`: see below. |
@@ -28,6 +28,8 @@ A push to a remote with no tracking refs, or by URL, has its whole history check
 ## The agent guard
 
 It guards against accidents and is not a security boundary: when it can't tell, it allows. Add a blocked and an allowed row to the table in `rules.test.ts` with any change to the rules: a false positive stops an agent's legitimate work.
+
+**What Antigravity sends**, by the hook docs built into the program: the input is `{"toolCall":{"name","args"},"workspacePaths","cwd",…}`, the hook runs with `cmd /c` in `.agents/`, a command is `args.CommandLine`, the file tools name `TargetFile` and the reading ones `AbsolutePath`. Which name a hook receives for an edit (`code_action` or `write_to_file`) hasn't been seen live, so the hook runs for every tool and `antigravity.mjs` goes by the arguments: any `CommandLine`, any `TargetFile`, and every path of the tools in `WRITES` (`delete_directory` as a recursive delete). The tools in `READS` are never blocked.
 
 **What followed a junction on this machine** (2026-12-21, Git for Windows 2.50.1, PowerShell 5.1; a junction to a scratch folder inside, or as, the deleted folder):
 
@@ -47,8 +49,9 @@ These get past the guard:
 - Links deeper than `MAX_DEPTH` or past `MAX_ENTRIES` (`paths.mjs`), or inside a real `node_modules`, `.git` or `.next`; glob matches past the first 500 (`MAX_MATCHES`).
 - Other writes to the data: `dd of=`, `curl -o`, `Invoke-WebRequest -OutFile`, and `git checkout`, `git rm` or `git clean` in the data repo.
 - cmd's `del /s`.
-- A command over `MAX_LENGTH` characters, or a check still running after `TIME_LIMIT_MS` (`rules.mjs`).
-- With an unknown shell, text that bash and PowerShell both accept but quote differently, e.g. a command between two PowerShell paths that end `\"`.
+- A command over `MAX_LENGTH` characters, or a check still running after `TIME_LIMIT_MS` (`rules.mjs`); a path over `MAX_PATH_LENGTH` or a glob part with more than `MAX_STARS` stars (`paths.mjs`).
+- In Antigravity, text typed into a running shell (`send_command_input`), and a command or file that a tool (such as `mcp_tool`) names under other arguments.
+- With an unknown shell, text that bash and PowerShell both accept but quote differently, e.g. a command between two PowerShell paths that end `\"`, or in bash `grep -n "\"test" package.json; rm -rf wt; grep -n "\"lint" package.json`.
 
 To remove only a link, in Git Bash, PowerShell or cmd: `node -e "require('fs').rmdirSync('<link>')"`, with forward slashes. It fails on a real folder that holds anything. (`cmd //c rmdir` does nothing in PowerShell, silently.) A link removed earlier in the same command still counts, so run it as its own command before `git worktree remove`.
 
