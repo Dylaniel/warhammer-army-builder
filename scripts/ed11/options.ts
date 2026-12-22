@@ -58,9 +58,19 @@ function gitCommonDir(folder: string): string | null {
   return realPath(path.resolve(own, fs.readFileSync(shared, 'utf8').trim()));
 }
 
+/** Whether `target` lies in any checkout of the repository that `root` is a checkout of. */
+function inCheckoutOf(root: string, target: string): boolean {
+  const repository = gitCommonDir(root);
+  if (repository === null) return false;
+  for (let folder = target; path.dirname(folder) !== folder; folder = path.dirname(folder))
+    if (gitCommonDir(folder) === repository) return true;
+  return false;
+}
+
 /**
  * The folder `--out` names, links followed. Refused inside any checkout of the public repo, which
- * must never hold game data, and inside the data repo, whose files only a plain run writes.
+ * must never hold game data, and inside any checkout of the data repo, whose files only a plain
+ * run writes. A separate clone of either has a `.git` of its own and is not recognised.
  */
 export function outputFolder(out: string, repoRoot: string, dataRoot: string): string {
   const target = realPath(out);
@@ -68,16 +78,9 @@ export function outputFolder(out: string, repoRoot: string, dataRoot: string): s
     const real = realPath(root);
     return target === real || within(real, target);
   };
-  const repository = gitCommonDir(repoRoot);
-  let folder = target;
-  let ofThisRepo = false;
-  while (!ofThisRepo && path.dirname(folder) !== folder) {
-    ofThisRepo = repository !== null && gitCommonDir(folder) === repository;
-    folder = path.dirname(folder);
-  }
-  if (ofThisRepo || inside(repoRoot))
+  if (inCheckoutOf(repoRoot, target) || inside(repoRoot))
     throw new Error(`refusing to write into ${out}: it is inside the public repo`);
-  if (inside(dataRoot))
+  if (inCheckoutOf(dataRoot, target) || inside(dataRoot))
     throw new Error(`refusing to write into ${out}: it is inside the data repo`);
   return target;
 }

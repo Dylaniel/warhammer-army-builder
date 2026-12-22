@@ -71,6 +71,19 @@ describe('outputFolder', () => {
     expect(() => outputFolder(path.join(data, '11th'), tree, data)).toThrow('data repo');
   });
 
+  it('refuses every checkout of the data repo, also one outside its folder', () => {
+    const publicRepo = repos().tree;
+    const { main, tree } = repos();
+    for (const out of [tree, path.join(tree, 'deep', 'out')]) {
+      expect(() => outputFolder(out, publicRepo, main), out).toThrow('data repo');
+    }
+    expect(() => outputFolder(path.join(main, 'out'), publicRepo, tree)).toThrow('data repo');
+    // A repository of its own is neither.
+    const clone = tempDir();
+    fs.mkdirSync(path.join(clone, '.git'));
+    expect(() => outputFolder(path.join(clone, 'out'), publicRepo, main)).not.toThrow();
+  });
+
   it('follows a link into the public repo', () => {
     const { tree, data } = repos();
     const link = path.join(tempDir(), 'link');
@@ -85,5 +98,31 @@ describe('writeFolder', () => {
     const folder = fs.realpathSync.native(tempDir());
     writeFolder(folder, [{ relative: 'factions/a.json', content: 'x\n' }]);
     expect(fs.readFileSync(path.join(folder, 'factions', 'a.json'), 'utf8')).toBe('x\n');
+  });
+
+  it('writes no new file through a linked folder, and no file at all', () => {
+    const folder = fs.realpathSync.native(tempDir());
+    const elsewhere = tempDir();
+    const link = path.join(folder, 'factions');
+    fs.symlinkSync(elsewhere, link, 'junction');
+    const outputs = ['a.json', 'factions/b.json'].map((relative) => ({ relative, content: 'x' }));
+    expect(() => writeFolder(folder, outputs)).toThrow('it is a link');
+    expect(fs.readdirSync(elsewhere)).toEqual([]);
+    expect(fs.readdirSync(folder)).toEqual(['factions']);
+    fs.unlinkSync(link);
+  });
+
+  it('refuses a link that leads nowhere', () => {
+    const folder = fs.realpathSync.native(tempDir());
+    const gone = path.join(tempDir(), 'gone');
+    fs.mkdirSync(gone);
+    const link = path.join(folder, 'reports');
+    fs.symlinkSync(gone, link, 'junction');
+    fs.rmdirSync(gone);
+    expect(() => writeFolder(folder, [{ relative: 'reports', content: 'x' }])).toThrow(
+      'it is a link'
+    );
+    expect(fs.lstatSync(link).isSymbolicLink()).toBe(true);
+    fs.unlinkSync(link);
   });
 });

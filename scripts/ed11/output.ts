@@ -95,12 +95,19 @@ export function writeOutputs(
   writeSet(files, rename);
 }
 
+/** Whether `target`, or a folder between it and `folder`, is a link, also one leading nowhere. */
+function linked(folder: string, target: string): boolean {
+  for (let at = target; at !== folder && path.dirname(at) !== at; at = path.dirname(at))
+    if (fs.lstatSync(at, { throwIfNoEntry: false })?.isSymbolicLink()) return true;
+  return false;
+}
+
 /** The `--out` form. `folder` has passed `outputFolder`, which decides where it may be. */
 export function writeFolder(folder: string, outputs: Output[]): void {
   const files = outputs.map(({ relative, content }) => {
     const target = under(folder, relative);
-    // A link already in the folder could lead anywhere.
-    if (fs.existsSync(target) && realPath(target) !== target)
+    // A link already in the folder could lead anywhere, also for a file not yet there.
+    if (linked(folder, target))
       throw new Error(`refusing to write ${target}: it is a link`);
     return { target, content };
   });
