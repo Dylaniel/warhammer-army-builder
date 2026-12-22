@@ -7,6 +7,8 @@ import {
   getDetachmentOptions,
   getParentFaction,
   getRosterName,
+  changeSubFaction,
+  formatFactionLabel,
   getSubFactions,
   isSubFactionOf,
   resolveFactionSelection,
@@ -130,5 +132,54 @@ describe('Ynnari', () => {
   it('is not offered (BSData marks its catalogue obsolete)', () => {
     expect(SUPPORTED_FACTIONS).not.toContain('Ynnari');
     expect(fs.existsSync(path.join(FACTIONS_DIR, 'ynnari.json'))).toBe(false);
+  });
+});
+
+describe('the edition argument', () => {
+  const chapters: string[] = Object.values(SUB_FACTIONS).flat();
+  const value = { faction: 'Space Marines', detachment: 'Gladius Task Force' };
+
+  it.each(chapters)('11th finds nothing of 10th for %s', (chapter) => {
+    expect(getSubFactions('Space Marines', '11th')).toEqual([]);
+    expect(isSubFactionOf('Space Marines', chapter, '11th')).toBe(false);
+    expect(getParentFaction(chapter, '11th')).toBeUndefined();
+    expect(resolveFactionSelection(chapter, undefined, '11th')).toEqual({ faction: chapter });
+    expect(getDetachmentOptions('Space Marines', chapter, '11th')).toEqual([]);
+    expect(getRosterName('Space Marines', chapter, '11th')).toBe('Space Marines');
+    expect(unitMatchesArmy('Space Marines', 'Space Marines', chapter, '11th')).toBe(true);
+    expect(unitMatchesArmy(chapter, 'Space Marines', chapter, '11th')).toBe(false);
+    expect(formatFactionLabel({ faction: 'Space Marines', subFaction: chapter }, '11th')).toBe(
+      'Space Marines'
+    );
+  });
+
+  it('11th offers no detachment for any faction, so changing sub-faction clears it', () => {
+    Object.keys(FACTION_DETACHMENTS).forEach((faction) => {
+      expect(getDetachmentOptions(faction, undefined, '11th'), faction).toEqual([]);
+    });
+    expect(changeSubFaction(value, '', '11th').detachment).toBe('');
+  });
+
+  it.each(chapters)('leaving it out is the same as 10th for %s', (chapter) => {
+    const army = { faction: 'Space Marines', subFaction: chapter };
+    expect(getSubFactions('Space Marines')).toBe(getSubFactions('Space Marines', '10th'));
+    expect(isSubFactionOf('Space Marines', chapter)).toBe(
+      isSubFactionOf('Space Marines', chapter, '10th')
+    );
+    expect(getParentFaction(chapter)).toBe(getParentFaction(chapter, '10th'));
+    expect(resolveFactionSelection(chapter)).toEqual(
+      resolveFactionSelection(chapter, undefined, '10th')
+    );
+    expect(getDetachmentOptions('Space Marines', chapter)).toEqual(
+      getDetachmentOptions('Space Marines', chapter, '10th')
+    );
+    expect(getRosterName('Space Marines', chapter)).toBe(
+      getRosterName('Space Marines', chapter, '10th')
+    );
+    expect(unitMatchesArmy(chapter, 'Space Marines', chapter)).toBe(
+      unitMatchesArmy(chapter, 'Space Marines', chapter, '10th')
+    );
+    expect(changeSubFaction(value, chapter)).toEqual(changeSubFaction(value, chapter, '10th'));
+    expect(formatFactionLabel(army)).toBe(formatFactionLabel(army, '10th'));
   });
 });

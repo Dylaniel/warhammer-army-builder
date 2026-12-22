@@ -13,11 +13,11 @@ Business logic lives here, not in components. Components render and call these f
 | File | Owns |
 |---|---|
 | `armyDefinitions.ts` | The unit categories (`CATEGORIES`, checked against `Army` and `StoredArmy`), `getArmyUnits` and `isValidPoints`. Imports types only, so any module may import it |
-| `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS`, `createArmyUnit`, `describeUnitComposition` (the roster line). Must not import `modelTypes.ts`, which imports it |
+| `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS` (re-exported from `data/factions.ts`), `createArmyUnit`, `describeUnitComposition` (the roster line). Must not import `modelTypes.ts`, which imports it |
 | `unitNormalize.ts` | `normalizeStoredUnit`: repairs one unit built from storage or a file; leaves a `missingDatasheet` stub alone |
 | `rosterLoader.ts` | `loadRoster`: a faction's or chapter's units plus the generic ones, cached; `isKnownRoster` |
-| `chapterRoster.ts` | `composeChapterRoster`: base faction units plus a chapter's overlay |
-| `subFactions.ts` | Faction and chapter rules: `getRosterName`, `unitMatchesArmy`, `resolveFactionSelection`, `getDetachmentOptions` |
+| `chapterRoster.ts` | `composeChapterRoster`: base faction units plus a chapter's overlay; `getChapterOverlay` |
+| `subFactions.ts` | Faction and chapter rules: `getRosterName`, `unitMatchesArmy`, `resolveFactionSelection`, `getDetachmentOptions`. Tables come from `../editions/` (10th unless an edition is passed) |
 | `uniqueDatasheets.ts` | `dedupeIdenticalDatasheets`: the picker lists identical datasheets once |
 | `armyCategories.ts` | Category name to unit roles and army arrays |
 | `armyLimits.ts` | The 4,000-point ceiling and the 10-army limit |
@@ -67,7 +67,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 
 ## Data flow
 
-- **Catalogue:** `factions-v3/<slug>.json` -> `loadRoster(roster)` -> `useFactionUnits(faction, subFaction)`. `loadRoster` returns a new array each call but shares the unit objects, so never mutate them. It rejects when a faction file fails to load, and a retry then works; the hook turns that into generic units only.
+- **Catalogue:** `factions-v3/<slug>.json` -> `loadRoster(roster)` -> `useFactionUnits(faction, subFaction)`. The faction file importer and generic units are the 10th ones in `../editions/tenth.ts`. `loadRoster` returns a new array each call but shares the unit objects, so never mutate them. It rejects when a faction file fails to load, and a retry then works; the hook turns that into generic units only.
 - **Adding a unit:** `createArmyUnit` starts at the minimum size, prices it, and gives it a fresh `id`. It records `datasheetId` (the catalogue id) and `roster` (the faction or chapter name), which storage saves as the unit's reference.
 - **In memory:** `OpenForgeApp` holds `Army[]` with full `Unit` copies and passes `setArmies` down.
 - **Saved, exported and imported** armies are references: the player's choices only, never prices or datasheet text. A unit's `roster` is stored only when it is not the army's own. Loading rebuilds each unit from the current datasheet, found by id, else by an exact name that matches one unit. A unit with no datasheet becomes a 0-point stub that saves back the same choices.

@@ -121,3 +121,18 @@ describe('chapter data', () => {
       });
   });
 });
+
+describe('getChapterOverlay by edition', () => {
+  const chapters: string[] = Object.values(SUB_FACTIONS).flat();
+
+  it.each(chapters)('%s: none in 11th, and no argument means 10th', (chapter) => {
+    expect(getChapterOverlay(chapter, '11th')).toBeUndefined();
+    expect(getChapterOverlay(chapter)).toBeDefined();
+    expect(getChapterOverlay(chapter)).toBe(getChapterOverlay(chapter, '10th'));
+  });
+
+  it.each(['__proto__', 'constructor', 'toString'])('%s is not an overlay', (name) => {
+    expect(getChapterOverlay(name)).toBeUndefined();
+    expect(getChapterOverlay(name, '11th')).toBeUndefined();
+  });
+});

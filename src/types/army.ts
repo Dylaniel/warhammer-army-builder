@@ -7,6 +7,9 @@ export interface DetachmentBonus {
   phase: GamePhase[];
 }
 
+/** The Warhammer 40,000 edition an army is built for. */
+export type ArmyEdition = '10th' | '11th';
+
 export interface Army {
   id: string; // stable, unique within the list; set on create, import and load (see `armyId.ts`)
   armyName: string;
