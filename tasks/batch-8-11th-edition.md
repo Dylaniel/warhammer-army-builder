@@ -27,7 +27,7 @@
 
 - **11.00–11.03** (edition support): done 2026-12-21, in `TASKS_ARCHIVE.md`.
 - **11.10–11.12** (Reference tab and Battle Mode): in progress, in `tasks.md`.
-- **11.20–11.22** (datasheet fields, paid wargear): in progress, in `tasks.md`.
+- **11.20–11.22** (datasheet fields, paid wargear): done, in `TASKS_ARCHIVE.md`.
 - [ ] **11.30 Army-context scaling duplicate-unit pricing & ceiling checks** *(from `10.10` & `10.20`; High tier — points maths & hydration; review + QA)*
   - Add pure `src/utils/armyPricing.ts` (`repriceArmyUnits`, `getNextCopyBracket`, `getArmyPickerPrice`) supporting all 3 MFM copy-bracket patterns (`1st/2nd+`, `1st-2nd/3rd+`, `1st-3rd/4th+`) in roster order plus paid wargear and enhancement costs; wire into `EditionDefinition.calculateArmyPoints`, `ArmyDetailTab` add/duplicate/delete/edit before `keepWithinCeiling`, `hydrateArmyWithRosters` before `importArmy` ceiling checks, `AvailableUnitRow` ("next copy" price), and `ArmyUnitRow` (`Copy #N` badge).
   - Acceptance criteria: adding/duplicating/deleting copies reprices remaining copies live and checks true army delta against 4,000 pts; 10th armies keep existing prices bit-for-bit; tests in `armyPricing.test.ts`, `armyImport.test.ts`, and `storedArmies.test.ts`. Design: `tasks/designs/10.10-11th-army-construction.md`, `10.20-11th-datasheets-wargear.md`.

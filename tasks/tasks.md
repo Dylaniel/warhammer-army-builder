@@ -95,7 +95,7 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 8 — 11th edition (11.51, 11.10 and 11.20 in progress)
+## Batch 8 — 11th edition (11.51 and 11.10 in progress)
 
 11.00 (edition support) and 11.53 are done. **In progress: 11.51** (11th data parser), one step at a time: 11.54 and 11.55 are done; 11.56 is next, starting with its fix-first list. **11.11** runs beside it (branch `task-11.11-edition-reference`), then 11.12. The 11th-edition toggle stays disabled until 11.60, and 11.51 changes nothing under `src/`. The whole batch is approved (2026-12-22).
 
@@ -129,9 +129,6 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
   - Of 284 Legends units, 1 is in three sources, 46 in two, 206 in one and 31 in none, so the two-of-three rule can't cover most. Ask the owner; the recommendation is to use the single source and mark the unit as not cross-checked.
 - [ ] **11.59 Final audit**
   - Go through the 68 `weapon-missing` items (29 units): at least two are one weapon under two names (Defiler, Acolyte Hybrids), so the item 40kdc's swaps use has no stats. Needs hand-confirmed weapon names, like `wargearNames`, before 11.60.
-- [/] **11.20 11th datasheet schema extensions, `InSv`/weapons UI & paid wargear pricing** *(from `10.20`; High tier — points maths & wargear engine)*
-  - Adds additive 11th datasheet fields (`InSv`, bracketed weapon abilities, `CopyPointBracket`, paid wargear, `LEADER`/`SUPPORT` metadata) and wires MFM `- per <Item> <N> pts` wargear costs into the `8.00` engine.
-  - Subtasks: `11.21`–`11.22`. Design: `tasks/designs/10.20-11th-datasheets-wargear.md`.
 - [/] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
   - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
   - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.
