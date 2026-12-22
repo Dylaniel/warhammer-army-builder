@@ -11,12 +11,16 @@ export interface ReferenceEntry {
   citation?: string;
 }
 
+/** Whose turn a stratagem is used in, from its holder's side. */
+export type StratagemTurn = 'yours' | 'enemy' | 'either';
+
 export interface StratagemEntry extends ReferenceEntry {
   cpCost: number;
   /** When it can be used, as shown to the player. */
   timing: string;
   /** The phases it can be used in, for filtering by phase. */
   phases: GamePhase[] | 'Any';
+  turn: StratagemTurn;
 }
 
 export type AbilityGroup = 'Weapon' | 'Unit/Model';

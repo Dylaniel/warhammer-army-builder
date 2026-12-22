@@ -329,10 +329,17 @@ const stratagem = (
   section: string,
   cpCost: number,
   phases: StratagemEntry['phases'],
+  turn: StratagemEntry['turn'],
   timing: string,
   body: string,
   bullets?: string[]
-): StratagemEntry => ({ ...entry(id, heading, section, body, bullets), cpCost, phases, timing });
+): StratagemEntry => ({
+  ...entry(id, heading, section, body, bullets),
+  cpCost,
+  phases,
+  turn,
+  timing,
+});
 
 const stratagems: StratagemEntry[] = [
   stratagem(
@@ -341,6 +348,7 @@ const stratagems: StratagemEntry[] = [
     '15.02, 01.05.02',
     1,
     'Any',
+    'either',
     'Any phase, right after your roll',
     'Re-roll an Advance, Charge, Damage, Hazard, Hit, Save, Wound or number-of-attacks roll for your unit or model. Of dice rolled together, pick one (a charge re-rolls both). Not a die already re-rolled, or one that may not be re-rolled.'
   ),
@@ -350,6 +358,7 @@ const stratagems: StratagemEntry[] = [
     '15.03',
     1,
     ['Fight'],
+    'either',
     'Fight phase, when your CHARACTER unit is picked to fight',
     'One CHARACTER model in that unit gets [PRECISION] on its melee weapons until the phase ends.'
   ),
@@ -359,6 +368,7 @@ const stratagems: StratagemEntry[] = [
     '15.04',
     1,
     ['Command'],
+    'yours',
     'Your Battle-shock step, before the roll',
     'The roll passes automatically. Once per battle. Not usable on a unit already battle-shocked.'
   ),
@@ -368,6 +378,7 @@ const stratagems: StratagemEntry[] = [
     '15.05',
     1,
     ['Charge'],
+    'yours',
     'Your Charge phase, after your MONSTER/VEHICLE unit makes a charge move',
     'Pick an enemy unit engaged with it, then a model in your charging unit that is engaged with that enemy. Roll as many D6 as that model’s T: each 1 is a mortal wound on your unit, each 5+ one on the enemy (max 6 per unit).'
   ),
@@ -377,6 +388,7 @@ const stratagems: StratagemEntry[] = [
     '15.06, 10.02',
     1,
     ['Shooting'],
+    'yours',
     'Your Shooting phase',
     'Your unengaged EXPLOSIVES or GRENADES unit, still able to shoot and with no Advance, picks a model with that keyword, then an unengaged enemy within 8" and visible to that model. Roll 6D6: each 4+ is 1 mortal wound.'
   ),
@@ -386,6 +398,7 @@ const stratagems: StratagemEntry[] = [
     '15.07',
     1,
     ['Movement'],
+    'enemy',
     'End of the enemy Movement phase',
     'One of your reserve units (not AIRCRAFT) makes an ingress move under the usual arrival rules. Not in the first battle round.'
   ),
@@ -395,6 +408,7 @@ const stratagems: StratagemEntry[] = [
     '15.08, 15.09, 04.02, 24.37, 01.05.01',
     1,
     ['Movement'],
+    'enemy',
     'End of the enemy Movement phase',
     'Your unengaged, non-TITANIC unit uses snap shooting:',
     [
@@ -409,6 +423,7 @@ const stratagems: StratagemEntry[] = [
     '15.10',
     1,
     ['Shooting'],
+    'enemy',
     'Start of the enemy Shooting phase',
     'One of your SMOKE units has cover until the phase ends, as does any target an attacker cannot fully see because of that unit’s models.'
   ),
@@ -418,6 +433,7 @@ const stratagems: StratagemEntry[] = [
     '15.11, 11.02',
     1,
     ['Charge'],
+    'enemy',
     'End of the enemy Charge phase',
     'Your unengaged unit within 12" of an enemy resolves a charge, under the normal charge rules. A VEHICLE must be CHARACTER or WALKER. Pick one mode before rolling:',
     [
@@ -431,6 +447,7 @@ const stratagems: StratagemEntry[] = [
     '15.12',
     2,
     ['Fight'],
+    'enemy',
     'Enemy Fight step, just after an enemy unit attacks',
     'One of your units able to fight gains Fights First until the phase ends and must be the next one you pick to fight.'
   ),

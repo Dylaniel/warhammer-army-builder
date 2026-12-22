@@ -5,9 +5,9 @@ export default function ReferenceExtras({ entry }: { entry: ReferenceEntry }) {
   return (
     <>
       {entry.bullets !== undefined && (
-        <ul>
+        <ul className="mt-1 list-disc space-y-1 pl-5">
           {entry.bullets.map((bullet) => (
-            <li key={bullet}>- {bullet}</li>
+            <li key={bullet}>{bullet}</li>
           ))}
         </ul>
       )}
