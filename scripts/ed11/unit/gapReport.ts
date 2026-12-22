@@ -199,8 +199,17 @@ function isOwnName({ kind, path, values, result, unitName }: ReportItem): boolea
   return others.every((v) => v === 'absent') && looseKey(keyword[1]) === looseKey(unitName);
 }
 
-function ownNames(items: ReportItem[]): string[] {
+/** `others` are the section's items listed one by one, each under its unit's heading. */
+function ownNames(items: ReportItem[], others: ReportItem[]): string[] {
   if (!items.length) return [];
+  const unitKey = (i: ReportItem): string => JSON.stringify([i.faction, i.unit]);
+  const headed = new Set(others.map(unitKey));
+  const quoted = items
+    .filter((i) => i.updatePage?.named && !headed.has(unitKey(i)))
+    .flatMap((i) => [
+      '',
+      ...i.updatePage!.lines.map((l) => `> Official update page, ${i.unitName}: ${l}`),
+    ]);
   const units = sorted(new Set(items.map((i) => i.faction))).map((faction) => {
     const names = items.filter((i) => i.faction === faction).map((i) => i.unitName);
     return `- ${faction}: ${names.join(', ')}`;
@@ -213,6 +222,7 @@ function ownNames(items: ReportItem[]): string[] {
     'unit do not. It is left out of the unit files. (`keywords[<unit name>]`)',
     '',
     ...units,
+    ...quoted,
   ];
 }
 
@@ -246,9 +256,10 @@ export function gapMarkdown({ items, files }: Factions): string {
   for (const [category, title] of CATEGORIES) {
     out.push('', `## Every item: ${title.toLowerCase()}`);
     const mine = items.filter((i) => i.category === category);
-    out.push(...ownNames(mine.filter(isOwnName)));
+    const single = mine.filter((i) => !isOwnName(i));
+    out.push(...ownNames(mine.filter(isOwnName), single));
     let heading = '';
-    for (const item of mine.filter((i) => !isOwnName(i))) {
+    for (const item of single) {
       const unit = item.unit ? `${item.faction}: ${item.unitName}` : 'Not about one unit';
       if (unit !== heading) {
         heading = unit;

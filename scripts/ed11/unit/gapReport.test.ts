@@ -185,3 +185,34 @@ describe('a weapon-swap item in the readable report', () => {
     );
   });
 });
+
+describe("the grouped own-name entry's update page lines", () => {
+  const own = (unitName: string, named: boolean): ReportItem => ({
+    ...keyword(unitName, unitName.toLowerCase(), {
+      kdc: 'present',
+      gdc: 'absent',
+      wahapedia: 'absent',
+    }),
+    updatePage: { named, lines: named ? [`${unitName} / Change.`] : [] },
+  });
+  const other = item({
+    category: 'disagreement',
+    unit: 'Lamp Bearer',
+    unitName: 'Lamp Bearer',
+    updatePage: { named: true, lines: ['Lamp Bearer / Change.'] },
+  });
+  const text = gapMarkdown({
+    files: [],
+    items: [own('Keeper Watch', true), own('Lamp Bearer', true), own('Old Warden', false), other],
+  });
+
+  it('quotes a named unit that has no heading of its own', () => {
+    expect(text).toContain('> Official update page, Keeper Watch: Keeper Watch / Change.');
+    expect(text).not.toContain('Official update page, Old Warden');
+  });
+
+  it('leaves a unit with another item to its own heading', () => {
+    expect(text).not.toContain('Official update page, Lamp Bearer');
+    expect(text.split('Lamp Bearer / Change.')).toHaveLength(2);
+  });
+});
