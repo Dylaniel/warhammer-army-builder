@@ -21,6 +21,10 @@ Modules have no side effects on import. Readers take strings and objects, so tes
 | `types.ts`, `text.ts`, `json.ts` | Shared types, name normalisation and ordering, JSON narrowing. |
 | `pageFixture.ts` | Builds invented official pages for the tests. |
 
+## Not read yet
+
+Of each detachment card only the id and name are kept. Detachment points, enhancements and their prices are not read until task 11.57.
+
 ## What is surprising in the sources
 
 - **The page sends its data twice.** The second copy is a byte stream inside the first, in chunks cut mid-row; join the chunks before splitting rows. Both copies must give the same units.
