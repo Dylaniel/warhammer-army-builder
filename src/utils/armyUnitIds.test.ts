@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import type { Army, Unit } from '../types/army';
 import { CATEGORIES, ensureUniqueUnitIds } from './armyUnitIds';
+import { generateArmyUnitId } from './unitUtils';
 
 const unit = (id: string, extra: Partial<Unit> = {}): Unit => ({
   id,
@@ -68,13 +69,20 @@ describe('ensureUniqueUnitIds', () => {
     expect(fixed.battleline[2].id).toBe('ok');
   });
 
-  it('builds a blank unit id from its datasheet id, or a plain word without one', () => {
-    const fixed = ensureUniqueUnitIds(
-      armyOf([unit('', { datasheetId: 'boyz' }), unit(''), unit('')])
-    );
-    expect(fixed.battleline[0].id).toMatch(/^boyz-/);
-    expect(fixed.battleline[1].id).toMatch(/^unit-/);
-    expect(new Set(allIds(fixed)).size).toBe(3);
+  it('gives a blank unit id a short id that says nothing about its datasheet', () => {
+    const fixed = ensureUniqueUnitIds(armyOf([unit('', { datasheetId: 'boyz' }), unit('')]));
+    expect(fixed.battleline[0].id).toMatch(/^[a-z0-9]{8}$/);
+    expect(fixed.battleline[1].id).toMatch(/^[a-z0-9]{8}$/);
+    expect(fixed.battleline[0].datasheetId).toBe('boyz');
+    expect(new Set(allIds(fixed)).size).toBe(2);
+  });
+
+  it('keeps long ids from before version 5 exactly, and __proto__ is just an id', () => {
+    const army = armyOf([unit('intercessor-squad-1766350000000-12'), unit('__proto__')]);
+    expect(ensureUniqueUnitIds(army)).toBe(army);
+    const doubled = ensureUniqueUnitIds(armyOf([unit('__proto__'), unit('__proto__')]));
+    expect(doubled.battleline[0].id).toBe('__proto__');
+    expect(doubled.battleline[1].id).toMatch(/^[a-z0-9]{8}$/);
   });
 
   it('keeps every id valid and unique across many blanks', () => {
@@ -87,5 +95,30 @@ describe('ensureUniqueUnitIds', () => {
   it('does not change other fields of a repaired unit', () => {
     const fixed = ensureUniqueUnitIds(armyOf([unit('', { quantity: 3, isWarlord: true })]));
     expect(fixed.battleline[0]).toMatchObject({ quantity: 3, isWarlord: true, totalPoints: 60 });
+  });
+});
+
+describe('a fresh unit id never takes one an army already holds', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** A `Math.random` result that makes `generateArmyUnitId` produce exactly `id`. */
+  const drawing = (id: string): number => (parseInt(id, 36) + 0.5) / 36 ** 8;
+
+  it('not even the id of a later unit, which keeps it', () => {
+    vi.spyOn(Math, 'random')
+      .mockReturnValueOnce(drawing('held0001'))
+      .mockReturnValue(drawing('free0001'));
+    const fixed = ensureUniqueUnitIds(armyOf([unit(''), unit('held0001')]));
+    expect(allIds(fixed)).toEqual(['free0001', 'held0001']);
+  });
+
+  it('nor, later, the id of a unit that was loaded', () => {
+    ensureUniqueUnitIds(armyOf([unit('held0002')]));
+    vi.spyOn(Math, 'random')
+      .mockReturnValueOnce(drawing('held0002'))
+      .mockReturnValue(drawing('free0002'));
+    expect(generateArmyUnitId()).toBe('free0002');
   });
 });

@@ -1,4 +1,4 @@
-import { beforeAll, describe, it, expect } from 'vitest';
+import { afterEach, beforeAll, describe, it, expect, vi } from 'vitest';
 import type { ModelGroup, Unit } from '../types/army';
 import {
   applyModelGroupDelta,
@@ -6,6 +6,7 @@ import {
   calculateUnitPoints,
   createArmyUnit,
   describeUnitComposition,
+  generateArmyUnitId,
   getModelGroupBounds,
   getDisplayStats,
   getSafeUnitPoints,
@@ -431,8 +432,7 @@ describe('createArmyUnit', () => {
     const catalogue = catalogueUnit();
     const armyUnit = createArmyUnit(catalogue);
     expect(armyUnit.datasheetId).toBe('catalogue-squad');
-    expect(armyUnit.id).not.toBe('catalogue-squad');
-    expect(armyUnit.id.startsWith('catalogue-squad-')).toBe(true);
+    expect(armyUnit.id).toMatch(/^[a-z0-9]{8}$/);
     expect(createArmyUnit(catalogue).id).not.toBe(armyUnit.id);
   });
 
@@ -829,5 +829,33 @@ describe('a unit with no modelGroups (task 15.02)', () => {
     });
     expect(describeUnitComposition(stub)).toBe('1x Test Unit Models');
     expect(calculateUnitPoints(stub)).toBe(0);
+  });
+});
+
+describe('generateArmyUnitId (task 15.10)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('makes 1,000 distinct 8-character ids in a tight loop, within one millisecond or not', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_766_350_000_000);
+    const ids = Array.from({ length: 1000 }, () => generateArmyUnitId());
+    expect(new Set(ids).size).toBe(1000);
+    expect(ids.every((id) => /^[a-z0-9]{8}$/.test(id))).toBe(true);
+  });
+
+  it('draws again when the same id comes up twice', () => {
+    vi.spyOn(Math, 'random')
+      .mockReturnValueOnce(0)
+      .mockReturnValueOnce(0)
+      .mockReturnValue(1 - Number.EPSILON);
+    expect(generateArmyUnitId()).toBe('00000000');
+    expect(generateArmyUnitId()).toBe('zzzzzzzz');
+  });
+
+  it('needs no secure context: it works with no crypto at all', () => {
+    vi.stubGlobal('crypto', undefined);
+    expect(generateArmyUnitId()).toMatch(/^[a-z0-9]{8}$/);
   });
 });

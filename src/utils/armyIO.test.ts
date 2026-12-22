@@ -230,7 +230,7 @@ describe('parseAndValidateArmyJson: a file with no format (task 15.01)', () => {
 
 describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', () => {
   it('refuses a schemaVersion above the known one as made by a newer version', () => {
-    for (const schemaVersion of [5, 99, 2.5e9]) {
+    for (const schemaVersion of [6, 99, 2.5e9]) {
       expectRejected(
         parse(referenceFile({ schemaVersion })),
         'made by a newer version of OpenForge'
@@ -254,8 +254,8 @@ describe('parseAndValidateArmyJson: the file format and version (task 6.19e)', (
     expectRejected(parseAndValidateArmyJson(infinite), '"schemaVersion" must be');
   });
 
-  it('reads schemaVersion 1, 2, 3 and 4', () => {
-    for (const schemaVersion of [1, 2, 3, 4]) {
+  it('reads schemaVersion 1 to 5', () => {
+    for (const schemaVersion of [1, 2, 3, 4, 5]) {
       expect(parse(referenceFile({ schemaVersion })).ok).toBe(true);
     }
   });
@@ -552,7 +552,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = fullArmy();
     const text = serializeArmy(army);
     expect(text).toBe(
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 4, ...toStoredArmy(army) }, null, 2)
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 5, ...toStoredArmy(army) }, null, 2)
     );
     expect(Object.keys(JSON.parse(text)).slice(0, 2)).toEqual(['format', 'schemaVersion']);
     expect(text).toContain('\n  "format"');
@@ -573,7 +573,6 @@ describe('serializeArmy (task 6.19e)', () => {
         'isWarlord',
         'name',
         'quantity',
-        'roster',
         'selectedOptions',
       ].sort()
     );
@@ -587,7 +586,7 @@ describe('serializeArmy (task 6.19e)', () => {
     const army = { ...makeArmy(), format: 'hacked', schemaVersion: 99, extra: 'x' } as Army;
     const parsed = JSON.parse(serializeArmy(army));
     expect(parsed.format).toBe('openforge-army');
-    expect(parsed.schemaVersion).toBe(4);
+    expect(parsed.schemaVersion).toBe(5);
     expect('extra' in parsed).toBe(false);
   });
 
@@ -611,7 +610,6 @@ describe('serializeArmy (task 6.19e)', () => {
     expect(parsed.battleline[0]).toEqual({
       instanceId: 'i-1',
       datasheetId: 'gone',
-      roster: 'Orks',
       name: 'Gone',
       composition: { a: 3 },
       selectedOptions: ['o'],
@@ -658,9 +656,9 @@ describe('wargear in export and import files (task 6.9b)', () => {
       ],
     });
 
-  it('writes schemaVersion 4 and a unit’s wargear, and leaves the field out of a unit without', () => {
+  it('writes schemaVersion 5 and a unit’s wargear, and leaves the field out of a unit without', () => {
     const parsed = JSON.parse(serializeArmy(withWargear()));
-    expect(parsed.schemaVersion).toBe(4);
+    expect(parsed.schemaVersion).toBe(5);
     expect(parsed.battleline[0].wargear).toEqual({
       boss: { 'weapon-fist': 1 },
       grunt: { 'weapon-axe': 2 },
@@ -689,7 +687,7 @@ describe('wargear in export and import files (task 6.9b)', () => {
   it('keeps export, import and export identical', () => {
     const first = serializeArmy(withWargear());
     const army = expectOk(parseAndValidateArmyJson(first));
-    const second = JSON.stringify({ format: 'openforge-army', schemaVersion: 4, ...army }, null, 2);
+    const second = JSON.stringify({ format: 'openforge-army', schemaVersion: 5, ...army }, null, 2);
     expect(JSON.parse(second).battleline).toEqual(JSON.parse(first).battleline);
   });
 
@@ -712,9 +710,9 @@ describe('wargear in export and import files (task 6.9b)', () => {
     expect(expectOk(hostile).battleline[0].wargear).toEqual({ constructor: { ok: 1 } });
   });
 
-  it('refuses version 5 as made by a newer version, so no choice is dropped silently', () => {
+  it('refuses version 6 as made by a newer version, so no choice is dropped silently', () => {
     expectRejected(
-      parse(referenceFile({ schemaVersion: 5 })),
+      parse(referenceFile({ schemaVersion: 6 })),
       'made by a newer version of OpenForge'
     );
   });
@@ -753,7 +751,7 @@ describe('army source in export and import (task 9.01)', () => {
     const first = serializeArmy(makeArmy({ source: 'Regional GT' }));
     const parsed = expectOk(parseAndValidateArmyJson(first));
     const reExported = JSON.stringify(
-      { format: 'openforge-army', schemaVersion: 4, ...parsed },
+      { format: 'openforge-army', schemaVersion: 5, ...parsed },
       null,
       2
     );
@@ -781,10 +779,10 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
     ...extra,
   });
 
-  it('serializeAllArmies writes openforge-armies header, schemaVersion 4, known fields, source and empty list', () => {
+  it('serializeAllArmies writes openforge-armies header, schemaVersion 5, known fields, source and empty list', () => {
     expect(JSON.parse(serializeAllArmies([]))).toEqual({
       format: ARMIES_FILE_FORMAT,
-      schemaVersion: 4,
+      schemaVersion: 5,
       armies: [],
     });
 
@@ -811,7 +809,7 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
     const text = serializeAllArmies([dirty, second]);
     const parsed = JSON.parse(text);
     expect(parsed.format).toBe('openforge-armies');
-    expect(parsed.schemaVersion).toBe(4);
+    expect(parsed.schemaVersion).toBe(5);
     expect(parsed.armies).toHaveLength(2);
     expect(parsed.armies[0].source).toBe('GT Heat 1');
     expect(parsed.armies[0].battleline[0].wargear).toEqual({ boss: { 'weapon-fist': 1 } });
@@ -882,7 +880,7 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
 
   it('refuses newer or invalid schemaVersion and gives clear cross-format errors', () => {
     const newer = parseAndValidateArmiesJson(
-      JSON.stringify(armiesEnvelope(undefined, { schemaVersion: 5 }))
+      JSON.stringify(armiesEnvelope(undefined, { schemaVersion: 6 }))
     );
     expect(newer.ok).toBe(false);
     if (!newer.ok) expect(newer.error).toContain('made by a newer version of OpenForge');
@@ -964,5 +962,66 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
       expect(result.warning).toContain('extraArmy');
       expect(Object.getPrototypeOf(result.armies[0])).toBe(Object.prototype);
     }
+  });
+});
+
+describe('the trimmed file format (schema version 5, task 15.10)', () => {
+  const mixedArmy = (): Army =>
+    makeArmy({
+      faction: 'Space Marines',
+      subFaction: 'Blood Angels',
+      battleline: [
+        squad('aaaaaaaa', { datasheetId: 'squad-1', roster: 'Blood Angels', selectedOptions: [] }),
+        squad('bbbbbbbb', { datasheetId: 'squad-1', roster: 'Orks', selectedOptions: ['opt'] }),
+      ],
+    });
+
+  it('writes only the roster that differs from the army’s and only selected options', () => {
+    const [own, other] = JSON.parse(serializeArmy(mixedArmy())).battleline;
+    expect('roster' in own).toBe(false);
+    expect('selectedOptions' in own).toBe(false);
+    expect(other).toMatchObject({ roster: 'Orks', selectedOptions: ['opt'] });
+    const [all] = JSON.parse(serializeAllArmies([mixedArmy()])).armies;
+    expect(all.battleline).toEqual([own, other]);
+  });
+
+  it('exports, reads and exports again the same text apart from the army id', () => {
+    const first = serializeArmy(mixedArmy());
+    const read = expectOk(parseAndValidateArmyJson(first));
+    const second = JSON.stringify(
+      { format: ARMY_FILE_FORMAT, schemaVersion: 5, ...read, id: 'id-in-the-file' },
+      null,
+      2
+    );
+    expect(JSON.parse(second)).toEqual(JSON.parse(first));
+    expect(warningOf(parseAndValidateArmyJson(first))).toBeUndefined();
+  });
+
+  it('reads a version 4 file’s explicit roster and empty options without a warning', () => {
+    const result = parse(
+      referenceFile({ schemaVersion: 4, battleline: [referenceUnit({ selectedOptions: [] })] })
+    );
+    expect(expectOk(result).battleline[0]).toEqual(referenceUnit());
+    expect(warningOf(result)).toBeUndefined();
+  });
+
+  it('drops a unit whose roster is present but not a string, with a warning', () => {
+    for (const roster of [null, 7, true, ['Orks'], { name: 'Orks' }]) {
+      const result = parse(referenceFile({ battleline: [referenceUnit({ roster })] }));
+      expect(expectOk(result).battleline, JSON.stringify(roster)).toEqual([]);
+      expect(warningOf(result), JSON.stringify(roster)).toContain('malformed unit');
+    }
+  });
+
+  it('keeps __proto__ as a roster or an id as plain text', () => {
+    const result = parse(
+      referenceFile({
+        battleline: [referenceUnit({ roster: '__proto__', instanceId: '__proto__' })],
+      })
+    );
+    const [unit] = expectOk(result).battleline;
+    expect(unit.roster).toBe('__proto__');
+    expect(unit.instanceId).toBe('__proto__');
+    expect(Object.getPrototypeOf(unit)).toBe(Object.prototype);
   });
 });

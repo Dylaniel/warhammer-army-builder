@@ -38,10 +38,10 @@ const isUsableId = (value: unknown): value is string =>
   typeof value === 'string' && value.trim() !== '';
 
 /**
- * A unit's `quantity` (the legacy single counter) is a whole number of at least 1 (task 6.19e,
- * from the 6.19c review). Anything else (0, negative, fractional, non-finite, not a number) is
- * not a count of anything and is dropped, so the unit defaults to 1. The safe-integer bound keeps
- * an absurd `1e300` out as well.
+ * A unit's `quantity` (the count of a unit with no `modelGroups`) is a whole number of at least
+ * 1 (task 6.19e, from the 6.19c review). Anything else (0, negative, fractional, non-finite, not a
+ * number) is not a count of anything and is dropped, so the unit defaults to 1. The safe-integer
+ * bound keeps an absurd `1e300` out as well.
  */
 export const isValidQuantity = (value: unknown): value is number =>
   typeof value === 'number' && Number.isSafeInteger(value) && value >= 1;
@@ -118,14 +118,16 @@ export const sanitizeArmySource = (
 
 /**
  * A stored unit read from untrusted text, or null if it has no usable shape (it needs a
- * non-blank string `instanceId` and `datasheetId`, and string `roster` and `name`). The caller
- * counts a null as lossy. A blank `datasheetId` is malformed (task 6.19d): `toStoredUnit` turns a
- * blank one into a guess, so a stub keeping it could not give its stored record back byte for byte.
+ * non-blank string `instanceId` and `datasheetId`, a string `name`, and a `roster` that is a
+ * string when present; a missing `roster` means the army's own, task 15.10). The caller counts a
+ * null as lossy. A blank `datasheetId` is malformed (task 6.19d): `toStoredUnit` replaces a
+ * blank one, so a stub keeping it could not give its stored record back byte for byte.
  *
  * Optional fields are checked and canonicalised: `composition` keeps its finite non-negative
- * counts, `selectedOptions` its strings, `wargear` its whole-number counts (`sanitizeWargear`), `quantity` only when a whole number above 1
- * (`isValidQuantity`), `isWarlord` only when true. A bad optional field is dropped and counted as
- * lossy; `quantity: 1` and `isWarlord: false` are the same as absent and change nothing.
+ * counts, `selectedOptions` its strings, `wargear` its whole-number counts (`sanitizeWargear`),
+ * `quantity` only when a whole number above 1 (`isValidQuantity`), `isWarlord` only when true. A
+ * bad optional field is dropped and counted as lossy; `selectedOptions: []`, `quantity: 1` and
+ * `isWarlord: false` are the same as absent and change nothing.
  *
  * Unknown fields (decision, task 6.19c): dropped, and counted as lossy once per unit. Storage
  * rebuilds every unit from the in-memory `Unit` on save (`toStoredUnit`), which has no place
@@ -138,7 +140,7 @@ export const sanitizeStoredUnit = (value: unknown, ctx: ShapeContext): StoredUni
     !isRecord(value) ||
     !isUsableId(value.instanceId) ||
     !isUsableId(value.datasheetId) ||
-    typeof value.roster !== 'string' ||
+    (value.roster !== undefined && typeof value.roster !== 'string') ||
     typeof value.name !== 'string'
   ) {
     return null;
@@ -147,7 +149,7 @@ export const sanitizeStoredUnit = (value: unknown, ctx: ShapeContext): StoredUni
   const unit: StoredUnit = {
     instanceId: value.instanceId,
     datasheetId: value.datasheetId,
-    roster: value.roster,
+    ...(value.roster === undefined ? {} : { roster: value.roster }),
     name: value.name,
   };
 
@@ -189,7 +191,7 @@ export const sanitizeStoredUnit = (value: unknown, ctx: ShapeContext): StoredUni
           `${label}: dropped ${value.selectedOptions.length - options.length} invalid option(s).`
         );
       }
-      unit.selectedOptions = options;
+      if (options.length > 0) unit.selectedOptions = options;
     }
   }
 
@@ -355,9 +357,9 @@ export const readStoredEnvelope = (
 };
 
 /**
- * Parses envelope text into a result. Never throws. Per-version steps for lower versions: version 2
- * to 3 (task 6.9b, optional `wargear`) and version 3 to 4 (task 9.01, optional `source`) are both
- * no-ops, since an earlier version's file simply has neither.
+ * Parses envelope text into a result. Never throws. There are no per-version steps for lower
+ * versions: what 3 and 4 added (`wargear`, `source`) is optional, and what 5 leaves out (`roster`,
+ * empty `selectedOptions`) is still read when an earlier version wrote it.
  */
 export const parseStoredEnvelope = (raw: string, assignIds?: AssignIds): StoredEnvelopeResult => {
   let parsed: unknown;

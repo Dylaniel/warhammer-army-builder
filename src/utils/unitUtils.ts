@@ -529,36 +529,39 @@ export const getSelectedOptions = (unit: Unit, selectedOptionIds: string[]): Uni
   return unit.options.filter((option) => selectedOptionIds.includes(option.id));
 };
 
-/**
- * Monotonic counter mixed into generated ids so multiple ids requested
- * within the same millisecond (e.g. rapid-click "Add"/"Duplicate") never
- * collide, even though `Date.now()` alone has only millisecond resolution.
- */
-let uniqueIdCounter = 0;
+/** Length of a new unit id. */
+const UNIT_ID_LENGTH = 8;
 
-const nextUniqueSuffix = (): string => {
-  uniqueIdCounter = (uniqueIdCounter + 1) % 1_000_000;
-  return `${Date.now()}-${uniqueIdCounter}`;
+/** How many ids of that length there are (36^8, about 2.8e12; below the safe-integer limit). */
+const UNIT_ID_SPACE = 36 ** UNIT_ID_LENGTH;
+
+/** Every unit id made or reserved in this page: none of them is handed out again. */
+const takenUnitIds = new Set<string>();
+
+/**
+ * Marks ids that armies already hold (loaded or imported ones, via `ensureUniqueUnitIds`), so
+ * `generateArmyUnitId` never gives one of them to another unit.
+ */
+export const reserveArmyUnitIds = (ids: readonly string[]): void => {
+  ids.forEach((id: string) => takenUnitIds.add(id));
 };
 
 /**
- * Strip a previously-appended uniqueness suffix (as produced by
- * `nextUniqueSuffix`/`generateArmyUnitId`) from an id, so re-duplicating an
- * already-instantiated army unit doesn't accumulate suffixes and the
- * readable base id (e.g. "captain-in-gravis-armour") is preserved rather
- * than collapsed to its first hyphen segment.
+ * A new id for an army unit: 8 lowercase letters and digits that mean nothing (the unit's
+ * datasheet is its `datasheetId`). Unique among the ids made or reserved in this page, so rapid
+ * clicks can't collide. Uses `Math.random`, which works on plain http, unlike
+ * `crypto.randomUUID`: the id only has to be unique, not secret. Units saved earlier keep the
+ * longer ids they have.
  */
-export const stripUniqueSuffix = (id: string): string => id.replace(/-\d{10,}(-\d+)?$/, '');
-
-/**
- * Generate a globally-unique id for an army-unit instance derived from a
- * catalog unit id. Preserves the full base id (only trimming a prior
- * uniqueness suffix if one is already present) and appends a fresh
- * collision-resistant token, so this stays safe to call many times in a
- * single millisecond (e.g. rapid-click duplication).
- */
-export const generateArmyUnitId = (baseUnitId: string): string => {
-  return `${stripUniqueSuffix(baseUnitId)}-${nextUniqueSuffix()}`;
+export const generateArmyUnitId = (): string => {
+  let id: string;
+  do {
+    id = Math.floor(Math.random() * UNIT_ID_SPACE)
+      .toString(36)
+      .padStart(UNIT_ID_LENGTH, '0');
+  } while (takenUnitIds.has(id));
+  takenUnitIds.add(id);
+  return id;
 };
 
 /**
@@ -583,7 +586,7 @@ export const createArmyUnit = (
 
   return {
     ...unitWithComposition,
-    id: generateArmyUnitId(unit.id), // Generate unique ID
+    id: generateArmyUnitId(),
     datasheetId: unit.id,
     roster: unit.faction,
     selectedOptions: selectedOptionIds,

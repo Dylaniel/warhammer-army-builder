@@ -81,7 +81,7 @@ describe('real-shaped stored data is not lossy on read (task 6.19e quantity rule
 describe('constants', () => {
   it('names the v2 key and version', () => {
     expect(ARMIES_V2_KEY).toBe('armies-v2');
-    expect(ARMIES_SCHEMA_VERSION).toBe(4);
+    expect(ARMIES_SCHEMA_VERSION).toBe(5);
   });
 });
 
@@ -124,6 +124,41 @@ describe('sanitizeStoredUnit', () => {
     ]) {
       expect(run(bad).unit, JSON.stringify(bad)).toBeNull();
     }
+  });
+
+  it('keeps a unit with no roster, which means the army’s own (task 15.10)', () => {
+    const { roster: _r, ...bare } = unit();
+    void _r;
+    const { unit: out, ctx } = run(bare);
+    expect(out).toEqual(bare);
+    expect('roster' in (out as StoredUnit)).toBe(false);
+    expect(ctx.lossy).toBe(0);
+  });
+
+  it('rejects a roster that is present but not a string', () => {
+    for (const roster of [null, 0, false, ['Orks'], { name: 'Orks' }]) {
+      expect(run(unit({ roster })).unit, JSON.stringify(roster)).toBeNull();
+    }
+  });
+
+  it('canonicalises empty selected options silently, and counts a wrong type', () => {
+    const empty = run(unit({ selectedOptions: [] }));
+    expect(empty.unit).toEqual(unit());
+    expect(empty.ctx.lossy).toBe(0);
+    for (const selectedOptions of ['a', null, 3, {}]) {
+      expect(run(unit({ selectedOptions })).ctx.lossy, JSON.stringify(selectedOptions)).toBe(1);
+    }
+    // Nothing usable is left: the loss is counted and the field is left out.
+    const junk = run(unit({ selectedOptions: [1, null] }));
+    expect(junk.unit).toEqual(unit());
+    expect(junk.ctx.lossy).toBe(1);
+  });
+
+  it('keeps __proto__ as a roster or an id as plain text', () => {
+    const { unit: out, ctx } = run(unit({ roster: '__proto__', instanceId: '__proto__' }));
+    expect(out).toMatchObject({ roster: '__proto__', instanceId: '__proto__' });
+    expect(Object.getPrototypeOf(out)).toBe(Object.prototype);
+    expect(ctx.lossy).toBe(0);
   });
 
   it('treats an empty roster as a string, not a malformed unit', () => {
@@ -334,7 +369,7 @@ describe('parseStoredEnvelope', () => {
   });
 
   it('reports a newer version without parsing anything', () => {
-    for (const version of [5, 99, 1_000_000]) {
+    for (const version of [6, 99, 1_000_000]) {
       expect(parseStoredEnvelope(envelope([army()], version))).toEqual({
         status: 'newer',
         schemaVersion: version,
@@ -548,10 +583,10 @@ describe('stored wargear (task 6.9b)', () => {
     expect(v3[0].battleline[0].wargear).toEqual({ g: { a: 1 } });
   });
 
-  it('refuses version 5 as newer, so an older build never drops the choices', () => {
-    expect(parseStoredEnvelope(envelope([army()], 5))).toEqual({
+  it('refuses version 6 as newer, so an older build never drops the choices', () => {
+    expect(parseStoredEnvelope(envelope([army()], 6))).toEqual({
       status: 'newer',
-      schemaVersion: 5,
+      schemaVersion: 6,
     });
   });
 });
@@ -592,7 +627,7 @@ describe('army source (task 9.01)', () => {
     }
   });
 
-  it('reads a v3 envelope losslessly, a v4 envelope with source, and refuses v5 as newer', () => {
+  it('reads a v3 envelope losslessly, a v4 envelope with source, and refuses v6 as newer', () => {
     const v3 = parseStoredEnvelope(envelope([army()], 3));
     expect(v3.status).toBe('ok');
     if (v3.status === 'ok') {
@@ -607,9 +642,9 @@ describe('army source (task 9.01)', () => {
       expect(v4.armies[0].source).toBe('Grand Tournament');
     }
 
-    expect(parseStoredEnvelope(envelope([army()], 5))).toEqual({
+    expect(parseStoredEnvelope(envelope([army()], 6))).toEqual({
       status: 'newer',
-      schemaVersion: 5,
+      schemaVersion: 6,
     });
   });
 

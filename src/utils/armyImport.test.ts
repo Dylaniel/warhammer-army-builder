@@ -231,16 +231,34 @@ describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every
 
   it.each([1, 2, 3, 4])('imports a version %i file', async (version) => {
     const file = JSON.parse(serializeArmy(await chosenArmy())) as StoredArmyFile;
+    // Before version 5 every unit named its roster and its selected options.
+    for (const category of CATEGORIES) {
+      file[category] = file[category].map((unit) => ({
+        ...unit,
+        roster: unit.roster ?? 'Blood Angels',
+        selectedOptions: unit.selectedOptions ?? [],
+      }));
+    }
     // Each version holds only what existed then: wargear from 3, source from 4.
     file.schemaVersion = version;
     if (version < 4) delete file.source;
     if (version < 3) file.battleline.forEach((unit) => delete unit.wargear);
     if (version >= 3) expect(file.battleline.some((unit) => unit.wargear)).toBe(true);
     const result = await importArmy(JSON.stringify(file), load);
-    const { format: _f, schemaVersion: _v, id: _id, ...expected } = file;
-    const { id: _new, ...imported } = toStoredArmy(expectOk(result));
-    void [_f, _v, _id, _new];
-    expect(imported).toEqual(expected);
+    // Nothing is lost: it saves as the version 5 form of the same choices.
+    const imported = expectOk(result);
+    const saved = toStoredArmy(imported);
+    for (const category of CATEGORIES) {
+      const expected = file[category].map((unit) => {
+        const trimmed = { ...unit };
+        delete trimmed.roster;
+        if ((trimmed.selectedOptions ?? []).length === 0) delete trimmed.selectedOptions;
+        return trimmed;
+      });
+      expect(saved[category]).toEqual(expected);
+    }
+    expect(saved.source).toBe(file.source);
+    expect(unitsOf(imported).every((unit: Unit) => unit.roster === 'Blood Angels')).toBe(true);
     expect(warningOf(result)).toBeUndefined();
   });
 
@@ -411,7 +429,7 @@ describe('importArmy: refusals never reach the loader', () => {
     ['empty text', '   ', 'Paste an exported army JSON string'],
     [
       'a newer version',
-      JSON.stringify({ format: 'openforge-army', schemaVersion: 5, armyName: 'x' }),
+      JSON.stringify({ format: 'openforge-army', schemaVersion: 6, armyName: 'x' }),
       'made by a newer version of OpenForge',
     ],
     [
@@ -885,7 +903,9 @@ describe('importArmy: quantity (task 6.19e)', () => {
 
 describe('a stored army from importArmy is what storage reads', () => {
   it('toStoredArmy of the imported army is the file, apart from the id', async () => {
-    const text = referenceFile([refUnit(0, { selectedOptions: ['banner'], isWarlord: true })]);
+    const text = referenceFile([
+      refUnit(0, { roster: undefined, selectedOptions: ['banner'], isWarlord: true }),
+    ]);
     const imported = expectOk(await importArmy(text, fake));
     const stored = toStoredArmy(imported);
     expect({ ...stored, id: '' }).toEqual({
@@ -934,10 +954,10 @@ describe.runIf(HAS_REAL_DATA)('importArmy: wargear choices (task 6.9b)', () => {
     };
   };
 
-  it('exports schemaVersion 4, and export, import, export is identical with the wargear kept', async () => {
+  it('exports schemaVersion 5, and export, import, export is identical with the wargear kept', async () => {
     const army = await armyWithPicks();
     const first = serializeArmy(army);
-    expect(JSON.parse(first).schemaVersion).toBe(4);
+    expect(JSON.parse(first).schemaVersion).toBe(5);
     expect(JSON.parse(first).battleline[0].wargear).toEqual(army.battleline[0].wargear);
     const result = await importArmy(first, load);
     const imported = expectOk(result);
@@ -953,7 +973,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: wargear choices (task 6.9b)', () => {
       ...army,
       battleline: [{ ...army.battleline[0], wargear: undefined }],
     };
-    for (const schemaVersion of [1, 2, 3, 4]) {
+    for (const schemaVersion of [1, 2, 3, 4, 5]) {
       const text = JSON.stringify({ ...JSON.parse(serializeArmy(plain)), schemaVersion });
       const result = await importArmy(text, load);
       expect(expectOk(result).battleline[0].wargear).toBeUndefined();
@@ -964,10 +984,10 @@ describe.runIf(HAS_REAL_DATA)('importArmy: wargear choices (task 6.9b)', () => {
     expect(imported.battleline[0].wargear).toBeDefined();
   });
 
-  it('refuses a version 5 file as made by a newer version', async () => {
+  it('refuses a version 6 file as made by a newer version', async () => {
     const text = JSON.stringify({
       ...JSON.parse(serializeArmy(await armyWithPicks())),
-      schemaVersion: 5,
+      schemaVersion: 6,
     });
     const result = await importArmy(text, load);
     expect(result.ok).toBe(false);
@@ -1329,5 +1349,76 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
       expect(warning).toMatch(/^Army #1: /);
       expect(warning).not.toContain('Army #1 (');
     }
+  });
+});
+
+describe('importArmy: a unit with no roster is from the army’s own (task 15.10)', () => {
+  const bare = (index: number): Record<string, unknown> => refUnit(index, { roster: undefined });
+
+  /** The rosters asked for, and the units' rosters on the imported army. */
+  const rostersOf = async (
+    extra: Record<string, unknown>,
+    units: Record<string, unknown>[] = [bare(0)]
+  ): Promise<{ asked: string[]; army: Army; warning: string | undefined }> => {
+    const asked: string[] = [];
+    const result = await importArmy(referenceFile(units, extra), recordingLoader(SQUADS, asked));
+    return { asked: asked.sort(), army: expectOk(result), warning: warningOf(result) };
+  };
+
+  it('takes the chapter, and keeps a unit of another roster', async () => {
+    const { asked, army, warning } = await rostersOf(
+      { faction: 'Space Marines', subFaction: 'Blood Angels' },
+      [bare(0), refUnit(1)]
+    );
+    expect(asked).toEqual(['Blood Angels', 'Orks']);
+    expect(army.battleline.map((u) => u.roster)).toEqual(['Blood Angels', 'Orks']);
+    expect(warning).toBeUndefined();
+    const [own, other] = JSON.parse(serializeArmy(army)).battleline;
+    expect('roster' in own).toBe(false);
+    expect(other.roster).toBe('Orks');
+  });
+
+  it('takes the faction when the subFaction is invalid and dropped', async () => {
+    const { asked, army, warning } = await rostersOf({
+      faction: 'Space Marines',
+      subFaction: 'Sky Pirates',
+    });
+    expect(asked).toEqual(['Space Marines']);
+    expect(army.subFaction).toBeUndefined();
+    expect(army.battleline[0].roster).toBe('Space Marines');
+    expect(warning).toContain('"subFaction"');
+    expect('roster' in JSON.parse(serializeArmy(army)).battleline[0]).toBe(false);
+  });
+
+  it('takes the chapter when the faction is given as the chapter', async () => {
+    const { asked, army } = await rostersOf({ faction: 'Blood Angels' });
+    expect(asked).toEqual(['Blood Angels']);
+    expect(army).toMatchObject({ faction: 'Space Marines', subFaction: 'Blood Angels' });
+    expect(army.battleline[0].roster).toBe('Blood Angels');
+    expect('roster' in JSON.parse(serializeArmy(army)).battleline[0]).toBe(false);
+  });
+
+  it.runIf(HAS_REAL_DATA)(
+    'exports a chapter army with an allied unit, imports it and exports the same text',
+    async () => {
+      const army = await buildRealArmy('Blood Angels', 'Space Marines', 'Blood Angels');
+      const ally = (await load('Orks')).find((u: Unit) => u.id === 'beast-snagga-boyz') as Unit;
+      const first = serializeArmy({ ...army, alliedUnits: [createArmyUnit(ally)] });
+      const file = JSON.parse(first) as StoredArmyFile;
+      expect(file.characters.map((u) => u.roster)).toEqual([undefined, undefined]);
+      expect(file.alliedUnits[0].roster).toBe('Orks');
+
+      const imported = expectOk(await importArmy(first, load));
+      expect(imported.alliedUnits[0].roster).toBe('Orks');
+      expect(imported.characters[0].roster).toBe('Blood Angels');
+      expect(withoutId(serializeArmy(imported))).toBe(withoutId(first));
+    }
+  );
+
+  it('names an unknown army faction in the placeholder warning', async () => {
+    const { asked, army, warning } = await rostersOf({ faction: '__proto__' });
+    expect(asked).toEqual([]);
+    expect(army.battleline[0]).toMatchObject({ missingDatasheet: true, roster: '__proto__' });
+    expect(warning).toContain('a faction OpenForge doesn\'t know ("__proto__")');
   });
 });
