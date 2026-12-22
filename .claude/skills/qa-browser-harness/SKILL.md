@@ -19,7 +19,7 @@ Helper: `${CLAUDE_SKILL_DIR}/helpers.js`. If that variable isn't filled in, the 
 
 ## Reading and acting
 
-- The pane is often hidden, so screenshots time out. Do the action and read `document.body.innerText` in the same `javascript_tool` call. `read_page` / `get_page_text` can be stale.
+- The pane is often hidden, so screenshots can time out. When they work, wait about 200 ms after a click or a theme change: colours fade, and a shot taken mid-fade looks like a bug. Do the action and read `document.body.innerText` in the same `javascript_tool` call. `read_page` / `get_page_text` can be stale.
 - Leave a render between clicks when testing a disabled boundary: `await new Promise(r => setTimeout(r, 100))`.
 - Reads that depend on async work: `await __qa.waitFor(() => document.body.innerText.includes('...'), 3000)`.
 
@@ -67,6 +67,20 @@ blockedInTime; // must be true, else reload and try again
 ```
 
 Then read and click through `f.contentDocument`. The outer page's real storage must stay byte-equal. A `sandbox` frame without `allow-same-origin` shows blank in the pane, so don't use one.
+
+## Switching 11th edition on, in the page only
+
+Until 11.60 the 11th edition is empty and can't be chosen. To test its flows without touching a file (tried 2026-12-21, dev server only), run this once the app has loaded:
+
+```js
+let req; window.webpackChunk_N_E.push([[Symbol('qa')], {}, (r) => { req = r; }]);
+const R = req('(app-pages-browser)/./src/editions/registry.ts');
+const t = R.getEdition('10th'), e = R.getEdition('11th');
+Object.assign(e, { selectable: true, factions: t.factions, subFactions: t.subFactions, detachments: t.detachments,
+  chapterOverlays: t.chapterOverlays, genericUnits: [], importFactionFile: t.importFactionFile });
+```
+
+It borrows 10th's faction files, so 11th armies can be created, filled and priced. The screen shows it at the next render (open and close Create Army), and a reload undoes it. An 11th army already loaded as placeholders gets its units after `otherTabWrite`, not after a reload.
 
 ## Cleanup checklist
 

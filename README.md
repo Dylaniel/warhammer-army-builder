@@ -35,6 +35,7 @@ Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.
 | `src/app/` | Next.js entry (`layout.tsx`, `page.tsx`) |
 | `src/components/` | UI: `OpenForgeApp` (shell and tabs), `OpenForgeTab` (army list), `ArmyDetailTab`, `UnitDetailTab`, `BattleModeTab`, modals, reference and profile tabs. See its README |
 | `src/hooks/`, `src/utils/`, `src/types/` | Data loading, business logic (points, composition, storage, import and export), and the shared types in `army.ts`. See `src/utils/README.md` |
+| `src/editions/` | What differs between 10th and 11th edition: factions, faction files, totals, warnings. See its README |
 | `src/data/` | Faction unit data and detachments; read its README first |
 | `scripts/` | Data pipeline scripts |
 | `tasks/` | `tasks.md` (open work and decisions) and `TASKS_ARCHIVE.md` (completed work) |

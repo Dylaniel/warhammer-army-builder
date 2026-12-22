@@ -15,6 +15,11 @@ paths:
   - "src/components/ImportArmyPanel.tsx"
   - "src/components/ImportAllArmiesPanel.tsx"
   - "src/components/ProfileTab.tsx"
+  - "src/utils/editionView.ts"
+  - "src/utils/storedArmyShape.ts"
+  - "src/utils/storedArmyHydration.ts"
+  - "src/components/OpenForgeApp.tsx"
+  - "src/components/OpenForgeTab.tsx"
   - "src/editions/**"
 ---
 # Army import and export
@@ -26,7 +31,7 @@ Imported text, pasted or from a file, is untrusted. Parsing and validation live 
 - **Never throws.** `parseAndValidateArmyJson` and `parseAndValidateArmiesJson` (sync, pure) return `{ ok: false, error }` or `{ ok: true, ... }`. `importArmy(text, load)` and `importAllArmies(text, load)` never reject: they parse, hydrate (`hydrateArmy` / `hydrateArmies`), check the 4,000-point ceiling per army, and return `{ ok: false, error }` or hydrated army/armies with warnings. `ImportArmyPanel` (inside `NewArmyModal`) and `ImportAllArmiesPanel` (inside `ProfileTab`, using `getArmiesImportLimitError` and `appendImportedArmies`) await them (button, paste box and file picker disabled, "Importing…", live `refs.current` guard against double submit and unmount/stale reads, and capacity checked before and after import), show errors inline and warnings with `window.alert`. `ImportAllArmiesPanel` shows green success only when `saveError === null` and `armyCount` reflects the batch, showing `saveError` if the save reverts.
 - **Untrusted rosters.** A file's `roster` reaches the loader only if `isKnownRoster` (a faction or chapter of the army's edition, exact match); `loadRoster` also refuses unknown names. Anything else becomes a 0-point stub with a warning. A unit with no `roster` is from the army's own, taken from the `edition`, `faction` and `subFaction` the import ends up with (`withRoster`, see `persistence.md`). A known roster that fails to load refuses the whole import ("could not be loaded … try again"), because its units' points can't be checked; storage load keeps stubs instead.
 - **Validate before use.** No `as` casts on parsed data. Every field is narrowed by a guard or a `sanitize*` function. Copy keys only if `isSafeKey` (blocks `__proto__`, `constructor`, `prototype`).
-- **Edition** (task 11.02). Read first (`validateEdition`), because the faction, chapter and rosters are judged by it. Missing is 10th. A value that is not an edition is refused, and so is an edition that is not `selectable` yet (11th until 11.60).
+- **Edition** (task 11.02). Read first (`validateEdition`), because the faction, chapter and rosters are judged by it. Missing is 10th. A value that is not an edition is refused, and so is an edition that is not `selectable` yet (11th until 11.60). A single-army import of the edition not shown switches the Armies toggle to it with a notice (`showAddedArmy`); Import All never moves the toggle, and one refused army refuses the whole file.
 - **Blocks the import (error).** Not JSON, not an object, a refused `edition` (above), `armyName`, `faction` or `detachment` not a string, `points` not a finite number or above 4,000, units that total above 4,000 points at current prices (`ARMY_POINTS_CEILING`, task 6.21; measured by `importArmy` on the hydrated army, so prices in a file never count), and a failed known roster (above).
 - **Warned, kept.** A `faction` the edition doesn't have; an invalid `subFaction` (dropped, army still imports); `points` of 0 or not a whole number (anything above 4,000 is refused, above). A negative `points` imports as 0 with a warning saying so, matching storage load (task 7.10). Missing datasheets (stubs, 0 points) and choices that did not carry over (an option gone, a wargear pick gone back to the default (kind `wargear`, task 6.9b), counts changed; `compareArmyChoices` worded by `describeLoss` in `armyImport.ts`) are warned. A unit `quantity` that is not a whole number of at least 1 is dropped and warned (`isValidQuantity`). A legacy chapter `faction` becomes Space Marines plus `subFaction` (`resolveFactionSelection`).
 - **Ids.** Keep exported unit ids (`instanceId`). Re-id only duplicates (the first keeps its id) and blank or whitespace ids (`ensureUniqueUnitIds`). Never regenerate all ids.

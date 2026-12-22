@@ -13,16 +13,16 @@ What differs between Warhammer 40,000 10th and 11th edition. `getEdition(edition
 | `chapterOverlays.ts` | `ChapterOverlay` and `parseChapterOverlays`, which narrows an overlay JSON file |
 | `armyPoints.ts` | `sumArmyUnitPoints`, the army total both editions use |
 
-Who reads the definitions: `utils/subFactions.ts`, `utils/chapterRoster.ts` and `utils/rosterLoader.ts` take the edition as a required argument; `utils/armyLimits.ts` (`getArmyTotalPoints`), `ArmyDetailTab` (warnings), `FactionSelects` (faction list) and `utils/armyIO.ts` (import checks) use the army's or the file's.
+Who reads the definitions: `utils/subFactions.ts`, `utils/chapterRoster.ts` and `utils/rosterLoader.ts` take the edition as a required argument; `utils/armyLimits.ts` (`getArmyTotalPoints`), `ArmyDetailTab` (warnings), `FactionSelects` (faction list) and `utils/armyIO.ts` (import checks) use the army's or the file's; `utils/editionView.ts` (the Armies tab's toggle) reads the labels and `selectable`; `ArmyCard`, `ArmyHeaderCard` and `EditArmyModal` show a label; `hooks/factionUnitsDecision.ts` takes the generic units.
 
-An edition with no factions can't judge a saved chapter, so a stored army's is kept as written unless blank (`isStoredChapter`); otherwise its units, which leave the chapter's roster out, would be saved back meaning the parent faction.
+Stored chapters of an edition with no factions yet: see `isStoredChapter` in `.claude/rules/persistence.md`.
 
 ## Import rule
 
 No cycles, so imports go one way:
 
 - A definition may import `src/data/*`, `utils/unitUtils.ts`, `utils/armyDefinitions.ts` and `utils/armyCompositionWarnings.ts`. None of those may import the registry.
-- `utils/subFactions.ts`, `chapterRoster.ts`, `rosterLoader.ts`, `armyLimits.ts`, `armyIO.ts` and `storedArmyShape.ts` import the registry, so nothing in this folder may import them.
+- `utils/subFactions.ts`, `chapterRoster.ts`, `rosterLoader.ts`, `armyLimits.ts`, `armyIO.ts`, `storedArmyShape.ts` and `editionView.ts` import the registry, so nothing in this folder may import them.
 
 ## Adding an edition
 
