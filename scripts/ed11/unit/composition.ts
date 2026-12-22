@@ -2,11 +2,15 @@
 // units give alternatives to choose between. Pure.
 
 import { looseKey, modelName } from './notation';
-import { readable } from './printedText';
+import { isEquipped, readable } from './printedText';
 import type { SheetModel } from './sheet';
 
 const ANNOUNCES = /^one of the following:$/i;
 const OR = /^or:?$/i;
+const BULLET = /^\s*[\u25a0\u25aa\u25e6\u25cf\u2022]\s*/;
+
+/** A line as it is read: straight hyphens and spaces, no leading bullet. */
+const bare = (line: string): string => readable(line).replace(BULLET, '');
 
 /** `N Name` or `N-M Name`, optionally ending "model" or "models". */
 function modelOf(part: string): SheetModel | null {
@@ -18,7 +22,7 @@ function modelOf(part: string): SheetModel | null {
 
 /** The models of one line, or null when it is not a composition line. */
 function modelsOfLine(line: string): SheetModel[] | null {
-  const text = readable(line);
+  const text = bare(line);
   if (!/^\d/.test(text)) return null;
   // Split only where a number follows, so that a name holding "and" stays whole.
   const parts = text.split(/(?:, | and )(?=\d)/).map(modelOf);
@@ -33,7 +37,15 @@ function summed(rows: SheetModel[]): Map<string, SheetModel> {
     const known = out.get(key);
     out.set(
       key,
-      known ? { ...known, min: known.min + row.min, max: known.max + row.max } : { ...row }
+      known
+        ? {
+            ...known,
+            min: known.min + row.min,
+            max: known.max + row.max,
+            // Both lines, as the report quotes them.
+            ...(known.line !== undefined && { line: `${known.line}" + "${row.line}` }),
+          }
+        : { ...row }
     );
   }
   return out;
@@ -70,7 +82,7 @@ export function readComposition(lines: string[]): Composition {
   const perLine: SheetModel[][] = [];
   let separated = false;
   for (const line of lines) {
-    const text = readable(line);
+    const text = bare(line);
     if (ANNOUNCES.test(text)) {
       common.push(...blocks.flat());
       blocks.splice(0, blocks.length, []);
@@ -79,7 +91,7 @@ export function readComposition(lines: string[]): Composition {
     } else if (OR.test(text)) {
       blocks.push([]);
       separated = true;
-    } else if (/equipped\s+with/.test(text) || /^\d+ models? maximum[*.:]*$/i.test(text)) {
+    } else if (isEquipped(text) || /^\d+ models? maximum[*.:]*$/i.test(text)) {
       continue;
     } else {
       const models = modelsOfLine(line)?.map((model) => ({ ...model, line }));
@@ -92,7 +104,8 @@ export function readComposition(lines: string[]): Composition {
   }
   const alternatives = separated ? blocks : announced ? perLine : blocks;
   const filled = alternatives.filter((rows) => rows.length);
-  if (filled.length < 2 && !common.length) return { models: filled[0] ?? [], unread };
+  if (filled.length < 2 && !common.length)
+    return { models: Array.from(summed(filled[0] ?? []).values()), unread };
   const whole = (filled.length ? filled : [[]]).map((rows) => [...common, ...rows]);
   return { models: across(whole), unread };
 }

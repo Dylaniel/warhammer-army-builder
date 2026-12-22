@@ -92,6 +92,12 @@ export function statValue(raw: unknown, keepPlus = false): string | null {
   return text === 'MELEE' ? 'Melee' : text;
 }
 
+/** A roll to hit: "N/A" says, like "-", that none is made. */
+export function skillValue(raw: unknown): string | null {
+  const value = statValue(raw);
+  return value === 'N/A' ? '-' : value;
+}
+
 /** A voted value as it is written out: a number where it is one, else the text ("D6+1"). */
 export function outputValue(value: string | null): number | string | null {
   if (value === null) return null;

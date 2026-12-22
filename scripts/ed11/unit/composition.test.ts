@@ -69,7 +69,29 @@ describe('readComposition alternatives', () => {
     expect(read('2 Keepers', '1 Keeper', 'OR', '5 Keepers').models).toEqual(['3-5 Keepers']);
   });
 
-  it('adds nothing up where there are no alternatives', () => {
-    expect(read('2 Keepers', '1 Keeper').models).toEqual(['2-2 Keepers', '1-1 Keeper']);
+  it('adds up a name given twice where there are no alternatives', () => {
+    expect(read('2 Keepers', '1 Keeper').models).toEqual(['3-3 Keepers']);
+    const [model] = readComposition(['1 Keeper', '1 Keeper']).models;
+    expect(model.line).toBe('1 Keeper" + "1 Keeper');
+  });
+});
+
+describe('readComposition marks', () => {
+  it('ignores a leading bullet of any kind', () => {
+    const lines = [
+      '\u25a0 1 Warden',
+      '\u25aa 2 Keepers',
+      '\u25e6 1 Moth',
+      '\u25cf 1 Lamp',
+      '\u2022 1 Hook',
+    ];
+    expect(read(...lines).unread).toEqual([]);
+    expect(read(...lines).models).toHaveLength(5);
+    expect(read('1 Warden', '\u25a0 or:', '2 Moths').models).toEqual(['0-1 Warden', '0-2 Moths']);
+  });
+
+  it('takes only an "is equipped with:" sentence for starting equipment', () => {
+    const line = 'A Keeper can be equipped with 1 Staff.';
+    expect(read(line).unread).toEqual([line]);
   });
 });

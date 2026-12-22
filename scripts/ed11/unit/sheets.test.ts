@@ -49,3 +49,87 @@ describe('text fields', () => {
     expect(value('  ')).toBeUndefined();
   });
 });
+
+describe('composition lines in the loadout', () => {
+  const equipped = 'Every Keeper is equipped with: 1 Staff.';
+  const footnote = '**Only with a full watch.*';
+
+  it('are read with those of the composition, footnotes kept', () => {
+    const gdc = gdcSheet(
+      gdcUnit({
+        composition: ['1 Warden'],
+        loadout: `\u25a0 **2-4 Keepers**\n${footnote}\n**Every Keeper is equipped with:** 1 Staff.`,
+      }),
+      none
+    );
+    const waha = wahaUnit({ composition: [{ description: '1 Warden' }] });
+    const wahapedia = wahaSheet({
+      ...waha,
+      sheet: { ...waha.sheet, loadout: `2-4 Keepers<br>${footnote}<br>${equipped}` },
+    });
+    for (const sheet of [gdc, wahapedia]) {
+      expect(sheet.models.map((m) => `${m.min}-${m.max} ${m.name}`)).toEqual([
+        '1-1 Warden',
+        '2-4 Keepers',
+      ]);
+      expect(sheet.unread).toEqual([footnote]);
+      expect(sheet.loadout).toEqual([equipped]);
+    }
+  });
+});
+
+describe('printed option sentences', () => {
+  const printed = 'A Staff can be replaced with 1 Wand.**';
+
+  it('lose markup and doubled spaces, and keep their footnote marks', () => {
+    const gdc = gdcSheet(
+      gdcUnit({ wargear: [' A <b>Staff</b> can be  replaced with 1 Wand.** '] }),
+      none
+    );
+    const waha = wahaSheet(
+      wahaUnit({ options: [{ description: 'A Staff can be  replaced with 1 <b>Wand</b>.**' }] })
+    );
+    expect(gdc.options).toEqual([printed]);
+    expect(waha.options).toEqual([printed]);
+  });
+
+  it('are listed once when only their spaces differ', () => {
+    const twice = ['A Staff can be replaced with 1 Wand.', 'A Staff can be  replaced with 1 Wand.'];
+    const gdc = gdcSheet(gdcUnit({ wargear: twice }), none);
+    const waha = wahaUnit({ options: twice.map((description) => ({ description })) });
+    expect(gdc.options).toEqual([twice[0]]);
+    expect(wahaSheet(waha).options).toEqual([twice[0]]);
+  });
+
+  it('keep a Wahapedia list in one sentence', () => {
+    const list = 'Pick one:<ul><li>1 Wand</li><li>1 Hook</li></ul>';
+    const waha = wahaSheet(wahaUnit({ options: [{ description: list }] }));
+    expect(waha.options).toEqual(['Pick one: \u25ab 1 Wand \u25ab 1 Hook']);
+  });
+});
+
+describe('a roll to hit of "N/A"', () => {
+  it('is "-" in both text sources', () => {
+    const profile = { name: 'Staff', range: '9"', skill: 'N/A', attacks: '1' };
+    const gdc = gdcSheet(gdcUnit({ rangedWeapons: [{ profiles: [profile] }] }), none);
+    const waha = wahaSheet(
+      wahaUnit({ wargear: [{ name: 'Staff', type: 'Ranged', BS_WS: 'n/a', description: '' }] })
+    );
+    expect(gdc.weapons[0].values.skill).toBe('-');
+    expect(waha.weapons[0].values.skill).toBe('-');
+  });
+});
+
+describe('a Wahapedia ability type', () => {
+  it('is read by its leading word, and is "special" when the word is not a type', () => {
+    const type = (written: string) => {
+      const row = { type: written, name: 'Glow', description: 'x' };
+      return wahaSheet(wahaUnit({ abilities: [{ row, ability: null }] })).abilities[0].type;
+    };
+    expect(['Damaged (side)', 'Psychic', 'Wargear profile'].map(type)).toEqual([
+      'damaged',
+      'special',
+      'wargear',
+    ]);
+  });
+});

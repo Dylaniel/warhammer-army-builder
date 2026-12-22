@@ -4,8 +4,8 @@ import type { GdcUnit } from '../gdc';
 import { isObject, recordList, stringList } from '../json';
 import type { Discard, JsonObject } from '../json';
 import { readComposition } from './composition';
-import { cleanName, modelName, parseTag, statValue } from './notation';
-import { isOption, plainLines } from './printedText';
+import { cleanName, modelName, parseTag, skillValue, statValue } from './notation';
+import { isEquipped, isOption, joined, plainLines } from './printedText';
 import { cardSave } from './invulnerable';
 import type { Sheet, SheetAbility, SheetStatline, SheetWeapon } from './sheet';
 
@@ -55,7 +55,7 @@ function weapons(card: JsonObject, discard: Discard): SheetWeapon[] {
           ['damage', 'damage'],
         ] as const;
         for (const [key, column] of columns) {
-          const value = statValue(row[column]);
+          const value = key === 'skill' ? skillValue(row[column]) : statValue(row[column]);
           if (value !== null) values[key] = value;
         }
         const tags = stringList(row.keywords, 'weapon keywords', discard);
@@ -69,6 +69,22 @@ function weapons(card: JsonObject, discard: Discard): SheetWeapon[] {
     }
   }
   return out;
+}
+
+/**
+ * The option sentences, with markup removed and ordinary spaces joined. The "*" and "**" that
+ * mark footnotes stay.
+ */
+function optionLines(value: unknown): string[] {
+  return (Array.isArray(value) ? value : [])
+    .filter((v): v is string => typeof v === 'string')
+    .flatMap((v) =>
+      v
+        .replace(/<\/?(?:br|li|ul|ol|p)\b[^<>]*>/gi, '\n')
+        .replace(/<[^<>]*>/g, '')
+        .split(/[\r\n\u2022]+/)
+    )
+    .map(joined);
 }
 
 const GROUPS = ['faction', 'core', 'other', 'wargear', 'special', 'primarch', 'damaged', 'invul'];
@@ -117,10 +133,13 @@ export function gdcSheet(unit: GdcUnit, discard: Discard): Sheet {
   const { card } = unit;
   const groups = isObject(card.abilities) ? card.abilities : {};
   const composition = plainLines(card.composition);
-  const { models, unread } = readComposition(composition);
-  const equipped = [...composition, ...plainLines(card.loadout)].filter((line) =>
-    /equipped\s+with:/.test(line)
-  );
+  const loadout = plainLines(card.loadout);
+  // Some cards put composition lines and their footnotes in the loadout.
+  const { models, unread } = readComposition([
+    ...composition,
+    ...loadout.filter((line) => !isEquipped(line)),
+  ]);
+  const equipped = [...composition, ...loadout].filter(isEquipped);
   return {
     source: 'gdc',
     name: cleanName(unit.name),
@@ -131,10 +150,8 @@ export function gdcSheet(unit: GdcUnit, discard: Discard): Sheet {
     keywords: stringList(card.keywords, 'keywords', discard),
     factionKeywords: unit.factions,
     abilities: abilities(card, groups, discard),
-    options: (Array.isArray(card.wargear) ? card.wargear : [])
-      .filter((v): v is string => typeof v === 'string')
-      .map((v) => v.trim())
-      .filter(isOption),
+    // Listed once: two sentences can differ only in the spaces joined here.
+    options: Array.from(new Set(optionLines(card.wargear).filter(isOption))),
     loadout: Array.from(new Set(equipped)),
   };
 }

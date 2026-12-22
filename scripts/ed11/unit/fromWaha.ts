@@ -3,14 +3,15 @@
 import type { CsvRow } from '../csv';
 import type { WahaUnit } from '../wahapedia';
 import { readComposition } from './composition';
-import { cleanName, modelName, parseTag, statValue } from './notation';
-import { isOption, plainLines } from './printedText';
+import { cleanName, modelName, parseTag, skillValue, statValue } from './notation';
+import { isEquipped, isOption, joined, plainLines } from './printedText';
 import type { Sheet, SheetAbility, SheetStatline, SheetWeapon } from './sheet';
 
 /** The source writes some ability types with non-English words; only the leading word is kept. */
 function abilityType(type: string): string {
   const word = /^[a-z]+/i.exec(type.trim())?.[0].toLowerCase() ?? '';
-  return ['core', 'faction', 'datasheet', 'wargear', 'primarch'].includes(word) ? word : 'special';
+  const known = ['faction', 'core', 'datasheet', 'wargear', 'primarch', 'damaged'];
+  return known.includes(word) ? word : 'special';
 }
 
 function statline(row: CsvRow): SheetStatline {
@@ -49,7 +50,7 @@ function weapon(row: CsvRow): SheetWeapon {
     ['damage', 'D'],
   ] as const;
   for (const [key, column] of columns) {
-    const value = statValue(row[column]);
+    const value = key === 'skill' ? skillValue(row[column]) : statValue(row[column]);
     if (value !== null) values[key] = value;
   }
   return {
@@ -89,9 +90,11 @@ export function wahaSheet(unit: WahaUnit): Sheet {
     if (!abilities.some((a) => a.name.toLowerCase() === 'transport'))
       abilities.push({ type: 'special', name: 'Transport', text: sheet.transport });
   }
-  const { models, unread } = readComposition(
-    plainLines(unit.composition.map((row) => row.description))
-  );
+  const loadout = plainLines(sheet.loadout);
+  const { models, unread } = readComposition([
+    ...plainLines(unit.composition.map((row) => row.description)),
+    ...loadout.filter((line) => !isEquipped(line)),
+  ]);
   return {
     source: 'wahapedia',
     name: cleanName(unit.name),
@@ -103,14 +106,15 @@ export function wahaSheet(unit: WahaUnit): Sheet {
     factionKeywords: unit.keywords.filter((k) => k.faction).map((k) => k.keyword),
     abilities,
     // A sub-list stays inside its sentence, with each entry marked.
-    options: unit.options
-      .map((row) =>
-        row.description
-          .replace(/<li[^<>]*>/g, ' \u25ab ')
-          .replace(/<[^<>]*>/g, '')
-          .trim()
+    options: Array.from(
+      new Set(
+        unit.options
+          .map((row) =>
+            joined(row.description.replace(/<li\b[^<>]*>/gi, ' \u25ab ').replace(/<[^<>]*>/g, ''))
+          )
+          .filter(isOption)
       )
-      .filter(isOption),
-    loadout: plainLines(sheet.loadout).filter((line) => /equipped\s+with:/.test(line)),
+    ),
+    loadout: Array.from(new Set(loadout.filter(isEquipped))),
   };
 }

@@ -11,18 +11,26 @@ export const readable = (line: string): string =>
  */
 export function plainLines(value: unknown): string[] {
   const values = Array.isArray(value) ? value : [value];
-  return values
-    .filter((v): v is string => typeof v === 'string')
-    .flatMap((v) =>
-      v
-        .replace(/<\/?(?:br|li|ul|p)\b[^<>]*>/gi, '\n')
-        .replace(/<[^<>]*>/g, '')
-        .replace(/\*\*/g, '')
-        .split(/[\r\n\u2022]+/)
-    )
-    .map((line) => line.replace(/[ \t\f\v]+/g, ' ').trim())
-    .filter(Boolean);
+  return (
+    values
+      .filter((v): v is string => typeof v === 'string')
+      .flatMap((v) =>
+        v
+          .replace(/<\/?(?:br|li|ul|ol|p)\b[^<>]*>/gi, '\n')
+          .replace(/<[^<>]*>/g, '')
+          .split(/[\r\n\u2022]+/)
+      )
+      // Only a pair on one line is bold: a lone "**" marks a footnote.
+      .map((line) => joined(line.replace(/\*\*(.*?)\*\*/g, '$1')))
+      .filter(Boolean)
+  );
 }
+
+/** A printed line with runs of ordinary spaces joined and its ends trimmed. */
+export const joined = (line: string): string => line.replace(/[ \t\f\v]+/g, ' ').trim();
+
+/** Whether a line is an "is equipped with" sentence, which is starting equipment. */
+export const isEquipped = (line: string): boolean => /equipped\s+with:/.test(line);
 
 /** An option field that says there are none is not a sentence. */
 export const isOption = (sentence: string): boolean =>
