@@ -56,7 +56,9 @@ export function statValue(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const text = raw
     .replace(/[\u2010-\u2015\u2212]/g, '-')
-    .replace(/["\u201d\u2033+*\s]/g, '')
+    .replace(/["\u201d\u2033*\s]/g, '')
+    // Only the closing "+" of a roll ("3+") is notation; the one in "D6+1" is part of the value.
+    .replace(/\+$/, '')
     .toUpperCase();
   if (text === '') return null;
   return text === 'MELEE' ? 'Melee' : text;

@@ -36,6 +36,8 @@ describe('notation', () => {
   it('reads different ways of writing one value as one', () => {
     expect(new Set([statValue('8"'), statValue('8'), statValue(8)]).size).toBe(1);
     expect(statValue('3+')).toBe(statValue(3));
+    expect(statValue('D6+1')).toBe('D6+1');
+    expect(statValue('20+"')).toBe('20');
     expect(statValue('\u20112')).toBe('-2');
     expect(statValue('melee')).toBe('Melee');
     expect(statValue('')).toBeNull();
