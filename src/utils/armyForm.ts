@@ -1,4 +1,4 @@
-import type { Army } from '../types/army';
+import type { Army, ArmyEdition } from '../types/army';
 import { getPointsLimitError } from './armyLimits';
 import { sanitizeArmySource } from './storedArmyShape';
 
@@ -8,6 +8,29 @@ export interface ArmyFormValues {
   detachment: string;
   points: number;
 }
+
+/** What the New Army form holds once checked: `points` is the parsed number. */
+export interface NewArmyValues extends ArmyFormValues {
+  subFaction: string | undefined;
+  source: string;
+}
+
+/** A new, empty army of `edition` (the toggle's) from the checked form; a blank source is left out. */
+export const buildNewArmy = (values: NewArmyValues, edition: ArmyEdition): Omit<Army, 'id'> => {
+  const { source, points, ...rest } = values;
+  const trimmedSource = source.trim();
+  return {
+    ...rest,
+    edition,
+    ...(trimmedSource === '' ? {} : { source: trimmedSource }),
+    points,
+    characters: [],
+    battleline: [],
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+  };
+};
 
 /**
  * Merges edited form fields onto `prevArmy`, keeping `prevArmy.id` and `prevArmy.edition` (the
