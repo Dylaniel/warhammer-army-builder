@@ -94,9 +94,10 @@ export default function OpenForgeApp() {
 
   // Another tab changed the stored list (`armies-v2`, or storage was cleared). Ignore the event
   // payload and re-read CURRENT storage through the safe-load path, asynchronously; the request
-  // counter makes sure a slower, older load never applies after a newer one. Loop-free: `storage` events never fire in the writing tab, and the save below
-  // writes nothing when its JSON already equals storage. Loading normalises at most once (the
-  // result is stable under a second load), so at worst one extra write/reload settles it.
+  // counter makes sure a slower, older load never applies after a newer one. Loop-free: `storage`
+  // events never fire in the writing tab, and the save below writes nothing when its JSON already
+  // equals storage. Loading normalises at most once (the result is stable under a second load), so
+  // at worst one extra write/reload settles it.
   useEffect(() => {
     const storage = getBrowserStorage(window);
     if (storage === null) return;
