@@ -70,7 +70,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 - **Catalogue:** `factions-v3/<slug>.json` -> `loadRoster(roster)` -> `useFactionUnits(faction, subFaction)`. `loadRoster` returns a new array each call but shares the unit objects, so never mutate them. It rejects when a faction file fails to load, and a retry then works; the hook turns that into generic units only.
 - **Adding a unit:** `createArmyUnit` starts at the minimum size, prices it, and gives it a fresh `id`. It records `datasheetId` (the catalogue id) and `roster` (the faction or chapter name), which storage saves as the unit's reference.
 - **In memory:** `OpenForgeApp` holds `Army[]` with full `Unit` copies and passes `setArmies` down.
-- **Saved, exported and imported** armies are references: the player's choices only, never prices or datasheet text. Loading rebuilds each unit from the current datasheet, found by id, else by an exact name that matches one unit. A unit with no datasheet becomes a 0-point stub that saves back unchanged.
+- **Saved, exported and imported** armies are references: the player's choices only, never prices or datasheet text. A unit's `roster` is stored only when it is not the army's own. Loading rebuilds each unit from the current datasheet, found by id, else by an exact name that matches one unit. A unit with no datasheet becomes a 0-point stub that saves back the same choices.
 - **Order on load and import:** sanitize (`storedArmyShape.ts`) -> hydrate (`storedArmyHydration.ts`) -> repair and reprice (`normalizeStoredUnit`) -> compare and warn.
 
 ## Invariants
@@ -94,13 +94,14 @@ The rules files hold the storage, import and points invariants. Also:
 - **What counts as a default or a limit** (`wargearSelection.ts`, `wargearLimits.ts`, `getModelGroupBounds`): changes warnings and counters on saved armies at the next load, never prices.
 - **Limit helpers** are repeated on purpose in `typeFindings.ts` and `wargearSelection.ts`; `typeFindings.parity.test.ts` checks they agree.
 - **Pricing or minimum size (`unitUtils.ts`):** load and import reprice every unit, so saved armies change price silently.
-- **Unit ids:** `ensureUniqueUnitIds` and duplicate-unit rely on the format of `generateArmyUnitId` and `stripUniqueSuffix`. `handleDeleteUnit` filters by id, so a duplicate id would delete both units.
+- **Unit ids:** they are unique within an army and mean nothing (`generateArmyUnitId`, `ensureUniqueUnitIds`): never read a datasheet or anything else out of one. `handleDeleteUnit` filters by id, so a duplicate id would delete both units.
 - **Faction or chapter data:** `subFactions.ts` is used by load, import, `useFactionUnits` and the picker.
 - **Storage key or format:** also the `storage` listener in `OpenForgeApp`, `useArmyViewState` and the backup key prefix.
 - **Export format:** files at every `schemaVersion` up to the current one must keep importing (`army-import.md`). A file with no `format` is refused.
 
 ## Easy mistakes
 
+- Reading a stored unit's `roster` directly: it is missing for the army's own. Use `withRoster`.
 - Using `army.faction` as the roster name. A chapter army is `faction: 'Space Marines'` plus `subFaction`: use `getRosterName` or `unitMatchesArmy`.
 - Calling `localStorage` for armies anywhere except `storedArmies.ts`.
 - Pricing per model or from `basePoints`, which is only the fallback for a unit with no `pointTiers`.
