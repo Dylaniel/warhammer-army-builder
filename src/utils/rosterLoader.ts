@@ -1,11 +1,11 @@
 import type { Unit } from '../types/army';
-import genericUnitsJson from '../data/units.json';
+import { DEFAULT_LEGACY_EDITION, getEdition } from '../editions/registry';
+import type { FileImporter } from '../editions/types';
 import { SUPPORTED_FACTIONS, getFactionDataSlug } from './unitUtils';
 import { getParentFaction } from './subFactions';
 import { composeChapterRoster, getChapterOverlay } from './chapterRoster';
 
-/** Loads one faction file (a module or its parsed JSON) by file slug, e.g. `t-au-empire`. */
-export type FileImporter = (slug: string) => Promise<unknown>;
+export type { FileImporter };
 
 export interface RosterLoader {
   /**
@@ -29,23 +29,13 @@ const unwrapModule = (data: unknown): unknown => {
 };
 
 /**
- * The real importer. `space-marines` is imported by a static path: dynamic import broke Next.js
- * client bundling for it (moved unchanged from `useFactionUnits`). Every other file, including a
- * chapter's base roster, uses the template path, which Next bundles as a context of the folder.
- */
-const importFactionFile: FileImporter = (slug: string): Promise<unknown> =>
-  slug === 'space-marines'
-    ? import('@openforge-data/factions-v3/space-marines.json')
-    : import(`@openforge-data/factions-v3/${slug}.json`);
-
-/**
  * Builds a roster loader over an importer. Two caches, both evicting a rejected promise so a
  * later call retries: roster name -> units, and file slug -> file, so the chapters share one
  * `space-marines.json` load.
  */
 export const createRosterLoader = (
   importFile: FileImporter,
-  genericUnits: Unit[] = toUnits(genericUnitsJson)
+  genericUnits: Unit[] = getEdition(DEFAULT_LEGACY_EDITION).genericUnits
 ): RosterLoader => {
   const rosterCache = new Map<string, Promise<Unit[]>>();
   const fileCache = new Map<string, Promise<unknown>>();
@@ -98,7 +88,9 @@ export const createRosterLoader = (
   return { loadRoster };
 };
 
-const defaultLoader: RosterLoader = createRosterLoader(importFactionFile);
+const defaultLoader: RosterLoader = createRosterLoader(
+  getEdition(DEFAULT_LEGACY_EDITION).importFactionFile
+);
 
 /**
  * True for a roster name the app knows: a supported faction or a chapter (sub-faction), matched
