@@ -264,6 +264,19 @@ describe('run', () => {
     expect(fs.readdirSync(path.join(root, '11th')).sort()).toEqual(before);
   });
 
+  it('neither reads nor builds what belongs to a faction not asked for', () => {
+    const root = dataRepo();
+    const out = tempDir();
+    // An update page that cannot be read: a run that asks for it fails.
+    fs.mkdirSync(path.join(root, '11th/sources/gw-40k-rules/text/updates/orks.txt'), {
+      recursive: true,
+    });
+    const args = ['--data', root, '--factions', 'necrons', '--out', out];
+    run(path.join(tempDir(), 'repo'), args, () => {});
+    const report = fs.readFileSync(path.join(out, 'reports', 'gaps-and-conflicts.json'), 'utf8');
+    expect(Object.keys((JSON.parse(report) as { units: object }).units)).toEqual(['necrons']);
+  });
+
   it('reads the update page of each faction being built, built by default or not', () => {
     const root = dataRepo();
     put(root, '11th/sources/gw-40k-rules/text/updates/necrons.txt', 'Invented line');
@@ -368,6 +381,11 @@ describe('parseWargearNames', () => {
   it('reads the list, which may be left out', () => {
     expect(parse({ aliases: [], wargearNames: [entry] })).toEqual([entry]);
     expect(parse({ aliases: [] })).toEqual([]);
+  });
+
+  it('takes two names of one loose key as one', () => {
+    const twice = [entry, { ...entry, printed: 'Leaf  Combs', name: 'Hoe' }];
+    expect(() => parse({ wargearNames: twice })).toThrow('two wargear names');
   });
 
   it('refuses an entry with no reason and a repeated name', () => {

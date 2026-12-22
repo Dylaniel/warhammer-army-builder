@@ -176,3 +176,19 @@ describe('the slots and item caps under a shared name', () => {
     expect(shared.size).toBe(0);
   });
 });
+
+describe('sharedTypes', () => {
+  const numbered = [row('Keeper 1 (lamp)', 'lamp'), row('Keeper 1 (bell)', 'bell')];
+  const shared = sharedTypes(unit(numbered), [
+    type('a', 'keeper 1 lamp'),
+    type('b', 'keeper 1 bell'),
+  ]);
+
+  it('gives the types that share a plain name', () => {
+    expect(shared('Keeper 1')).toEqual(['a', 'b']);
+  });
+
+  it('takes "name#k" for one row, never a shared name', () => {
+    expect(shared('Keeper#1')).toBeNull();
+  });
+});

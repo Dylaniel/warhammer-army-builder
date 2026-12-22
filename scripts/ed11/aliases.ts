@@ -3,6 +3,7 @@
 // given a reason. 40kdc units are matched by id, so take no unit alias.
 
 import { asObject, asRecords, parseJson, requireString } from './json';
+import { looseKey } from './unit/notation';
 
 export interface Alias {
   /** Official faction slug. */
@@ -38,7 +39,7 @@ export function parseWargearNames(text: string, file: string): WargearName[] {
       name: requireString(row, 'name', file),
       reason: requireString(row, 'reason', file),
     };
-    const key = `${entry.unit} ${entry.printed.toLowerCase()}`;
+    const key = `${entry.unit} ${looseKey(entry.printed)}`;
     if (seen.has(key)) throw new Error(`${file}: two wargear names for ${key}`);
     seen.add(key);
     return entry;
