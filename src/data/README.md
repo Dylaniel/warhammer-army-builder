@@ -18,7 +18,7 @@ Unit and detachment data for the army builder: what each file is for and the sha
 
 ## Shape of a unit
 
-Types live in `src/types/army.ts`. `unit.schema.json` (JSON Schema draft-07, one faction file) is the same shape in a form any tool can check: it lists every field, which are required and their allowed values, and rejects unknown fields, including the ones only a unit in an army has. When the shape changes, update the type, the schema and the field list in `scripts/bsdata/schemaDrift.test.ts` together.
+Types live in `src/types/army.ts`. `unit.schema.json` (JSON Schema draft-07, one faction file) is the same shape in a form any tool can check: it lists every field, which are required and their allowed values, and rejects unknown fields, including the ones only a unit in an army has. When the shape changes, update the type, the schema and the field list in `scripts/bsdata/schemaDrift.test.ts` together. The schema describes the 10th-edition faction files only: the drift test omits by name the fields only 11th-edition data has, and keeps `Weapon.type` (optional for 11th) required.
 
 In `factions-v3`, each unit has:
 

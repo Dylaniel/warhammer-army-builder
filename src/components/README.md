@@ -21,7 +21,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, edi
       ArmyTopBar, ArmyHeaderCard (ExportArmyControl, DownloadArmyButton), WarlordWarningBanner, CeilingAlert
       CategorySection        ArmyUnitRow (in the army), AvailableUnitRow (the picker)
       UnitDetailTab          one unit
-        UnitStatsCard        StatGrid per model type, weapons
+        UnitStatsCard        StatGrid per model type, WeaponRows (also used by AvailableUnitRow)
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
           WargearTypeBlock   WargearItemRow per item, or WargearGroupBlock for a one-model type; WargearEffectNote
         UnitCompositionSection   units with no modelGroups
