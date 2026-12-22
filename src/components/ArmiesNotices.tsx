@@ -16,6 +16,9 @@ interface ArmiesNoticesProps {
   /** The army view or edit closed because another tab changed the army. */
   viewNotice: string | null;
   onDismissView: () => void;
+  /** An import switched the edition toggle. */
+  importNotice: string | null;
+  onDismissImport: () => void;
   /** The list is read-only (task 8.31): one line says why, and it stays while that is true. */
   readOnly: boolean;
 }
@@ -34,6 +37,8 @@ export default function ArmiesNotices({
   onDismissLoad,
   viewNotice,
   onDismissView,
+  importNotice,
+  onDismissImport,
   readOnly,
 }: ArmiesNoticesProps) {
   return (
@@ -54,6 +59,9 @@ export default function ArmiesNotices({
       )}
       {loadNotice !== null && <DismissibleNotice message={loadNotice} onDismiss={onDismissLoad} />}
       {viewNotice !== null && <DismissibleNotice message={viewNotice} onDismiss={onDismissView} />}
+      {importNotice !== null && (
+        <DismissibleNotice message={importNotice} onDismiss={onDismissImport} />
+      )}
     </>
   );
 }
