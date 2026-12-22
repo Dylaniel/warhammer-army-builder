@@ -1,6 +1,7 @@
 import React, { useId } from 'react';
 import type { WargearAction, WargearGroupView } from '../utils/wargearSelection';
 import StepperButton from './StepperButton';
+import WargearPriceChip from './WargearPriceChip';
 
 interface WargearGroupBlockProps {
   group: WargearGroupView;
@@ -61,7 +62,10 @@ export default function WargearGroupBlock({ group, ownerLabel, onChange }: Warge
                   }}
                   className="h-4 w-4 accent-of-primary dark:accent-of-primary-dark"
                 />
-                <span className="text-sm">{option.name}</span>
+                <span className="text-sm">
+                  {option.name}
+                  {option.points !== undefined && <WargearPriceChip points={option.points} />}
+                </span>
               </label>
             </li>
           ) : (
@@ -69,7 +73,10 @@ export default function WargearGroupBlock({ group, ownerLabel, onChange }: Warge
               key={option.id}
               className="flex items-center justify-between gap-2 rounded-control border border-of-border bg-of-inset px-2.5 py-1.5 dark:border-of-border-dark dark:bg-of-inset-dark"
             >
-              <span className="text-sm text-of-ink dark:text-of-ink-dark">{option.name}</span>
+              <span className="text-sm text-of-ink dark:text-of-ink-dark">
+                {option.name}
+                {option.points !== undefined && <WargearPriceChip points={option.points} />}
+              </span>
               <div className="flex shrink-0 items-center space-x-3">
                 <StepperButton
                   variant="secondary"

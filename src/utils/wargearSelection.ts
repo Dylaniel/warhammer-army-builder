@@ -28,31 +28,33 @@
  */
 
 import type { ModelGroup, Unit, WargearChoiceGroup, WargearOption } from '@/types/army';
+import { getItemPrice, itemKeyOf } from './itemPrice';
 import { countValue, effectiveGroupBounds, effectiveOptionLimits, ownEntry } from './wargearLimits';
 import type { LimitContext } from './wargearLimits';
 
 /** Per ModelGroup id, per option id, how many models took the option. */
 export type WargearCounts = Record<string, Record<string, number>>;
 
-/** What the functions need of a unit: its datasheet's model groups. */
-export type WargearSheet = Pick<Unit, 'modelGroups'>;
+/** What the functions need of a unit: its datasheet's model groups and item prices. */
+export type WargearSheet = Pick<Unit, 'modelGroups' | 'wargearPoints'>;
 
 const groupEntries = (unit: WargearSheet): [string, ModelGroup][] =>
   unit.modelGroups === undefined ? [] : Object.entries(unit.modelGroups);
 
 /** Whole models in a ModelGroup (anything not a finite number at or above 0 counts as 0). */
-const modelsIn = (composition: Record<string, number>, modelGroupId: string): number =>
+export const modelsOf = (composition: Record<string, number>, modelGroupId: string): number =>
   Math.floor(countValue(ownEntry(composition, modelGroupId)));
 
 const totalModels = (unit: WargearSheet, composition: Record<string, number>): number =>
-  groupEntries(unit).reduce((sum, [id]) => sum + modelsIn(composition, id), 0);
+  groupEntries(unit).reduce((sum, [id]) => sum + modelsOf(composition, id), 0);
 
 const optionsOf = (modelGroup: ModelGroup, group: WargearChoiceGroup): WargearOption[] =>
   modelGroup.availableOptions.filter((option) => option.groupId === group.id);
 
 const optionName = (option: WargearOption): string => option.name ?? option.description;
 
-const countAt = (
+/** The count stored under a ModelGroup and option id (0 for anything that is not a count). */
+export const countAt = (
   counts: WargearCounts | undefined,
   modelGroupId: string,
   optionId: string
@@ -82,7 +84,7 @@ export const derivedDefaults = (
 ): WargearCounts => {
   const result: WargearCounts = {};
   groupEntries(unit).forEach(([modelGroupId, modelGroup]) => {
-    const models = modelsIn(composition, modelGroupId);
+    const models = modelsOf(composition, modelGroupId);
     if (models <= 0 || modelGroup.wargearGroups === undefined) return;
     const counts: Record<string, number> = {};
     modelGroup.wargearGroups.forEach((group) => {
@@ -114,7 +116,7 @@ export const effectiveWargear = (
   const result: WargearCounts = {};
   const defaults = derivedDefaults(unit, composition, picks);
   groupEntries(unit).forEach(([modelGroupId, modelGroup]) => {
-    if (modelsIn(composition, modelGroupId) <= 0) return;
+    if (modelsOf(composition, modelGroupId) <= 0) return;
     const counts: Record<string, number> = { ...ownEntry(defaults, modelGroupId) };
     modelGroup.availableOptions.forEach((option) => {
       const stored = countAt(picks, modelGroupId, option.id);
@@ -152,7 +154,7 @@ const groupCap = (
   if (typeof group.perModels === 'number' && group.perModels > 0) {
     return bounds.max * Math.floor(totalModels(unit, ctx.composition) / group.perModels);
   }
-  return bounds.max * modelsIn(ctx.composition, modelGroupId);
+  return bounds.max * modelsOf(ctx.composition, modelGroupId);
 };
 
 /** The picks the group requires now: its effective `min` per model. */
@@ -163,7 +165,7 @@ const groupRequired = (
   ctx: LimitContext
 ): number => {
   const bounds = effectiveGroupBounds(unit, modelGroupId, group.id, ctx);
-  return bounds === undefined ? 0 : bounds.min * modelsIn(ctx.composition, modelGroupId);
+  return bounds === undefined ? 0 : bounds.min * modelsOf(ctx.composition, modelGroupId);
 };
 
 /** The option's own cap now (`null`: none beyond its group's): its effective `max` per model. */
@@ -176,7 +178,7 @@ const optionCap = (
   const limits = effectiveOptionLimits(unit, modelGroupId, option.id, ctx);
   return limits === undefined || limits.max === null
     ? null
-    : limits.max * modelsIn(ctx.composition, modelGroupId);
+    : limits.max * modelsOf(ctx.composition, modelGroupId);
 };
 
 const optionUnitMax = (
@@ -250,7 +252,7 @@ export const changeWargear = (
   const modelGroup = ownEntry(unit.modelGroups, modelGroupId);
   const option = modelGroup?.availableOptions.find((o) => o.id === optionId);
   if (modelGroup === undefined || option === undefined) return picks;
-  if (modelsIn(composition, modelGroupId) <= 0) return picks;
+  if (modelsOf(composition, modelGroupId) <= 0) return picks;
   const stored = countAt(picks, modelGroupId, optionId);
   const group = modelGroup.wargearGroups?.find((g) => g.id === option.groupId);
 
@@ -298,6 +300,8 @@ export interface WargearOptionView {
   count: number;
   canAdd: boolean;
   canRemove: boolean;
+  /** The price of one copy; only on a paid item. */
+  points?: number;
 }
 
 export interface WargearGroupView {
@@ -349,7 +353,7 @@ export const getWargearView = (
   const ctx = ctxOf(composition, effective);
   const views: ModelGroupWargearView[] = [];
   groupEntries(unit).forEach(([modelGroupId, modelGroup]) => {
-    const models = modelsIn(composition, modelGroupId);
+    const models = modelsOf(composition, modelGroupId);
     const choiceGroups = modelGroup.wargearGroups ?? [];
     if (models <= 0 || (choiceGroups.length === 0 && modelGroup.availableOptions.length === 0))
       return;
@@ -372,12 +376,14 @@ export const getWargearView = (
               picks
             );
           const selecting = group.max === 1 && models === 1;
+          const price = getItemPrice(unit, itemKeyOf(optionName(option)));
           return {
             id: option.id,
             name: optionName(option),
             count: countAt(effective, modelGroupId, option.id),
             canAdd: change(selecting ? 'select' : 'add'),
             canRemove: change('remove'),
+            ...(price === undefined ? {} : { points: price }),
           };
         });
       if (views.length === 0) return;
@@ -430,7 +436,7 @@ export const getWargearWarnings = (
   const warnings: string[] = [];
   const unitWide = new Set<string>();
   groupEntries(unit).forEach(([modelGroupId, modelGroup]) => {
-    if (modelsIn(composition, modelGroupId) <= 0) return;
+    if (modelsOf(composition, modelGroupId) <= 0) return;
     (modelGroup.wargearGroups ?? []).forEach((group) => {
       const total = groupTotal(effective, modelGroupId, optionsOf(modelGroup, group));
       const required = groupRequired(unit, modelGroupId, group, ctx);

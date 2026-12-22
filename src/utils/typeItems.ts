@@ -8,11 +8,14 @@
  */
 
 import type { ModelGroup, Unit, WargearOption } from '@/types/army';
-import { getBaseMember } from './modelTypes';
+import { itemKeyOf } from './itemPrice';
+import { getBaseMember, getModelTypes } from './modelTypes';
 import type { ModelType } from './modelTypes';
-import { countAt, modelsOf } from './typeFindings';
 import { ownEntry } from './wargearLimits';
+import { countAt, modelsOf } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
+
+export { itemKeyOf };
 
 /**
  * - `fixed`: every member carries it and no option touches it; nothing can change it.
@@ -43,13 +46,6 @@ export interface ItemModel {
   /** Ways to add one, in the order they are tried (narrowest member first). */
   providers: ItemProvider[];
 }
-
-/** Lower case, non-alphanumerics to single spaces. */
-export const itemKeyOf = (name: string): string =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
 
 const equippedName = (group: ModelGroup, id: string): string =>
   ownEntry(group.wargearNames, id) ?? id.replace(/-/g, ' ');
@@ -204,4 +200,24 @@ export const countItem = (
   });
   if (item.labelOf !== undefined) n += modelsOf(composition, item.labelOf.id);
   return n;
+};
+
+/**
+ * Copies of each item the whole unit carries, by item key: `countItem` over the items of every
+ * model type, so the numbers are the ones the type screen shows. `effective` is
+ * `effectiveWargear` of the same composition. Pricing reads it (`calculateUnitWargearPoints`).
+ */
+export const countUnitItems = (
+  unit: Unit,
+  composition: Record<string, number>,
+  effective: WargearCounts
+): Map<string, number> => {
+  const counts = new Map<string, number>();
+  getModelTypes(unit).forEach((type) => {
+    buildItems(unit, type).forEach((item) => {
+      const n = countItem(item, composition, effective);
+      if (n > 0) counts.set(item.key, (counts.get(item.key) ?? 0) + n);
+    });
+  });
+  return counts;
 };

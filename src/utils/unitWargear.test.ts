@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Unit } from '@/types/army';
 import { applyWargearChange, getUnitWargearView } from './unitWargear';
 import { createArmyUnit, getModelGroupCounterState } from './unitUtils';
+import { CHIEF, paidUnit, WALKER } from './testPaidUnit';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const find = (list: unknown, id: string): Unit => (list as Unit[]).find((u) => u.id === id) as Unit;
@@ -109,5 +110,31 @@ describe.runIf(HAS_REAL_DATA)('getModelGroupCounterState', () => {
     const bolt = five.modelGroups!['sternguard-veteran-w-bolt-rifle'];
     expect(getModelGroupCounterState(five, bolt).canDecrease).toBe(false);
     expect(getModelGroupCounterState(five, bolt).canIncrease).toBe(true);
+  });
+});
+
+describe('applyWargearChange with paid items (made-up unit)', () => {
+  it('reprices when a paid option is taken and dropped', () => {
+    const unit = createArmyUnit(paidUnit());
+    const taken = applyWargearChange(unit, CHIEF, 'star-blade', 'select');
+    expect(taken.totalPoints).toBe((unit.totalPoints as number) + 15);
+    const dropped = applyWargearChange(taken, CHIEF, 'star-blade', 'remove');
+    expect(dropped.totalPoints).toBe(unit.totalPoints);
+  });
+
+  it('reprices a paid default swapped away and back', () => {
+    const unit = createArmyUnit(paidUnit());
+    const swapped = applyWargearChange(unit, WALKER, 'flat-gun', 'add');
+    expect(swapped.totalPoints).toBe((unit.totalPoints as number) - 5);
+    const back = applyWargearChange(swapped, WALKER, 'flat-gun', 'remove');
+    expect(back.totalPoints).toBe(unit.totalPoints);
+  });
+
+  it('charges each of several picks in one choice group', () => {
+    let unit = createArmyUnit(paidUnit());
+    ['bone-charm', 'bone-charm', 'salt-charm'].forEach((id) => {
+      unit = applyWargearChange(unit, CHIEF, id, 'add');
+    });
+    expect(unit.totalPoints).toBe(123 + 2 * 1 + 3);
   });
 });

@@ -31,8 +31,8 @@ export const getUnitTypeWarnings = (unit: Unit): string[] =>
 
 /**
  * The unit after the click, or the same object when the click changed nothing. `wargear` is left
- * off the unit when nothing is stored; the price follows the composition as it always does
- * (`calculateUnitPoints`, so a header click reprices and an item click does not).
+ * off the unit when nothing is stored. Every changed unit is repriced (`calculateUnitPoints`):
+ * the tier follows the composition, and paid wargear follows what the unit now carries.
  */
 const withState = (unit: Unit, before: TypeState, after: TypeState): Unit => {
   if (after === before) return unit;
@@ -48,7 +48,7 @@ const sameComposition = (unit: Unit, after: TypeState): boolean =>
   JSON.stringify(normalizeModelGroupComposition(unit, unit.composition)) ===
   JSON.stringify(after.composition);
 
-/** One item "+" or "-" on a multi-model type (`changeTypeItem`): moves a model, never the total. */
+/** One item "+" or "-" on a multi-model type (`changeTypeItem`): moves a model, never changes the model count. */
 export const applyTypeItemChange = (
   unit: Unit,
   typeId: string,
@@ -60,7 +60,7 @@ export const applyTypeItemChange = (
   return withState(unit, before, changeTypeItem(unit, before, typeId, itemKey, action));
 };
 
-/** The header "+" (1) or "-" (-1) of a type (`changeTypeCount`): the only click that changes the total. */
+/** The header "+" (1) or "-" (-1) of a type (`changeTypeCount`): the only click that changes the model count. */
 export const applyTypeCountChange = (unit: Unit, typeId: string, delta: number): Unit => {
   if (!usable(unit)) return unit;
   const before = stateOf(unit);

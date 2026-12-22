@@ -15,15 +15,16 @@
 import type { ModelGroup, Unit, WargearChoiceGroup, WargearOption } from '@/types/army';
 import { getTierGroupMax } from './unitUtils';
 import {
-  countValue,
   effectiveGroupBounds,
   effectiveModelBounds,
   effectiveOptionLimits,
   ownEntry,
 } from './wargearLimits';
 import type { LimitContext } from './wargearLimits';
-import { effectiveWargear } from './wargearSelection';
+import { countAt, effectiveWargear, modelsOf } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
+
+export { countAt, modelsOf };
 
 export type Finding =
   | { kind: 'modelsOver'; groupId: string; count: number; limit: number }
@@ -36,18 +37,8 @@ export type Finding =
 const groupList = (unit: Pick<Unit, 'modelGroups'>): ModelGroup[] =>
   unit.modelGroups === undefined ? [] : Object.values(unit.modelGroups);
 
-/** Whole models in a ModelGroup (anything not a finite number at or above 0 counts as 0). */
-export const modelsOf = (composition: Record<string, number>, modelGroupId: string): number =>
-  Math.floor(countValue(ownEntry(composition, modelGroupId)));
-
 export const totalModelsOf = (unit: Pick<Unit, 'modelGroups'>, c: Record<string, number>): number =>
   groupList(unit).reduce((sum, g) => sum + modelsOf(c, g.id), 0);
-
-export const countAt = (
-  counts: WargearCounts | undefined,
-  modelGroupId: string,
-  optionId: string
-): number => Math.floor(countValue(ownEntry(ownEntry(counts, modelGroupId), optionId)));
 
 export const optionsOfGroup = (
   modelGroup: ModelGroup,

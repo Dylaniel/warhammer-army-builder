@@ -41,7 +41,6 @@ type TenthUnit = Omit<
 >;
 type TenthStats = Omit<UnitStats, 'invulnerableSave' | 'invulnerableSaveCondition'>;
 type TenthWeapon = Omit<Weapon, 'profileGroup'> & Required<Pick<Weapon, 'type'>>;
-type TenthWargearOption = Omit<WargearOption, 'points'>;
 
 type Ability = Unit['abilities'][number];
 type AbilityObject = Extract<Ability, object>;
@@ -99,7 +98,7 @@ const modelGroup: Fields<ModelGroup> = {
   typeId: 'optional',
   typeName: 'optional',
 };
-const wargearOption: Fields<TenthWargearOption> = {
+const wargearOption: Fields<WargearOption> = {
   id: 'required',
   description: 'required',
   exclusiveWith: 'optional',

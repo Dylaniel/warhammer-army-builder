@@ -23,7 +23,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, edi
       UnitDetailTab          one unit
         UnitStatsCard        StatGrid per model type, WeaponRows (both also used by AvailableUnitRow); StatCell is one labelled value of either
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
-          WargearTypeBlock   WargearItemRow per item, or WargearGroupBlock for a one-model type; WargearEffectNote
+          WargearTypeBlock   WargearItemRow per item; a one-model type adds a WargearGroupBlock per choice group; WargearEffectNote
         UnitCompositionSection   units with no modelGroups
         UnitAbilitiesSection
       BattleModeTab          read-only rules by phase; also exports useBattleModeRules
@@ -60,7 +60,8 @@ OpenForgeApp              armies state, async load/save effects, active tab, edi
 ## Before you change the unit screen (task 8.04)
 
 - **One view per render.** `UnitDetailTab` builds `getUnitTypeView`, `getTypeLabels`, `getHeaderReasons` and `getUnitTypeWarnings` once (`useMemo` on the unit) and passes slices down. A view can take about 11 ms, so a block or row must never build its own.
-- **Clicks derive from `prevUnit`** inside `onUpdate((prevUnit) => ...)`, through `applyTypeCountChange`, `applyTypeItemChange` or `applyTypeWargearChange`. They set `totalPoints` themselves: an item click keeps the price, a header click reprices.
+- **Clicks derive from `prevUnit`** inside `onUpdate((prevUnit) => ...)`, through `applyTypeCountChange`, `applyTypeItemChange` or `applyTypeWargearChange`. They set `totalPoints` themselves: a header click changes the tier, and any click can add or take a paid item.
+- **Paid items:** `WargearItemRow` and `WargearGroupBlock` show the view's `points` with `WargearPriceChip`, on items that can't be changed too. A one-model type's row for a paid item that a group also offers counts its equipped copies only; the group shows the picked ones.
 - **A button draws a flag the view computed by running the click** (`canIncrease`, `canDecrease`, `canAdd`, `canRemove`), so the two never disagree.
 - **How an item class is drawn** is `ITEM_PRESENTATION` in `WargearItemRow.tsx` (owner questions Q1 and Q2 in `tasks/parking-lot.md`). Change the answer there only.
 - **Names:** use the `getTypeLabels` label, never `view.name`, in anything the user reads: two types can share a name. Accessible names carry the item and the type ("Add Pyrecannon to Sternguard Veteran"); QA finds buttons by them.
