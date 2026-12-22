@@ -8,7 +8,7 @@
 >
 > **Rules for this file**
 > - Task numbers: see Process decisions (from 8.00 on: two decimal places, primary tasks in the tenths place, subtasks in the hundredths).
-> - Keep each task entry to about five lines: what, why, acceptance criteria, pointers. QA narratives, defect logs and fix histories go in commit messages and PR descriptions, not here.
+> - Keep each task entry to about five lines: what, why, acceptance criteria, pointers. QA narratives, defect logs and fix histories go in commit messages and the archive, not here.
 > - This file loads at the start of every orchestrator session: keep it to current state. A large batch that hasn't started gets its own file, and history goes to the archive.
 > - A task moves to the archive once **verified**: merged to `main`, its QA verdict recorded (or explicitly waived), any unfinished work found along the way split into its own task, and any owner decision moved into **Decisions** below. The orchestrator makes the move in the same commit that records the merge.
 > - Each open batch has a `## Batch X …` header above its tasks and a `---` + `**Batch X (end)**` footer below them (the `---` keeps `of-git.mjs archive` from eating the footer when archiving a batch's last task).
@@ -50,6 +50,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **No pull requests or branch protection.** Code goes through a task branch and the review gate, and the orchestrator merges locally and pushes. Task 7.2 is dropped and the GitHub CLI isn't needed. *(2026-12-16)*
 - **Each batch ends with the orchestrator's proposal for the next batch**, plus an assessment of how much open work is left and whether the list is running out, for the owner to approve. *(2026-12-16)*
 - **Task numbers, from 8.00 on.** Always two decimal places. A batch takes the next whole number after the highest finished task (batch 5 is 8, since 7.11 was the highest). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a primary task large enough to need them (8.01–8.04): typically four or fewer, only as many as it takes to manage the work. A subtask is listed straight after its primary task and archived when it merges; the primary task is archived after its last subtask. Finished tasks keep their old ids (6.9b, 7.11b). *(2026-12-17)*
+- **This project gives up artifacts, workflows and `/loop` self-pacing** to keep their tools out of context; implementers have no browser. *(2026-12-21, task 14.00)*
 - **Ask the owner before starting any further Batch 8 work, planning included.** Only 11.53 (11th source capture) was approved, and it is done. *(2026-12-21)*
 
 ### Intentional Out-of-Scope Decisions
@@ -93,7 +94,20 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-No batch is in progress.
+## Batch 11 — Context efficiency (owner-approved 2026-12-21)
+
+From the 2026-12-21 context audit. Its docs changes (covering docs in briefs, tool lists for implementers and QA, session length, doc-sync legwork, stale text) went straight to `main`.
+
+- [/] **14.00 Remove tools this project never uses from context** *(branch `task-14.00-deny-unused-tools`)*
+  - **What:** `permissions.deny` in `.claude/settings.json` for `Workflow`, `ScheduleWakeup`, `SuggestPluginInstall`, `SuggestSkills`, `SearchPlugins`, `mcp__visualize` and `mcp__claude-artifacts`: about 13,000 tokens on every orchestrator call, none used in six sessions.
+  - **Accept:** the guard hook is unchanged, the JSON is valid, `npm run verify` passes. After merging, a new session shows whether the desktop app's own servers go too (not documented).
+- [/] **14.10 A code outline command** *(branch `task-14.10-code-outline`)*
+  - **What:** `scripts/code-outline.mjs` lists a source file's functions, types and constants with line ranges, or prints one of them by name.
+  - **Why:** reading code is the largest sub-agent cost (57% of implementer output, 44% of reviewer output in the latest session).
+  - **Accept:** right for every tracked `.ts`, `.tsx`, `.mjs` and `.js` file, with tests; documented where agents will find it. Reviewers still read every changed section in full.
+
+---
+**Batch 11 (end)**
 
 ## Parking Lot
 
