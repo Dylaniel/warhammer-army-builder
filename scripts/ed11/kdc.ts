@@ -99,6 +99,9 @@ function itemIds(compositions: JsonObject[], options: JsonObject[]): Set<string>
   for (const composition of compositions) {
     for (const model of recordList(composition.models))
       idsIn(stringList(model.default_weapon_ids), ids);
+    // Models the unit can gain during a game, listed apart from the ones it starts with.
+    for (const model of recordList(composition.added_models))
+      idsIn(stringList(model.default_weapon_ids), ids);
     const loadout = isObject(composition.loadout) ? composition.loadout : {};
     for (const stock of recordList(loadout.stock)) idsIn(recordList(stock.items), ids);
   }

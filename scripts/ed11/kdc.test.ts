@@ -25,6 +25,7 @@ const folder: KdcFolder = {
       unit_id: 'lamp',
       models: [{ name: 'Warden', default_weapon_ids: ['wick'] }],
       loadout: { stock: [{ items: [{ id: 'lantern', count: 1 }] }] },
+      added_models: [{ name: 'Spark', default_weapon_ids: ['ember', 'ghost-ember'] }],
     },
     { unit_id: 'lamp', game_modes: ['combat-patrol'] },
   ],
@@ -32,7 +33,7 @@ const folder: KdcFolder = {
     { unit_id: 'lamp', replaces: ['wick'], replacement_choice: [['torch', 'ghost-item']] },
   ],
   wargear: [{ id: 'lantern', name: 'Lantern' }],
-  weapons: [{ id: 'wick' }, { id: 'torch' }, { id: 'unused' }],
+  weapons: [{ id: 'wick' }, { id: 'torch' }, { id: 'ember' }, { id: 'unused' }],
   leaderAttachments: [{ leader_id: 'lamp', eligible_bodyguard_ids: ['x'] }, { leader_id: 'other' }],
 };
 
@@ -54,11 +55,17 @@ describe('readKdc', () => {
     expect(unit.officialIds).toEqual(['official-1']);
     expect(unit.points).toEqual([{ models: 3, cost: 40, unitCountMin: 1, unitCountMax: null }]);
     expect(unit.compositions).toHaveLength(1);
-    expect(unit.weapons.map((w) => w.id)).toEqual(['wick', 'torch']);
+    expect(unit.weapons.map((w) => w.id)).toEqual(['wick', 'ember', 'torch']);
     expect(unit.wargear.map((w) => w.id)).toEqual(['lantern']);
     expect(unit.abilities.map((a) => a.name)).toEqual(['Shine']);
     expect(unit.leaderAttachments).toHaveLength(1);
-    expect(unit.unresolved).toEqual(['ghost-item', 'missing-ability']);
+    expect(unit.unresolved).toEqual(['ghost-ember', 'ghost-item', 'missing-ability']);
+  });
+
+  it('reads the items of models added during a game', () => {
+    const [unit] = data.units;
+    expect(unit.weapons.map((w) => w.id)).toContain('ember');
+    expect(unit.unresolved).toContain('ghost-ember');
   });
 
   it('names the file for a record with no id', () => {
