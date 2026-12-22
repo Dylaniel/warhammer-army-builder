@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeTree, removeTree } from './fixture';
 import { findHazard } from './paths.mjs';
-import { checkCommand, checkWrite } from './rules.mjs';
+import { checkCommand, checkRemove, checkWrite } from './rules.mjs';
 
 type Expected = 'allow' | 'link' | 'data' | 'hooks' | 'fetch';
 type Shell = 'bash' | 'powershell' | 'unknown';
@@ -532,6 +532,24 @@ describe('checkWrite', () => {
     ['.', 'plain/chapterOverlays.json'],
   ])('allows a write in %s to %s', (folder, file) => {
     expect(write(folder, file)).toBe('allow');
+  });
+});
+
+describe('checkRemove', () => {
+  const remove = (folder: string): Expected => categorise(checkRemove(fill(folder), { cwd: root }));
+
+  it.each([
+    ['link', 'wt'],
+    ['link', '{win}\\deep'],
+    ['link', 'link/'],
+    ['data', 'data'],
+    ['data', '{root}/parsed'],
+    ['allow', 'plain'],
+    ['allow', 'link'],
+    ['allow', 'unlinked'],
+    ['allow', 'missing'],
+  ])('%s: deleting the folder %s', (expected, folder) => {
+    expect(remove(folder)).toBe(expected);
   });
 });
 

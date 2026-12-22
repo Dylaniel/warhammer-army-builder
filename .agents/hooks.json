@@ -2,7 +2,7 @@
   "openforge-guard": {
     "PreToolUse": [
       {
-        "matcher": "run_command|write_file|edit_file",
+        "matcher": "*",
         "hooks": [
           {
             "type": "command",

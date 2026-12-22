@@ -2,7 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { makeTree, removeTree } from './fixture';
@@ -79,49 +79,148 @@ describe('claude-code.mjs', () => {
   });
 });
 
-describe('antigravity.mjs', () => {
-  const script = path.join(here, 'antigravity.mjs');
-  const call = (name: string, args: object, extra: object = { cwd: root }) =>
-    JSON.stringify({ toolCall: { name, args }, workspacePaths: [root], ...extra });
+const read = (file: string) => JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
 
-  it.each([
-    ['run_command', { CommandLine: 'rm -rf wt' }],
-    ['run_command', { CommandLine: 'Remove-Item -Recurse -Force wt' }],
-    ['write_file', { Path: 'data/11th/sources/index.md', Content: '' }],
-    ['edit_file', { Path: 'data/10th/chapterOverlays.json' }],
-    ['edit_file', { TargetFile: 'data/11th/sources/index.md' }],
-  ])('denies %s %j', (name, args) => {
-    const result = runScript(script, call(name, args), path.parse(root).root);
+/** The command in .agents/hooks.json as it stands. `true` is `cmd /c` on Windows and sh elsewhere. */
+function hook(input: string, shell: boolean | string = true, cwd = path.join(repo, '.agents')) {
+  const [entry] = read('.agents/hooks.json')['openforge-guard'].PreToolUse;
+  return spawnSync(entry.hooks[0].command, { input, cwd, shell, encoding: 'utf8' });
+}
+
+/** A tool call as Antigravity sends it. */
+const toolCall = (name: string, args: object, extra: object = { cwd: root }) =>
+  JSON.stringify({
+    toolCall: { id: 'x', name, args },
+    stepIdx: 1,
+    workspacePaths: [root],
+    hookEventName: 'PreToolUse',
+    ...extra,
+  });
+
+describe('antigravity.mjs, run by the command in hooks.json', () => {
+  const denied = (input: string): string => {
+    const result = hook(input);
     expect(result.status).toBe(0);
     const output = JSON.parse(result.stdout);
     expect(output.decision).toBe('deny');
-    expect(output.reason).toMatch(/^Blocked: /);
-  });
+    return output.reason;
+  };
+  const allowed = (input: string) =>
+    expect(hook(input)).toMatchObject({ status: 0, stdout: '{}', stderr: '' });
+  const protectedFile = () => path.join(root, 'data', '11th', 'sources', 'index.md');
 
-  it('resolves relative paths in workspacePaths when there is no cwd', () => {
-    const result = runScript(script, call('run_command', { CommandLine: 'rm -rf wt' }, {}));
-    expect(JSON.parse(result.stdout).decision).toBe('deny');
+  it.each([
+    'code_action',
+    'write_to_file',
+    'replace_file_content',
+    'multi_replace_file_content',
+    'edit_file',
+    'write_file',
+    'some_tool_not_yet_known',
+  ])('checks the TargetFile of %s', (name) => {
+    expect(denied(toolCall(name, { TargetFile: protectedFile() }))).toMatch(/private game data/);
+    allowed(toolCall(name, { TargetFile: path.join(root, 'main', 'src', 'data', 'units.json') }));
   });
 
   it.each([
-    ['run_command', { CommandLine: 'git status' }],
-    ['write_file', { Path: 'plain/new.txt' }],
-    ['edit_file', {}],
-    ['view_file', { Path: 'data/11th/sources/index.md' }],
-  ])('has no opinion on %s %j', (name, args) => {
-    const result = runScript(script, call(name, args));
-    expect(result).toMatchObject({ status: 0, stdout: '{}', stderr: '' });
+    ['backslashes', () => protectedFile().replaceAll('/', '\\')],
+    ['forward slashes', () => protectedFile().replaceAll('\\', '/')],
+    ['a file URI', () => pathToFileURL(protectedFile()).href],
+    [
+      'a file URI with an encoded drive colon',
+      () => pathToFileURL(protectedFile()).href.replace(/(\/[A-Za-z]):/, '$1%3A'),
+    ],
+  ])('takes a path with %s', (_, file) => {
+    denied(toolCall('write_to_file', { TargetFile: file() }));
   });
 
-  it.each(['', 'not json', '{}', 'null'])('answers {} to malformed input %j', (input) => {
-    const result = runScript(script, input);
+  it.each([
+    ['view_file', { AbsolutePath: 'data/11th/sources/index.md' }],
+    ['view_file_outline', { TargetFile: 'data/11th/sources/index.md' }],
+    ['read_resource', { Uri: 'data/11th/sources/index.md' }],
+    ['list_directory', { DirectoryPath: 'data/11th/sources' }],
+    ['grep_search', { SearchPath: 'data/11th/sources', Query: 'rm -rf wt' }],
+    ['browser_subagent', { TargetFile: 'data/11th/sources/index.md' }],
+    ['some_tool_not_yet_known', { AbsolutePath: 'data/11th/sources/index.md' }],
+    ['write_to_file', { CodeContent: 'data/11th/sources/index.md' }],
+    ['run_command', { CommandLine: 'git status' }],
+    ['edit_file', {}],
+    ['move', { SourcePath: 'plain/sub/file.txt', DestinationPath: 'plain/other.txt' }],
+    ['delete_directory', { DirectoryPath: 'plain' }],
+    ['delete_directory', { DirectoryPath: 'link' }],
+  ])('has no opinion on %s %j', (name, args) => {
+    allowed(toolCall(name, args));
+  });
+
+  it.each([
+    ['run_command', { CommandLine: 'rm -rf wt' }, /through the link/],
+    ['run_command', { CommandLine: 'Remove-Item -Recurse -Force wt' }, /through the link/],
+    ['shell_exec', { CommandLine: 'git commit --no-verify' }, /skipping the git hooks/],
+    ['delete_directory', { DirectoryPath: 'wt' }, /recursive delete of wt, .*through the link/],
+    ['delete_directory', { TargetFile: 'deep' }, /through the link/],
+    ['delete_directory', { AbsolutePath: 'data/10th' }, /private game data/],
+    ['delete_directory', { DirectoryPath: 'parsed' }, /private game data/],
+    [
+      'move',
+      { SourcePath: 'plain/sub/file.txt', DestinationPath: 'data/11th/sources/a.md' },
+      /private game data/,
+    ],
+    ['move', { Source: 'data/10th/chapterOverlays.json', Destination: 'plain/a' }, /game data/],
+    ['write_blob', { Paths: ['plain/a', 'data/11th/sources/a.md'] }, /private game data/],
+    ['edit_notebook', { NotebookPath: 'data/11th/sources/a.ipynb' }, /private game data/],
+  ])('denies %s %j', (name, args, reason) => {
+    expect(denied(toolCall(name, args))).toMatch(reason);
+  });
+
+  it('resolves relative paths in workspacePaths, as a path or a URI, when there is no cwd', () => {
+    denied(toolCall('run_command', { CommandLine: 'rm -rf wt' }, {}));
+    const uri = pathToFileURL(root).href;
+    denied(toolCall('write_to_file', { TargetFile: 'data/11th/sources/a' }, { cwd: uri }));
+  });
+
+  it.each([
+    '',
+    'not json',
+    '{}',
+    'null',
+    '[]',
+    '7',
+    '{"toolCall":null}',
+    '{"toolCall":7}',
+    '{"toolCall":{}}',
+    '{"toolCall":{"name":7,"args":"x"}}',
+    '{"toolCall":{"name":"run_command","args":null}}',
+    '{"toolCall":{"name":"run_command","args":{"CommandLine":["rm -rf wt"]}}}',
+    '{"toolCall":{"name":"write_to_file","args":{"TargetFile":{"a":1}}}}',
+    '{"toolCall":{"name":"write_to_file","args":{"TargetFile":"file://%zz"}}}',
+    '{"toolCall":{"name":"run_command","args":{"CommandLine":"ls","Cwd":7}},"workspacePaths":7}',
+  ])('allows, with valid JSON, the input %j', (input) => {
+    const result = hook(input);
     expect(result.status).toBe(0);
     expect(result.stdout).toBe('{}');
-    expect(result.stderr).toMatch(/internal error, allowing/);
+  });
+
+  it('says so when the input is not JSON', () => {
+    expect(hook('not json').stderr).toMatch(/internal error, allowing/);
+  });
+
+  it('does not load the rules for a call that cannot need them', () => {
+    const folder = path.join(root, 'unloadable');
+    fs.mkdirSync(folder);
+    const script = path.join(folder, 'antigravity.mjs');
+    fs.copyFileSync(path.join(here, 'antigravity.mjs'), script);
+    fs.writeFileSync(path.join(folder, 'rules.mjs'), "throw new Error('loaded');\n");
+    for (const input of [
+      toolCall('view_file', { AbsolutePath: protectedFile() }),
+      toolCall('some_tool_not_yet_known', { Query: 'x' }),
+    ])
+      expect(runScript(script, input)).toMatchObject({ status: 0, stdout: '{}', stderr: '' });
+    const loaded = runScript(script, toolCall('write_to_file', { TargetFile: 'a' }));
+    expect(loaded.stderr).toMatch(/loaded/);
   });
 
   it('allows, and says so, on an internal error', () => {
-    const input = call('run_command', { CommandLine: 'rm -rf wt' });
+    const input = toolCall('run_command', { CommandLine: 'rm -rf wt' });
     const result = runScript(path.join(broken, 'antigravity.mjs'), input);
     expect(result.status).toBe(0);
     expect(result.stdout).toBe('{}');
@@ -130,8 +229,6 @@ describe('antigravity.mjs', () => {
 });
 
 describe('the hook configurations', () => {
-  const read = (file: string) => JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
-
   it('gives Claude Code a settings file that only adds the hook', () => {
     const settings = read('.claude/settings.json');
     expect(Object.keys(settings)).toEqual(['hooks']);
@@ -141,23 +238,19 @@ describe('the hook configurations', () => {
     expect(fs.existsSync(path.join(repo, script ?? 'missing'))).toBe(true);
   });
 
-  // Neither the shell nor the folder Antigravity runs a hook in is documented. `true` is cmd.exe
-  // on Windows and sh elsewhere.
+  it('runs the Antigravity hook for every tool', () => {
+    expect(read('.agents/hooks.json')['openforge-guard'].PreToolUse[0].matcher).toBe('*');
+  });
+
+  // Antigravity runs the command with `cmd /c` from .agents/; the others cover another tool or a
+  // change of its habits. `true` is cmd.exe on Windows and sh elsewhere.
   const shells = process.platform === 'win32' ? [true, 'powershell.exe'] : [true];
-  const hook = (shell: boolean | string, cwd: string) => {
-    const [entry] = read('.agents/hooks.json')['openforge-guard'].PreToolUse;
-    expect(entry.matcher).toBe('run_command|write_file|edit_file');
-    const input = JSON.stringify({
-      toolCall: { name: 'run_command', args: { CommandLine: 'git commit --no-verify' } },
-      cwd: repo,
-    });
-    return spawnSync(entry.hooks[0].command, { input, cwd, shell, encoding: 'utf8' });
-  };
+  const input = () => toolCall('run_command', { CommandLine: 'git commit --no-verify' });
 
   it.each(shells.flatMap((shell) => ['.', '.agents'].map((folder) => [shell, folder] as const)))(
     'runs the Antigravity command in shell %s from %s',
     (shell, folder) => {
-      const result = hook(shell, path.join(repo, folder));
+      const result = hook(input(), shell, path.join(repo, folder));
       expect(result.status).toBe(0);
       expect(JSON.parse(result.stdout).decision).toBe('deny');
     },
@@ -167,7 +260,8 @@ describe('the hook configurations', () => {
   it.each(shells)(
     'answers {} in shell %s where the adapter is missing',
     (shell) => {
-      expect(hook(shell, path.join(root, 'plain'))).toMatchObject({ status: 0, stdout: '{}' });
+      const result = hook(input(), shell, path.join(root, 'plain'));
+      expect(result).toMatchObject({ status: 0, stdout: '{}' });
     },
     30_000
   );

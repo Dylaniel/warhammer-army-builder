@@ -1,6 +1,7 @@
 // What a coding agent's tool call must not do, whichever tool runs the agent. A guard against
 // accidents, not a security boundary: when it can't tell, it allows. Adapters call `checkCommand`
-// for a shell command and `checkWrite` for a file-edit tool; each returns why to deny, or null.
+// for a shell command, `checkWrite` for a file-edit tool and `checkRemove` for a tool that deletes a
+// folder; each returns why to deny, or null.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -591,4 +592,16 @@ export function checkWrite(file, { cwd }) {
   forgetLayouts();
   const target = absolute(file, cwd);
   return target && isProtected(target) ? dataReason('write to', file) : null;
+}
+
+/**
+ * @param {string} folder A folder a tool is about to delete with everything in it.
+ * @param {{ cwd: string | null }} context
+ * @returns {string | null}
+ */
+export function checkRemove(folder, { cwd }) {
+  forgetLayouts();
+  const state = { budget: { left: MAX_ENTRIES }, deadline: Date.now() + TIME_LIMIT_MS };
+  const target = { value: folder, known: true, glob: false };
+  return checkDelete(target, { recursive: true }, state, cwd);
 }
