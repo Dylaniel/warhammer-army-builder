@@ -29,7 +29,7 @@ export const describeFullList = (armies: readonly Pick<Army, 'edition'>[]): stri
   const counts = EDITIONS.map(
     ({ id, pillLabel }) => `${armies.filter((army) => army.edition === id).length} in ${pillLabel}`
   );
-  return `Your ${armies.length} saved armies: ${counts.join(', ')}.`;
+  return `Your ${armies.length} armies: ${counts.join(', ')}.`;
 };
 
 /**

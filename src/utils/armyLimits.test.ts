@@ -231,17 +231,11 @@ describe('describeFullList', () => {
   });
 
   it('gives each edition’s count at the limit, hidden editions included', () => {
-    expect(describeFullList(armies(7, 3))).toBe(
-      'Your 10 saved armies: 7 in 10th Ed, 3 in 11th Ed.'
-    );
-    expect(describeFullList(armies(0, 10))).toBe(
-      'Your 10 saved armies: 0 in 10th Ed, 10 in 11th Ed.'
-    );
+    expect(describeFullList(armies(7, 3))).toBe('Your 10 armies: 7 in 10th Ed, 3 in 11th Ed.');
+    expect(describeFullList(armies(0, 10))).toBe('Your 10 armies: 0 in 10th Ed, 10 in 11th Ed.');
   });
 
   it('still counts a list above the limit', () => {
-    expect(describeFullList(armies(12, 0))).toBe(
-      'Your 12 saved armies: 12 in 10th Ed, 0 in 11th Ed.'
-    );
+    expect(describeFullList(armies(12, 0))).toBe('Your 12 armies: 12 in 10th Ed, 0 in 11th Ed.');
   });
 });
