@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { Army, DetachmentBonus, Unit } from '../types/army';
+import type { Army, DetachmentBonus, GamePhase, Unit } from '../types/army';
 import { getBattleModeRules, type BattleModeRule } from './battleModeRules';
 
 // Every name and text here is invented.
@@ -102,6 +102,17 @@ describe('getBattleModeRules by phase', () => {
     expect(names(getBattleModeRules(army([clerks]), 'Command').forPhase)).toEqual(['Stamp']);
     expect(getBattleModeRules(army([clerks]), 'Shooting').forPhase).toEqual([]);
     expect(getBattleModeRules(army([clerks]), 'Shooting').noPhase).toEqual([]);
+  });
+
+  it('lets an explicit "Any" win over a phase in the text', () => {
+    // The data can say "Any", which the `GamePhase` type leaves out.
+    const any = ['Any'] as unknown as GamePhase[];
+    const clerks = unit('Clerks', {
+      abilities: [{ name: 'Seal', description: 'In your Shooting phase, seal.', phase: any }],
+    });
+    const result = getBattleModeRules(army([clerks]), 'Shooting');
+    expect(result.forPhase).toEqual([]);
+    expect(names(result.noPhase)).toEqual(['Seal']);
   });
 
   it('shows a string ability as one with no phase', () => {

@@ -5,11 +5,13 @@
  * answer means "no phase", which Battle Mode shows in every phase. A text gets phases only when
  *
  * - every phase it names is the time it is used ("in your X phase", "at the start of the X
- *   phase"), or says no time at all ("until ... X phase", "as if it were your X phase"): any other
- *   mention (a move made in an earlier phase, "your next ...") gives no phase;
+ *   phase"), or is only a manner ("as if it were your X phase"): any other mention ("until ...
+ *   X phase", a move made in an earlier phase, "your next ...") gives no phase;
  * - it never happens in "any" or "each" phase;
- * - nothing it gives lasts beyond the phase ("until your next turn"), because that can be used in
- *   the phases after. Only losing the right to declare a charge is allowed to;
+ * - nothing it gives or takes away can last beyond that phase ("until your next turn", "this
+ *   turn", "the rest of the battle", an objective that stays yours), because it still matters in
+ *   the phases after. Losing the right to declare a charge counts too. "This turn" is allowed
+ *   where it only says what already happened ("if it charged this turn");
  * - its first sentence names the time, and every later one either names a time too or refers back
  *   ("that unit", "if you do", a list item, a die result). A sentence that does neither is read as
  *   an effect of its own, not tied to a phase.
@@ -57,7 +59,7 @@ const clean = (text: string): string =>
 /** Sentences, lines and list items. */
 const toSentences = (text: string): string[] =>
   text
-    .split(/(?<=[.!?])\s+|\n+|(?=[■•])/)
+    .split(/(?<=[.!?])\s+|\n+/)
     .map((part) => part.trim())
     .filter((part) => part !== '');
 
@@ -66,23 +68,26 @@ const PHASE_MENTION = new RegExp(
   `\\b${NAME}(?:(?: ?, ?| or | and | ?/ ?)(?:the )?${NAME})* phases?\\b`,
   'g'
 );
-const EVERY_PHASE = /\b(?:in|during|(?:start|end) of) (?:any|each|every|a|either) phase\b/g;
+const EVERY_PHASE = /\b(?:in|during|(?:start|end) of) (?:any|each|every|a|either) phase\b/;
 
 const OWNER =
   "(?:(?:your opponent's|either player's|each player's|each of your|your|the|each|their) )?";
-const LASTS = new RegExp(
-  `\\b(?:until|unit(?= the start)) (?:the )?(?:(?:start|end|beginning) of )?(?:(?:the|your opponent's|your|its|that|their) )?(?:next )?$`
-);
 const AT = new RegExp(
-  `\\b(?:in|during|at the (?:start|end) of|at the (?:start or end|end or start) of)(?: the [\\w-]+(?: [\\w-]+)? step of)? ${OWNER}$`
+  `\\b(?:in|during|at the (?:start|end) of)(?: the [\\w-]+(?: [\\w-]+)? step of)? ${OWNER}$`
 );
 /** An effect that ends later than the phase it starts in. */
 const OUTLASTS = new RegExp(
-  `\\b(?:until|unit(?= the start)) (?:the )?(?:(?:start|end|beginning) of )?(?:(?:the|your opponent's|your|its) )?(?:next )?(?:turn|battle|${NAME} phase)\\b`,
-  'g'
+  `\\b(?:until|unit(?= the start)) (?:the )?(?:(?:start|end|beginning) of )?(?:(?:the|your opponent's|your|its) )?(?:next )?(?:turn|battle|${NAME} phase)\\b`
 );
-/** The one lasting effect with nothing to use later: losing the charge (the data has typos). */
-const ONLY_NO_CHARGE = /^, [^,.]*\bnot \w+ to \w+ a charge\b[^,]*$/;
+/** An objective that stays yours. */
+const HELD = /\b(?:remains? under your control|secured by your army)\b/;
+/** A turn or what is left of the game, named without "until". */
+const TURN = /\b(?:this|that|the same) turn\b|\b(?:rest|remainder) of (?:the|this|that) (?!phase)/g;
+/** The words before "this turn" when it only says what already happened. */
+const DONE =
+  /\b(?:if|provided|that|which|unless|how many)\b[^,;:]*\b(?:disembarked(?: from [\w' -]+)?|remained stationary|moved|advanced|charged|fell back|shot|fought|arrived|issued) $/;
+/** ... unless they grant something: "counts as having advanced", "even if it advanced". */
+const GRANTED = /\b(?:counts? as|having|even if)\b[^,;:]*$/;
 /** Not a time: the way something is done. */
 const AS_IF = /\bas if it (?:were|was) (?:(?:your|the) )?$/;
 /** "... and the X phase": a further phase of the same list, read as the one before it. */
@@ -112,7 +117,7 @@ const LIMITS: readonly RegExp[] = [
 
 const LIST_ITEM = /^(?:[■•]|- )/;
 const FOLLOWS_ON =
-  /^(?:if (?:you do|so|it does|successful|passed|failed|the (?:test|result|roll))|(?:when|while) doing so|when you do|to do so|in either case|until |on an? |on each|otherwise|then |it |they |those )|\b(?:those|the selected|the chosen|selected (?:enemy |friendly )?(?:unit|model|objective)|this way|doing so|if you do)\b/;
+  /^(?:if (?:you do|so|it does|successful|passed|failed|the (?:test|result|roll))|to do so|in either case|until |on an? |otherwise|it )|\b(?:those|selected (?:enemy |friendly )?(?:unit|model|objective)|doing so)\b/;
 const DEMONSTRATIVE =
   /\bthat (?:(?:enemy|friendly|same|selected) )?(unit|model|enemy|phase|weapon|objective|marker|roll|attack|test|move|turn|result|effect|target|ability)\b/g;
 
@@ -129,6 +134,12 @@ const refersBack = (sentence: string): boolean => {
   });
 };
 
+const lastsThroughTurn = (sentence: string): boolean =>
+  Array.from(sentence.matchAll(TURN)).some((match) => {
+    const before = sentence.slice(0, match.index);
+    return !DONE.test(before) || GRANTED.test(before);
+  });
+
 type Mention = 'time' | 'untimed' | 'other';
 
 interface Sentence {
@@ -139,12 +150,10 @@ interface Sentence {
 const readSentence = (sentence: string): Sentence => {
   const evidence: PhaseEvidence[] = [];
   let other =
-    Array.from(sentence.matchAll(EVERY_PHASE)).some(
-      (match) => !/\buntil (?:the )?$/.test(sentence.slice(0, match.index))
-    ) ||
-    Array.from(sentence.matchAll(OUTLASTS)).some(
-      (match) => !ONLY_NO_CHARGE.test(sentence.slice(match.index + match[0].length))
-    );
+    sentence.search(EVERY_PHASE) !== -1 ||
+    sentence.search(OUTLASTS) !== -1 ||
+    HELD.test(sentence) ||
+    lastsThroughTurn(sentence);
   let previous: { kind: Mention; end: number; lead: string } | null = null;
   for (const match of Array.from(sentence.matchAll(PHASE_MENTION))) {
     const before = sentence.slice(0, match.index);
@@ -153,7 +162,7 @@ const readSentence = (sentence: string): Sentence => {
     const time = AT.exec(before);
     if (previous !== null && ALSO.test(sentence.slice(previous.end, match.index))) {
       ({ kind, lead } = previous);
-    } else if (LASTS.test(before) || AS_IF.test(before)) {
+    } else if (AS_IF.test(before)) {
       kind = 'untimed';
     } else if (time !== null) {
       const opening = before.slice(0, time.index);

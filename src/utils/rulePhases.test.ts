@@ -76,13 +76,37 @@ describe('words that say how long something lasts', () => {
     expect(phases(`In your Command phase, one crew glows ${lasting}.`)).toEqual([]);
   });
 
-  it('allow a lasting ban on charging, which has nothing to use later', () => {
-    expect(
-      phases(
-        'In your Shooting phase, this crew may stroll. If it does, until the end of the turn, ' +
-          'this unit is not eligible to declare a charge.'
-      )
-    ).toEqual(['Shooting']);
+  it.each([
+    ['a held objective', 'At the end of your Command phase, that flag remains under your control.'],
+    ['a secured objective', 'At the end of your Command phase, that flag is secured by your army.'],
+    [
+      'a charge ban until the turn ends',
+      'In your Shooting phase, this crew may stroll. If it does, until the end of the turn, ' +
+        'this unit is not eligible to declare a charge.',
+    ],
+    [
+      'a charge ban this turn',
+      'In your Movement phase, this crew cannot declare a charge this turn.',
+    ],
+    ['an effect this turn', 'In your Shooting phase, this crew counts as having waved this turn.'],
+    [
+      'a granted past',
+      'In your Movement phase, this crew may cheer even if it advanced this turn.',
+    ],
+    [
+      'the rest of the battle',
+      'In your Command phase, this crew glows for the rest of the battle.',
+    ],
+  ])('give no phase for %s', (_, text) => {
+    expect(phases(text)).toEqual([]);
+  });
+
+  it.each([
+    'In your Shooting phase, if this crew disembarked from a Cart this turn, wave.',
+    'In your Shooting phase, provided it Remained Stationary this turn, wave.',
+    'In your Shooting phase, pick one flag that has not been moved this turn.',
+  ])('keep the phase when "this turn" is only a condition: %s', (text) => {
+    expect(phases(text)).toEqual(['Shooting']);
   });
 });
 
@@ -101,6 +125,7 @@ describe('no phase', () => {
     ['two effects in one sentence', 'This crew has boots and in your Command phase rings a bell.'],
     ['a manner, not a time', 'When insulted, this crew may wave as if it were your Fight phase.'],
     ['an earlier time', 'Each time this crew waves, if it moved in your Movement phase, cheer.'],
+    ['a condition about a phase gone by', 'If this crew advanced in your Movement phase, cheer.'],
     ['a later time', 'When insulted, cheer in your next Fight phase.'],
     ['a frequency only', 'This crew may cheer once per Command phase.'],
   ])('for %s', (_, text) => {
