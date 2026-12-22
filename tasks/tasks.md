@@ -80,7 +80,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Waiting on the owner
 
-- **Rules questions are looked up first** (owner, 2026-12-22: knows no 11th and little 10th): bring back only what is a choice about the app. The 11th edition lookup is done; the 10th edition one (the questions in `parking-lot.md`) is running.
+- **Rules questions are looked up first** (owner, 2026-12-22: knows no 11th and little 10th): bring back only what is a choice about the app. Both lookups are done (data repo, `docs/11th-open-questions-lookup.md` and `10th-open-questions-lookup.md`); the 10th edition findings are in `parking-lot.md`, led by the Troupe's wrong size and price.
 - **Still the owner's:** Legends units found in one source only (206), 11.58: prices match the official site, stats can't be checked (recommended: use them, marked as not cross-checked); whether the 11th Reference tab may be switched on before 11.60 (default: no).
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
