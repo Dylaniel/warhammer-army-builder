@@ -81,7 +81,8 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **Rules questions are looked up first** (owner, 2026-12-22: knows no 11th and little 10th): bring back only what is a choice about the app. Both lookups are done (data repo, `docs/11th-open-questions-lookup.md` and `10th-open-questions-lookup.md`); the 10th edition findings are in `parking-lot.md`, led by the Troupe's wrong size and price.
-- **Still the owner's:** Legends units found in one source only (206), 11.58: prices match the official site, stats can't be checked (recommended: use them, marked as not cross-checked); whether the 11th Reference tab may be switched on before 11.60 (default: no).
+- **Asked 2026-12-22, all recommended yes:** (1) finish 11.56; (2) fix the Troupe's size and price now and check for other lost price steps (`parking-lot.md`); (3) use the 206 Legends units found in one source only, marked as not cross-checked (11.58); (4) keep the 11th Reference tab off until 11.60; (5) a separate block for each named model (8.00 Q3); (6) fill required picks from BSData's starting loadout, replacing the 2026-12-16 decision to leave them open (Deff Dread; `parking-lot.md`). Optional: the owner may download official faction pack PDFs to check datasheets against.
+- **No Opus sub-agents** (owner, 2026-12-22) until the owner decides that a collected set of questions is worth it.
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
 ---
