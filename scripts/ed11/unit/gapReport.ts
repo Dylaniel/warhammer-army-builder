@@ -58,6 +58,8 @@ export const KINDS: Record<string, string> = {
   'wargear-default': 'What a model starts with',
   'printed-option-not-compared': 'A printed swap sentence too unusual to check by program',
   'printed-loadout-not-compared': 'The starting equipment text could not be checked by program',
+  'printed-limit-not-compared':
+    'A printed swap has a limit in words that was not compared; check it by hand',
   'app-shape': 'A wargear rule the app cannot yet express',
   'squad-composition': 'Which models a printed squad size means',
   'squad-outside-composition': 'A printed squad size outside the allowed model numbers',

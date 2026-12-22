@@ -1,9 +1,11 @@
 // Reads the printed wargear sentences of the forms FORMAT.md lists ("Sentences read") into rules
 // that can be compared with the structured ones. A sentence of any other wording, or one with a
-// part that could be read wrongly, is not read: a wrong reading is worse than none. Pure.
+// part that could be read wrongly, is not read: a wrong reading is worse than none. A read
+// sentence that restricts its swaps in other words (a "*", a remark) says so on the rules. Pure.
 
 import type { ModelType } from './models';
 import { looseKey, modelName } from './notation';
+import { asPrinted, readable } from './printedText';
 
 /** How often a swap may be made: freely, a number of times, or so many per so many models. */
 export type Cap =
@@ -23,6 +25,10 @@ export interface Rule {
   needs?: string[];
   /** Items given up and taken back, which cancel out; omitted when none. */
   keeps?: string[];
+  /** Set when a mark or remark outside the forms restricts the swap: `cap` is not all of it. */
+  limitUnread?: true;
+  /** Items taken that are none of the unit's, by key, as printed; omitted when none. */
+  spelled?: Record<string, string>;
 }
 
 /** Takes out of both lists what is in each, so "X for X and Y" reads as "add Y". */
@@ -79,9 +85,15 @@ function nameParts(text: string, known: ReadonlySet<string>): string[] {
   return out;
 }
 
-/** "1 A and 2 B" as item keys, repeats counted; null when a part is not an item's name. */
-function itemList(phrase: string, known: ReadonlySet<string>): string[] | null {
-  const out: string[] = [];
+interface Item {
+  key: string;
+  /** The name as the sentence has it, its marks included. */
+  name: string;
+}
+
+/** "1 A and 2 B" as items, repeats counted; null when a part is not an item's name. */
+function itemList(phrase: string, known: ReadonlySet<string>): Item[] | null {
+  const out: Item[] = [];
   for (const part of nameParts(phrase.replace(/[\s.;*]+$/, ''), known)) {
     const counted = /^(\d+) (?:additional )?(.+)$/i.exec(part.trim());
     const name = (counted ? counted[2] : part).trim();
@@ -89,7 +101,7 @@ function itemList(phrase: string, known: ReadonlySet<string>): string[] | null {
     if (!key) return null;
     if (!known.has(key) && (NOT_AN_ITEM.test(name) || COUNT_WORD.test(name) || BULLET.test(name)))
       return null;
-    for (let n = counted ? Number(counted[1]) : 1; n > 0; n -= 1) out.push(key);
+    for (let n = counted ? Number(counted[1]) : 1; n > 0; n -= 1) out.push({ key, name });
   }
   return out;
 }
@@ -100,8 +112,23 @@ const namesItem = (remark: string, known: ReadonlySet<string>): boolean => {
   return Array.from(known).some((item) => words.includes(` ${item} `));
 };
 
+const marks = (text: string): number => text.split('*').length - 1;
+
+interface Choice {
+  items: Item[];
+  /** The "*" within the choice: any restricts it, and those outside every choice restrict all. */
+  marks: number;
+}
+
+interface Choices {
+  choices: Choice[];
+  /** Set when a remark before the list restricts every choice. */
+  limited: boolean;
+}
+
 /** The choices after "with": one list, or one for each choice of "one of the following". */
-function choiceList(text: string, known: ReadonlySet<string>): string[][] | null {
+function choiceList(taken: string, known: ReadonlySet<string>): Choices | null {
+  const text = taken.replace(/^[\s*]+/, '');
   const several = /^(?:one|1) of the following\b[\s*]*(\([^()]*\))?[\s*]*[:;]?[\s*]*/i.exec(text);
   let parts: string[];
   if (several) {
@@ -116,8 +143,13 @@ function choiceList(text: string, known: ReadonlySet<string>): string[][] | null
     // A ":" followed by a single bulleted choice is that choice.
     parts = [text.replace(new RegExp(`^:\\s*${BULLET.source}`), '')];
   }
-  const lists = parts.map((part) => itemList(part.trim(), known));
-  return lists.every((list): list is string[] => list !== null) ? lists : null;
+  const choices = parts.map((part) => {
+    const items = itemList(part.trim(), known);
+    return items && { items, marks: marks(part) };
+  });
+  return choices.every((choice): choice is Choice => choice !== null)
+    ? { choices, limited: several?.[1] !== undefined }
+    : null;
 }
 
 /**
@@ -157,9 +189,10 @@ const count = (text: string): number =>
  * `each`: whether "each" follows "can".
  */
 function subject(text: string, models: ModelType[], each: boolean): Subject | null {
-  const lead = /^For every (\d+) models in (?:this|the) unit, (.+)$/i.exec(text);
+  const unmarked = text.replace(/\*+/g, '');
+  const lead = /^For every (\d+) models in (?:this|the) unit, (.+)$/i.exec(unmarked);
   const per = lead ? Number(lead[1]) : null;
-  const who = lead ? lead[2] : text;
+  const who = lead ? lead[2] : unmarked;
   const capOf = (n: number): Cap =>
     per === null ? { kind: 'count', n } : { kind: 'ratio', n, per };
   // With no number, "for every M models" allows one.
@@ -190,15 +223,39 @@ function subject(text: string, models: ModelType[], each: boolean): Subject | nu
   return match ? named(match[2], capOf(count(match[1]))) : null;
 }
 
+/** The sentence a rule is read from. */
+interface Read {
+  unit: Unit;
+  /** The sentence without the remarks of the forms; every "*" left in it restricts a swap. */
+  text: string;
+  /** A name of `text` in the source's own characters, without marks. */
+  printed: (name: string) => string;
+}
+
 /** Each of the choices as a swap of what `who` gives up. */
-function swaps(who: Subject | null, given: string, taken: string, unit: Unit): Rule[] | null {
-  const { known, rename = (key: string) => key } = unit;
+function swaps(who: Subject | null, given: string, taken: string, read: Read): Rule[] | null {
+  const { known, rename = (key: string) => key } = read.unit;
   const replaced = given ? itemList(given, known) : [];
-  const choices = choiceList(taken, known);
-  if (!who || !replaced || !choices) return null;
-  return choices.map((gives) =>
-    netRule(who.model, replaced.map(rename), gives.map(rename), who.cap)
-  );
+  const list = choiceList(taken, known);
+  if (!who || !replaced || !list) return null;
+  const replaces = replaced.map((item) => rename(item.key));
+  // What is given up must be the unit's: a sentence about some other item is not understood.
+  if (!replaces.every((key) => known.has(key))) return null;
+  const inChoices = list.choices.reduce((sum, choice) => sum + choice.marks, 0);
+  const everywhere = list.limited || marks(read.text) > inChoices;
+  return list.choices.map(({ items, marks: own }) => {
+    const spelled: Record<string, string> = {};
+    const gives = items.map(({ key, name }) => {
+      const as = rename(key);
+      if (!known.has(as)) spelled[as] ??= read.printed(name);
+      return as;
+    });
+    return {
+      ...netRule(who.model, replaces, gives, who.cap),
+      ...((everywhere || own > 0) && { limitUnread: true as const }),
+      ...(Object.keys(spelled).length && { spelled }),
+    };
+  });
 }
 
 /** An addition that needs the model to have `needed`, which a remark may say it keeps. */
@@ -207,18 +264,19 @@ function conditionalAdd(
   needed: string,
   taken: string,
   locked: string | undefined,
-  unit: Unit
+  read: Read
 ): Rule[] | null {
-  const { known, rename = (key: string) => key } = unit;
+  const { known, rename = (key: string) => key } = read.unit;
   const items = (text: string): string[] | null => {
     const list = itemList(text.replace(/(^|, | and )(?:a|an) /gi, '$1'), known);
-    return list && list.map(rename).sort();
+    return list && list.map((item) => rename(item.key)).sort();
   };
   const needs = items(needed);
   // A remark that locks some other item says more than is read here.
   const kept = locked === undefined ? needs : items(locked);
-  if (!needs || JSON.stringify(kept) !== JSON.stringify(needs)) return null;
-  return swaps(who, '', taken, unit)?.map((rule) => ({ ...rule, needs })) ?? null;
+  if (!needs?.every((key) => known.has(key)) || JSON.stringify(kept) !== JSON.stringify(needs))
+    return null;
+  return swaps(who, '', taken, read)?.map((rule) => ({ ...rule, needs })) ?? null;
 }
 
 /** "<who>'s Y", or "<who>' Y" after a plural: the longest <who> that is one. */
@@ -233,52 +291,82 @@ function possessive(text: string, models: ModelType[], each: boolean): [Subject,
 
 /** "Y with Z": Y ends at the first " with " that leaves only the unit's items before it. */
 function givenAndTaken(text: string, known: ReadonlySet<string>): [string, string] | null {
-  const splits = Array.from(text.matchAll(/ with(?=[\s:])/g), (mark): [string, string] => [
+  const splits = Array.from(text.matchAll(/ with(?=[\s:*])/g), (mark): [string, string] => [
     text.slice(0, mark.index),
     text.slice(mark.index! + mark[0].length).trim(),
   ]);
-  const fits = splits.find(([given]) => itemList(given, known)?.every((item) => known.has(item)));
+  const fits = splits.find(([given]) =>
+    itemList(given, known)?.every((item) => known.has(item.key))
+  );
   return fits ?? splits[0] ?? null;
 }
 
 const IF_EQUIPPED =
-  /^If this model is equipped with (.+?), it can be equipped with(?=[\s:])\s*(.+?)(?: \(this model's (.+?) cannot be replaced\.?\))?$/i;
+  /^If this model is equipped with (.+?), it can be equipped with(?=[\s:*])\s*(.+)$/i;
 
 const WHO_EQUIPPED =
-  /^(.+?) (?:that is )?equipped with (.+?) can (?:each )?be equipped with(?=[\s:])\s*(.+?)(?:(?: ?\((?:that|this) model's (.+?) cannot be replaced\.?\)|[.*][\s*]*(?:that|this) model's (.+?) cannot be replaced)[\s.*]*)?$/i;
+  /^(.+?) (?:that is )?equipped with (.+?) can (?:each )?be equipped with(?=[\s:*])\s*(.+)$/i;
+
+// The remark of the forms that add to a model with an item: in brackets, as a sentence of its
+// own, or as a footnote led by "*". Only marks and full stops may follow it.
+const LOCKED =
+  /(?: ?\((?:that|this) model's (.+?) cannot be replaced\.?\)|(?:\.|(\*+))\s*(?:that|this) model's (.+?) cannot be replaced)([\s.*]*)$/i;
+
+/** A sentence without the remark, and what the remark says is kept. */
+function unlocked(text: string): { text: string; locked?: string; asIfForm: boolean } {
+  const match = LOCKED.exec(text);
+  if (!match) return { text, asIfForm: true };
+  const [whole, inBrackets, mark, afterStop, tail] = match;
+  const rest = text.slice(0, match.index) + tail;
+  return {
+    // A footnote's own mark, wherever it stands, points to the remark and restricts nothing.
+    text: mark ? rest.replace(/\*+/g, (run) => (run === mark ? '' : run)) : rest,
+    locked: inBrackets ?? afterStop,
+    // The "If" form has its remark in brackets only, and about "this model".
+    asIfForm: inBrackets !== undefined && /\(this model/i.test(whole),
+  };
+}
 
 export function readSentence(sentence: string, unit: Unit): Rule[] | null {
-  const text = sentence
-    .replace(/[\u2010-\u2015\u2212]/g, '-')
+  const source = sentence.replace(/<[^<>]*>/g, '').trim();
+  // A pair of "**" around words is bold; any other run of "*" marks a footnote.
+  const text = readable(source)
     .replace(/[\u2018\u2019]/g, "'")
-    .replace(/\*\*|<[^<>]*>/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
+    .replace(/\*\*(?=[^\s*])([^*]*[^\s*])\*\*/g, '$1')
     .replace(/\.$/, '');
   const { models, known } = unit;
+  const printed = (name: string): string => asPrinted(name, source).replace(/\*/g, '').trim();
+  const read = (from: string): Read => ({ unit, text: from, printed });
   const each = /\bcan( each)?\b/i.exec(text)?.[1] !== undefined;
   const whoIs = (words: string): Subject | null => subject(words, models, each);
-  let match = IF_EQUIPPED.exec(text);
-  if (match) return conditionalAdd({ model: null, cap: FREE }, match[1], match[2], match[3], unit);
-  match = WHO_EQUIPPED.exec(text);
+  const cut = unlocked(text);
+  let match = IF_EQUIPPED.exec(cut.text);
+  if (match) {
+    const who: Subject = { model: null, cap: FREE };
+    return cut.asIfForm
+      ? conditionalAdd(who, match[1], match[2], cut.locked, read(cut.text))
+      : null;
+  }
+  match = WHO_EQUIPPED.exec(cut.text);
   if (match) {
     const who = whoIs(match[1]);
-    return conditionalAdd(who, match[2], match[3], match[4] ?? match[5], unit);
+    return conditionalAdd(who, match[2], match[3], cut.locked, read(cut.text));
   }
-  match = /^(.+?) can (?:each )?be replaced with(?=[\s:])\s*(.+)$/i.exec(text);
+  const whole = read(text);
+  match = /^(.+?) can (?:each )?be replaced with(?=[\s:*])\s*(.+)$/i.exec(text);
   if (match) {
     const split = possessive(match[1], models, each);
-    return split && swaps(split[0], split[1], match[2], unit);
+    return split && swaps(split[0], split[1], match[2], whole);
   }
-  match = /^(.+?) can (?:each )?have (?:their|its) (.+?) replaced with(?=[\s:])\s*(.+)$/i.exec(
+  match = /^(.+?) can (?:each )?have (?:their|its) (.+?) replaced with(?=[\s:*])\s*(.+)$/i.exec(
     text
   );
-  if (match) return swaps(whoIs(match[1]), match[2], match[3], unit);
+  if (match) return swaps(whoIs(match[1]), match[2], match[3], whole);
   match = /^(.+?) can (?:each )?replace (?:their|its) (.+)$/i.exec(text);
   if (match) {
     const split = givenAndTaken(match[2], known);
-    return split && swaps(whoIs(match[1]), split[0], split[1], unit);
+    return split && swaps(whoIs(match[1]), split[0], split[1], whole);
   }
-  match = /^(.+?) can (?:each )?be equipped with(?=[\s:])\s*(.+)$/i.exec(text);
-  return match && swaps(whoIs(match[1]), '', match[2], unit);
+  match = /^(.+?) can (?:each )?be equipped with(?=[\s:*])\s*(.+)$/i.exec(text);
+  return match && swaps(whoIs(match[1]), '', match[2], whole);
 }

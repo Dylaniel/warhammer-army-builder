@@ -227,13 +227,10 @@ describe('compareWargear: hand-confirmed names', () => {
   const swap = "This model's Leaf Comb can be replaced with 1 Hoe.";
   const pair = { unit: 'u', printed: 'Leaf Comb', name: 'Rake', reason: 'Same tool.' };
 
-  it('lists the two names as a difference without the pair', () => {
-    const { differences } = compare([option(['rake'], ['hoe'])], [gdc([swap], [printed])]);
-    expect(differences.map((d) => d.kind)).toEqual([
-      'wargear-option',
-      'wargear-option',
-      'wargear-default',
-    ]);
+  it('does not read a swap that gives up the other name without the pair', () => {
+    const { differences, notes } = compare([option(['rake'], ['hoe'])], [gdc([swap], [printed])]);
+    expect(differences.map((d) => d.kind)).toEqual(['wargear-default']);
+    expect(notes.map((n) => n.kind)).toEqual(['printed-option-not-compared']);
   });
 
   it('takes a confirmed pair as one item, and says so', () => {
@@ -585,7 +582,6 @@ describe('compareWargear: a footnote a quoted sentence points to', () => {
   it('follows the sentence, once', () => {
     const texts = [gdc([starred, note]), waha([starred, note])];
     const quote = `printed: "${starred}"; footnote: "${note}"`;
-    expect(details(texts)).toEqual([`add Flag; ${quote}`]);
     expect(details(texts, [])).toEqual([quote]);
   });
 
@@ -669,5 +665,266 @@ describe('compareWargear: a uniform rule', () => {
     expect(findings.list.find((f) => f.kind === 'wargear-limit')?.values?.kdc).toBe(
       'all models alike: nothing or Flag'
     );
+  });
+});
+
+/** A comparison over `ITEMS` and more items of the data, and the report items of one kind. */
+function withItems(
+  extra: string[],
+  options: Option[],
+  texts: PrintedText[],
+  names: WargearName[] = []
+) {
+  const wargear = structured(options);
+  wargear.items.push(
+    ...extra.map((name) => ({
+      id: name.toLowerCase(),
+      name,
+      kind: 'weapon' as const,
+      weapons: [],
+    }))
+  );
+  const findings = new Findings();
+  compareWargear(
+    { wargear, texts, models: [keeper], squads: [{ size: 4, composition: { keeper: 4 } }], names },
+    findings
+  );
+  const of = (kind: string) => findings.list.filter((f) => f.kind === kind);
+  return { findings, of };
+}
+
+describe('compareWargear: which item a printed name is', () => {
+  const swap = "This model's Rake can be replaced with 1 Moth Lamp.";
+  const orb = option(['rake'], ['moth lamp (spare)']);
+
+  it('takes the one item whose name is that once its remarks are left off', () => {
+    const run = withItems(['Moth Lamp (spare)'], [orb], [gdc([swap])]);
+    expect(run.of('wargear-option')).toEqual([]);
+  });
+
+  it('takes none when two items are so named, and writes it as printed', () => {
+    const run = withItems(['Moth Lamp (spare)', 'Moth Lamp (bright)'], [orb], [gdc([swap])]);
+    expect(run.of('wargear-option').map((f) => f.values!.gdc)).toContain(
+      'replace Rake with Moth Lamp'
+    );
+  });
+
+  it('writes an item the data does not have as printed, without its marks', () => {
+    const odd = "This model's Rake can be replaced with 1 Glow\u2011Stick*.";
+    const one = withItems([], [], [gdc([odd]), waha([])]);
+    expect(one.of('wargear-option').map((f) => f.values!.gdc)).toEqual([
+      'replace Rake with Glow\u2011Stick',
+    ]);
+  });
+
+  it('writes starting equipment as the data names it, else as printed', () => {
+    const line = 'Every Keeper is equipped with: 1 rake*; 1 Moth\u2019s Glow\u2011Stick.';
+    const run = withItems([], [], [gdc([], [line])]);
+    expect(run.of('wargear-default').map((f) => f.values!.gdc)).toEqual([
+      '1 Moth\u2019s Glow\u2011Stick, 1 Rake',
+    ]);
+  });
+
+  it('matches a hand-confirmed name by its loose key, and counts it only when read', () => {
+    const pair = { unit: 'u', printed: 'Leaf Combs', name: 'Rake', reason: 'r' };
+    const read = "This model's Leaf Comb can be replaced with 1 Hoe.";
+    const run = withItems([], [option(['rake'], ['hoe'])], [gdc([read])], [pair]);
+    expect(run.of('wargear-option')).toEqual([]);
+    expect(run.findings.namesUsed.has(pair)).toBe(true);
+    const unread = "This model's Leaf Comb can be replaced with 1 Hoe or 1 Net.";
+    const other = withItems([], [], [gdc([unread])], [pair]);
+    expect(other.findings.namesUsed.size).toBe(0);
+  });
+});
+
+describe('compareWargear: a sentence that was not read', () => {
+  const options = [option(['rake'], ['hoe']), option(['bell'], ['net'])];
+  const hidden = 'When the lamps are lit, a bell may ring a net.';
+  const listed = (waha_: string[], extra: string[] = []) =>
+    withItems(extra, options, [gdc([RAKE, BELL]), waha(waha_)])
+      .of('wargear-option')
+      .map((f) => f.values);
+
+  it('keeps its source silent about a swap whose new item it names', () => {
+    expect(listed([RAKE, hidden])).toEqual([]);
+  });
+
+  it('does not keep it silent about a swap whose new item it does not name', () => {
+    // "bell" is what the swap gives up, and "nets" only as part of another word.
+    for (const other of ['A bell may ring.', 'A bell may ring in a cabinet.'])
+      expect(listed([RAKE, other]), other).toEqual([
+        { kdc: 'replace Bell with Net', gdc: 'replace Bell with Net', wahapedia: '(no row)' },
+      ]);
+  });
+
+  it('knows an item by its name without remarks and by a hand-confirmed one', () => {
+    const run = (sentence: string, names: WargearName[] = []) =>
+      withItems(
+        ['Moth Lamp (spare)'],
+        [option([], ['moth lamp (spare)'])],
+        [gdc([RAKE]), waha([RAKE, sentence])],
+        names
+      )
+        .of('wargear-option')
+        .filter((f) => f.values!.kdc?.includes('Moth'));
+    expect(run('A moth lamp may glow.')).toHaveLength(1);
+    // Only one source says something then: nothing is listed.
+    const silent = withItems(
+      ['Moth Lamp (spare)'],
+      [option([], ['moth lamp (spare)'])],
+      [gdc(['A moth lamp may glow.'])]
+    );
+    expect(silent.of('wargear-option')).toEqual([]);
+    const pair = { unit: 'u', printed: 'Lantern', name: 'Moth Lamp (spare)', reason: 'r' };
+    const said = (names: WargearName[]) =>
+      withItems(
+        ['Moth Lamp (spare)'],
+        [option([], ['moth lamp (spare)'])],
+        [waha([RAKE, 'A lantern may glow.'])],
+        names
+      )
+        .of('wargear-option')
+        .filter((f) => f.values!.kdc?.includes('Moth'));
+    expect(said([])).toHaveLength(1);
+    expect(said([pair])).toEqual([]);
+  });
+
+  it('is noted once for one wording, whatever prints it', () => {
+    const run = withItems([], [], [gdc([hidden]), waha([hidden.replace(',', '').toUpperCase()])]);
+    expect(run.of('printed-option-not-compared').map((f) => f.path)).toEqual([
+      'wargear.printed.options[0]',
+    ]);
+  });
+});
+
+describe('compareWargear: a limit in words that was not read', () => {
+  const starred = "This model's Rake can be replaced with 1 Hoe*.";
+  const note = '* Once for each lamp.';
+  const capped = option(['rake'], ['hoe'], { any_number: undefined, max_count: 2 });
+
+  it('keeps the swap and says nothing of its limit, with a note', () => {
+    const run = withItems([], [capped], [gdc([starred, note]), waha([starred, note])]);
+    expect(run.of('wargear-option')).toEqual([]);
+    expect(run.of('wargear-limit')).toEqual([]);
+    expect(run.of('printed-limit-not-compared').map((f) => [f.path, f.detail])).toEqual([
+      [
+        'wargear.printed.options[0]',
+        `check its limit by hand against the structured options: "${starred}"; ` +
+          `footnote: "${note}"`,
+      ],
+    ]);
+  });
+
+  it('leaves the limit of the other source to be compared', () => {
+    const run = withItems([], [capped], [gdc([RAKE]), waha([starred])]);
+    expect(run.of('wargear-limit').map((f) => f.values)).toEqual([
+      { kdc: 'at most 2', gdc: 'no limit' },
+    ]);
+    expect(run.of('printed-limit-not-compared').map((f) => [f.path, f.detail])).toEqual([
+      [
+        'wargear.printed',
+        `check its limit by hand against the structured options (Wahapedia wording): "${starred}"`,
+      ],
+    ]);
+  });
+
+  it('holds for a combination with such a part', () => {
+    const both = option(['rake', 'bell'], ['hoe', 'net'], {
+      any_number: undefined,
+      max_count: 2,
+    });
+    const run = withItems([], [...singles, both], [gdc([starred, BELL])]);
+    expect(run.of('wargear-option')).toEqual([]);
+    expect(run.of('wargear-limit').filter((f) => f.detail?.includes('Bell + Rake'))).toEqual([]);
+  });
+
+  it('takes as footnote only a line led by a run of the same length', () => {
+    const lines = [starred, '** Another matter.', note];
+    const run = withItems([], [], [gdc(lines)]);
+    expect(run.of('printed-limit-not-compared')[0].detail).toContain(`footnote: "${note}"`);
+    expect(run.of('printed-limit-not-compared')[0].detail).not.toContain('Another matter');
+  });
+});
+
+describe('compareWargear: odd is voted on meaning', () => {
+  it('counts two wordings of one number as one statement', () => {
+    const squads = [{ size: 8, composition: { keeper: 8 } }];
+    const findings = new Findings();
+    const texts = [
+      gdc(['2 models can each have their Rake replaced with 1 Hoe.']),
+      waha([RAKE_LIMITED]),
+    ];
+    const wargear = structured([option(['rake'], ['hoe'])]);
+    compareWargear({ wargear, texts, models: [keeper], squads }, findings);
+    expect(
+      findings.list.filter((f) => f.kind === 'wargear-limit').map((f) => [f.values, f.odd])
+    ).toEqual([
+      [{ kdc: 'no limit', gdc: 'at most 2', wahapedia: '1 for every 4 models' }, ['kdc']],
+    ]);
+  });
+});
+
+describe('compareWargear: starting equipment sentences that give no line', () => {
+  const warden: ModelType = { ...keeper, id: 'warden', name: 'Warden', keys: ['warden'] };
+  const hoe = 'The Warden is equipped with: 1 Hoe.';
+  const run = (loadout: string[]) => {
+    const findings = new Findings();
+    compareWargear(
+      { wargear: structured([]), texts: [gdc([], loadout)], models: [keeper, warden], squads: [] },
+      findings
+    );
+    const of = (kind: string) => findings.list.filter((f) => f.kind === kind);
+    return {
+      defaults: of('wargear-default').map((f) => f.detail),
+      notes: of('printed-loadout-not-compared').map((f) => f.detail),
+    };
+  };
+
+  it('notes one that is not read, and says nothing of the types without a line', () => {
+    const odd = 'The Keeper is equipped with: 1 Net: see below.';
+    expect(run([hoe, odd, odd.replace('.', '')])).toEqual({
+      defaults: ['Warden'],
+      notes: [`not read in game-datacards: "${odd}"`],
+    });
+  });
+
+  it('does the same for one that names no model type', () => {
+    const other = 'The Moth is equipped with: 1 Net.';
+    expect(run([hoe, other])).toEqual({
+      defaults: ['Warden'],
+      notes: [`not read in game-datacards: "${other}"`],
+    });
+    expect(run([other]).notes).toEqual([`not read in game-datacards: "${other}"`]);
+  });
+
+  it('still says a type has no row when every sentence gives a line', () => {
+    expect(run([hoe]).defaults).toEqual(['Keeper', 'Warden']);
+  });
+});
+
+describe('compareWargear: a uniform rule with substitutes', () => {
+  it('names them as exceptions and outvotes nobody', () => {
+    const items = (itemId: string) => [{ itemId, count: 1 }];
+    const wargear: StructuredWargear = {
+      ...structured([]),
+      uniform: [
+        {
+          modelId: 'keeper',
+          choices: [
+            { substitute: true, items: items('flag') },
+            { substitute: false, items: items('hoe') },
+            { substitute: false, items: items('net') },
+            { substitute: true, items: items('bell') },
+          ],
+        },
+      ],
+    };
+    const findings = new Findings();
+    compareWargear({ wargear, texts: [gdc([]), waha([])], models: [keeper], squads: [] }, findings);
+    const item = findings.list.find((f) => f.kind === 'wargear-limit');
+    expect([item?.values?.kdc, item?.odd]).toEqual([
+      'all models alike: Hoe or Net, except those that take Flag or Bell',
+      [],
+    ]);
   });
 });

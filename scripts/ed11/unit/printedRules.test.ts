@@ -63,9 +63,10 @@ describe("readSentence: WHO's Y can be replaced with Z", () => {
   });
 
   it('splits at the possessive that leaves a WHO, whatever the items hold', () => {
-    expect(said("The Keeper's Moth's Net can be replaced with 1 Hoe.")).toEqual([
-      'keeper: moth net > hoe (free)',
-    ]);
+    const owned: Unit = { ...unit, known: new Set([...ITEMS, 'moth net']) };
+    expect(
+      readSentence("The Keeper's Moth's Net can be replaced with 1 Hoe.", owned)?.[0]
+    ).toMatchObject({ model: 'keeper', replaces: ['moth net'] });
   });
 
   it('takes the longer WHO where a shorter one is a model type too', () => {
@@ -146,10 +147,16 @@ describe('readSentence: an addition that needs an item', () => {
   it('needs each of two items, and takes choices', () => {
     const sentence =
       "1 Keeper equipped with an Ox and a Bell can be equipped with one of the following: \u25e6 1 Net* \u25e6 1 Flag* * That model's Ox and Bell cannot be replaced.";
-    expect(said(sentence)).toEqual([
-      'keeper:  > net (1) [bell+ox]',
-      'keeper:  > flag (1) [bell+ox]',
+    const owned: Unit = { ...unit, known: new Set([...ITEMS, 'ox']) };
+    const rules = readSentence(sentence, owned);
+    expect(rules?.map((r) => [r.gives, r.needs])).toEqual([
+      [['net'], ['bell', 'ox']],
+      [['flag'], ['bell', 'ox']],
     ]);
+    // Their marks are the remark's own, so they restrict nothing.
+    expect(rules?.some((r) => r.limitUnread)).toBe(false);
+    // A needed item the unit does not have leaves it unread.
+    unread(sentence);
   });
 
   it('is not read when the remark locks another item, or says something else', () => {
@@ -456,4 +463,75 @@ describe('readSentence: "Each of this model" and "Any number of this model"', ()
       ).toBeNull();
     }
   );
+});
+
+describe('readSentence: a limit in words that is not read', () => {
+  const limited = (sentence: string): boolean[] | undefined =>
+    read(sentence)?.map((r) => r.limitUnread === true);
+  const list = 'This model can be equipped with one of the following';
+
+  it('is a mark or a remark outside the forms, for every swap of the sentence', () => {
+    for (const sentence of [
+      'This model* can be equipped with 1 Net.',
+      "This model's Rake* can be replaced with 1 Net.",
+      'This model can be equipped with 1 Net*.',
+      'This model can be equipped with 1 Net.**',
+    ])
+      expect(limited(sentence), sentence).toEqual([true]);
+    for (const sentence of [
+      `${list}*: \u25e6 1 Net \u25e6 1 Flag`,
+      `${list} (no repeats): \u25e6 1 Net \u25e6 1 Flag`,
+    ])
+      expect(limited(sentence), sentence).toEqual([true, true]);
+    expect(limited(`${list}: \u25e6 1 Net \u25e6 1 Flag`)).toEqual([false, false]);
+    // Bold around words is no mark.
+    expect(limited('**This model** can be equipped with 1 Net.')).toEqual([false]);
+  });
+
+  it('concerns only its own choice when it stands in one', () => {
+    expect(limited(`${list}: \u25e6 1 Net* \u25e6 1 Flag`)).toEqual([true, false]);
+    expect(limited(`${list}: 1 Net, 1 Flag**`)).toEqual([false, true]);
+  });
+
+  const locked = '1 Keeper equipped with 1 Bell can be equipped with 1 Flag';
+
+  it('is not the "cannot be replaced" remark, nor that remark\u2019s own mark', () => {
+    for (const sentence of [
+      `${locked} (that model's Bell cannot be replaced).`,
+      `${locked}. That model's Bell cannot be replaced.`,
+      `${locked}* * That model's Bell cannot be replaced.`,
+    ])
+      expect(limited(sentence), sentence).toEqual([false]);
+  });
+
+  it('is a mark of another length beside that remark', () => {
+    for (const sentence of [
+      `${locked} (that model's Bell cannot be replaced).**`,
+      `${locked}** * That model's Bell cannot be replaced.`,
+      `${locked}*. That model's Bell cannot be replaced.`,
+    ])
+      expect(limited(sentence), sentence).toEqual([true]);
+  });
+});
+
+describe('readSentence: items none of the unit\u2019s', () => {
+  it('leaves a sentence unread that gives up or needs one', () => {
+    unread(
+      "This model's Torch can be replaced with 1 Hoe.",
+      "This model's Rake and Torch can be replaced with 1 Hoe.",
+      'This model can replace its Torch with 1 Hoe.',
+      '1 Keeper equipped with a Torch can be equipped with 1 Flag.'
+    );
+  });
+
+  it('keeps a taken one as printed, without its count, "additional" and marks', () => {
+    const rules = read(
+      'This model can be equipped with 2 additional Glow\u2011Stick* and 1 Moth\u2019s Lamp.'
+    );
+    expect(rules?.[0].spelled).toEqual({
+      'glow stick': 'Glow\u2011Stick',
+      'moth lamp': 'Moth\u2019s Lamp',
+    });
+    expect(read('This model can be equipped with 1 Net.')?.[0].spelled).toBeUndefined();
+  });
 });

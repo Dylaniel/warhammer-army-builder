@@ -5,6 +5,18 @@
 export const readable = (line: string): string =>
   line.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ');
 
+/**
+ * A name read from `readable(line)`, or from that with its apostrophes unified, in the line's own
+ * characters.
+ */
+export function asPrinted(name: string, line: string): string {
+  const unified = (text: string): string => text.replace(/[\u2018\u2019]/g, "'");
+  // Runs of spaces cut to one character, so that both texts have the same places.
+  const own = line.replace(/\s+/g, (run) => run[0]);
+  const at = unified(readable(own)).indexOf(unified(name));
+  return at < 0 ? name : own.slice(at, at + name.length);
+}
+
 /** An "is equipped with" sentence goes on past a break that directly follows its ";". */
 function goingOn(lines: string[]): string[] {
   const out: string[] = [];
