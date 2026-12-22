@@ -278,7 +278,8 @@ function wargearOf(
     findings.gap(
       'no-structured-wargear',
       'wargear.structured',
-      'only 40kdc has it; the printed text is kept'
+      'only 40kdc gives these rules as data, and it has no entry for this unit; ' +
+        'the printed text is kept'
     );
     return { structured: null, printed, rules: [] };
   }

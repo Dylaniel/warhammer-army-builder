@@ -103,6 +103,10 @@ describe('buildUnit', () => {
     const built = build({ official: officialUnit({ legends: true, area: 'legends' }), kdc: null });
     expect(built.record.legends).toBe(true);
     expect(built.record.wargear.structured).toBeNull();
+    expect(built.findings.list.find((f) => f.kind === 'no-structured-wargear')?.detail).toBe(
+      'only 40kdc gives these rules as data, and it has no entry for this unit; ' +
+        'the printed text is kept'
+    );
     expect(built.record.wargear.printed.options).toHaveLength(1);
     expect(built.record.paidWargear[0].defaultCopies).toEqual([null, null]);
     expect(kinds(built, 'gap')).toEqual(
