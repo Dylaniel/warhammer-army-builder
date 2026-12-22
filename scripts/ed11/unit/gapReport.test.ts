@@ -350,6 +350,45 @@ describe('the summary table', () => {
   });
 });
 
+describe('labels the format states', () => {
+  it('words the row for wargear that is only printed', () => {
+    const text = only({ kind: 'no-structured-wargear', path: 'wargear.structured' });
+    expect(text).toContain(
+      '| What may be changed or added exists only as printed sentences, not as data the app can use | 1 | `no-structured-wargear` |'
+    );
+  });
+
+  it('does not repeat a ruled ability text after "the ruling\'s"', () => {
+    const text = only({
+      category: 'disagreement',
+      kind: 'ability-wording',
+      path: 'abilities[glow].text',
+      values: { gdc: 'glows', wahapedia: 'shines' },
+      result: 'Ruled words.',
+      detail: 'settled by a ruling',
+    });
+    expect(text).toContain("in the unit file: the ruling's | `abilities[glow].text`");
+    expect(text).not.toContain('used:');
+  });
+
+  it('groups the own name as a faction keyword too, naming and quoting a unit once', () => {
+    const values = { kdc: 'present', gdc: 'absent', wahapedia: 'absent' };
+    const updatePage = { named: true, lines: ['Change.'] };
+    const own = keyword('Keeper Watch', 'keeper watch', values);
+    const text = gapMarkdown({
+      files: [],
+      items: [
+        { ...own, updatePage },
+        { ...own, updatePage, path: 'factionKeywords[keeper watch]' },
+      ],
+    });
+    expect(text).toContain("### The unit's own name as a keyword: 2");
+    expect(text).toContain('- lampers: Keeper Watch\n');
+    expect(text.split('> Official update page, Keeper Watch: Change.')).toHaveLength(2);
+    expect(text).not.toContain('- Faction keyword');
+  });
+});
+
 describe('row labels', () => {
   it('has a label of its own for every kind the value rules add', () => {
     const added = [

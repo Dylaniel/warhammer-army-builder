@@ -390,6 +390,109 @@ describe('buildFactions', () => {
   });
 });
 
+describe('buildFactions with rulings', () => {
+  const ruling = (field: string, value: string | number, unit = 'official-1'): Ruling => ({
+    unit,
+    field,
+    value,
+    source: 's',
+    reason: 'r',
+  });
+  const run = (rulings: Ruling[]) => {
+    const official = officialUnit();
+    const match = (ref: string) => ({ status: 'matched', refs: [ref] });
+    const unit = {
+      unit: official,
+      matches: { kdc: match('orks/keeper-watch'), gdc: match('orks:g1'), wahapedia: match('w1') },
+    };
+    return buildFactions(
+      {
+        match: { units: [unit] } as unknown as MatchResult,
+        official: [official],
+        kdc: [kdcUnit()],
+        gdc: [gdcUnit()],
+        waha: [wahaUnit()],
+        updates: {},
+        rulings,
+      },
+      ['orks']
+    ).items;
+  };
+  const about = (items: ReturnType<typeof run>, kind: string) =>
+    items
+      .filter((i) => i.kind === kind)
+      .map((i) => [i.faction, i.unit, i.unitName, i.path, i.detail]);
+
+  it('notes a ruling applied to a unit, with its field', () => {
+    expect(about(run([ruling('statlines[keeper].save', 3)]), 'ruling-applied')).toEqual([
+      [
+        'orks',
+        'keeper-watch',
+        'Keeper Watch',
+        'statlines[keeper].save',
+        'set to "3" by rulings.json. r Source: s',
+      ],
+    ]);
+  });
+
+  it('files an unused ruling under a built unit, and any other under none', () => {
+    const items = run([
+      ruling('statlines[moth].save', 3),
+      ruling('keywords[lantern]', 'present', 'official-9'),
+    ]);
+    expect(about(items, 'ruling-unused')).toEqual([
+      [
+        '',
+        '',
+        '',
+        'keywords[lantern]',
+        'no built unit used the ruling official-9 keywords[lantern] = "present"',
+      ],
+      [
+        'orks',
+        'keeper-watch',
+        'Keeper Watch',
+        'statlines[moth].save',
+        'no built unit used the ruling official-1 statlines[moth].save = "3"',
+      ],
+    ]);
+  });
+
+  it('notes a missing update page, also for a faction with no unit', () => {
+    expect(about(run([]), 'no-update-page')).toHaveLength(1);
+    const { items } = buildFactions(
+      {
+        match: { units: [] } as unknown as MatchResult,
+        official: [],
+        kdc: [],
+        gdc: [],
+        waha: [],
+        updates: {},
+        rulings: [],
+      },
+      ['necrons']
+    );
+    expect(items.map((i) => [i.faction, i.unit, i.kind])).toEqual([
+      ['necrons', '', 'no-update-page'],
+    ]);
+  });
+
+  it.each([
+    [[ruling('models[keeper].min', 5)], 'models[keeper].min leaves min 5 above max 4'],
+    [[ruling('models[keeper].max', 1)], 'models[keeper].max leaves min 2 above max 1'],
+    [
+      [ruling('models[keeper].min', 3), ruling('models[keeper].max', 2)],
+      'models[keeper].min and models[keeper].max leaves min 3 above max 2',
+    ],
+  ])('refuses rulings that leave a min above its max (%#)', (rulings, problem) => {
+    expect(() => run(rulings)).toThrow(`11th/rulings.json: the ruling official-1 ${problem}`);
+  });
+
+  it('accepts a min equal to its max', () => {
+    expect(() => run([ruling('models[keeper].min', 4)])).not.toThrow();
+  });
+});
+
 describe('unitSlugs', () => {
   it('numbers a repeated name within a faction, in official id order', () => {
     const unit = (id: string, faction: string) => ({ ...officialUnit(), id, faction });

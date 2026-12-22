@@ -281,7 +281,7 @@ describe('readSentence: WHO', () => {
       'You',
       'It',
       'This unit',
-      'Each of this model',
+      'Each of this models',
       'Five Moths',
       'Up 2 Moths',
       'Any numbers of models',
@@ -297,6 +297,8 @@ describe('readSentence: WHO', () => {
       'For every 5 models in this unit, it',
       'If this unit contains 5 models, 1 Moth',
       'Up to 1 of this model',
+      'For every 5 models in this unit, Each of this model',
+      'For every 5 models in this unit, Any number of this model',
     ])
       expect(who(text), text).toBeNull();
   });
@@ -435,4 +437,23 @@ describe('readSentence: a possessive inside a name', () => {
     });
     expect(only?.map((r) => [r.model, r.replaces])).toEqual([['keeper', ['old warden bell']]]);
   });
+});
+
+describe('readSentence: "Each of this model" and "Any number of this model"', () => {
+  it.each(['Each of this model', 'Any number of this model'])(
+    'reads %j as no model type and no limit, also in the possessive',
+    (who) => {
+      expect(said(`${who} can be equipped with 1 Flag.`)).toEqual(['any:  > flag (free)']);
+      for (const mark of ["'", '\u2019'])
+        expect(said(`${who}${mark}s Rake can each be replaced with 1 Hoe.`)).toEqual([
+          'any: rake > hoe (free)',
+        ]);
+      expect(said(`${who} can have its Rake replaced with 1 Hoe.`)).toEqual([
+        'any: rake > hoe (free)',
+      ]);
+      expect(
+        said(`For every 5 models in this unit, ${who} can be equipped with 1 Flag.`)
+      ).toBeNull();
+    }
+  );
 });

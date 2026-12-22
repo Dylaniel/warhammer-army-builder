@@ -3,6 +3,7 @@
 
 import { isObject } from '../json';
 import type { Findings } from './findings';
+import { RULED } from './findings';
 import { looseKey, outputValue, statValue, wordingKey } from './notation';
 import type { SheetStatline } from './sheet';
 import { SOURCES, vote } from './vote';
@@ -40,8 +41,7 @@ export function scoped(
 ): SheetStatline {
   const names = row.invulnerable && namedOnly(row.invulnerable.condition);
   if (!names) return row;
-  if (!names.every((name) => known.has(name)))
-    return { ...row, invulnerable: null, silent: true };
+  if (!names.every((name) => known.has(name))) return { ...row, invulnerable: null, silent: true };
   if (names.some((name) => users.has(name))) return row;
   return { ...row, invulnerable: null, statesNone: true };
 }
@@ -77,8 +77,9 @@ export function voteSave(rows: Rows, path: string, out: SaveFields, findings: Fi
     }
   }
   const said = Object.values(statements);
-  if (said.length > 1 && said.every((v) => v === 'none')) return;
+  // A ruling applies whatever the sources say: it can add a save none of them has.
   const ruling = findings.ruling(path);
+  if (ruling === undefined && said.length > 1 && said.every((v) => v === 'none')) return;
   const result = vote(statements);
   const value = ruling ?? result.value;
   if (conditions.length && value !== 'none') out.invulnerableSaveCondition = conditions[0];
@@ -89,14 +90,23 @@ export function voteSave(rows: Rows, path: string, out: SaveFields, findings: Fi
     gdc?.value != null &&
     waha?.value != null &&
     wordingKey(gdc.condition) !== wordingKey(waha.condition);
-  if (new Set(Object.values(statements)).size > 1 || reworded) {
+  const split = new Set(said).size > 1;
+  if (split || reworded) {
     const differentCondition = reworded || new Set(conditions.map(wordingKey)).size > 1;
-    findings.differ('invulnerable-save', path, shown, {
-      odd: result.odd,
-      result: value,
-      ...(differentCondition && { detail: 'the condition wording differs' }),
-    });
+    // A ruling settles the values only: it says nothing of two wordings for one value.
+    const settled =
+      ruling !== undefined && split
+        ? { result: value, detail: RULED }
+        : {
+            odd: result.odd,
+            result: value,
+            ...(differentCondition && { detail: 'the condition wording differs' }),
+          };
+    findings.differ('invulnerable-save', path, shown, settled);
   }
-  if (value === null) findings.gap('invulnerable-save', path, 'no two sources give it', shown);
+  if (value === null) {
+    const why = split ? 'no two sources agree' : 'no two sources give it';
+    findings.gap('invulnerable-save', path, why, shown);
+  }
   if (value !== 'none') out.invulnerableSave = outputValue(value);
 }

@@ -58,9 +58,9 @@ function onePerType(same: StructuredSwap[], printed: Rule[]): StructuredSwap[] |
   const firsts = same.filter(
     (s, at) => same.findIndex((o) => o.option.modelId === s.option.modelId) === at
   );
+  // A sentence for this swap: it gives up and takes the same items, whatever it needs.
   const typed = printed.some(
-    (p) =>
-      p.model !== null && firsts.some((s) => shape(s.rule) === shape(p) && holdsBack(s.rule, p))
+    (p) => p.model !== null && firsts.some((s) => shape(s.rule) === shape(p))
   );
   return firsts.length > 1 && !typed ? firsts : null;
 }

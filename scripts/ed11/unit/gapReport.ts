@@ -30,7 +30,7 @@ export const KINDS: Record<string, string> = {
   'no-record': 'A source has no entry for this unit at all',
   'no-composition': 'No source says which models make up the unit',
   'no-structured-wargear':
-    'The weapon-swap rules exist only as printed sentences, not as data the app can use',
+    'What may be changed or added exists only as printed sentences, not as data the app can use',
   'no-structured-loadout': 'The starting weapons are not known as data the app can use',
   'no-printed-wargear': 'No printed weapon-swap text',
   'statline-single-source':
@@ -233,7 +233,9 @@ function line(item: ReportItem): string {
   const [about, detail] = wargear ? wargearSubject(item) : [subject(item), item.detail];
   const parts = [about, ...valueParts(item, wargear)];
   if (item.odd?.length) parts.push(`outvoted: ${item.odd.map((s) => SOURCE_NAMES[s]).join(', ')}`);
-  if (item.category === 'disagreement' && item.result !== undefined) {
+  // An ability's wording line says whose text the file holds in its own words, above.
+  const worded = item.kind === 'ability-wording';
+  if (item.category === 'disagreement' && item.result !== undefined && !worded) {
     if (wargear) parts.push(`in the unit file now (40kdc): ${said(String(item.result))}`);
     else parts.push(item.result === null ? unsettled(item.kind) : `used: ${String(item.result)}`);
   }
@@ -247,7 +249,7 @@ function line(item: ReportItem): string {
 
 /** 40kdc alone listing the unit's own name as a keyword, and so outvoted. */
 function isOwnName({ kind, path, values, result, unitName }: ReportItem): boolean {
-  const keyword = /^keywords\[(.+)\]$/.exec(path);
+  const keyword = /^(?:keywords|factionKeywords)\[(.+)\]$/.exec(path);
   if (kind !== 'keyword' || !keyword || result !== 'absent' || values?.kdc !== 'present')
     return false;
   const others = [values.gdc, values.wahapedia].filter((v) => v !== undefined);
@@ -259,22 +261,24 @@ function ownNames(items: ReportItem[], others: ReportItem[]): string[] {
   if (!items.length) return [];
   const unitKey = (i: ReportItem): string => JSON.stringify([i.faction, i.unit]);
   const headed = new Set(others.map(unitKey));
-  const quoted = items
+  // Once for each unit, also for one with the name as both kinds of keyword.
+  const quoted = Array.from(new Map(items.map((i) => [unitKey(i), i])).values())
     .filter((i) => i.updatePage?.named && !headed.has(unitKey(i)))
     .flatMap((i) => [
       '',
       ...i.updatePage!.lines.map((l) => `> Official update page, ${i.unitName}: ${l}`),
     ]);
   const units = sorted(new Set(items.map((i) => i.faction))).map((faction) => {
-    const names = items.filter((i) => i.faction === faction).map((i) => i.unitName);
-    return `- ${faction}: ${names.join(', ')}`;
+    const names = new Set(items.filter((i) => i.faction === faction).map((i) => i.unitName));
+    return `- ${faction}: ${Array.from(names).join(', ')}`;
   });
   return [
     '',
     `### The unit's own name as a keyword: ${items.length}`,
     '',
     "Only 40kdc lists the unit's name as one of its keywords; the other sources that have the",
-    'unit do not. It is left out of the unit files. (`keywords[<unit name>]`)',
+    'unit do not. It is left out of the unit files. (`keywords[<unit name>]`, or the same',
+    'under `factionKeywords`)',
     '',
     ...units,
     ...quoted,

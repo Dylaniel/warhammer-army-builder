@@ -47,7 +47,56 @@ describe('updateLines', () => {
     expect(updateLines(text, 'Keeper Watch', ['Grand Keeper Watch'])).toHaveLength(1);
   });
 
-  it("does not quote the page's own title", () => {
-    expect(updateLines('Codex: Keeper Watch', 'Keeper Watch', [])).toEqual([]);
+  it.each(['Codex: Keeper Watch', 'Codex Keeper Watch update', 'Warhammer: Keeper Watch'])(
+    "does not quote the page's own title, %j",
+    (title) => {
+      expect(updateLines(title, 'Keeper Watch', [])).toEqual([]);
+    }
+  );
+
+  it.each(['Keeper Watch\u2019s lamp.', "Keeper Watch's lamp.", "KEEPER WATCH'S lamp."])(
+    'finds a name in the possessive, %j',
+    (line) => {
+      expect(updateLines(line, 'Keeper Watch', [])).toEqual([line]);
+    }
+  );
+
+  it('finds an apostrophe name as written, and a plural possessive', () => {
+    expect(updateLines("Keeper's Watch gains.", 'Keeper\u2019s Watch', [])).toHaveLength(1);
+    expect(updateLines('Keeper Wardens\u2019 lamp.', 'Keeper Wardens', [])).toHaveLength(1);
+    // The "s" is the possessive's only at the end of the name.
+    expect(updateLines('Keeper Watchs gains.', 'Keeper Watch', [])).toEqual([]);
+    expect(updateLines("Keeper's Watch gains.", 'Keeper Watch', [])).toEqual([]);
   });
+
+  const kites = ['Keeper Watch', 'Keeper Watch with Kites'];
+
+  it('lets a longer name take only its own part of a line', () => {
+    expect(updateLines('Keeper Watch with Kites gain.', 'Keeper Watch', kites)).toEqual([]);
+    expect(updateLines('Keeper Watch with Kites\u2019s lamp.', 'Keeper Watch', kites)).toEqual([]);
+    for (const line of [
+      'Keeper Watch, Keeper Watch with Kites gain.',
+      'Keeper Watch with Kites and Keeper Watch\u2019s lamp.',
+    ])
+      expect(updateLines(line, 'Keeper Watch', kites), line).toEqual([line]);
+  });
+
+  it('masks a longer name that stands twice in a row, or holds the name in the possessive', () => {
+    const twice = 'Keeper Watch Keeper Keeper Watch Keeper';
+    expect(updateLines(twice, 'Keeper', ['Keeper Watch Keeper'])).toEqual([]);
+    const guard = 'Keeper Watch\u2019s Guard gains.';
+    expect(updateLines(guard, 'Keeper Watch', ['Keeper Watch\u2019s Guard'])).toEqual([]);
+  });
+
+  it('gives nothing for a name with no letter or digit', () => {
+    expect(updateLines('Change one.', '\u0416', [])).toEqual([]);
+  });
+
+  it.each(['.', ':', "'", '"', '\u2018', '\u2019', '\u201c', '\u201d'])(
+    'takes no heading from a line ending in %j',
+    (mark) => {
+      const line = 'Keeper Watch gains.';
+      expect(updateLines(page(`Errata${mark}`, line), 'Keeper Watch', [])).toEqual([line]);
+    }
+  );
 });

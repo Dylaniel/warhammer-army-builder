@@ -145,6 +145,22 @@ describe('buildAbilities', () => {
       ['abilities[glow].text', 'settled by a ruling'],
       ['abilities[hum].text', undefined],
     ]);
+    // The ruled text is the result, and nobody is outvoted.
+    expect(findings.list.map((f) => [f.result, f.odd])).toEqual([
+      ['Ruled words.', undefined],
+      [undefined, undefined],
+    ]);
+  });
+
+  it('leaves a disputed rating empty, and words its gap as the other gaps are', () => {
+    const { findings } = build(
+      [ability('Glow', { value: '1' })],
+      [ability('Glow', { value: '2' })]
+    );
+    expect(findings.map((f) => [f.category, f.result, f.detail])).toEqual([
+      ['disagreement', null, undefined],
+      ['gap', undefined, 'no two sources agree'],
+    ]);
   });
 
   it('does not report the repeat of a Support list as a one-sided ability', () => {

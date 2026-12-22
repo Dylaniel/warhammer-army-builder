@@ -174,6 +174,9 @@ function subject(text: string, models: ModelType[], each: boolean): Subject | nu
     return model === null ? null : { model, cap };
   };
   if (/^This model$/i.test(who)) return { model: null, cap: once };
+  // "For every M models" says how many, so it does not go with "each" or "any".
+  if (/^(?:Each|Any number) of this model$/i.test(who))
+    return per === null ? { model: null, cap: FREE } : null;
   let match = new RegExp(`^${COUNT} of this model$`, 'i').exec(who);
   // "2 of this model's A can be replaced with 2 B" is one swap of a pair, which is not read.
   if (match)

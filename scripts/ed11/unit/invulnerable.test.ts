@@ -222,3 +222,61 @@ describe('voteSave with a condition and no value', () => {
     ]);
   });
 });
+
+describe('a ruling for an invulnerable save', () => {
+  const vote = (rows: Parameters<typeof voteSave>[0], ruling: string) => {
+    const out: SaveFields = {};
+    const findings = new Findings(new Map([['p', ruling]]));
+    voteSave(rows, 'p', out, findings);
+    return { out, findings: findings.list, ruled: findings.ruled.has('p') };
+  };
+  const bare = row('Keeper');
+  const save = (value: string, condition = '') => row('Keeper', { value, condition });
+
+  it('adds a save when every source says there is none', () => {
+    const { out, findings, ruled } = vote({ gdc: bare, kdc: bare, wahapedia: bare }, '4');
+    expect(out).toEqual({ invulnerableSave: 4 });
+    expect(ruled).toBe(true);
+    expect(findings).toEqual([]);
+  });
+
+  it('changes a save, outvoting nobody', () => {
+    const { out, findings } = vote({ gdc: save('5'), kdc: save('5'), wahapedia: save('6') }, '4');
+    expect(out).toEqual({ invulnerableSave: 4 });
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({ result: '4', detail: 'settled by a ruling' });
+    expect(findings[0].odd).toBeUndefined();
+  });
+
+  it('removes a save, and its condition', () => {
+    const rows = { gdc: save('5', 'At night'), wahapedia: save('5', 'At night') };
+    const { out, findings, ruled } = vote(rows, 'none');
+    expect(out).toEqual({});
+    expect(ruled).toBe(true);
+    expect(findings).toEqual([]);
+  });
+
+  it('leaves no gap where the vote could not settle it', () => {
+    const { out, findings } = vote({ gdc: save('5'), kdc: save('6') }, '4');
+    expect(out).toEqual({ invulnerableSave: 4 });
+    expect(findings.map((f) => f.category)).toEqual(['disagreement']);
+  });
+
+  it('does not settle a difference of wording between equal values', () => {
+    const rows = { gdc: save('5', 'At night'), wahapedia: save('5', 'By day') };
+    expect(vote(rows, '4').findings[0]).toMatchObject({
+      result: '4',
+      detail: 'the condition wording differs',
+    });
+  });
+
+  it('words the gap of an unsettled disagreement as the other gaps are', () => {
+    const detail = (rows: Parameters<typeof voteSave>[0]) => {
+      const findings = new Findings();
+      voteSave(rows, 'p', {}, findings);
+      return findings.list.find((f) => f.category === 'gap')?.detail;
+    };
+    expect(detail({ gdc: save('5'), kdc: save('6') })).toBe('no two sources agree');
+    expect(detail({ gdc: save('5') })).toBe('no two sources give it');
+  });
+});

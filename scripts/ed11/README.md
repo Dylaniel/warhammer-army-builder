@@ -9,7 +9,7 @@ Modules have no side effects on import. Readers take strings and objects, so tes
 | File | What it does |
 |---|---|
 | `run.ts` | The whole run: finds the data repo as `link-data.mjs` does, then load, read, match, build, write. `readSources` and `buildReport` are pure. |
-| `load.ts`, `output.ts` | File reading (errors name the file) and writing (into the data repo only inside `warhammerEditionData/11th/`, never `warhammerEditionData/11th/sources/`; else into the `--out` folder, never through a link in it). All files of a run are written to temporary files and renamed, so a failed run leaves the old set. |
+| `load.ts`, `output.ts` | File reading (errors name the file; a missing input fails the run, and so does an empty one the format names) and writing (into the data repo only inside `warhammerEditionData/11th/`, never `warhammerEditionData/11th/sources/`; else into the `--out` folder, never through a link in it). All files of a run are written to temporary files and renamed, so a failed run leaves the old set. |
 | `options.ts` | The command line, and the refusal of an `--out` folder inside any checkout of this repo or of the data repo. A separate clone of either cannot be recognised this way, so never point `--out` into one. `--factions` needs `--out`. |
 | `flight.ts` | The page data of an official page: rows, the nested stream, row references, and a tree of elements. |
 | `gwPage.ts` | One official page: unit cards (prices by copy range, paid wargear, Leader and Support lists, notices) and detachment names. |

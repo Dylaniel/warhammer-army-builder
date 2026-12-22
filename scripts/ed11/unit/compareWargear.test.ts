@@ -535,6 +535,12 @@ describe('compareWargear: one swap written once for each model type', () => {
     );
   });
 
+  it('takes a sentence with the same items as naming the type, whatever it needs', () => {
+    const needs = '1 Warden equipped with a Bell can be equipped with 1 Flag.';
+    const kdc = listed(each, [needs]).map(([, values]) => (values as { kdc: string }).kdc);
+    expect(kdc).toContain('Keeper: add Flag');
+  });
+
   it('is listed once when no source prints it, but keeps a lone type', () => {
     expect(listed(each, [])).toEqual([['wargear-option', { kdc: 'add Flag', gdc: '(no row)' }]]);
     expect(listed([typed('keeper'), typed('keeper')], [])).toEqual([

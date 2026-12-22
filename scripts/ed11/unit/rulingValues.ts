@@ -5,6 +5,8 @@ export interface FieldValues {
   /** In words, for the error. */
   expected: string;
   accepts: (value: string) => boolean;
+  /** The field holds words, so a JSON number is refused whatever it reads as. */
+  textOnly?: boolean;
 }
 
 /** A whole number from `min` to `max`, or one of `words`. */
@@ -74,7 +76,8 @@ const PRESENCE = oneOf('present', 'absent');
 const COUNT = whole(0, Infinity);
 const TEXT: FieldValues = {
   expected: 'rules text',
-  accepts: (value) => value.trim() !== '' && !/^-?\d+$/.test(value),
+  accepts: (value) => value.trim() !== '' && !/^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/.test(value),
+  textOnly: true,
 };
 
 export function fieldValues(field: string): FieldValues | null {

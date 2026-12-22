@@ -65,31 +65,45 @@ function dataRepo(): string {
   );
   const sources = '11th/sources';
   for (const f of FACTIONS) {
+    const orks = f.slug === 'orks';
+    // Every page, faction folder and datacard file must hold something.
+    const filler = unitCard(
+      `filler-${f.slug}`,
+      `Filler ${f.slug}`,
+      costBlock('YOUR UNIT COSTS', [['1 model', '10 pts']])
+    );
     put(
       root,
       `${sources}/gw-40k-rules/html/legends-shown/${f.slug}.html`,
-      pageHtml({ units: f.slug === 'orks' ? [card] : [] })
+      pageHtml({ units: [orks ? card : filler] })
     );
-    for (const name of [
-      'units',
-      'unit-compositions',
-      'wargear-options',
-      'wargear',
-      'weapons',
-      'leader-attachments',
-    ]) {
-      const units =
-        f.kdc === 'orks' && name === 'units'
-          ? [{ id: 'lamp', name: 'Lamp Wardens', external_refs: [{ namespace: 'mfm', id: 'o1' }] }]
-          : [];
-      put(root, `${sources}/40kdc-data/data/core/${f.kdc}/${name}.json`, JSON.stringify(units));
-    }
+    const unit =
+      f.kdc === 'orks'
+        ? { id: 'lamp', name: 'Lamp Wardens', external_refs: [{ namespace: 'mfm', id: 'o1' }] }
+        : { id: 'filler', name: `Filler ${f.kdc}` };
+    const files = {
+      units: [unit],
+      'unit-compositions': [{ unit_id: unit.id, models: [] }],
+      'wargear-options': [],
+      wargear: [],
+      weapons: [{ id: 'filler-blade', name: 'Filler Blade', profiles: [] }],
+      'leader-attachments': [],
+    };
+    for (const [name, rows] of Object.entries(files))
+      put(root, `${sources}/40kdc-data/data/core/${f.kdc}/${name}.json`, JSON.stringify(rows));
     if (f.gdc) {
-      const datasheets =
-        f.slug === 'orks' ? [{ id: 'g1', name: { en: 'Lamp Wardens' }, faction_id: 'x' }] : [];
-      put(root, `${sources}/game-datacards/11th/gdc/${f.gdc}.json`, JSON.stringify({ datasheets }));
+      const datasheet = orks
+        ? { id: 'g1', name: { en: 'Lamp Wardens' }, faction_id: 'x' }
+        : { id: `filler-${f.slug}`, name: { en: `Filler ${f.slug}` }, faction_id: 'x' };
+      put(
+        root,
+        `${sources}/game-datacards/11th/gdc/${f.gdc}.json`,
+        JSON.stringify({ datasheets: [datasheet] })
+      );
     }
   }
+  put(root, '11th/aliases.json', JSON.stringify({ aliases: [] }));
+  put(root, '11th/rulings.json', JSON.stringify({ rulings: [] }));
   put(root, `${sources}/40kdc-data/data/enrichment/orks/abilities.json`, '[]');
   for (const table of WAHAPEDIA_TABLES) {
     put(root, `${sources}/wahapedia/${table}.csv`, csv(WAHAPEDIA_COLUMNS[table], ROWS[table]));
@@ -113,12 +127,54 @@ describe('run', () => {
       expect(text).not.toContain(path.basename(root));
     }
     const report = JSON.parse(first[0]) as {
-      units: { kdc: { refs: string[] }; gdc: { refs: string[] }; wahapedia: { refs: string[] } }[];
+      units: {
+        id: string;
+        kdc: { refs: string[] };
+        gdc: { refs: string[] };
+        wahapedia: { refs: string[] };
+      }[];
     };
-    expect(report.units.map((u) => [u.kdc.refs, u.gdc.refs, u.wahapedia.refs])).toEqual([
+    const lamp = report.units.filter((u) => u.id === 'o1');
+    expect(lamp.map((u) => [u.kdc.refs, u.gdc.refs, u.wahapedia.refs])).toEqual([
       [['orks/lamp'], ['orks:g1'], ['w1']],
     ]);
-    expect(log).toContain('1 official units, 0 unexpected items');
+    expect(log).toContain('30 official units, 0 unexpected items');
+  });
+
+  const core = 'sources/40kdc-data/data/core';
+  const orksCards = `sources/game-datacards/11th/gdc/${FACTIONS.find((f) => f.slug === 'orks')!.gdc}.json`;
+
+  it.each([
+    [
+      'sources/gw-40k-rules/html/legends-shown/orks.html',
+      pageHtml({ units: [] }),
+      'the page gives no unit',
+    ],
+    [`${core}/orks/units.json`, '[]', 'it has no unit'],
+    [`${core}/orks/unit-compositions.json`, '[]', 'it has no composition'],
+    [`${core}/orks/weapons.json`, '[]', 'it has no weapon'],
+    [orksCards, '{"datasheets": []}', 'it has no datasheet'],
+    [orksCards, '{}', 'it has no datasheet'],
+  ])('fails on an empty %s holding %j', (relative, content, problem) => {
+    const root = dataRepo();
+    put(root, `11th/${relative}`, content);
+    expect(() => loadSources(root)).toThrow(`11th/${relative}: ${problem}`);
+  });
+
+  it.each(['aliases.json', 'rulings.json'])('fails when %s is missing', (name) => {
+    const root = dataRepo();
+    fs.rmSync(path.join(root, '11th', name));
+    expect(() => loadSources(root)).toThrow(`11th/${name}: cannot read it (file is missing)`);
+  });
+
+  it('lets the other 40kdc files be empty, and a folder no faction uses', () => {
+    const root = dataRepo();
+    for (const name of ['wargear-options', 'wargear', 'leader-attachments'])
+      put(root, `11th/${core}/orks/${name}.json`, '[]');
+    for (const name of ['units', 'unit-compositions', 'wargear-options', 'wargear', 'weapons'])
+      put(root, `11th/${core}/moth-hunters/${name}.json`, '[]');
+    put(root, `11th/${core}/moth-hunters/leader-attachments.json`, '[]');
+    expect(() => loadSources(root)).not.toThrow();
   });
 
   it('names the file that is missing or not valid JSON', () => {

@@ -77,11 +77,12 @@ export class Findings {
     const value = ruling ?? result.value;
     const said = Object.values(statements);
     if (new Set(said).size > 1) {
-      this.differ(kind, path, statements, {
-        odd: result.odd,
-        result: value,
-        ...(ruling !== undefined && { detail: RULED }),
-      });
+      // A ruling settles it: nobody is outvoted on a value the vote did not set.
+      const settled =
+        ruling === undefined
+          ? { odd: result.odd, result: value }
+          : { result: value, detail: RULED };
+      this.differ(kind, path, statements, settled);
     }
     if (value === null) {
       const why = said.length < 2 ? 'fewer than two sources give it' : 'no two sources agree';

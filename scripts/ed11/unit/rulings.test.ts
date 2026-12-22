@@ -47,6 +47,16 @@ describe('a ruling for a known field', () => {
     ['factionKeywords[moth]', 1],
     ['abilities[glow].text', ' '],
     ['abilities[glow].text', 4],
+    ['abilities[glow].text', 4.5],
+    ['abilities[glow].text', '4.5'],
+    ['abilities[glow].text', '+4'],
+    ['statlines[keeper].wounds', 0],
+    ['statlines[keeper].leadership', '-'],
+    ['statlines[keeper].objectiveControl', -1],
+    ['weapons[rake].attacks', '-'],
+    ['weapons[rake].strength', 'D4'],
+    ['factionKeywords[moth]', 'none'],
+    ['models[keeper].max', -1],
   ];
   const accepted: [string, unknown][] = [
     ['statlines[keeper].save', 3],
@@ -68,6 +78,16 @@ describe('a ruling for a known field', () => {
     ['weapons[rake].abilities[glow]', 'D3: non-kite'],
     ['keywords[lantern]', 'present'],
     ['abilities[glow].text', 'It glows.'],
+    ['abilities[glow].text', 'It glows.\nThen it stops.'],
+    ['statlines[keeper].toughness', 1],
+    ['statlines[keeper].wounds', 12],
+    ['statlines[keeper].leadership', '6'],
+    ['statlines[keeper].objectiveControl', 0],
+    ['statlines[keeper].objectiveControl', '-'],
+    ['weapons[rake].strength', 'D6+2'],
+    ['weapons[rake].damage', 0],
+    ['factionKeywords[moth]', 'absent'],
+    ['models[keeper].max', 3],
   ];
 
   it.each(refused)('refuses %s set to %j', (field, value) => {

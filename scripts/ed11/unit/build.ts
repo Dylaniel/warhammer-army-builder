@@ -112,6 +112,22 @@ function displayName(official: OfficialUnit, sheets: Sheet[], findings: Findings
   return name;
 }
 
+/** Rulings must not leave a model type with a `min` above its `max`. */
+function checkRuledCounts(officialId: string, models: ModelType[], findings: Findings): void {
+  for (const { id, min, max } of models) {
+    if (min === null || max === null || min <= max) continue;
+    const ruled = ['min', 'max']
+      .map((field) => `models[${id}].${field}`)
+      .filter((path) => findings.ruled.has(path));
+    // Sources alone that give such a pair are no ruling's fault.
+    if (ruled.length)
+      throw new Error(
+        `11th/rulings.json: the ruling ${officialId} ${ruled.join(' and ')} ` +
+          `leaves min ${min} above max ${max}`
+      );
+  }
+}
+
 /** The 40kdc ids only models added during a game are given. */
 export function addedOnlyItems(unit: KdcUnit): Set<string> {
   const none = (): void => undefined;
@@ -158,6 +174,7 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
   const name = displayName(official, sheets, findings);
   const models = buildModels(sheets, findings);
   officialMinimums(card, models, findings);
+  checkRuledCounts(official.id, models, findings);
   const profileNames = new Map<string, string>();
   if (kdc) {
     const types = rowTypes(kdc, models);

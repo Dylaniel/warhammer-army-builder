@@ -107,7 +107,7 @@ export function buildAbilities(
         'ability-wording',
         `${path}.text`,
         { gdc: part.a, wahapedia: part.b },
-        { ...(ruled !== undefined && { detail: RULED }) }
+        { ...(ruled !== undefined && { result: ruled, detail: RULED }) }
       );
     }
     let value = main.value;
@@ -115,8 +115,8 @@ export function buildAbilities(
     if (pair.gdc?.value) ratings.gdc = statValue(pair.gdc.value) ?? pair.gdc.value;
     if (pair.waha?.value) ratings.wahapedia = statValue(pair.waha.value) ?? pair.waha.value;
     if (new Set(Object.values(ratings)).size > 1) {
-      findings.differ('ability-value', `${path}.value`, ratings);
-      findings.gap('ability-value', `${path}.value`, 'the two sources disagree', ratings);
+      findings.differ('ability-value', `${path}.value`, ratings, { result: null });
+      findings.gap('ability-value', `${path}.value`, 'no two sources agree', ratings);
     }
     value ??= pair.waha?.value;
     const disputed = new Set(Object.values(ratings)).size > 1;

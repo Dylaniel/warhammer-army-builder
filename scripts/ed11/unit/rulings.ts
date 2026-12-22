@@ -20,7 +20,8 @@ function valueOf(value: unknown, field: string, ruling: string): string | number
   const expected = values?.expected ?? 'text or a number';
   if (
     (typeof value !== 'string' && typeof value !== 'number') ||
-    (values && !values.accepts(String(value)))
+    (values && !values.accepts(String(value))) ||
+    (values?.textOnly && typeof value === 'number')
   )
     throw new Error(`${ruling} has the value ${JSON.stringify(value)}; it takes ${expected}`);
   return value;
