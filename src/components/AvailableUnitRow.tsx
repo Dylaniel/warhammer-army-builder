@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Unit } from '../types/army';
+import { hasInvulnerableSave } from '../utils/characteristics';
 import { getDisplayStats, getUnitPickerPrice } from '../utils/unitUtils';
 import ActionButton from './ActionButton';
 import PointsBadge from './PointsBadge';
 import StatGrid from './StatGrid';
+import WeaponRows from './WeaponRows';
 
 interface AvailableUnitRowProps {
   unit: Unit;
@@ -47,7 +49,7 @@ export default function AvailableUnitRow({ unit, onAdd }: AvailableUnitRowProps)
             <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
               Stats
             </h4>
-            <StatGrid stats={displayStats} />
+            <StatGrid stats={displayStats} showInvulnerable={hasInvulnerableSave(unit)} />
           </div>
 
           {unit.weapons && unit.weapons.length > 0 && (
@@ -55,45 +57,7 @@ export default function AvailableUnitRow({ unit, onAdd }: AvailableUnitRowProps)
               <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
                 Weapons
               </h4>
-              <div className="space-y-1">
-                {unit.weapons.map((w) => (
-                  <div
-                    key={w.id}
-                    className="grid grid-cols-12 items-center gap-1 rounded-control border border-of-border bg-of-inset p-2 text-xs dark:border-of-border-dark dark:bg-of-inset-dark"
-                  >
-                    <div
-                      className="col-span-5 truncate font-medium text-of-ink dark:text-of-ink-dark"
-                      title={w.name}
-                    >
-                      {w.name}
-                    </div>
-                    <div
-                      className="col-span-2 text-center text-of-muted dark:text-of-muted-dark"
-                      title="Range"
-                    >
-                      {w.range === 'Melee' ? 'Melee' : `${w.range}"`}
-                    </div>
-                    <div
-                      className="col-span-1 text-center text-of-muted dark:text-of-muted-dark"
-                      title="Attacks"
-                    >
-                      {w.attacks}
-                    </div>
-                    <div
-                      className="col-span-3 text-center text-of-muted dark:text-of-muted-dark"
-                      title="Strength / AP"
-                    >
-                      S{w.strength} AP{w.armourPenetration}
-                    </div>
-                    <div
-                      className="col-span-1 text-center text-of-muted dark:text-of-muted-dark"
-                      title="Damage"
-                    >
-                      {w.damage}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <WeaponRows weapons={unit.weapons} />
             </div>
           )}
         </div>
