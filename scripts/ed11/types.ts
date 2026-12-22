@@ -26,4 +26,6 @@ export interface SourceRecordRef {
   filedUnder: string;
   /** Official ids the record carries (40kdc only). */
   officialIds: string[];
+  /** The chapters the record's faction keywords name (40kdc only). */
+  chapters?: string[];
 }

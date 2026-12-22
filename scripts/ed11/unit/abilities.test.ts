@@ -243,3 +243,23 @@ describe('firstDifference', () => {
     });
   });
 });
+
+describe('buildAbilities Damaged', () => {
+  const damaged = (name: string) => ability(name, { type: 'damaged' });
+
+  it('is one ability of a range, named as game-datacards names it', () => {
+    const { out, findings } = build(
+      [damaged('Damaged: 1-4 WOUNDS REMAINING')],
+      [damaged('Damaged: 1-4')]
+    );
+    expect(out.map((a) => a.name)).toEqual(['Damaged: 1-4 WOUNDS REMAINING']);
+    expect(findings).toEqual([]);
+  });
+
+  it('stays two for two ranges, and the words count in any other ability', () => {
+    expect(
+      build([damaged('Damaged: 1-4 WOUNDS REMAINING')], [damaged('Damaged: 1-5')]).out
+    ).toHaveLength(2);
+    expect(build([ability('Glow Wounds Remaining')], [ability('Glow')]).out).toHaveLength(2);
+  });
+});

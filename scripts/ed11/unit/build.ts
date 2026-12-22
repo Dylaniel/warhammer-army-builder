@@ -45,6 +45,8 @@ export interface UnitInput {
   kdc: KdcUnit | null;
   gdc: GdcUnit | null;
   waha: WahaUnit | null;
+  /** Why a 40kdc record that carries the unit's id is not used. */
+  kdcNotUsed?: string;
 }
 
 export interface BuildContext {
@@ -149,6 +151,9 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
     if (!record)
       findings.gap('no-record', `sourceRefs.${source}`, `no record of this unit in ${source}`);
   }
+
+  if (input.kdcNotUsed !== undefined)
+    findings.note('record-not-used', 'sourceRefs.kdc', input.kdcNotUsed);
 
   const name = displayName(official, sheets, findings);
   const models = buildModels(sheets, findings);

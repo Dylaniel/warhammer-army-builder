@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readComposition } from './composition';
-import { plainLines, readLoadout } from './printedText';
+import { isOption, plainLines, readLoadout } from './printedText';
 
 // A non-breaking hyphen, a non-breaking space and an en dash, written as escapes.
 const SENTENCE = 'Every Keeper is equipped\u00a0with: 1 Tin\u2011lamp; 1 Long\u2013hook.';
@@ -26,5 +26,12 @@ describe('reading printed lines', () => {
       { name: 'Tin-lamp', count: 1 },
       { name: 'Long-hook', count: 1 },
     ]);
+  });
+});
+
+describe('isOption', () => {
+  it('takes "None" for no sentence, with or without a full stop', () => {
+    expect(['None', 'None.', 'none', ''].map(isOption)).toEqual([false, false, false, false]);
+    expect(isOption('None of the Keepers can be equipped with 1 Hook.')).toBe(true);
   });
 });

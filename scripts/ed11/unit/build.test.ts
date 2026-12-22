@@ -399,3 +399,50 @@ describe('unitSlugs', () => {
     expect(slugs.get('c')).toBe('keeper-watch');
   });
 });
+
+describe('buildUnit rules about the card and the shared record', () => {
+  const noteKinds = (built: ReturnType<typeof build>) => kinds(built, 'note');
+
+  it('says why a 40kdc record with the unit\u2019s id is not used', () => {
+    const built = build({ kdc: null, kdcNotUsed: 'k/x describes another unit' });
+    expect(noteKinds(built)).toContain('record-not-used sourceRefs.kdc');
+    expect(noteKinds(build({ kdc: null }))).not.toContain('record-not-used sourceRefs.kdc');
+  });
+
+  it('lets the squads give a minimum of 0, and splits "N models" with it', () => {
+    const card = gwCard();
+    card.costBlocks = [
+      {
+        ...card.costBlocks[0],
+        lines: ['4 Keepers', '5 models'].map((squad) => ({
+          key: squad,
+          squad,
+          points: 90,
+          change: null,
+          price: '',
+        })),
+      },
+    ];
+    const official = { ...officialUnit(), listings: [card] };
+    const { record } = build({ official });
+    expect(record.models.map((m) => [m.id, m.min])).toEqual([
+      ['warden', 0],
+      ['keeper', 2],
+    ]);
+    expect(record.squadSizes[1].composition).toEqual({ warden: 1, keeper: 4 });
+  });
+
+  it('compares 40kdc\u2019s cap with the squads', () => {
+    const built = build({ kdc: kdcUnit({ record: { max_model_count: 4 } }) });
+    expect(noteKinds(built)).toContain('squad-outside-composition squadSizes[1].composition');
+    expect(noteKinds(build())).toEqual([]);
+  });
+
+  it('notes another card whose Leader list differs', () => {
+    const official = {
+      ...officialUnit(),
+      listings: [gwCard({ leader: [] }), gwCard({ page: 'necrons', leader: ['MOTH'] })],
+    };
+    expect(noteKinds(build({ official }))).toContain('listing-links-differ leader');
+  });
+});

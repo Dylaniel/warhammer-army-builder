@@ -101,6 +101,7 @@ export function buildFactions(input: FactionInput, built: string[] = BUILT): Fac
           kdc: kdc.get(ref('kdc')) ?? null,
           gdc: gdc.get(ref('gdc')) ?? null,
           waha: waha.get(ref('wahapedia')) ?? null,
+          kdcNotUsed: matches.kdc.notUsed,
         },
         context
       );

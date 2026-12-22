@@ -80,6 +80,13 @@ describe('buildModels with a line for several rows', () => {
     expect(findings).toEqual([]);
   });
 
+  it('keeps 40kdc’s name for each row, so that its wargear still finds them', () => {
+    const { out } = build(rows, [model('Warden'), model('Keepers', 2, 3)]);
+    expect(out.map((m) => m.keys)).toEqual([['warden'], ['keeper hook'], ['keeper with lamp']]);
+    const same = build([model('Keeper'), model('Keeper')], [model('Keepers', 2)]).out;
+    expect(same.map((m) => m.names)).toEqual([{ kdc: 'Keeper' }, { kdc: 'Keeper' }]);
+  });
+
   it('leaves every such row unknown, with gaps giving the line, when it is not their sum', () => {
     const line = { ...model('Keepers', 2, 4), line: '2-4 Keepers' };
     const { out, findings } = build(rows, [model('Warden'), line]);

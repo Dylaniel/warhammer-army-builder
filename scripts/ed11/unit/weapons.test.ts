@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Findings } from './findings';
 import type { Sheet, SheetWeapon } from './sheet';
-import { buildWeapons } from './weapons';
+import { bareNames, buildWeapons } from './weapons';
 
 const row = (
   name: string,
@@ -225,5 +225,40 @@ describe('buildWeapons ids and values', () => {
     const auto = row('Lamp', { skill: '-' });
     const [weapon] = build([auto], [auto]).out;
     expect('ballisticSkill' in weapon || 'weaponSkill' in weapon).toBe(false);
+  });
+});
+
+describe('a " - Ranged" or " - Melee" ending', () => {
+  const names = (...rows: SheetWeapon[]) => bareNames(rows).map((r) => r.name);
+  const melee = (name: string) => row(name, {}, { kind: 'melee' });
+
+  it('is not part of the name on a row of its own kind', () => {
+    expect(names(row('Glow Fists - Ranged'), melee('Glow Fists - Melee'))).toEqual([
+      'Glow Fists',
+      'Glow Fists',
+    ]);
+    expect(names(row('Glow Fists - Melee'), melee('Glow Fists - Ranged'))).toEqual([
+      'Glow Fists - Melee',
+      'Glow Fists - Ranged',
+    ]);
+  });
+
+  it('stays where another row of the kind starts with the rest of the name', () => {
+    expect(names(row('Glow Fists - Ranged'), row('Glow Fists - Close'))).toEqual([
+      'Glow Fists - Ranged',
+      'Glow Fists - Close',
+    ]);
+    expect(names(row('Glow Fists - Ranged'), row('Glow Fists - Ranged'))).toEqual([
+      'Glow Fists',
+      'Glow Fists',
+    ]);
+  });
+
+  it('pairs the source that has the ending with the one that has not', () => {
+    const { out, findings } = build([row('Glow Fists - Ranged')], [row('Glow Fists')]);
+    expect(out.map((w) => [w.id, w.name, w.profileGroup])).toEqual([
+      ['glow-fists', 'Glow Fists', undefined],
+    ]);
+    expect(findings).toEqual([]);
   });
 });

@@ -129,18 +129,6 @@ describe('matchUnits', () => {
     expect(shared.units.map((u) => u.matches.gdc.status)).toEqual(['ambiguous', 'ambiguous']);
   });
 
-  it('accepts an id match where the record itself carries both official ids, and notes it', () => {
-    const result = matchUnits(
-      [official('o1', 'orks', 'Lamp Wardens'), official('o2', 'necrons', 'Lamp Wardens')],
-      { ...none, kdc: [record('kdc', 'k/lamp', 'orks', 'Lamp Wardens', ['o1', 'o2'])] },
-      []
-    );
-    expect(result.units.map((u) => u.matches.kdc.status)).toEqual(['matched', 'matched']);
-    expect(result.notes.map((n) => n.message)).toEqual([
-      'k/lamp carries 2 official ids and matches each: Lamp Wardens (orks, id o1) and Lamp Wardens (necrons, id o2)',
-    ]);
-  });
-
   it('uses an alias only for its own source and faction, and reports unused ones', () => {
     const alias: Alias = {
       faction: 'orks',
@@ -172,5 +160,57 @@ describe('matchUnits', () => {
   it('says when a source lacks the faction altogether', () => {
     const result = matchUnits([official('o1', 'chaos-titan-legions', 'Tall Engine')], none, []);
     expect(result.units[0].matches.gdc.reason).toBe('the source does not have this faction');
+  });
+});
+
+describe('one 40kdc record for two official units', () => {
+  const both = [
+    official('o1', 'space-marines', 'Lamp Elder'),
+    official('o2', 'space-wolves', 'Lamp Elder'),
+  ];
+  const match = (units: OfficialUnit[], chapters: string[]) => {
+    const shared = {
+      ...record('kdc', 'k/elder', 'space-marines', 'Lamp Elder', ['o1', 'o2']),
+      chapters,
+    };
+    const result = matchUnits(units, { ...none, kdc: [shared] }, []);
+    return { result, kdc: result.units.map((u) => u.matches.kdc) };
+  };
+
+  it('is used for the unit of the chapter it names', () => {
+    const { kdc, result } = match(both, ['space-wolves']);
+    expect(kdc.map((m) => m.status)).toEqual(['unmatched', 'matched']);
+    expect(kdc[0].notUsed).toBe('k/elder describes the space-wolves unit "Lamp Elder"');
+    expect(kdc[1].notUsed).toBeUndefined();
+    expect(result.unmatchedRecords.kdc).toEqual([]);
+    expect(result.notes[0].message).toContain('is used for Lamp Elder (space-wolves) only');
+  });
+
+  it('is used for the unit that is not a chapter’s when it names none', () => {
+    expect(match(both, []).kdc.map((m) => m.status)).toEqual(['matched', 'unmatched']);
+  });
+
+  it('is used for neither when the keywords single out none', () => {
+    const elsewhere = [
+      official('o1', 'orks', 'Lamp Elder'),
+      official('o2', 'necrons', 'Lamp Elder'),
+    ];
+    for (const [units, chapters] of [
+      [elsewhere, []],
+      [both, ['black-templars']],
+    ] as const) {
+      const { kdc, result } = match([...units], [...chapters]);
+      expect(kdc.map((m) => [m.status, m.notUsed !== undefined])).toEqual([
+        ['unmatched', true],
+        ['unmatched', true],
+      ]);
+      expect(result.unmatchedRecords.kdc.map((u) => u.record.ref)).toEqual(['k/elder']);
+    }
+  });
+
+  it('leaves a record with one official id to that unit, whatever its keywords', () => {
+    const lone = { ...record('kdc', 'k/lone', 'orks', 'Moth', ['o1']), chapters: ['space-wolves'] };
+    const result = matchUnits([official('o1', 'orks', 'Moth')], { ...none, kdc: [lone] }, []);
+    expect(result.units[0].matches.kdc.status).toBe('matched');
   });
 });

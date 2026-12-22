@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { resolveDataSource } from '../link-data.mjs';
-import { gdcFaction, kdcFaction, wahapediaFaction } from './factions';
+import { chaptersOf, gdcFaction, kdcFaction, wahapediaFaction } from './factions';
 import { readGdc } from './gdc';
 import type { GdcUnit } from './gdc';
 import { readKdc } from './kdc';
@@ -31,6 +31,7 @@ export function kdcRef(unit: KdcUnit): SourceRecordRef {
     faction: kdcFaction(unit.folder, unit.factionKeywords),
     filedUnder: unit.folder,
     officialIds: unit.officialIds,
+    chapters: chaptersOf(unit.factionKeywords),
   };
 }
 

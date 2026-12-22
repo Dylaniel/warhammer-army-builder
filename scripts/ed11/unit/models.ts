@@ -76,7 +76,8 @@ export function buildModels(sheets: Sheet[], findings: Findings): ModelType[] {
   }
   const used = new Set<SheetModel>();
   const claimed = new Map(
-    sheets.map((s) => [s.source, claims(lead, s, lead.source === 'kdc', used)])
+    // Only another source's lines can speak for 40kdc's rows together.
+    sheets.map((s) => [s.source, claims(lead, s, lead.source === 'kdc' && s !== lead, used)])
   );
   const nextId = idMaker();
   const models = lead.models.map((leading, index): ModelType => {

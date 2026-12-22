@@ -22,6 +22,8 @@ export interface Match {
   reason: string;
   /** Set when an alias supplied the name. */
   alias: boolean;
+  /** Set when a record with the unit's id is left out: whose unit that record describes. */
+  notUsed?: string;
 }
 
 export interface UnitMatch {
@@ -46,6 +48,35 @@ export interface MatchResult {
 interface Candidates {
   records: SourceRecordRef[];
   alias: Alias | null;
+}
+
+/**
+ * Of the units a record's official ids name, the one it describes: the unit of the chapter its
+ * faction keywords name, or, when they name none, the one that is not a chapter's. null when that
+ * does not single one out.
+ */
+export function describedUnit(record: SourceRecordRef, units: OfficialUnit[]): OfficialUnit | null {
+  const chapters = record.chapters ?? [];
+  const fit = units.filter((u) =>
+    chapters.length ? chapters.includes(u.faction) : !isChapter(u.faction)
+  );
+  return fit.length === 1 ? fit[0] : null;
+}
+
+const UNDECIDED = 'it carries the ids of several units and its keywords do not say which it is';
+
+/** Why `unit` does not use a record that carries its id; null when it does. */
+function leftOut(
+  record: SourceRecordRef,
+  unit: OfficialUnit,
+  official: OfficialUnit[]
+): string | null {
+  const units = official.filter((u) => record.officialIds.includes(u.id));
+  if (units.length < 2) return null;
+  const holder = describedUnit(record, units);
+  if (holder === null) return `${record.ref}: ${UNDECIDED}`;
+  if (holder.id === unit.id) return null;
+  return `${record.ref} describes the ${holder.faction} unit "${holder.name}"`;
 }
 
 const push = <K, V>(map: Map<K, V[]>, key: K, value: V): void => {
@@ -113,13 +144,23 @@ export function matchUnits(
       return { records: found, alias: found.length ? alias : null };
     };
 
-    const all = official.map((unit) => ({ unit, ...candidates(unit) }));
+    const all = official.map((unit) => {
+      const found = candidates(unit);
+      if (source !== 'kdc') return { unit, ...found, notUsed: [] as string[] };
+      const notUsed = found.records.map((r) => leftOut(r, unit, official));
+      return {
+        unit,
+        records: found.records.filter((_, i) => notUsed[i] === null),
+        alias: found.alias,
+        notUsed: notUsed.filter((why) => why !== null) as string[],
+      };
+    });
     const claims = new Map<string, OfficialUnit[]>();
     for (const entry of all)
       for (const record of entry.records) push(claims, record.ref, entry.unit);
     const taken = new Set<string>();
 
-    const matches = all.map(({ unit, records: found, alias }): Match => {
+    const matches = all.map(({ unit, records: found, alias, notUsed }): Match => {
       for (const record of found) taken.add(record.ref);
       if (alias) usedAliases.add(alias);
       const refs = sorted(found.map((r) => r.ref));
@@ -130,8 +171,10 @@ export function matchUnits(
         alias: alias !== null,
       });
       if (found.length > 1) return state('ambiguous', `${found.length} records could be this unit`);
+      if (!found.length && notUsed.length)
+        return { ...state('unmatched', notUsed.join('; ')), notUsed: notUsed.join('; ') };
       if (found.length === 1) {
-        // By id, a record that lists two official ids is stated by the source to be both.
+        // By id, a record is left to one unit above; by name, rivals make it ambiguous.
         const rivals = (claims.get(refs[0]) ?? []).filter((other) => other.id !== unit.id);
         if (rivals.length && source !== 'kdc') {
           return state(
@@ -160,9 +203,13 @@ export function matchUnits(
         const units = official.filter((u) => record.officialIds.includes(u.id));
         if (units.length > 1) {
           const named = units.map((u) => `${u.name} (${u.faction}, id ${u.id})`).join(' and ');
+          const holder = describedUnit(record, units);
+          const used = holder
+            ? `is used for ${holder.name} (${holder.faction}) only`
+            : 'is used for none of them';
           result.notes.push({
             source,
-            message: `${record.ref} carries ${units.length} official ids and matches each: ${named}`,
+            message: `${record.ref} carries ${units.length} official ids (${named}) and ${used}`,
           });
         }
       }
@@ -179,6 +226,8 @@ export function matchUnits(
           : 'it carries no official id';
         if (officialNames.has(nameKeyOf(record.faction, record.name)))
           reason += '; an official unit has this name';
+        const ids = official.filter((u) => record.officialIds.includes(u.id));
+        if (ids.length > 1) reason = UNDECIDED;
       } else if (officialNames.has(nameKeyOf(record.faction, record.name))) {
         reason = 'the official unit of this name is paired with another record';
       }

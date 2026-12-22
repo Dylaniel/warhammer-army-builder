@@ -62,3 +62,15 @@ describe('splitRating', () => {
     }
   });
 });
+
+describe('ability ratings and tag case', () => {
+  it('reads dice with a count as a rating', () => {
+    expect(splitRating('Bright Glow 2D6')).toEqual({ name: 'Bright Glow', value: '2D6' });
+  });
+
+  it('writes a structured tag in lower case throughout', () => {
+    expect(kdcTag({ keyword_id: 'Glow', parameters: { value: 'D3' } }, () => {})).toEqual(
+      parseTag('GLOW D3')
+    );
+  });
+});
