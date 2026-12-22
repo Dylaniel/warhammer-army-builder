@@ -49,7 +49,7 @@ describe("readSentence: WHO's Y can be replaced with Z", () => {
   it('is read, with "each", a full stop or none, and markup', () => {
     for (const sentence of [
       'This model\u2019s Rake can be replaced with 1 Hoe.',
-      'This model\'s Rake can each be replaced with 1 Hoe',
+      "This model's Rake can each be replaced with 1 Hoe",
       "**This model's** <b>Rake</b> can be  replaced with 1 Hoe.",
     ])
       expect(said(sentence), sentence).toEqual(swap);
@@ -64,7 +64,7 @@ describe("readSentence: WHO's Y can be replaced with Z", () => {
 
   it('splits at the possessive that leaves a WHO, whatever the items hold', () => {
     expect(said("The Keeper's Moth's Net can be replaced with 1 Hoe.")).toEqual([
-      "keeper: moth net > hoe (free)",
+      'keeper: moth net > hoe (free)',
     ]);
   });
 
@@ -196,8 +196,29 @@ describe('readSentence: WHO', () => {
 
   it('names no type and sets no limit, or a number for "of this model"', () => {
     expect(who('This model')).toEqual([null, FREE]);
-    expect(who('2 of this model')).toEqual([null, most(2)]);
-    expect(who('Two of this model')).toEqual([null, most(2)]);
+    expect(who('1 of this model')).toEqual([null, most(1)]);
+    expect(who('One of this model')).toEqual([null, most(1)]);
+  });
+
+  it('reads more than one "of this model" only when "each" follows "can"', () => {
+    const several = [null, most(2)];
+    for (const sentence of [
+      "2 of this model's Rake can each be replaced with 1 Hoe.",
+      "Two of this model's Rake can each be replaced with 1 Hoe.",
+      '2 of this model can each have their Rake replaced with 1 Hoe.',
+      '2 of this model can each replace their Rake with 1 Hoe.',
+      '2 of this model can each be equipped with 1 Hoe.',
+    ])
+      expect(
+        read(sentence)?.map((r) => [r.model, r.cap]),
+        sentence
+      ).toEqual([several]);
+    unread(
+      "2 of this model's Rake can be replaced with 2 Hoe.",
+      '2 of this model can have their Rake replaced with 1 Hoe.',
+      '2 of this model can replace their Rake with 1 Hoe.',
+      '2 of this model can be equipped with 1 Hoe.'
+    );
   });
 
   it('sets no limit for "the", "each", "any number of" and "all"', () => {
@@ -219,7 +240,15 @@ describe('readSentence: WHO', () => {
     expect(who('For every 10 models in the unit, one Moth')).toEqual(['moth', per(1, 10)]);
     expect(who(`${lead} this model`)).toEqual([null, per(1, 5)]);
     expect(who(`${lead} the Moth`)).toEqual(['moth', per(1, 5)]);
-    expect(who(`${lead} 3 of this model`)).toEqual([null, per(3, 5)]);
+    expect(who(`${lead} 1 of this model`)).toEqual([null, per(1, 5)]);
+  });
+
+  it('reads no "each", "all" or "any number of" after "For every M models"', () => {
+    const lead = 'For every 5 models in this unit,';
+    for (const word of ['Each', 'All', 'All of the', 'Any number of']) {
+      expect(who(`${word} Moth`), word).toEqual(['moth', FREE]);
+      expect(who(`${lead} ${word} Moth`), word).toBeNull();
+    }
   });
 
   it('drops "other", "additional", "model" and "in this unit" around the type', () => {
@@ -373,5 +402,37 @@ describe('readSentence: other sentences', () => {
       'This model can have 1 Net.',
       '* You cannot take the same choice twice.'
     );
+  });
+});
+
+describe('readSentence: a footnote led by "*"', () => {
+  const sentence = '1 Keeper equipped with a Bell can be equipped with 1 Flag*';
+
+  it('may say the needed item stays, but not another one', () => {
+    expect(said(`${sentence} * This model's Bell cannot be replaced.`)).toEqual([
+      'keeper:  > flag (1) [bell]',
+    ]);
+    expect(read(`${sentence} * This model's Rake cannot be replaced.`)).toBeNull();
+  });
+});
+
+describe('readSentence: a possessive inside a name', () => {
+  const models = [type('Keeper'), type("Keeper's Warden")];
+  const swap = (items: string[]) =>
+    readSentence("The Keeper's Warden's Bell can be replaced with 1 Net.", {
+      known: new Set([...items, 'net']),
+      models,
+    })?.map((r) => [r.model, r.replaces]);
+
+  it('is split at the last one that leaves a WHO', () => {
+    expect(swap(['bell'])).toEqual([['keeper warden', ['bell']]]);
+  });
+
+  it('is split earlier when the words before the last one name nobody', () => {
+    const only = readSentence("The Keeper's Old Warden's Bell can be replaced with 1 Net.", {
+      known: new Set(['old warden bell', 'net']),
+      models,
+    });
+    expect(only?.map((r) => [r.model, r.replaces])).toEqual([['keeper', ['old warden bell']]]);
   });
 });

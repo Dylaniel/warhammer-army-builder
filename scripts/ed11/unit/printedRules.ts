@@ -152,8 +152,11 @@ const COUNT = `(\\d+|${WORDS.join('|')})`;
 const count = (text: string): number =>
   /^\d/.test(text) ? Number(text) : WORDS.indexOf(text.toLowerCase()) + 1;
 
-/** The part of a sentence that says who may, and how often; null when it is not of a form. */
-function subject(text: string, models: ModelType[]): Subject | null {
+/**
+ * The part of a sentence that says who may, and how often; null when it is not of a form.
+ * `each`: whether "each" follows "can".
+ */
+function subject(text: string, models: ModelType[], each: boolean): Subject | null {
   const lead = /^For every (\d+) models in (?:this|the) unit, (.+)$/i.exec(text);
   const per = lead ? Number(lead[1]) : null;
   const who = lead ? lead[2] : text;
@@ -172,7 +175,9 @@ function subject(text: string, models: ModelType[]): Subject | null {
   };
   if (/^This model$/i.test(who)) return { model: null, cap: once };
   let match = new RegExp(`^${COUNT} of this model$`, 'i').exec(who);
-  if (match) return { model: null, cap: capOf(count(match[1])) };
+  // "2 of this model's A can be replaced with 2 B" is one swap of a pair, which is not read.
+  if (match)
+    return count(match[1]) === 1 || each ? { model: null, cap: capOf(count(match[1])) } : null;
   match = /^The (.+)$/i.exec(who);
   if (match) return named(match[1], once);
   match = /^(?:Each|Any number of|All of the|All) (.+)$/i.exec(who);
@@ -214,10 +219,10 @@ function conditionalAdd(
 }
 
 /** "<who>'s Y", or "<who>' Y" after a plural: the longest <who> that is one. */
-function possessive(text: string, models: ModelType[]): [Subject, string] | null {
+function possessive(text: string, models: ModelType[], each: boolean): [Subject, string] | null {
   const marks = Array.from(text.matchAll(/(?:'s|(?<=s)') /g));
   for (const mark of marks.reverse()) {
-    const who = subject(text.slice(0, mark.index), models);
+    const who = subject(text.slice(0, mark.index), models, each);
     if (who) return [who, text.slice(mark.index! + mark[0].length)];
   }
   return null;
@@ -248,25 +253,29 @@ export function readSentence(sentence: string, unit: Unit): Rule[] | null {
     .trim()
     .replace(/\.$/, '');
   const { models, known } = unit;
+  const each = /\bcan( each)?\b/i.exec(text)?.[1] !== undefined;
+  const whoIs = (words: string): Subject | null => subject(words, models, each);
   let match = IF_EQUIPPED.exec(text);
   if (match) return conditionalAdd({ model: null, cap: FREE }, match[1], match[2], match[3], unit);
   match = WHO_EQUIPPED.exec(text);
   if (match) {
-    const who = subject(match[1], models);
+    const who = whoIs(match[1]);
     return conditionalAdd(who, match[2], match[3], match[4] ?? match[5], unit);
   }
   match = /^(.+?) can (?:each )?be replaced with(?=[\s:])\s*(.+)$/i.exec(text);
   if (match) {
-    const split = possessive(match[1], models);
+    const split = possessive(match[1], models, each);
     return split && swaps(split[0], split[1], match[2], unit);
   }
-  match = /^(.+?) can (?:each )?have (?:their|its) (.+?) replaced with(?=[\s:])\s*(.+)$/i.exec(text);
-  if (match) return swaps(subject(match[1], models), match[2], match[3], unit);
+  match = /^(.+?) can (?:each )?have (?:their|its) (.+?) replaced with(?=[\s:])\s*(.+)$/i.exec(
+    text
+  );
+  if (match) return swaps(whoIs(match[1]), match[2], match[3], unit);
   match = /^(.+?) can (?:each )?replace (?:their|its) (.+)$/i.exec(text);
   if (match) {
     const split = givenAndTaken(match[2], known);
-    return split && swaps(subject(match[1], models), split[0], split[1], unit);
+    return split && swaps(whoIs(match[1]), split[0], split[1], unit);
   }
   match = /^(.+?) can (?:each )?be equipped with(?=[\s:])\s*(.+)$/i.exec(text);
-  return match && swaps(subject(match[1], models), '', match[2], unit);
+  return match && swaps(whoIs(match[1]), '', match[2], unit);
 }
