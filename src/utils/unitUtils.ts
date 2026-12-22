@@ -318,12 +318,13 @@ export const applyModelGroupDelta = (
 
 /**
  * The composition after moving one model from one ModelGroup to another of the same model type
- * (task 8.03; the swap behind a type's item "+" / "-", design 8.00 section 3.5). The total never
- * changes, so neither does the price. Both groups must have the same `typeId` (a group without
- * one is its own type, so it never moves). Legal only when `from` has a model and the after-state
- * respects both groups' effective bounds by the rule `applyModelGroupDelta` uses: the new count
- * of `from` is at least the lower of its minimum before and after the move, the new count of
- * `to` is at most the higher of its maximum before and after. The bounds read the picks stored on
+ * (task 8.03; the swap behind a type's item "+" / "-", design 8.00 section 3.5). The model count
+ * never changes, so neither does the tier price (paid items can change). Both groups must have the
+ * same `typeId` (a group without one is its own type, so it never moves). Legal only when `from`
+ * has a model and the after-state respects both groups' effective bounds by the rule
+ * `applyModelGroupDelta` uses: the new count of `from` is at least the lower of its minimum before
+ * and after the move, the new count of `to` is at most the higher of its maximum before and after.
+ * The bounds read the picks stored on
  * `unit.wargear` (pass a unit that carries the picks you mean). A move that would leave either
  * count outside the range a group can ever take (`getPotentialBounds`, which load clamps to) is
  * refused too. Otherwise `composition` itself comes back, unchanged. Never throws.

@@ -912,6 +912,12 @@ describe('paid wargear (made-up unit)', () => {
     );
   });
 
+  it('prices the normalised composition, not the stored one', () => {
+    // One walker stored: load raises it to the unit's minimum of 3 walkers and the chief.
+    const short: Unit = { ...paidUnit(), composition: { [WALKER]: 1 } };
+    expect(calculateUnitWargearPoints(short)).toBe(4 * 2 + 3 * 5);
+  });
+
   it('is 0 without `wargearPoints`, and for a unit without model groups', () => {
     const free = createArmyUnit({ ...paidUnit(), wargearPoints: undefined });
     expect(calculateUnitWargearPoints(free)).toBe(0);
