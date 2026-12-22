@@ -28,8 +28,8 @@ Helper: `${CLAUDE_SKILL_DIR}/helpers.js`. If that variable isn't filled in, the 
 | Call | Does |
 |---|---|
 | `snapshot(force?)` / `restore(clear?)` | Save all localStorage to sessionStorage; put it back exactly, removing keys added since (backups, future keys). `restore` never writes, removes or compares `theme`. It reports `theme` as `'unchanged'` or `'differs from snapshot (left as is)'`. Returns `{byteEqual (every key except theme), differing, extra, removed, theme}`. |
-| `seed(arrayOrString)` | Writes `armies`. Reload after. Pass a raw string to test corrupt data. |
-| `read()` / `listBackups()` | `{armies, chars}` parsed; `armies-unreadable-backup*` keys with sizes. |
+| `seed(envelopeOrString)` | Writes `armies-v2`. Reload after. Pass `{schemaVersion: 4, armies: [...]}`, each army a `StoredArmy` (`src/types/storedArmy.ts`: units are references `{instanceId, datasheetId, roster, name, ...}`, not full datasheets). A bare array is unreadable data to the app. Pass a raw string to test corrupt data. |
+| `read()` / `listBackups()` | `{schemaVersion, armies, chars}` parsed from `armies-v2`; `armies-unreadable-backup*` keys with sizes. |
 | `setInput(el, v)` / `setSelect(el, v)` | Native setter plus `input`/`change`, so React sees it. |
 | `byText(text, selector?)` | Element by visible text (exact, else innermost substring). |
 | `pickFile(input, {name, content, type})` | Simulates a file pick on `#importJsonFile`. `content: ''` gives an empty file. |
