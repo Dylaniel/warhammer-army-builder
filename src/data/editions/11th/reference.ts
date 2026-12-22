@@ -31,20 +31,20 @@ const turnSequence: ReferenceEntry[] = [
   entry('command-phase', '2. Command Phase:', '08.01–08.05', 'In order:', [
     'Start-of-phase rules',
     'Both players gain 1 CP',
-    'Battle-shock: roll 2D6 against Ld for each of your units already battle-shocked or down to half-strength or less',
+    'Battle-shock: roll 2D6 against Ld for each of your units already battle-shocked or down to half-strength or less. A failed unit is battle-shocked: no OC, Stratagems or actions',
     'Command abilities',
     'End-of-phase rules',
   ]),
   entry(
     'movement-phase',
     '3. Movement Phase:',
-    '09.02',
+    '09.02–09.07',
     'Pick each of your units once, including reserves and passengers, and choose a move type:',
     [
       'Remain stationary',
-      'Normal move (up to M)',
-      'Advance (M + D6; no charge or action afterwards)',
-      'Fall back (leaves engagement; no shooting, charge or action afterwards)',
+      'Normal move (up to M; start and end unengaged)',
+      'Advance (M + D6, start and end unengaged; no charge or action afterwards)',
+      'Fall back (engaged units, must end unengaged; no shooting, charge or action afterwards). Battle-shocked units must use Desperate Escape, others may: a hazard roll per model, models can move through enemies, and an unshocked unit then takes a battle-shock roll',
       'Disembark',
       'Ingress (arrive from reserves)',
     ]
@@ -56,9 +56,10 @@ const turnSequence: ReferenceEntry[] = [
     'Each eligible unit picks one shooting type:',
     [
       'Normal: unengaged and did not Advance',
-      'Assault: after an Advance, [ASSAULT] weapons only',
-      'Close-quarters: while engaged, with [CLOSE-QUARTERS] weapons or as a MONSTER/VEHICLE',
-      'Indirect: [INDIRECT FIRE] weapons, unseen targets allowed',
+      'Assault: unengaged after an Advance, [ASSAULT] weapons only',
+      'Close-quarters: engaged, did not Advance, has [CLOSE-QUARTERS] weapons or is MONSTER/VEHICLE. Other models fire only [CLOSE-QUARTERS], only at units engaged with them',
+      'MONSTER/VEHICLE models doing so: any weapons (no [BLAST] into units engaged with them), -1 to hit unless a [CLOSE-QUARTERS] weapon at such a unit',
+      'Indirect: unengaged, did not Advance, has [INDIRECT FIRE] weapons (see that ability)',
     ]
   ),
   entry(
@@ -69,16 +70,16 @@ const turnSequence: ReferenceEntry[] = [
   ),
   entry('fight-phase', '6. Fight Phase:', '12.01–12.09', 'The five sub-steps, in order:', [
     'Start of the phase',
-    'Pile in: 3" moves, all of the active player’s first, then the opponent’s',
-    'Fight: Fights First units alternate (active player begins), then everyone else alternates',
-    'Consolidate: 3" moves, active player first. Stay with enemies you are engaged with, else move to an enemy within 3", else to an objective within 3"',
+    'Pile in: 3" moves by engaged units and chargers, all of the active player’s first',
+    'Fight: units that charged or are engaged (now or when this step began). Fights First units alternate (active player begins), then the rest. An unengaged one gets an extra pile-in first (overrun)',
+    'Consolidate: optional 3" moves by units that could fight, active player first. You must stay with enemies you are engaged with, else engage one within 3", else head for an objective within 3". Enemies now engaged with the mover that have not fought then fight',
     'End of the phase',
   ]),
   entry(
     'end-of-turn',
     '7. End of Turn:',
     '07.02, 03.03',
-    'Resolve other rules first, then score the mission. Units out of coherency lose models until they are back in it.'
+    'In this order: resolve other rules, including removing models from units out of coherency until they are back in it; then score the mission.'
   ),
 ];
 
@@ -86,8 +87,8 @@ const attackSequence: ReferenceEntry[] = [
   entry(
     'weapons-targets',
     'Weapons and targets:',
-    '04.01–04.02',
-    'Choose weapons, then a target for each. Ranged targets must be visible, in range and unengaged, unless a rule says otherwise. Melee targets must be engaged with the attacker.'
+    '04.01–04.02, 17.03',
+    'Choose weapons (one melee weapon per model), then targets. Ranged targets must be visible, in range and unengaged, unless a rule says otherwise. Engaged MONSTER/VEHICLE units can still be shot, at -1 to hit (not for [CLOSE-QUARTERS] attacks by a unit engaged with them) and never by [BLAST]. Melee targets must be engaged with the attacker.'
   ),
   entry(
     'hit-roll',
@@ -98,8 +99,8 @@ const attackSequence: ReferenceEntry[] = [
   entry(
     'wound-roll',
     '2. Wound Roll:',
-    '05.02',
-    'D6, comparing S with T. A natural 1 fails; a natural 6 is a critical wound.',
+    '05.02, 19.02',
+    'D6, comparing S with T. A natural 1 fails; a natural 6 is a critical wound. Mixed T: use the highest (of the bodyguard models, if attached).',
     [
       'S at least double T: 2+',
       'S above T: 3+',
@@ -118,7 +119,7 @@ const attackSequence: ReferenceEntry[] = [
     'inflict-damage',
     '4. Inflict Damage:',
     '05.04',
-    'Work from the lowest save roll up. A natural 1 never saves. The invulnerable save ignores AP. A wounded model in the current group is chosen first. Once the unit is gone, leftover attacks are lost.'
+    'Work from the lowest save roll up. A natural 1 never saves; otherwise meet Sv after AP, or the invulnerable save, which ignores AP. A failed save costs D wounds. A wounded model in the current group is chosen first. Once the unit is gone, leftover attacks are lost.'
   ),
   entry(
     'modifier-limits',
@@ -148,8 +149,8 @@ const terrain: ReferenceEntry[] = [
   entry(
     'plunging-fire',
     'Plunging Fire:',
-    '22.05',
-    'BS improves by 1 against a visible unit with models on the ground, if the shooter is at least 3" up, or is TOWERING and within 12".'
+    '22.05, 23.03',
+    'BS improves by 1 against a visible unit with models on the ground, if the shooter is on terrain 3" or more up, or is TOWERING and within 12". Never by or against AIRCRAFT.'
   ),
   entry(
     'hidden',
@@ -204,7 +205,7 @@ const armyConstruction: ReferenceEntry[] = [
     'enhancements',
     'Enhancements:',
     '25.04',
-    'CHARACTER units only, never an EPIC HERO. One per unit (attached units included) and no repeats.'
+    'From your detachments. CHARACTER units only, never an EPIC HERO. One per unit (attached units included) and no repeats.'
   ),
   entry(
     'upgrades',
@@ -212,7 +213,12 @@ const armyConstruction: ReferenceEntry[] = [
     '25.04',
     'Enhancements that non-CHARACTER units may also take. Up to three copies; copies two and three cost points but do not count to the limit.'
   ),
-  entry('warlord', 'Warlord:', '25.04', 'One CHARACTER model from a unit of your army faction.'),
+  entry(
+    'warlord',
+    'Warlord:',
+    '25.04',
+    'One CHARACTER model from a unit of your army faction. If you include a unit that must be Warlord, pick one of those.'
+  ),
   entry(
     'attached-units',
     'Leader and Support:',
@@ -222,12 +228,13 @@ const armyConstruction: ReferenceEntry[] = [
   entry(
     'reserves',
     'Strategic Reserves:',
-    '20.01, 20.03, 20.04',
-    'Before battle, at most 50% of your points limit. No FORTIFICATIONS.',
+    '20.01, 20.03, 20.04, 23.01',
+    'Before battle, at most 50% of your points limit. No FORTIFICATIONS. AIRCRAFT must start here.',
     [
       'Arrive from round 2, wholly within 6" of a battlefield edge and more than 8" from enemies',
       'Not in the enemy deployment zone before round 3',
       'Units still waiting after round 3 are destroyed (repositioned units and passengers of an arrived TRANSPORT are exempt)',
+      'After arriving, no other move until the next Charge phase',
     ]
   ),
 ];
@@ -287,7 +294,7 @@ const stratagems: StratagemEntry[] = [
     1,
     ['Shooting'],
     'Your Shooting phase',
-    'An unengaged EXPLOSIVES or GRENADES unit that can shoot and did not Advance picks a model, then a visible unengaged enemy within 8". Roll 6D6: each 4+ is 1 mortal wound.'
+    'An unengaged EXPLOSIVES or GRENADES unit that can shoot and did not Advance picks one of its models with that keyword, then an unengaged enemy visible to it within 8". Roll 6D6: each 4+ is 1 mortal wound.'
   ),
   stratagem(
     'rapid-ingress',
@@ -370,7 +377,7 @@ const abilities: AbilityEntry[] = [
     'assault',
     '[ASSAULT]',
     '24.04',
-    'Lets the unit shoot after Advancing (assault shooting).'
+    'Lets the unit shoot after Advancing (assault shooting), with [ASSAULT] weapons only.'
   ),
   weapon(
     'blast',
@@ -394,13 +401,13 @@ const abilities: AbilityEntry[] = [
     'devastating-wounds',
     '[DEVASTATING WOUNDS]',
     '24.10',
-    'A critical wound becomes mortal wounds equal to D. Each one can damage only a single model; the excess is lost.'
+    'A critical wound becomes mortal wounds equal to D, applied after normal damage. Each critical wound can damage only one model; the excess is lost.'
   ),
   weapon(
     'extra-attacks',
     '[EXTRA ATTACKS]',
     '24.11',
-    'Used in melee on top of one other melee weapon.'
+    'Must all be used when fighting, on top of one other melee weapon if the model has one.'
   ),
   weapon(
     'hazardous',
@@ -424,7 +431,7 @@ const abilities: AbilityEntry[] = [
     'indirect-fire',
     '[INDIRECT FIRE]',
     '24.19, 10.07',
-    'Can hit unseen targets. They have cover, hits cannot be re-rolled and natural 1–5 miss (only 1–3 if you stood still and a friendly unit sees the target).'
+    'With indirect shooting, can target unseen units. All its attacks, even at visible targets: the target has cover, no hit re-rolls, natural 1–5 miss (only 1–3 if you stayed still and a friendly unit sees the target).'
   ),
   weapon('lance', '[LANCE]', '24.21', '+1 to wound on a turn the unit charged.'),
   weapon(
@@ -490,7 +497,7 @@ const abilities: AbilityEntry[] = [
     'firing-deck',
     'Firing Deck X',
     '24.14',
-    'When the TRANSPORT shoots, it borrows one ranged weapon from each of up to X passengers (no [ONE SHOT]). Units aboard cannot shoot that turn.'
+    'In your Shooting phase, the TRANSPORT borrows one ranged weapon (not [ONE SHOT]) from each of up to X passengers whose unit has not shot. Units aboard then cannot shoot that turn.'
   ),
   model('hover', 'Hover', '24.17', 'Taking to the skies costs none of the usual 2" of movement.'),
   model(
@@ -508,14 +515,14 @@ const abilities: AbilityEntry[] = [
   model(
     'lone-operative',
     'Lone Operative (X")',
-    '24.24',
-    'Outside attached units, enemies see it only within 12" (or X"), and indirect fire is limited the same way.'
+    '24.24, 24.24.01',
+    'Enemies see it only within 12" (or X"), and [INDIRECT FIRE] cannot target it from further. Off in an attached unit unless all its models have it.'
   ),
   model(
     'scouts',
     'Scouts X"',
     '24.31',
-    'If all models have it, before battle the unit can move up to X" from your zone, or come out of reserves into that zone. A DEDICATED TRANSPORT full of Scouts can move too.'
+    'If all models have it, before battle: a unit wholly in your zone can move up to X", or one in reserves can set up wholly in your zone. A DEDICATED TRANSPORT wholly in your zone can move if every model aboard has Scouts.'
   ),
   model(
     'scout-move',
@@ -529,7 +536,12 @@ const abilities: AbilityEntry[] = [
     '24.33',
     'If all models have it, the unit has cover against ranged attacks.'
   ),
-  model('support', 'Support', '24.34', 'Like Leader, but fills a second slot beside it.'),
+  model(
+    'support',
+    'Support',
+    '24.34',
+    'Like Leader, but fills a second slot beside it, and has to join a unit.'
+  ),
   model(
     'super-heavy-walker',
     'Super-Heavy Walker',
