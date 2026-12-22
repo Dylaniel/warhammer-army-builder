@@ -17,7 +17,7 @@ export interface Holding {
 }
 
 /** `list` with each of `take` removed once; null when one of them is not there. */
-function without(list: string[], take: string[]): string[] | null {
+export function without(list: string[], take: string[]): string[] | null {
   const rest = [...list];
   for (const item of take) {
     const at = rest.indexOf(item);
@@ -30,7 +30,8 @@ function without(list: string[], take: string[]): string[] | null {
 /**
  * Every set of two or more printed swaps, at most one per sentence and all for one model type,
  * that gives up and takes exactly what `want` does. The model must start with everything it
- * gives up and everything a swap needs, and a needed item must be one `want` holds back.
+ * gives up and everything a part needs or keeps. A needed item must be one `want` holds back,
+ * and neither a needed nor a kept item may be one `want` gives up.
  */
 export function combinations(
   want: Rule,
@@ -38,17 +39,18 @@ export function combinations(
   holdings: Holding[]
 ): PrintedRule[][] {
   const found: PrintedRule[][] = [];
-  const held = (model: string | null, needed: string[]): boolean =>
+  const held = (model: string | null, stays: string[]): boolean =>
     holdings.some(
       (h) =>
         (model === null || h.model === model) &&
-        without(h.items, [...want.replaces, ...Array.from(new Set(needed))]) !== null
+        without(h.items, [...want.replaces, ...Array.from(new Set(stays))]) !== null
     );
   const kept = [...(want.keeps ?? []), ...(want.needs ?? [])];
   const usable = parts.filter(
     ({ rule }) =>
       rule.replaces.length + rule.gives.length > 0 &&
-      (rule.needs ?? []).every((n) => kept.includes(n) && !want.replaces.includes(n))
+      (rule.needs ?? []).every((n) => kept.includes(n) && !want.replaces.includes(n)) &&
+      (rule.keeps ?? []).every((k) => !want.replaces.includes(k))
   );
   const walk = (
     from: number,
@@ -58,8 +60,8 @@ export function combinations(
     chosen: PrintedRule[]
   ): void => {
     if (!replaces.length && !gives.length) {
-      const needed = chosen.flatMap((c) => c.rule.needs ?? []);
-      if (chosen.length > 1 && held(model, needed)) found.push(chosen);
+      const stays = chosen.flatMap((c) => [...(c.rule.needs ?? []), ...(c.rule.keeps ?? [])]);
+      if (chosen.length > 1 && held(model, stays)) found.push(chosen);
       return;
     }
     for (let i = from; i < usable.length; i += 1) {

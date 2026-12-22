@@ -356,3 +356,28 @@ describe('compareWargear: every limit on what a swap gives', () => {
     expect(limited(change, [8], { max_count: 1 }).most).toEqual([2]);
   });
 });
+
+describe('compareWargear: combinations that keep an item', () => {
+  const options = [option(['rake'], ['hoe', 'net'])];
+  const handBack = (kept: string) =>
+    `This model's ${kept} can be replaced with 1 ${kept} and 1 Net.`;
+  const found = (sentences: string[], data = options) =>
+    compare(data, [gdc(sentences)])
+      .differences.filter((d) => d.kind === 'wargear-option')
+      .map((d) => d.values!.gdc);
+
+  it('counts a kept item the model starts with', () => {
+    const parts = [option(['rake'], ['hoe']), option([], ['net'])];
+    expect(found([RAKE, handBack('Bell')], [...options, ...parts])).toEqual([]);
+  });
+
+  it('needs the model to start with the kept item', () => {
+    expect(found([RAKE, handBack('Flag')])).toContain('(no row)');
+  });
+
+  it('does not keep an item the swap gives up', () => {
+    const flag = "This model's Bell can be replaced with 1 Flag.";
+    const all = option(['rake', 'bell'], ['hoe', 'net', 'flag']);
+    expect(found([RAKE, flag, handBack('Bell')], [all])).toContain('(no row)');
+  });
+});
