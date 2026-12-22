@@ -218,7 +218,7 @@ function variantLimits(
     });
   const starting = types.filter((t) => t.starts);
   if (!starting.length || starting.some((t) => !t.matching.length)) return [];
-  const matched = types.flatMap((t) => t.matching);
+  const matched = starting.flatMap((t) => t.matching);
 
   const entries = [
     ...matched.flatMap(maxEntry),

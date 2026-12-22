@@ -104,7 +104,7 @@ describe('buildUnit', () => {
     expect(built.record.legends).toBe(true);
     expect(built.record.wargear.structured).toBeNull();
     expect(built.findings.list.find((f) => f.kind === 'no-structured-wargear')?.detail).toBe(
-      'only 40kdc gives these rules as data, and it has no entry for this unit; ' +
+      '40kdc has no entry for this unit, and only it gives these rules as data; ' +
         'the printed text is kept'
     );
     expect(built.record.wargear.printed.options).toHaveLength(1);

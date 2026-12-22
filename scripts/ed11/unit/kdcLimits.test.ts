@@ -298,6 +298,22 @@ describe('whole-model variants', () => {
     });
   });
 
+  it('counts only the model types that start with what the option replaces', () => {
+    // A Warden starts with a Bell but no Rake, so it cannot make this swap. Its variant
+    // holds the same items as the Keeper's, and must not add to the limit.
+    const defaults = [
+      { modelId: 'keeper', items: items('rake', 'bell') },
+      { modelId: 'warden', items: items('bell') },
+    ];
+    const wardenHoer: Variant = { modelId: 'warden', name: 'Hoer', items: items('bell', 'hoe') };
+    const change = {
+      defaults,
+      variants: [hoer, wardenHoer],
+      variantBudgets: [budget({ perModels: 0, count: 1 })],
+    };
+    expect(limited(change, [keepers(4, 2)])).toEqual({ words: 'at most 1', most: [1] });
+  });
+
   it('shares a budget between two matching variants', () => {
     const variants = [hoer, variant('Old Hoer', ['hoe', 'bell'])];
     const shared = budget({ variants: ['Hoer', 'Old Hoer'] });
