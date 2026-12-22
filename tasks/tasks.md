@@ -98,9 +98,6 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
 
 From the 2026-12-21 context audit. Its docs changes (covering docs in briefs, tool lists for implementers and QA, session length, doc-sync legwork, stale text) went straight to `main`.
 
-- [/] **14.00 Remove tools this project never uses from context** *(branch `task-14.00-deny-unused-tools`)*
-  - **What:** `permissions.deny` in `.claude/settings.json` for `Workflow`, `ScheduleWakeup`, `SuggestPluginInstall`, `SuggestSkills`, `SearchPlugins`, `mcp__visualize` and `mcp__claude-artifacts`: about 13,000 tokens on every orchestrator call, none used in six sessions.
-  - **Accept:** the guard hook is unchanged, the JSON is valid, `npm run verify` passes. After merging, a new session shows whether the desktop app's own servers go too (not documented).
 - [/] **14.10 A code outline command** *(branch `task-14.10-code-outline`)*
   - **What:** `scripts/code-outline.mjs` lists a source file's functions, types and constants with line ranges, or prints one of them by name.
   - **Why:** reading code is the largest sub-agent cost (57% of implementer output, 44% of reviewer output in the latest session).

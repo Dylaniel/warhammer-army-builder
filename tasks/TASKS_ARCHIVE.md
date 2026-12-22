@@ -89,6 +89,7 @@
 | 13.20 One definition for the repeated lists | `b8f4723` | Review APPROVE, no revision round (6,336 cases against `main`, 0 differences; one low comment finding accepted); QA PASS, no loops (1,297 cases against `main`, plus the running app); CI green on `6e7bbd7`. |
 | 13.30 A machine-checked schema for unit data | `436131e` | Review APPROVE after one revision round (3 findings: 1 high, 2 low, all fixed); one new low finding fixed before merge; QA not required; CI green on `8c22126`. |
 | 13.40 A command that prints one unit from any source | data repo `7c73b0f` | Review APPROVE after one revision round (11 findings: 4 high, 2 medium, 5 low, all fixed); two new low findings fixed before merge; QA not required; 38 `node --test` tests pass (the data repo has no CI). |
+| 14.00 Remove unused tools from context | `a00070c` | Review APPROVE (Haiku), no findings, no revision round; QA not required; CI green on `cad7b7a`. |
 
 ---
 
@@ -699,6 +700,12 @@
   - **Checked:** all 7,104 units can be reached and printed; about 37,000 printed lines and 70,000 joined Wahapedia rows match the raw records; the main points of every unit sharing a name with the official site agree in all sources.
   - **Accepted limits:** wargear wording was not compared with the rules; `--full` and `--json` for the JSON sources were not compared field by field; 40kdc links are joined within one faction folder.
   - **Docs:** the data repo's `SKILL.md`, stub, `AGENTS.md` and `README.md`; here, `src/data/README.md` and `scripts/README.md`.
+
+- [x] **14.00 Remove tools this project never uses from context** *(owner decision and merged 2026-12-21, `a00070c`)*
+  - **What:** `permissions.deny` in `.claude/settings.json` names `Workflow`, `ScheduleWakeup`, `SuggestPluginInstall`, `SuggestSkills`, `SearchPlugins`, `mcp__visualize` and `mcp__claude-artifacts`. The settings test in `scripts/agent-guard/adapters.test.ts` accepts exactly that list and still fails on any key that grants something.
+  - **Why:** the 2026-12-21 context audit measured about 13,000 tokens of definitions for them on every orchestrator call, and no use in six sessions. The project gives up artifacts, workflows and `/loop` self-pacing.
+  - **Checked:** `hooks` unchanged; adding an `allow` key fails the test; nothing in the repo relies on the seven tools. Seen live on merging: the running session lost the artifacts and visualize tools, so a deny rule also covers servers the desktop app adds, which the documentation doesn't say. Not yet seen: the five built-in tools gone, and the size of a new session's first call.
+  - **Docs:** no change needed.
 
 ---
 
