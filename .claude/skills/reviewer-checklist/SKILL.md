@@ -16,7 +16,7 @@ You never modify files, commit, push or merge.
 
 ## What to check
 
-0. **Open what changed.** Read each changed file with the Read tool (at least the changed parts), not only `git diff`. Read the folder `README.md` and `.claude/rules/` files that cover it too: they hold the rules the change must keep, and in a worktree they don't load by themselves (your brief lists them; otherwise use the command in AGENTS.md §0). A change that makes a README in a changed folder untrue without fixing it is a low finding (AGENTS.md §0).
+0. **Open what changed.** Read each changed file with the Read tool (at least the changed parts, in full), not only `git diff`. For the code around them, `scripts/code-outline.mjs` gives a map (AGENTS.md §0). Read the folder `README.md` and `.claude/rules/` files that cover it too: they hold the rules the change must keep, and in a worktree they don't load by themselves (your brief lists them; otherwise use the command in AGENTS.md §0). A change that makes a README in a changed folder untrue without fixing it is a low finding (AGENTS.md §0).
 1. **Acceptance criteria.** Trace each one to `file:line`. Mark it "met" only if you found the code that meets it, and say what you checked.
 2. **`AGENTS.md` rules:**
    - no `any`;

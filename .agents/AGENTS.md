@@ -12,6 +12,8 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 - **The orchestrator** (the main session the owner talks to): this file plus `.agents/ORCHESTRATOR.md`.
 - **Everyone: read the docs that cover your files** before you change or judge them, and follow them as you follow this file: the folder's `README.md`, and every `.claude/rules/` file whose `paths:` lists the file. Your brief should list them; if it doesn't, `node .claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs map <files>` prints them. Don't rely on them loading by themselves: Claude Code adds them only in the checkout the session started in, and only through Read, Edit and Write (or `cat`/`head` on one file), so in a task worktree they don't load (1 of 45 runs, audit 2026-12-21). No other tool loads them.
 
+- **Everyone: map a big source file before reading it.** `node scripts/code-outline.mjs <file>` lists its functions, types and tests with line ranges, and `--symbol <name>` prints one in full (it also finds functions nested too deep for the outline). Then read only the ranges you need. It doesn't replace reading what you change or review: read those parts in full.
+
 ### Sub-agent rules
 
 - Work only on the branch named in your brief. Commit atomically there (§5); never merge, and never push to `main`.
