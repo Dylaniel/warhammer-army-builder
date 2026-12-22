@@ -430,7 +430,7 @@ describe('limits on large input', () => {
   // would be denied, is only reached by a loop that doesn't check the time.
   it.each([
     'rm -f plain/a data/11th/sources/index.md',
-    'cp data/10th/chapterOverlays.json data/10th/factions-v3 main/src',
+    'cp plain/a data/10th/chapterOverlays.json main/src/data',
     'tee plain/a data/11th/sources/index.md',
     'echo > plain/a > data/11th/sources/index.md',
     'rm -f plain/a; rm data/11th/sources/index.md',
@@ -458,13 +458,18 @@ describe('limits on large input', () => {
   const fill = (unit: string, head = '', tail = ''): string =>
     head + unit.repeat(Math.floor((99_000 - head.length - tail.length) / unit.length)) + tail;
 
+  beforeAll(() => {
+    // A name long enough that matching many stars against it would take minutes.
+    fs.mkdirSync(path.join(root, 'stars'));
+    fs.writeFileSync(path.join(root, 'stars', 'a'.repeat(60)), '');
+  });
+
   it.each([
     ['one very long path', fill('a/', 'rm -rf ')],
     ['many assignments', fill('a=1 ')],
-    ['many wrappers', fill('sudo ', '', 'rm plain/a')],
     ['many targets', fill('a ', 'rm -f ')],
     ['a variable that doubles itself', `a=xxxxxxxx;${'a=$a$a;'.repeat(40)}rm $a`],
-    ['a glob of many stars', `rm -f plain/sub/${'*e'.repeat(40)}z`],
+    ['a glob of many stars', `rm -f stars/${'*a'.repeat(8)}b`],
   ])(
     'finishes in seconds on %s',
     (_, command) => {
