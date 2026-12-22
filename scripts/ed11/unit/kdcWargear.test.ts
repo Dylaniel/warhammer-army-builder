@@ -234,3 +234,38 @@ describe('structuredWargear: the limits read from the composition and unit', () 
     ]);
   });
 });
+
+describe('structuredWargear items and names', () => {
+  const built = () =>
+    structuredWargear(
+      kdcUnit({
+        compositions: [
+          {
+            models: [
+              {
+                name: 'Keeper',
+                loadout_variants: [{ name: 'Lamp\u2011 bearer', weapon_ids: ['staff'] }],
+                loadout_variant_budgets: [{ variant_names: ['Lamp\u2011 bearer'], count: 1 }],
+              },
+            ],
+          },
+        ],
+        weapons: [{ id: 'lamp', name: 'Lamp' }],
+        wargear: [{ id: 'lamp', name: 'Lamp case' }],
+        wargearOptions: [],
+      }),
+      [],
+      new Map(),
+      new Findings(),
+      () => undefined
+    );
+
+  it('lists an id once, as the weapon', () => {
+    expect(built().items).toEqual([{ id: 'lamp', name: 'Lamp', kind: 'weapon', weapons: [] }]);
+  });
+
+  it('cleans the names of variants and their budgets', () => {
+    expect(built().variants[0].name).toBe('Lamp- bearer');
+    expect(built().variantBudgets[0].variants).toEqual(['Lamp- bearer']);
+  });
+});

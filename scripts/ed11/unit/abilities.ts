@@ -5,7 +5,15 @@ import type { KdcUnit } from '../kdc';
 import type { Findings } from './findings';
 import { NO_ROW, RULED } from './findings';
 import { idMaker } from './ids';
-import { cleanName, looseKey, nameKey, slugify, statValue, wordingKey } from './notation';
+import {
+  cleanName,
+  looseKey,
+  nameKey,
+  slugify,
+  statValue,
+  withoutRemark,
+  wordingKey,
+} from './notation';
 import type { Sheet, SheetAbility } from './sheet';
 import type { Statements } from './vote';
 
@@ -22,6 +30,9 @@ export interface Ability {
 }
 
 const bare = (name: string): string => nameKey(name.replace(/\([^()]*\)/g, ''));
+
+/** Item and ability names as they are matched: loose, without a trailing bracketed remark. */
+const itemKey = (name: string): string => looseKey(withoutRemark(cleanName(name)));
 
 /** Where two wordings first part, with a little of each around it. */
 export function firstDifference(a: string, b: string): { a: string; b: string } {
@@ -111,20 +122,24 @@ export function buildAbilities(
     const disputed = new Set(Object.values(ratings)).size > 1;
 
     const kdcRef = kdc?.abilities.find(
-      (a) =>
-        a.wargear !== null &&
-        looseKey(cleanName(String(a.definition.name)).replace(/\([^()]*\)/g, '')) ===
-          looseKey(main.name)
+      (a) => a.wargear !== null && itemKey(String(a.definition.name)) === itemKey(main.name)
     );
-    const item = kdcRef && kdc!.wargear.concat(kdc!.weapons).find((w) => w.id === kdcRef.wargear);
+    const items = kdc ? [...kdc.weapons, ...kdc.wargear] : [];
+    const item = kdcRef && items.find((w) => w.id === kdcRef.wargear);
     const needs = main.wargear ?? (item ? cleanName(String(item.name)) : undefined);
+    const named = items.filter((w) => itemKey(String(w.name)) === itemKey(main.name));
+    const itemIds = named.length
+      ? Array.from(new Set(named.map((w) => String(w.id))))
+      : kdcRef?.wargear
+        ? [kdcRef.wargear]
+        : [];
     return {
       id,
       type: main.type,
       name: main.name,
       ...(disputed ? { value: null } : value !== undefined && { value }),
       ...(needs !== undefined && {
-        requiresWargear: { name: needs, itemIds: kdcRef?.wargear ? [kdcRef.wargear] : [] },
+        requiresWargear: { name: needs, itemIds },
       }),
       text,
       ...(textSource && { textSource }),

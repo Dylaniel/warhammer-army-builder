@@ -184,10 +184,31 @@ describe('buildAbilities', () => {
   });
 
   it('records the wargear a wargear ability needs, with no id when 40kdc has none', () => {
-    const lamp = ability('Tin Lamp', { type: 'wargear', wargear: 'Tin Lamp' });
-    expect(build([lamp], [lamp]).out[0].requiresWargear).toEqual({
-      name: 'Tin Lamp',
+    const bell = ability('Tin Bell', { type: 'wargear', wargear: 'Tin Bell' });
+    expect(build([bell], [bell]).out[0].requiresWargear).toEqual({
+      name: 'Tin Bell',
       itemIds: [],
+    });
+  });
+
+  it('takes the ids of the items of the ability\u2019s name, bracketed remarks aside', () => {
+    const lamp = ability('Tin Lamps (once)', { type: 'wargear', wargear: 'Tin Lamps (once)' });
+    const kdc = kdcUnit({ wargear: [{ id: 'lamp-case', name: 'Tin Lamp (spare)' }] });
+    expect(build([lamp], [lamp], kdc).out[0].requiresWargear).toEqual({
+      name: 'Tin Lamps (once)',
+      itemIds: ['tin-lamp', 'lamp-case'],
+    });
+  });
+
+  it('takes the item a 40kdc ability names when none has the ability\u2019s name', () => {
+    const kdc = kdcUnit({
+      abilities: [
+        { id: 'a1', value: null, wargear: 'wand', definition: { name: 'Glow (bright)' } },
+      ],
+    });
+    expect(build([ability('Glow')], [ability('Glow')], kdc).out[0].requiresWargear).toEqual({
+      name: 'Wand',
+      itemIds: ['wand'],
     });
   });
 

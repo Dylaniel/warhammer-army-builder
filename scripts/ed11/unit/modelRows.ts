@@ -53,6 +53,7 @@ export function modelOwner(unit: KdcUnit, models: ModelType[], findings: Finding
   const rows = kdcModels(unit, 'models');
   const types = rowTypes(unit, models);
   const noted = new Set<string>();
+  const unknown = new Set<string>();
 
   const rowFor = (name: string, gives: string[]): number | undefined => {
     const all = rows.map((_, i) => i);
@@ -94,12 +95,14 @@ export function modelOwner(unit: KdcUnit, models: ModelType[], findings: Finding
         id = row === undefined ? null : types[row];
       }
     }
-    if (id === null)
+    if (id === null && !unknown.has(String(name))) {
+      unknown.add(String(name));
       findings.note(
         'wargear-model-unknown',
         'wargear.structured',
         `no model type is called "${String(name)}"`
       );
+    }
     return id;
   };
 }

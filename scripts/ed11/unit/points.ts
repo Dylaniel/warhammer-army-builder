@@ -99,7 +99,11 @@ export function listing(
     page: card.page,
     section: card.section,
     copyPointTiers: brackets(card, models, findings, `otherListings[${at}].copyPointTiers`),
-    paidWargear: card.wargear.map((w) => ({ officialId: w.id, name: w.item, points: w.points })),
+    paidWargear: card.wargear.map((w) => ({
+      officialId: w.id,
+      name: cleanName(w.item),
+      points: w.points,
+    })),
   };
 }
 
@@ -120,7 +124,8 @@ export function paidWargear(
   return lines.map((line) => {
     const id = nextId(slugify(line.item));
     const path = `paidWargear[${id}]`;
-    const itemIds = items.filter((i) => looseKey(i.name) === looseKey(line.item)).map((i) => i.id);
+    const named = items.filter((i) => looseKey(i.name) === looseKey(line.item));
+    const itemIds = Array.from(new Set(named.map((i) => i.id)));
     if (line.points === null)
       findings.gap('points', `${path}.points`, `unreadable price "${line.price}"`);
     if (!itemIds.length)
@@ -138,11 +143,13 @@ export function paidWargear(
           count: ids.filter((id) => itemIds.includes(id)).length,
         })).filter((m) => m.count > 0)
       : null;
-    const defaultCopies = sizes.map(({ composition }) =>
-      perModel && composition
-        ? perModel.reduce((sum, m) => sum + m.count * (composition[m.modelId] ?? 0), 0)
-        : null
-    );
+    // With no model type starting with it, the copies are 0 whatever the squad is made of.
+    const defaultCopies = sizes.map(({ composition }) => {
+      if (!perModel) return null;
+      if (!perModel.length) return 0;
+      if (!composition) return null;
+      return perModel.reduce((sum, m) => sum + m.count * (composition[m.modelId] ?? 0), 0);
+    });
     if (!known)
       findings.gap(
         'paid-defaults',

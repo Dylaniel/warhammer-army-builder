@@ -262,3 +262,12 @@ describe('a " - Ranged" or " - Melee" ending', () => {
     expect(findings).toEqual([]);
   });
 });
+
+describe('bareNames and name keys', () => {
+  it('compares the other row\u2019s name by its name key', () => {
+    const names = (other: string) =>
+      bareNames([row('Glow-Fist - Ranged'), row(other)]).map((w) => w.name);
+    expect(names('Glow Fist: Close')[0]).toBe('Glow-Fist - Ranged');
+    expect(names('Glow Fist - ranged')[0]).toBe('Glow-Fist');
+  });
+});

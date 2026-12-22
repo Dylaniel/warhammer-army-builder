@@ -121,6 +121,10 @@ export function kdcItems(
   return [...of(unit.weapons, 'weapon'), ...of(unit.wargear, 'wargear')];
 }
 
+/** Each id once: where its weapons and its wargear both have one, the weapon's record. */
+const onceEach = <T extends { id: string }>(items: T[]): T[] =>
+  items.filter((item, at) => items.findIndex((other) => other.id === item.id) === at);
+
 /** `{[key]: n}` when the source has the value, else nothing. */
 const optional = <K extends string>(key: K, value: unknown): Partial<Record<K, number>> =>
   (value === undefined || value === null ? {} : { [key]: Number(value) }) as Partial<
@@ -202,7 +206,10 @@ export function structuredWargear(
   const modelRows = kdcModels(unit, 'models');
 
   return {
-    items: kdcItems(unit).map((i) => ({ ...i, weapons: weaponsOfItem.get(i.id) ?? [] })),
+    items: onceEach(kdcItems(unit)).map((i) => ({
+      ...i,
+      weapons: weaponsOfItem.get(i.id) ?? [],
+    })),
     defaults: Array.from(kdcDefaults(unit, models), ([id, ids]) => ({
       modelId: id,
       items: counted(ids),
@@ -241,7 +248,7 @@ export function structuredWargear(
     variants: modelRows.flatMap((row, index) =>
       recordList(row.loadout_variants, 'loadout_variants', discard).map((v) => ({
         modelId: types[index],
-        name: String(v.name),
+        name: cleanName(String(v.name)),
         items: counted(stringList(v.weapon_ids, 'variant weapon_ids', discard)),
         ...optional('maxCount', v.max_count),
       }))
@@ -249,7 +256,7 @@ export function structuredWargear(
     variantBudgets: modelRows.flatMap((row, index) =>
       recordList(row.loadout_variant_budgets, 'loadout_variant_budgets', discard).map((b) => ({
         modelId: types[index],
-        variants: stringList(b.variant_names, 'variant_names', discard),
+        variants: stringList(b.variant_names, 'variant_names', discard).map(cleanName),
         count: Number(b.count),
         perModels: Number(b.per_models),
         scope: b.scope === 'model-row' ? ('model-row' as const) : ('unit' as const),

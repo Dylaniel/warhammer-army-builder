@@ -44,7 +44,8 @@ export function resolveTarget(
 export function noteListingLinks(listings: GwUnit[], findings: Findings): void {
   const [main, ...others] = listings;
   for (const field of ['leader', 'support'] as const) {
-    const list = (card: GwUnit): string => JSON.stringify(sorted(card[field].map(nameKey)));
+    const list = (card: GwUnit): string =>
+      JSON.stringify(sorted(new Set(card[field].map(nameKey))));
     for (const other of others) {
       if (list(other) === list(main)) continue;
       const section = other.section ? ` (${other.section})` : '';

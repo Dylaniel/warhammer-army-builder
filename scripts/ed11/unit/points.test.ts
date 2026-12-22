@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Findings } from './findings';
 import type { ModelType } from './models';
-import { brackets, paidWargear } from './points';
+import { brackets, listing, paidWargear } from './points';
 import type { GwUnit } from '../gwPage';
 import { gwCard } from './unitFixture';
 
@@ -143,5 +143,46 @@ describe('paidWargear', () => {
   it('counts none for a squad without the model, and null for an unreadable squad', () => {
     expect(run(defaults, items, { warden: 1 }).out.defaultCopies).toEqual([0]);
     expect(run(defaults, items, null).out.defaultCopies).toEqual([null]);
+  });
+});
+
+describe('copies and ids of a paid item', () => {
+  const item = {
+    id: 'w',
+    item: 'Tin Lamp',
+    label: 'per lamp',
+    points: 2,
+    change: null,
+    price: '+2',
+  };
+  const run = (defaults: Map<string, string[]>, items = [{ id: 'tin-lamp', name: 'Tin Lamp' }]) =>
+    paidWargear([item], items, defaults, [{ printed: '', composition: null }], new Findings())[0];
+
+  it('are 0 for an unknown squad when no model type starts with it', () => {
+    expect(run(new Map([['keeper', ['staff']]])).defaultCopies).toEqual([0]);
+    expect(run(new Map([['keeper', ['tin-lamp']]])).defaultCopies).toEqual([null]);
+  });
+
+  it('name an id once, though a weapon and a piece of wargear both have it', () => {
+    const twice = { id: 'tin-lamp', name: 'Tin Lamp' };
+    expect(run(new Map(), [twice, twice]).itemIds).toEqual(['tin-lamp']);
+  });
+});
+
+describe('a listing elsewhere', () => {
+  it('writes its paid items\u2019 names cleaned', () => {
+    const other = gwCard({
+      wargear: [
+        {
+          id: 'w',
+          item: 'Tin\u2011Lamp',
+          label: 'per lamp',
+          points: 2,
+          change: null,
+          price: '+2',
+        },
+      ],
+    });
+    expect(listing(other, [], new Findings(), 0).paidWargear[0].name).toBe('Tin-Lamp');
   });
 });

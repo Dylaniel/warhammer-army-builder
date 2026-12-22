@@ -91,3 +91,14 @@ describe('noteListingLinks', () => {
     expect(notes(main)).toEqual([]);
   });
 });
+
+describe('noteListingLinks and a repeated name', () => {
+  it('compares which names a list holds, not how often', () => {
+    const findings = new Findings();
+    noteListingLinks(
+      [gwCard({ leader: ['Keeper'] }), gwCard({ page: 'other', leader: ['Keeper', 'KEEPER'] })],
+      findings
+    );
+    expect(findings.list).toEqual([]);
+  });
+});

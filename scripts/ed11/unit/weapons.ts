@@ -5,7 +5,7 @@ import { compareText, sorted } from '../text';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
 import { idMaker } from './ids';
-import { formatTag, looseKey, outputValue, slugify } from './notation';
+import { formatTag, looseKey, nameKey, outputValue, slugify } from './notation';
 import { WEAPON_KEYS } from './sheet';
 import type { Sheet, SheetWeapon } from './sheet';
 import { SOURCES } from './vote';
@@ -179,7 +179,8 @@ function weapon(
 
 /**
  * A sheet's rows with a trailing " - Ranged" or " - Melee" of their own kind off their names,
- * unless another row of that kind starts with what would be left.
+ * unless a row of that kind with another name has a name key starting with that of what would be
+ * left.
  */
 export function bareNames(rows: SheetWeapon[]): SheetWeapon[] {
   return rows.map((row) => {
@@ -189,8 +190,8 @@ export function bareNames(rows: SheetWeapon[]): SheetWeapon[] {
     const shared = rows.some(
       (other) =>
         other.kind === row.kind &&
-        other.name.toLowerCase() !== row.name.toLowerCase() &&
-        other.name.toLowerCase().startsWith(left.toLowerCase())
+        nameKey(other.name) !== nameKey(row.name) &&
+        nameKey(other.name).startsWith(nameKey(left))
     );
     return shared ? row : { ...row, name: left };
   });

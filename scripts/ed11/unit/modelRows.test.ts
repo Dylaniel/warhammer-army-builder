@@ -113,3 +113,17 @@ describe('rows of one name in the structured wargear', () => {
     expect(out.itemCaps[0].modelId).toBe('keeper-2');
   });
 });
+
+describe('modelOwner and a name no row has', () => {
+  it('says so once for the name', () => {
+    const findings = new Findings();
+    const owner = modelOwner(unit(rows), types, findings);
+    owner('Moth');
+    owner('Moth', ['lamp']);
+    owner('Net');
+    expect(findings.list.map((f) => f.detail)).toEqual([
+      'no model type is called "Moth"',
+      'no model type is called "Net"',
+    ]);
+  });
+});
