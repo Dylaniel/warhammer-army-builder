@@ -79,13 +79,14 @@ Context that shapes decisions but isn't a task. Keep it current.
 ## Waiting on the owner
 
 - **Go-ahead for Batch 8 beyond 11.53 (2026-12-21):** all its design questions are settled (`batch-8-11th-edition.md`), and the sources are captured (`11.53`, done 2026-12-21), but the owner wants to be asked before anything else in the batch starts, planning included.
+- **Turn on the guard hook in Antigravity? (2026-12-21)** It works there (13.10) but is off, because it is not known whether it skips permission prompts. In turbo mode there are none to skip. How: `scripts/README.md`, "The agent guard".
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
 ---
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53 and Batch 9 (12.00–12.02) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53, Batch 9 (12.00–12.02) and Batch 10 (13.00–13.40) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -93,21 +94,7 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 10: guards that work in every tool
-
-Owner-approved 2026-12-21. The repo is worked on by Claude Code and Antigravity, possibly Codex later, so protection goes first where every tool passes through (the scripts, git, lint, CI); each tool's own hooks are an extra layer.
-
-Owner, 2026-12-21: do the rest of the batch without stopping between tasks. Not covered: rewriting published history, and 11th-edition planning or parsing.
-
-- [/] **13.10 Claude Code and Antigravity hooks** *(Standard tier; review; then a live test in Claude Code and a trial the owner runs in Antigravity)*
-  - One shared script that blocks recursive deletes through a linked folder, edits to captured or generated data, `--no-verify` and `--force-live-fetch`, with a tested adapter per tool. The tools differ: exit code 2 blocks in Claude Code, but Antigravity ignores a hook that exits non-zero and wants exit 0 with a JSON `deny`. Codex gets an adapter when it joins.
-  - **Third review: APPROVE** on `231bdaa` (branch `task-13.10-agent-hooks`, worktree `../openforge-wt4`), after an extra round the owner allowed. Not merged yet.
-  - **Open question:** with no objection the Antigravity hook answers `{}`. Its built-in docs say a missing decision defaults to `allow`, which runs the tool automatically, so the hook might silence the owner's permission prompts. Don't turn it on in this repo until that is known.
-  - **Owner, 2026-12-21:** Antigravity tests this itself and reports back. It works in `../openforge-antigravity-lab`: fake data, no remote, a hook that logs every call to `lab/log.jsonl`; the prompt is `lab/PROMPT.md`. Delete that folder when 13.10 is archived; take off the link `lab/box/link` first.
-  - **Before merging:** a test for the glob deadline in `expand` (`paths.mjs`) and one showing that `args.Cwd` wins over `cwd` (`antigravity.mjs`), both low findings; then a live test in Claude Code.
-
----
-**Batch 10 (end)**
+No batch is in progress.
 
 ## Parking Lot
 
