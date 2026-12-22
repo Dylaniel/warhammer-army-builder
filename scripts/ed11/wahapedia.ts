@@ -82,6 +82,11 @@ export type WahaTables = Record<WahaTable, CsvRow[]>;
 
 /** One priced line with the headings that apply to it. */
 export interface WahaCost {
+  /**
+   * The last outer heading above the line, one that groups several headings (e.g. by the army
+   * the unit is taken in); '' when there is none. The rows are flat, so it runs to the next one.
+   */
+  section: string;
   /** e.g. "YOUR 1ST UNIT COSTS" or "WARGEAR OPTIONS"; '' before any heading. */
   heading: string;
   /** Sub-headings naming the models the price buys. */
@@ -123,13 +128,20 @@ export interface WahaData {
 /** Turns the heading rows and priced rows into priced lines, dropping the source's repeats. */
 export function readCosts(rows: CsvRow[]): WahaCost[] {
   const costs = new Map<string, WahaCost>();
+  let section = '';
   let heading = '';
   let composition: string[] = [];
   let priced = false;
   for (const row of rows) {
     const description = row.description.trim();
     if (row.cost.trim()) {
-      const line = { heading, composition: [...composition], description, cost: row.cost.trim() };
+      const line = {
+        section,
+        heading,
+        composition: [...composition],
+        description,
+        cost: row.cost.trim(),
+      };
       costs.set(JSON.stringify(line), line);
       priced = true;
     } else if (/dsHeaderComp/.test(description)) {
@@ -137,7 +149,10 @@ export function readCosts(rows: CsvRow[]): WahaCost[] {
       priced = false;
       composition.push(description);
     } else {
-      heading = description;
+      if (/dsHeaderAoI/.test(description)) {
+        section = description;
+        heading = '';
+      } else heading = description;
       composition = [];
       priced = false;
     }

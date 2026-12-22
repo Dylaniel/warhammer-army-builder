@@ -48,8 +48,36 @@ describe('readCosts', () => {
     ];
     const doubled = block.reduce<Record<string, string>[]>((all, row) => [...all, row, row], []);
     expect(readCosts([...doubled, ...block])).toEqual([
-      { heading: 'YOUR 1ST UNIT COSTS', composition: [], description: '1 model', cost: '10' },
-      { heading: 'WARGEAR OPTIONS', composition: [], description: 'per Brass Lantern', cost: '2' },
+      {
+        section: '',
+        heading: 'YOUR 1ST UNIT COSTS',
+        composition: [],
+        description: '1 model',
+        cost: '10',
+      },
+      {
+        section: '',
+        heading: 'WARGEAR OPTIONS',
+        composition: [],
+        description: 'per Brass Lantern',
+        cost: '2',
+      },
+    ]);
+  });
+
+  it('keeps the outer heading of each price next to its own', () => {
+    const outer = (name: string): string => `<div class="dsHeaderAoI">${name}</div>`;
+    const rows = [
+      cost(outer('Lamp Detachment')),
+      cost('YOUR UNIT COSTS'),
+      cost('1 model', '10'),
+      cost(outer('Borrowed Lamp')),
+      cost('YOUR UNIT COSTS'),
+      cost('1 model', '20'),
+    ];
+    expect(readCosts(rows).map((c) => [c.section, c.heading, c.cost])).toEqual([
+      [outer('Lamp Detachment'), 'YOUR UNIT COSTS', '10'],
+      [outer('Borrowed Lamp'), 'YOUR UNIT COSTS', '20'],
     ]);
   });
 
