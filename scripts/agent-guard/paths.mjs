@@ -77,6 +77,17 @@ export function absolute(file, cwd) {
   return resolved.length > MAX_PATH_LENGTH ? null : resolved;
 }
 
+/**
+ * Whether `core.hooksPath` set to `value` keeps the project's own hooks: `.githooks`, or the
+ * absolute path of that folder in a checkout of this app.
+ */
+export function isProjectHooks(value) {
+  if (/^(\.[\\/])*\.githooks[\\/]*$/i.test(value)) return true;
+  const file = absolute(value, null);
+  if (!file || path.basename(file).toLowerCase() !== '.githooks') return false;
+  return fs.existsSync(path.join(path.dirname(file), 'scripts/parse-bsdata.ts'));
+}
+
 /** `file` with every link resolved, including when its last parts don't exist. */
 export function realOf(file) {
   try {

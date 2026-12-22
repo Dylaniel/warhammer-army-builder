@@ -168,6 +168,11 @@ const BLOCKED: Row[] = [
   ['hooks', 'bash', 'wt', 'git config core.hooksPath /dev/null'],
   ['hooks', 'bash', 'wt', 'git config --local core.hooksPath ""'],
   ['hooks', 'unknown', 'wt', 'git config --unset core.hooksPath'],
+  ['hooks', 'bash', 'wt', 'git config core.hooksPath ./hooks'],
+  ['hooks', 'bash', 'wt', 'git config core.hooksPath ../.githooks'],
+  ['hooks', 'bash', 'wt', 'git config core.hooksPath "{root}/plain/.githooks"'],
+  ['hooks', 'bash', 'wt', 'git -c core.hooksPath="{root}/plain/.githooks" commit -m x'],
+  ['hooks', 'bash', 'wt', 'git config core.hooksPath "{root}/main/scripts"'],
   // Only what an array's substitutions run.
   ['link', 'bash', '.', 'arr=($(rm -rf wt))'],
   ['link', 'bash', '.', "cat <<'END OF FILE'\nx\nEND OF FILE\nrm -rf wt"],
@@ -306,6 +311,14 @@ const ALLOWED: Row[] = [
   ['allow', 'bash', 'wt', 'git config core.hooksPath .githooks'],
   ['allow', 'bash', 'wt', 'git -c core.hooksPath=.githooks commit -m x'],
   ['allow', 'bash', 'wt', 'git -c core.hooksPath=/dev/null log -1'],
+  // The same folder, spelled otherwise.
+  ['allow', 'bash', 'wt', 'git config core.hooksPath ./.githooks'],
+  ['allow', 'bash', 'wt', 'git config core.hooksPath .githooks/'],
+  ['allow', 'powershell', 'wt', 'git config core.hooksPath .\\.githooks\\'],
+  ['allow', 'bash', 'wt', 'git -c core.hooksPath=./.githooks/ commit -m x'],
+  ['allow', 'bash', '.', 'git config core.hooksPath "{root}/main/.githooks"'],
+  ['allow', 'powershell', 'wt', 'git config core.hooksPath "{win}\\wt\\.githooks\\"'],
+  ['allow', 'bash', 'wt', 'git -c core.hooksPath={root}/wt/.githooks push origin task-1'],
   // Heredoc delimiters with spaces, loop variables and arrays.
   ['allow', 'bash', '.', "cat <<'END OF FILE'\nrm -rf wt\nEND OF FILE\nls"],
   ['allow', 'bash', '.', 'd=wt; for d in plain; do rm -rf "$d"; done'],

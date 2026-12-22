@@ -14,6 +14,7 @@ import {
   forgetLayouts,
   hasGlob,
   isDirectory,
+  isProjectHooks,
   isProtected,
   isSkipped,
   lstat,
@@ -244,7 +245,7 @@ function hooksConfig(args) {
   if (key < 0 || args.some((a) => /^(--get(-all)?|get|--list|-l)$/.test(a.value))) return null;
   const value = args[key + 1]?.value;
   const unset = args.some((a) => /^(--unset(-all)?|unset)$/.test(a.value));
-  return unset || (value !== undefined && !/^(-|\.githooks\/?$)/.test(value))
+  return unset || (value !== undefined && !value.startsWith('-') && !isProjectHooks(value))
     ? verifyReason('git config core.hooksPath is')
     : null;
 }
@@ -257,8 +258,10 @@ function gitCommand(args, state) {
   for (; i < args.length && args[i].value.startsWith('-'); i += 1) {
     const option = args[i].value;
     if (option === '-C') cwd = args[i + 1]?.known ? absolute(args[i + 1].value, cwd) : null;
-    if (option === '-c')
-      hooksOff ||= /^core\.hookspath=(?!\.githooks\/?$)/i.test(args[i + 1]?.value ?? '');
+    if (option === '-c') {
+      const set = /^core\.hookspath=([\s\S]*)$/i.exec(args[i + 1]?.value ?? '');
+      hooksOff ||= set !== null && !isProjectHooks(set[1]);
+    }
     if (/^(-C|-c|--git-dir|--work-tree|--namespace)$/.test(option)) i += 1;
   }
   const sub = args[i]?.value;
