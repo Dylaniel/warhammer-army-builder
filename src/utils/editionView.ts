@@ -1,6 +1,7 @@
 /**
  * Which edition the screens show (task 11.03). The Armies tab has a `10th Ed` / `11th Ed`
- * toggle; its choice lives in `OpenForgeApp` and is never stored. Pure: no I/O, no React.
+ * toggle and the Reference tab has its own (11.11); both choices live in `OpenForgeApp` and are
+ * never stored. Pure: no I/O, no React.
  */
 import type { Army, ArmyEdition } from '../types/army';
 import { DEFAULT_NEW_ARMY_EDITION, EDITIONS, getEdition } from '../editions/registry';
@@ -10,12 +11,15 @@ export type AppTab = 'reference' | 'openForge' | 'profile';
 export interface EditionViewState {
   /** The toggle's choice: the armies listed, and the edition a new army gets. */
   edition: ArmyEdition;
+  /** The Reference tab's own choice: which guide it shows. */
+  referenceEdition: ArmyEdition;
   /** Says an import moved the toggle; stays until dismissed. */
   importNotice: string | null;
 }
 
 export const INITIAL_EDITION_VIEW: EditionViewState = {
   edition: DEFAULT_NEW_ARMY_EDITION,
+  referenceEdition: DEFAULT_NEW_ARMY_EDITION,
   importNotice: null,
 };
 
@@ -23,6 +27,11 @@ export const chooseEdition = (view: EditionViewState, edition: ArmyEdition): Edi
   ...view,
   edition,
 });
+
+export const chooseReferenceEdition = (
+  view: EditionViewState,
+  referenceEdition: ArmyEdition
+): EditionViewState => ({ ...view, referenceEdition });
 
 /**
  * The view after an army was added from the New Army card. An army of the shown edition changes
@@ -35,6 +44,7 @@ export const showAddedArmy = (
   if (army.edition === view.edition) return view;
   const label = getEdition(army.edition).pillLabel;
   return {
+    ...view,
     edition: army.edition,
     importNotice: `The imported army is ${label}, so the list switched to ${label}.`,
   };
@@ -57,12 +67,15 @@ export const findArmyInEdition = (
 ): Army | undefined => armies.find((army) => army.id === id && army.edition === edition);
 
 /**
- * The header pill: the toggle's edition on Armies; 10th on Reference, whose content is 10th only
- * until it has a toggle (11.11); none on Profile, which covers both.
+ * The header pill: the toggle's edition on Armies, the Reference tab's own there; none on
+ * Profile, which covers both.
  */
-export const headerPillLabel = (tab: AppTab, edition: ArmyEdition): string | null => {
+export const headerPillLabel = (
+  tab: AppTab,
+  view: Pick<EditionViewState, 'edition' | 'referenceEdition'>
+): string | null => {
   if (tab === 'profile') return null;
-  return getEdition(tab === 'reference' ? '10th' : edition).pillLabel;
+  return getEdition(tab === 'reference' ? view.referenceEdition : view.edition).pillLabel;
 };
 
 export interface EditionToggleOption {
