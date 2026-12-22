@@ -216,3 +216,28 @@ describe("the grouped own-name entry's update page lines", () => {
     expect(text.split('Lamp Bearer / Change.')).toHaveLength(2);
   });
 });
+
+describe('the summary table', () => {
+  it('splits swap limits into the limit and the same-weapon rule, each with its count', () => {
+    const limit = (detail?: string): ReportItem =>
+      item({ category: 'disagreement', kind: 'wargear-limit', path: 'wargear.structured', detail });
+    const text = gapMarkdown({
+      files: [],
+      items: [
+        limit('add Flag; printed: "1 model can be equipped with 1 Flag."'),
+        limit(),
+        limit(),
+        item({ category: 'disagreement', kind: 'wargear-option', path: 'wargear.structured' }),
+      ],
+    });
+    expect(text).toContain(
+      [
+        '| What it is | Count | Kind |',
+        '|---|---|---|',
+        '| How many times a swap may be made | 1 | `wargear-limit` |',
+        '| Whether all models must take the same weapon | 2 | `wargear-limit` |',
+        '| A weapon swap that is in the data but not in the printed text, or the reverse | 1 | `wargear-option` |',
+      ].join('\n')
+    );
+  });
+});

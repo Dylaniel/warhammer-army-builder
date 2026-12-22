@@ -152,18 +152,25 @@ function subject({ kind, path }: ReportItem): string {
 const isWargear = (item: ReportItem): boolean =>
   item.category === 'disagreement' && /^wargear-(option|limit|default)$/.test(item.kind);
 
+const SAME_WEAPON = 'Whether all models must take the same weapon';
+
+/** A swap limit with no detail is the one about all models taking the same weapon. */
+const isSameWeapon = (item: ReportItem): boolean =>
+  item.kind === 'wargear-limit' && item.detail === undefined;
+
 const said = (value: string): string => (value === NO_ROW ? 'does not have it' : value);
 
 /** A weapon-swap item led by the swap or model it is about, and the rest of its detail. */
-function wargearSubject({ kind, values = {}, detail }: ReportItem): [string, string?] {
+function wargearSubject(item: ReportItem): [string, string?] {
+  const { kind, values = {}, detail } = item;
   if (kind === 'wargear-default') return [`What a model starts with: ${detail}`];
   if (kind === 'wargear-option') {
     const swap = SOURCES.map((s) => values[s]).find((v) => v !== undefined && v !== NO_ROW);
     return [`A swap only some sources have: ${swap}`, detail];
   }
-  if (detail === undefined) return ['Whether all models must take the same weapon'];
+  if (isSameWeapon(item)) return [SAME_WEAPON];
   // "<swap>; printed: ..."; item names hold no semicolon.
-  const [swap, ...rest] = detail.split('; ');
+  const [swap, ...rest] = (detail ?? '').split('; ');
   return [`How many times a swap may be made: ${swap}`, rest.join('; ') || undefined];
 }
 
@@ -226,6 +233,21 @@ function ownNames(items: ReportItem[], others: ReportItem[]): string[] {
   ];
 }
 
+/** The summary table's rows. A swap limit splits in two: the limit itself, and the same-weapon rule. */
+function tableRows(items: ReportItem[]): [string, number, string][] {
+  const rows: [string, number, string][] = [];
+  for (const [kind, count] of Object.entries(countsOf(items))) {
+    if (kind !== 'wargear-limit') {
+      rows.push([KINDS[kind] ?? kind, count, kind]);
+      continue;
+    }
+    const same = items.filter(isSameWeapon).length;
+    if (count - same > 0) rows.push([KINDS[kind], count - same, kind]);
+    if (same > 0) rows.push([SAME_WEAPON, same, kind]);
+  }
+  return rows;
+}
+
 export function gapMarkdown({ items, files }: Factions): string {
   const out = [
     '# 11th edition: gaps and disagreements',
@@ -250,8 +272,8 @@ export function gapMarkdown({ items, files }: Factions): string {
     const mine = items.filter((i) => i.category === category);
     out.push('', `## ${title}: ${mine.length}`, '', meaning, '');
     out.push('| What it is | Count | Kind |', '|---|---|---|');
-    for (const [kind, count] of Object.entries(countsOf(mine)))
-      out.push(`| ${KINDS[kind] ?? kind} | ${count} | \`${kind}\` |`);
+    for (const [label, count, kind] of tableRows(mine))
+      out.push(`| ${label} | ${count} | \`${kind}\` |`);
   }
   for (const [category, title] of CATEGORIES) {
     out.push('', `## Every item: ${title.toLowerCase()}`);
