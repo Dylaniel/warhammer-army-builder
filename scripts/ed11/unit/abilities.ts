@@ -96,7 +96,6 @@ export function buildAbilities(
     if (new Set(Object.values(ratings)).size > 1) {
       findings.differ('ability-value', `${path}.value`, ratings);
       findings.gap('ability-value', `${path}.value`, 'the two sources disagree', ratings);
-      value = undefined;
     }
     value ??= pair.waha?.value;
     const disputed = new Set(Object.values(ratings)).size > 1;

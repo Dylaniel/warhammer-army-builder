@@ -84,6 +84,33 @@ describe('buildAbilities', () => {
     expect('value' in build([ability('Glow')], [ability('Glow')]).out[0]).toBe(false);
   });
 
+  it('writes a ruled text in place of both sources\u2019 and names no source for it', () => {
+    const findings = new Findings(new Map([['abilities[glow].text', 'This unit shines.']]));
+    const [out] = buildAbilities(
+      [sheet('gdc', [ability('Glow')]), sheet('wahapedia', [ability('Glow')])],
+      kdcUnit(),
+      findings
+    );
+    expect(out.text).toBe('This unit shines.');
+    expect('textSource' in out).toBe(false);
+    expect(Array.from(findings.ruled)).toEqual(['abilities[glow].text']);
+  });
+
+  it('does not report the repeat of a Support list as a one-sided ability', () => {
+    const repeat = ability('Lantern Team', {
+      type: 'special',
+      text: 'This model can be attached to the following units.',
+    });
+    expect(build([repeat], []).findings).toEqual([]);
+  });
+
+  it('reports any other one-sided special ability', () => {
+    const special = ability('Lantern Team', { type: 'special' });
+    expect(kinds(build([special], []).findings)).toEqual([
+      'disagreement:ability-presence:abilities[lantern-team]',
+    ]);
+  });
+
   it('reports different wording but not different markup, spacing or punctuation', () => {
     const marked = build(
       [ability('Glow', { text: '<b>This unit</b>  glows.' })],
