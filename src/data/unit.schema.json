@@ -18,20 +18,7 @@
           "enum": ["HQ", "TROOPS", "ELITES", "FAST_ATTACK", "HEAVY_SUPPORT", "FLYER", "DEDICATED_TRANSPORT"]
         },
         "basePoints": { "$ref": "#/definitions/count" },
-        "pointsTiers": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": ["models", "points"],
-            "properties": {
-              "models": { "$ref": "#/definitions/count" },
-              "points": { "$ref": "#/definitions/count" }
-            }
-          }
-        },
         "stats": { "$ref": "#/definitions/stats" },
-        "profiles": { "type": "array", "items": { "$ref": "#/definitions/profile" } },
         "options": { "type": "array", "items": { "$ref": "#/definitions/unitOption" } },
         "weapons": { "type": "array", "items": { "$ref": "#/definitions/weapon" } },
         "abilities": { "type": "array", "items": { "$ref": "#/definitions/ability" } },
@@ -295,19 +282,6 @@
         "id": { "$ref": "#/definitions/text" },
         "name": { "$ref": "#/definitions/text" },
         "points": { "$ref": "#/definitions/count" }
-      }
-    },
-    "profile": {
-      "description": "Legacy per-profile shape, superseded by modelGroup.",
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["name", "stats", "minQuantity", "maxQuantity"],
-      "properties": {
-        "name": { "$ref": "#/definitions/text" },
-        "stats": { "$ref": "#/definitions/stats" },
-        "minQuantity": { "$ref": "#/definitions/count" },
-        "maxQuantity": { "$ref": "#/definitions/count" },
-        "equippedWeapons": { "$ref": "#/definitions/idList" }
       }
     },
     "detachmentBonus": {

@@ -398,8 +398,6 @@ export const hydrateArmy = async (
 // ---------------------------------------------------------------------------
 
 export type ChoiceLossKind =
-  /** An army detail (name, faction, sub-faction, detachment, points limit) differs. */
-  | 'army-details'
   /** The unit's roster loaded but its datasheet was not found. */
   | 'datasheet-missing'
   /** The unit's roster could not be loaded, so its choices could not be checked. */
@@ -408,15 +406,12 @@ export type ChoiceLossKind =
   | 'options'
   /** A wargear pick whose model group or option the datasheet no longer has. */
   | 'wargear'
-  | 'warlord'
-  /** The unit has no counterpart in the hydrated army. */
-  | 'unit-lost';
+  | 'warlord';
 
 export interface ChoiceLoss {
   armyId: string;
   armyName: string;
-  /** The unit's name, or null for an army detail. */
-  unitName: string | null;
+  unitName: string;
   kind: ChoiceLossKind;
   /** A short sentence for a notice, e.g. "its datasheet was not found". */
   reason: string;
@@ -424,15 +419,6 @@ export interface ChoiceLoss {
 
 const totalModels = (counts: Record<string, number>): number =>
   Object.values(counts).reduce((sum: number, n: number) => sum + (Number.isFinite(n) ? n : 0), 0);
-
-const ARMY_DETAIL_FIELDS = [
-  'armyName',
-  'faction',
-  'subFaction',
-  'detachment',
-  'source',
-  'points',
-] as const;
 
 /** The name of the option `id` on `unit`, or the id itself when the unit does not list it. */
 const optionName = (unit: Unit, id: string): string =>
@@ -458,7 +444,7 @@ const countLostWargear = (before: unknown, after: unknown): number => {
 /** Compares one unit's choices with its hydrated counterpart. Prices are not choices and are not compared. */
 const compareUnitChoices = (
   chosen: Unit,
-  hydrated: Unit | undefined,
+  hydrated: Unit,
   failedRosters: readonly string[],
   at: { armyId: string; armyName: string }
 ): ChoiceLoss[] => {
@@ -468,7 +454,6 @@ const compareUnitChoices = (
     kind,
     reason,
   });
-  if (hydrated === undefined) return [loss('unit-lost', 'the unit did not carry over')];
   if (hydrated.missingDatasheet === true) {
     return failedRosters.includes(hydrated.roster ?? '')
       ? [loss('roster-unavailable', `the ${hydrated.roster ?? ''} data could not be loaded`)]
@@ -509,11 +494,12 @@ const compareUnitChoices = (
 
 /**
  * Did every choice of `chosen` carry over to its hydrated form? Returns what did not, as a list
- * for a warning; empty means yes. Checks only the army's own choices, never datasheet text or
- * prices: the army details are the same, and per unit its datasheet was found, its model counts
- * are equal (zero counts ignored), every selected option still exists and the Warlord is kept.
- * Units are paired by category and position, which hydration preserves. `failedRosters` is the
- * `HydrationResult` field: a stub from a failed roster is reported as unavailable, not missing.
+ * for a warning; empty means yes. Both armies must come from the same stored army, so only units
+ * are compared: hydration copies the army details and keeps every unit in its category and
+ * position. Checks only the army's own choices, never datasheet text or prices: per unit its
+ * datasheet was found, its model counts are equal (zero counts ignored), every selected option
+ * still exists and the Warlord is kept. `failedRosters` is the `HydrationResult` field: a stub
+ * from a failed roster is reported as unavailable, not missing.
  */
 export const compareArmyChoices = (
   chosen: Army,
@@ -522,15 +508,6 @@ export const compareArmyChoices = (
 ): ChoiceLoss[] => {
   const at = { armyId: hydrated.id, armyName: chosen.armyName };
   const losses: ChoiceLoss[] = [];
-  const changed: string[] = ARMY_DETAIL_FIELDS.filter((field) => chosen[field] !== hydrated[field]);
-  if (changed.length > 0) {
-    losses.push({
-      ...at,
-      unitName: null,
-      kind: 'army-details',
-      reason: `army details changed (${changed.join(', ')})`,
-    });
-  }
   CATEGORIES.forEach((category: UnitCategory) => {
     chosen[category].forEach((unit: Unit, position: number) => {
       losses.push(...compareUnitChoices(unit, hydrated[category][position], failedRosters, at));

@@ -855,17 +855,7 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
     const hydratedFor = async (chosen: Army): Promise<Army> =>
       (await hydrateArmies([toStoredArmy(chosen)], fixtureLoad({ Orks: [V1] }))).armies[0];
 
-    it('reports changed army details', async () => {
-      const chosen: Army = chosenArmy();
-      const hydrated: Army = { ...(await hydratedFor(chosen)), detachment: 'Other', points: 1500 };
-      const losses: ChoiceLoss[] = compareArmyChoices(chosen, hydrated);
-      expect(losses).toHaveLength(1);
-      expect(losses[0]).toMatchObject({ kind: 'army-details', unitName: null });
-      expect(losses[0].reason).toContain('detachment');
-      expect(losses[0].reason).toContain('points');
-    });
-
-    it('reports a lost warlord and a lost unit', async () => {
+    it('reports a lost warlord', async () => {
       const chosen: Army = chosenArmy({ isWarlord: true });
       const hydrated: Army = await hydratedFor(chosen);
       expect(compareArmyChoices(chosen, hydrated)).toEqual([]);
@@ -875,10 +865,6 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
       };
       expect(compareArmyChoices(chosen, unwarlorded).map((l: ChoiceLoss) => l.kind)).toEqual([
         'warlord',
-      ]);
-      const lost: Army = { ...hydrated, battleline: [] };
-      expect(compareArmyChoices(chosen, lost).map((l: ChoiceLoss) => l.kind)).toEqual([
-        'unit-lost',
       ]);
     });
   });

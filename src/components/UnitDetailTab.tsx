@@ -1,10 +1,6 @@
 import React, { useMemo } from 'react';
 import { Unit } from '../types/army';
-import {
-  applyLegacyProfileDelta,
-  calculateUnitPoints,
-  getSafeUnitPoints,
-} from '../utils/unitUtils';
+import { calculateUnitPoints, getSafeUnitPoints } from '../utils/unitUtils';
 import UnitStatsCard from './UnitStatsCard';
 import UnitCompositionSection from './UnitCompositionSection';
 import UnitModelsSection from './UnitModelsSection';
@@ -36,7 +32,7 @@ interface UnitDetailTabProps {
 export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabProps) {
   // The type screen's data, built once per unit object and shared by every block (one view can
   // take ~11 ms on a heavily edited unit, so rows never build their own). Before the early return:
-  // hooks run on every render. A stand-in or legacy unit gets empty results.
+  // hooks run on every render. A stand-in or a unit with no model groups gets empty results.
   const typeViews = useMemo(() => getUnitTypeView(unit), [unit]);
   const typeLabels = useMemo(() => getTypeLabels(unit), [unit]);
   const typeWarnings = useMemo(() => getUnitTypeWarnings(unit), [unit]);
@@ -67,33 +63,6 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   const modelGroups =
     unit.modelGroups && Object.keys(unit.modelGroups).length > 0 ? unit.modelGroups : null;
 
-  // Legacy fallback composition, keyed by Profile name (pre Task 6.4 data).
-  // A copy: the legacy fallback below fills in missing profiles, and writing into `unit.composition`
-  // itself would write into the unit's state during render (and, for an added unit that still
-  // shares its catalogue entry's composition, into the cached datasheet).
-  const legacyComposition: Record<string, number> = { ...(unit.composition || {}) };
-  if (!modelGroups && Object.keys(legacyComposition).length === 0 && unit.profiles) {
-    unit.profiles.forEach((p) => {
-      legacyComposition[p.name] = p.minQuantity;
-    });
-  }
-
-  const handleCompositionChange = (
-    profileName: string,
-    delta: number,
-    min: number,
-    max: number
-  ) => {
-    onUpdate((prevUnit) => {
-      const updatedUnit: Unit = {
-        ...prevUnit,
-        composition: applyLegacyProfileDelta(prevUnit, profileName, delta, min, max),
-      };
-      updatedUnit.totalPoints = calculateUnitPoints(updatedUnit, updatedUnit.selectedOptions);
-      return updatedUnit;
-    });
-  };
-
   // Clicks go through the type wrappers, derived from the latest committed unit (prevUnit), never
   // this render's `unit`, so clicks that land before a re-render aren't dropped. An item or
   // choice click keeps the price; the header counter reprices (the wrappers set totalPoints).
@@ -104,7 +73,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   const handleGroupChange = (typeId: string, optionId: string, action: WargearAction) =>
     onUpdate((prevUnit) => applyTypeWargearChange(prevUnit, typeId, optionId, action));
 
-  const handleLegacyQuantityChange = (delta: number) => {
+  const handleQuantityChange = (delta: number) => {
     onUpdate((prevUnit) => {
       const current = prevUnit.quantity || 1;
       const next = Math.max(1, current + delta);
@@ -139,12 +108,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
             onGroupChange={handleGroupChange}
           />
         ) : (
-          <UnitCompositionSection
-            unit={unit}
-            legacyComposition={legacyComposition}
-            onCompositionChange={handleCompositionChange}
-            onLegacyQuantityChange={handleLegacyQuantityChange}
-          />
+          <UnitCompositionSection unit={unit} onQuantityChange={handleQuantityChange} />
         )}
 
         {/* Abilities Accordion */}

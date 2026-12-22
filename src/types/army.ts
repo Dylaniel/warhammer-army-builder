@@ -63,20 +63,6 @@ type UnitRole =
   | 'DEDICATED_TRANSPORT';
 
 /**
- * @deprecated Legacy per-profile schema retained for history (pre Task 6.4).
- * No unit in src/data/factions-v2 populates this at runtime. Superseded by
- * `ModelGroup` / `UnitPointTier`. Kept in the codebase intentionally so the
- * migration path and prior data shape remain visible.
- */
-export interface Profile {
-  name: string;
-  stats: UnitStats;
-  minQuantity: number; // e.g., 1 for a Sergeant, 4 for standard troops
-  maxQuantity: number; // e.g., 1 for a Sergeant, 9 for standard troops
-  equippedWeapons?: string[]; // Array of weapon IDs/Names assigned specifically to this profile
-}
-
-/**
  * What a limit rule counts (task 6.9c). Ids are the unit's own: ModelGroup ids (the keys of
  * `modelGroups`), WargearChoiceGroup ids and WargearOption ids, which are unique within a
  * ModelGroup. Counts come from the unit's state: the model count per ModelGroup and, per
@@ -154,7 +140,6 @@ export interface WargearChoiceGroup {
 /**
  * One distinct model type within a Unit (e.g. "Infernus Sergeant" vs
  * "Infernus Marine"). A Unit is composed of one or more ModelGroups.
- * This is the 10th-edition-accurate replacement for the legacy `Profile`.
  */
 export interface ModelGroup {
   id: string; // kebab-case, unique within the unit, e.g. "infernus-sergeant"
@@ -196,36 +181,17 @@ interface Unit {
   name: string;
   faction: string;
   role: UnitRole;
-  basePoints: number; // Legacy fallback points
-  /**
-   * @deprecated Legacy tiered points keyed by raw model count. Superseded by
-   * `pointTiers` (keyed by per-ModelGroup composition). Retained for history.
-   */
-  pointsTiers?: { models: number; points: number }[];
-  /**
-   * @deprecated Legacy flat statline fallback, used only when `modelGroups`
-   * is absent. Superseded by per-ModelGroup `stats`.
-   */
+  basePoints: number; // Price of a unit with no `modelGroups`
+  /** The statline shown for a unit with no `modelGroups`; a unit with them uses each group's `stats`. */
   stats: UnitStats;
-  /**
-   * @deprecated 10th edition explicit model profiles, superseded by
-   * `modelGroups`. No production data populates this field anymore.
-   */
-  profiles?: Profile[];
   options: UnitOption[];
   weapons: Weapon[];
   abilities: (string | { name: string; description: string; phase?: GamePhase[] })[];
   detachmentBonuses?: DetachmentBonus[];
   selectedOptions?: string[]; // Array of selected option IDs (for army units)
   totalPoints?: number; // Base points + selected options (for army units)
-  quantity?: number; // Legacy single-counter fallback
-  /**
-   * @deprecated Legacy composition keyed by Profile `name`. Superseded by
-   * the `composition` semantics implied by `pointTiers` (keyed by
-   * ModelGroup id). Armies persisted before Task 6.4 may still have this
-   * shape in `localStorage`; consumers must normalize defensively.
-   */
-  composition?: Record<string, number>; // Dictionary mapping Profile name -> current active quantity
+  quantity?: number; // The single counter of a unit with no `modelGroups`
+  composition?: Record<string, number>; // Army units: model count per ModelGroup id
   isWarlord?: boolean; // Indicates if this unit is the army's Warlord (for army units)
   /**
    * Army units only (task 6.9b): the wargear the user chose beyond the defaults, per ModelGroup id,

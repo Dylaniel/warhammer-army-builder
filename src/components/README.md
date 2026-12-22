@@ -23,7 +23,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, all
         UnitStatsCard        StatGrid per model type, weapons
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
           WargearTypeBlock   WargearItemRow per item, or WargearGroupBlock for a one-model type; WargearEffectNote
-        UnitCompositionSection   legacy units only (no modelGroups)
+        UnitCompositionSection   units with no modelGroups
         UnitAbilitiesSection
       BattleModeTab          read-only rules by phase; also exports useBattleModeRules
 ```
@@ -63,7 +63,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, all
 - **How an item class is drawn** is `ITEM_PRESENTATION` in `WargearItemRow.tsx` (owner questions Q1 and Q2 in `tasks/parking-lot.md`). Change the answer there only.
 - **Names:** use the `getTypeLabels` label, never `view.name`, in anything the user reads: two types can share a name. Accessible names carry the item and the type ("Add Pyrecannon to Sternguard Veteran"); QA finds buttons by them.
 - **Reasons:** every disabled button has one (`title` plus hidden text), except a "-" at 0. Render hidden text only when a control's `aria-describedby` points at it.
-- A legacy unit still uses `UnitCompositionSection`, and a `missingDatasheet` stub shows only its message.
+- A unit with no `modelGroups` uses `UnitCompositionSection`, and a `missingDatasheet` stub shows only its message.
 
 ## Rules that load with some files
 

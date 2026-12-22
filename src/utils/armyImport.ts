@@ -54,11 +54,9 @@ const MAX_LISTED_UNITS = 3;
 /** How many lost choices a warning lists before it says "and N more". */
 const MAX_LISTED_LOSSES = 3;
 
-/** `Boyz in "Waaagh": its datasheet was not found`, or the army alone for an army-detail loss. */
+/** `Boyz in "Waaagh": its datasheet was not found`. */
 const describeLoss = (loss: ChoiceLoss): string =>
-  loss.unitName === null
-    ? `Army "${loss.armyName}": ${loss.reason}`
-    : `${loss.unitName} in "${loss.armyName}": ${loss.reason}`;
+  `${loss.unitName} in "${loss.armyName}": ${loss.reason}`;
 
 /** An untrusted name cut to a readable length for a message. */
 const clip = (text: string, max = 40): string =>

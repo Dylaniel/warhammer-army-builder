@@ -298,6 +298,14 @@ describe('parseAndValidateArmyJson: the army fields of a file', () => {
     expect(army.subFaction).toBe('Blood Angels');
   });
 
+  it('warns when a chapter given as the faction overrides a different subFaction', () => {
+    const result = parse(referenceFile({ faction: 'Blood Angels', subFaction: 'Ultramarines' }));
+    expect(expectOk(result).subFaction).toBe('Blood Angels');
+    expect(warningOf(result)).toContain(
+      '"faction" is the chapter Blood Angels, so that chapter was used and the different "subFaction" was dropped.'
+    );
+  });
+
   it('warns, without failing, for points of 0 or a fraction', () => {
     // Checked against the guard in armyIO.ts: 0 fails `points < 1`, 1.5 is not an integer.
     // Values above the 4,000 limit are refused outright (task 6.21; see the limit tests).

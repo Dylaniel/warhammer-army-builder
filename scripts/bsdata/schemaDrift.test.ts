@@ -13,7 +13,6 @@ import type {
   LimitModifier,
   LimitWhen,
   ModelGroup,
-  Profile,
   Unit,
   UnitOption,
   UnitPointTier,
@@ -36,7 +35,6 @@ type Fields<T> = { [K in AllKeys<T>]: Presence<T, K> };
 
 type Ability = Unit['abilities'][number];
 type AbilityObject = Extract<Ability, object>;
-type PointsTier = NonNullable<Unit['pointsTiers']>[number];
 type ModelsCount = Extract<LimitCount, { kind: 'models' }>;
 type OptionCount = Extract<LimitCount, { kind: 'option' }>;
 type GroupCount = Extract<LimitCount, { kind: 'group' }>;
@@ -59,9 +57,7 @@ const unit: Fields<Unit> = {
   faction: 'required',
   role: 'required',
   basePoints: 'required',
-  pointsTiers: 'optional',
   stats: 'required',
-  profiles: 'optional',
   options: 'required',
   weapons: 'required',
   abilities: 'required',
@@ -156,13 +152,6 @@ const unitOption: Fields<UnitOption> = {
   name: 'required',
   points: 'required',
 };
-const profile: Fields<Profile> = {
-  name: 'required',
-  stats: 'required',
-  minQuantity: 'required',
-  maxQuantity: 'required',
-  equippedWeapons: 'optional',
-};
 const detachmentBonus: Fields<DetachmentBonus> = {
   validationKeys: 'required',
   name: 'required',
@@ -173,10 +162,6 @@ const ability: Fields<AbilityObject> = {
   name: 'required',
   description: 'required',
   phase: 'optional',
-};
-const pointsTier: Fields<PointsTier> = {
-  models: 'required',
-  points: 'required',
 };
 const modelsCount: Fields<ModelsCount> = {
   kind: 'required',
@@ -208,7 +193,6 @@ const anyWhen: Fields<AnyWhen> = {
 /** The record of every object shape, by its path under the schema's `definitions`. */
 const shapes: Record<string, Record<string, 'required' | 'optional' | 'army'>> = {
   unit,
-  'unit/properties/pointsTiers/items': pointsTier,
   modelGroup,
   wargearOption,
   choiceGroup,
@@ -226,7 +210,6 @@ const shapes: Record<string, Record<string, 'required' | 'optional' | 'army'>> =
   'ability/anyOf/1': ability,
   stats,
   unitOption,
-  profile,
   detachmentBonus,
 };
 

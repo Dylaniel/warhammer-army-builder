@@ -272,7 +272,7 @@ const validateArmyHeader = (
     rawSubFaction !== resolved.subFaction
   ) {
     warnings.push(
-      `"faction" is the legacy chapter ${resolved.subFaction}, so that chapter was used and the different "subFaction" was dropped.`
+      `"faction" is the chapter ${resolved.subFaction}, so that chapter was used and the different "subFaction" was dropped.`
     );
   }
   if (subFaction === undefined && rawSubFaction !== undefined && rawSubFaction !== null) {

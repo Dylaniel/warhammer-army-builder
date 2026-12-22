@@ -37,12 +37,6 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
               />
             ))}
           </div>
-        ) : unit.profiles && unit.profiles.length > 0 ? (
-          <div className="space-y-2">
-            {unit.profiles.map((profile) => (
-              <StatGrid key={profile.name} label={profile.name} stats={profile.stats} />
-            ))}
-          </div>
         ) : (
           <StatGrid stats={unit.stats} />
         )}

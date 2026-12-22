@@ -25,7 +25,7 @@ In `factions-v3`, each unit has:
 - `pointTiers`: priced squad configurations, each a `composition` (group id → count) plus `points`.
 - `composition`: only on units inside a saved army, recording the player's current counts.
 
-`stats`, `profiles`, `pointsTiers` and name-keyed compositions are deprecated legacy fields. Points follow `.agents/TABLETOP_RULES.md`: tier-based by total model count, never per model. Ability and rules text must be verbatim from the source.
+`stats` and `basePoints` are what a unit with no `modelGroups` shows and costs. Points follow `.agents/TABLETOP_RULES.md`: tier-based by total model count, never per model. Ability and rules text must be verbatim from the source.
 
 ### Model types (task 8.02)
 
