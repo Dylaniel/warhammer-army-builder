@@ -1,0 +1,377 @@
+import { describe, expect, it } from 'vitest';
+import type { ModelType } from './models';
+import { modelNamed, readSentence } from './printedRules';
+import type { Cap, Rule, Unit } from './printedRules';
+
+const type = (name: string, common?: string): ModelType => ({
+  id: name.toLowerCase().replace(/ /g, '-'),
+  name,
+  min: 1,
+  max: 10,
+  statlineId: null,
+  keys: [name.toLowerCase().replace(/s\b/g, '')],
+  names: {},
+  ...(common && { common }),
+});
+
+const ITEMS = ['rake', 'bell', 'lamp', 'hoe', 'net', 'flag', 'hook and eye', 'saw long'];
+
+const unit: Unit = {
+  known: new Set([...ITEMS, 'keeper banner']),
+  models: [type('Keeper'), type('Old Warden'), type('Moth'), type('Lamp Moth')],
+};
+
+const read = (sentence: string) => readSentence(sentence, unit);
+
+const FREE: Cap = { kind: 'free' };
+const most = (n: number): Cap => ({ kind: 'count', n });
+const per = (n: number, m: number): Cap => ({ kind: 'ratio', n, per: m });
+
+/** A swap as "who: given > taken (limit) [needs]". */
+const said = (sentence: string): string[] | null => {
+  const cap = (c: Cap): string =>
+    c.kind === 'free' ? 'free' : c.kind === 'count' ? `${c.n}` : `${c.n}/${c.per}`;
+  const rule = (r: Rule): string =>
+    `${r.model ?? 'any'}: ${r.replaces.join('+')} > ${r.gives.join('+')} (${cap(r.cap)})` +
+    (r.needs ? ` [${r.needs.join('+')}]` : '') +
+    (r.keeps ? ` {${r.keeps.join('+')}}` : '');
+  return read(sentence)?.map(rule) ?? null;
+};
+
+/** Every sentence of the list is left unread. */
+const unread = (...sentences: string[]): void => {
+  for (const sentence of sentences) expect(read(sentence), sentence).toBeNull();
+};
+
+describe("readSentence: WHO's Y can be replaced with Z", () => {
+  const swap = ['any: rake > hoe (free)'];
+
+  it('is read, with "each", a full stop or none, and markup', () => {
+    for (const sentence of [
+      'This model\u2019s Rake can be replaced with 1 Hoe.',
+      'This model\'s Rake can each be replaced with 1 Hoe',
+      "**This model's** <b>Rake</b> can be  replaced with 1 Hoe.",
+    ])
+      expect(said(sentence), sentence).toEqual(swap);
+  });
+
+  it('takes "\u2019" alone after a plural', () => {
+    expect(said('All Keepers\u2019 Rake can be replaced with 1 Hoe.')).toEqual([
+      'keeper: rake > hoe (free)',
+    ]);
+    unread('This model\u2019 Rake can be replaced with 1 Hoe.');
+  });
+
+  it('splits at the possessive that leaves a WHO, whatever the items hold', () => {
+    expect(said("The Keeper's Moth's Net can be replaced with 1 Hoe.")).toEqual([
+      "keeper: moth net > hoe (free)",
+    ]);
+  });
+
+  it('takes the longer WHO where a shorter one is a model type too', () => {
+    const both: Unit = { known: new Set(['rake']), models: [type('Moth'), type("Moth's Mate")] };
+    expect(
+      readSentence("The Moth's Mate's Rake can be replaced with 1 Hoe.", both)?.[0]
+    ).toMatchObject({ model: 'moth mate', replaces: ['rake'] });
+  });
+
+  it('is not read in another wording', () => {
+    unread(
+      "This model's Rake could be replaced with 1 Hoe.",
+      "This model's Rake can be replaced by 1 Hoe.",
+      "This model's Rake can all be replaced with 1 Hoe.",
+      "This model's Rake may be replaced with 1 Hoe."
+    );
+  });
+});
+
+describe('readSentence: WHO can have, or replace, its Y', () => {
+  it('reads both forms, with "each" or not', () => {
+    for (const sentence of [
+      'Any number of Keepers can each have their Rake replaced with 1 Hoe.',
+      'Any number of Keepers can have their Rake replaced with 1 Hoe.',
+      'Any number of Keepers can each replace their Rake with 1 Hoe.',
+      'Any number of Keepers can replace its Rake with 1 Hoe.',
+    ])
+      expect(said(sentence), sentence).toEqual(['keeper: rake > hoe (free)']);
+  });
+
+  it('ends Y at the " with " that leaves the unit\u2019s items before it', () => {
+    expect(said('This model can replace its Rake with 1 Net with hooks.')).toEqual([
+      'any: rake > net with hook (free)',
+    ]);
+  });
+
+  it('reads none without "its" or "their"', () => {
+    unread(
+      'This model can have the Rake replaced with 1 Hoe.',
+      'This model can replace a Rake with 1 Hoe.',
+      'This model can replace its Rake for 1 Hoe.'
+    );
+  });
+});
+
+describe('readSentence: WHO can be equipped with Z', () => {
+  it('adds Z', () => {
+    expect(said('This model can be equipped with 1 Net.')).toEqual(['any:  > net (free)']);
+    expect(said('1 Moth can each be equipped with 1 Net and 2 Flag.')).toEqual([
+      'moth:  > flag+flag+net (1)',
+    ]);
+  });
+
+  it('takes a single bulleted choice after ":"', () => {
+    expect(said('This model can be equipped with: \u25e6 1 Net')).toEqual(['any:  > net (free)']);
+    unread(
+      'This model can be equipped with: \u25e6 1 Net \u25e6 1 Flag',
+      'This model can be equipped with: 1 Net',
+      'This model can be equipped with the following: \u25e6 1 Net'
+    );
+  });
+});
+
+describe('readSentence: an addition that needs an item', () => {
+  const add = ['keeper:  > flag (1) [bell]'];
+
+  it('is read with "that is" or without, and "a" before the item', () => {
+    for (const sentence of [
+      '1 Keeper equipped with 1 Bell can be equipped with 1 Flag.',
+      '1 Keeper that is equipped with a Bell can each be equipped with 1 Flag.',
+      "1 Keeper equipped with 1 Bell can be equipped with 1 Flag (that model's Bell cannot be replaced).",
+      "1 Keeper equipped with a Bell can be equipped with 1 Flag. This model's Bell cannot be replaced.",
+      "1 Keeper equipped with a Bell can be equipped with 1 Flag * That model's Bell cannot be replaced.",
+    ])
+      expect(said(sentence), sentence).toEqual(add);
+  });
+
+  it('needs each of two items, and takes choices', () => {
+    const sentence =
+      "1 Keeper equipped with an Ox and a Bell can be equipped with one of the following: \u25e6 1 Net* \u25e6 1 Flag* * That model's Ox and Bell cannot be replaced.";
+    expect(said(sentence)).toEqual([
+      'keeper:  > net (1) [bell+ox]',
+      'keeper:  > flag (1) [bell+ox]',
+    ]);
+  });
+
+  it('is not read when the remark locks another item, or says something else', () => {
+    unread(
+      "1 Keeper equipped with 1 Bell can be equipped with 1 Flag (that model's Rake cannot be replaced).",
+      "1 Keeper equipped with 1 Bell can be equipped with 1 Flag (that model's Bell cannot be removed).",
+      "1 Keeper equipped with 1 Bell can be equipped with 1 Flag (the unit's Bell cannot be replaced).",
+      '1 Keeper equipped with 1 Bell or 1 Rake can be equipped with 1 Flag.',
+      '1 Keeper not equipped with 1 Bell can be equipped with 1 Flag.',
+      '1 Keeper that is not equipped with 1 Bell can be equipped with 1 Flag.',
+      '1 Keeper which is equipped with 1 Bell can be equipped with 1 Flag.'
+    );
+  });
+
+  it('reads "If this model is equipped with", with no limit', () => {
+    const sentence = 'If this model is equipped with a Bell and a Rake, it can be equipped with';
+    const out = ['any:  > flag (free) [bell+rake]'];
+    expect(said(`${sentence} 1 Flag.`)).toEqual(out);
+    expect(said(`${sentence}: \u25e6 1 Flag`)).toEqual(out);
+    expect(
+      said(
+        "If this model is equipped with 1 Bell, it can be equipped with 1 Flag (this model's Bell cannot be replaced)."
+      )
+    ).toEqual(['any:  > flag (free) [bell]']);
+  });
+
+  it('reads no other form of "If"', () => {
+    unread(
+      "If this model is equipped with 1 Bell, it can be equipped with 1 Flag (that model's Bell cannot be replaced).",
+      "If this model is equipped with 1 Bell, it can be equipped with 1 Flag. This model's Bell cannot be replaced.",
+      "If this model is equipped with 1 Bell, it can be equipped with 1 Flag (this model's Rake cannot be replaced).",
+      'If this model is not equipped with 1 Bell, it can be equipped with 1 Flag.',
+      "If this unit's Keeper is equipped with 1 Bell, it can be equipped with 1 Flag.",
+      'If this model is equipped with 1 Bell, it can have 1 Flag.'
+    );
+  });
+});
+
+describe('readSentence: WHO', () => {
+  const who = (text: string): [string | null, Cap] | null => {
+    const rule = read(`${text} can be equipped with 1 Net.`)?.[0];
+    return rule ? [rule.model, rule.cap] : null;
+  };
+
+  it('names no type and sets no limit, or a number for "of this model"', () => {
+    expect(who('This model')).toEqual([null, FREE]);
+    expect(who('2 of this model')).toEqual([null, most(2)]);
+    expect(who('Two of this model')).toEqual([null, most(2)]);
+  });
+
+  it('sets no limit for "the", "each", "any number of" and "all"', () => {
+    for (const lead of ['The', 'Each', 'Any number of', 'All', 'All of the'])
+      expect(who(`${lead} Moth`), lead).toEqual(['moth', FREE]);
+  });
+
+  it('takes a number, in digits or words to four, with "up to" or not', () => {
+    expect(who('3 Moths')).toEqual(['moth', most(3)]);
+    expect(who('Up to 12 Moths')).toEqual(['moth', most(12)]);
+    expect(who('four Moths')).toEqual(['moth', most(4)]);
+    expect(who('Up to One Moth model')).toEqual(['moth', most(1)]);
+  });
+
+  it('makes a number a ratio after "For every M models"', () => {
+    const lead = 'For every 5 models in this unit,';
+    expect(who(`${lead} 2 Moths`)).toEqual(['moth', per(2, 5)]);
+    expect(who(`${lead} up to 2 Moths`)).toEqual(['moth', per(2, 5)]);
+    expect(who('For every 10 models in the unit, one Moth')).toEqual(['moth', per(1, 10)]);
+    expect(who(`${lead} this model`)).toEqual([null, per(1, 5)]);
+    expect(who(`${lead} the Moth`)).toEqual(['moth', per(1, 5)]);
+    expect(who(`${lead} 3 of this model`)).toEqual([null, per(3, 5)]);
+  });
+
+  it('drops "other", "additional", "model" and "in this unit" around the type', () => {
+    for (const text of [
+      'Any number of other Moths',
+      'Any number of additional Moth models',
+      'Any number of Moth models in this unit',
+      'Any number of Moths in this unit',
+    ])
+      expect(who(text), text).toEqual(['moth', FREE]);
+    for (const text of [
+      'All models in this unit',
+      'Any number of models',
+      '1 model',
+      'The model',
+      '1 other model',
+      'All of the models in this unit',
+    ])
+      expect(who(text)?.[0], text).toBeNull();
+  });
+
+  it('takes the type of that name, else the only one whose name ends with it', () => {
+    expect(who('The Moth')).toEqual(['moth', FREE]);
+    expect(who('The Warden')).toEqual(['old warden', FREE]);
+    expect(who('The Lamp Moth')).toEqual(['lamp moth', FREE]);
+  });
+
+  it('reads no other wording, and no condition or unknown name', () => {
+    for (const text of [
+      'You',
+      'It',
+      'This unit',
+      'Each of this model',
+      'Five Moths',
+      'Up 2 Moths',
+      'Any numbers of models',
+      'The Hen',
+      'The Old',
+      '1 Moth with a lamp',
+      '1 Moth that is not carrying a lamp',
+      'For each Moth in this unit, 1 model',
+      'For every five models in this unit, 1 Moth',
+      'For every 5 Moths in this unit, 1 Moth',
+      'For every 5 models in this unit, any number of Moths',
+      'For every 5 models in this unit, each Moth',
+      'For every 5 models in this unit, it',
+      'If this unit contains 5 models, 1 Moth',
+      'Up to 1 of this model',
+    ])
+      expect(who(text), text).toBeNull();
+  });
+});
+
+describe('modelNamed', () => {
+  it('takes a name rows share, and nothing two types could be', () => {
+    const rows = [type('Keeper (lamp)', 'keeper'), type('Keeper (bell)', 'keeper')];
+    expect(modelNamed('Keepers', rows)).toBe('keeper');
+    const two = [type('Old Warden'), type('New Warden')];
+    expect(modelNamed('Warden', two)).toBeNull();
+    expect(modelNamed('Old Warden', two)).toBe('old warden');
+    expect(modelNamed('Keeper', [type('Keeper'), type('Keeper')])).toBe('keeper');
+  });
+});
+
+describe('readSentence: Z', () => {
+  const taken = (z: string): string[] | null =>
+    read(`This model can be equipped with ${z}`)?.map((r) => r.gives.join('+')) ?? null;
+
+  it('splits items at ", " and " and ", counts them and drops "additional"', () => {
+    expect(taken('2 net, flag and 1 additional hoe.')).toEqual(['flag+hoe+net+net']);
+  });
+
+  it('leaves whole a name of the unit\u2019s that holds "and" or ","', () => {
+    expect(taken('1 hook and eye and 1 saw, long.')).toEqual(['hook and eye+saw long']);
+    expect(taken('1 net and eye')).toEqual(['eye+net']);
+  });
+
+  it('gives one swap for each choice, at any bullet', () => {
+    for (const mark of ['\u25ab', '\u25e6', '\u25a0', '\u2022'])
+      expect(taken(`one of the following: ${mark} 1 Net ${mark} 1 Flag and 1 Hoe.`), mark).toEqual([
+        'net',
+        'flag+hoe',
+      ]);
+    expect(taken('1 of the following: 1 Net, 1 Flag and 1 Hoe')).toEqual(['net', 'flag+hoe']);
+  });
+
+  it('allows a "*", a remark that names no item, ":" or ";" before the choices', () => {
+    for (const head of [
+      'one of the following',
+      'one of the following*:',
+      'one of the following:*',
+      'one of the following;',
+      'one of the following (no two alike):',
+    ])
+      expect(taken(`${head} \u25e6 1 Net* \u25e6 1 Flag.*`), head).toEqual(['net', 'flag']);
+  });
+
+  it('reads no list whose remark names an item, or with text before the first bullet', () => {
+    expect(taken('one of the following (not with a Flag): \u25e6 1 Net')).toBeNull();
+    expect(taken('one of the following and a hoe: \u25e6 1 Net')).toBeNull();
+  });
+
+  it('never reads an item that still holds part of a sentence', () => {
+    for (const z of [
+      'two of the following: \u25e6 1 Net',
+      'up to two of the following: \u25e6 1 Net',
+      '1 Net and one of the following: \u25e6 1 Flag',
+      'one of the following options: \u25e6 1 Net',
+      '1 Net or 1 Flag',
+      'up to 2 Nets',
+      '1 Net that can fly',
+      '1 Net that cannot fly',
+      '1 Net, but only if replaced',
+      '1 Net when equipped',
+      'one of the following: \u25e6 1 Net \u25e6 1 Flag * You cannot take two.',
+      'one of the following: \u25e6 1 Net \u25e6 1 Flag * One per unit.',
+      'one of the following: \u25e6 1 Net* * One per unit',
+      '1 Net. It glows',
+      '1 Net (see below)',
+      'a Net',
+      'one Net',
+      '1 additional',
+      '1 Net 1 Flag',
+      '1 Net \u25ab Flag',
+      '',
+    ])
+      expect(taken(z), z).toBeNull();
+  });
+
+  it('keeps an item of the unit\u2019s that holds such a word', () => {
+    const odd: Unit = { known: new Set(['tin can', 'a staff']), models: [] };
+    expect(readSentence('This model can be equipped with 1 Tin can.', odd)).toHaveLength(1);
+    expect(readSentence('This model can be equipped with A staff.', odd)).toHaveLength(1);
+  });
+
+  it('holds the items given up to the same rule', () => {
+    unread(
+      "This model's Rake or Bell can be replaced with 1 Hoe.",
+      'This model can have its Rake or Bell replaced with 1 Hoe.',
+      'This model can replace one of its Rake with 1 Hoe.'
+    );
+  });
+});
+
+describe('readSentence: other sentences', () => {
+  it('are left unread', () => {
+    unread(
+      'If this unit contains 10 models, 1 Moth can be equipped with 1 Net.',
+      'For each Moth in this unit, it can be equipped with 1 Net.',
+      'For every 5 models in this unit: \u25e6 1 Moth can be equipped with 1 Net',
+      'This model can have 1 Net.',
+      '* You cannot take the same choice twice.'
+    );
+  });
+});

@@ -22,7 +22,7 @@ describe('reading printed lines', () => {
   });
 
   it('reads items out of a sentence with non-breaking characters', () => {
-    expect(readLoadout(SENTENCE)?.items).toEqual([
+    expect(readLoadout(SENTENCE)?.[0].items).toEqual([
       { name: 'Tin-lamp', count: 1 },
       { name: 'Long-hook', count: 1 },
     ]);
@@ -73,5 +73,55 @@ describe('isEquipped', () => {
         'This model is equipped with a Staff.',
       ].map(isEquipped)
     ).toEqual([false, false, false, false]);
+  });
+});
+
+describe('readLoadout', () => {
+  const items = [{ name: 'Staff', count: 1 }];
+  const who = (lead: string, isModel?: (name: string) => boolean) =>
+    readLoadout(`${lead} equipped with: 1 Staff.`, isModel)?.map((l) => l.model);
+
+  it('drops the words around a name', () => {
+    for (const lead of ['Every', 'Each', 'The', 'This', 'A', 'An', 'One', '3']) {
+      expect(who(`${lead} Keeper is`), lead).toEqual(['Keeper']);
+      expect(who(`${lead} other Keeper models are`), lead).toEqual(['Keeper']);
+    }
+    expect(who('THE Keeper model Is')).toEqual(['Keeper']);
+    expect(who('Old Keeper is')).toEqual(['Old Keeper']);
+    expect(who('Keepers are')).toEqual(['Keepers']);
+  });
+
+  it('takes "model" or "unit" alone for every model', () => {
+    for (const lead of ['Every model is', 'This unit is', '1 other model is', 'Models are'])
+      expect(who(lead), lead).toEqual([null]);
+    expect(who('Every Unit Keeper is')).toEqual(['Unit Keeper']);
+  });
+
+  it('gives a line to each of two names joined by "and", unless they are one model', () => {
+    expect(who('The Keeper and 1 Warden are')).toEqual(['Keeper', 'Warden']);
+    const known = (name: string) => name === 'Hook and Line';
+    expect(who('The Hook and Line is', known)).toEqual(['Hook and Line']);
+  });
+
+  it('splits items at ";" only, and takes "nothing" for none', () => {
+    expect(readLoadout('This model is equipped with: 2 Staff; Hook, Line and Net.')?.[0].items)
+      .toEqual([
+        { name: 'Staff', count: 2 },
+        { name: 'Hook, Line and Net', count: 1 },
+      ]);
+    expect(readLoadout('This model is equipped with: Nothing')?.[0].items).toEqual([]);
+    expect(readLoadout('This model is equipped with: 1 Staff')?.[0].items).toEqual(items);
+  });
+
+  it('reads no line of another form, or with a remark among its items', () => {
+    for (const line of [
+      'This model is also equipped with: 1 Staff.',
+      'This model can be equipped with: 1 Staff.',
+      'This model is equipped with 1 Staff.',
+      'This model is equipped with: 1 Staff. Only one Keeper may take it.',
+      'This model is equipped with: 1 Staff; note: one only.',
+      'This model is equipped with: ;',
+    ])
+      expect(readLoadout(line), line).toBeNull();
   });
 });

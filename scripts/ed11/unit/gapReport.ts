@@ -169,7 +169,11 @@ const SAME_WEAPON = 'Whether all models must take the same weapon';
 const isSameWeapon = (item: ReportItem): boolean =>
   item.kind === 'wargear-limit' && item.detail === undefined;
 
-const said = (value: string): string => (value === NO_ROW ? 'does not have it' : value);
+const said = (value: string): string => {
+  if (value === NO_ROW) return 'does not have it';
+  // A model that starts with no weapon or wargear.
+  return value === '' ? 'nothing' : value;
+};
 
 /** A weapon-swap item led by the swap or model it is about, and the rest of its detail. */
 function wargearSubject(item: ReportItem): [string, string?] {

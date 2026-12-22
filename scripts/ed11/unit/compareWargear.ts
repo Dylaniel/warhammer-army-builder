@@ -5,17 +5,18 @@
 import type { WargearName } from '../aliases';
 import { sorted } from '../text';
 import { combinations } from './combine';
-import type { Holding, PrintedRule } from './combine';
+import type { Holding, Join, PrintedRule } from './combine';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
 import { kdcLimits } from './kdcLimits';
 import type { Swap } from './kdcLimits';
 import type { StructuredWargear } from './kdcWargear';
 import type { ModelType } from './models';
-import { looseKey, wordingKey } from './notation';
-import { netRule, readSentence } from './printedRules';
+import { looseKey, wordingKey, withoutRemark } from './notation';
+import { modelNamed, netRule, readSentence } from './printedRules';
 import type { Cap, Rule } from './printedRules';
 import { readLoadout } from './printedText';
+import type { LoadoutLine } from './printedText';
 import { capLimits, describeWays, mostAt } from './swapLimits';
 import type { Squad, Way } from './swapLimits';
 import { SOURCES, vote } from './vote';
@@ -46,13 +47,26 @@ const shape = (rule: Rule): string => JSON.stringify([rule.replaces, rule.gives]
 
 const needsOf = (rule: Rule): string => JSON.stringify(rule.needs ?? []);
 
-const sameModel = (a: Rule, b: Rule): boolean =>
-  a.model === null || b.model === null || a.model === b.model;
+/** The model types a name key stands for: those of that name, else those that share it. */
+function typesOf(key: string, models: ModelType[]): ModelType[] {
+  const named = models.filter((m) => looseKey(m.name) === key || m.keys.includes(key));
+  return named.length ? named : models.filter((m) => m.common === key);
+}
+
+const joiner =
+  (models: ModelType[]): Join =>
+  (a, b) => {
+    if (a === null || a === b) return b;
+    if (b === null) return a;
+    const [mine, theirs] = [typesOf(a, models), typesOf(b, models)];
+    if (!mine.some((m) => theirs.includes(m))) return undefined;
+    return mine.length <= theirs.length ? a : b;
+  };
 
 /** Whether `have` allows what the printed `want` allows: it may hold more items back. */
-const covers = (have: Rule, want: Rule): boolean =>
+const covers = (have: Rule, want: Rule, join: Join): boolean =>
   shape(have) === shape(want) &&
-  sameModel(have, want) &&
+  join(have.model, want.model) !== undefined &&
   (want.needs ?? []).every((n) => have.needs?.includes(n) || have.keeps?.includes(n));
 
 /** A rule in words; `shown` turns a name key back into the name. */
@@ -105,6 +119,7 @@ interface Names {
   rename: (source: Source) => (key: string) => string;
   known: ReadonlySet<string>;
   used: Map<WargearName, Set<Source>>;
+  join: Join;
 }
 
 export const SOURCE_NAMES: Record<Source, string> = {
@@ -121,6 +136,11 @@ function namesOf({ wargear, models, names = [] }: Comparison): Names {
     names.filter((n) => own.has(looseKey(n.name))).map((n) => [looseKey(n.printed), n])
   );
   const shown = new Map<string, string>();
+  // A name several model types share, unless one of them or an item has it.
+  for (const { common, name } of models) {
+    if (common !== undefined)
+      shown.set(common, withoutRemark(name).replace(/ with .*$/i, ''));
+  }
   for (const named of [...wargear.items, ...models]) shown.set(looseKey(named.name), named.name);
   const used = new Map<WargearName, Set<Source>>();
   return {
@@ -135,6 +155,7 @@ function namesOf({ wargear, models, names = [] }: Comparison): Names {
     },
     known: new Set(Array.from(own).concat(Array.from(pairs.keys()))),
     used,
+    join: joiner(models),
   };
 }
 
@@ -157,12 +178,18 @@ const onceEach = (rules: PrintedRule[]): PrintedRule[] =>
   );
 
 /** Reads each source's sentences; one that could not be read is noted for a check by hand. */
-function readTexts(texts: PrintedText[], names: Names, findings: Findings): Read[] {
+function readTexts(
+  texts: PrintedText[],
+  models: ModelType[],
+  names: Names,
+  findings: Findings
+): Read[] {
   const noted = new Set<string>();
   return texts.map(({ source, sentences }, at) => {
     const read: Read = { source, rules: [], speaks: true, unread: 0 };
     sentences.forEach((sentence, index) => {
-      const rules = readSentence(sentence, names.known, names.rename(source));
+      const unit = { known: names.known, models, rename: names.rename(source) };
+      const rules = readSentence(sentence, unit);
       if (rules) read.rules.push(...rules.map((rule) => ({ rule, sentence, index })));
       else {
         read.unread += 1;
@@ -185,7 +212,7 @@ function readTexts(texts: PrintedText[], names: Names, findings: Findings): Read
   });
 }
 
-function candidatesOf(reads: Read[], structured: Rule[]): Candidate[] {
+function candidatesOf(reads: Read[], structured: Rule[], join: Join): Candidate[] {
   const out: Candidate[] = [];
   for (const { source, rules } of reads) {
     for (const printed of rules) {
@@ -195,7 +222,7 @@ function candidatesOf(reads: Read[], structured: Rule[]): Candidate[] {
           !c.from[source] &&
           shape(c.rule) === shape(rule) &&
           needsOf(c.rule) === needsOf(rule) &&
-          sameModel(c.rule, rule)
+          join(c.rule.model, rule.model) !== undefined
       );
       if (match) match.from[source] = printed;
       else out.push({ rule, from: { [source]: printed } });
@@ -205,7 +232,7 @@ function candidatesOf(reads: Read[], structured: Rule[]): Candidate[] {
   for (const rule of structured) {
     const listed = out.some((c, i) =>
       i < printedCount
-        ? covers(rule, c.rule)
+        ? covers(rule, c.rule, join)
         : shape(c.rule) === shape(rule) &&
           needsOf(c.rule) === needsOf(rule) &&
           c.rule.model === rule.model
@@ -222,29 +249,33 @@ interface Said {
   printed: string;
 }
 
-/** The model type a name key stands for; null for no name, or one no type has. */
-const typeOf = (model: string | null, models: ModelType[]): string | null =>
-  models.find((m) => model !== null && m.keys.includes(model))?.id ?? null;
+/** The model types a name key stands for; null for no name, or one no type has. */
+const idsOf = (model: string | null, models: ModelType[]): string[] | null => {
+  const ids = model === null ? [] : typesOf(model, models).map((m) => m.id);
+  return ids.length ? ids : null;
+};
 
 function printedSays(
   candidate: Candidate,
   read: Read,
   holdings: Holding[],
-  models: ModelType[]
+  models: ModelType[],
+  join: Join
 ): Said | null {
   const way = (model: string | null, parts: PrintedRule[]): Way => ({
-    modelId: typeOf(model, models),
+    modelId: idsOf(model, models),
     limits: parts.flatMap((p) => capLimits(p.rule.cap)),
   });
   const direct = candidate.from[read.source];
   if (direct)
     return { ways: [way(direct.rule.model, [direct])], printed: `printed: "${direct.sentence}"` };
-  const made = combinations(candidate.rule, read.rules, holdings);
+  const made = combinations(candidate.rule, read.rules, holdings, join);
   if (!made.length) return null;
   return {
     ways: made.map((parts) =>
       way(
-        candidate.rule.model ?? parts.find((p) => p.rule.model !== null)?.rule.model ?? null,
+        // The narrowest of the names the swap and its parts give; `combinations` has them fit.
+        parts.reduce((model, p) => join(model, p.rule.model) ?? model, candidate.rule.model),
         parts
       )
     ),
@@ -271,14 +302,15 @@ function compareSwap(candidate: Candidate, context: Context): void {
   const { wargear, models, squads } = input;
   const { keyOf, shown } = names;
   const path = 'wargear.structured';
-  const mine = structured.find((s) => covers(s.rule, candidate.rule));
+  const mine = structured.find((s) => covers(s.rule, candidate.rule, names.join));
   const kdcSays = (swap: StructuredSwap): Said => ({
     ways: [{ modelId: swap.option.modelId, limits: kdcLimits(wargear, swap, keyOf, squads) }],
     printed: '',
   });
   const said = new Map<Source, Said | null>([['kdc', mine ? kdcSays(mine) : null]]);
   for (const read of reads) {
-    if (read.speaks) said.set(read.source, printedSays(candidate, read, holdings, models));
+    if (read.speaks)
+      said.set(read.source, printedSays(candidate, read, holdings, models, names.join));
   }
   const speaking = SOURCES.filter((s) => said.has(s));
   const present = speaking.filter((s) => said.get(s));
@@ -337,14 +369,14 @@ export function compareWargear(input: Comparison, findings: Findings): void {
   const names = namesOf(input);
   const { keyOf, modelKey, shown } = names;
   const structured = structuredSwaps(wargear, keyOf, modelKey);
-  const reads = readTexts(texts, names, findings);
+  const reads = readTexts(texts, models, names, findings);
   const holdings = wargear.defaults.map((d) => ({
     model: modelKey(d.modelId),
     items: d.items.flatMap((i) => Array.from({ length: i.count }, () => keyOf(i.itemId))),
   }));
   const context = { input, structured, reads, holdings, names, findings };
   const rules = structured.map((s) => s.rule);
-  for (const candidate of candidatesOf(reads, rules)) compareSwap(candidate, context);
+  for (const candidate of candidatesOf(reads, rules, names.join)) compareSwap(candidate, context);
 
   for (const rule of wargear.uniform) {
     const items = rule.choices.map((c) => c.items.map((i) => shown(keyOf(i.itemId))).join(' + '));
@@ -368,23 +400,39 @@ export function compareWargear(input: Comparison, findings: Findings): void {
   }
 }
 
+type Items = LoadoutLine['items'];
+
+/**
+ * A source's line for a model: the one naming it, else the one for every model. A string says why
+ * the model is not compared.
+ */
+function lineFor(model: ModelType, lines: LoadoutLine[]): LoadoutLine | undefined | string {
+  if (model.common !== undefined) return 'several model types share its name';
+  const naming = lines.filter((l) => l.model !== null && model.keys.includes(looseKey(l.model)));
+  const found = naming.length ? naming : lines.filter((l) => l.model === null);
+  return found.length > 1 ? 'two or more lines name it' : found[0];
+}
+
 function compareDefaults(
   { wargear, texts, models }: Comparison,
   { keyOf, modelKey, shown, rename }: Names,
   findings: Findings
 ): void {
+  const notCompared = new Set<string>();
+  const note = (detail: string): void => {
+    if (notCompared.has(detail)) return;
+    notCompared.add(detail);
+    findings.note('printed-loadout-not-compared', 'wargear.printed.loadout', detail);
+  };
+  const isModel = (name: string): boolean =>
+    models.some((m) => m.keys.includes(looseKey(name)) || m.common === looseKey(name));
   const read = texts.flatMap(({ source, loadout }) => {
-    const lines = loadout.map(readLoadout).filter((l) => l !== null);
+    const lines = loadout.flatMap((line) => readLoadout(line, isModel) ?? []);
     if (lines.length) return [{ source, lines }];
-    findings.note(
-      'printed-loadout-not-compared',
-      'wargear.printed.loadout',
-      `no readable starting equipment sentence in ${SOURCE_NAMES[source]}`
-    );
+    note(`no readable starting equipment sentence in ${SOURCE_NAMES[source]}`);
     return [];
   });
   if (!read.length) return;
-  type Items = { name: string; count: number }[];
   const listed = (items: Items | undefined): string =>
     items
       ?.map((i) => `${i.count} ${i.name}`)
@@ -392,21 +440,20 @@ function compareDefaults(
       .join(', ') ?? NO_ROW;
   // Compared by loose name, shown by each source's own.
   const loose = (items: Items | undefined, name: (key: string) => string): string =>
-    JSON.stringify((items ?? []).map((i) => `${i.count} ${name(looseKey(i.name))}`).sort());
+    items ? JSON.stringify(items.map((i) => `${i.count} ${name(looseKey(i.name))}`).sort()) : NO_ROW;
   for (const model of models) {
     const mine = wargear.defaults
       .find((d) => d.modelId === model.id)
       ?.items.map((i) => ({ name: shown(keyOf(i.itemId)), count: i.count }));
     const values: Statements = { kdc: listed(mine) };
     const meanings: Statements = { kdc: loose(mine, (key) => key) };
+    const name = shown(modelKey(model.id));
     for (const { source, lines } of read) {
-      const named = (fits: (key: string) => boolean) =>
-        lines.find((l) => l.model !== null && fits(looseKey(l.model)));
-      // The model's own name before the one it shares with other rows.
-      const line =
-        named((key) => model.keys.includes(key)) ??
-        named((key) => key === model.common) ??
-        lines.find((l) => l.model === null);
+      const line = lineFor(model, lines);
+      if (typeof line === 'string') {
+        note(`${name}, as ${SOURCE_NAMES[source]} has it: not compared, as ${line}`);
+        continue;
+      }
       values[source] = listed(line?.items);
       meanings[source] = loose(line?.items, rename(source));
     }
@@ -414,7 +461,7 @@ function compareDefaults(
       findings.differ('wargear-default', 'wargear.structured.defaults', values, {
         odd: oddOnes(meanings),
         result: values.kdc,
-        detail: shown(modelKey(model.id)),
+        detail: name,
       });
     }
   }

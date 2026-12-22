@@ -50,24 +50,47 @@ export const isOption = (sentence: string): boolean =>
   sentence !== '' && !/^None\.?$/i.test(sentence);
 
 export interface LoadoutLine {
-  /** null for "every model" and "this model". */
+  /** null for every model. */
   model: string | null;
   items: { name: string; count: number }[];
 }
 
-/** "Every Keeper is equipped with: 1 A; 2 B." null when the line is not of that form. */
-export function readLoadout(line: string): LoadoutLine | null {
-  const match = /^(?:Every|The|This) (.+?) (?:is|are) equipped with: (.+?)\.?$/i.exec(
-    readable(line)
-  );
-  if (!match) return null;
-  const items = match[2]
+// What stands for every model where a line names who has the items.
+const EVERY = /^(?:models?|unit)$/i;
+
+/** A model name without the words a starting equipment line puts around it. */
+function whoName(who: string): string | null {
+  const led = who.trim().replace(/^(?:(?:every|each|the|this|a|an|one|\d+) )?(?:other )?/i, '');
+  return EVERY.test(led) ? null : led.replace(/ models?$/i, '');
+}
+
+/** The items after "equipped with:"; null when a part is a remark and not an item. */
+function loadoutItems(text: string): LoadoutLine['items'] | null {
+  const parts = text
     .split(';')
     .map((part) => part.trim())
-    .filter(Boolean)
-    .map((part) => {
-      const counted = /^(\d+) (.+)$/.exec(part);
-      return counted ? { name: counted[2], count: Number(counted[1]) } : { name: part, count: 1 };
-    });
-  return { model: match[1].toLowerCase() === 'model' ? null : match[1], items };
+    .filter(Boolean);
+  if (!parts.length || parts.some((part) => /:|\.\s*[^\s.*]/.test(part))) return null;
+  if (parts.length === 1 && /^nothing$/i.test(parts[0])) return [];
+  return parts.map((part) => {
+    const counted = /^(\d+) (.+)$/.exec(part);
+    return counted ? { name: counted[2], count: Number(counted[1]) } : { name: part, count: 1 };
+  });
+}
+
+/**
+ * "Every Keeper is equipped with: 1 A; 2 B.", one line for each model it names; null when the
+ * line is not of that form. `isModel` keeps whole a model's name that holds "and".
+ */
+export function readLoadout(
+  line: string,
+  isModel: (name: string) => boolean = () => false
+): LoadoutLine[] | null {
+  const match = /^(.+?) (?:is|are) equipped with: (.+?)\.?$/i.exec(readable(line));
+  const items = match && loadoutItems(match[2]);
+  if (!match || !items) return null;
+  const whole = whoName(match[1]);
+  const names =
+    whole === null || isModel(whole) ? [whole] : match[1].split(/ and /).map(whoName);
+  return names.map((model) => ({ model, items }));
 }

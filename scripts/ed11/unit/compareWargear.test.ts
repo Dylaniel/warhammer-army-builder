@@ -296,6 +296,70 @@ describe('compareWargear: limits on each side', () => {
   });
 });
 
+describe('compareWargear: a name several model types share', () => {
+  const row = (id: string, name: string): ModelType => ({
+    ...keeper,
+    id,
+    name,
+    keys: [name.toLowerCase().replace(/[()]/g, '')],
+    common: 'keeper',
+  });
+  const rows = [row('keeper', 'Keeper (lamp)'), row('keeper-2', 'Keeper (bell)')];
+  const squads = [{ size: 5, composition: { keeper: 2, 'keeper-2': 3 } }];
+  const listed = (models: ModelType[], sentence: string, modelId: string | null) => {
+    const findings = new Findings();
+    const data = { ...option([], ['flag']), modelId };
+    compareWargear(
+      { wargear: structured([data]), texts: [gdc([sentence], [])], models, squads },
+      findings
+    );
+    return findings.list.filter((f) => f.category === 'disagreement');
+  };
+  const any = 'Any number of Keepers can each be equipped with 1 Flag.';
+
+  it('fits the data\u2019s swap for any one of them', () => {
+    expect(listed(rows, any, 'keeper-2').map((f) => f.kind)).toEqual(['wargear-limit']);
+  });
+
+  it('allows as many as the types of that name have together', () => {
+    expect(listed(rows, any, null)).toEqual([]);
+    const twins = [row('keeper', 'Keeper'), row('keeper-2', 'Keeper')];
+    expect(listed(twins, any, null)).toEqual([]);
+  });
+
+  it('is shown by the shared name', () => {
+    const sentence = 'Any number of Keepers can each be equipped with 1 Net.';
+    expect(listed(rows, sentence, null).map((f) => f.values?.gdc)).toContain('Keeper: add Net');
+  });
+
+  it('holds swaps put together to the narrower of the names they give', () => {
+    const findings = new Findings();
+    const swaps = [
+      'Any number of Keepers can each have their Rake replaced with 1 Hoe.',
+      'Any number of Keeper (lamp) models can each have their Bell replaced with 1 Net.',
+    ];
+    const wargear = structured([option(['rake', 'bell'], ['hoe', 'net'])]);
+    compareWargear({ wargear, texts: [gdc(swaps, [])], models: rows, squads }, findings);
+    const limit = findings.list.find(
+      (f) => f.kind === 'wargear-limit' && f.detail?.startsWith('replace Bell + Rake')
+    );
+    expect(limit?.values).toEqual({ kdc: 'no limit', gdc: 'no limit' });
+  });
+
+  it('puts two printed swaps together for one of them', () => {
+    const findings = new Findings();
+    const swaps = [
+      "The Keeper's Rake can be replaced with 1 Hoe.",
+      "The Keeper (lamp)'s Bell can be replaced with 1 Net.",
+    ];
+    const models = [row('keeper', 'Keeper (lamp)'), row('keeper-2', 'Keeper (bell)')];
+    const wargear = structured([option(['rake', 'bell'], ['hoe', 'net'])]);
+    wargear.options[0].modelId = 'keeper';
+    compareWargear({ wargear, texts: [gdc(swaps, [])], models, squads: [] }, findings);
+    expect(findings.list.filter((f) => f.values?.kdc?.includes('Bell + Rake'))).toEqual([]);
+  });
+});
+
 describe('compareWargear: combinations that keep an item', () => {
   const options = [option(['rake'], ['hoe', 'net'])];
   const handBack = (kept: string) =>
@@ -338,19 +402,67 @@ describe('compareWargear: a swap one source prints twice', () => {
   });
 });
 
-describe('compareWargear: a starting equipment line with a shared name', () => {
-  it('speaks for a row by the name it shares, after the row\u2019s own', () => {
-    const lines = ['Every Keeper is equipped with: 1 Hoe.', 'Every model is equipped with: 1 Net.'];
-    const said = (common?: string) => {
-      const findings = new Findings();
-      const models = [{ ...keeper, keys: ['keeper lamp'], common }];
-      compareWargear(
-        { wargear: structured([]), texts: [gdc([], lines)], models, squads: [] },
-        findings
-      );
-      return findings.list.find((f) => f.kind === 'wargear-default')?.values?.gdc;
+describe('compareWargear: starting equipment that is not compared', () => {
+  const warden: ModelType = { ...keeper, id: 'warden', name: 'Warden', keys: ['warden'] };
+  const said = (loadout: string[], models: ModelType[] = [keeper], texts?: PrintedText[]) => {
+    const findings = new Findings();
+    compareWargear(
+      { wargear: structured([]), texts: texts ?? [gdc([], loadout)], models, squads: [] },
+      findings
+    );
+    const of = (kind: string) => findings.list.filter((f) => f.kind === kind);
+    return {
+      defaults: of('wargear-default').map((f) => [f.detail, f.values]),
+      notes: of('printed-loadout-not-compared').map((f) => f.detail),
     };
-    expect(said('keeper')).toBe('1 Hoe');
-    expect(said()).toBe('1 Net');
+  };
+  const hoe = 'Every Keeper is equipped with: 1 Hoe.';
+
+  it('leaves out a model that shares its name with other rows, and says so', () => {
+    const shared = { ...keeper, keys: ['keeper lamp'], common: 'keeper' };
+    expect(said([hoe], [shared])).toEqual({
+      defaults: [],
+      notes: [
+        'Keeper, as game-datacards has it: not compared, as several model types share its name',
+      ],
+    });
+  });
+
+  it('leaves out a model two lines name, but not one a single line and "every model" name', () => {
+    const twice = said([hoe, '1 Keeper is equipped with: 1 Net.']);
+    expect(twice.defaults).toEqual([]);
+    expect(twice.notes).toEqual([
+      'Keeper, as game-datacards has it: not compared, as two or more lines name it',
+    ]);
+    const own = said([hoe, 'Every model is equipped with: 1 Net.']);
+    expect(own.defaults[0][1]).toMatchObject({ gdc: '1 Hoe' });
+    expect(own.notes).toEqual([]);
+  });
+
+  it('leaves out a model two "every model" lines cover', () => {
+    const lines = ['This model is equipped with: 1 Hoe.', 'This unit is equipped with: 1 Net.'];
+    expect(said(lines).defaults).toEqual([]);
+    expect(said(lines).notes).toHaveLength(1);
+  });
+
+  it('still compares the other source', () => {
+    const lines = [hoe, '1 Keeper is equipped with: 1 Net.'];
+    const out = said([], [keeper], [gdc([], lines), waha([], [hoe])]);
+    expect(out.defaults).toEqual([['Keeper', { kdc: '1 Bell, 1 Rake, 2 Lamp', wahapedia: '1 Hoe' }]]);
+    expect(out.notes).toHaveLength(1);
+  });
+
+  it('gives each of two joined names the line, and "(no row)" to a model none names', () => {
+    const line = 'The Keeper and the Warden are equipped with: 1 Hoe.';
+    const moth = { ...keeper, id: 'moth', name: 'Moth', keys: ['moth'] };
+    expect(said([line], [keeper, warden, moth]).defaults.map(([name, v]) => [name, v])).toEqual([
+      ['Keeper', { kdc: '1 Bell, 1 Rake, 2 Lamp', gdc: '1 Hoe' }],
+      ['Warden', { kdc: '(no row)', gdc: '1 Hoe' }],
+    ]);
+  });
+
+  it('takes "nothing" for no items', () => {
+    const line = 'This model is equipped with: nothing.';
+    expect(said([line]).defaults[0][1]).toEqual({ kdc: '1 Bell, 1 Rake, 2 Lamp', gdc: '' });
   });
 });

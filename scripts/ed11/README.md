@@ -37,7 +37,7 @@ Pure; `unit/unitFixture.ts` is the tests' invented unit.
 | `unit/weapons.ts`, `unit/lists.ts`, `unit/abilities.ts` | Weapon profiles, keywords, abilities. |
 | `unit/squads.ts`, `unit/points.ts`, `unit/links.ts` | What the official card decides: squad sizes and the minimums they show, copy brackets, paid wargear, Leader and Support. |
 | `unit/modelRows.ts` | Which model type a 40kdc row, or a name in its wargear (`name#k`, a shared name), is. |
-| `unit/kdcWargear.ts`, `unit/printedRules.ts`, `unit/compareWargear.ts`, `unit/combine.ts` | Structured wargear, what the app cannot express of it, and its comparison with both text sources' printed sentences, including swaps made of several printed ones. |
+| `unit/kdcWargear.ts`, `unit/printedRules.ts`, `unit/compareWargear.ts`, `unit/combine.ts` | Structured wargear, what the app cannot express of it, and its comparison with both text sources' printed sentences (only the forms the format lists are read, in `printedRules.ts`) and starting equipment (`printedText.ts`), including swaps made of several printed ones. |
 | `unit/kdcLimits.ts`, `unit/swapLimits.ts` | How often a swap may be made: the limits 40kdc states, worked out per printed squad and per model type, and how limits combine and are worded. |
 | `unit/rulings.ts`, `unit/rulingValues.ts`, `unit/updatePage.ts` | The hand-kept `warhammerEditionData/11th/rulings.json`, what each field of it can hold, and quotes from the official update pages. |
 | `unit/gapReport.ts`, `unit/nulls.ts`, `unit/ids.ts` | The report; the check that fails the run when a `null` has no gap; unique ids. |

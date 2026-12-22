@@ -16,6 +16,9 @@ export interface Holding {
   items: string[];
 }
 
+/** Two model names as one, the narrower of them; undefined when they are not one model. */
+export type Join = (a: string | null, b: string | null) => string | null | undefined;
+
 /** `list` with each of `take` removed once; null when one of them is not there. */
 export function without(list: string[], take: string[]): string[] | null {
   const rest = [...list];
@@ -31,18 +34,19 @@ export function without(list: string[], take: string[]): string[] | null {
  * Every set of two or more printed swaps, at most one per sentence and all for one model type,
  * that gives up and takes exactly what `want` does. The model must start with everything it
  * gives up and everything a part needs or keeps. A needed item must be one `want` holds back,
- * and neither a needed nor a kept item may be one `want` gives up.
+ * and neither a needed nor a kept item may be one `want` gives up. `join` says which names fit.
  */
 export function combinations(
   want: Rule,
   parts: PrintedRule[],
-  holdings: Holding[]
+  holdings: Holding[],
+  join: Join = (a, b) => (a === null ? b : b === null || a === b ? a : undefined)
 ): PrintedRule[][] {
   const found: PrintedRule[][] = [];
   const held = (model: string | null, stays: string[]): boolean =>
     holdings.some(
       (h) =>
-        (model === null || h.model === model) &&
+        join(model, h.model) !== undefined &&
         without(h.items, [...want.replaces, ...Array.from(new Set(stays))]) !== null
     );
   const kept = [...(want.keeps ?? []), ...(want.needs ?? [])];
@@ -67,11 +71,12 @@ export function combinations(
     for (let i = from; i < usable.length; i += 1) {
       const part = usable[i];
       if (chosen.some((c) => c.index === part.index)) continue;
-      if (model !== null && part.rule.model !== null && part.rule.model !== model) continue;
+      const both = join(model, part.rule.model);
+      if (both === undefined) continue;
       const stillToGive = without(replaces, part.rule.replaces);
       const stillToTake = without(gives, part.rule.gives);
       if (!stillToGive || !stillToTake) continue;
-      walk(i + 1, stillToGive, stillToTake, model ?? part.rule.model, [...chosen, part]);
+      walk(i + 1, stillToGive, stillToTake, both, [...chosen, part]);
     }
   };
   walk(0, want.replaces, want.gives, want.model, []);

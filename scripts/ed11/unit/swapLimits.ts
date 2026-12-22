@@ -19,8 +19,8 @@ export interface SwapLimit {
 
 /** One way of making a swap: the model type it names, and limits that all apply. */
 export interface Way {
-  /** null: any model of the unit. */
-  modelId: string | null;
+  /** A model type, or those that share the name a sentence gives; null: any model of the unit. */
+  modelId: string | string[] | null;
   limits: SwapLimit[];
 }
 
@@ -52,9 +52,11 @@ export function squadsOf(sizes: SquadSize[]): Squad[] {
   });
 }
 
-/** The squad's models of one type; all its models for no type, or when it does not say. */
-export const modelsOf = ({ size, composition }: Squad, modelId: string | null): number =>
-  modelId === null || !composition ? size : (composition[modelId] ?? 0);
+/** The squad's models of the types; all its models for none named, or when it does not say. */
+export const modelsOf = ({ size, composition }: Squad, modelId: Way['modelId']): number =>
+  modelId === null || !composition
+    ? size
+    : [modelId].flat().reduce((sum, id) => sum + (composition[id] ?? 0), 0);
 
 /** The most uses one way allows: its tightest limit, never above the models that can use it. */
 export const mostOfWay = ({ modelId, limits }: Way, squad: Squad): number =>

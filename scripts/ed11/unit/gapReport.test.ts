@@ -173,6 +173,17 @@ describe('a weapon-swap item in the readable report', () => {
     );
   });
 
+  it('says "nothing" for a model that starts with no item', () => {
+    const text = swap({
+      kind: 'wargear-default',
+      path: 'wargear.structured.defaults',
+      values: { kdc: '1 Rake', gdc: '' },
+      result: '1 Rake',
+      detail: 'Keeper',
+    });
+    expect(text).toContain('40kdc: 1 Rake; game-datacards: nothing;');
+  });
+
   it('says in words that a source does not have a swap', () => {
     const text = swap({
       kind: 'wargear-option',
