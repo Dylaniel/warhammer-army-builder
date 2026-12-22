@@ -3,7 +3,7 @@
  * No side effects, so tests can import it.
  */
 
-import type { ModelGroup, UnitStats } from '../../src/types/army';
+import type { ModelGroup, UnitPointTier, UnitStats } from '../../src/types/army';
 import {
   META_SUBTREES,
   attr,
@@ -1988,4 +1988,67 @@ export const computeSquadBounds = (
   totalMin = Math.max(1, totalMin === Infinity ? 1 : totalMin);
   totalMax = Math.max(totalMin, totalMax);
   return { totalMin, totalMax };
+};
+
+export interface PointTierInput {
+  /** The unit's model groups, in data order. */
+  groups: ReadonlyArray<ModelGroup>;
+  boundInputs: ReadonlyArray<SquadBoundInput>;
+  tree: SquadTree;
+  basePoints: number;
+  costModifiers: CostModifier[];
+  /** Each model group's own `pts` cost, for a unit the source prices per model. */
+  groupCosts: Record<string, number>;
+  /** Totals to price besides the bounds and the cost thresholds (the `[1..1]` branches). */
+  extraTotals: ReadonlyArray<number>;
+}
+
+/** A unit's point tiers, and whether it was priced from its models' own costs. */
+export const buildPointTiers = (input: PointTierInput): { pointTiers: UnitPointTier[]; usePerModelCost: boolean } => {
+  const { groups, boundInputs, tree, basePoints, costModifiers, groupCosts, extraTotals } = input;
+  const { totalMin, totalMax } = computeSquadBounds(boundInputs, tree);
+
+  // Some datasheets (mostly 1-3 identical walkers/bikes) price per model in the
+  // source: unit cost 0, each model entry carries its own `pts`. That is the
+  // source's own pricing, not a per-model formula we invented, so it is evaluated
+  // per composition — and every such unit is listed in the diagnostics.
+  const hasPerModelCost = boundInputs.some((b) => (groupCosts[b.id] ?? 0) > 0);
+  const usePerModelCost = basePoints === 0 && hasPerModelCost;
+
+  // Candidate totals: the declared bounds plus each cost threshold and the model
+  // count immediately below it, plus any [1..1] branch totals. Nothing between
+  // thresholds is interpolated — except for per-model-costed units, where every
+  // legal size has its own cost.
+  const candidates: number[] = [totalMin, totalMax, ...extraTotals];
+  for (let i = 0; i < costModifiers.length; i += 1) {
+    candidates.push(costModifiers[i].threshold - 1, costModifiers[i].threshold);
+  }
+  if (usePerModelCost) {
+    for (let t = totalMin; t <= Math.min(totalMax, 60); t += 1) candidates.push(t);
+  }
+  const totals = Array.from(
+    new Set(candidates.filter((t) => t >= totalMin && t <= totalMax && isValidSquadTotal(t, tree)))
+  ).sort((a, b) => a - b);
+
+  const pointsForTotal = (total: number, composition: Record<string, number>): number => {
+    let points = costAtTotal(basePoints, costModifiers, total);
+    if (!usePerModelCost) return points;
+    const ids = Object.keys(composition);
+    for (let i = 0; i < ids.length; i += 1) {
+      points += composition[ids[i]] * (groupCosts[ids[i]] === undefined ? 0 : groupCosts[ids[i]]);
+    }
+    return points;
+  };
+
+  // Collapse to one tier per distinct cost, keeping the largest legal model count
+  // for that cost — that is the real 10th-edition tier breakpoint.
+  const byCost = new Map<number, Record<string, number>>();
+  for (let i = 0; i < totals.length; i += 1) {
+    const composition = compositionFor(groups, totals[i], tree);
+    byCost.set(pointsForTotal(totals[i], composition), composition);
+  }
+  const pointTiers: UnitPointTier[] = Array.from(byCost.entries())
+    .map(([points, composition]) => ({ composition, points }))
+    .sort((a, b) => a.points - b.points);
+  return { pointTiers, usePerModelCost };
 };
