@@ -11,10 +11,11 @@
 //   - every top-level declaration (one line each, overloads separately), incl. re-exports;
 //   - under it: class members, functions declared directly in a top-level function's body (a
 //     component's handlers), and a namespace's contents;
-//   - in test files (*.test.*, *.spec.*), describe/it/test calls, nested.
+//   - in test files (*.test.*, *.spec.*), describe/it/test calls, nested, also under the
+//     declaration that holds them. A name the file declares itself is not taken for one.
 // Imports and executable top-level statements are counted on a "not listed" line, and syntax
-// errors on their own line, so nothing is left out silently. Functions nested deeper are not
-// outlined, but `--symbol` finds them.
+// errors on their own line, so nothing is left out silently. Functions nested two or more
+// levels deep are not in the outline, but `--symbol` still finds them.
 //
 // Exit codes: 0 done; 1 no declaration has that name; 2 bad arguments or unreadable file.
 import fs from 'node:fs';
@@ -30,6 +31,7 @@ export const HELP = `Usage:
 Outline: one line per declaration, "<first>-<last line> [export] <kind> <name><signature>".
 Indented lines are class members, functions declared directly in a function, or nested
 describe/it blocks in test files. A "not listed" line counts imports and executable statements.
+Functions nested two or more levels deep are not in the outline, but --symbol still finds them.
 
 --symbol takes a function, class, member, nested function, type or test title; "Parent.child"
 narrows it. Every match is printed, with line numbers and the comment directly above it.
@@ -79,6 +81,22 @@ function functionIn(node) {
   }
   return null;
 }
+
+/** Strips parentheses and `as` / `satisfies`; returns the class expression or null. */
+function classIn(node) {
+  if (!node) return null;
+  if (ts.isClassExpression(node)) return node;
+  if (
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  ) {
+    return classIn(node.expression);
+  }
+  return null;
+}
+
+const memberEntries = (cls, sf) => cls.members.map((m) => memberEntry(m, sf)).filter(Boolean);
 
 function signatureOf(fn, sf) {
   const types = fn.typeParameters
@@ -141,6 +159,7 @@ function variableEntries(statement, sf, nest = true) {
   const single = list.declarations.length === 1;
   return list.declarations.map((declaration) => {
     const fn = functionIn(declaration.initializer);
+    const cls = classIn(declaration.initializer);
     const node = single ? statement : declaration;
     const type = fn && declaration.type ? `: ${print(declaration.type, sf)} = ` : '';
     const isIdentifier = ts.isIdentifier(declaration.name);
@@ -148,7 +167,10 @@ function variableEntries(statement, sf, nest = true) {
       exported: hasModifier(statement, ts.SyntaxKind.ExportKeyword),
       signature: fn ? `${type}${signatureOf(fn, sf)}` : '',
       aliases: isIdentifier ? [] : bindingNames(declaration.name),
-      children: fn && nest ? innerFunctions(fn, sf) : [],
+      children: !nest ? [] : cls ? memberEntries(cls, sf) : innerFunctions(fn, sf),
+      isClass: !!cls,
+      // The class's own name is only in scope inside it, so it is not an alias (exports).
+      innerName: cls?.name?.text,
     });
   });
 }
@@ -185,7 +207,7 @@ function declarationEntries(node, sf) {
     ];
   };
   if (ts.isClassDeclaration(node)) {
-    return named('class', { children: node.members.map((m) => memberEntry(m, sf)).filter(Boolean) });
+    return named('class', { children: memberEntries(node, sf) });
   }
   if (ts.isInterfaceDeclaration(node)) return named('interface');
   if (ts.isTypeAliasDeclaration(node)) return named('type');
@@ -201,11 +223,13 @@ function declarationEntries(node, sf) {
   if (ts.isExportAssignment(node)) {
     const fn = functionIn(node.expression);
     const local = ts.isIdentifier(node.expression) ? node.expression.text : null;
+    const cls = classIn(node.expression);
     return [
       entry(sf, node, node.isExportEquals ? 'export =' : 'export default', local ?? '', {
         aliases: ['default'],
         signature: fn ? signatureOf(fn, sf) : '',
-        children: fn ? innerFunctions(fn, sf) : [],
+        children: cls ? memberEntries(cls, sf) : innerFunctions(fn, sf),
+        innerName: cls?.name?.text,
       }),
     ];
   }
@@ -230,8 +254,62 @@ function declarationEntries(node, sf) {
   return null;
 }
 
+/** `require(...)`, `import(...)` and members of either: an import, not a declaration. */
+function isImported(node) {
+  if (!node) return false;
+  if (ts.isAwaitExpression(node) || ts.isPropertyAccessExpression(node)) {
+    return isImported(node.expression);
+  }
+  if (!ts.isCallExpression(node)) return false;
+  const callee = node.expression;
+  return (
+    callee.kind === ts.SyntaxKind.ImportKeyword ||
+    (ts.isIdentifier(callee) && callee.text === 'require')
+  );
+}
+
+/** For each test-call name the file declares itself, the scopes that declare it. */
+function localTestNames(sf) {
+  const found = new Map();
+  const declare = (name, scope) => {
+    for (const n of bindingNames(name)) {
+      if (!TEST_CALLS.has(n)) continue;
+      if (!found.has(n)) found.set(n, new Set());
+      found.get(n).add(ts.isCaseOrDefaultClause(scope) ? scope.parent : scope);
+    }
+  };
+  const visit = (node) => {
+    if (ts.isVariableDeclaration(node) && !isImported(node.initializer)) {
+      const list = node.parent;
+      if (ts.isCatchClause(list)) declare(node.name, list);
+      else {
+        let scope = ts.isVariableStatement(list.parent) ? list.parent.parent : list.parent;
+        if (!(list.flags & ts.NodeFlags.BlockScoped)) {
+          // `var` belongs to the whole function or file.
+          while (!ts.isSourceFile(scope) && !ts.isFunctionLike(scope)) scope = scope.parent;
+        }
+        declare(node.name, scope);
+      }
+    } else if (ts.isParameter(node)) {
+      declare(node.name, node.parent);
+    } else if ((ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) && node.name) {
+      declare(node.name, node.parent);
+    } else if ((ts.isFunctionExpression(node) || ts.isClassExpression(node)) && node.name) {
+      declare(node.name, node);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return found;
+}
+
+function isShadowed(node, scopes) {
+  for (let at = node; at; at = at.parent) if (scopes.has(at)) return true;
+  return false;
+}
+
 /** 'describe', 'it'... for `describe(`, `it.skip(`, `test.each(table)(`; otherwise null. */
-function testCallName(node) {
+function testCallName(node, locals) {
   if (!ts.isCallExpression(node)) return null;
   // `it.each(table)` is itself a call: only the outer call, which has the title, counts.
   const callee = node.expression;
@@ -250,13 +328,15 @@ function testCallName(node) {
   }
   if (!ts.isIdentifier(part) || !TEST_CALLS.has(part.text)) return null;
   if (!node.arguments.length) return null;
+  const scopes = locals.get(part.text);
+  if (scopes && isShadowed(node, scopes)) return null;
   return [part.text, ...parts].join('.');
 }
 
-function testEntries(root, sf) {
+function testEntries(root, sf, locals) {
   const found = [];
   const visit = (node) => {
-    const name = testCallName(node);
+    const name = testCallName(node, locals);
     if (!name) {
       ts.forEachChild(node, visit);
       return;
@@ -264,11 +344,23 @@ function testEntries(root, sf) {
     const [first, ...rest] = node.arguments;
     const title = ts.isStringLiteralLike(first) ? oneLine(first.text) : print(first, sf);
     found.push(
-      entry(sf, node, name, title, { isTest: true, children: rest.flatMap((a) => testEntries(a, sf)) })
+      entry(sf, node, name, title, { isTest: true, children: rest.flatMap((a) => testEntries(a, sf, locals)) })
     );
   };
   visit(root);
   return found;
+}
+
+/** Files a test under the innermost listed declaration that holds it. */
+function placeTest(children, test) {
+  const host = children.find(
+    (c) => !c.isTest && c.node.pos <= test.node.pos && test.node.end <= c.node.end
+  );
+  if (host) placeTest(host.children, test);
+  else {
+    children.push(test);
+    children.sort((a, b) => a.start - b.start);
+  }
 }
 
 /** Parses `source`; `fileName` decides the language and whether it is a test file. */
@@ -287,6 +379,7 @@ export function outline(source, fileName) {
   const others = [];
   const locallyExported = new Set();
   const isTest = TEST_FILE.test(fileName);
+  const locals = localTestNames(sf);
   for (const statement of sf.statements) {
     const range = [lineOf(sf, statement.getStart(sf)), lineOf(sf, statement.end)];
     if (ts.isImportDeclaration(statement) || ts.isImportEqualsDeclaration(statement)) {
@@ -295,9 +388,14 @@ export function outline(source, fileName) {
     }
     const declared = declarationEntries(statement, sf);
     if (declared) {
+      if (isTest) {
+        for (const e of declared) {
+          for (const t of testEntries(e.node, sf, locals)) placeTest(e.children, t);
+        }
+      }
       entries.push(...declared);
     } else {
-      const tests = isTest ? testEntries(statement, sf) : [];
+      const tests = isTest ? testEntries(statement, sf, locals) : [];
       entries.push(...tests);
       const isTestCall =
         ts.isExpressionStatement(statement) && tests[0]?.node === statement.expression;
@@ -385,7 +483,7 @@ export function symbols(result) {
     const node = ts.isVariableStatement(e.node) ? e.node.declarationList.declarations[0] : e.node;
     if (seen.has(node)) return;
     seen.add(node);
-    const names = [e.name, ...e.aliases].filter(Boolean);
+    const names = [e.name, e.innerName, ...e.aliases].filter(Boolean);
     found.push({ ...e, names, qualified: names.map((n) => [...parents, n].join('.')) });
   };
   const addTree = (list, parents) => {
@@ -408,18 +506,18 @@ export function symbols(result) {
       ts.isEnumDeclaration(node)
     ) {
       list = declarationEntries(node, sf);
-    } else if (ts.isMethodDeclaration(node) && ts.isObjectLiteralExpression(node.parent)) {
-      list = [entry(sf, node, 'method', print(node.name, sf))];
     } else if (ts.isPropertyAssignment(node) && functionIn(node.initializer)) {
       list = [entry(sf, node, 'property', print(node.name, sf))];
     }
     // Plain local variables are not symbols; top-level ones are already in the tree.
     for (const e of list ?? []) {
-      const isLocalValue = ts.isVariableStatement(node) && !e.signature;
+      const isLocalValue = ts.isVariableStatement(node) && !e.signature && !e.isClass;
       if (!isLocalValue) add(e, parents);
     }
+    // In `const a = 1, b = 2` each declarator names only its own contents, not its siblings'.
+    const shared = ts.isVariableStatement(node) && node.declarationList.declarations.length > 1;
     const name =
-      list?.[0]?.name ??
+      (shared ? null : list?.[0]?.name) ??
       (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) ? node.name.text : null);
     const last = parents[parents.length - 1];
     const next = name && name !== last ? [...parents, name] : parents;
@@ -430,7 +528,16 @@ export function symbols(result) {
 }
 
 export function findSymbols(result, name) {
-  return symbols(result).filter((s) => s.names.includes(name) || s.qualified.includes(name));
+  // A long test title is shown cut, so the cut form has to find it too.
+  const cut = (s) =>
+    s.isTest &&
+    s.qualified.some((q) => {
+      const title = shorten(s.name, MAX_TITLE);
+      return name === title || name === q.slice(0, q.length - s.name.length) + title;
+    });
+  return symbols(result).filter(
+    (s) => s.names.includes(name) || s.qualified.includes(name) || cut(s)
+  );
 }
 
 /** First line of the comments directly above `node` (no blank line between), else of the node. */
@@ -445,10 +552,16 @@ function startWithComments(sf, node) {
 }
 
 export function formatSymbol(filePath, result, symbol) {
-  const from = startWithComments(result.sf, symbol.node);
-  const body = result.lines.slice(from - 1, symbol.end).map((line, i) => `${from + i}\t${line}`);
+  let { node, end } = symbol;
+  // One declarator of several reads as nothing without its `const` line and comment.
+  if (ts.isVariableDeclaration(node) && ts.isVariableStatement(node.parent.parent)) {
+    node = node.parent.parent;
+    end = lineOf(result.sf, node.end);
+  }
+  const from = startWithComments(result.sf, node);
+  const body = result.lines.slice(from - 1, end).map((line, i) => `${from + i}\t${line}`);
   const title = symbol.qualified[0] ?? symbol.kind;
-  return [`${filePath}:${from}-${symbol.end} ${symbol.kind} ${title}`, ...body].join('\n');
+  return [`${filePath}:${from}-${end} ${symbol.kind} ${title}`, ...body].join('\n');
 }
 
 function distance(a, b) {

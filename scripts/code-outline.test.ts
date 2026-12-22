@@ -147,6 +147,101 @@ describe('outline', () => {
     expect(printed(source, 'inner', 'a.test.ts')[0]).toContain('3\t    it.each');
   });
 
+  it('does not take a name the file declares for a test call', () => {
+    const source = lines(
+      "import { describe, it } from 'vitest';",
+      'const test = (a: string) => a;',
+      "const xml = test('equalTo');",
+      "describe('real', () => {",
+      "  it.each([1])('each', () => {});",
+      "  describe.each([1])('table', () => {});",
+      "  it.skip('skipped', () => {});",
+      "  it.only('only', () => {});",
+      "  it.todo('todo');",
+      '});',
+      "test('top level');"
+    );
+    expect(map(source, 'a.test.ts').split('\n').slice(1, -1)).toEqual([
+      '  2 const test(a: string)',
+      '  3 const xml',
+      '  4-10 describe "real"',
+      '    5 it.each "each"',
+      '    6 describe.each "table"',
+      '    7 it.skip "skipped"',
+      '    8 it.only "only"',
+      '    9 it.todo "todo"',
+    ]);
+    expect(printed(source, 'equalTo', 'a.test.ts')).toEqual([]);
+  });
+
+  it('honours the scope of a shadowing name', () => {
+    const text = map(
+      lines(
+        "describe('a', () => {",
+        '  const it = (s: string) => s;',
+        "  it('helper');",
+        '});',
+        "describe('b', () => {",
+        "  it('real', () => {});",
+        "  [1].forEach((test) => test('parameter'));",
+        '  for (;;) { var suite = String; }',
+        "  suite('hoisted');",
+        '});',
+        "const { test } = require('vitest');",
+        "test('required', () => {});"
+      ),
+      'a.test.js'
+    );
+    expect(text).toContain('it "real"');
+    expect(text).toContain('test "required"');
+    expect(text).not.toMatch(/"(helper|parameter|hoisted)"/);
+  });
+
+  it('lists no false test in limits.test.ts, which declares its own `test`', () => {
+    const file = 'scripts/bsdata/limits.test.ts';
+    const result = outline(fs.readFileSync(file, 'utf8'), file);
+    expect(formatOutline(file, result)).not.toMatch(/^ +[\d-]+ test "/m);
+    expect(findSymbols(result, 'equalTo').filter((s) => s.kind === 'test')).toEqual([]);
+  });
+
+  it('lists tests under the declaration that holds them', () => {
+    const source = lines(
+      'function suite() {',
+      '  const inner = () => {',
+      "    it('deeper', () => {});",
+      '  };',
+      "  it('in helper', () => {});",
+      '}',
+      "const a = () => it('in a', () => {}),",
+      "  b = () => describe('in b', () => {});"
+    );
+    expect(map(source, 'a.test.ts').split('\n').slice(1)).toEqual([
+      '  1-6 function suite()',
+      '    2-4 const inner()',
+      '      3 it "deeper"',
+      '    5 it "in helper"',
+      '  7 const a()',
+      '    7 it "in a"',
+      '  8 const b()',
+      '    8 describe "in b"',
+    ]);
+    expect(printed(source, 'in helper', 'a.test.ts')).toHaveLength(1);
+    expect(printed(source, 'suite.in helper', 'a.test.ts')).toHaveLength(1);
+    expect(map(source)).not.toContain('in helper');
+  });
+
+  it('lists the members of a class expression and finds both its names', () => {
+    const source = lines('const C = class Named {', '  run() {}', '};');
+    expect(map(source).split('\n').slice(1)).toEqual(['  1-3 const C', '    2 method run()']);
+    expect(printed(source, 'Named')).toEqual(printed(source, 'C'));
+    expect(printed(source, 'Named')).toHaveLength(1);
+    expect(printed(source, 'C.run')).toHaveLength(1);
+    expect(map('export default (class Named { run() {} });')).toContain('method run()');
+    expect(printed('function f() { const D = class Other {}; }', 'Other')).toHaveLength(1);
+    // The inner name is not visible outside, so exporting that name exports something else.
+    expect(map(lines('const C = class Named {};', 'export { Named };'))).toContain('  1 const C');
+  });
+
   it('says what it left out, and reports syntax errors', () => {
     expect(map(lines('a();', 'b();', '', 'if (x) {}'))).toContain(
       'not listed: 3 other top-level statements (lines 1-2, 4)'
@@ -204,6 +299,38 @@ describe('--symbol', () => {
     const result = outline(source, 'a.ts');
     expect(symbols(result).filter((s) => s.name === 'inner')).toHaveLength(1);
     expect(findSymbols(result, 'nope')).toEqual([]);
+  });
+
+  it('does not make one declarator the parent of the next', () => {
+    const text = lines(
+      'const a = () => {}, b = () => {',
+      '  if (1) {',
+      '    const deep = () => 1;',
+      '  }',
+      '};'
+    );
+    expect(printed(text, 'b.deep')).toHaveLength(1);
+    expect(printed(text, 'a.b.deep')).toEqual([]);
+  });
+
+  it('finds a long test title by the cut form the outline shows', () => {
+    const title = `${'long title '.repeat(12)}end`;
+    const text = lines("describe('d', () => {", `  it('${title}', () => {});`, '});');
+    const shown = /it "(.*)"/.exec(map(text, 'a.test.ts'))?.[1] ?? '';
+    expect(shown.endsWith('...')).toBe(true);
+    expect(printed(text, shown, 'a.test.ts')).toHaveLength(1);
+    expect(printed(text, `d.${shown}`, 'a.test.ts')).toHaveLength(1);
+    expect(printed(text, title, 'a.test.ts')).toHaveLength(1);
+  });
+
+  it('prints the whole statement for one declarator of several', () => {
+    const text = lines('// about both', 'export const m1 = 1,', '  m2 = 2;');
+    expect(printed(text, 'm2')[0].split('\n')).toEqual([
+      'a.ts:1-3 const m2',
+      '1\t// about both',
+      '2\texport const m1 = 1,',
+      '3\t  m2 = 2;',
+    ]);
   });
 
   it('finds a destructured name', () => {
