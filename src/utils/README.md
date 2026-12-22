@@ -61,7 +61,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 | `armyIO.ts` | Export, and the sync half of import: untrusted text to stored armies plus warnings |
 | `armyImport.ts` | The async half: hydrate, check the ceiling, collect warnings. Never rejects |
 | `armyFileName.ts` | Safe download file names |
-| `hooks/useFactionUnits.ts` | The unit picker's list, over `loadRoster` |
+| `hooks/useFactionUnits.ts`, `hooks/factionUnitsDecision.ts` | The unit picker's list, over `loadRoster`; which roster it wants, the load, and whether the loaded units are current |
 | `hooks/useArmyViewState.ts`, `hooks/armyViewDecision.ts` | Which army is open or being edited, by id; when a view must close |
 | `fakeStorage.ts`, `testRealData.ts`, `testEditions.ts` | Tests only: an in-memory `Storage`; real-data loading that skips cleanly on public CI; made-up 11th edition data put into the registry for one test |
 
