@@ -34,14 +34,49 @@ export function requireString(record: JsonObject, key: string, file: string): st
   return value;
 }
 
-export function stringList(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item): item is string => typeof item === 'string')
-    : [];
+/** Told about whatever a reader leaves out, so that nothing is lost silently. */
+export type Discard = (message: string) => void;
+
+/** A list, or nothing when the field is absent. Anything else is reported. */
+export function listOf(value: unknown, what: string, discard: Discard): unknown[] {
+  if (Array.isArray(value)) return value;
+  if (value !== undefined) discard(`${what} is not a list and was left out`);
+  return [];
 }
 
-export function recordList(value: unknown): JsonObject[] {
-  return Array.isArray(value) ? value.filter(isObject) : [];
+function only<T>(
+  value: unknown,
+  keep: (item: unknown) => item is T,
+  kind: string,
+  what: string,
+  discard: Discard
+): T[] {
+  const items = listOf(value, what, discard);
+  const kept = items.filter(keep);
+  const left = items.length - kept.length;
+  if (left) discard(`${what}: ${left} value(s) that are not ${kind} were left out`);
+  return kept;
+}
+
+export function stringList(value: unknown, what: string, discard: Discard): string[] {
+  const isString = (item: unknown): item is string => typeof item === 'string';
+  return only(value, isString, 'text', what, discard);
+}
+
+export function recordList(value: unknown, what: string, discard: Discard): JsonObject[] {
+  return only(value, isObject, 'objects', what, discard);
+}
+
+/** Reports the fields of a record that its reader does not pick up. */
+export function checkKeys(
+  record: JsonObject,
+  known: readonly string[],
+  what: string,
+  discard: Discard
+): void {
+  for (const key of Object.keys(record)) {
+    if (!known.includes(key)) discard(`${what} has a field that is not read: ${key}`);
+  }
 }
 
 /** A number or a numeric string as a number; NaN for anything else, so it can be reported. */

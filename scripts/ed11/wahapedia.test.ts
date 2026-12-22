@@ -138,6 +138,41 @@ describe('readWahapedia', () => {
     ]);
   });
 
+  it('reports an unknown ability, an ambiguous one and a second row under one id', () => {
+    const { problems } = readWahapedia({
+      ...tables,
+      Datasheets: [sheet('1')],
+      Datasheets_abilities: [
+        { datasheet_id: '1', ability_id: 'gone' },
+        { datasheet_id: '1', ability_id: 'a2' },
+      ],
+      Abilities: [
+        { id: 'a2', faction_id: 'Y', name: 'One' },
+        { id: 'a2', faction_id: 'Z', name: 'Two' },
+      ],
+      Source: [...tables.Source, { id: 's1', name: 'Other' }],
+    });
+    expect(problems.map((p) => p.message)).toEqual([
+      'two different rows have the id s1; the first is kept',
+      '1 Unit 1: ability gone is defined nowhere',
+      '1 Unit 1: ability a2 is defined differently by several factions',
+    ]);
+  });
+
+  it('reports a column it would drop and a flag it cannot read', () => {
+    const { problems } = readWahapedia({
+      ...tables,
+      Datasheets_keywords: [{ datasheet_id: '1', keyword: 'Glow', is_faction_keyword: 'yes' }],
+      Datasheets_leader: [{ leader_id: '1', attached_id: '3', note: 'x' }],
+    });
+    expect(problems.map((p) => p.message)).toEqual(
+      expect.arrayContaining([
+        'the column "note" is not read',
+        '1: unknown faction keyword flag "yes"',
+      ])
+    );
+  });
+
   it('reports a datasheet with no known source', () => {
     expect(data.problems.map((p) => p.message)).toEqual(['3 Unit 3: unknown source id ""']);
   });

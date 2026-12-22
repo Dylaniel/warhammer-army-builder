@@ -6,13 +6,14 @@
 import {
   asObject,
   asRecords,
+  checkKeys,
   isObject,
   recordList,
   requireString,
   stringList,
   toNumber,
 } from './json';
-import type { JsonObject } from './json';
+import type { Discard, JsonObject } from './json';
 import type { Problem } from './types';
 
 export interface GdcPoints {
@@ -54,8 +55,12 @@ export function english(value: unknown): unknown {
   return out;
 }
 
-const optionalText = (value: unknown): string | null =>
-  typeof value === 'string' && value ? value : null;
+/** Text, or null for an empty or absent field. Anything else is reported. */
+function optionalText(value: unknown, what: string, discard: Discard): string | null {
+  if (typeof value === 'string') return value || null;
+  if (value !== undefined && value !== null) discard(`${what} is not text and was left out`);
+  return null;
+}
 
 export interface GdcData {
   units: GdcUnit[];
@@ -70,33 +75,42 @@ export function readGdc(files: GdcFile[]): GdcData {
     const where = `game-datacards/11th/gdc/${file}.json`;
     const top = asObject(data, where);
     if (top.datasheets === undefined) continue;
+    const seen = new Set<string>();
     for (const sheet of asRecords(top.datasheets, where)) {
       const card = asObject(english(sheet), where);
       const additional = isObject(card.additionalCost) ? card.additionalCost : null;
       const id = requireString(card, 'id', where);
       const name = requireString(card, 'name', where);
+      const discard: Discard = (message) => {
+        problems.push({ source: 'gdc', where, message: `${id} ${name}: ${message}` });
+      };
+      if (seen.has(id)) discard('the id appears twice in this file');
+      seen.add(id);
       const number = (value: unknown, what: string): number => {
         const result = toNumber(value);
-        if (!Number.isFinite(result)) {
-          const message = `${id} ${name}: ${what} is missing or not a number`;
-          problems.push({ source: 'gdc', where, message });
-        }
+        if (!Number.isFinite(result)) discard(`${what} is missing or not a number`);
         return result;
       };
+      if (card.additionalCost !== undefined && !additional)
+        discard('additionalCost is not an object and was left out');
+      if (additional) checkKeys(additional, ['cost', 'afterSelections'], 'additionalCost', discard);
       units.push({
         file,
         id,
         name,
         factionId: requireString(card, 'faction_id', where),
-        factions: stringList(card.factions),
-        points: recordList(card.points).map((row, index) => {
-          number(row.models, `points row ${index + 1} model count`);
+        factions: stringList(card.factions, 'factions', discard),
+        points: recordList(card.points, 'points', discard).map((row, index) => {
+          const what = `points row ${index + 1}`;
+          const keys = ['cost', 'models', 'keyword', 'faction', 'detachment'];
+          checkKeys(row, keys, what, discard);
+          number(row.models, `${what} model count`);
           return {
-            cost: number(row.cost, `points row ${index + 1} cost`),
+            cost: number(row.cost, `${what} cost`),
             models: String(row.models),
-            keyword: optionalText(row.keyword),
-            faction: optionalText(row.faction),
-            detachment: optionalText(row.detachment),
+            keyword: optionalText(row.keyword, `${what} keyword`, discard),
+            faction: optionalText(row.faction, `${what} faction`, discard),
+            detachment: optionalText(row.detachment, `${what} detachment`, discard),
           };
         }),
         additionalCost: additional

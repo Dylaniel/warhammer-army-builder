@@ -9,7 +9,7 @@ Modules have no side effects on import. Readers take strings and objects, so tes
 | File | What it does |
 |---|---|
 | `run.ts` | The whole run: finds the data repo as `link-data.mjs` does, then load, read, match, write. `buildReport` is the pure part. |
-| `load.ts`, `output.ts` | File reading (errors name the file) and writing (only inside `warhammerEditionData/11th/`, never `warhammerEditionData/11th/sources/`). |
+| `load.ts`, `output.ts` | File reading (errors name the file) and writing (only inside `warhammerEditionData/11th/`, never `warhammerEditionData/11th/sources/`). Both reports are written to temporary files and renamed, so a failed run leaves the old pair. |
 | `flight.ts` | The page data of an official page: rows, the nested stream, row references, and a tree of elements. |
 | `gwPage.ts` | One official page: unit cards (prices by copy range, paid wargear, Leader and Support lists, notices) and detachment names. |
 | `official.ts` | One entry per official id across pages, keeping every listing; checks a chapter page's shared section against the Space Marines page. |
@@ -31,7 +31,10 @@ Of each detachment card only the id and name are kept. Detachment points, enhanc
 - **One official id can be listed twice on a page,** in the faction's own section and an allied one, at different prices. `OfficialUnit.listings` holds both, own section first.
 - **A game-datacards id is not unique:** a chapter's version of a unit can carry the same id as the Space Marines one, so records are `<file>:<id>`.
 - **A 40kdc unit id is unique only within its folder,** and one record can carry two official ids.
-- **Unrecognised content is reported, never dropped:** an unknown card block, price or cost heading goes to the report's "Unexpected" list, and each page's card and price counts are checked against what was read.
+- **Unrecognised content is reported, never dropped:** an unknown card block, price or cost heading goes to the report's "Unexpected" list, and each page's card and price counts are checked against what was read. The other readers report there too: a value of the wrong type, a field a reader picks around, a row that joins to nothing, and a second record under one id. Narrow with `json.ts`'s helpers, which require a callback for what they leave out.
+- **A Wahapedia table with a missing column, or no rows, fails the run.** `WAHAPEDIA_COLUMNS` lists the tables read; a new table goes there.
+- **A 40kdc `ability_ids` entry is an id or an object** that adds a rating or the granting wargear (`KdcUnitAbility`).
+- **Wahapedia's cost rows are flat.** An outer heading (`WahaCost.section`) runs until the next one, so a wargear price listed after the last section is recorded under it, although the source does not say it applies only there.
 
 ## Change X, check Y
 

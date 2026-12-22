@@ -65,6 +65,29 @@ describe('readGdc', () => {
     });
   });
 
+  it('reports the values and fields it leaves out, and an id used twice', () => {
+    const row = { cost: 1, models: 1, keyword: { fr: 'x' }, per: 2 };
+    const sheet = {
+      id: 'g3',
+      name: 'Odd Wardens',
+      faction_id: 'f1',
+      factions: ['Testers', 3],
+      points: [row, 'free'],
+      additionalCost: 4,
+    };
+    const extra = { ...sheet, factions: [], points: {}, additionalCost: undefined };
+    const { problems } = readGdc([{ file: 'testers', data: { datasheets: [sheet, extra] } }]);
+    expect(problems.map((p) => p.message.replace('g3 Odd Wardens: ', ''))).toEqual([
+      'additionalCost is not an object and was left out',
+      'factions: 1 value(s) that are not text were left out',
+      'points: 1 value(s) that are not objects were left out',
+      'points row 1 has a field that is not read: per',
+      'points row 1 keyword is not text and was left out',
+      'the id appears twice in this file',
+      'points is not a list and was left out',
+    ]);
+  });
+
   it('names the file when its shape is wrong', () => {
     expect(() => readGdc([{ file: 'bad', data: { datasheets: {} } }])).toThrow(
       'game-datacards/11th/gdc/bad.json: expected an array'

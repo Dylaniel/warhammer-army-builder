@@ -172,12 +172,45 @@ function groupBy(rows: CsvRow[], key: string): Map<string, CsvRow[]> {
 
 export function readWahapedia(tables: WahaTables): WahaData {
   const data: WahaData = { units: [], virtual: [], problems: [] };
-  const sources = new Map(tables.Source.map((row) => [row.id, row]));
-  const factions = new Set(tables.Factions.map((row) => row.id));
+  const problem = (table: WahaTable, message: string): void => {
+    data.problems.push({ source: 'wahapedia', where: `wahapedia/${table}.csv`, message });
+  };
+  // Rows by key. A second, different row under a key is reported: the first is kept.
+  const unique = (table: WahaTable, key: (row: CsvRow) => string): Map<string, CsvRow> => {
+    const map = new Map<string, CsvRow>();
+    for (const row of tables[table]) {
+      const id = key(row);
+      const first = map.get(id);
+      if (!first) map.set(id, row);
+      else if (JSON.stringify(first) !== JSON.stringify(row))
+        problem(table, `two different rows have the id ${id}; the first is kept`);
+    }
+    return map;
+  };
+  const sources = unique('Source', (row) => row.id);
+  const factions = unique('Factions', (row) => row.id);
   // A shared ability id can be defined once per faction.
-  const abilities = new Map(tables.Abilities.map((row) => [`${row.faction_id}/${row.id}`, row]));
-  const anyAbility = new Map(tables.Abilities.map((row) => [row.id, row]));
-  const by = (table: keyof WahaTables, key = 'datasheet_id'): Map<string, CsvRow[]> =>
+  const abilities = unique('Abilities', (row) => `${row.faction_id}/${row.id}`);
+  // For an ability the unit's faction does not define: every definition, without the faction.
+  const anyAbility = new Map<string, Map<string, CsvRow>>();
+  for (const row of tables.Abilities) {
+    const versions = anyAbility.get(row.id) ?? new Map<string, CsvRow>();
+    versions.set(JSON.stringify([row.name, row.legend, row.description]), row);
+    anyAbility.set(row.id, versions);
+  }
+  // Only the columns picked below are kept of these two tables.
+  for (const table of ['Datasheets_keywords', 'Datasheets_leader'] as const) {
+    const known: readonly string[] = WAHAPEDIA_COLUMNS[table];
+    for (const column of Object.keys(tables[table][0] ?? {})) {
+      if (!known.includes(column)) problem(table, `the column "${column}" is not read`);
+    }
+  }
+  for (const row of tables.Datasheets_keywords) {
+    const flag = row.is_faction_keyword;
+    if (flag !== 'true' && flag !== 'false' && flag !== undefined)
+      problem('Datasheets_keywords', `${row.datasheet_id}: unknown faction keyword flag "${flag}"`);
+  }
+  const by = (table: WahaTable, key = 'datasheet_id'): Map<string, CsvRow[]> =>
     groupBy(tables[table], key);
   const models = by('Datasheets_models');
   const wargear = by('Datasheets_wargear');
@@ -191,7 +224,7 @@ export function readWahapedia(tables: WahaTables): WahaData {
 
   // A linked row whose datasheet does not exist joins to nothing below, so say so.
   const sheetIds = new Set(tables.Datasheets.map((row) => row.id));
-  const linked: [keyof WahaTables, string][] = [
+  const linked: [WahaTable, string][] = [
     ['Datasheets_abilities', 'datasheet_id'],
     ['Datasheets_keywords', 'datasheet_id'],
     ['Datasheets_leader', 'leader_id'],
@@ -205,22 +238,15 @@ export function readWahapedia(tables: WahaTables): WahaData {
     const orphans = tables[table].filter((row) => !sheetIds.has(row[key]));
     if (!orphans.length) continue;
     const ids = sorted(new Set(orphans.map((row) => row[key] || '(blank)')));
-    data.problems.push({
-      source: 'wahapedia',
-      where: `wahapedia/${table}.csv`,
-      message: `${orphans.length} row(s) dropped, no datasheet has their id: ${ids.join(', ')}`,
-    });
+    problem(
+      table,
+      `${orphans.length} row(s) dropped, no datasheet has their id: ${ids.join(', ')}`
+    );
   }
 
   for (const sheet of tables.Datasheets) {
     const { id, name } = sheet;
-    const report = (message: string): void => {
-      data.problems.push({
-        source: 'wahapedia',
-        where: 'wahapedia/Datasheets.csv',
-        message: `${id} ${name}: ${message}`,
-      });
-    };
+    const report = (message: string): void => problem('Datasheets', `${id} ${name}: ${message}`);
     if (sheet.virtual === 'true') {
       data.virtual.push(id);
       continue;
@@ -246,14 +272,18 @@ export function readWahapedia(tables: WahaTables): WahaData {
       sheet,
       models: models.get(id) ?? [],
       wargear: wargear.get(id) ?? [],
-      abilities: (abilityRows.get(id) ?? []).map((row) => ({
-        row,
-        ability: row.ability_id
-          ? (abilities.get(`${sheet.faction_id}/${row.ability_id}`) ??
-            anyAbility.get(row.ability_id) ??
-            null)
-          : null,
-      })),
+      abilities: (abilityRows.get(id) ?? []).map((row) => {
+        if (!row.ability_id) return { row, ability: null };
+        let ability = abilities.get(`${sheet.faction_id}/${row.ability_id}`);
+        if (!ability) {
+          const versions = Array.from(anyAbility.get(row.ability_id)?.values() ?? []);
+          if (!versions.length) report(`ability ${row.ability_id} is defined nowhere`);
+          if (versions.length > 1)
+            report(`ability ${row.ability_id} is defined differently by several factions`);
+          ability = versions[0];
+        }
+        return { row, ability: ability ?? null };
+      }),
       options: options.get(id) ?? [],
       composition: composition.get(id) ?? [],
       costRows,
