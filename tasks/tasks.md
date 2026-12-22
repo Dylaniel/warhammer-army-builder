@@ -52,7 +52,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Each batch ends with the orchestrator's proposal for the next batch**, plus an assessment of how much open work is left and whether the list is running out, for the owner to approve. *(2026-12-16)*
 - **Task numbers, from 8.00 on.** Always two decimal places. A batch takes the next whole number after the highest finished task (batch 5 is 8, since 7.11 was the highest). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a primary task large enough to need them (8.01–8.04): typically four or fewer, only as many as it takes to manage the work. A subtask is listed straight after its primary task and archived when it merges; the primary task is archived after its last subtask. Finished tasks keep their old ids (6.9b, 7.11b). *(2026-12-17)*
 - **This project gives up artifacts, workflows and `/loop` self-pacing** to keep their tools out of context; implementers have no browser. *(2026-12-21, task 14.00)*
-- **Ask the owner before starting any further Batch 8 work, planning included.** Approved so far: 11.53 (done), and 11.00 with 11.01, 11.02 and 11.03, including merging each once its review, any required QA and CI pass. 11.10 and later are not covered. *(2026-12-21)*
+- **Ask the owner before starting any further Batch 8 work, planning included.** Approved so far: 11.53 and 11.00 with 11.01–11.03, all done. 11.10 and later are not covered. *(2026-12-21)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -80,7 +80,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Waiting on the owner
 
-- **Go-ahead for Batch 8 beyond 11.00 (2026-12-21):** 11.53 is done and 11.00 (with 11.01–11.03) is approved. The owner wants to be asked before 11.10 or anything later starts, planning included; the design questions are settled (`batch-8-11th-edition.md`).
+- **Go-ahead for Batch 8 beyond 11.00 (2026-12-21):** 11.53 and 11.00 (with 11.01–11.03) are done. The owner wants to be asked before 11.10 or anything later starts, planning included; the design questions are settled (`batch-8-11th-edition.md`).
 - **Importing an 11th-edition file before 11.60 (default taken 2026-12-21).** It is refused with a message, because until 11.60 brings the data the army would be all 0-point placeholders behind a disabled toggle. Import under its own edition, with the tab switching, starts working when 11.60 makes 11th selectable.
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
@@ -88,7 +88,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53, Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10) and Batch 12 (15.00–15.10) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.00–11.03 and 11.53 of Batch 8, Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10) and Batch 12 (15.00–15.10) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -96,17 +96,9 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 8 — 11th edition (in progress: 11.00 only)
+## Batch 8 — 11th edition (no task in progress)
 
-Approved by the owner 2026-12-21: 11.00 and its subtasks, merging each once its review, any required QA and CI pass. The 11th-edition toggle stays disabled until 11.60.
-
-- [/] **11.00 Edition architecture, storage v6 migration & Edition Picker UI** *(from `10.40` & Parking Lot "Edition Picker"; High tier — review + QA on `11.02` & `11.03`)*
-  - Isolates today's implicit 10th-edition rules/data behind `src/editions/` so 10th and 11th armies coexist cleanly without breaking `OpenForgeApp` prop-drilling (`AGENTS.md` §3).
-  - Subtasks: `11.01`–`11.03`. Design: `tasks/designs/10.40-edition-architecture.md`.
-- [/] **11.03 Per-tab Edition Toggle UI (`OpenForgeTab`, `ArmyCard` bookmark, `EditArmyModal`, `Header`)** *(Medium/Standard tier, UI + form logic; review + browser QA at 390×844 light/dark)*
-  - Add `10th Ed` / `11th Ed` toggle on `OpenForgeTab` filtering the visible army list so `+ New Army` creates armies in the active tab's edition (no edition dropdown in `NewArmyModal`); keep right-edge grey sideways bookmark (`10th` / `11th`) on `ArmyCard` vertically between `PointsBadge` and Edit/View buttons; lock `edition` read-only in `EditArmyModal` and display on `ArmyHeaderCard`; keep global `MAX_ARMIES = 10` with per-edition count breakdown when hit; implement guaranteed cross-edition JSON import flow (import under file's own edition and auto-switch the Armies tab with a notice); contextual `Header` pill (the active tab's edition, hidden on Profile: owner decision 2026-12-21).
-  - From 11.02's review: `factionUnitsDecision.test.ts` needs a case with a chapter that only one edition has; the `seed` comment in `qa-browser-harness/helpers.js` still says version 5.
-  - Acceptance criteria: zero horizontal overflow on 390×844 light/dark; Armies tab hides the inactive edition and creates in the active edition; importing the other edition switches the tab with a notice; `armyForm.test.ts` covers edition-scoped creation/validation helpers.
+11.00 (edition support) and 11.53 are done. The 11th-edition toggle stays disabled until 11.60. Ask the owner before starting or planning anything else in this batch.
 
 ---
 

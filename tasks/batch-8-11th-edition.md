@@ -19,9 +19,9 @@
 
 ## Tasks
 
-> Drafted by `10.50` (2026-12-19) from `warhammerEditionData/docs/10.00-11th-data-sources.md` through `tasks/designs/10.40-edition-architecture.md`; updated `2026-12-20` and `2026-12-21` with owner decisions (per-tab `10th Ed`/`11th Ed` toggles, private data repo for both 10th and 11th data, `edition` JSON/header/refusal, `>2,000 pts` no soft warnings, all 30 MFM factions, and `11.70` Port-to-11th translator). **Approved so far: `11.53` (done) and `11.00` with `11.01`–`11.03` (2026-12-21); ask the owner before starting or planning anything else.** `Q3`/`Q7`/`Q8` are settled (above). Standard `ORCHESTRATOR.md` routing applies. Canonical edition type is `ArmyEdition = '10th' | '11th'`, edition wiring lives in `src/editions/`, and per-edition game data targets the planned private data repository (linked locally, keeping the public repo code-only).
+> Drafted by `10.50` (2026-12-19) from `warhammerEditionData/docs/10.00-11th-data-sources.md` through `tasks/designs/10.40-edition-architecture.md`; updated `2026-12-20` and `2026-12-21` with owner decisions (per-tab `10th Ed`/`11th Ed` toggles, private data repo for both 10th and 11th data, `edition` JSON/header/refusal, `>2,000 pts` no soft warnings, all 30 MFM factions, and `11.70` Port-to-11th translator). **Approved so far: `11.53` and `11.00` with `11.01`–`11.03` (2026-12-21), all done; ask the owner before starting or planning anything else.** `Q3`/`Q7`/`Q8` are settled (above). Standard `ORCHESTRATOR.md` routing applies. Canonical edition type is `ArmyEdition = '10th' | '11th'`, edition wiring lives in `src/editions/`, and per-edition game data targets the planned private data repository (linked locally, keeping the public repo code-only).
 
-- **11.00–11.03** (edition support): moved to `tasks.md` when it started, 2026-12-21.
+- **11.00–11.03** (edition support): done 2026-12-21, in `TASKS_ARCHIVE.md`.
 - [ ] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
   - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
   - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.
