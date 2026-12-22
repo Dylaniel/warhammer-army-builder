@@ -17,13 +17,15 @@
 
 ## Start here
 
-State on 2026-12-22, evening. Nothing is running: no agents, no dev server, no scheduled jobs. The owner asked for the tasks to be set up, not started: **begin when they say so.**
+State on 2026-12-22, evening: nothing is running (no agents, dev server or scheduled jobs), and both repos are clean and pushed.
+
+**Next: Batch 13.** The owner approved it and hands it to a fresh session. That session does Batch 13 only, then reports. Batch 8 is approved too and comes next, in a session of its own.
 
 **Order of work**
 
-1. **Batch 13** (10th edition fixes, small): 16.00, then 16.10, then 16.20. One after another: all three change the 10th parser.
-2. **Batch 8** (11th edition): 11.56 is half done; then 11.57, 11.58, 11.59, and from the batch file 11.52, 11.30, 11.40, 11.60, 11.70. Runs beside Batch 13 (different parser, separate worktrees).
-3. **Batch 14** (reports and the fix pass), once Batch 8 is done.
+1. **Batch 13**, 10th edition fixes: 16.00, 16.10, 16.20, one after another, because all three change the same parser and data files.
+2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
+3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -31,11 +33,11 @@ State on 2026-12-22, evening. Nothing is running: no agents, no dev server, no s
 |---|---|
 | `warhammer-army-builder` | This repo, on `main` |
 | `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on |
-| `openforge-wt2`, `openforge-wt3` | Free worktrees, detached |
+| `openforge-wt2`, `openforge-wt3` | Free worktrees, detached; their data links point at the data repo below, so relink before 10th parser work (Batch 13, Setup) |
 | `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions`, not `main`: the 11th parser writes there, and the app reads its 10th data from there |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
-**Research already done** (data repo, branch `task-11.56-all-factions`, `docs/`): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`.
+**Research already done** (data repo `docs/`, only on branch `task-11.56-all-factions`, so read it in the main data folder above): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`.
 
 ## Waiting on the owner
 
@@ -52,7 +54,12 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 13 — 10th edition fixes
 
-Approved 2026-12-22. All three change `scripts/bsdata/` and regenerate `10th/factions-v3/` in the data repo: use a data worktree from its `main`, and read `data-audit` and the data repo's `data-checks` skill first. Printed rules are in the 10th lookup.
+Approved 2026-12-22, merging each task once its gate and CI pass. All three change `scripts/bsdata/` and regenerate `10th/factions-v3/` in the data repo. Read the `data-audit` skill and the data repo's `data-checks` skill first. Printed rules: `10th-open-questions-lookup.md`.
+
+**Setup (don't skip):** `npm run link:data` on its own links a worktree to the main data folder, which is on the 11.56 branch, and the parser writes through that link. So:
+- add a data worktree on a task branch from the data repo's `main`, and link the app worktree to it with `npm run link:data -- --source <data worktree>`; check with `--status`;
+- first run the parser unchanged (`repro-check.mjs`): it must reproduce the committed data;
+- merge the data branch into the data repo's `main`, then the app branch into the app's `main`, then merge the data `main` into `task-11.56-all-factions`, because the app reads its data from that folder. Browser QA before the merge needs the main checkout linked to the data worktree, and linked back afterwards.
 
 - [ ] **16.00 Lost price steps (Harlequin Troupe)** *(High tier: parser; review + data QA)*
   - The Troupe is always 12 models for 85 points (`aeldari.json`, `drukhari.json`). Printed: 5 for 85, 6 for 100, 11 for 190, 12 for 205. BSData has the steps (`Aeldari - Aeldari Library.cat`, from line 12106: cost modifiers inside a `modifierGroup`), so the parser loses them.
@@ -62,7 +69,7 @@ Approved 2026-12-22. All three change `scripts/bsdata/` and regenerate `10th/fac
   - **Owner: yes, if it fits the rules.** Check every affected unit against its printed loadout; fill only those that match, and leave the rest as they are, listed.
   - Known exceptions: Chaos Lord on Steed of Slaanesh starts with a bolt pistol (BSData is wrong); Gladiator Valiant (Black Templars) must not reach three multi-meltas. Check 8.12's change C for Wolf Guard Pack Leader, who seems to start with both weapons. Update `DATA-NOTES.md`, which says BSData doesn't record this.
 - [ ] **16.20 A separate block for each named model** *(Standard tier: parser and unit screen; review + QA)*
-  - 13 model types put named models that share a statline in one block (Cadian Command Squad's four veterans, Missionaries), which hides who carries what and lists "Flamer" beside "Flamer and close combat weapon". Set in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`); design `tasks/designs/8.00-wargear-by-model-type.md` §10, Q3.
+  - 13 model types put named models that share a statline in one block (Cadian Command Squad's four veterans, Missionaries), which hides who carries what and lists "Flamer" beside "Flamer and close combat weapon". Split them with entries in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`), which is empty today; design `tasks/designs/8.00-wargear-by-model-type.md` §10, Q3 (the 13 are named in its B3 list).
   - **Owner: yes, if it fits the rules.** Go through all 13 against print: split where the datasheet gives each model its own loadout, keep one block where any of them may take any option. Only the Cadian squad has been checked so far.
   - Done when: each of the 13 has a recorded decision with its reason; saved wargear is unchanged after load; checked at 390 px.
 
@@ -87,12 +94,12 @@ Plan, owner's 11th-edition decisions and the later tasks: [`batch-8-11th-edition
     4. **Reviews:** the parser's change; and the checker from `b210251` on, never reviewed since its fixes. The checker's one REQUEST_CHANGES is used: anything but APPROVE is a BLOCK.
     5. **Data QA**, then merge both repos (checker branch into the data branch first), docs, archive.
   - **What a first comparison with the packs showed:** 81 cards with the same stats as ours, 0 contradictions; 181 units whose empty stats a card fills; 18 cards the quick script couldn't read. Of 210 units found in one source only, 196 now have an official card; with the Chaos Titans, only 10 Chaos Daemons are left. Units whose card is only in a Codex (Wyches, Gaunt's Ghosts, Oan Mkoll) are not in the packs.
+- [ ] **11.58 Legends units** *(Standard tier; review; straight after 11.56, to finish the unit files)*
+  - Flag them in the data and the report. Use the packs' Legends cards; mark a unit as not cross-checked only where no official card exists. Of 284, 31 were in no source: 10 Blood Angels, 3 Dark Angels and 18 Space Wolves units. The three chapter packs supplied on 2026-12-22 hold a card for every one of them, so 11.56's step 2 can fill them.
 - [ ] **11.57 Detachments, enhancements, stratagems, army rules, allies** *(High tier; review + data QA; after 11.56, whose files it changes)*
   - 256 detachments, 817 enhancements, 1,213 stratagems. Survey and proposed format: see Start here. Output: `11th/rules/<slug>.json` and `core.json`. Steps: (1) official cards, enhancements, chapters; (2) detachment rules and stratagems; (3) army rules, who may take an enhancement; (4) allies; (5) rulings, report, all 30, review.
   - Settled by the lookup (Q8 to Q11): the official text first, now including the packs' detachments and rules updates; then Wahapedia for nine named stratagems and wherever game-datacards has only part of the text; then game-datacards with its `secondary_effect` fields. 40kdc's "no enhancements" for Harlequins and Anathema Psykana and "no Warlord" for Ynnari are wrong. Stratagem types aren't printed in 11th: record none.
   - Open: 21 phase and 11 turn differences between sources, and four stratagems with no official wording found (Combat Embarkation is in the Adepta Sororitas pack).
-- [ ] **11.58 Legends units** *(Standard tier; review)*
-  - Flag them in the data and the report. Use the packs' Legends cards; mark a unit as not cross-checked only where no official card exists. Of 284, 31 were in no source: 10 Blood Angels, 3 Dark Angels and 18 Space Wolves units. The three chapter packs supplied on 2026-12-22 hold a card for every one of them, so 11.56's step 2 can fill them.
 - [ ] **11.59 Final audit** *(High tier)*
   - 68 `weapon-missing` items (29 units): at least two are one weapon under two names (Defiler, Acolyte Hybrids). Needs hand-confirmed weapon names, like `wargearNames`, before 11.60.
   - 170 `wargear-option` items: some differ only in what a source calls the model (Paladin Squad's banner), and about 17 are printed swaps chained together, so "(no row)" doesn't mean "not allowed". Check them against the packs.
