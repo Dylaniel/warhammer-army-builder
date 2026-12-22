@@ -300,3 +300,22 @@ describe('buildAbilities Damaged', () => {
     expect(build([ability('Glow Wounds Remaining')], [ability('Glow')]).out).toHaveLength(2);
   });
 });
+
+describe('buildAbilities with a nameless ability', () => {
+  const nameless: SheetAbility = { type: 'core', name: '', text: 'Invented.' };
+
+  it('stops the run, naming the unit and each source that has it', () => {
+    const run = (gdc: SheetAbility[], waha: SheetAbility[]) => () =>
+      buildAbilities(
+        [sheet('gdc', gdc), sheet('wahapedia', waha)],
+        kdcUnit(),
+        new Findings(),
+        'orks/keeper-watch'
+      );
+    expect(run([nameless], [])).toThrow(
+      'orks/keeper-watch: an ability in game-datacards has no name'
+    );
+    expect(run([], [nameless])).toThrow('orks/keeper-watch: an ability in Wahapedia has no name');
+    expect(run([nameless], [nameless])).toThrow('in game-datacards and Wahapedia has no name');
+  });
+});

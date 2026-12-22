@@ -219,7 +219,7 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
     sizes,
     findings
   );
-  const abilities = buildAbilities(sheets, kdc, findings);
+  const abilities = buildAbilities(sheets, kdc, findings, `${official.faction}/${input.id}`);
 
   const added = (kdc ? kdcModels(kdc, 'added_models') : []).map((m) => ({
     id: slugify(modelName(String(m.name))),

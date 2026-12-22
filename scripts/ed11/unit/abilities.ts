@@ -63,10 +63,12 @@ function take(rest: SheetAbility[], wanted: SheetAbility): SheetAbility | undefi
   return at < 0 ? undefined : rest.splice(at, 1)[0];
 }
 
+/** `where` names the faction and unit, for the error that stops the run. */
 export function buildAbilities(
   sheets: Sheet[],
   kdc: KdcUnit | null,
-  findings: Findings
+  findings: Findings,
+  where = 'a unit'
 ): Ability[] {
   const gdc = sheets.find((s) => s.source === 'gdc');
   const waha = sheets.find((s) => s.source === 'wahapedia');
@@ -80,6 +82,10 @@ export function buildAbilities(
   const nextId = idMaker();
   return pairs.map((pair): Ability => {
     const main = pair.gdc ?? pair.waha!;
+    if (!pair.gdc?.name && !pair.waha?.name) {
+      const sources = [pair.gdc && 'game-datacards', pair.waha && 'Wahapedia'].filter(Boolean);
+      throw new Error(`${where}: an ability in ${sources.join(' and ')} has no name`);
+    }
     const id = nextId(slugify(main.name));
     const path = `abilities[${id}]`;
     // game-datacards repeats a Support list as an ability; the official list is in `support`.
