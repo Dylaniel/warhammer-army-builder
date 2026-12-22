@@ -946,3 +946,72 @@ describe('compareWargear: one limit note for a sentence both sources print', () 
     ]);
   });
 });
+
+describe('compareWargear: a plural without a number', () => {
+  const LAMPS = "This model's Lamps can be replaced with 1 Hoe.";
+  const all = option(['lamp', 'lamp'], ['hoe']);
+  const kdc = (sentence: string, wargear = structured([all])) => {
+    const findings = new Findings();
+    const warden = { ...keeper, id: 'warden', name: 'Warden', keys: ['warden'] };
+    const models = wargear.defaults.length > 1 ? [keeper, warden] : [keeper];
+    const squads = [{ size: 4, composition: { keeper: 4 } }];
+    compareWargear({ wargear, texts: [gdc([sentence])], models, squads }, findings);
+    return findings.list.filter((f) => f.kind === 'wargear-option').map((f) => f.values);
+  };
+  const one = (values: Record<string, string> | undefined) => values?.gdc;
+
+  it('gives up every copy the model starts with', () => {
+    expect(kdc(LAMPS)).toEqual([]);
+  });
+
+  it('is one copy for a singular, with "each", or with a number', () => {
+    for (const sentence of [
+      "This model's Lamp can be replaced with 1 Hoe.",
+      "This model's Lamps can each be replaced with 1 Hoe.",
+      "This model's 1 Lamps can be replaced with 1 Hoe.",
+      'The Keeper\u2019s Lamps can be replaced with 1 Hoe.',
+    ])
+      expect(kdc(sentence).map(one), sentence).toContain('(no row)');
+  });
+
+  it('is one copy of an item whose own name ends in "s"', () => {
+    const data = structured([option(['lamps', 'lamps'], ['hoe'])]);
+    data.items.push({ id: 'lamps', name: 'Moth Lamps', kind: 'weapon', weapons: [] });
+    data.defaults[0].items.push({ itemId: 'lamps', count: 2 });
+    const sentence = "This model's Moth Lamps can be replaced with 1 Hoe.";
+    expect(kdc(sentence, data).map(one)).toContain('(no row)');
+  });
+
+  it('is one copy when two model types start with different numbers', () => {
+    const data = structured([all]);
+    const lamps = (count: number) => ({ modelId: 'warden', items: [{ itemId: 'lamp', count }] });
+    data.defaults.push(lamps(3));
+    expect(kdc(LAMPS, data).map(one)).toContain('(no row)');
+    data.defaults[1] = lamps(2);
+    expect(kdc(LAMPS, data)).toEqual([]);
+  });
+});
+
+describe('compareWargear: the detail about a sentence not read', () => {
+  const detail = (other: string, sentences = [RAKE]) =>
+    compare([option(['bell'], ['net'])], [gdc(sentences), waha([...sentences, other])])
+      .differences.filter((f) => f.values!.kdc === 'replace Bell with Net')
+      .map((f) => f.detail);
+  const may = 'a printed sentence could not be read and may cover this';
+
+  it('stands where an unread sentence names an item the swap takes', () => {
+    expect(detail('A net may hang.')).toEqual([may]);
+  });
+
+  it('stands too where none of that source\u2019s sentences could be read', () => {
+    const both_ = compare(
+      [option(['bell'], ['net'])],
+      [gdc([RAKE]), waha(['A net may hang.'])]
+    ).differences.filter((f) => f.values!.kdc === 'replace Bell with Net');
+    expect(both_.map((f) => f.detail)).toEqual([may]);
+  });
+
+  it('is left out where the unread sentence does not', () => {
+    expect(detail('A bell may ring.')).toEqual([undefined]);
+  });
+});

@@ -12,7 +12,7 @@ import { NO_ROW } from './findings';
 import { kdcLimits, perTypeLimit } from './kdcLimits';
 import type { SharedRows, StructuredWargear } from './kdcWargear';
 import type { ModelType } from './models';
-import { looseKey, wordingKey, withoutRemark } from './notation';
+import { looseKey, nameKey, wordingKey, withoutRemark } from './notation';
 import { netRule, readSentence } from './printedRules';
 import type { Cap, Rule } from './printedRules';
 import { asPrinted, readLoadout } from './printedText';
@@ -97,6 +97,8 @@ interface Names {
   calledBy: (key: string, spelled: string | undefined) => string[];
   used: Map<WargearName, Set<Source>>;
   join: Join;
+  /** `Unit.copies`, for reading the sentences. */
+  copies: ReadonlyMap<string, number>;
 }
 
 export const SOURCE_NAMES: Record<Source, string> = {
@@ -104,6 +106,23 @@ export const SOURCE_NAMES: Record<Source, string> = {
   gdc: 'game-datacards',
   wahapedia: 'Wahapedia',
 };
+
+/** `Unit.copies` of the data: by 40kdc's defaults. */
+function startingCopies({ items, defaults }: StructuredWargear): Map<string, number> {
+  const out = new Map<string, number>();
+  for (const { name } of items) {
+    if (nameKey(name).endsWith('s')) continue;
+    const key = looseKey(name);
+    const ids = new Set(items.filter((i) => looseKey(i.name) === key).map((i) => i.id));
+    const counts = new Set(
+      defaults
+        .map((d) => d.items.reduce((sum, i) => sum + (ids.has(i.itemId) ? i.count : 0), 0))
+        .filter((n) => n > 0)
+    );
+    if (counts.size === 1) out.set(key, Array.from(counts)[0]);
+  }
+  return out;
+}
 
 /** A name without the bracketed remarks it ends with. */
 const bare = (name: string): string => {
@@ -170,6 +189,7 @@ function namesOf({ wargear, models, names = [] }: Comparison): Names {
     },
     used,
     join: joiner(models),
+    copies: startingCopies(wargear),
   };
 }
 
@@ -222,7 +242,12 @@ function readTexts(
         renamed.push(key);
         return names.resolve(key);
       };
-      const rules = readSentence(sentence, { known: names.known, models, rename });
+      const rules = readSentence(sentence, {
+        known: names.known,
+        models,
+        rename,
+        copies: names.copies,
+      });
       const path = at ? 'wargear.printed' : `wargear.printed.options[${index}]`;
       if (!rules) {
         read.unread.push(sentence);
@@ -390,10 +415,16 @@ function compareSwap(candidate: Candidate, context: Context): void {
     return { ways: [{ modelId: null, limits }] };
   };
   const said = new Map<Source, Said | null>([['kdc', mine.length ? kdcSays(mine) : null]]);
+  // Whether a source says nothing of the swap because a sentence of it not read may cover it.
+  let covered = false;
   for (const read of reads) {
-    if (!read.speaks) continue;
+    if (!read.speaks) {
+      covered ||= mayCover(read, candidate.rule, names);
+      continue;
+    }
     const says = printedSays(candidate, read, holdings, models, names);
-    if (says !== 'silent') said.set(read.source, says);
+    if (says === 'silent') covered = true;
+    else said.set(read.source, says);
   }
   const speaking = SOURCES.filter((s) => said.has(s));
   const present = speaking.filter((s) => said.get(s));
@@ -421,7 +452,6 @@ function compareSwap(candidate: Candidate, context: Context): void {
   };
   const printed = quoted(present.flatMap((s) => said.get(s)!.quote ?? []));
   if (present.length && present.length < speaking.length) {
-    const unread = reads.some((r) => r.unread.length > 0);
     list(
       'wargear-option',
       speaking,
@@ -429,7 +459,7 @@ function compareSwap(candidate: Candidate, context: Context): void {
       () => 'yes',
       printed.length
         ? printed.join('; ')
-        : unread
+        : covered
           ? 'a printed sentence could not be read and may cover this'
           : undefined
     );

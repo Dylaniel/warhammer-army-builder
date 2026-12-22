@@ -4,7 +4,7 @@
 // sentence that restricts its swaps in other words (a "*", a remark) says so on the rules. Pure.
 
 import type { ModelType } from './models';
-import { looseKey, modelName } from './notation';
+import { looseKey, modelName, nameKey } from './notation';
 import { asPrinted, readable } from './printedText';
 
 /** How often a swap may be made: freely, a number of times, or so many per so many models. */
@@ -58,6 +58,11 @@ export interface Unit {
   models: ModelType[];
   /** Turns a printed item name key into the data's, where the two are known to differ. */
   rename?: (key: string) => string;
+  /**
+   * The unit's items whose own name does not end in "s", by key: the copies of one a model starts
+   * with, where every model type that starts with it has as many.
+   */
+  copies?: ReadonlyMap<string, number>;
 }
 
 const BULLET = /[\u25ab\u25e6\u25a0\u2022]/;
@@ -89,6 +94,8 @@ interface Item {
   key: string;
   /** The name as the sentence has it, its marks included. */
   name: string;
+  /** Set when the sentence writes no number before it. */
+  unnumbered?: true;
 }
 
 /** "1 A and 2 B" as items, repeats counted; null when a part is not an item's name. */
@@ -101,7 +108,8 @@ function itemList(phrase: string, known: ReadonlySet<string>): Item[] | null {
     if (!key) return null;
     if (!known.has(key) && (NOT_AN_ITEM.test(name) || COUNT_WORD.test(name) || BULLET.test(name)))
       return null;
-    for (let n = counted ? Number(counted[1]) : 1; n > 0; n -= 1) out.push({ key, name });
+    for (let n = counted ? Number(counted[1]) : 1; n > 0; n -= 1)
+      out.push({ key, name, ...(!counted && { unnumbered: true as const }) });
   }
   return out;
 }
@@ -232,13 +240,26 @@ interface Read {
   printed: (name: string) => string;
 }
 
-/** Each of the choices as a swap of what `who` gives up. */
-function swaps(who: Subject | null, given: string, taken: string, read: Read): Rule[] | null {
-  const { known, rename = (key: string) => key } = read.unit;
+/**
+ * Each of the choices as a swap of what `who` gives up. `allCopies`: a plural with no number, of
+ * an item with a singular name, gives up every copy the model starts with.
+ */
+function swaps(
+  who: Subject | null,
+  given: string,
+  taken: string,
+  read: Read,
+  allCopies = false
+): Rule[] | null {
+  const { known, rename = (key: string) => key, copies } = read.unit;
   const replaced = given ? itemList(given, known) : [];
   const list = choiceList(taken, known);
   if (!who || !replaced || !list) return null;
-  const replaces = replaced.map((item) => rename(item.key));
+  const replaces = replaced.flatMap(({ key, name, unnumbered }) => {
+    const as = rename(key);
+    const plural = allCopies && unnumbered && nameKey(name).endsWith('s');
+    return Array<string>((plural && copies?.get(as)) || 1).fill(as);
+  });
   // What is given up must be the unit's: a sentence about some other item is not understood.
   if (!replaces.every((key) => known.has(key))) return null;
   const inChoices = list.choices.reduce((sum, choice) => sum + choice.marks, 0);
@@ -356,7 +377,9 @@ export function readSentence(sentence: string, unit: Unit): Rule[] | null {
   match = /^(.+?) can (?:each )?be replaced with(?=[\s:*])\s*(.+)$/i.exec(text);
   if (match) {
     const split = possessive(match[1], models, each);
-    return split && swaps(split[0], split[1], match[2], whole);
+    // Only "This model's Y", without "each".
+    const allCopies = !each && /^This model's /i.test(match[1].replace(/\*+/g, ''));
+    return split && swaps(split[0], split[1], match[2], whole, allCopies);
   }
   match = /^(.+?) can (?:each )?have (?:their|its) (.+?) replaced with(?=[\s:*])\s*(.+)$/i.exec(
     text
