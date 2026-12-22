@@ -1,6 +1,7 @@
 // Collects what the report lists: disagreements between sources, gaps (unknown values) and
 // notes. A gap's `path` says which `null` of the unit it explains.
 
+import { ruledValue } from './rulingValues';
 import { vote } from './vote';
 import type { Source, Statements, Vote } from './vote';
 
@@ -64,7 +65,7 @@ export class Findings {
   ruling(path: string): string | undefined {
     if (!this.rulings.has(path)) return undefined;
     this.ruled.add(path);
-    return String(this.rulings.get(path));
+    return ruledValue(path, String(this.rulings.get(path)));
   }
 
   /**

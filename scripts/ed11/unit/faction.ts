@@ -1,7 +1,7 @@
-// The units of the factions built so far, with their ids, and what the report lists for them.
+// The units of each faction built, with their ids, and what the report lists for them.
 
 import type { WargearName } from '../aliases';
-import { FACTIONS } from '../factions';
+import { FACTIONS, FACTION_SLUGS } from '../factions';
 import type { GdcUnit } from '../gdc';
 import type { KdcUnit } from '../kdc';
 import type { MatchResult } from '../match';
@@ -16,9 +16,6 @@ import { cleanName, slugify } from './notation';
 import { uncovered } from './nulls';
 import type { Ruling } from './rulings';
 import { updateLines } from './updatePage';
-
-/** The factions whose unit files are written. Adding one needs no other change. */
-export const BUILT = ['adeptus-custodes', 'black-templars'];
 
 export interface FactionInput {
   match: MatchResult;
@@ -70,7 +67,7 @@ export function unitSlugs(official: OfficialUnit[]): Map<string, string> {
   return out;
 }
 
-export function buildFactions(input: FactionInput, built: string[] = BUILT): Factions {
+export function buildFactions(input: FactionInput, built: string[] = FACTION_SLUGS): Factions {
   const slugs = unitSlugs(input.official);
   const { wargearNames = [] } = input;
   const context = { official: input.official, slugs, rulings: input.rulings, wargearNames };

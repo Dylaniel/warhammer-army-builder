@@ -1,6 +1,6 @@
 # scripts/ed11: the 11th-edition parser
 
-Reads the captured 11th-edition sources in the private data repo (`warhammerEditionData/11th/sources/`, read-only) into typed records, matches every unit on the official site to its record in the three other sources, and writes the unit files of the factions in `BUILT` (`unit/faction.ts`) with a gaps-and-disagreements report. `-- --factions <all|slug,...> --out <dir>` runs any factions into another folder instead, outside both repos, to compare the parser with the data repo's checker before a faction is built. The format is `warhammerEditionData/11th/FORMAT.md` in the data repo. The entry point is `scripts/parse-11e.ts`, run with `npm run parse:11e` (`-- --data <data repo>` to point elsewhere). It shares no code with the 10th-edition parser. The plan and the owner's decisions are in `tasks/batch-8-11th-edition.md`.
+Reads the captured 11th-edition sources in the private data repo (`warhammerEditionData/11th/sources/`, read-only) into typed records, matches every unit on the official site to its record in the three other sources, and writes the unit files of every official faction (the 30 in `factions.ts`) with a gaps-and-disagreements report. `-- --factions <all|slug,...> --out <dir>` builds all or some of them into another folder instead, outside both repos (`--factions` is refused without `--out`). The format is `warhammerEditionData/11th/FORMAT.md` in the data repo. The entry point is `scripts/parse-11e.ts`, run with `npm run parse:11e` (`-- --data <data repo>` to point elsewhere). It shares no code with the 10th-edition parser. The plan and the owner's decisions are in `tasks/batch-8-11th-edition.md`.
 
 Modules have no side effects on import. Readers take strings and objects, so tests pass invented ones; only `load.ts` reads the sources (`options.ts` looks for `.git` entries to judge `--out`) and only `output.ts` writes files. This repo is public: no game text, stats or prices from the sources in code, tests or comments.
 
@@ -28,7 +28,7 @@ Pure; `unit/unitFixture.ts` is the tests' invented unit.
 
 | File | What it does |
 |---|---|
-| `unit/faction.ts` | Which factions are built, unit slugs, and the list of report items. |
+| `unit/faction.ts` | Each built faction's units, unit slugs, and the list of report items. |
 | `unit/build.ts` | One unit record; the record's shape is `UnitRecord`. |
 | `unit/fromKdc.ts`, `unit/fromGdc.ts`, `unit/fromWaha.ts`, `unit/sheet.ts`, `unit/printedText.ts`, `unit/composition.ts` | Each datasheet source in one common shape, so they can be compared. |
 | `unit/notation.ts`, `unit/vote.ts`, `unit/findings.ts` | Normalisation, the two-of-three vote, and what the report lists. |
@@ -60,6 +60,6 @@ Of each detachment card only the id and name are kept. Detachment points, enhanc
 
 ## Change X, check Y
 
-- A reader, matching or unit change: `npm run parse:11e`, read the diffs of `warhammerEditionData/11th/reports/` and `warhammerEditionData/11th/factions/` in the data repo, and commit them there. A second run must give identical files. For its effect on the factions not built yet, run `--factions all --out <dir>` before and after and compare the two folders.
+- A reader, matching or unit change: `npm run parse:11e`, read the diffs of `warhammerEditionData/11th/reports/` and `warhammerEditionData/11th/factions/` in the data repo, and commit them there. A second run must give identical files. To compare without touching the data repo, run with `--out <dir>` before and after and compare the two folders.
 - A change to a unit field or a value rule: update `warhammerEditionData/11th/FORMAT.md`; an independent checker is written from it.
 - A new official block or price format: the report names it. Add it to `gwPage.ts` with a test.

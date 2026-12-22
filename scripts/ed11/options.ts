@@ -2,9 +2,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { FACTIONS } from './factions';
+import { FACTION_SLUGS } from './factions';
 import { realPath, within } from './output';
-import { BUILT } from './unit/faction';
 
 export const USAGE =
   'usage: npm run parse:11e -- [--data <data repo dir>] [--factions <all|slug,...> --out <dir>]';
@@ -18,15 +17,14 @@ export interface Options {
 }
 
 const factionList = (value: string): string[] => {
-  const known = FACTIONS.map((f) => f.slug);
-  if (value === 'all') return known;
+  if (value === 'all') return FACTION_SLUGS;
   const slugs = value.split(',');
-  const unknown = slugs.filter((slug) => !known.includes(slug));
+  const unknown = slugs.filter((slug) => !FACTION_SLUGS.includes(slug));
   if (unknown.length) throw new Error(`no faction is called ${unknown.join(', ')}; ${USAGE}`);
   return Array.from(new Set(slugs));
 };
 
-/** `--factions` needs `--out`: factions that are not built never reach the data repo. */
+/** `--factions` needs `--out`: a subset run never writes into the data repo. */
 export function parseOptions(args: string[]): Options {
   const given = new Map<string, string>();
   for (let i = 0; i < args.length; i += 2) {
@@ -40,7 +38,7 @@ export function parseOptions(args: string[]): Options {
   if (factions !== undefined && out === undefined) throw new Error(USAGE);
   return {
     data: given.get('--data'),
-    factions: factions === undefined ? BUILT : factionList(factions),
+    factions: factions === undefined ? FACTION_SLUGS : factionList(factions),
     out,
   };
 }

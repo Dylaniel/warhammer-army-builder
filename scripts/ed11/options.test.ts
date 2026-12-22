@@ -2,10 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FACTIONS } from './factions';
+import { FACTIONS, FACTION_SLUGS } from './factions';
 import { outputFolder, parseOptions } from './options';
 import { writeFolder } from './output';
-import { BUILT } from './unit/faction';
 
 const made: string[] = [];
 const tempDir = (): string => {
@@ -18,8 +17,13 @@ afterEach(() => {
 });
 
 describe('parseOptions', () => {
-  it('builds the built factions into the data repo when nothing is asked', () => {
-    expect(parseOptions([])).toEqual({ data: undefined, factions: BUILT, out: undefined });
+  it('builds every official faction into the data repo when nothing is asked', () => {
+    expect(parseOptions([])).toEqual({ data: undefined, factions: FACTION_SLUGS, out: undefined });
+  });
+
+  it('has 30 official factions, each once', () => {
+    expect(FACTION_SLUGS).toEqual(FACTIONS.map((f) => f.slug));
+    expect(new Set(FACTION_SLUGS).size).toBe(30);
   });
 
   it('takes all factions, or a list, into another folder', () => {
@@ -30,7 +34,7 @@ describe('parseOptions', () => {
       'orks',
       'necrons',
     ]);
-    expect(parseOptions(['--out', 'x']).factions).toEqual(BUILT);
+    expect(parseOptions(['--out', 'x']).factions).toEqual(FACTION_SLUGS);
   });
 
   it('refuses factions for the data repo, an unknown faction and a malformed list', () => {

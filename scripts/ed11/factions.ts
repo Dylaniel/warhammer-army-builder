@@ -71,6 +71,9 @@ export const FACTIONS: Faction[] = [
   faction('world-eaters', 'World Eaters', 'WE'),
 ];
 
+/** Every official faction's slug: what a plain run builds. */
+export const FACTION_SLUGS: string[] = FACTIONS.map((f) => f.slug);
+
 const chapterOfKeywords = (keywords: string[]): Faction | undefined =>
   FACTIONS.find((f) => f.chapterKeyword !== null && keywords.includes(f.chapterKeyword));
 

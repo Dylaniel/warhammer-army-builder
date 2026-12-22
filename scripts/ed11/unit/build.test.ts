@@ -432,6 +432,32 @@ describe('buildUnit with an item cap under a name two rows share', () => {
   });
 });
 
+describe('buildUnit with rulings stored', () => {
+  const ruled = (field: string, value: string): Ruling =>
+    parseRulings(
+      JSON.stringify({
+        rulings: [{ unit: 'official-1', field, value, source: 's', reason: 'r' }],
+      }),
+      'rulings.json'
+    )[0];
+
+  it('keeps a movement with a "+" as that text', () => {
+    const { record } = build({}, [ruled('statlines[keeper].movement', '20+')]);
+    expect(record.statlines.find((s) => s.id === 'keeper')?.movement).toBe('20+');
+  });
+
+  it.each(['N/A', '-'])('omits a skill ruled "%s"', (value) => {
+    const { record, findings } = build({}, [ruled('weapons[staff].skill', value)]);
+    const staff = record.weapons.find((w) => w.id === 'staff')!;
+    expect(staff).not.toHaveProperty('weaponSkill');
+    expect(staff).not.toHaveProperty('ballisticSkill');
+    expect(uncovered(record, findings.list)).toEqual([]);
+    expect(findings.list.find((f) => f.kind === 'ruling-applied')?.detail).toContain(
+      `set to "${value}"`
+    );
+  });
+});
+
 describe('buildFactions with rulings', () => {
   const ruling = (field: string, value: string | number, unit = 'official-1'): Ruling => ({
     unit,

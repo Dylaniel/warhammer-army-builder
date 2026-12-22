@@ -32,6 +32,15 @@ function amount(min: number, ...words: string[]): FieldValues {
   };
 }
 
+/** A movement characteristic: an amount, or a whole number with a "+" ("20+"), kept as text. */
+function movement(): FieldValues {
+  const plain = amount(0, '-');
+  return {
+    expected: `${plain.expected} or a whole number with a "+" such as "20+"`,
+    accepts: (value) => plain.accepts(value) || /^(0|[1-9]\d*)\+$/.test(value),
+  };
+}
+
 const oneOf = (...words: string[]): FieldValues => ({
   expected: words.map((w) => `"${w}"`).join(' or '),
   accepts: (value) => words.includes(value),
@@ -39,7 +48,7 @@ const oneOf = (...words: string[]): FieldValues => ({
 
 // Rolls are written without their "+", as the unit files have them.
 const STATS: Record<string, FieldValues> = {
-  movement: amount(0, '-'),
+  movement: movement(),
   toughness: whole(1, Infinity),
   save: whole(2, 7, '-'),
   wounds: whole(1, Infinity),
@@ -79,6 +88,11 @@ const TEXT: FieldValues = {
   accepts: (value) => value.trim() !== '' && !/^\s*[-+]?(\d+(\.\d*)?|\.\d+)\s*$/.test(value),
   textOnly: true,
 };
+
+/** A ruling's value as it is applied: a `skill` of "N/A" is the same as "-", no roll to hit. */
+export function ruledValue(field: string, value: string): string {
+  return /^weapons\[[^\]]+\]\.skill$/.test(field) && value === 'N/A' ? '-' : value;
+}
 
 export function fieldValues(field: string): FieldValues | null {
   if (/^(keywords|factionKeywords)\[.+\]$/.test(field)) return PRESENCE;

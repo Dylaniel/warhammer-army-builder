@@ -6,14 +6,13 @@ import path from 'node:path';
 import { parseAliases, parseWargearNames } from './aliases';
 import type { Alias, WargearName } from './aliases';
 import { parseTable } from './csv';
-import { FACTIONS } from './factions';
+import { FACTIONS, FACTION_SLUGS } from './factions';
 import type { GdcFile } from './gdc';
 import { parseGwPage } from './gwPage';
 import type { GwPage } from './gwPage';
 import { asObject, asRecords, parseJson } from './json';
 import type { JsonObject } from './json';
 import type { KdcAbilities, KdcFolder } from './kdc';
-import { BUILT } from './unit/faction';
 import { parseRulings } from './unit/rulings';
 import type { Ruling } from './unit/rulings';
 import { compareText, sorted } from './text';
@@ -64,7 +63,7 @@ function filled<T>(list: T[], relative: string, problem: string): T[] {
 }
 
 /** `built` are the factions whose update pages are read. */
-export function loadSources(dataRoot: string, built: string[] = BUILT): Sources {
+export function loadSources(dataRoot: string, built: string[] = FACTION_SLUGS): Sources {
   const data = reader(dataRoot);
   const records = (relative: string): JsonObject[] =>
     asRecords(parseJson(data.text(relative), relative), relative);

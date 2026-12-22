@@ -40,7 +40,7 @@ const ROWS: Record<WahaTable, Record<string, string>> = {
     source_id: 's',
     virtual: 'false',
   },
-  Datasheets_abilities: { datasheet_id: 'w1' },
+  Datasheets_abilities: { datasheet_id: 'w1', ability_id: 'a1' },
   Datasheets_keywords: { datasheet_id: 'w1', keyword: 'Glow', is_faction_keyword: 'false' },
   Datasheets_leader: { leader_id: 'w1', attached_id: 'w1' },
   Datasheets_models: { datasheet_id: 'w1' },
@@ -268,7 +268,8 @@ describe('run', () => {
     const root = dataRepo();
     put(root, '11th/sources/gw-40k-rules/text/updates/necrons.txt', 'Invented line');
     expect(loadSources(root, ['necrons']).updates).toEqual({ necrons: 'Invented line' });
-    expect(loadSources(root).updates).toEqual({});
+    expect(loadSources(root).updates).toEqual({ necrons: 'Invented line' });
+    expect(loadSources(root, ['orks']).updates).toEqual({});
   });
 
   it('rejects a folder that is not the data repo', () => {
