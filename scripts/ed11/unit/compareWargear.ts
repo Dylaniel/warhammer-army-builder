@@ -8,7 +8,7 @@ import { combinations } from './combine';
 import type { Holding, PrintedRule } from './combine';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
-import type { StructuredWargear } from './kdcWargear';
+import type { Limit, StructuredWargear } from './kdcWargear';
 import type { ModelType } from './models';
 import { looseKey, wordingKey } from './notation';
 import { netRule, readSentence } from './printedRules';
@@ -17,7 +17,43 @@ import { readLoadout } from './printedText';
 import { SOURCES, vote } from './vote';
 import type { Source, Statements } from './vote';
 
-/** The structured options as rules, each capped by the tightest limit on what it gives. */
+type Budget = StructuredWargear['budgets'][number];
+
+/** A composition limit: a ratio when its steps are in proportion, else the steps themselves. */
+function breakpointCap(breakpoints: Limit['breakpoints']): Cap {
+  const steps = [...breakpoints].sort((a, b) => a.models - b.models);
+  const [first] = steps;
+  if (steps.length === 1 && first.models === 0) return { kind: 'count', n: first.choices };
+  const proportional =
+    first.models > 0 &&
+    steps.every(
+      (s) => s.models % first.models === 0 && s.choices * first.models === first.choices * s.models
+    );
+  return proportional
+    ? { kind: 'ratio', per: first.models, n: first.choices }
+    : { kind: 'steps', steps };
+}
+
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+/**
+ * A unit budget as a limit on the uses of a choice that takes `copies` of its items. The budget
+ * counts items, not uses: `floor(size * count / perModels)` of them, or `count` when `perModels`
+ * is 0 (40kdc's `unit.schema.json`).
+ */
+function budgetCap({ count, perModels }: Budget, copies: number): Cap {
+  if (!perModels) return { kind: 'count', n: Math.floor(count / copies) };
+  const divisor = gcd(count, perModels * copies);
+  const n = count / divisor;
+  const per = (perModels * copies) / divisor;
+  return { kind: n === 1 ? 'ratio' : 'share', n, per };
+}
+
+/**
+ * The structured options as rules. The option's own constraint, every unit budget and every
+ * composition limit on what a choice gives apply together. A `uniform` rule on it lifts only the
+ * option's own constraint.
+ */
 export function structuredRules(
   wargear: StructuredWargear,
   keyOf: (itemId: string) => string,
@@ -26,25 +62,32 @@ export function structuredRules(
   return wargear.options.flatMap((option) =>
     option.choices.map((choice) => {
       const { per_n_models: per, max_count: most } = option.constraint;
-      let cap: Cap = { kind: 'free' };
+      let own: Cap = { kind: 'free' };
       if (typeof per === 'number')
-        cap = { kind: 'ratio', per, n: typeof most === 'number' ? most : 1 };
-      else if (typeof most === 'number') cap = { kind: 'count', n: most };
+        own = { kind: 'ratio', per, n: typeof most === 'number' ? most : 1 };
+      else if (typeof most === 'number') own = { kind: 'count', n: most };
       const model = option.modelId === null ? null : modelKey(option.modelId);
-      const rule = netRule(model, option.replaces.map(keyOf), choice.map(keyOf), cap);
-      // A limit names items, so it is looked up by what the choice adds.
-      const limit = wargear.limits.find((l) =>
-        l.choices.some((items) => items.every((i) => rule.gives.includes(keyOf(i.itemId))))
-      );
-      const first = limit?.breakpoints[0];
-      if (first) rule.cap = { kind: 'ratio', per: first.models, n: first.choices };
-      else if (
+      const rule = netRule(model, option.replaces.map(keyOf), choice.map(keyOf), own);
+      // Budgets and limits name items, so they are looked up by what the choice adds.
+      if (
         wargear.uniform.some((u) =>
           u.choices.some((c) => c.items.some((i) => rule.gives.includes(keyOf(i.itemId))))
         )
       ) {
         rule.cap = { kind: 'free' };
       }
+      const budgets = wargear.budgets.flatMap((budget) => {
+        const named = new Set(budget.itemIds.map(keyOf));
+        const copies = rule.gives.filter((key) => named.has(key)).length;
+        return copies ? [budgetCap(budget, copies)] : [];
+      });
+      const limits = wargear.limits
+        .filter((l) =>
+          l.choices.some((items) => items.every((i) => rule.gives.includes(keyOf(i.itemId))))
+        )
+        .filter((l) => l.breakpoints.length)
+        .map((l) => breakpointCap(l.breakpoints));
+      if (budgets.length || limits.length) rule.also = [...budgets, ...limits];
       return rule;
     })
   );
@@ -75,13 +118,21 @@ export const describeRule = (rule: Rule, shown: (key: string) => string): string
 
 const describeCap = (cap: Cap): string => {
   if (cap.kind === 'free') return 'no limit';
-  return cap.kind === 'count' ? `at most ${cap.n}` : `${cap.n} for every ${cap.per} models`;
+  if (cap.kind === 'count') return `at most ${cap.n}`;
+  if (cap.kind === 'ratio') return `${cap.n} for every ${cap.per} models`;
+  if (cap.kind === 'share') return `${cap.n} per ${cap.per} models, pro rata`;
+  return cap.steps.map((s) => `at most ${s.choices} from ${s.models} models`).join(', ');
 };
 
 /** The most times a rule may be used in a unit of `size` models. */
 export function capAt(cap: Cap, size: number): number {
   if (cap.kind === 'free') return size;
   if (cap.kind === 'count') return Math.min(cap.n, size);
+  if (cap.kind === 'share') return Math.min(Math.floor((size * cap.n) / cap.per), size);
+  if (cap.kind === 'steps') {
+    const reached = cap.steps.filter((s) => s.models <= size);
+    return Math.min(reached.length ? reached[reached.length - 1].choices : 0, size);
+  }
   return Math.min(Math.floor(size / cap.per) * cap.n, size);
 }
 
@@ -268,7 +319,7 @@ function compareSwap(
   const path = 'wargear.structured';
   const mine = structured.find((s) => covers(s, candidate.rule));
   const said = new Map<Source, Said | null>([
-    ['kdc', mine ? { ways: [[mine.cap]], printed: '' } : null],
+    ['kdc', mine ? { ways: [[mine.cap, ...(mine.also ?? [])]], printed: '' } : null],
   ]);
   for (const read of reads) {
     if (read.speaks) said.set(read.source, printedSays(candidate, read, holdings));

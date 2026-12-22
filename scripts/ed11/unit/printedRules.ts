@@ -7,7 +7,11 @@ import { looseKey } from './notation';
 export type Cap =
   | { kind: 'free' }
   | { kind: 'count'; n: number }
-  | { kind: 'ratio'; n: number; per: number };
+  | { kind: 'ratio'; n: number; per: number }
+  /** `floor(size * n / per)`, so it grows between the multiples of `per`. */
+  | { kind: 'share'; n: number; per: number }
+  /** The `choices` of the largest `models` the unit reaches, and 0 below them all. */
+  | { kind: 'steps'; steps: { models: number; choices: number }[] };
 
 export interface Rule {
   /** Loose name key of the model type; null when the sentence names none. */
@@ -16,6 +20,8 @@ export interface Rule {
   replaces: string[];
   gives: string[];
   cap: Cap;
+  /** Further limits that apply together with `cap`; only structured rules have them. */
+  also?: Cap[];
   /** Items a printed condition says the model must have, and keeps; omitted when none. */
   needs?: string[];
   /** Items given up and taken back, which cancel out; omitted when none. */

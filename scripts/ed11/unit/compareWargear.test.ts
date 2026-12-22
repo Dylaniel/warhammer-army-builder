@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { WargearName } from '../aliases';
-import { compareWargear } from './compareWargear';
+import { capAt, compareWargear, structuredRules } from './compareWargear';
 import type { Comparison, PrintedText } from './compareWargear';
 import { Findings } from './findings';
 import type { Option, StructuredWargear } from './kdcWargear';
@@ -250,5 +250,109 @@ describe('compareWargear: hand-confirmed names', () => {
     const other = { ...pair, name: 'Scythe' };
     const { findings } = compare([], [gdc([], [printed])], [other]);
     expect(findings.namesUsed.size).toBe(0);
+  });
+});
+
+describe('compareWargear: every limit on what a swap gives', () => {
+  type Change = Partial<StructuredWargear>;
+  const budget = (count: number, perModels: number, ...itemIds: string[]) => ({
+    itemIds: itemIds.length ? itemIds : ['hoe'],
+    count,
+    perModels,
+  });
+  const limit = (...steps: [number, number][]) => ({
+    modelId: null,
+    breakpoints: steps.map(([models, choices]) => ({ models, choices })),
+    choices: [[{ itemId: 'hoe', count: 1 }]],
+  });
+  const alike = { modelId: null, choices: [{ substitute: false, items: limit().choices[0] }] };
+
+  /** The uses the data allows of the one option, at each size, and how the report words it. */
+  function limited(change: Change, sizes: number[], constraint = {}, gives = ['hoe']) {
+    const wargear = { ...structured([option(['rake'], gives, constraint)]), ...change };
+    const [rule] = structuredRules(
+      wargear,
+      (id) => id,
+      (id) => id
+    );
+    const caps = [rule.cap, ...(rule.also ?? [])];
+    const findings = new Findings();
+    const sentence = `This model's Rake can be replaced with ${gives.map((g) => `1 ${g}`).join(' and ')}.`;
+    compareWargear(
+      { wargear, texts: [gdc([sentence])], models: [keeper], sizes, names: [] },
+      findings
+    );
+    return {
+      most: sizes.map((size) => Math.min(...caps.map((cap) => capAt(cap, size)))),
+      words: findings.list.find((f) => f.kind === 'wargear-limit')?.values?.kdc,
+    };
+  }
+
+  it('applies a budget alone, flat or for so many models', () => {
+    expect(limited({ budgets: [budget(2, 0)] }, [4, 8])).toEqual({
+      most: [2, 2],
+      words: 'at most 2',
+    });
+    expect(limited({ budgets: [budget(1, 4)] }, [4, 7, 8])).toEqual({
+      most: [1, 1, 2],
+      words: '1 for every 4 models',
+    });
+  });
+
+  it('counts the items of a budget, not the uses, over all the items it names', () => {
+    const shared = { budgets: [budget(8, 10, 'hoe', 'net')] };
+    expect(limited(shared, [4, 5, 10], {}, ['hoe', 'net'])).toEqual({
+      most: [1, 2, 4],
+      words: '2 per 5 models, pro rata',
+    });
+    expect(
+      limited({ budgets: [budget(3, 0, 'hoe', 'net')] }, [8], {}, ['hoe', 'net']).most
+    ).toEqual([1]);
+  });
+
+  it('keeps a budget that is tighter than the constraint, and the constraint when it is', () => {
+    expect(limited({ budgets: [budget(1, 0)] }, [8], { max_count: 3 })).toEqual({
+      most: [1],
+      words: 'at most 1',
+    });
+    expect(limited({ budgets: [budget(3, 0)] }, [8], { max_count: 1 })).toEqual({
+      most: [1],
+      words: 'at most 1',
+    });
+  });
+
+  it('words steps in proportion as a ratio', () => {
+    expect(limited({ limits: [limit([4, 1], [8, 2])] }, [3, 4, 8, 12])).toEqual({
+      most: [0, 1, 2, 3],
+      words: '1 for every 4 models',
+    });
+  });
+
+  it('follows uneven steps below, on and between them', () => {
+    expect(limited({ limits: [limit([4, 1], [8, 3])] }, [3, 4, 6, 8, 11])).toEqual({
+      most: [0, 1, 1, 3, 3],
+      words: 'at most 1 from 4 models, at most 3 from 8 models',
+    });
+    expect(limited({ limits: [limit([0, 2], [8, 4])] }, [4, 8]).words).toBe(
+      'at most 2 from 0 models, at most 4 from 8 models'
+    );
+    expect(limited({ limits: [limit([0, 1])] }, [4, 8])).toEqual({
+      most: [1, 1],
+      words: 'at most 1',
+    });
+  });
+
+  it('applies two limits together, and a limit with the constraint', () => {
+    const two = { limits: [limit([4, 2]), limit([0, 3])] };
+    expect(limited(two, [4, 8])).toEqual({
+      most: [2, 3],
+      words: '2 for every 4 models and at most 3',
+    });
+    expect(limited({ limits: [limit([0, 3])] }, [8], { max_count: 1 }).most).toEqual([1]);
+  });
+
+  it('lets uniform lift the constraint but not a budget', () => {
+    const change = { uniform: [alike], budgets: [budget(2, 0)] };
+    expect(limited(change, [8], { max_count: 1 }).most).toEqual([2]);
   });
 });
