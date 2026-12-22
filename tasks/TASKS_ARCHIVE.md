@@ -94,6 +94,7 @@
 | 15.00 Remove the code that only read old saves | `5e9f1ce` | REQUEST_CHANGES (one stale rules line, 2 low), fixed, then APPROVE; QA PASS in pass 1; CI green on `6fd24ce`. |
 | 15.01 Old full-copy saves and files | `5e9f1ce` | Merged with 15.00. |
 | 15.02 Old unit fields | `5e9f1ce` | Merged with 15.00. |
+| 15.10 Trim the save and export format (schema version 5) | `5ceb016` | APPROVE (1 low, recorded in `persistence.md`); QA PASS in pass 1; CI green on `bbfa60c`. |
 
 ---
 
@@ -722,6 +723,8 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - **Checked:** over all 186 tracked source files every range and printed body matched the source; output is 12% of the source size; about 0.6 s per command. Not yet measured: how much it saves in real runs, or that agents choose to use it.
   - **Docs:** `scripts/README.md` (in the branch); `.agents/AGENTS.md` §0 and `reviewer-checklist`.
 
+## Batch 12 — Slimmer, simpler saves (completed 2026-12-21)
+
 - [x] **15.00 Remove the code that only reads old saves** *(owner decision 2026-12-21; merged 2026-12-21)*
   - Why: the app isn't live and all saved armies are test data, so nobody needs the pre-6.19 formats. 48 files, +907/-3,732, about half of the removal tests. Done before Batch 8 so 11th edition builds on simpler storage code.
   - Review compared load, save, undo, Clear All and cross-tab with `main` and found no change and no lost coverage. QA pass 1 found no defects over nine areas; its Schema 1 to 3 check relabelled version 4 data. Not covered: the file picker, clipboard copy, the Edit modal during a cross-tab change, blocked storage, layout screenshots.
@@ -734,6 +737,12 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
 - [x] **15.02 Old unit fields** *(merged 2026-12-21 with 15.00)*
   - Removed `Unit.profiles`, `Unit.pointsTiers`, `Profile`, `applyLegacyProfileDelta` and `sanitizeLegacyComposition`; no unit had either field. `compareArmyChoices` lost its `army-details` and `unit-lost` kinds, which could no longer occur.
   - Points, text and stats were identical to `main` for all 1,654 units. A unit with no `modelGroups` (only Max Point Tester) keeps its flat stats and quantity counter.
+
+- [x] **15.10 Trim the save and export format (schema version 5)** *(owner-approved 2026-12-21; merged 2026-12-21)*
+  - A unit's `roster` is stored only when it differs from the army's own (`withRoster` is its one reader), an empty `selectedOptions` is left out, and new unit ids are 8 random characters (`generateArmyUnitId`); `stripUniqueSuffix` is gone. Versions 1 to 4 load as they are, silently, with no conversion code.
+  - Why: a 2,000-point army repeated its faction and datasheet names on every unit. Average size fell from about 4,000 to 2,900 characters stored, and from about 5,500 to 4,100 exported (100 generated armies for each of three factions).
+  - Review compared `main` and the branch over 1,500 random edit, save and reload sequences (12,085 unit checks): no difference. QA covered Black Templars overrides, chapter and faction edits, old saves, id bursts, import and export, the file picker, the Edit modal during a cross-tab change and the 80% warning. Not covered: unavailable storage, versions 1 to 3 as import files, the real clipboard.
+  - Docs: `persistence.md` (removing or renaming a chapter needs a migration), `army-import.md`, the QA harness, `src/utils/README.md`; the Batch 8 plan and its designs moved to schema version 6.
 
 ---
 

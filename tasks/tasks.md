@@ -31,6 +31,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Armies follow the data.** When unit data changes, a saved army shows the current points and stats. A chosen option that no longer exists (e.g. a wargear option) resets to the default. *(2026-12-14, from 6.19)*
 - **Importing always creates a new army**, even when the same file is imported twice. *(2026-12-14, from 6.19)*
 - **A save that would overflow browser storage is refused with a warning**, instead of failing after the fact. Any early warning must rest on a conservative estimate and say so, showing current use and the expected limit. *(2026-12-14; details in 6.20)*
+- **Saves: one readable format, and no support for pre-6.19 saves (2026-12-21).** The app isn't live and every army so far is test data, so code that only read old full-copy saves and files was removed (15.00). Saves and exports share one plain JSON shape that keeps unit names; compression, one-letter keys, unlabelled lists and IndexedDB for armies were rejected. Once the app is live, saved armies must keep loading.
 - **4,000 points is the absolute ceiling for any army.** It's 1,000 above the largest army size under the rules (3,000), so it should never be met in play, and it bounds storage. The army's own points limit stays a warning; the ceiling is the one hard limit. *(2026-12-14; task 6.21)*
 - **A stored unit is identified by its datasheet id and keeps its name.** The id, the name in a fixed form such as `intercessor-squad`, is the key: names alone aren't unique (Space Wolves has two datasheets called "Wolf Guard Headtakers"). The name stays as the readable label, and to re-find a unit if a parser change alters its id. Prices are never stored; they come from the data. *(2026-12-14, from 6.19)*
 - **Unit tests use Vitest.** *(2026-12-14, from 6.19; task 7.11)*
@@ -86,7 +87,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53, Batch 9 (12.00–12.02), Batch 10 (13.00–13.40) and Batch 11 (14.00–14.10) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53, Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10) and Batch 12 (15.00–15.10) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -94,18 +95,9 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 12 — Slimmer, simpler saves (owner-approved 2026-12-21)
+No batch is in progress.
 
-Done before Batch 8, so the 11th-edition `edition` field goes onto a clean format. **Owner decision (2026-12-21):** the app isn't live and every saved army so far is test data, so the code that exists only to read old saves goes, and old full-copy saves and files may stop loading. Backups of unreadable saves, refusing a save that doesn't fit, and two-tab handling stay. Saves and exports keep one shared, readable shape that includes unit names; compression, one-letter keys, unlabelled lists and IndexedDB were considered and rejected.
-
-- [ ] **15.10 Trim the save and export format (schema version 5)** *(High tier; after 15.00; review, then browser QA)*
-  - Store a unit's `roster` only when it differs from the army's own (its chapter, else its faction), leave out empty `selectedOptions`, and give new units a short id that no longer repeats the datasheet's name. Expected about 4,000 to 2,700 characters for a 2,000-point army.
-  - Versions 1–4 keep loading and importing as they are: the new format only makes fields optional, so no conversion code is needed. An older build refuses version 5.
-
-**To check in the next session** (Batch 11 follow-up; delete once done):
-- the first call is well below 78,000 tokens, and the five built-in tools denied in 14.00 are gone;
-- an implementer starts near 12,000 tokens (was 40,000) and QA near 20,000 (was 40,500; estimate), and QA's shorter tool list is enough for a browser run;
-- agents use `scripts/code-outline.mjs` and read the covering docs their brief lists.
+**To check in the next session** (Batch 11 follow-up; delete once done): the orchestrator's first call is well below 78,000 tokens, and the five built-in tools denied in 14.00 are gone. The rest is confirmed (2026-12-21): implementers start near 12,500 tokens (was 40,000), QA near 22,500 (was 40,500) with no tool missing, and most agents opened the covering docs they were given (the first QA run opened no rules file). The outline command is used by implementers, but not by any reviewer in Batch 12.
 
 ## Parking Lot
 
