@@ -5,9 +5,10 @@
  * a view over that state and a way to edit it:
  *
  * - **Aggregate on read.** A type's items (`typeItems.ts`) count what its members carry.
- * - **Edit by moves.** An item's "+" / "-" never changes the type's total or the price: it
- *   moves one model between the type's loadout groups (`moveModel`) and sets or clears a pick.
- *   The header "+" / "-" changes the total, always on a plain member (`getMemberPriority`).
+ * - **Edit by moves.** An item's "+" / "-" never changes the type's model count: it moves one
+ *   model between the type's loadout groups (`moveModel`) and sets or clears a pick, so the price
+ *   changes only through paid items. The header "+" / "-" changes the count, always on a plain
+ *   member (`getMemberPriority`).
  * - **The engine is the judge.** Every click is built as a candidate per-group state and asked
  *   of `changeWargear`, `moveModel` and `applyModelGroupDelta`, which stay the only judges of
  *   limits. On top, a multi-model item or header click is refused when its after-state has any
@@ -29,10 +30,12 @@
  * A one-model type (min = max = 1, or an optional single, with one member) is drawn with
  * checkboxes: its view carries the per-group choice view (`getWargearView`) and its clicks are
  * `changeWargear` (`changeTypeWargear`), with no extra refusal: a cascade is warned, not
- * prevented, as today. Pure, no React.
+ * prevented, as today. Its item rows are the `fixed` items, plus the equipped copies of a paid
+ * item that a group offers too (shown as `fixed`; the group shows the picked copies). Pure, no React.
  */
 
 import type { ModelGroup, Unit } from '@/types/army';
+import { getItemPrice } from './itemPrice';
 import {
   findModelType,
   getBaseMember,
@@ -92,6 +95,8 @@ export interface TypeItemView {
    */
   addEffects: ItemEffect[];
   removeEffects: ItemEffect[];
+  /** The price of one copy; only on a paid item. */
+  points?: number;
 }
 
 export interface TypeView {
@@ -441,8 +446,8 @@ const applyItem = (
 /**
  * One item "+" or "-" on a multi-model type (design section 3.5), or `state` itself when the click
  * is not possible: an unknown type or item, a one-model type (use `changeTypeWargear`), an item
- * nothing can change (`fixed`, `default`), or a limit it would break. The type's total and the
- * price never change. Never throws.
+ * nothing can change (`fixed`, `default`), or a limit it would break. The type's model count
+ * never changes. Never throws.
  */
 export const changeTypeItem = (
   unit: Unit,
@@ -597,8 +602,14 @@ const typeViewOf = (
   const itemViews: TypeItemView[] = [];
   const before = items.map((it) => countItem(it, state.composition, effective));
   items.forEach((item) => {
-    if (single && item.itemClass !== 'fixed') return;
-    const count = countItem(item, state.composition, effective);
+    const price = getItemPrice(unit, item.key);
+    // A one-model type's picks show in its groups, so its rows are what no pick changes: the fixed
+    // items, and the equipped copies of a paid item that a group offers too (they are charged,
+    // and an untaken choice does not show them). Such a row counts equipped copies only.
+    const equippedRow = single && item.itemClass !== 'fixed';
+    if (equippedRow && (price === undefined || item.equippedBy.length === 0)) return;
+    const counted = equippedRow ? { ...item, options: [] } : item;
+    const count = countItem(counted, state.composition, effective);
     if (
       count === 0 &&
       item.providers.length > 0 &&
@@ -620,11 +631,12 @@ const typeViewOf = (
       key: item.key,
       name: item.name,
       count,
-      itemClass: item.itemClass,
+      itemClass: equippedRow ? 'fixed' : item.itemClass,
       canAdd: add.ok,
       canRemove: remove.ok,
       addEffects: add.effects,
       removeEffects: remove.effects,
+      ...(price === undefined ? {} : { points: price }),
     });
   });
   const up = applyCount(unit, state, type, 1, items);

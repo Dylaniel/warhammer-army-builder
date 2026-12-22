@@ -1,5 +1,6 @@
 // `11th/aliases.json` in the data repo: names a source spells differently from the official
-// site, each confirmed by hand and given a reason. 40kdc is matched by id, so takes none.
+// site, or a printed sentence differently from the unit's data, each confirmed by hand and
+// given a reason. 40kdc units are matched by id, so take no unit alias.
 
 import { asObject, asRecords, parseJson, requireString } from './json';
 
@@ -12,6 +13,36 @@ export interface Alias {
   /** The name the source uses. */
   sourceName: string;
   reason: string;
+}
+
+/** A wargear name a unit's printed sentences use for an item its data names differently. */
+export interface WargearName {
+  /** Official unit id. */
+  unit: string;
+  /** The name as the printed sentences have it. */
+  printed: string;
+  /** The item's name in the unit's data. */
+  name: string;
+  reason: string;
+}
+
+/** The optional `wargearNames` list of the same file. */
+export function parseWargearNames(text: string, file: string): WargearName[] {
+  const { wargearNames } = asObject(parseJson(text, file), file);
+  if (wargearNames === undefined) return [];
+  const seen = new Set<string>();
+  return asRecords(wargearNames, file).map((row) => {
+    const entry = {
+      unit: requireString(row, 'unit', file),
+      printed: requireString(row, 'printed', file),
+      name: requireString(row, 'name', file),
+      reason: requireString(row, 'reason', file),
+    };
+    const key = `${entry.unit} ${entry.printed.toLowerCase()}`;
+    if (seen.has(key)) throw new Error(`${file}: two wargear names for ${key}`);
+    seen.add(key);
+    return entry;
+  });
 }
 
 export function parseAliases(text: string, file: string): Alias[] {

@@ -4,6 +4,7 @@ import {
   applyModelGroupDelta,
   calculateArmyPoints,
   calculateUnitPoints,
+  calculateUnitWargearPoints,
   createArmyUnit,
   describeUnitComposition,
   generateArmyUnitId,
@@ -17,6 +18,11 @@ import {
   normalizeModelGroupComposition,
   resolveModelGroupPoints,
 } from './unitUtils';
+import { getItemPrice } from './itemPrice';
+import { getModelTypes } from './modelTypes';
+import { buildItems, countItem, countUnitItems } from './typeItems';
+import { effectiveWargear } from './wargearSelection';
+import { CHIEF, HOOK, paidUnit, SHIELD, WALKER } from './testPaidUnit';
 import unitsJson from '../data/units.json';
 import { composeChapterRoster } from './chapterRoster';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
@@ -857,5 +863,81 @@ describe('generateArmyUnitId (task 15.10)', () => {
   it('needs no secure context: it works with no crypto at all', () => {
     vi.stubGlobal('crypto', undefined);
     expect(generateArmyUnitId()).toMatch(/^[a-z0-9]{8}$/);
+  });
+});
+
+describe('paid wargear (made-up unit)', () => {
+  // The default unit: 3 walkers and the chief at 100, 4 Glow Lamps at 2, 3 Prism Guns at 5.
+  const DEFAULT_TOTAL = 123;
+
+  it('charges every default copy, on the unit, the added unit and the picker', () => {
+    const unit = createArmyUnit(paidUnit());
+    expect(calculateUnitWargearPoints(unit)).toBe(4 * 2 + 3 * 5);
+    expect(calculateUnitPoints(unit)).toBe(DEFAULT_TOTAL);
+    expect(unit.totalPoints).toBe(DEFAULT_TOTAL);
+    expect(getUnitPickerPrice(paidUnit())).toBe(DEFAULT_TOTAL);
+  });
+
+  it('counts an item as the type screen does, over model groups and model types', () => {
+    const unit: Unit = {
+      ...paidUnit(),
+      composition: { [WALKER]: 2, [HOOK]: 2, [SHIELD]: 1, [CHIEF]: 1 },
+      wargear: {
+        [WALKER]: { 'flat-gun': 1 },
+        [CHIEF]: { 'star-blade': 1, 'bone-charm': 2, 'salt-charm': 1 },
+      },
+    };
+    const composition = unit.composition as Record<string, number>;
+    const effective = effectiveWargear(unit, composition, unit.wargear);
+    const expected: Record<string, number> = {};
+    getModelTypes(unit).forEach((type) => {
+      buildItems(unit, type).forEach((item) => {
+        const n = countItem(item, composition, effective);
+        if (n > 0) expected[item.key] = (expected[item.key] ?? 0) + n;
+      });
+    });
+    expect(expected).toEqual({
+      'glow lamp': 6,
+      'prism gun': 4,
+      'flat gun': 1,
+      'ember hook': 2,
+      'dawn shield': 1,
+      'star blade': 1,
+      'bone charm': 2,
+      'salt charm': 1,
+    });
+    expect(Object.fromEntries(countUnitItems(unit, composition, effective))).toEqual(expected);
+    expect(calculateUnitWargearPoints(unit)).toBe(
+      6 * 2 + 4 * 5 + 2 * 10 + 1 * 7 + 1 * 15 + 2 * 1 + 1 * 3
+    );
+  });
+
+  it('prices the normalised composition, not the stored one', () => {
+    // One walker stored: load raises it to the unit's minimum of 3 walkers and the chief.
+    const short: Unit = { ...paidUnit(), composition: { [WALKER]: 1 } };
+    expect(calculateUnitWargearPoints(short)).toBe(4 * 2 + 3 * 5);
+  });
+
+  it('is 0 without `wargearPoints`, and for a unit without model groups', () => {
+    const free = createArmyUnit({ ...paidUnit(), wargearPoints: undefined });
+    expect(calculateUnitWargearPoints(free)).toBe(0);
+    expect(free.totalPoints).toBe(100);
+    const flat = makeUnit({ wargearPoints: { 'glow lamp': 2 } });
+    expect(calculateUnitWargearPoints(flat)).toBe(0);
+    expect(calculateUnitPoints(flat)).toBe(50);
+  });
+
+  it('counts a price that is not a finite number of 0 or more as 0', () => {
+    [Number.NaN, -5, Number.POSITIVE_INFINITY, '5', null, undefined, {}].forEach((bad) => {
+      const prices = { 'glow lamp': bad, 'prism gun': 5 } as unknown as Record<string, number>;
+      expect(createArmyUnit(paidUnit(prices)).totalPoints).toBe(100 + 3 * 5);
+    });
+    expect(createArmyUnit(paidUnit({ 'glow lamp': 0 })).totalPoints).toBe(100);
+  });
+
+  it('never reads a price from an object’s own prototype', () => {
+    const unit = paidUnit({});
+    expect(getItemPrice(unit, 'constructor')).toBeUndefined();
+    expect(getItemPrice(unit, 'to string')).toBeUndefined();
   });
 });

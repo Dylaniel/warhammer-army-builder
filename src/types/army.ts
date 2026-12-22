@@ -27,13 +27,24 @@ export interface Army {
   alliedUnits: Unit[]; // Allied units
 }
 
+/**
+ * One characteristic of a statline or weapon: a number, a printed text ('20+', 'D6+1', '-' for
+ * "does not apply"), or null when the sources don't settle it (unknown). 11th-edition rolls are
+ * numbers without the '+'. Shown with `formatCharacteristic` (src/utils/characteristics.ts).
+ */
+export type Characteristic = number | string | null;
+
 interface UnitStats {
-  movement: number;
-  toughness: number;
-  save: number | string; // Can be 3 or "3+" for roll requirements
-  wounds: number;
-  leadership: number | string; // Can be 7 or "7+" for roll requirements
-  objectiveControl: number;
+  movement: Characteristic;
+  toughness: Characteristic;
+  save: Characteristic; // 10th data: "3+"; 11th data: the plain number of the roll
+  wounds: Characteristic;
+  leadership: Characteristic; // 10th data: "7+"; 11th data: the plain number of the roll
+  objectiveControl: Characteristic;
+  /** 11th: the invulnerable save roll. Absent (or '-') when there is none; null when unknown. */
+  invulnerableSave?: Characteristic;
+  /** 11th: when the invulnerable save applies, as printed. Absent when it always does. */
+  invulnerableSaveCondition?: string;
 }
 
 interface UnitOption {
@@ -45,15 +56,18 @@ interface UnitOption {
 interface Weapon {
   id: string;
   name: string;
-  type: 'Pistol' | 'Assault' | 'Rapid Fire' | 'Heavy' | 'Melee' | 'Grenade';
-  range: number | 'Melee';
-  attacks: number | string; // Can be "D6", "2D6", etc.
-  ballisticSkill?: number; // For ranged weapons
-  weaponSkill?: number; // For melee weapons
-  strength: number;
-  armourPenetration: number;
-  damage: number | string; // Can be "D3", "D6", etc.
-  abilities: string[];
+  /** 10th data only: a weapon without it is read as 11th data (roll to hit and tags are shown). */
+  type?: 'Pistol' | 'Assault' | 'Rapid Fire' | 'Heavy' | 'Melee' | 'Grenade';
+  /** 11th: the name shared by the profiles of one weapon, e.g. "Glaive" for "Glaive - Strike". */
+  profileGroup?: string;
+  range: Characteristic; // A distance, or 'Melee'
+  attacks: Characteristic; // Can be "D6", "2D6", etc.
+  ballisticSkill?: Characteristic; // For ranged weapons; 11th omits it when there is no roll to hit
+  weaponSkill?: Characteristic; // For melee weapons
+  strength: Characteristic;
+  armourPenetration: Characteristic;
+  damage: Characteristic; // Can be "D3", "D6", etc.
+  abilities: string[]; // Ability tags, e.g. "Rapid Fire 1"
   detachmentBonuses?: DetachmentBonus[];
 }
 
@@ -180,6 +194,23 @@ export interface UnitPointTier {
   points: number; // Total points for this exact configuration
 }
 
+/**
+ * The price table for some of the copies of a datasheet in one army (11th edition): the price can
+ * depend on whether this is the 1st, 2nd, ... unit of its kind.
+ */
+export interface CopyPointBracket {
+  minCopy: number; // First copy the table prices, counted from 1
+  maxCopy?: number; // Last copy it prices; absent when it has no upper end ("2nd +")
+  pointTiers: UnitPointTier[];
+}
+
+/** A unit that a Leader or Support unit can join (11th edition). */
+export interface AttachTarget {
+  name: string; // As printed
+  targetId: string | null; // Datasheet id in its own faction; null when the name matched no unit
+  targetFaction: string | null; // The faction of that datasheet; null with `targetId`
+}
+
 interface Unit {
   id: string;
   name: string;
@@ -193,7 +224,7 @@ interface Unit {
   abilities: (string | { name: string; description: string; phase?: GamePhase[] })[];
   detachmentBonuses?: DetachmentBonus[];
   selectedOptions?: string[]; // Array of selected option IDs (for army units)
-  totalPoints?: number; // Base points + selected options (for army units)
+  totalPoints?: number; // Tier or base points + paid wargear + selected options (for army units)
   quantity?: number; // The single counter of a unit with no `modelGroups`
   composition?: Record<string, number>; // Army units: model count per ModelGroup id
   isWarlord?: boolean; // Indicates if this unit is the army's Warlord (for army units)
@@ -225,6 +256,13 @@ interface Unit {
   // --- Task 6.4 schema: per-model-group composition ---
   modelGroups?: Record<string, ModelGroup>; // Distinct model types making up this unit, keyed by ModelGroup id
   pointTiers?: UnitPointTier[]; // Valid ModelGroup-count combinations and their total points
+
+  // --- 11th edition datasheet fields (from the data, never stored) ---
+  copyPointTiers?: CopyPointBracket[]; // Prices that depend on which copy the unit is
+  wargearPoints?: Record<string, number>; // Price per copy of a paid item, by item key; every copy carried is charged
+  leaderTargets?: AttachTarget[]; // Units this one can join as their Leader
+  supportTargets?: AttachTarget[]; // Units this one can join as their Support
+  isLegends?: boolean; // A Legends datasheet
 }
 
 export type { Unit, UnitRole, UnitStats, UnitOption, Weapon };

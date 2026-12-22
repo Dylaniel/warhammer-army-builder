@@ -13,7 +13,8 @@ Business logic lives here, not in components. Components render and call these f
 | File | Owns |
 |---|---|
 | `armyDefinitions.ts` | The unit categories (`CATEGORIES`, checked against `Army` and `StoredArmy`), `getArmyUnits` and `isValidPoints`. Imports types only, so any module may import it |
-| `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS` (re-exported from `data/factions.ts`), `createArmyUnit`, `describeUnitComposition` (the roster line). Must not import `modelTypes.ts`, which imports it |
+| `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS` (re-exported from `data/factions.ts`), `createArmyUnit`, `describeUnitComposition` (the roster line). Imports the type layer (`typeItems.ts`, `modelTypes.ts`) to price paid wargear, so neither may import it, nor anything that does |
+| `pointTiers.ts`, `itemPrice.ts` | Leaf modules both sides import: the usable point tiers; an item's key and the price of one copy (`Unit.wargearPoints`) |
 | `unitNormalize.ts` | `normalizeStoredUnit`: repairs one unit built from storage or a file; leaves a `missingDatasheet` stub alone |
 | `rosterLoader.ts` | `loadRoster(roster, edition)`: a faction's or chapter's units plus the generic ones, cached per edition; `isKnownRoster`; `rosterKey` and `formatRosterName` (a roster name means nothing without its edition); `loadPickerUnits` (generic units when a load fails) |
 | `chapterRoster.ts` | `composeChapterRoster`: base faction units plus a chapter's overlay; `getChapterOverlay` |
@@ -23,6 +24,7 @@ Business logic lives here, not in components. Components render and call these f
 | `armyLimits.ts` | The 4,000-point ceiling, the 10-army limit (with the per-edition counts shown when full), and `getArmyTotalPoints` (counted by the army's edition) |
 | `armyForm.ts` | Army form checks, `buildNewArmy`, `applyArmyEdit` (keeps the id and the edition), reading typed points (digits only, never rounded) |
 | `armyCompositionWarnings.ts` | Non-blocking 10th-edition warnings: Warlord, Battleline, Rule of 3 / 6 |
+| `characteristics.ts` | How statline and weapon values are shown (`—` none, `?` unknown, inch mark, roll `+`), which units get the INV column, grouping of weapon profiles |
 | `editionView.ts` | The edition toggle: which armies show and can be opened, what an import does to it, the Reference tab's own choice, the header pill, the hidden-armies line |
 | `referenceData.ts` | `getReferenceGuide(edition)` (guides in `../data/editions/`) and the search inside its cards |
 
@@ -35,7 +37,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 | `wargearLimits.ts` | Effective limits from a datasheet's `limitModifiers` and the unit's state |
 | `wargearSelection.ts` | The per-group engine: stored picks, derived defaults, `changeWargear`, warnings |
 | `modelTypes.ts` | Which model groups are one model type, its kind and its base member |
-| `typeItems.ts`, `typeFindings.ts` | Internals of the type layer: a type's items; what is over a limit |
+| `typeItems.ts`, `typeFindings.ts` | Internals of the type layer: a type's items and their counts (`countUnitItems`, which pricing reads); what is over a limit |
 | `typeWargear.ts` | The type screen's view and clicks: `getTypeViews`, `changeTypeItem`, `changeTypeCount` |
 | `unitTypeWargear.ts` | The same over an army unit. The screen calls this one |
 | `typeWarnings.ts`, `typeLabels.ts`, `typeReasons.ts` | The screen's warnings, type names and disabled-button reasons |
@@ -65,7 +67,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 | `armyFileName.ts` | Safe download file names |
 | `hooks/useFactionUnits.ts`, `hooks/factionUnitsDecision.ts` | The unit picker's list, over `loadRoster`; which roster it wants, the load, and whether the loaded units are current |
 | `hooks/useArmyViewState.ts`, `hooks/armyViewDecision.ts` | Which army is open or being edited, by id; when a view must close |
-| `fakeStorage.ts`, `testRealData.ts`, `testEditions.ts` | Tests only: an in-memory `Storage`; real-data loading that skips cleanly on public CI; made-up 11th edition data put into the registry for one test |
+| `fakeStorage.ts`, `testRealData.ts`, `testEditions.ts`, `testPaidUnit.ts` | Tests only: an in-memory `Storage`; real-data loading that skips cleanly on public CI; made-up 11th edition data put into the registry for one test; a made-up unit with paid items |
 
 ## Data flow
 
@@ -93,9 +95,9 @@ The rules files hold the storage, import and points invariants. Also:
 - **Stored unit shape:** `sanitizeStoredUnit`, `toStoredUnit` and `hydrateUnit` must read and write the same fields. A new field bumps `ARMIES_SCHEMA_VERSION`.
 - **A new unit category:** add it to `CATEGORIES`, `Army` and `StoredArmy`. The type check then finds the objects that build an army field by field, but not the mappings from category names and unit roles: `armyCategories.ts`, and the add, delete and duplicate handlers and category list in `ArmyDetailTab`.
 - **Model types:** renaming a `typeId` in the data hides saved picks, which the next click on that type then drops. `moveModel` (`unitUtils.ts`) is the only way a model changes group inside a type. It refuses a move that load would clamp away (`getPotentialBounds`).
-- **What counts as a default or a limit** (`wargearSelection.ts`, `wargearLimits.ts`, `getModelGroupBounds`): changes warnings and counters on saved armies at the next load, never prices.
+- **What counts as a default or a limit** (`wargearSelection.ts`, `wargearLimits.ts`, `getModelGroupBounds`): changes warnings and counters on saved armies at the next load, and the price of a unit with paid items.
 - **Limit helpers** are repeated on purpose in `typeFindings.ts` and `wargearSelection.ts`; `typeFindings.parity.test.ts` checks they agree.
-- **Pricing or minimum size (`unitUtils.ts`):** load and import reprice every unit, so saved armies change price silently.
+- **Pricing or minimum size (`unitUtils.ts`), or how items are counted (`typeItems.ts`, `modelTypes.ts`):** load and import reprice every unit, so saved armies change price silently.
 - **Unit ids:** they are unique within an army and mean nothing (`generateArmyUnitId`, `ensureUniqueUnitIds`): never read a datasheet or anything else out of one. `handleDeleteUnit` filters by id, so a duplicate id would delete both units.
 - **Faction or chapter data:** `subFactions.ts` is used by load, import, `useFactionUnits` and the picker.
 - **Storage key or format:** also the `storage` listener in `OpenForgeApp`, `useArmyViewState` and the backup key prefix.

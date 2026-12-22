@@ -30,3 +30,5 @@ Ideas that came up and need more discussion before scheduling:
 
 - **Homebrew / Allied category** 
   - Give it its own per-category faction filter to handle cross-faction complex detachments.
+
+- **Flaky test under load** *(2026-12-22)*: `scripts/code-outline.test.ts` ("works as a command and sets the process exit code") timed out at 5 seconds for two different agents and passed on rerun. It starts a process; it needs a longer limit.

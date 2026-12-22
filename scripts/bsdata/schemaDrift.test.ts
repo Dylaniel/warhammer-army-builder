@@ -3,6 +3,8 @@
  * field of one object shape and whether it is required; type-check fails when a record and its type
  * differ, and the tests compare the records with the schema. A shape or union branch added on
  * either side needs a record here. 'army' marks fields only a unit in an army has.
+ * The schema describes the 10th-edition faction files: fields only 11th-edition data has are
+ * omitted by name below, and `Weapon.type`, optional for 11th, stays required.
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -33,6 +35,13 @@ type Presence<T, K> = K extends keyof T
   : 'optional' | 'army';
 type Fields<T> = { [K in AllKeys<T>]: Presence<T, K> };
 
+type TenthUnit = Omit<
+  Unit,
+  'copyPointTiers' | 'wargearPoints' | 'leaderTargets' | 'supportTargets' | 'isLegends'
+>;
+type TenthStats = Omit<UnitStats, 'invulnerableSave' | 'invulnerableSaveCondition'>;
+type TenthWeapon = Omit<Weapon, 'profileGroup'> & Required<Pick<Weapon, 'type'>>;
+
 type Ability = Unit['abilities'][number];
 type AbilityObject = Extract<Ability, object>;
 type ModelsCount = Extract<LimitCount, { kind: 'models' }>;
@@ -51,7 +60,7 @@ const noUnlistedMember: [
   ? true
   : false = true;
 
-const unit: Fields<Unit> = {
+const unit: Fields<TenthUnit> = {
   id: 'required',
   name: 'required',
   faction: 'required',
@@ -125,7 +134,7 @@ const limitTest: Fields<TestWhen> = {
   op: 'required',
   value: 'required',
 };
-const weapon: Fields<Weapon> = {
+const weapon: Fields<TenthWeapon> = {
   id: 'required',
   name: 'required',
   type: 'required',
@@ -139,7 +148,7 @@ const weapon: Fields<Weapon> = {
   abilities: 'required',
   detachmentBonuses: 'optional',
 };
-const stats: Fields<UnitStats> = {
+const stats: Fields<TenthStats> = {
   movement: 'required',
   toughness: 'required',
   save: 'required',
@@ -236,7 +245,9 @@ const nodes = new Map<string, Record<string, unknown>>();
 const walk = (value: unknown, path: string): void => {
   if (typeof value !== 'object' || value === null) return;
   nodes.set(path, value as Record<string, unknown>);
-  Object.entries(value).forEach(([key, child]) => walk(child, path === '' ? key : `${path}/${key}`));
+  Object.entries(value).forEach(([key, child]) =>
+    walk(child, path === '' ? key : `${path}/${key}`)
+  );
 };
 walk(schema, '');
 
@@ -246,7 +257,11 @@ describe('the unit schema matches the types', () => {
       // The `if` of limitModifier is a condition on a shape, not a shape.
       .filter(([path, node]) => 'properties' in node && path !== 'definitions/limitModifier/if')
       .map(([path]) => path);
-    expect(found.sort()).toEqual(Object.keys(shapes).map((key) => `definitions/${key}`).sort());
+    expect(found.sort()).toEqual(
+      Object.keys(shapes)
+        .map((key) => `definitions/${key}`)
+        .sort()
+    );
   });
 
   it('has no union branch the types lack', () => {

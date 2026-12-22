@@ -1,0 +1,121 @@
+// Brings the sources' ways of writing one thing to one form, so that only real differences are
+// left to vote on. Pure.
+
+import { normaliseName } from '../text';
+
+// Cyrillic letters that look like Latin ones, as found in some source names.
+const LOOKALIKES: Record<string, string> = {
+  '\u0410': 'A',
+  '\u0412': 'B',
+  '\u0415': 'E',
+  '\u041a': 'K',
+  '\u041c': 'M',
+  '\u041d': 'H',
+  '\u041e': 'O',
+  '\u0420': 'P',
+  '\u0421': 'C',
+  '\u0422': 'T',
+  '\u0425': 'X',
+  '\u0430': 'a',
+  '\u0435': 'e',
+  '\u043e': 'o',
+  '\u0440': 'p',
+  '\u0441': 'c',
+  '\u0443': 'y',
+  '\u0445': 'x',
+  '\u0456': 'i',
+};
+
+/** A name fit to output: ASCII hyphens, straight spacing and no lookalike letters. */
+export function cleanName(name: string): string {
+  return name
+    .replace(/[\u0400-\u04ff]/g, (letter) => LOOKALIKES[letter] ?? '')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/\[legends\]/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export const nameKey = (name: string): string => normaliseName(cleanName(name));
+
+/** `nameKey` with plural endings taken off every word, for names that differ only in number. */
+export const looseKey = (name: string): string =>
+  nameKey(name)
+    .split(' ')
+    .map((word) => word.replace(/([^s])s$/, '$1'))
+    .join(' ');
+
+export const slugify = (name: string): string => nameKey(name).replace(/ /g, '-');
+
+/**
+ * A characteristic as the sources share it: `8"` and `8` are one value, so are `3+` and `3`.
+ * null when the source gives nothing readable.
+ */
+export function statValue(raw: unknown): string | null {
+  if (typeof raw === 'number') return Number.isFinite(raw) ? String(raw) : null;
+  if (typeof raw !== 'string') return null;
+  const text = raw
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/["\u201d\u2033*\s]/g, '')
+    // Only the closing "+" of a roll ("3+") is notation; the one in "D6+1" is part of the value.
+    .replace(/\+$/, '')
+    .toUpperCase();
+  if (text === '') return null;
+  return text === 'MELEE' ? 'Melee' : text;
+}
+
+/** A voted value as it is written out: a number where it is one, else the text ("D6+1"). */
+export function outputValue(value: string | null): number | string | null {
+  if (value === null) return null;
+  return /^-?\d+$/.test(value) ? Number(value) : value;
+}
+
+/** One ability tag as a subject ("anti-moth", "glow") and what it says of it ("2+", "1"). */
+export interface Tag {
+  key: string;
+  value: string;
+}
+
+/** Reads a printed tag: "ANTI-MOTH 2+", "Bright Glow 1", "BRIGHT GLOW 1: non-KITE/LAMP". */
+export function parseTag(printed: string): Tag | null {
+  const text = printed
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/[[\]]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+  if (!text) return null;
+  const colon = text.indexOf(':');
+  const head = (colon < 0 ? text : text.slice(0, colon)).trim();
+  const condition = colon < 0 ? '' : `: ${text.slice(colon + 1).trim()}`;
+  const rated = /^(.*?) (d?\d+(?:\+\d+)?\+?)$/.exec(head);
+  if (!rated) return { key: head, value: condition };
+  return { key: rated[1], value: `${rated[2]}${condition}` };
+}
+
+const titleCase = (text: string): string =>
+  text.replace(
+    /(^| |\/|^anti-)([a-z])/g,
+    (_, lead: string, letter: string) => `${lead}${letter.toUpperCase()}`
+  );
+
+/** The tag as written out, e.g. "Anti-Moth 2+" or "Bright Glow: Kite/Lamp". */
+export function formatTag({ key, value }: Tag): string {
+  const colon = value.indexOf(':');
+  const rating = (colon < 0 ? value : value.slice(0, colon)).toUpperCase();
+  const condition = colon < 0 ? '' : value.slice(colon + 1).trim();
+  const shown = titleCase(condition).replace(
+    /^Non-([a-z])/i,
+    (_, c: string) => `non-${c.toUpperCase()}`
+  );
+  return `${titleCase(key)}${rating ? ` ${rating}` : ''}${shown ? `: ${shown}` : ''}`;
+}
+
+/** Rules text with markup, punctuation and spacing gone: what is left is the wording. */
+export function wordingKey(text: string): string {
+  return text
+    .replace(/<[^<>]*>/g, ' ')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '');
+}

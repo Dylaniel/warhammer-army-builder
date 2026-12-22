@@ -4,6 +4,7 @@ import { getItemReason } from '../utils/typeReasons';
 import type { TypeItemView } from '../utils/typeWargear';
 import StepperButton from './StepperButton';
 import WargearEffectNote from './WargearEffectNote';
+import WargearPriceChip from './WargearPriceChip';
 
 interface WargearItemRowProps {
   item: TypeItemView;
@@ -66,7 +67,10 @@ export default function WargearItemRow({ item, typeLabel, onChange }: WargearIte
   return (
     <li className="flex items-center justify-between gap-2 rounded-control border border-of-border bg-of-inset px-2.5 py-1.5 dark:border-of-border-dark dark:bg-of-inset-dark">
       <div className="min-w-0">
-        <span className="break-words text-sm text-of-ink dark:text-of-ink-dark">{item.name}</span>
+        <span className="break-words text-sm text-of-ink dark:text-of-ink-dark">
+          {item.name}
+          {item.points !== undefined && <WargearPriceChip points={item.points} />}
+        </span>
         {addReason !== undefined && (
           <span id={addReasonId} className="sr-only">
             {addReason}

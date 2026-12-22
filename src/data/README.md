@@ -19,7 +19,7 @@ Unit and detachment data for the army builder: what each file is for and the sha
 
 ## Shape of a unit
 
-Types live in `src/types/army.ts`. `unit.schema.json` (JSON Schema draft-07, one faction file) is the same shape in a form any tool can check: it lists every field, which are required and their allowed values, and rejects unknown fields, including the ones only a unit in an army has. When the shape changes, update the type, the schema and the field list in `scripts/bsdata/schemaDrift.test.ts` together.
+Types live in `src/types/army.ts`. `unit.schema.json` (JSON Schema draft-07, one faction file) is the same shape in a form any tool can check: it lists every field, which are required and their allowed values, and rejects unknown fields, including the ones only a unit in an army has. When the shape changes, update the type, the schema and the field list in `scripts/bsdata/schemaDrift.test.ts` together. The schema describes the 10th-edition faction files only: the drift test omits by name the fields only 11th-edition data has, and keeps `Weapon.type` (optional for 11th) required.
 
 In `factions-v3`, each unit has:
 
@@ -56,7 +56,7 @@ Each `ModelGroup` carries its default loadout and its choices. The parser keys o
 - **`max: 0`** is the static cap of a group that a BSData modifier enables at runtime. Treat the group as unavailable until `limitModifiers` (next bullet) say otherwise; its options carry `exclusiveWith: []`.
 - `perModels: N` ("for every N models"): `max` is then the allowance per block of N models. The current data has none.
 - **`limitModifiers`** (task 6.9c; omitted when empty) on a `ModelGroup`, a `WargearChoiceGroup` or a `WargearOption`: limits BSData changes with the unit's state, e.g. Sternguard's second special weapon at exactly 10 models. The shape and how to read it are on `LimitModifier` in `src/types/army.ts`; evaluate with `src/utils/wargearLimits.ts`. Things to know:
-  - The base bounds, `minQuantity` / `maxQuantity` and the point tiers keep their unmodified values. Judge clicks by the effective bounds (`getModelGroupBounds`, `wargearSelection.ts`), prices by `pointTiers` only.
+  - The base bounds, `minQuantity` / `maxQuantity` and the point tiers keep their unmodified values. Judge clicks by the effective bounds (`getModelGroupBounds`, `wargearSelection.ts`). A modifier never changes a price (prices: `.claude/rules/points-and-unit-size.md`).
   - A modifier with no condition on a group is already baked into its `min` / `max`.
   - An option whose own `max` a modifier changes carries the base as `max`, which can be 0 (Cthonian Beserks' squad-weapon options).
   - What the parser reads and what it leaves out: `scripts/bsdata/README.md`.
