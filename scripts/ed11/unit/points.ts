@@ -130,7 +130,8 @@ export function brackets(
         );
       if (line.points === null)
         findings.gap('points', `${at}.points`, `unreadable price "${line.price}"`);
-      const key = JSON.stringify(composition ?? printed);
+      // Sorted, so that the order a squad is printed in does not make it another squad.
+      const key = JSON.stringify(composition ? Object.entries(composition).sort() : printed);
       if (seen.has(key) && seen.get(key) !== line.points)
         findings.note('two-prices', at, `two prices for one squad: ${printed}`);
       seen.set(key, line.points);
