@@ -3,8 +3,17 @@
 // Text fields come either as a string or as { en, de, fr, ... }. Only English is kept; every
 // other field of a card is kept as the source has it, rules text included.
 
-import { asObject, asRecords, isObject, recordList, requireString, stringList } from './json';
+import {
+  asObject,
+  asRecords,
+  isObject,
+  recordList,
+  requireString,
+  stringList,
+  toNumber,
+} from './json';
 import type { JsonObject } from './json';
+import type { Problem } from './types';
 
 export interface GdcPoints {
   cost: number;
@@ -48,9 +57,15 @@ export function english(value: unknown): unknown {
 const optionalText = (value: unknown): string | null =>
   typeof value === 'string' && value ? value : null;
 
+export interface GdcData {
+  units: GdcUnit[];
+  problems: Problem[];
+}
+
 /** Files with no `datasheets` list (shared rules, FAQs) give no units. */
-export function readGdc(files: GdcFile[]): GdcUnit[] {
+export function readGdc(files: GdcFile[]): GdcData {
   const units: GdcUnit[] = [];
+  const problems: Problem[] = [];
   for (const { file, data } of files) {
     const where = `game-datacards/11th/gdc/${file}.json`;
     const top = asObject(data, where);
@@ -58,25 +73,41 @@ export function readGdc(files: GdcFile[]): GdcUnit[] {
     for (const sheet of asRecords(top.datasheets, where)) {
       const card = asObject(english(sheet), where);
       const additional = isObject(card.additionalCost) ? card.additionalCost : null;
+      const id = requireString(card, 'id', where);
+      const name = requireString(card, 'name', where);
+      const number = (value: unknown, what: string): number => {
+        const result = toNumber(value);
+        if (!Number.isFinite(result)) {
+          const message = `${id} ${name}: ${what} is missing or not a number`;
+          problems.push({ source: 'gdc', where, message });
+        }
+        return result;
+      };
       units.push({
         file,
-        id: requireString(card, 'id', where),
-        name: requireString(card, 'name', where),
+        id,
+        name,
         factionId: requireString(card, 'faction_id', where),
         factions: stringList(card.factions),
-        points: recordList(card.points).map((row) => ({
-          cost: Number(row.cost),
-          models: String(row.models),
-          keyword: optionalText(row.keyword),
-          faction: optionalText(row.faction),
-          detachment: optionalText(row.detachment),
-        })),
+        points: recordList(card.points).map((row, index) => {
+          number(row.models, `points row ${index + 1} model count`);
+          return {
+            cost: number(row.cost, `points row ${index + 1} cost`),
+            models: String(row.models),
+            keyword: optionalText(row.keyword),
+            faction: optionalText(row.faction),
+            detachment: optionalText(row.detachment),
+          };
+        }),
         additionalCost: additional
-          ? { cost: Number(additional.cost), afterSelections: Number(additional.afterSelections) }
+          ? {
+              cost: number(additional.cost, 'additional cost'),
+              afterSelections: number(additional.afterSelections, 'additional cost selections'),
+            }
           : null,
         card,
       });
     }
   }
-  return units;
+  return { units, problems };
 }

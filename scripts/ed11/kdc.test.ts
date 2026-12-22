@@ -68,6 +68,24 @@ describe('readKdc', () => {
     expect(unit.unresolved).toContain('ghost-ember');
   });
 
+  it('reports a cost or model count that is missing or not a number', () => {
+    const units = [
+      {
+        id: 'dim',
+        name: 'Dim Wardens',
+        points: [{ models: 'few' }],
+        model_count: { min: '', max: 3 },
+      },
+    ];
+    const { problems } = readKdc([{ ...folder, units }], []);
+    expect(problems.map((p) => p.message)).toEqual([
+      'dim Dim Wardens: points row 1 cost is missing or not a number',
+      'dim Dim Wardens: points row 1 model count is missing or not a number',
+      'dim Dim Wardens: minimum model count is missing or not a number',
+    ]);
+    expect(data.problems).toEqual([]);
+  });
+
   it('names the file for a record with no id', () => {
     expect(() => readKdc([{ ...folder, units: [{ name: 'x' }] }], [])).toThrow(
       '40kdc-data/data/core/testers/units.json: a record has no "id"'

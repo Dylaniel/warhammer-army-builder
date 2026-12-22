@@ -43,3 +43,9 @@ export function stringList(value: unknown): string[] {
 export function recordList(value: unknown): JsonObject[] {
   return Array.isArray(value) ? value.filter(isObject) : [];
 }
+
+/** A number or a numeric string as a number; NaN for anything else, so it can be reported. */
+export function toNumber(value: unknown): number {
+  if (typeof value === 'number') return value;
+  return typeof value === 'string' && value.trim() ? Number(value) : NaN;
+}

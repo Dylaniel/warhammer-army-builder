@@ -5,7 +5,7 @@
 // records whose `game_modes` list is exactly ["combat-patrol"]; a record with no `game_modes`
 // belongs to the normal game.
 
-import { isObject, recordList, requireString, stringList } from './json';
+import { isObject, recordList, requireString, stringList, toNumber } from './json';
 import type { JsonObject } from './json';
 import type { Problem } from './types';
 
@@ -116,8 +116,8 @@ function itemIds(compositions: JsonObject[], options: JsonObject[]): Set<string>
 function readPoints(value: unknown): KdcPoints[] {
   const count = (n: unknown): number | null => (typeof n === 'number' ? n : null);
   return recordList(value).map((row) => ({
-    models: Number(row.models),
-    cost: Number(row.cost),
+    models: toNumber(row.models),
+    cost: toNumber(row.cost),
     unitCountMin: count(row.unit_count_min),
     unitCountMax: count(row.unit_count_max),
   }));
@@ -180,6 +180,18 @@ export function readKdc(folders: KdcFolder[], abilityFiles: KdcAbilities[]): Kdc
         id: String(ref.id),
       }));
       const modelCount = isObject(record.model_count) ? record.model_count : null;
+      const points = readPoints(record.points);
+      const bad: string[] = [];
+      points.forEach((row, index) => {
+        if (!Number.isFinite(row.cost)) bad.push(`points row ${index + 1} cost`);
+        if (!Number.isFinite(row.models)) bad.push(`points row ${index + 1} model count`);
+      });
+      if (modelCount && !Number.isFinite(toNumber(modelCount.min))) bad.push('minimum model count');
+      if (modelCount && !Number.isFinite(toNumber(modelCount.max))) bad.push('maximum model count');
+      for (const what of bad) {
+        const message = `${id} ${name}: ${what} is missing or not a number`;
+        data.problems.push({ source: 'kdc', where, message });
+      }
       data.units.push({
         folder,
         id,
@@ -187,9 +199,9 @@ export function readKdc(folders: KdcFolder[], abilityFiles: KdcAbilities[]): Kdc
         officialIds: externalRefs.filter((ref) => ref.namespace === 'mfm').map((ref) => ref.id),
         externalRefs,
         profiles: recordList(record.profiles),
-        points: readPoints(record.points),
+        points,
         modelCount: modelCount
-          ? { min: Number(modelCount.min), max: Number(modelCount.max) }
+          ? { min: toNumber(modelCount.min), max: toNumber(modelCount.max) }
           : null,
         keywords: stringList(record.keywords),
         factionKeywords: stringList(record.faction_keywords),

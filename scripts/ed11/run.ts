@@ -61,7 +61,7 @@ export function buildReport(sources: Sources): ReportInput {
   const waha = readWahapedia(sources.wahaTables);
   const match = matchUnits(
     official.units,
-    { kdc: kdc.units.map(kdcRef), gdc: gdc.map(gdcRef), wahapedia: waha.units.map(wahaRef) },
+    { kdc: kdc.units.map(kdcRef), gdc: gdc.units.map(gdcRef), wahapedia: waha.units.map(wahaRef) },
     sources.aliases
   );
   return {
@@ -71,6 +71,7 @@ export function buildReport(sources: Sources): ReportInput {
       ...sources.pages.flatMap((p) => p.problems),
       ...official.problems,
       ...kdc.problems,
+      ...gdc.problems,
       ...waha.problems,
     ],
     excluded: { combatPatrol: kdc.combatPatrol, virtual: waha.virtual },
