@@ -38,28 +38,56 @@ export function cleanName(name: string): string {
 
 export const nameKey = (name: string): string => normaliseName(cleanName(name));
 
-/** `nameKey` with plural endings taken off every word, for names that differ only in number. */
+/**
+ * A model or statline name without the marks some sources end it with: an " - EPIC HERO" tag
+ * and trailing "*", ":" and ".".
+ */
+export function modelName(name: string): string {
+  let out = cleanName(name);
+  let before = '';
+  while (out !== before) {
+    before = out;
+    out = out.replace(/[\s*:.]+$/, '').replace(/ - epic hero$/i, '');
+  }
+  return out;
+}
+
+/**
+ * `nameKey` with plural endings taken off every word, for names that differ only in number:
+ * a final "men" is "man", "wolves" is "wolf", then a final "s" goes (not from "ss"). Other
+ * irregular plurals are not joined.
+ */
 export const looseKey = (name: string): string =>
   nameKey(name)
     .split(' ')
-    .map((word) => word.replace(/([^s])s$/, '$1'))
+    .map((word) =>
+      word
+        .replace(/men$/, 'man')
+        .replace(/wolves$/, 'wolf')
+        .replace(/([^s])s$/, '$1')
+    )
     .join(' ');
+
+/** A name without a trailing bracketed remark. */
+export const withoutRemark = (name: string): string => name.replace(/\s*\([^()]*\)$/, '');
+
+/** The loose name rows share when they differ only in a trailing remark or "with ...". */
+export const commonName = (name: string): string =>
+  looseKey(withoutRemark(modelName(name).replace(/ with .*$/i, '')));
 
 export const slugify = (name: string): string => nameKey(name).replace(/ /g, '-');
 
 /**
  * A characteristic as the sources share it: `8"` and `8` are one value, so are `3+` and `3`.
- * null when the source gives nothing readable.
+ * null when the source gives nothing readable. `keepPlus` is for movement, where a closing "+"
+ * says the unit may move further and is not notation.
  */
-export function statValue(raw: unknown): string | null {
+export function statValue(raw: unknown, keepPlus = false): string | null {
   if (typeof raw === 'number') return Number.isFinite(raw) ? String(raw) : null;
   if (typeof raw !== 'string') return null;
-  const text = raw
-    .replace(/[\u2010-\u2015\u2212]/g, '-')
-    .replace(/["\u201d\u2033*\s]/g, '')
-    // Only the closing "+" of a roll ("3+") is notation; the one in "D6+1" is part of the value.
-    .replace(/\+$/, '')
-    .toUpperCase();
+  const bare = raw.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/["\u201d\u2033*\s]/g, '');
+  // Only the closing "+" of a roll ("3+") is notation; the one in "D6+1" is part of the value.
+  const text = (keepPlus ? bare : bare.replace(/\+$/, '')).toUpperCase();
   if (text === '') return null;
   return text === 'MELEE' ? 'Melee' : text;
 }

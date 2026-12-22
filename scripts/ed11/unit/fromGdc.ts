@@ -3,30 +3,22 @@
 import type { GdcUnit } from '../gdc';
 import { isObject, recordList, stringList } from '../json';
 import type { Discard, JsonObject } from '../json';
-import { cleanName, parseTag, statValue } from './notation';
-import { plainLines, readComposition } from './printedText';
+import { readComposition } from './composition';
+import { cleanName, modelName, parseTag, statValue } from './notation';
+import { isOption, plainLines } from './printedText';
+import { cardSave } from './invulnerable';
 import type { Sheet, SheetAbility, SheetStatline, SheetWeapon } from './sheet';
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '');
 
-/** "Name 6\"" or "Name D3" is the ability "Name" with that rating. */
+/** "Name 6\"", "Name D3" or "Name 2D6" is the ability "Name" with that rating. */
 export function splitRating(name: string): { name: string; value?: string } {
-  const match = /^(.*?) (\d+["+]?|D\d(?:\+\d+)?"?)$/.exec(name);
+  const match = /^(.*?) (\d+["+]?|\d*D\d(?:\+\d+)?"?)$/.exec(name);
   return match ? { name: match[1], value: match[2] } : { name };
 }
 
-/** The card gives one invulnerable save for the whole datasheet. */
-function invulnerable(value: unknown): SheetStatline['invulnerable'] {
-  if (!isObject(value)) return null;
-  const save = statValue(value.value);
-  const condition = text(value.info)
-    .replace(/^\*+|\*+$/g, '')
-    .trim();
-  return save === null || save === '-' ? null : { value: save, condition };
-}
-
 function statlines(card: JsonObject, abilities: JsonObject, discard: Discard): SheetStatline[] {
-  const save = invulnerable(abilities.invul);
+  const save = cardSave(abilities.invul);
   return recordList(card.stats, 'stats', discard).map((row) => {
     const stats: SheetStatline['stats'] = {};
     const columns = [
@@ -38,10 +30,10 @@ function statlines(card: JsonObject, abilities: JsonObject, discard: Discard): S
       ['objectiveControl', 'oc'],
     ] as const;
     for (const [key, column] of columns) {
-      const value = statValue(row[column]);
+      const value = statValue(row[column], key === 'movement');
       if (value !== null) stats[key] = value;
     }
-    return { name: cleanName(text(row.name)), stats, invulnerable: save };
+    return { name: modelName(text(row.name)), stats, ...save };
   });
 }
 
@@ -125,6 +117,7 @@ export function gdcSheet(unit: GdcUnit, discard: Discard): Sheet {
   const { card } = unit;
   const groups = isObject(card.abilities) ? card.abilities : {};
   const composition = plainLines(card.composition);
+  const { models, unread } = readComposition(composition);
   const equipped = [...composition, ...plainLines(card.loadout)].filter((line) =>
     /equipped\s+with:/.test(line)
   );
@@ -133,14 +126,15 @@ export function gdcSheet(unit: GdcUnit, discard: Discard): Sheet {
     name: cleanName(unit.name),
     statlines: statlines(card, groups, discard),
     weapons: weapons(card, discard),
-    models: readComposition(composition).models,
+    models,
+    unread,
     keywords: stringList(card.keywords, 'keywords', discard),
     factionKeywords: unit.factions,
     abilities: abilities(card, groups, discard),
     options: (Array.isArray(card.wargear) ? card.wargear : [])
       .filter((v): v is string => typeof v === 'string')
       .map((v) => v.trim())
-      .filter((v) => v && v !== 'None'),
+      .filter(isOption),
     loadout: Array.from(new Set(equipped)),
   };
 }

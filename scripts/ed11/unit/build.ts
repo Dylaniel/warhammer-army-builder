@@ -20,14 +20,19 @@ import { kdcModels, kdcSheet } from './fromKdc';
 import { wahaSheet } from './fromWaha';
 import { inexpressible, kdcDefaults, kdcItems, structuredWargear } from './kdcWargear';
 import type { Inexpressible, StructuredWargear } from './kdcWargear';
-import { links } from './links';
+import { links, noteListingLinks } from './links';
 import type { Link, SlugIndex } from './links';
 import { voteKeywords } from './lists';
-import { buildModels, buildStatlines } from './models';
-import type { ModelType, Statline } from './models';
-import { cleanName, looseKey, nameKey, slugify } from './notation';
-import { brackets, listing, paidWargear, squadSizes } from './points';
-import type { CopyPointBracket, Listing, PaidWargear, SquadSize } from './points';
+import { buildModels } from './models';
+import type { ModelType } from './models';
+import { buildStatlines } from './statlines';
+import type { Statline } from './statlines';
+import { cleanName, looseKey, modelName, nameKey, slugify } from './notation';
+import { rowTypes } from './modelRows';
+import { brackets, listing, paidWargear } from './points';
+import type { CopyPointBracket, Listing, PaidWargear } from './points';
+import { officialMinimums, squadSizes } from './squads';
+import type { SquadSize } from './squads';
 import type { Ruling } from './rulings';
 import type { Sheet } from './sheet';
 import { buildWeapons } from './weapons';
@@ -147,11 +152,16 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
 
   const name = displayName(official, sheets, findings);
   const models = buildModels(sheets, findings);
-  const profileNames = new Map(
-    (kdc ? kdcModels(kdc, 'models') : [])
-      .filter((m) => typeof m.profile_name === 'string')
-      .map((m) => [looseKey(String(m.name)), String(m.profile_name)])
-  );
+  officialMinimums(card, models, findings);
+  const profileNames = new Map<string, string>();
+  if (kdc) {
+    const types = rowTypes(kdc, models);
+    kdcModels(kdc, 'models').forEach((row, index) => {
+      const id = types[index];
+      if (id !== null && typeof row.profile_name === 'string')
+        profileNames.set(id, modelName(row.profile_name));
+    });
+  }
   const statlines = buildStatlines(sheets, models, profileNames, findings);
   const keywords = voteKeywords(sheets, 'keywords', findings);
   const factionKeywords = voteKeywords(sheets, 'factionKeywords', findings);
@@ -162,7 +172,8 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
   const weapons = allWeapons.filter((w) => !isAdded(w));
   const addedWeapons = allWeapons.filter(isAdded);
 
-  const sizes = squadSizes(card, models, findings);
+  const cap = kdc?.record.max_model_count;
+  const sizes = squadSizes(card, models, findings, typeof cap === 'number' ? cap : null);
   const copyPointTiers = brackets(card, models, findings);
   const otherListings = official.listings
     .slice(1)
@@ -189,8 +200,8 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
   const abilities = buildAbilities(sheets, kdc, findings);
 
   const added = (kdc ? kdcModels(kdc, 'added_models') : []).map((m) => ({
-    id: slugify(String(m.name)),
-    name: cleanName(String(m.name)),
+    id: slugify(modelName(String(m.name))),
+    name: modelName(String(m.name)),
     // 40kdc gives added models no bounds; they are then left out, not unknown.
     ...(Number.isFinite(Number(m.min)) && { min: Number(m.min) }),
     ...(Number.isFinite(Number(m.max)) && { max: Number(m.max) }),
@@ -202,6 +213,8 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
       )
       .map((w) => w.id),
   }));
+
+  noteListingLinks(official.listings, findings);
 
   const record: UnitRecord = {
     id: input.id,

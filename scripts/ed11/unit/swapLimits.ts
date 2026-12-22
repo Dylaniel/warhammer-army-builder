@@ -1,7 +1,7 @@
 // How often a swap may be made: each limit's number at a printed squad and its words, and how
 // several combine (FORMAT.md "What each source says of a swap"). Pure.
 
-import type { Composition, SquadSize } from './points';
+import type { Composition, SquadSize } from './squads';
 import type { Cap } from './printedRules';
 
 export interface Squad {

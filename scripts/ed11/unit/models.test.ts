@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Findings } from './findings';
-import { buildModels, buildStatlines } from './models';
+import { buildModels } from './models';
+import { buildStatlines } from './statlines';
 import type { Sheet, SheetStatline } from './sheet';
 
 type Source = Sheet['source'];
@@ -131,14 +132,14 @@ describe('buildStatlines rows', () => {
     expect(out.map((s) => s.name)).toEqual(['Warden', 'Lantern', 'Moth']);
   });
 
-  it('looks the 40kdc profile up under the name 40kdc uses', () => {
+  it('looks the 40kdc profile up by the model, whatever 40kdc calls it', () => {
     const findings = new Findings();
     const sheets = [
       sheet('gdc', { models: of('Warden') }),
       sheet('kdc', { models: of('Old Warden'), statlines: [line('Lantern'), line('Moth')] }),
     ];
     const types = buildModels(sheets, new Findings());
-    buildStatlines(sheets, types, new Map([['old warden', 'Moth']]), findings);
+    buildStatlines(sheets, types, new Map([['warden', 'Moth']]), findings);
     expect(types[0].statlineId).toBe('warden');
   });
 

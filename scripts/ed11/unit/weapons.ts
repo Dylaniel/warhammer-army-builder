@@ -177,12 +177,31 @@ function weapon(
   };
 }
 
+/**
+ * A sheet's rows with a trailing " - Ranged" or " - Melee" of their own kind off their names,
+ * unless another row of that kind starts with what would be left.
+ */
+export function bareNames(rows: SheetWeapon[]): SheetWeapon[] {
+  return rows.map((row) => {
+    const suffix = row.kind === 'melee' ? / - melee$/i : / - ranged$/i;
+    if (!suffix.test(row.name)) return row;
+    const left = row.name.replace(suffix, '');
+    const shared = rows.some(
+      (other) =>
+        other.kind === row.kind &&
+        other.name.toLowerCase() !== row.name.toLowerCase() &&
+        other.name.toLowerCase().startsWith(left.toLowerCase())
+    );
+    return shared ? row : { ...row, name: left };
+  });
+}
+
 export function buildWeapons(sheets: Sheet[], findings: Findings): Weapon[] {
   // Rows are grouped by melee or ranged and the loose name (so names differing only in number
   // fall together); within a group, profiles are paired by their values.
   const byName = new Map<string, { kind: SheetWeapon['kind']; rows: Map<Source, SheetWeapon[]> }>();
   for (const sheet of sheets) {
-    for (const row of sheet.weapons) {
+    for (const row of bareNames(sheet.weapons)) {
       const key = `${row.kind}/${looseKey(row.name)}`;
       const entry = byName.get(key) ?? { kind: row.kind, rows: new Map() };
       byName.set(key, entry);

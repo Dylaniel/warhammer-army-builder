@@ -2,8 +2,9 @@
 
 import type { CsvRow } from '../csv';
 import type { WahaUnit } from '../wahapedia';
-import { cleanName, parseTag, statValue } from './notation';
-import { plainLines, readComposition } from './printedText';
+import { readComposition } from './composition';
+import { cleanName, modelName, parseTag, statValue } from './notation';
+import { isOption, plainLines } from './printedText';
 import type { Sheet, SheetAbility, SheetStatline, SheetWeapon } from './sheet';
 
 /** The source writes some ability types with non-English words; only the leading word is kept. */
@@ -23,7 +24,7 @@ function statline(row: CsvRow): SheetStatline {
     ['objectiveControl', 'OC'],
   ] as const;
   for (const [key, column] of columns) {
-    const value = statValue(row[column]);
+    const value = statValue(row[column], key === 'movement');
     if (value !== null) stats[key] = value;
   }
   const save = statValue(row.inv_sv);
@@ -31,7 +32,7 @@ function statline(row: CsvRow): SheetStatline {
     .replace(/<[^<>]*>/g, '')
     .replace(/^[*\s]+|[*\s]+$/g, '');
   return {
-    name: cleanName(row.name),
+    name: modelName(row.name),
     stats,
     invulnerable: save === null || save === '-' ? null : { value: save, condition },
   };
@@ -67,10 +68,11 @@ export function wahaSheet(unit: WahaUnit): Sheet {
   const abilities: SheetAbility[] = unit.abilities.map(({ row, ability }) => {
     const type = abilityType(row.type);
     const name = cleanName(row.name || ability?.name || '');
+    const parameter = (row.parameter ?? '').trim();
     return {
       type,
       name,
-      ...(row.parameter && { value: row.parameter }),
+      ...(parameter && { value: parameter }),
       text: row.description || ability?.description || null,
       ...(type === 'wargear' && { wargear: name }),
     };
@@ -87,12 +89,16 @@ export function wahaSheet(unit: WahaUnit): Sheet {
     if (!abilities.some((a) => a.name.toLowerCase() === 'transport'))
       abilities.push({ type: 'special', name: 'Transport', text: sheet.transport });
   }
+  const { models, unread } = readComposition(
+    plainLines(unit.composition.map((row) => row.description))
+  );
   return {
     source: 'wahapedia',
     name: cleanName(unit.name),
     statlines: unit.models.map(statline),
     weapons: unit.wargear.filter((row) => row.name).map(weapon),
-    models: readComposition(plainLines(unit.composition.map((row) => row.description))).models,
+    models,
+    unread,
     keywords: unit.keywords.filter((k) => !k.faction).map((k) => k.keyword),
     factionKeywords: unit.keywords.filter((k) => k.faction).map((k) => k.keyword),
     abilities,
@@ -104,7 +110,7 @@ export function wahaSheet(unit: WahaUnit): Sheet {
           .replace(/<[^<>]*>/g, '')
           .trim()
       )
-      .filter((v) => v && v !== 'None'),
+      .filter(isOption),
     loadout: plainLines(sheet.loadout).filter((line) => /equipped\s+with:/.test(line)),
   };
 }

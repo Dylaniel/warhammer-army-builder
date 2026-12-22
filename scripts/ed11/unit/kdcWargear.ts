@@ -7,6 +7,8 @@ import type { KdcUnit } from '../kdc';
 import type { Findings } from './findings';
 import type { ModelType } from './models';
 import { cleanName, looseKey } from './notation';
+import { defaultsOf, modelOwner, rowTypes } from './modelRows';
+import type { ModelOwner } from './modelRows';
 import { kdcModels } from './fromKdc';
 
 export interface ItemCount {
@@ -102,21 +104,12 @@ const counted = (ids: string[]): ItemCount[] => {
 /** Each model type's starting item ids, repeats counted. */
 export function kdcDefaults(unit: KdcUnit, models: ModelType[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  for (const row of kdcModels(unit, 'models')) {
-    const id = modelId(row.name, models);
-    if (id !== null)
-      out.set(
-        id,
-        stringList(row.default_weapon_ids, 'default_weapon_ids', () => undefined)
-      );
-  }
+  const types = rowTypes(unit, models);
+  kdcModels(unit, 'models').forEach((row, index) => {
+    const id = types[index];
+    if (id !== null) out.set(id, defaultsOf(row));
+  });
   return out;
-}
-
-function modelId(name: unknown, models: ModelType[]): string | null {
-  if (typeof name !== 'string') return null;
-  const key = looseKey(name);
-  return models.find((m) => m.keys.includes(key))?.id ?? null;
 }
 
 /** Every item the unit's records name, with the name its own file gives it. */
@@ -135,11 +128,7 @@ const optional = <K extends string>(key: K, value: unknown): Partial<Record<K, n
   >;
 
 /** The items a loadout's rows limit by offering only checkboxes (FORMAT.md "Wargear"). */
-function itemCapsOf(
-  loadout: JsonObject,
-  owner: (name: unknown) => string | null,
-  discard: Discard
-): ItemCap[] {
+function itemCapsOf(loadout: JsonObject, owner: ModelOwner, discard: Discard): ItemCap[] {
   const options = recordList(loadout.options, 'loadout.options', discard);
   const stock = recordList(loadout.stock, 'loadout.stock', discard);
   const rowOf = (record: JsonObject): string | null =>
@@ -167,7 +156,7 @@ function itemCapsOf(
               .filter((o) => rowOf(o) === row && Number(o.default) > 0)
               .every((o) => o.input === 'checkbox')));
       return {
-        modelId: owner(model),
+        modelId: owner(model, [String(id)]),
         itemId: String(id),
         count: Math.max(group.length, copies),
         perModel,
@@ -182,16 +171,8 @@ export function structuredWargear(
   findings: Findings,
   discard: Discard
 ): StructuredWargear {
-  const owner = (name: unknown): string | null => {
-    const id = modelId(name, models);
-    if (name !== undefined && id === null)
-      findings.note(
-        'wargear-model-unknown',
-        'wargear.structured',
-        `no model type is called "${String(name)}"`
-      );
-    return id;
-  };
+  const owner = modelOwner(unit, models, findings);
+  const types = rowTypes(unit, models);
   const items = (value: unknown): ItemCount[] =>
     recordList(value, 'items', discard).map((i) => ({
       itemId: String(i.id),
@@ -211,7 +192,7 @@ export function structuredWargear(
         : listOf(o.replacement_choice, 'replacement_choice', discard);
     return {
       id: String(o.id),
-      modelId: owner(model_name),
+      modelId: owner(model_name, stringList(o.replaces, 'replaces', discard)),
       replaces: stringList(o.replaces, 'replaces', discard),
       choices: gives.map((g) => stringList(g, 'replacement', discard)),
       constraint: rest,
@@ -257,17 +238,17 @@ export function structuredWargear(
       perModels: Number(b.per_models),
       ...optional('duplicateLimit', b.duplicate_limit),
     })),
-    variants: modelRows.flatMap((row) =>
+    variants: modelRows.flatMap((row, index) =>
       recordList(row.loadout_variants, 'loadout_variants', discard).map((v) => ({
-        modelId: owner(row.name),
+        modelId: types[index],
         name: String(v.name),
         items: counted(stringList(v.weapon_ids, 'variant weapon_ids', discard)),
         ...optional('maxCount', v.max_count),
       }))
     ),
-    variantBudgets: modelRows.flatMap((row) =>
+    variantBudgets: modelRows.flatMap((row, index) =>
       recordList(row.loadout_variant_budgets, 'loadout_variant_budgets', discard).map((b) => ({
-        modelId: owner(row.name),
+        modelId: types[index],
         variants: stringList(b.variant_names, 'variant_names', discard),
         count: Number(b.count),
         perModels: Number(b.per_models),

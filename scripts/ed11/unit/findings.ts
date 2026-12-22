@@ -40,6 +40,16 @@ export class Findings {
     this.list.push({ category: 'gap', kind, path, ...(values && { values }), detail });
   }
 
+  /** Something that outranks the vote set the value: it is no gap, and the result is this. */
+  override(path: string, result: string): void {
+    for (let i = this.list.length - 1; i >= 0; i -= 1) {
+      const finding = this.list[i];
+      if (finding.path !== path) continue;
+      if (finding.category === 'gap') this.list.splice(i, 1);
+      else if (finding.category === 'disagreement') this.list[i] = { ...finding, result };
+    }
+  }
+
   note(kind: string, path: string, detail: string): void {
     this.list.push({ category: 'note', kind, path, detail });
   }

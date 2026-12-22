@@ -40,10 +40,15 @@ export function firstDifference(a: string, b: string): { a: string; b: string } 
   return { a: xs.slice(from, at + 12).join(' '), b: ys.slice(from, at + 12).join(' ') };
 }
 
+/** A Damaged ability is one by its range, whether or not its name says "Wounds Remaining". */
+const paired = ({ type, name }: SheetAbility): string =>
+  type === 'damaged' ? name.replace(/\s*wounds remaining$/i, '') : name;
+
 /** The other source's ability of the same name: exactly, else without a bracketed remark. */
-function take(rest: SheetAbility[], name: string): SheetAbility | undefined {
-  let at = rest.findIndex((a) => nameKey(a.name) === nameKey(name));
-  if (at < 0) at = rest.findIndex((a) => bare(a.name) === bare(name));
+function take(rest: SheetAbility[], wanted: SheetAbility): SheetAbility | undefined {
+  const name = paired(wanted);
+  let at = rest.findIndex((a) => nameKey(paired(a)) === nameKey(name));
+  if (at < 0) at = rest.findIndex((a) => bare(paired(a)) === bare(name));
   return at < 0 ? undefined : rest.splice(at, 1)[0];
 }
 
@@ -57,7 +62,7 @@ export function buildAbilities(
   const rest = [...(waha?.abilities ?? [])];
   const pairs: { gdc?: SheetAbility; waha?: SheetAbility }[] = (gdc?.abilities ?? []).map((a) => ({
     gdc: a,
-    waha: take(rest, a.name),
+    waha: take(rest, a),
   }));
   pairs.push(...rest.map((a) => ({ waha: a })));
 

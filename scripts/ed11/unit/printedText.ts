@@ -1,11 +1,8 @@
-// Turns a text source's HTML-ish fields into plain lines, and reads the two kinds of line that
-// are structured enough to compare: unit composition and "is equipped with". Pure.
-
-import { cleanName } from './notation';
-import type { SheetModel } from './sheet';
+// Turns a text source's HTML-ish fields into plain lines, and reads "is equipped with" lines
+// (composition lines: `composition.ts`). Pure.
 
 /** For reading a line only: what is output keeps the source's own characters. */
-const readable = (line: string): string =>
+export const readable = (line: string): string =>
   line.replace(/[\u2010-\u2015\u2212]/g, '-').replace(/\s+/g, ' ');
 
 /**
@@ -27,20 +24,9 @@ export function plainLines(value: unknown): string[] {
     .filter(Boolean);
 }
 
-/** "2-4 Keeper models" and the like. Lines of another form are left to the caller. */
-export function readComposition(lines: string[]): { models: SheetModel[]; other: string[] } {
-  const models: SheetModel[] = [];
-  const other: string[] = [];
-  for (const line of lines) {
-    const match = /^(\d+)(?:-(\d+))? (.+?)(?: models?)?$/.exec(readable(line));
-    if (!match || /equipped\s+with/.test(line)) other.push(line);
-    else {
-      const min = Number(match[1]);
-      models.push({ name: cleanName(match[3]), min, max: Number(match[2] ?? match[1]) });
-    }
-  }
-  return { models, other };
-}
+/** An option field that says there are none is not a sentence. */
+export const isOption = (sentence: string): boolean =>
+  sentence !== '' && !/^None\.?$/i.test(sentence);
 
 export interface LoadoutLine {
   /** null for "every model" and "this model". */

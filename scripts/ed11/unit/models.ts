@@ -1,14 +1,12 @@
-// Model types and their statlines: which model is which in each source, how many there may be,
-// and the voted characteristics.
+// Model types: which model is which in each source, and how many there may be.
 
-import { sorted } from '../text';
+import { SOURCE_NAMES } from './compareWargear';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
 import { idMaker } from './ids';
-import { looseKey, outputValue, slugify, wordingKey } from './notation';
-import { STAT_KEYS } from './sheet';
-import type { Sheet, SheetModel, SheetStatline, StatKey } from './sheet';
-import { SOURCES, vote } from './vote';
+import { looseKey, slugify } from './notation';
+import { pair } from './pairing';
+import type { Sheet, SheetModel } from './sheet';
 import type { Source, Statements } from './vote';
 
 export interface ModelType {
@@ -21,31 +19,49 @@ export interface ModelType {
   keys: string[];
   /** The name each source uses. */
   names: Partial<Record<Source, string>>;
+  /** The minimum each source that speaks gives. */
+  mins?: Statements;
 }
 
-export type Statline = {
-  id: string;
-  name: string;
-  invulnerableSave?: number | string | null;
-  invulnerableSaveCondition?: string;
-} & Record<StatKey, number | string | null>;
+/** What one source says of one model: its own line, or a line for several rows together. */
+interface Claim {
+  model?: SheetModel;
+  /** The name the source uses for this model alone. */
+  name?: string;
+  min?: string;
+  max?: string;
+  shown: string;
+  /** The line for several rows whose numbers it does not add up to. */
+  unfit?: string;
+}
 
-/**
- * The counterpart of each of `base` in `other`: by name, then by a name that only adds
- * "with ...", else the only one left over.
- */
-function pair(base: SheetModel[], other: SheetModel[]): (SheetModel | undefined)[] {
-  const left = [...other];
-  const take = (fits: (name: string) => boolean): SheetModel | undefined => {
-    const at = left.findIndex((o) => fits(looseKey(o.name)));
-    return at < 0 ? undefined : left.splice(at, 1)[0];
-  };
-  const exact = base.map((model) => take((name) => name === looseKey(model.name)));
-  const found = exact.map(
-    (match, i) => match ?? take((name) => name.startsWith(`${looseKey(base[i].name)} with `))
-  );
-  const open = found.filter((f) => f === undefined).length;
-  return open === 1 && left.length === 1 ? found.map((f) => f ?? left[0]) : found;
+const range = ({ min, max }: SheetModel): string => `${min}-${max}`;
+
+function claims(lead: Sheet, sheet: Sheet, shared: boolean, used: Set<SheetModel>): Claim[] {
+  const { each, together } = pair(lead.models, sheet.models, shared);
+  const out: Claim[] = lead.models.map((_, index) => {
+    const model = each[index];
+    // A source with no list at all is as silent as one that lacks this model.
+    if (!model) return { shown: NO_ROW };
+    used.add(model);
+    const { min, max, name } = model;
+    return { model, name, min: String(min), max: String(max), shown: range(model) };
+  });
+  for (const { lines, rows } of together) {
+    lines.forEach((line) => used.add(line));
+    const sum = (list: SheetModel[], field: 'min' | 'max'): number =>
+      list.reduce((total, model) => total + model[field], 0);
+    const mine = rows.map((index) => lead.models[index]);
+    const fits = (['min', 'max'] as const).every((f) => sum(lines, f) === sum(mine, f));
+    const said = lines.map((l) => l.line ?? `${range(l)} ${l.name}`).join('" + "');
+    rows.forEach((index, at) => {
+      const row = mine[at];
+      out[index] = fits
+        ? { min: String(row.min), max: String(row.max), shown: range(row) }
+        : { shown: said, unfit: said };
+    });
+  }
+  return out;
 }
 
 /** `sheets` are in preference order for names: game-datacards, Wahapedia, 40kdc. */
@@ -58,34 +74,47 @@ export function buildModels(sheets: Sheet[], findings: Findings): ModelType[] {
     findings.gap('no-composition', 'models', 'no source says which models the unit has');
     return [];
   }
-  const paired = new Map(sheets.map((s) => [s.source, pair(lead.models, s.models)]));
+  const used = new Set<SheetModel>();
+  const claimed = new Map(
+    sheets.map((s) => [s.source, claims(lead, s, lead.source === 'kdc', used)])
+  );
   const nextId = idMaker();
-  const used = new Set<string>();
-  const models = lead.models.map((_, index): ModelType => {
+  const models = lead.models.map((leading, index): ModelType => {
     const names: ModelType['names'] = {};
     const mins: Statements = {};
     const maxes: Statements = {};
     const shown: Statements = {};
+    const unfit: Source[] = [];
     for (const sheet of sheets) {
-      const model = paired.get(sheet.source)![index];
-      if (!model) {
-        // A source with no list at all is as silent as one that lacks this model.
-        shown[sheet.source] = NO_ROW;
-        continue;
-      }
-      used.add(`${sheet.source}/${model.name}`);
-      names[sheet.source] = model.name;
-      mins[sheet.source] = String(model.min);
-      maxes[sheet.source] = String(model.max);
-      shown[sheet.source] = `${model.min}-${model.max}`;
+      const claim = claimed.get(sheet.source)![index];
+      shown[sheet.source] = claim.shown;
+      if (claim.name !== undefined) names[sheet.source] = claim.name;
+      if (claim.min !== undefined) mins[sheet.source] = claim.min;
+      if (claim.max !== undefined) maxes[sheet.source] = claim.max;
+      if (claim.unfit !== undefined) unfit.push(sheet.source);
     }
-    const name = sheets.map((s) => names[s.source]).find((n) => n !== undefined)!;
+    const name = sheets.map((s) => names[s.source]).find((n) => n !== undefined) ?? leading.name;
     const id = nextId(slugify(name));
     const path = `models[${id}]`;
     if (Object.values(shown).includes(NO_ROW)) findings.differ('model-missing', path, shown);
     const count = (field: 'min' | 'max', statements: Statements): number | null => {
-      const value = findings.settle('model-count', `${path}.${field}`, statements);
-      return value === null ? null : Number(value);
+      const at = `${path}.${field}`;
+      if (!unfit.length) {
+        const value = findings.settle('model-count', at, statements);
+        return value === null ? null : Number(value);
+      }
+      // A line for these rows that does not add up to them leaves each of them unknown.
+      const ruling = findings.ruling(at);
+      if (ruling !== undefined) return Number(ruling);
+      const lines = unfit.map((s) => `${SOURCE_NAMES[s]}: "${claimed.get(s)![index].unfit}"`);
+      findings.gap(
+        'model-count',
+        at,
+        'a line for the rows of this name together is not the sum of their numbers: ' +
+          lines.join('; '),
+        shown
+      );
+      return null;
     };
     const min = count('min', mins);
     const max = count('max', maxes);
@@ -97,153 +126,25 @@ export function buildModels(sheets: Sheet[], findings: Findings): ModelType[] {
       statlineId: null,
       keys: Array.from(new Set(Object.values(names).map(looseKey))),
       names,
+      mins,
     };
   });
   for (const sheet of sheets) {
     for (const model of sheet.models) {
-      if (!used.has(`${sheet.source}/${model.name}`))
+      if (!used.has(model))
         findings.differ('model-extra', `models[${slugify(model.name)}]`, {
           [sheet.source]: `${model.name} ${model.min}-${model.max}`,
         });
     }
   }
+  for (const sheet of sheets) {
+    for (const line of sheet.unread ?? []) {
+      findings.note(
+        'composition-line-not-read',
+        'models',
+        `${SOURCE_NAMES[sheet.source]}: "${line}"`
+      );
+    }
+  }
   return models;
-}
-
-type Rows = Partial<Record<Source, SheetStatline>>;
-
-/** The row a source has for a model: by name, else the one 40kdc names, else its only row. */
-function rowFor(sheet: Sheet, model: ModelType, profileName: string | undefined) {
-  const byName = sheet.statlines.find((row) => model.keys.includes(looseKey(row.name)));
-  if (byName) return byName;
-  if (sheet.source === 'kdc' && profileName !== undefined) {
-    const named = sheet.statlines.find((row) => looseKey(row.name) === looseKey(profileName));
-    if (named) return named;
-  }
-  return sheet.statlines.length === 1 ? sheet.statlines[0] : undefined;
-}
-
-const said = (row: SheetStatline): string =>
-  row.invulnerable
-    ? `${row.invulnerable.value}${row.invulnerable.condition ? ` (${row.invulnerable.condition})` : ''}`
-    : 'none';
-
-function invulnerable(rows: Rows, path: string, out: Statline, findings: Findings): void {
-  const speakers = SOURCES.filter((source) => rows[source]);
-  const conditions = speakers
-    .map((source) => rows[source]!.invulnerable?.condition)
-    .filter((c): c is string => Boolean(c));
-  const statements: Statements = {};
-  const shown: Statements = {};
-  for (const source of speakers) {
-    const row = rows[source]!;
-    // A source with no value says nothing about a save that only holds under a condition.
-    if (!row.invulnerable && conditions.length) shown[source] = 'silent';
-    else {
-      shown[source] = said(row);
-      statements[source] = row.invulnerable?.value ?? 'none';
-    }
-  }
-  if (Object.values(statements).every((v) => v === 'none') && Object.keys(statements).length > 1)
-    return;
-  if (conditions.length) out.invulnerableSaveCondition = conditions[0];
-  const ruling = findings.ruling(path);
-  const result = vote(statements);
-  const value = ruling ?? result.value;
-  if (new Set(Object.values(shown)).size > 1) {
-    const differentCondition = new Set(conditions.map(wordingKey)).size > 1;
-    findings.differ('invulnerable-save', path, shown, {
-      odd: result.odd,
-      result: value,
-      ...(differentCondition && { detail: 'the condition wording differs' }),
-    });
-  }
-  if (value === null) findings.gap('invulnerable-save', path, 'no two sources give it', shown);
-  if (value !== 'none') out.invulnerableSave = outputValue(value);
-}
-
-function statline(
-  id: string,
-  name: string,
-  rows: Rows,
-  sheets: Sheet[],
-  findings: Findings
-): Statline {
-  const path = `statlines[${id}]`;
-  const have = SOURCES.filter((source) => rows[source]);
-  const lacking = sheets.filter((s) => !rows[s.source]).map((s) => s.source);
-  if (lacking.length) {
-    findings.differ('statline-missing', path, {
-      ...Object.fromEntries(have.map((s) => [s, rows[s]!.name])),
-      ...Object.fromEntries(lacking.map((s) => [s, NO_ROW])),
-    });
-  }
-  const out = { id, name } as Statline;
-  if (have.length < 2) {
-    findings.gap('statline-single-source', path, 'only one source has this statline', {
-      [have[0]]: [
-        ...STAT_KEYS.map((k) => `${k} ${rows[have[0]]!.stats[k] ?? '?'}`),
-        `invulnerable ${said(rows[have[0]]!)}`,
-      ].join(', '),
-    });
-    for (const key of STAT_KEYS) out[key] = null;
-    out.invulnerableSave = null;
-    return out;
-  }
-  for (const key of STAT_KEYS) {
-    const statements: Statements = {};
-    for (const source of have) {
-      const value = rows[source]!.stats[key];
-      if (value !== undefined) statements[source] = value;
-    }
-    out[key] = outputValue(findings.settle('stat', `${path}.${key}`, statements));
-  }
-  invulnerable(rows, `${path}.invulnerableSave`, out, findings);
-  return out;
-}
-
-/** Sets each model's `statlineId`. `profileNames` is 40kdc's "uses that model's statline". */
-export function buildStatlines(
-  sheets: Sheet[],
-  models: ModelType[],
-  profileNames: ReadonlyMap<string, string>,
-  findings: Findings
-): Statline[] {
-  const nextId = idMaker();
-  const statlines: Statline[] = [];
-  const byRows = new Map<string, string>();
-  const used = new Set<SheetStatline>();
-  const add = (name: string, rows: Rows): string => {
-    const id = nextId(slugify(name));
-    statlines.push(statline(id, name, rows, sheets, findings));
-    return id;
-  };
-  for (const model of models) {
-    const rows: Rows = {};
-    const profile = profileNames.get(looseKey(model.names.kdc ?? model.name));
-    for (const sheet of sheets) {
-      const row = rowFor(sheet, model, profile);
-      if (row) rows[sheet.source] = row;
-    }
-    Object.values(rows).forEach((row) => used.add(row));
-    const signature = JSON.stringify(SOURCES.map((s) => rows[s]?.name ?? null));
-    if (!Object.keys(rows).length) {
-      findings.gap('no-statline', `models[${model.id}].statlineId`, 'no source has its statline');
-      continue;
-    }
-    model.statlineId = byRows.get(signature) ?? add(model.name, rows);
-    byRows.set(signature, model.statlineId);
-  }
-  // Rows no model uses are still recorded.
-  const spare = sheets.flatMap((sheet) =>
-    sheet.statlines.filter((row) => !used.has(row)).map((row) => ({ source: sheet.source, row }))
-  );
-  for (const key of sorted(new Set(spare.map((s) => looseKey(s.row.name))))) {
-    const mine = spare.filter((s) => looseKey(s.row.name) === key);
-    const rows: Rows = {};
-    for (const { source, row } of mine) rows[source] = row;
-    const id = add(mine[0].row.name, rows);
-    findings.note('statline-without-model', `statlines[${id}]`, 'no model type uses this statline');
-  }
-  return statlines;
 }

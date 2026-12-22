@@ -1,0 +1,90 @@
+// The invulnerable save: what a card says, which statlines a save for named models is for, and
+// the vote on it (FORMAT.md "Invulnerable save"). Pure.
+
+import { isObject } from '../json';
+import type { Findings } from './findings';
+import { looseKey, outputValue, statValue, wordingKey } from './notation';
+import type { SheetStatline } from './sheet';
+import { SOURCES, vote } from './vote';
+import type { Source, Statements } from './vote';
+
+export type Rows = Partial<Record<Source, SheetStatline>>;
+
+/** The one save of a game-datacards card. A condition with no value is kept: it still counts. */
+export function cardSave(invul: unknown): Pick<SheetStatline, 'invulnerable'> {
+  if (!isObject(invul)) return { invulnerable: null };
+  const read = statValue(invul.value);
+  const value = read === '-' ? null : read;
+  const condition = (typeof invul.info === 'string' ? invul.info : '')
+    .replace(/^\*+|\*+$/g, '')
+    .trim();
+  return { invulnerable: value === null && !condition ? null : { value, condition } };
+}
+
+/** The loose names a condition limits the save to ("A and B models only"); null when none. */
+export function namedOnly(condition: string): string[] | null {
+  const match = /^(.+?) models? only\.?$/i.exec(condition.trim());
+  return match && match[1].split(/,| and /).map((name) => looseKey(name.trim()));
+}
+
+/**
+ * The game-datacards row of one statline: a save for named models only is kept for the statlines
+ * those models use, and every other statline is said to have none. `users` are the loose names
+ * of this statline and its models, `known` every model and statline name of the unit.
+ */
+export function scoped(
+  row: SheetStatline,
+  users: ReadonlySet<string>,
+  known: ReadonlySet<string>
+): SheetStatline {
+  const names = row.invulnerable && namedOnly(row.invulnerable.condition);
+  if (!names || !names.every((name) => known.has(name))) return row;
+  if (names.some((name) => users.has(name))) return row;
+  return { ...row, invulnerable: null, statesNone: true };
+}
+
+export const saidSave = ({ invulnerable }: SheetStatline): string => {
+  if (!invulnerable) return 'none';
+  const condition = invulnerable.condition ? ` (${invulnerable.condition})` : '';
+  return `${invulnerable.value ?? 'not stated'}${condition}`;
+};
+
+export interface SaveFields {
+  invulnerableSave?: number | string | null;
+  invulnerableSaveCondition?: string;
+}
+
+export function voteSave(rows: Rows, path: string, out: SaveFields, findings: Findings): void {
+  const speakers = SOURCES.filter((source) => rows[source]);
+  const conditions = speakers
+    .map((source) => rows[source]!.invulnerable?.condition)
+    .filter((c): c is string => Boolean(c));
+  const statements: Statements = {};
+  const shown: Statements = {};
+  for (const source of speakers) {
+    const row = rows[source]!;
+    const stated = row.invulnerable?.value ?? null;
+    // A source with no value says nothing about a save that only holds under a condition.
+    if (stated === null && conditions.length && !row.statesNone) shown[source] = 'silent';
+    else {
+      shown[source] = saidSave(row);
+      statements[source] = stated ?? 'none';
+    }
+  }
+  const said = Object.values(statements);
+  if (said.length > 1 && said.every((v) => v === 'none')) return;
+  const ruling = findings.ruling(path);
+  const result = vote(statements);
+  const value = ruling ?? result.value;
+  if (conditions.length && value !== 'none') out.invulnerableSaveCondition = conditions[0];
+  if (new Set(Object.values(shown)).size > 1) {
+    const differentCondition = new Set(conditions.map(wordingKey)).size > 1;
+    findings.differ('invulnerable-save', path, shown, {
+      odd: result.odd,
+      result: value,
+      ...(differentCondition && { detail: 'the condition wording differs' }),
+    });
+  }
+  if (value === null) findings.gap('invulnerable-save', path, 'no two sources give it', shown);
+  if (value !== 'none') out.invulnerableSave = outputValue(value);
+}

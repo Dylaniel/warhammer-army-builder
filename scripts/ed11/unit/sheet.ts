@@ -14,11 +14,19 @@ export const STAT_KEYS = [
 
 export type StatKey = (typeof STAT_KEYS)[number];
 
+/** `value` is null when the source gives only the condition. */
+export interface Invulnerable {
+  value: string | null;
+  condition: string;
+}
+
 export interface SheetStatline {
   name: string;
   stats: Partial<Record<StatKey, string>>;
-  /** null: the source says, or shows, no invulnerable save. */
-  invulnerable: { value: string; condition: string } | null;
+  /** null: the source gives neither a save nor a condition. */
+  invulnerable: Invulnerable | null;
+  /** Set when the source says "none" of this row though the card has a save for others. */
+  statesNone?: boolean;
 }
 
 export const WEAPON_KEYS = [
@@ -46,6 +54,8 @@ export interface SheetModel {
   name: string;
   min: number;
   max: number;
+  /** The composition line it was read from (text sources only). */
+  line?: string;
 }
 
 export interface SheetAbility {
@@ -63,6 +73,8 @@ export interface Sheet {
   statlines: SheetStatline[];
   weapons: SheetWeapon[];
   models: SheetModel[];
+  /** Composition lines that could not be read (text sources only). */
+  unread?: string[];
   keywords: string[];
   factionKeywords: string[];
   abilities: SheetAbility[];

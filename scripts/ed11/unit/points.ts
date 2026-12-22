@@ -1,18 +1,13 @@
-// Everything the official card says of price: printed squad sizes as counts per model type,
-// copy brackets and paid wargear. The official site is the authority.
+// Everything the official card says of price: copy brackets and paid wargear (the printed squads
+// themselves: `squads.ts`). The official site is the authority.
 
 import type { GwCopyRange, GwUnit, GwWargearLine } from '../gwPage';
 import type { Findings } from './findings';
 import { idMaker } from './ids';
 import type { ModelType } from './models';
 import { cleanName, looseKey, slugify } from './notation';
-
-export type Composition = Record<string, number>;
-
-export interface SquadSize {
-  printed: string;
-  composition: Composition | null;
-}
+import { isExtraCost, parseSquad } from './squads';
+import type { Composition, SquadSize } from './squads';
 
 export interface PointTier extends SquadSize {
   points: number | null;
@@ -39,67 +34,12 @@ export interface PaidWargear {
   name: string;
   label: string;
   points: number | null;
-  /** 40kdc ids of the item. */
-  itemIds: string[];
+  /** 40kdc ids of the item; null when unknown. */
+  itemIds: string[] | null;
   /** Copies each model of a type starts with; null without structured wargear. */
   defaultPerModel: { modelId: string; count: number }[] | null;
   /** Copies the unit starts with, one entry per `squadSizes`, in its order. */
   defaultCopies: (number | null)[];
-}
-
-/** "1 Sword, 4 Shields" or "3 models" as counts per model id; null when it cannot be told. */
-export function parseSquad(printed: string, models: ModelType[]): Composition | null {
-  const total = /^(\d+) models?$/.exec(printed);
-  if (total) {
-    const size = Number(total[1]);
-    if (models.length === 1) return { [models[0].id]: size };
-    const open = models.filter((m) => m.min !== m.max);
-    if (models.some((m) => m.min === null || m.max === null)) return null;
-    const fixed = models.filter((m) => m.min === m.max);
-    const taken = fixed.reduce((sum, m) => sum + m.min!, 0);
-    if (!open.length)
-      return taken === size ? Object.fromEntries(fixed.map((m) => [m.id, m.min!])) : null;
-    const left = size - taken;
-    if (open.length !== 1 || left < open[0].min! || left > open[0].max!) return null;
-    return Object.fromEntries(models.map((m) => [m.id, m === open[0] ? left : m.min!]));
-  }
-  const out: Composition = {};
-  for (const part of printed.split(/,| and /)) {
-    const counted = /^\s*(\d+) (.+?)\s*$/.exec(part);
-    if (!counted) return null;
-    const key = looseKey(counted[2].replace(/ models?$/i, ''));
-    const model = models.find((m) => m.keys.includes(key));
-    if (!model || out[model.id] !== undefined) return null;
-    out[model.id] = Number(counted[1]);
-  }
-  return out;
-}
-
-/** The distinct printed squads of a card, in the order printed. */
-export function squadSizes(card: GwUnit, models: ModelType[], findings: Findings): SquadSize[] {
-  const printed = Array.from(
-    new Set(card.costBlocks.flatMap((b) => b.lines.map((l) => l.squad.trim())))
-  );
-  return printed.map((label, index) => {
-    const path = `squadSizes[${index}].composition`;
-    const composition = parseSquad(label, models);
-    if (!composition) {
-      findings.gap('squad-composition', path, `cannot tell which models "${label}" means`);
-      return { printed: label, composition };
-    }
-    for (const model of models) {
-      const count = composition[model.id] ?? 0;
-      if (model.min === null || model.max === null) continue;
-      if (count < model.min || count > model.max) {
-        findings.note(
-          'squad-outside-composition',
-          path,
-          `official squad "${label}" has ${count} of ${model.name}, whose composition says ${model.min}-${model.max}`
-        );
-      }
-    }
-    return { printed: label, composition };
-  });
 }
 
 const copies = (range: GwCopyRange | null): Pick<CopyPointBracket, 'minCopy' | 'maxCopy'> =>
@@ -121,8 +61,15 @@ export function brackets(
     const pointTiers = block.lines.map((line, l): PointTier => {
       const at = `${path}[${b}].pointTiers[${l}]`;
       const printed = line.squad.trim();
-      const composition = parseSquad(printed, models);
-      if (!composition)
+      const extra = isExtraCost(printed);
+      const composition = extra ? null : parseSquad(printed, models);
+      if (extra)
+        findings.gap(
+          'add-on-price',
+          `${at}.composition`,
+          `"${printed}" is a cost added to a squad, not a squad of its own`
+        );
+      else if (!composition)
         findings.gap(
           'squad-composition',
           `${at}.composition`,
@@ -176,11 +123,13 @@ export function paidWargear(
     const itemIds = items.filter((i) => looseKey(i.name) === looseKey(line.item)).map((i) => i.id);
     if (line.points === null)
       findings.gap('points', `${path}.points`, `unreadable price "${line.price}"`);
-    if (defaults && !itemIds.length)
+    if (!itemIds.length)
       findings.gap(
         'paid-item-unknown',
         `${path}.itemIds`,
-        `no wargear item is called "${line.item}"`
+        defaults
+          ? `no wargear item is called "${line.item}"`
+          : `40kdc has no entry for this unit, so which item "${line.item}" is there is unknown`
       );
     const known = defaults !== null && itemIds.length > 0;
     const perModel = known
@@ -214,7 +163,7 @@ export function paidWargear(
       name: cleanName(line.item),
       label: line.label,
       points: line.points,
-      itemIds,
+      itemIds: itemIds.length ? itemIds : null,
       defaultPerModel: perModel,
       defaultCopies,
     };

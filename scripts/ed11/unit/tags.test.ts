@@ -21,8 +21,8 @@ describe('kdcTag', () => {
 
   it('reads a number, dice and a roll as the printed tag is read', () => {
     expect(tag('glow', { value: 2 })).toEqual(parseTag('GLOW 2'));
-    expect(tag('glow', { value: 'D3' })).toEqual({ key: 'glow', value: 'D3' });
-    expect(tag('glow', { value: 'D6+1' })).toEqual({ key: 'glow', value: 'D6+1' });
+    expect(tag('glow', { value: 'D3' })).toEqual({ key: 'glow', value: 'd3' });
+    expect(tag('glow', { value: 'D6+1' })).toEqual({ key: 'glow', value: 'd6+1' });
     expect(tag('glow', { threshold: 4 })).toEqual({ key: 'glow', value: '4+' });
   });
 
