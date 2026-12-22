@@ -8,24 +8,20 @@ import { combinations } from './combine';
 import type { Holding, Join, PrintedRule } from './combine';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
-import { kdcLimits } from './kdcLimits';
-import type { Swap } from './kdcLimits';
+import { kdcLimits, perTypeLimit } from './kdcLimits';
 import type { StructuredWargear } from './kdcWargear';
 import type { ModelType } from './models';
 import { looseKey, wordingKey, withoutRemark } from './notation';
-import { modelNamed, netRule, readSentence } from './printedRules';
+import { netRule, readSentence } from './printedRules';
 import type { Cap, Rule } from './printedRules';
 import { readLoadout } from './printedText';
 import type { LoadoutLine } from './printedText';
 import { capLimits, describeWays, mostAt } from './swapLimits';
+import { candidatesOf, joiner, needsOf, shape, statementOf, typesOf } from './swapMatch';
+import type { Candidate, StructuredSwap } from './swapMatch';
 import type { Squad, Way } from './swapLimits';
 import { SOURCES, vote } from './vote';
 import type { Source, Statements } from './vote';
-
-/** One choice of one 40kdc option: the swap as a rule, and what its limits are read from. */
-export interface StructuredSwap extends Swap {
-  rule: Rule;
-}
 
 export function structuredSwaps(
   wargear: StructuredWargear,
@@ -42,32 +38,6 @@ export function structuredSwaps(
     })
   );
 }
-
-const shape = (rule: Rule): string => JSON.stringify([rule.replaces, rule.gives]);
-
-const needsOf = (rule: Rule): string => JSON.stringify(rule.needs ?? []);
-
-/** The model types a name key stands for: those of that name, else those that share it. */
-function typesOf(key: string, models: ModelType[]): ModelType[] {
-  const named = models.filter((m) => looseKey(m.name) === key || m.keys.includes(key));
-  return named.length ? named : models.filter((m) => m.common === key);
-}
-
-const joiner =
-  (models: ModelType[]): Join =>
-  (a, b) => {
-    if (a === null || a === b) return b;
-    if (b === null) return a;
-    const [mine, theirs] = [typesOf(a, models), typesOf(b, models)];
-    if (!mine.some((m) => theirs.includes(m))) return undefined;
-    return mine.length <= theirs.length ? a : b;
-  };
-
-/** Whether `have` allows what the printed `want` allows: it may hold more items back. */
-const covers = (have: Rule, want: Rule, join: Join): boolean =>
-  shape(have) === shape(want) &&
-  join(have.model, want.model) !== undefined &&
-  (want.needs ?? []).every((n) => have.needs?.includes(n) || have.keeps?.includes(n));
 
 /** A rule in words; `shown` turns a name key back into the name. */
 export const describeRule = (rule: Rule, shown: (key: string) => string): string => {
@@ -103,12 +73,8 @@ interface Read {
   /** Whether it says anything about swaps: false when it prints some and none could be read. */
   speaks: boolean;
   unread: number;
-}
-
-/** One swap, and the sentence of each text source that states it outright. */
-interface Candidate {
-  rule: Rule;
-  from: Partial<Record<Source, PrintedRule>>;
+  /** Its option lines that start with "*", whose limits are not read. */
+  footnotes: string[];
 }
 
 interface Names {
@@ -138,8 +104,7 @@ function namesOf({ wargear, models, names = [] }: Comparison): Names {
   const shown = new Map<string, string>();
   // A name several model types share, unless one of them or an item has it.
   for (const { common, name } of models) {
-    if (common !== undefined)
-      shown.set(common, withoutRemark(name).replace(/ with .*$/i, ''));
+    if (common !== undefined) shown.set(common, withoutRemark(name).replace(/ with .*$/i, ''));
   }
   for (const named of [...wargear.items, ...models]) shown.set(looseKey(named.name), named.name);
   const used = new Map<WargearName, Set<Source>>();
@@ -186,7 +151,8 @@ function readTexts(
 ): Read[] {
   const noted = new Set<string>();
   return texts.map(({ source, sentences }, at) => {
-    const read: Read = { source, rules: [], speaks: true, unread: 0 };
+    const footnotes = sentences.filter((line) => line.startsWith('*'));
+    const read: Read = { source, rules: [], speaks: true, unread: 0, footnotes };
     sentences.forEach((sentence, index) => {
       const unit = { known: names.known, models, rename: names.rename(source) };
       const rules = readSentence(sentence, unit);
@@ -212,41 +178,38 @@ function readTexts(
   });
 }
 
-function candidatesOf(reads: Read[], structured: Rule[], join: Join): Candidate[] {
-  const out: Candidate[] = [];
-  for (const { source, rules } of reads) {
-    for (const printed of rules) {
-      const { rule } = printed;
-      const match = out.find(
-        (c) =>
-          !c.from[source] &&
-          shape(c.rule) === shape(rule) &&
-          needsOf(c.rule) === needsOf(rule) &&
-          join(c.rule.model, rule.model) !== undefined
-      );
-      if (match) match.from[source] = printed;
-      else out.push({ rule, from: { [source]: printed } });
-    }
-  }
-  const printedCount = out.length;
-  for (const rule of structured) {
-    const listed = out.some((c, i) =>
-      i < printedCount
-        ? covers(rule, c.rule, join)
-        : shape(c.rule) === shape(rule) &&
-          needsOf(c.rule) === needsOf(rule) &&
-          c.rule.model === rule.model
-    );
-    if (!listed) out.push({ rule, from: {} });
-  }
-  return out;
-}
-
 /** What one source says of one swap; null when it does not have it. */
 interface Said {
   ways: Way[];
-  /** The printed sentences behind it, in words for the report. */
-  printed: string;
+  /** The printed sentences behind it; none for 40kdc. */
+  quote?: Quote;
+}
+
+/** Printed text behind a statement, in words for the report, and the footnotes it points to. */
+interface Quote {
+  text: string;
+  footnotes: string[];
+}
+
+/** A source's footnotes go with any sentence of it that holds a "*". */
+const quoteOf = (text: string, quoted: PrintedRule[], { footnotes }: Read): Quote => ({
+  text,
+  footnotes: quoted.some((p) => p.sentence.includes('*'))
+    ? footnotes.filter((line) => !quoted.some((p) => p.sentence === line))
+    : [],
+});
+
+/** Each distinct printed text once, followed by the footnotes of every source that has it. */
+function quoted(quotes: Quote[]): string[] {
+  const texts = new Map<string, Set<string>>();
+  for (const { text, footnotes } of quotes) {
+    const lines = texts.get(text) ?? new Set<string>();
+    footnotes.forEach((line) => lines.add(line));
+    texts.set(text, lines);
+  }
+  return Array.from(texts, ([text, lines]) =>
+    [text, ...Array.from(lines, (line) => `footnote: "${line}"`)].join('; ')
+  );
 }
 
 /** The model types a name key stands for; null for no name, or one no type has. */
@@ -268,7 +231,10 @@ function printedSays(
   });
   const direct = candidate.from[read.source];
   if (direct)
-    return { ways: [way(direct.rule.model, [direct])], printed: `printed: "${direct.sentence}"` };
+    return {
+      ways: [way(direct.rule.model, [direct])],
+      quote: quoteOf(`printed: "${direct.sentence}"`, [direct], read),
+    };
   const made = combinations(candidate.rule, read.rules, holdings, join);
   if (!made.length) return null;
   return {
@@ -280,7 +246,11 @@ function printedSays(
       )
     ),
     // Sorted, so that two sources listing the sentences in another order read the same.
-    printed: `printed as separate swaps: ${sorted(made[0].map((p) => `"${p.sentence}"`)).join(' + ')}`,
+    quote: quoteOf(
+      `printed as separate swaps: ${sorted(made[0].map((p) => `"${p.sentence}"`)).join(' + ')}`,
+      made[0],
+      read
+    ),
   };
 }
 
@@ -302,12 +272,19 @@ function compareSwap(candidate: Candidate, context: Context): void {
   const { wargear, models, squads } = input;
   const { keyOf, shown } = names;
   const path = 'wargear.structured';
-  const mine = structured.find((s) => covers(s.rule, candidate.rule, names.join));
-  const kdcSays = (swap: StructuredSwap): Said => ({
-    ways: [{ modelId: swap.option.modelId, limits: kdcLimits(wargear, swap, keyOf, squads) }],
-    printed: '',
-  });
-  const said = new Map<Source, Said | null>([['kdc', mine ? kdcSays(mine) : null]]);
+  const sentences = reads.flatMap((r) => r.rules.map((p) => p.rule));
+  const mine = statementOf(candidate, structured, sentences, names.join);
+  const kdcSays = (swaps: StructuredSwap[]): Said => {
+    const [first] = swaps;
+    if (swaps.length === 1) {
+      const limits = kdcLimits(wargear, first, keyOf, squads);
+      return { ways: [{ modelId: first.option.modelId, limits }] };
+    }
+    const named = (id: string): string => shown(names.modelKey(id));
+    const limits = [perTypeLimit(wargear, swaps, keyOf, squads, named)];
+    return { ways: [{ modelId: null, limits }] };
+  };
+  const said = new Map<Source, Said | null>([['kdc', mine.length ? kdcSays(mine) : null]]);
   for (const read of reads) {
     if (read.speaks)
       said.set(read.source, printedSays(candidate, read, holdings, models, names.join));
@@ -334,9 +311,7 @@ function compareSwap(candidate: Candidate, context: Context): void {
       ...(detail !== undefined && { detail }),
     });
   };
-  const printed = Array.from(
-    new Set(present.flatMap((s) => (s === 'kdc' ? [] : [said.get(s)!.printed])))
-  );
+  const printed = quoted(present.flatMap((s) => said.get(s)!.quote ?? []));
   if (present.length && present.length < speaking.length) {
     const unread = reads.some((r) => r.unread > 0);
     list(
@@ -355,9 +330,13 @@ function compareSwap(candidate: Candidate, context: Context): void {
       ? JSON.stringify(squads.map((squad) => mostAt(ways, squad)))
       : describeWays(ways, squads);
   if (new Set(present.map((s) => most(said.get(s)!))).size > 1) {
+    const atSizes = ({ ways }: Said): string =>
+      squads.map((squad) => `at most ${mostAt(ways, squad)} at ${squad.size} models`).join(', ');
+    // Numbers that differ are never shown in the same words for every source.
+    const alike = new Set(present.map((s) => describeWays(said.get(s)!.ways, squads))).size === 1;
     list(
       'wargear-limit',
-      ({ ways }) => describeWays(ways, squads),
+      alike && squads.length ? atSizes : ({ ways }) => describeWays(ways, squads),
       most,
       [description, ...printed].join('; ')
     );
@@ -375,8 +354,8 @@ export function compareWargear(input: Comparison, findings: Findings): void {
     items: d.items.flatMap((i) => Array.from({ length: i.count }, () => keyOf(i.itemId))),
   }));
   const context = { input, structured, reads, holdings, names, findings };
-  const rules = structured.map((s) => s.rule);
-  for (const candidate of candidatesOf(reads, rules, names.join)) compareSwap(candidate, context);
+  for (const candidate of candidatesOf(reads, structured, names.join))
+    compareSwap(candidate, context);
 
   for (const rule of wargear.uniform) {
     const items = rule.choices.map((c) => c.items.map((i) => shown(keyOf(i.itemId))).join(' + '));
@@ -408,14 +387,19 @@ type Items = LoadoutLine['items'];
  */
 function lineFor(model: ModelType, lines: LoadoutLine[]): LoadoutLine | undefined | string {
   if (model.common !== undefined) return 'several model types share its name';
-  const naming = lines.filter((l) => l.model !== null && model.keys.includes(looseKey(l.model)));
+  const names = ({ model: who }: LoadoutLine): boolean =>
+    who !== null && model.keys.includes(looseKey(who));
+  // A line for every model names this one too.
+  if (lines.some((l) => l.adds && (l.model === null || names(l))))
+    return 'a line naming it says "also" or "additionally"';
+  const naming = lines.filter(names);
   const found = naming.length ? naming : lines.filter((l) => l.model === null);
   return found.length > 1 ? 'two or more lines name it' : found[0];
 }
 
 function compareDefaults(
   { wargear, texts, models }: Comparison,
-  { keyOf, modelKey, shown, rename }: Names,
+  { keyOf, modelKey, shown, rename, known }: Names,
   findings: Findings
 ): void {
   const notCompared = new Set<string>();
@@ -426,8 +410,9 @@ function compareDefaults(
   };
   const isModel = (name: string): boolean =>
     models.some((m) => m.keys.includes(looseKey(name)) || m.common === looseKey(name));
+  const isItem = (name: string): boolean => known.has(looseKey(name));
   const read = texts.flatMap(({ source, loadout }) => {
-    const lines = loadout.flatMap((line) => readLoadout(line, isModel) ?? []);
+    const lines = loadout.flatMap((line) => readLoadout(line, isModel, isItem) ?? []);
     if (lines.length) return [{ source, lines }];
     note(`no readable starting equipment sentence in ${SOURCE_NAMES[source]}`);
     return [];
@@ -440,7 +425,9 @@ function compareDefaults(
       .join(', ') ?? NO_ROW;
   // Compared by loose name, shown by each source's own.
   const loose = (items: Items | undefined, name: (key: string) => string): string =>
-    items ? JSON.stringify(items.map((i) => `${i.count} ${name(looseKey(i.name))}`).sort()) : NO_ROW;
+    items
+      ? JSON.stringify(items.map((i) => `${i.count} ${name(looseKey(i.name))}`).sort())
+      : NO_ROW;
   for (const model of models) {
     const mine = wargear.defaults
       .find((d) => d.modelId === model.id)

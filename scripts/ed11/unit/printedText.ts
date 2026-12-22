@@ -53,6 +53,8 @@ export interface LoadoutLine {
   /** null for every model. */
   model: string | null;
   items: { name: string; count: number }[];
+  /** Set when the line says "also" or "additionally": it lists only a part of the items. */
+  adds?: true;
 }
 
 // What stands for every model where a line names who has the items.
@@ -64,33 +66,56 @@ function whoName(who: string): string | null {
   return EVERY.test(led) ? null : led.replace(/ models?$/i, '');
 }
 
+const counted = (part: string): LoadoutLine['items'][number] => {
+  const match = /^(\d+) (.+)$/.exec(part.trim());
+  return match ? { name: match[2], count: Number(match[1]) } : { name: part.trim(), count: 1 };
+};
+
+/**
+ * One item, or several where a card prints ", " or " and " for a ";": only when the part is no
+ * item of the unit and every piece is one.
+ */
+function partItems(part: string, isItem: (name: string) => boolean): LoadoutLine['items'] {
+  const whole = counted(part);
+  if (isItem(whole.name)) return [whole];
+  const pieces = part.split(/, | and /).map(counted);
+  return pieces.every((piece) => isItem(piece.name)) ? pieces : [whole];
+}
+
 /** The items after "equipped with:"; null when a part is a remark and not an item. */
-function loadoutItems(text: string): LoadoutLine['items'] | null {
+function loadoutItems(
+  text: string,
+  isItem: (name: string) => boolean
+): LoadoutLine['items'] | null {
   const parts = text
     .split(';')
     .map((part) => part.trim())
     .filter(Boolean);
   if (!parts.length || parts.some((part) => /:|\.\s*[^\s.*]/.test(part))) return null;
   if (parts.length === 1 && /^nothing$/i.test(parts[0])) return [];
-  return parts.map((part) => {
-    const counted = /^(\d+) (.+)$/.exec(part);
-    return counted ? { name: counted[2], count: Number(counted[1]) } : { name: part, count: 1 };
-  });
+  return parts.flatMap((part) => partItems(part, isItem));
 }
 
 /**
  * "Every Keeper is equipped with: 1 A; 2 B.", one line for each model it names; null when the
- * line is not of that form. `isModel` keeps whole a model's name that holds "and".
+ * line is not of that form. `isModel` keeps whole a model's name that holds "and"; `isItem`
+ * says which names are the unit's items.
  */
 export function readLoadout(
   line: string,
-  isModel: (name: string) => boolean = () => false
+  isModel: (name: string) => boolean = () => false,
+  isItem: (name: string) => boolean = () => false
 ): LoadoutLine[] | null {
-  const match = /^(.+?) (?:is|are) equipped with: (.+?)\.?$/i.exec(readable(line));
-  const items = match && loadoutItems(match[2]);
+  const text = readable(line);
+  const [before] = text.split(/equipped with:/i);
+  const plain = before.replace(/\b(?:also|additionally)\b,? ?/gi, '');
+  const match = /^(.+?) (?:is|are) equipped with: (.+?)\.?$/i.exec(
+    plain + text.slice(before.length)
+  );
+  const items = match && loadoutItems(match[2], isItem);
   if (!match || !items) return null;
+  const adds = plain !== before;
   const whole = whoName(match[1]);
-  const names =
-    whole === null || isModel(whole) ? [whole] : match[1].split(/ and /).map(whoName);
-  return names.map((model) => ({ model, items }));
+  const names = whole === null || isModel(whole) ? [whole] : match[1].split(/ and /).map(whoName);
+  return names.map((model) => ({ model, items, ...(adds && { adds }) }));
 }

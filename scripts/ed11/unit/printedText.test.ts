@@ -104,18 +104,18 @@ describe('readLoadout', () => {
   });
 
   it('splits items at ";" only, and takes "nothing" for none', () => {
-    expect(readLoadout('This model is equipped with: 2 Staff; Hook, Line and Net.')?.[0].items)
-      .toEqual([
-        { name: 'Staff', count: 2 },
-        { name: 'Hook, Line and Net', count: 1 },
-      ]);
+    expect(
+      readLoadout('This model is equipped with: 2 Staff; Hook, Line and Net.')?.[0].items
+    ).toEqual([
+      { name: 'Staff', count: 2 },
+      { name: 'Hook, Line and Net', count: 1 },
+    ]);
     expect(readLoadout('This model is equipped with: Nothing')?.[0].items).toEqual([]);
     expect(readLoadout('This model is equipped with: 1 Staff')?.[0].items).toEqual(items);
   });
 
   it('reads no line of another form, or with a remark among its items', () => {
     for (const line of [
-      'This model is also equipped with: 1 Staff.',
       'This model can be equipped with: 1 Staff.',
       'This model is equipped with 1 Staff.',
       'This model is equipped with: 1 Staff. Only one Keeper may take it.',
@@ -123,5 +123,45 @@ describe('readLoadout', () => {
       'This model is equipped with: ;',
     ])
       expect(readLoadout(line), line).toBeNull();
+  });
+});
+
+describe('readLoadout: a part with a ", " or " and "', () => {
+  const ITEMS = ['Staff', 'Net', 'Hook', 'Line', 'Rod and Reel'];
+  const split = (items: string) =>
+    readLoadout(`This model is equipped with: ${items}.`, undefined, (name) =>
+      ITEMS.includes(name)
+    )?.[0].items.map((i) => `${i.count} ${i.name}`);
+
+  it('is split when every piece is an item of the unit', () => {
+    expect(split('1 Staff, 2 Net and Hook; Line')).toEqual([
+      '1 Staff',
+      '2 Net',
+      '1 Hook',
+      '1 Line',
+    ]);
+  });
+
+  it('stays whole when a piece is none, or the part is an item itself', () => {
+    expect(split('Staff, Net and Spoon')).toEqual(['1 Staff, Net and Spoon']);
+    expect(split('2 Rod and Reel')).toEqual(['2 Rod and Reel']);
+  });
+});
+
+describe('readLoadout: "also" and "additionally"', () => {
+  const read = (line: string) => readLoadout(line)?.map((l) => [l.model, l.adds ?? false]);
+
+  it('marks a line that says it, wherever it stands before "equipped with:"', () => {
+    for (const line of [
+      'The Keeper is additionally equipped with: 1 Net.',
+      'The Keeper is also equipped with: 1 Net.',
+      'The Keeper also is equipped with: 1 Net.',
+      'Additionally, the Keeper is equipped with: 1 Net.',
+    ])
+      expect(read(line), line).toEqual([['Keeper', true]]);
+  });
+
+  it('does not mark a line for the word among its items', () => {
+    expect(read('The Keeper is equipped with: 1 Also-ran.')).toEqual([['Keeper', false]]);
   });
 });

@@ -292,7 +292,12 @@ describe('compareWargear: limits on each side', () => {
 
   it('holds a printed sentence naming a model type to the models of that type', () => {
     const named = 'Any number of Warden models can each be equipped with 1 Flag.';
-    expect(limits({}, named)).toEqual([{ kdc: 'no limit', gdc: 'no limit' }]);
+    expect(limits({}, named)).toEqual([
+      {
+        kdc: 'at most 5 at 5 models, at most 9 at 9 models',
+        gdc: 'at most 1 at 5 models, at most 1 at 9 models',
+      },
+    ]);
   });
 });
 
@@ -343,7 +348,7 @@ describe('compareWargear: a name several model types share', () => {
     const limit = findings.list.find(
       (f) => f.kind === 'wargear-limit' && f.detail?.startsWith('replace Bell + Rake')
     );
-    expect(limit?.values).toEqual({ kdc: 'no limit', gdc: 'no limit' });
+    expect(limit?.values).toEqual({ kdc: 'at most 5 at 5 models', gdc: 'at most 2 at 5 models' });
   });
 
   it('puts two printed swaps together for one of them', () => {
@@ -448,7 +453,9 @@ describe('compareWargear: starting equipment that is not compared', () => {
   it('still compares the other source', () => {
     const lines = [hoe, '1 Keeper is equipped with: 1 Net.'];
     const out = said([], [keeper], [gdc([], lines), waha([], [hoe])]);
-    expect(out.defaults).toEqual([['Keeper', { kdc: '1 Bell, 1 Rake, 2 Lamp', wahapedia: '1 Hoe' }]]);
+    expect(out.defaults).toEqual([
+      ['Keeper', { kdc: '1 Bell, 1 Rake, 2 Lamp', wahapedia: '1 Hoe' }],
+    ]);
     expect(out.notes).toHaveLength(1);
   });
 
@@ -461,8 +468,125 @@ describe('compareWargear: starting equipment that is not compared', () => {
     ]);
   });
 
+  it('splits a part printed with commas when every piece is an item', () => {
+    expect(said(['Every Keeper is equipped with: 1 Rake, 1 Bell and 2 Lamp.'])).toEqual({
+      defaults: [],
+      notes: [],
+    });
+    const unknown = said(['Every Keeper is equipped with: 1 Rake, 1 Bell and 2 Torch.']);
+    expect(unknown.defaults[0][1]).toMatchObject({ gdc: '1 Rake, 1 Bell and 2 Torch' });
+  });
+
+  it('leaves out a model a line with "also" or "additionally" names', () => {
+    const extra = 'The Warden is additionally equipped with: 1 Net.';
+    const out = said([hoe, extra], [keeper, warden]);
+    expect(out.defaults.map(([name]) => name)).toEqual(['Keeper']);
+    expect(out.notes).toEqual([
+      'Warden, as game-datacards has it: not compared, ' +
+        'as a line naming it says "also" or "additionally"',
+    ]);
+    const plain = said([hoe, 'The Warden is equipped with: 1 Net.'], [keeper, warden]);
+    expect(plain.defaults.map(([name]) => name)).toEqual(['Keeper', 'Warden']);
+    expect(plain.notes).toEqual([]);
+  });
+
   it('takes "nothing" for no items', () => {
     const line = 'This model is equipped with: nothing.';
     expect(said([line]).defaults[0][1]).toEqual({ kdc: '1 Bell, 1 Rake, 2 Lamp', gdc: '' });
+  });
+});
+
+describe('compareWargear: one swap written once for each model type', () => {
+  const warden: ModelType = { ...keeper, id: 'warden', name: 'Warden', keys: ['warden'] };
+  const typed = (modelId: string, constraint = {}): Option => ({
+    ...option([], ['flag'], constraint),
+    modelId,
+  });
+  const each = [typed('keeper'), typed('warden')];
+  const listed = (
+    options: Option[],
+    sentences: string[],
+    change: Partial<StructuredWargear> = {}
+  ) => {
+    const findings = new Findings();
+    compareWargear(
+      {
+        wargear: { ...structured(options), ...change },
+        texts: [gdc(sentences, [])],
+        models: [keeper, warden],
+        squads: [{ size: 5, composition: { keeper: 4, warden: 1 } }],
+      },
+      findings
+    );
+    return findings.list
+      .filter((f) => f.category === 'disagreement')
+      .map((f) => [f.kind, f.values]);
+  };
+  const any = 'Any number of models can each be equipped with 1 Flag.';
+  const one = '1 model can be equipped with 1 Flag.';
+
+  it('is one statement when the sentence names no type', () => {
+    expect(listed(each, [any])).toEqual([]);
+  });
+
+  it('stays one for each type when the sentence names a type', () => {
+    expect(listed(each, ['Any number of Warden models can each be equipped with 1 Flag.'])).toEqual(
+      [['wargear-option', { kdc: 'Keeper: add Flag', gdc: '(no row)' }]]
+    );
+  });
+
+  it('is listed once when no source prints it, but keeps a lone type', () => {
+    expect(listed(each, [])).toEqual([['wargear-option', { kdc: 'add Flag', gdc: '(no row)' }]]);
+    expect(listed([typed('keeper'), typed('keeper')], [])).toEqual([
+      ['wargear-option', { kdc: 'Keeper: add Flag', gdc: '(no row)' }],
+    ]);
+  });
+
+  it('adds up what each type may, wording those that differ by type', () => {
+    const options = [
+      typed('keeper', { any_number: undefined, max_count: 2 }),
+      typed('warden', { any_number: undefined }),
+    ];
+    expect(listed(options, [one])).toEqual([
+      ['wargear-limit', { kdc: 'Keeper: at most 2; Warden: at most 1', gdc: 'at most 1' }],
+    ]);
+  });
+
+  it('writes each squad when the numbers differ but the words do not', () => {
+    const options = [
+      typed('keeper', { any_number: undefined }),
+      typed('warden', { any_number: undefined }),
+    ];
+    expect(listed(options, [one])).toEqual([
+      ['wargear-limit', { kdc: 'at most 2 at 5 models', gdc: 'at most 1 at 5 models' }],
+    ]);
+  });
+
+  it('counts a shared budget once for the total', () => {
+    const budgets = [{ itemIds: ['flag'], count: 1, perModels: 0 }];
+    expect(listed(each, [one], { budgets })).toEqual([]);
+    expect(listed(each, [one])).toEqual([['wargear-limit', { kdc: 'no limit', gdc: 'at most 1' }]]);
+  });
+});
+
+describe('compareWargear: a footnote a quoted sentence points to', () => {
+  const starred = '1 model can be equipped with 1 Flag*.';
+  const plain = '1 model can be equipped with 1 Flag.';
+  const note = '* To a maximum of one for each lamp.';
+  const details = (texts: PrintedText[], options = [option([], ['flag'])]) =>
+    compare(options, texts).differences.map((d) => d.detail);
+
+  it('follows the sentence, once', () => {
+    const texts = [gdc([starred, note]), waha([starred, note])];
+    const quote = `printed: "${starred}"; footnote: "${note}"`;
+    expect(details(texts)).toEqual([`add Flag; ${quote}`]);
+    expect(details(texts, [])).toEqual([quote]);
+  });
+
+  it('is left out after a sentence without "*", and is not taken from the other source', () => {
+    expect(details([gdc([plain, note])])).toEqual([`add Flag; printed: "${plain}"`]);
+    expect(details([gdc([starred]), waha([plain, note])])).toEqual([
+      `add Flag; printed: "${starred}"; printed: "${plain}"`,
+    ]);
   });
 });

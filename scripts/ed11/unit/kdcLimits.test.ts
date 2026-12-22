@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kdcLimits } from './kdcLimits';
+import { kdcLimits, perTypeLimit } from './kdcLimits';
 import type { Budget, ItemCap, Option, StructuredWargear, Variant } from './kdcWargear';
 import type { VariantBudget } from './kdcWargear';
 import { describeWays, mostOfWay } from './swapLimits';
@@ -408,5 +408,69 @@ describe('limits together', () => {
 
   it('never allows more than the models of the type the swap names', () => {
     expect(limited({ budgets }, [keepers(4, 1)], { modelId: 'warden' }).most).toEqual([1]);
+  });
+});
+
+describe('a composition limit when no model type starts with what the option replaces', () => {
+  const change = {
+    defaults: [
+      { modelId: 'keeper', items: items('bell') },
+      { modelId: 'warden', items: items('lamp') },
+    ],
+    limits: [{ modelId: null, breakpoints: [{ models: 0, choices: 1 }], choices: [items('hoe')] }],
+  };
+  const named = { modelId: 'keeper' };
+
+  it('does not apply, though the option names a type', () => {
+    expect(limited(change, [keepers(4, 1)], named).words).toBe('no limit');
+  });
+
+  it('applies when some type starts with it', () => {
+    const defaults = [change.defaults[0], { modelId: 'warden', items: items('rake') }];
+    expect(limited({ ...change, defaults }, [keepers(4, 1)], named).words).toBe('at most 1');
+  });
+});
+
+describe('one swap written once for each model type', () => {
+  const squad = keepers(4, 2);
+  const swaps = ['keeper', 'warden'].map((modelId) => ({
+    option: option({ modelId }),
+    choice: ['hoe'],
+    takes: ['hoe'],
+  }));
+  const most = (change: Partial<StructuredWargear>) => {
+    const defaults = ['keeper', 'warden'].map((modelId) => ({ modelId, items: items('rake') }));
+    const data = wargear({ defaults, ...change });
+    return perTypeLimit(
+      data,
+      swaps,
+      (id) => id,
+      [squad],
+      (id) => id
+    ).most(squad);
+  };
+  const capped = (modelId: string | null) => ({
+    modelId,
+    breakpoints: [{ models: 0, choices: 1 }],
+    choices: [items('hoe')],
+  });
+
+  it('counts a composition limit naming a type for that type, else once', () => {
+    expect(most({ limits: [capped('keeper')] })).toBe(3);
+    expect(most({ limits: [capped(null)] })).toBe(1);
+  });
+
+  it('counts an item cap once, over the rows of every type', () => {
+    const slot = (modelId: string | null) => ({
+      modelId,
+      picks: 1,
+      repeats: false,
+      alternate: false,
+      choices: [items('hoe')],
+    });
+    const cap = (modelId: string | null) => ({ modelId, itemId: 'hoe', count: 1, perModel: false });
+    const rows = { slots: [slot('keeper'), slot('warden')] };
+    expect(most({ ...rows, itemCaps: [cap('keeper'), cap('warden')] })).toBe(2);
+    expect(most({ slots: [slot(null)], itemCaps: [cap(null)] })).toBe(1);
   });
 });
