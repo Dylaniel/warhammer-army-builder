@@ -4,7 +4,7 @@
 import { sorted } from '../text';
 import { SOURCE_NAMES } from './compareWargear';
 import type { Factions, ReportItem } from './faction';
-import { NO_ROW } from './findings';
+import { NO_ROW, RULED } from './findings';
 import type { Category } from './findings';
 import { looseKey } from './notation';
 import { SOURCES } from './vote';
@@ -30,6 +30,7 @@ export const KINDS: Record<string, string> = {
   'no-composition': 'No source says which models make up the unit',
   'no-structured-wargear':
     'The weapon-swap rules exist only as printed sentences, not as data the app can use',
+  'no-structured-loadout': 'The starting weapons are not known as data the app can use',
   'no-printed-wargear': 'No printed weapon-swap text',
   'statline-single-source':
     'Only one source gives this set of characteristics, so it cannot be checked',
@@ -174,25 +175,51 @@ function wargearSubject(item: ReportItem): [string, string?] {
   return [`How many times a swap may be made: ${swap}`, rest.join('; ') || undefined];
 }
 
+/** Which of a source's characteristics lines is this model's, and what the unit file holds. */
+function statlineParts({ values = {} }: ReportItem): string[] {
+  const sources = SOURCES.filter((s) => values[s] !== undefined);
+  const said = sources.map((s) => {
+    const line = values[s] === NO_ROW ? 'has no line for it' : `its line is named "${values[s]}"`;
+    return `${SOURCE_NAMES[s]}: ${line}`;
+  });
+  // A statline only one source has is written with every characteristic empty.
+  const voted = sources.filter((s) => values[s] !== NO_ROW).length >= 2;
+  return [
+    said.join('; '),
+    `in the unit file: ${voted ? 'voted from the sources that have one' : 'left empty'}`,
+  ];
+}
+
+/** What each source says, and for an ability's wording, whose the unit file holds. */
+function valueParts(item: ReportItem, wargear: boolean): string[] {
+  const { kind, values, detail } = item;
+  if (!values) return [];
+  if (kind === 'statline-missing') return statlineParts(item);
+  // For weapon swaps all three are named, so that a silent source shows.
+  const sources = wargear ? SOURCES : SOURCES.filter((s) => values[s] !== undefined);
+  const parts = [
+    sources.map((s) => `${SOURCE_NAMES[s]}: ${said(values[s] ?? 'says nothing')}`).join('; '),
+  ];
+  if (kind === 'ability-wording') {
+    const whose = detail === RULED ? "the ruling's" : `${SOURCE_NAMES.gdc}' wording`;
+    parts.push(`in the unit file: ${whose}`);
+  }
+  return parts;
+}
+
 function line(item: ReportItem): string {
   const wargear = isWargear(item);
   const [about, detail] = wargear ? wargearSubject(item) : [subject(item), item.detail];
-  const parts = [about];
-  if (item.values) {
-    const { values } = item;
-    // For weapon swaps all three are named, so that a silent source shows.
-    const sources = wargear ? SOURCES : SOURCES.filter((s) => values[s] !== undefined);
-    parts.push(
-      sources.map((s) => `${SOURCE_NAMES[s]}: ${said(values[s] ?? 'says nothing')}`).join('; ')
-    );
-  }
+  const parts = [about, ...valueParts(item, wargear)];
   if (item.odd?.length) parts.push(`outvoted: ${item.odd.map((s) => SOURCE_NAMES[s]).join(', ')}`);
   if (item.category === 'disagreement' && item.result !== undefined) {
     if (wargear) parts.push(`in the unit file now (40kdc): ${said(String(item.result))}`);
     else parts.push(item.result === null ? 'left empty' : `used: ${String(item.result)}`);
   }
   // The missing entry's own line already says it all.
-  if (detail && item.kind !== 'no-record') parts.push(detail);
+  // So does "the ruling's" on an ability's wording.
+  const told = item.kind === 'ability-wording' && detail === RULED;
+  if (detail && !told && item.kind !== 'no-record') parts.push(detail);
   if (item.path) parts.push(`\`${item.path}\``);
   return `- ${parts.join(' | ').replace(/\s*[\r\n]+\s*/g, ' ')}`;
 }

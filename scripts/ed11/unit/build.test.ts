@@ -118,6 +118,32 @@ describe('buildUnit', () => {
     expect(uncovered(built.record, built.findings.list)).toEqual([]);
   });
 
+  it('says no swap is printed for a unit 40kdc lacks that has none', () => {
+    const { record, findings } = build({ kdc: null, gdc: gdcUnit({ wargear: [] }) });
+    expect(record.wargear.printed.options).toEqual([]);
+    expect(findings.list.filter((f) => f.path === 'wargear.structured')).toEqual([
+      {
+        category: 'gap',
+        kind: 'no-structured-loadout',
+        path: 'wargear.structured',
+        detail:
+          '40kdc has no entry for this unit; no weapon swap is printed for it, ' +
+          'and the printed starting equipment is kept',
+      },
+    ]);
+  });
+
+  it('says no source prints the equipment when a unit 40kdc lacks has none printed', () => {
+    const { record, findings } = build({ kdc: null, gdc: null, waha: null });
+    expect(record.wargear.printed).toMatchObject({ options: [], loadout: [] });
+    expect(findings.list.filter((f) => f.path === 'wargear.structured')).toMatchObject([
+      {
+        kind: 'no-structured-loadout',
+        detail: '40kdc has no entry for this unit, and no source prints its equipment',
+      },
+    ]);
+  });
+
   it('lists a weapon row one source lacks, and leaves a single-source one unknown', () => {
     const waha = wahaUnit();
     const without = build({ waha: { ...waha, wargear: waha.wargear.slice(1) } });

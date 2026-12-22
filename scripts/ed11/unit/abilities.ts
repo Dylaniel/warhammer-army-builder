@@ -3,7 +3,7 @@
 
 import type { KdcUnit } from '../kdc';
 import type { Findings } from './findings';
-import { NO_ROW } from './findings';
+import { NO_ROW, RULED } from './findings';
 import { idMaker } from './ids';
 import { cleanName, looseKey, nameKey, slugify, statValue, wordingKey } from './notation';
 import type { Sheet, SheetAbility } from './sheet';
@@ -87,7 +87,12 @@ export function buildAbilities(
       wordingKey(pair.gdc.text) !== wordingKey(pair.waha.text)
     ) {
       const part = firstDifference(pair.gdc.text, pair.waha.text);
-      findings.differ('ability-wording', `${path}.text`, { gdc: part.a, wahapedia: part.b });
+      findings.differ(
+        'ability-wording',
+        `${path}.text`,
+        { gdc: part.a, wahapedia: part.b },
+        { ...(ruled !== undefined && { detail: RULED }) }
+      );
     }
     let value = main.value;
     const ratings: Statements = {};

@@ -21,6 +21,8 @@ export interface Finding {
 }
 
 export const NO_ROW = '(no row)';
+/** The detail of a disagreement a hand-kept ruling settled. */
+export const RULED = 'settled by a ruling';
 
 export class Findings {
   readonly list: Finding[] = [];
@@ -66,7 +68,7 @@ export class Findings {
       this.differ(kind, path, statements, {
         odd: result.odd,
         result: value,
-        ...(ruling !== undefined && { detail: 'settled by a ruling' }),
+        ...(ruling !== undefined && { detail: RULED }),
       });
     }
     if (value === null) {

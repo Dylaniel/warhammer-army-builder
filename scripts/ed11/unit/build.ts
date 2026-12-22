@@ -253,6 +253,31 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
   return { record, findings };
 }
 
+/** The gap of a unit 40kdc lacks: it says whether any weapon swap is printed for it. */
+function missingStructured(
+  { options, loadout }: UnitRecord['wargear']['printed'],
+  findings: Findings
+): void {
+  const path = 'wargear.structured';
+  if (options.length) {
+    findings.gap(
+      'no-structured-wargear',
+      path,
+      '40kdc has no entry for this unit, and only it gives these rules as data; ' +
+        'the printed text is kept'
+    );
+    return;
+  }
+  findings.gap(
+    'no-structured-loadout',
+    path,
+    loadout.length
+      ? '40kdc has no entry for this unit; no weapon swap is printed for it, ' +
+          'and the printed starting equipment is kept'
+      : '40kdc has no entry for this unit, and no source prints its equipment'
+  );
+}
+
 function wargearOf(
   { kdc }: UnitInput,
   sheets: Sheet[],
@@ -276,12 +301,7 @@ function wargearOf(
   };
   if (!text) findings.gap('no-printed-wargear', 'wargear.printed.source', 'no text source');
   if (!kdc) {
-    findings.gap(
-      'no-structured-wargear',
-      'wargear.structured',
-      '40kdc has no entry for this unit, and only it gives these rules as data; ' +
-        'the printed text is kept'
-    );
+    missingStructured(printed, findings);
     return { structured: null, printed, rules: [] };
   }
   const byItem = new Map<string, string[]>();

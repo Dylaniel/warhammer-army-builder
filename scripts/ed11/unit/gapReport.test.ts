@@ -217,6 +217,71 @@ describe("the grouped own-name entry's update page lines", () => {
   });
 });
 
+const only = (change: Partial<ReportItem>): string =>
+  gapMarkdown({ files: [], items: [item(change)] });
+
+describe('a unit 40kdc lacks, with no swap printed', () => {
+  it('has its own row label, apart from printed swaps kept as text', () => {
+    const text = only({
+      kind: 'no-structured-loadout',
+      path: 'wargear.structured',
+      detail: 'nothing printed',
+    });
+    expect(text).toContain(
+      '| The starting weapons are not known as data the app can use | 1 | `no-structured-loadout` |'
+    );
+    expect(text).toContain(
+      '- The starting weapons are not known as data the app can use | nothing printed | `wargear.structured`'
+    );
+    expect(text).not.toContain('weapon-swap rules');
+  });
+});
+
+describe('a missing characteristics line', () => {
+  const missing = (values: ReportItem['values']): string =>
+    only({
+      category: 'disagreement',
+      kind: 'statline-missing',
+      path: 'statlines[chief-keeper]',
+      values,
+    });
+
+  it('names each line and says the file holds the vote of the sources with one', () => {
+    expect(missing({ kdc: 'Keeper', wahapedia: 'Chief Keeper', gdc: '(no row)' })).toContain(
+      '- A source has no separate characteristics line for a model: "chief keeper" | 40kdc: its line is named "Keeper"; game-datacards: has no line for it; Wahapedia: its line is named "Chief Keeper" | in the unit file: voted from the sources that have one | `statlines[chief-keeper]`'
+    );
+  });
+
+  it('says it is left empty when only one source has a line', () => {
+    expect(missing({ kdc: 'Chief Keeper', gdc: '(no row)' })).toContain(
+      '40kdc: its line is named "Chief Keeper"; game-datacards: has no line for it | in the unit file: left empty |'
+    );
+  });
+});
+
+describe("an ability's wording difference", () => {
+  const wording = (detail?: string): string =>
+    only({
+      category: 'disagreement',
+      kind: 'ability-wording',
+      path: 'abilities[glow].text',
+      values: { gdc: 'glows', wahapedia: 'shines' },
+      detail,
+    });
+
+  it('says the unit file holds the game-datacards wording', () => {
+    expect(wording()).toContain(
+      "game-datacards: glows; Wahapedia: shines | in the unit file: game-datacards' wording | `abilities[glow].text`"
+    );
+  });
+
+  it("says it holds the ruling's when one settled it", () => {
+    expect(wording('settled by a ruling')).toContain(
+      "Wahapedia: shines | in the unit file: the ruling's | `abilities[glow].text`"
+    );
+  });
+});
+
 describe('the summary table', () => {
   it('splits swap limits into the limit and the same-weapon rule, each with its count', () => {
     const limit = (detail?: string): ReportItem =>

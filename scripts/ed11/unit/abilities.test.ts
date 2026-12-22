@@ -133,6 +133,20 @@ describe('buildAbilities', () => {
     expect(Array.from(findings.ruled)).toEqual(['abilities[glow].text']);
   });
 
+  it('marks a wording difference a ruling settled, and no other', () => {
+    const findings = new Findings(new Map([['abilities[glow].text', 'Ruled words.']]));
+    const gdc = sheet('gdc', [ability('Glow'), ability('Hum')]);
+    const waha = sheet('wahapedia', [
+      ability('Glow', { text: 'This unit shines.' }),
+      ability('Hum', { text: 'This unit buzzes.' }),
+    ]);
+    buildAbilities([gdc, waha], kdcUnit(), findings);
+    expect(findings.list.map((f) => [f.path, f.detail])).toEqual([
+      ['abilities[glow].text', 'settled by a ruling'],
+      ['abilities[hum].text', undefined],
+    ]);
+  });
+
   it('does not report the repeat of a Support list as a one-sided ability', () => {
     const repeat = ability('Lantern Team', {
       type: 'special',
