@@ -135,7 +135,7 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
 - [/] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
   - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
   - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.
-- [ ] **11.12 Pure `battleModeRules.ts` engine, phase grouping & 11th Core Stratagems** *(Standard tier; review)*
+- [/] **11.12 Pure `battleModeRules.ts` engine, phase grouping & 11th Core Stratagems** *(Standard tier; review)*
   - Extract `getBattleModeRules` into `src/utils/battleModeRules.ts` (trimming `BattleModeTab.tsx` under 150 lines), separate phase-matched abilities (conservative phrase inference) from passive/untagged abilities, accept single or multiple detachment keys, and surface phase-relevant 11th Core Stratagems for 11th armies.
   - Acceptance criteria: `src/utils/battleModeRules.test.ts` covers phase filtering, passive grouping, `missingDatasheet` stubs, single/multi-detachment matching, and 10th vs 11th Core Stratagem filtering.
   - From 11.11: a stratagem's `phases` says which phase but not whose turn (only its `timing` text does), so filtering by turn needs another field.
