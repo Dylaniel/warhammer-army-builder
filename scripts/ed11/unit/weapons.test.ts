@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { Findings } from './findings';
+import type { Sheet, SheetWeapon } from './sheet';
+import { buildWeapons } from './weapons';
+
+const row = (
+  name: string,
+  values: SheetWeapon['values'] = {},
+  change: Partial<SheetWeapon> = {}
+): SheetWeapon => ({
+  name,
+  kind: 'ranged',
+  values: {
+    range: '9',
+    attacks: '2',
+    skill: '3',
+    strength: '4',
+    armourPenetration: '-1',
+    damage: '1',
+    ...values,
+  },
+  tags: [],
+  ...change,
+});
+
+const sheet = (source: Sheet['source'], weapons: SheetWeapon[]): Sheet => ({
+  source,
+  name: 'Keeper Watch',
+  statlines: [],
+  weapons,
+  models: [],
+  keywords: [],
+  factionKeywords: [],
+  abilities: [],
+  options: [],
+  loadout: [],
+});
+
+const build = (gdc: SheetWeapon[], waha: SheetWeapon[]) => {
+  const findings = new Findings();
+  const out = buildWeapons([sheet('gdc', gdc), sheet('wahapedia', waha)], findings);
+  return { out, findings: findings.list };
+};
+
+const weak = () => row('Tin Lamp', { strength: '3', damage: '1' });
+const strong = () => row('Tin Lamp', { strength: '8', damage: '3' });
+
+describe('buildWeapons pairing', () => {
+  it('pairs two differing profiles of one name whatever order each source lists them', () => {
+    const { out, findings } = build([weak(), strong()], [strong(), weak()]);
+    expect(out.map((w) => [w.id, w.strength, w.damage])).toEqual([
+      ['tin-lamp', 3, 1],
+      ['tin-lamp-2', 8, 3],
+    ]);
+    expect(findings).toEqual([]);
+  });
+
+  it('reads an identical repeated profile once, keeping both item ids', () => {
+    const { out } = build(
+      [row('Tin Lamp', {}, { itemId: 'b' }), row('Tin Lamp', {}, { itemId: 'a' })],
+      [row('Tin Lamp')]
+    );
+    expect(out.map((w) => [w.id, w.itemIds])).toEqual([['tin-lamp', ['a', 'b']]]);
+  });
+
+  it('reports an extra profile only one source has', () => {
+    const { out, findings } = build([weak()], [weak(), strong()]);
+    expect(out.map((w) => [w.id, w.strength])).toEqual([
+      ['tin-lamp', 3],
+      ['tin-lamp-2', null],
+    ]);
+    expect(findings.map((f) => `${f.category}:${f.kind}:${f.path}`)).toEqual([
+      'disagreement:weapon-missing:weapons[tin-lamp-2]',
+      'gap:weapon-single-source:weapons[tin-lamp-2]',
+    ]);
+  });
+
+  it('pairs the closest profile when the extra one is listed first', () => {
+    const { out } = build([weak()], [strong(), weak()]);
+    expect(out.map((w) => [w.id, w.strength])).toEqual([
+      ['tin-lamp', 3],
+      ['tin-lamp-2', null],
+    ]);
+  });
+});
+
+describe('buildWeapons ids and values', () => {
+  it('adds -melee and -ranged when both kinds share a name, then -2', () => {
+    const melee = (values: SheetWeapon['values']) =>
+      row('Hook', { range: 'Melee', ...values }, { kind: 'melee' });
+    const rows = [melee({ damage: '1' }), melee({ damage: '5', strength: '9' }), row('Hook')];
+    expect(build(rows, rows).out.map((w) => w.id)).toEqual([
+      'hook-melee',
+      'hook-melee-2',
+      'hook-ranged',
+    ]);
+  });
+
+  it('keeps dice as text in every characteristic and names the profile group', () => {
+    const dice = row('Lamp - flare', {
+      range: 'D6',
+      attacks: 'D3',
+      skill: 'D6+1',
+      strength: 'D6+2',
+      armourPenetration: '-D3',
+      damage: 'D6+3',
+    });
+    expect(build([dice], [dice]).out[0]).toMatchObject({
+      profileGroup: 'Lamp',
+      range: 'D6',
+      attacks: 'D3',
+      ballisticSkill: 'D6+1',
+      strength: 'D6+2',
+      armourPenetration: '-D3',
+      damage: 'D6+3',
+    });
+  });
+
+  it('omits the skill of a weapon that does not roll to hit', () => {
+    const auto = row('Lamp', { skill: '-' });
+    const [weapon] = build([auto], [auto]).out;
+    expect('ballisticSkill' in weapon || 'weaponSkill' in weapon).toBe(false);
+  });
+});

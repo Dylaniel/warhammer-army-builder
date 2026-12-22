@@ -57,16 +57,27 @@ function groupsOf(sheets: Sheet[], rows: Map<Source, SheetWeapon[]>): Group[] {
       if (list) list.push(row);
       else distinct.set(content(row), [row]);
     }
-    const free = new Set(groups);
-    for (const same of Array.from(distinct.values())) {
-      let best: Group | undefined;
-      for (const group of Array.from(free)) {
-        const other = Object.values(group.rows)[0];
-        const score = likeness(same[0], other);
-        if (!best || score > likeness(same[0], Object.values(best.rows)[0])) best = group;
-      }
-      if (best) free.delete(best);
-      else {
+    // The closest pairs are taken first, so an extra row cannot take another row's partner.
+    const lists = Array.from(distinct.values());
+    const pairs = lists
+      .flatMap((same) =>
+        groups.map((group) => ({
+          same,
+          group,
+          score: likeness(same[0], Object.values(group.rows)[0]),
+        }))
+      )
+      .sort((a, b) => b.score - a.score);
+    const partner = new Map<SheetWeapon[], Group>();
+    const taken = new Set<Group>();
+    for (const { same, group } of pairs) {
+      if (partner.has(same) || taken.has(group)) continue;
+      partner.set(same, group);
+      taken.add(group);
+    }
+    for (const same of lists) {
+      let best = partner.get(same);
+      if (!best) {
         best = { rows: {}, itemIds: new Set() };
         groups.push(best);
       }
