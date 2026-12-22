@@ -25,47 +25,55 @@ const turnSequence: ReferenceEntry[] = [
     'battle-round',
     'Battle round:',
     '07.01–07.03, 14.02.01',
-    'Start-of-round rules, one turn each (same player first every round), then end-of-round rules. A turn has the seven parts below. As each phase or turn ends, first check who controls each objective, before other end-of-phase or end-of-turn rules.'
+    'Start-of-round rules, one turn each (same player first every round), then end-of-round rules, mission scoring last. A turn has the seven parts below. As each phase or turn ends, first check who controls each objective, before other end-of-phase or end-of-turn rules.'
   ),
   entry('start-of-turn', '1. Start of Turn:', '07.02', 'Trigger anything timed for this moment.'),
-  entry('command-phase', '2. Command Phase:', '08.01–08.05, 01.06, 01.07, 14.02.01', 'In order:', [
-    'Start-of-phase rules',
-    'Both players gain 1 CP',
-    'Battle-shock: roll 2D6 for each of your units that is battle-shocked, or at half-strength or less (one-model units count wounds)',
-    'A total of at least the lowest Ld number in the unit passes and ends battle-shock. A fail means battle-shocked until a later pass: no OC or actions, and you cannot target it with Stratagems',
-    'Command abilities',
-    'End of the phase: check objective control, then other end-of-phase rules, then mission scoring',
-  ]),
+  entry(
+    'command-phase',
+    '2. Command Phase:',
+    '08.01–08.05, 01.02.01, 01.06, 01.07, 14.02.01',
+    'In order:',
+    [
+      'Start-of-phase rules',
+      'Both players gain 1 CP',
+      'Battle-shock: roll 2D6 for each of your units, even off the battlefield, that is battle-shocked, or at half-strength or less (a unit that started as one model counts wounds)',
+      'A total of at least the lowest Ld number in the unit passes and ends battle-shock',
+      'A fail means battle-shocked until it passes in a later Battle-shock step of yours: no OC or actions, and you cannot target it with Stratagems',
+      'Command abilities',
+      'End of the phase: check objective control, then other end-of-phase rules, then mission scoring',
+    ]
+  ),
   entry(
     'movement-phase',
     '3. Movement Phase:',
-    '03.03, 03.04, 09.02–09.07, 18.03, 18.04, 20.04, 23.02',
-    'Pick each of your units once, including reserves and passengers, and choose a move type. Engaged means within 2" of an enemy (5" vertically). End each move in coherency: every model within 2" of another in its unit and 9" of all of them.',
+    '03.01, 03.03, 03.04, 06.03, 09.02–09.07, 17.01, 18.03, 18.04, 20.03, 20.04, 23.02',
+    'Pick each of your units once, including reserves and passengers, and choose a move type. Engaged means within 2" of an enemy (5" vertically). End each move in coherency: every model within 2" of another in its unit and within 9" of all of them, both also within 5" vertically.',
     [
       'Remain stationary',
       'Normal move: up to M, start and end unengaged',
       'Advance: up to M + D6, start and end unengaged; no charge or new action this turn',
+      'Models can pass through friends and AIRCRAFT, but not other enemies. On a Normal move or Advance, MONSTER/VEHICLE models also pass enemies that are not MONSTER/VEHICLE. For FLY, see Terrain types',
       'AIRCRAFT can only ingress. Being engaged with nothing but AIRCRAFT does not stop a Normal move or Advance',
       'Fall back: engaged units, up to M, must end unengaged. No shooting, charge or new action this turn',
       'Desperate Escape fall back (optional, but compulsory if battle-shocked): first a hazard roll per model (1–2: 1 mortal wound, or 3 if all MONSTER/VEHICLE). Its models can move through enemy models',
       'After Desperate Escape, a unit that is not battle-shocked takes a battle-shock roll',
       'Disembark: not if the TRANSPORT Advanced or fell back this phase, or the unit embarked this phase. Set up unengaged, wholly within 3" of it',
-      'If the TRANSPORT has made its Normal or ingress move, disembarkers cannot charge; after an ingress they also obey its arrival limits',
-      'If it is stationary or has not moved yet, a unit that disembarks then makes a Normal move or Advance',
-      'If it has not moved and the unit cannot fit that way: 6" instead, and may engage only enemies already engaging the TRANSPORT; hazard roll per model, battle-shocked, no charge',
+      'If the TRANSPORT has made its Normal or ingress move, disembarkers cannot move again this phase or charge this turn; after an ingress they also obey its arrival limits',
+      'If it is stationary or has not moved yet, a unit that disembarks within 3" then makes a Normal move or Advance',
+      'Same case, but the unit cannot fit: 6" instead, and may engage only enemies already engaging the TRANSPORT; hazard roll per model, then battle-shocked, no other move this phase, no charge this turn',
       'Ingress: arrive from reserves, from round 2 (see Strategic Reserves)',
     ]
   ),
   entry(
     'shooting-phase',
     '4. Shooting Phase:',
-    '10.02–10.07, 09.07, 16.01',
+    '10.02–10.07, 09.07, 16.01, 24.07',
     'Each unit on the battlefield may shoot once, by one type below. Not after falling back. Not after starting an action, unless TITANIC. A unit that shoots cannot then start an action that phase.',
     [
       'Normal: unengaged and did not Advance',
       'Assault: unengaged after an Advance, [ASSAULT] weapons only',
       'Close-quarters: engaged, did not Advance, and is MONSTER/VEHICLE or has [CLOSE-QUARTERS] weapons',
-      'Close-quarters, non-MONSTER/VEHICLE models: only [CLOSE-QUARTERS] weapons, only at units engaged with their unit',
+      'Close-quarters, non-MONSTER/VEHICLE models: only [CLOSE-QUARTERS] weapons, only at units engaged with their unit. In the other types they fire these or their other guns, not both',
       'Close-quarters, MONSTER/VEHICLE models: any weapons (no [BLAST] at a unit engaged with theirs); -1 to hit unless firing [CLOSE-QUARTERS] at such a unit',
       'Indirect: unengaged, did not Advance, has [INDIRECT FIRE] weapons (see that ability)',
     ]
@@ -73,9 +81,10 @@ const turnSequence: ReferenceEntry[] = [
   entry(
     'charge-phase',
     '5. Charge Phase:',
-    '11.02, 11.04, 16.01, 23.04',
+    '11.02, 11.04, 16.01, 18.04, 21.03, 23.04',
     'Each of your units within 12" of an enemy may declare once. Not if it is engaged or AIRCRAFT, or if this turn it Advanced, fell back or started an action. Some disembarks also bar it.',
     [
+      'A FLY unit that takes to the skies must say so before the roll: its charge distance, also for picking targets, is 2" shorter',
       'Roll 2D6, then pick targets within 12" and within the roll. You may choose not to move',
       'Each model ends closer to a target: within 1" of one if it can, failing that engaged with one if it can',
       'End in coherency, engaged with every target and no other enemy. If that is impossible, the unit does not move',
@@ -87,17 +96,18 @@ const turnSequence: ReferenceEntry[] = [
     'fight-phase',
     '6. Fight Phase:',
     '12.01–12.09, 14.02.01, 23.02',
-    'The five sub-steps, in order. The turn player is the one whose turn it is. Units that cannot FLY ignore AIRCRAFT when piling in or consolidating.',
+    'The five sub-steps, in order. The turn player is the one whose turn it is. Units that cannot FLY ignore AIRCRAFT when piling in or consolidating. Both kinds of move end in coherency.',
     [
       'Start of the phase',
-      'Pile in: optional 3" moves by engaged units and units that charged, all of the turn player’s first. Targets: every enemy engaged with it; if unengaged, ones you pick within 5"',
-      'Moved models end nearer the closest target, engaged if possible; base-contact models stay put. The unit must end engaged; models stay engaged with units they were',
-      'Fight: units that charged or are engaged (now or when this step began), once each. Alternate Fights First units, turn player first; then alternate the rest, starting with whoever was due to pick',
+      'Pile in: one optional 3" move each for engaged units and units that made a charge move, all of the turn player’s first. Targets: every enemy engaged with it; if unengaged, ones you pick within 5"',
+      'Each model moved ends nearer the closest target, and engaged with that one if it can; models in base contact with an enemy stay put. The unit must end engaged, and each model stays engaged with the units it was',
+      'Fight: units that made a charge move, or are engaged (now or when this step began), once each. Alternate Fights First units, turn player first; then alternate the rest, starting with whoever was due to pick',
       'Newly eligible Fights First units are picked before the rest. If all your units able to fight are over 5" from enemies, you may pass',
       'Overrun: a unit unengaged now, or when this step began, may make an extra pile-in before attacking',
-      'Consolidate: optional 3" moves by units that were eligible to fight, all of the turn player’s first. Use the first case that applies:',
-      'Engaged: move nearer the closest enemy unit engaging it; base-contact models stay put and no model may break an engagement',
-      'Else an enemy within 3": pick one or more, move nearer and end engaged with each. Else an objective within 3": end in range of it, unengaged',
+      'Consolidate: one optional 3" move each for units that were eligible to fight, all of the turn player’s first. Use the first case that applies; if none does, no move:',
+      'Engaged: each model moved ends nearer the closest enemy its unit is engaged with, and engaged with that enemy if it can; models in base contact with an enemy stay put, and no model may break an engagement',
+      'Else an enemy within 3": pick one or more of those. Each model moved ends nearer the closest one picked, and engaged with it if it can. The unit must end engaged with all picked',
+      'Else an objective within 3": pick it. Each model moved ends in range of it if it can, else closer. The unit must end in range and unengaged',
       'Then the opponent must fight with each of their units now engaged with the mover that has not yet been picked',
       'End of the phase: check objective control, then other end-of-phase rules',
     ]
@@ -115,7 +125,7 @@ const attackSequence: ReferenceEntry[] = [
     'weapons-targets',
     'Weapons and targets:',
     '04.01–04.03, 17.03, 23.04, 24.11',
-    'Choose each model’s weapons, then every target, before rolling any dice.',
+    'Choose each model’s weapons (one profile each), then every target, before rolling any dice.',
     [
       'Ranged: one target per gun, visible to and in range of the model holding it, and unengaged unless a rule says otherwise (see [CLOSE-QUARTERS] for limits on guns)',
       'In your Shooting phase, engaged MONSTER/VEHICLE units can also be targeted: -1 to hit (not for [CLOSE-QUARTERS] from a unit engaged with it), never with [BLAST]',
@@ -156,14 +166,26 @@ const attackSequence: ReferenceEntry[] = [
   entry(
     'inflict-damage',
     '4. Inflict Damage:',
-    '05.04, 06.02',
+    '05.04, 06.02, 24.28.01',
     'Apply save rolls from the lowest up, to the first group in the order until it is destroyed, then the next.',
     [
       'Take a model that has already lost wounds, if there is one',
       'A natural 1 fails. Otherwise the save holds if the roll is at least the InSv (ignoring AP), or at least Sv once AP is applied',
       'A failed save costs that model D wounds; any excess does not carry over',
-      'Mortal wounds get no save and follow normal damage, 1 wound each: a wounded non-CHARACTER, else any non-CHARACTER, else a wounded CHARACTER, else a CHARACTER',
+      'Mortal wounds get no save. Those from attacks come after the same attacks’ normal damage. Each takes 1 wound from: a wounded non-CHARACTER, else any non-CHARACTER, else a wounded CHARACTER, else a CHARACTER ([PRECISION] can override this)',
       'Once the unit is destroyed, leftover attacks are lost',
+    ]
+  ),
+  entry(
+    'destroyed-transport',
+    'Destroyed TRANSPORT:',
+    '03.02, 05.04.04, 06.03, 18.03, 18.05',
+    'Each unit aboard must make an emergency disembark before the model is removed (if attacks destroyed it, once the attacking unit’s attacks are resolved).',
+    [
+      'First a hazard roll per model (1–2: 1 mortal wound, or 3 if all MONSTER/VEHICLE)',
+      'Set up in coherency and unengaged, wholly within 6" of the TRANSPORT, and within 3" if possible',
+      'A model that fits nowhere unengaged in that 6" goes in engaged instead, again within 3" if possible. One that fits nowhere is destroyed',
+      'The unit is then battle-shocked, and cannot charge until the turn ends',
     ]
   ),
   entry(
@@ -190,9 +212,10 @@ const terrain: ReferenceEntry[] = [
     [
       'INFANTRY, BEASTS and SWARM can move through it, both horizontally and vertically',
       'MOBILE models can move through it horizontally',
-      'Others go straight through only parts 2" or lower. To pass taller parts they climb up and down them (within ½", not through floors or ceilings), counting the height moved',
+      'Others go straight through only parts 2" or lower. To pass taller parts they climb up and down them, not through floors or ceilings',
+      'Any model climbing any terrain stays within ½" of it, and the height moved, up and down, counts as distance',
       'On any terrain, only INFANTRY, BEASTS, SWARM, FLY or MONSTER may end above ground level, stable and with no base overhang',
-      'FLY models that take to the skies (-2" move) pass all terrain',
+      'FLY units may take to the skies on Normal, Advance, fall-back and charge moves only, declared before any advance or charge roll: 2" less distance, and their FLY models pass all models and terrain, ignoring height',
     ]
   ),
   entry(
@@ -215,13 +238,13 @@ const terrain: ReferenceEntry[] = [
     'hidden',
     'Hidden:',
     '13.09, 13.09.01',
-    'An INFANTRY, BEASTS or SWARM model within a terrain area holding light or dense terrain can be seen only from within 15", if its unit made no ranged attacks this turn or the turn before (either player’s).'
+    'An INFANTRY, BEASTS or SWARM model within a terrain area holding light or dense terrain can be seen by enemies only from within 15", if its unit made no ranged attacks this turn or the turn before (either player’s).'
   ),
   entry(
     'gone-to-ground',
     'Gone to Ground:',
     '13.11.01, 02.02.01',
-    'If an enemy cannot fully see a hidden model because of dense terrain in between, the model’s detection range against that enemy is 3" shorter (never under 9").'
+    'If an enemy cannot fully see a hidden model because of dense terrain in between, the model’s detection range against that enemy is 3" shorter (never under 9"). Not if its unit made ranged attacks this turn or the turn before, even if a rule keeps it hidden.'
   ),
   entry(
     'obscuring',
@@ -242,17 +265,17 @@ const armyConstruction: ReferenceEntry[] = [
     'battle-sizes',
     'Battle sizes:',
     '25.03, 25.04',
-    'The size sets points, Detachment Points (DP), enhancements and copies of one datasheet (more for BATTLELINE and DEDICATED TRANSPORT, only one of each EPIC HERO).',
+    'The size sets points, Detachment Points (DP), enhancements and the unit limit. The entries below give the exceptions.',
     [
-      'Incursion: 1000 pts, 2 DP (or one 3 DP detachment alone), 2 enhancements, unit limit 2',
+      'Incursion: 1000 pts, 2 DP, 2 enhancements, unit limit 2',
       'Strike Force: 2000 pts, 3 DP, 4 enhancements, unit limit 3',
     ]
   ),
   entry(
     'unit-limits',
     'Unit limits:',
-    '25.03',
-    'The limit counts units sharing a datasheet name. BATTLELINE and DEDICATED TRANSPORT get twice as many; each EPIC HERO only one.'
+    '25.03, 18.01',
+    'The limit counts units sharing a datasheet name. BATTLELINE and DEDICATED TRANSPORT get twice as many; each EPIC HERO only one. A DEDICATED TRANSPORT that starts the battle with no unit aboard is destroyed.'
   ),
   entry(
     'detachments',
@@ -264,13 +287,13 @@ const armyConstruction: ReferenceEntry[] = [
     'enhancements',
     'Enhancements:',
     '25.04',
-    'From your detachments, paid for in points. Normally CHARACTER units only, never on an EPIC HERO model; one per unit (attached units included); no duplicates. Upgrades differ (below).'
+    'From your detachments, paid for in points. Normally for one CHARACTER model, never an EPIC HERO; one per unit (attached units included); no duplicates. Upgrades differ (below).'
   ),
   entry(
     'upgrades',
     'Upgrades:',
     '25.04',
-    'Enhancements that non-CHARACTER units may also take, still one per unit. Up to three of the same Upgrade: every copy costs points, but only the first counts towards the enhancement limit.'
+    'Enhancements that non-CHARACTER units may also take, still one per unit and never on an EPIC HERO model. Up to three of the same Upgrade: every copy costs points, but only the first counts towards the enhancement limit.'
   ),
   entry(
     'warlord',
@@ -293,6 +316,7 @@ const armyConstruction: ReferenceEntry[] = [
       'Arrive in your Movement phase (or by Rapid Ingress) from round 2, wholly within 6" of a battlefield edge and more than 8" horizontally from enemies',
       'Not in the enemy deployment zone before round 3 (Deep Strike differs)',
       'At the end of round 3, units that never arrived are destroyed, except repositioned units and passengers of a TRANSPORT that arrived. Any unit still in reserves when the battle ends is destroyed',
+      'Passengers arrive inside their TRANSPORT, not separately',
       'After arriving, no other move until the next Charge phase',
     ]
   ),
@@ -367,13 +391,13 @@ const stratagems: StratagemEntry[] = [
   stratagem(
     'fire-overwatch',
     'Fire Overwatch',
-    '15.08, 15.09',
+    '15.08, 15.09, 04.02',
     1,
     ['Movement'],
     'End of the enemy Movement phase',
     'Your unengaged, non-TITANIC unit uses snap shooting:',
     [
-      'All attacks at one enemy unit, visible and within 24" (weapons still need range)',
+      'All attacks at one unengaged enemy unit, visible and within 24" (weapons still need range)',
       'Hit rolls succeed only on a natural 6, and are never critical hits',
       'No hit re-rolls',
     ]
@@ -397,7 +421,7 @@ const stratagems: StratagemEntry[] = [
     'Your unengaged unit within 12" of an enemy resolves a charge, under the normal charge rules. A VEHICLE must be CHARACTER or WALKER. Pick one mode before rolling:',
     [
       'Leap to Defend: targets only enemies that made a charge move this phase, within the roll',
-      'Into the Fray (+1 CP): a roll over 6 counts as 6; targets any enemy within 6" and within the roll',
+      'Into the Fray (+1 CP): a roll still over 6 after modifiers counts as 6; targets any enemy within 6" and within the roll',
     ]
   ),
   stratagem(
@@ -490,9 +514,9 @@ const abilities: AbilityEntry[] = [
     'indirect-fire',
     '[INDIRECT FIRE]',
     '24.19, 10.07',
-    'Indirect shooting (unengaged, no Advance) lets it target unseen units. Each such attack, even at a visible target: target has cover, no hit re-rolls, natural 1–5 miss (only 1–3 if the unit stayed still and a friendly unit sees the target).'
+    'Indirect shooting (unengaged, no Advance) lets it target unseen units. Each such attack, even at a visible target: target has cover, no hit re-rolls, natural 1–5 always miss (1–3 if the unit remained stationary and a friendly unit sees the target; higher rolls still need your BS).'
   ),
-  weapon('lance', '[LANCE]', '24.21', '+1 to wound on a turn the unit charged.'),
+  weapon('lance', '[LANCE]', '24.21', '+1 to wound on a turn the unit made a charge move.'),
   weapon(
     'lethal-hits',
     '[LETHAL HITS]',
@@ -510,8 +534,8 @@ const abilities: AbilityEntry[] = [
   weapon(
     'precision',
     '[PRECISION]',
-    '24.28',
-    'Before saves, you may make a CHARACTER group that an attacker can see take these attacks, until that group is destroyed.'
+    '24.28, 24.28.01',
+    'Before saves, you may make a CHARACTER group that an attacker can see take these attacks, until that group is destroyed. Mortal wounds from their [DEVASTATING WOUNDS] also go to it first.'
   ),
   weapon(
     'psychic',
@@ -536,8 +560,8 @@ const abilities: AbilityEntry[] = [
   model(
     'deadly-demise',
     'Deadly Demise X',
-    '24.08, 03.03',
-    'When the model is destroyed (after any passengers get out), roll D6. On a 6, every unit within 6" takes X mortal wounds, rolled per unit if random. No roll for coherency removals.'
+    '24.08, 03.03, 05.04.04',
+    'When the model is destroyed, roll D6, after any passengers get out. If attacks destroyed it, first resolve all the attacking unit’s attacks. On a 6, every unit within 6" takes X mortal wounds, rolled per unit if random. No roll for coherency removals.'
   ),
   model(
     'deep-strike',
@@ -549,7 +573,7 @@ const abilities: AbilityEntry[] = [
     'feel-no-pain',
     'Feel No Pain X+',
     '24.12',
-    'Roll D6 for each wound about to be lost; X+ saves it.'
+    'Roll D6 for each wound a model with this is about to lose; X+ saves it.'
   ),
   model(
     'fights-first',
@@ -591,8 +615,8 @@ const abilities: AbilityEntry[] = [
   model(
     'scout-move',
     'Scout Move',
-    '24.32',
-    'The pre-battle move from Scouts: up to X", starting wholly in your deployment zone and ending more than 8" horizontally from all enemies.'
+    '24.32, 24.31',
+    'The pre-battle move from Scouts: up to X", starting wholly in your deployment zone and ending more than 8" horizontally from all enemies. Players alternate, starting with whoever has the first turn.'
   ),
   model(
     'stealth',
@@ -638,7 +662,7 @@ export const ELEVENTH_REFERENCE: ReferenceGuide = {
       title: 'Core Stratagems',
       entries: stratagems,
       footnote:
-        'Use each Stratagem once per phase; normally a unit takes only one per phase. You cannot target your Battle-shocked units. Out-of-phase moves, shooting and charges cannot use phase-specific rules. (Core Rules v1.7 §15.01, §01.07, §07.02.01)',
+        'Use each Stratagem at most once per phase; normally a unit takes only one per phase. You cannot target your Battle-shocked units. Out-of-phase moves, shooting, charges and fights cannot use phase-specific rules. (Core Rules v1.7 §15.01, §01.07, §07.02.01)',
     },
     {
       kind: 'abilities',
@@ -646,7 +670,7 @@ export const ELEVENTH_REFERENCE: ReferenceGuide = {
       title: 'Core Abilities',
       entries: abilities,
       footnote:
-        'Copies of an ability do not stack, even with different numbers or keywords: pick one. A weapon ability naming keywords, e.g. [LETHAL HITS: VEHICLE], works only against targets with one of them. (Core Rules v1.7 §24.01, §24.02)',
+        'Copies of an ability do not stack, even with different numbers or keywords: pick one, unless the entry says otherwise. A weapon ability naming keywords, e.g. [LETHAL HITS: VEHICLE], works only against targets with one of them. (Core Rules v1.7 §24.01, §24.02)',
     },
   ],
 };
