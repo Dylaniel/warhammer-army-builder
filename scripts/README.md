@@ -17,12 +17,45 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, an
 | `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
 | `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction. Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
 | `check-no-game-data.mjs` | Blocks game data from this public repo: staged files (`--staged`), commits being pushed (`--push <remote>`), tracked files (`--all`). The rules are `classify`; `src/data/unit.schema.json` alone may name the data keys. Run by `.githooks/` and CI. |
+| `agent-guard/` | Stops an agent's dangerous tool call before it runs (task 13.10): a recursive delete or `git worktree remove` through a link or of protected data, a write to the data by hand, `git commit`/`push`/`merge` skipping hooks (`--no-verify`, `core.hooksPath`), and a live BSData fetch. `rules.mjs` (`checkCommand`, `checkWrite`, `checkRemove`; no tool-specific shapes) with `shell.mjs` and `paths.mjs`; one adapter per tool, `claude-code.mjs` (`.claude/settings.json`) and `antigravity.mjs` (its hook `antigravity-hooks.json` here, off: see below). A new tool such as Codex needs only an adapter: read its hook's input, call one of the checks, answer in its format, and allow on any internal error. |
 | `vitest.setup.ts` | Loaded before every test file (`vitest.config.mts`): removes inherited `GIT_*` variables, so a test run from a hook or `git rebase -x` can't write to the real repository. |
 | `install-hooks.mjs` | The `prepare` script: sets `core.hooksPath` to `.githooks` on `npm install`, except in CI or outside this project's own git checkout. |
 | `verify.mjs` | `npm run verify`: see below. |
 | `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
 
 A push to a remote with no tracking refs, or by URL, has its whole history checked, so old data files in that history block it. That is intended, because the push really would publish them: ask the owner, don't skip the hook.
+
+## The agent guard
+
+It guards against accidents and is not a security boundary: when it can't tell, it allows. Add a blocked and an allowed row to the table in `rules.test.ts` with any change to the rules: a false positive stops an agent's legitimate work.
+
+**Antigravity's hook is off.** To turn it on, move `antigravity-hooks.json` into the `.agents/` folder without the `antigravity-` prefix; it works at once, in the same conversation. It was tried live on 2026-12-21 in a practice copy: every protected write, delete and `--no-verify` was denied, for a sub-agent too, and nothing harmless was. Not known: whether its `{}` ("no objection") counts as approval and so skips a permission prompt. No prompt appeared with or without the hook, probably because commands ran in Antigravity's sandbox.
+
+**What Antigravity sends:** `{"toolCall":{"name","args"},"workspacePaths","cwd",…}`; the hook runs with `cmd /c` in `.agents/`, and commands run in Windows PowerShell 5.1. Seen live: `run_command` (`CommandLine`), `write_file` and `edit_file` (`Path`), `read_file`, `invoke_subagent`. The program's own docs name others (`code_action`, `write_to_file` with `TargetFile`), so the hook runs for every tool and `antigravity.mjs` goes by the arguments. The tools in `READS` are never blocked.
+
+**What followed a junction on this machine** (2026-12-21, Git for Windows 2.50.1, PowerShell 5.1; a junction to a scratch folder inside, or as, the deleted folder):
+
+| Command | Target of the junction |
+|---|---|
+| `git worktree remove`, with or without `--force`, the junction gitignored | **emptied** |
+| Git Bash `rm -rf <folder>` | untouched |
+| PowerShell 5.1 `Remove-Item -Recurse -Force`, on the folder or on the junction itself | untouched |
+| `git clean` `-fdx`, `-fdX`, `-ffdx`, `-fd`, `-fdx -- <paths>`: ignored and untracked junctions, direct or nested | untouched (the junction is removed) |
+
+`git clean` therefore has no rule. `rm`, `Remove-Item` and `rd /s` stay blocked because other versions do follow links, and an agent has lost files this way; `cmd`'s `rd /s` was not probed.
+
+These get past the guard:
+- A delete whose targets come from a pipe, `find`, or a variable not set in the same command.
+- Deletes made inside a program: `node -e`, .NET calls, `robocopy /MIR`. `worktree.mjs remove` takes off only the links it knows (`LINKS`).
+- `mv` of data *out* of a protected folder.
+- Links deeper than `MAX_DEPTH` or past `MAX_ENTRIES` (`paths.mjs`), or inside a real `node_modules`, `.git` or `.next`; glob matches past the first 500 (`MAX_MATCHES`).
+- Other writes to the data: `dd of=`, `curl -o`, `Invoke-WebRequest -OutFile`, and `git checkout`, `git rm` or `git clean` in the data repo.
+- cmd's `del /s`.
+- A command over `MAX_LENGTH` characters, or a check still running after `TIME_LIMIT_MS` (`rules.mjs`); a path over `MAX_PATH_LENGTH` or a glob part with more than `MAX_STARS` stars (`paths.mjs`).
+- In Antigravity, text typed into a running shell (`manage_task`, `send_command_input`), and a command or file that a tool (such as `mcp_tool`) names under other arguments.
+- With an unknown shell, text that bash and PowerShell both accept but quote differently, e.g. a command between two PowerShell paths that end `\"`, or in bash `grep -n "\"test" package.json; rm -rf wt; grep -n "\"lint" package.json`.
+
+To remove only a link, in Git Bash, PowerShell or cmd: `node -e "require('fs').rmdirSync('<link>')"`, with forward slashes. It fails on a real folder that holds anything. (`cmd //c rmdir` does nothing in PowerShell, silently.) A link removed earlier in the same command still counts, so run it as its own command before `git worktree remove`.
 
 ## Running it
 

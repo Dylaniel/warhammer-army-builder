@@ -1,0 +1,16 @@
+{
+  "openforge-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"const p=['scripts','../scripts'].map(d=>d+'/agent-guard/antigravity.mjs').find(require('fs').existsSync),no=()=>process.stdout.write('{}');p?import(require('url').pathToFileURL(p)).catch(no):no()\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
