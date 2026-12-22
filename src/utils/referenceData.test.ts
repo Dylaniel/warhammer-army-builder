@@ -95,6 +95,21 @@ describe('the 11th guide', () => {
     ]);
   });
 
+  it('says whose turn each Core Stratagem is used in', () => {
+    expect(stratagemsOf(sections).map((s) => [s.heading, s.turn])).toEqual([
+      ['Command Re-Roll', 'either'],
+      ['Epic Challenge', 'either'],
+      ['Insane Bravery', 'yours'],
+      ['Crushing Impact', 'yours'],
+      ['Explosives', 'yours'],
+      ['Rapid Ingress', 'enemy'],
+      ['Fire Overwatch', 'enemy'],
+      ['Smokescreen', 'enemy'],
+      ['Heroic Intervention', 'enemy'],
+      ['Counteroffensive', 'enemy'],
+    ]);
+  });
+
   it('has exactly 37 Core Abilities: 22 weapon and 15 unit or model', () => {
     const abilities = abilitiesOf(sections);
     expect(abilities).toHaveLength(37);
