@@ -21,6 +21,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced, an
 | `vitest.setup.ts` | Loaded before every test file (`vitest.config.mts`): removes inherited `GIT_*` variables, so a test run from a hook or `git rebase -x` can't write to the real repository. |
 | `install-hooks.mjs` | The `prepare` script: sets `core.hooksPath` to `.githooks` on `npm install`, except in CI or outside this project's own git checkout. |
 | `verify.mjs` | `npm run verify`: see below. |
+| `code-outline.mjs` | Read-only map of source files for agents, in place of printing them whole: `node scripts/code-outline.mjs <file>...` lists declarations with line ranges; `--symbol <name>` prints one. See `--help`. |
 | `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
 
 A push to a remote with no tracking refs, or by URL, has its whole history checked, so old data files in that history block it. That is intended, because the push really would publish them: ask the owner, don't skip the hook.
