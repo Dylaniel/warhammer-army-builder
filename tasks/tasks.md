@@ -41,7 +41,7 @@ State on 2026-12-22, evening. Nothing is running: no agents, no dev server, no s
 
 Nothing here blocks work.
 
-- **The Chaos Daemons faction pack** (promised), when convenient. Orks, Space Marines and Adeptus Custodes have none on the official site (owner, 2026-12-22): they have an 11th edition Codex instead. Nothing more is needed for them.
+- **Two faction packs, when convenient:** Chaos Daemons 1.2 (promised) and Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has direct links to both; whether they still open is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** two wargear display choices, in [`parking-lot.md`](parking-lot.md).
 
 ---
