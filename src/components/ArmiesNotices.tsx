@@ -26,7 +26,7 @@ interface ArmiesNoticesProps {
 /**
  * The notices about the saved armies. They concern the Armies tab, so `OpenForgeApp` shows them
  * only there; their state lives in `OpenForgeApp`, so a visit to another tab loses none of them.
- * Each stays until dismissed.
+ * Each stays until dismissed; the import one also goes when a refused save undoes the list.
  */
 export default function ArmiesNotices({
   saveError,
@@ -60,7 +60,7 @@ export default function ArmiesNotices({
       {loadNotice !== null && <DismissibleNotice message={loadNotice} onDismiss={onDismissLoad} />}
       {viewNotice !== null && <DismissibleNotice message={viewNotice} onDismiss={onDismissView} />}
       {importNotice !== null && (
-        <DismissibleNotice message={importNotice} onDismiss={onDismissImport} />
+        <DismissibleNotice message={importNotice} onDismiss={onDismissImport} tone="info" />
       )}
     </>
   );
