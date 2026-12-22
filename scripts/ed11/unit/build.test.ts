@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { MatchResult } from '../match';
 import { buildUnit } from './build';
 import type { UnitInput } from './build';
-import { unitSlugs } from './faction';
+import { buildFactions, unitSlugs } from './faction';
 import { uncovered } from './nulls';
 import { parseRulings } from './rulings';
 import type { Ruling } from './rulings';
@@ -198,7 +199,9 @@ describe('buildUnit', () => {
   });
 
   it('lists a limit the printed text has and the structured data lacks', () => {
+    // One text source, so that only it and the data are compared.
     const built = build({
+      waha: null,
       gdc: gdcUnit({
         wargear: [
           'The Warden can have their Staff replaced with 1 Wand.',
@@ -216,6 +219,7 @@ describe('buildUnit', () => {
       model_constraint: { model_name: 'Keeper', any_number: true },
     };
     const limited = build({
+      waha: null,
       kdc: { ...kdc, wargearOptions: [...kdc.wargearOptions, open] },
       gdc: gdcUnit({
         wargear: [
@@ -280,6 +284,50 @@ describe('the unit record', () => {
       'factionKeywords',
       'unresolvedKeywords',
       'unresolvedFactionKeywords',
+    ]);
+  });
+});
+
+describe('a hand-confirmed wargear name', () => {
+  const card = gdcUnit().card;
+  const gdc = gdcUnit({
+    loadout: String(card.loadout).replace('1 Staff', '1 Long Pole'),
+  });
+  const name = { unit: 'official-1', printed: 'Long Pole', name: 'Staff', reason: 'Same.' };
+  const run = (unit: string) => {
+    const change = input({ gdc, waha: null });
+    return buildUnit(change, {
+      official: [change.official],
+      slugs: new Map(),
+      rulings: [],
+      wargearNames: [{ ...name, unit }],
+    });
+  };
+
+  it('applies to the unit it names and to no other', () => {
+    const differs = 'wargear-default wargear.structured.defaults';
+    expect(kinds(run('official-1'), 'disagreement')).not.toContain(differs);
+    expect(kinds(run('official-2'), 'disagreement')).toContain(differs);
+  });
+});
+
+describe('buildFactions', () => {
+  it('notes a wargear name no built unit used', () => {
+    const { items } = buildFactions(
+      {
+        match: { units: [] } as unknown as MatchResult,
+        official: [],
+        kdc: [],
+        gdc: [],
+        waha: [],
+        updates: {},
+        rulings: [],
+        wargearNames: [{ unit: 'u9', printed: 'Pole', name: 'Staff', reason: 'r' }],
+      },
+      []
+    );
+    expect(items.map((i) => [i.kind, i.detail])).toEqual([
+      ['wargear-name-unused', 'no built unit used the wargear name u9 "Pole"'],
     ]);
   });
 });

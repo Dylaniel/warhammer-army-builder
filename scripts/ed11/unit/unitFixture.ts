@@ -230,7 +230,12 @@ export function wahaUnit(change: Partial<WahaUnit> = {}): WahaUnit {
       { keyword: 'Infantry', model: '', faction: false },
       { keyword: 'Orks', model: '', faction: true },
     ],
-    sheet: row({ loadout: '', damaged_w: '', transport: '' }),
+    sheet: row({
+      loadout:
+        'The Warden is equipped with: 1 Staff.<br>Every Keeper is equipped with: 2 Tin Lamp.',
+      damaged_w: '',
+      transport: '',
+    }),
     models: [model('Warden'), model('Keeper')],
     wargear: [
       weapon('Tin Lamp', '9', '2', '3', '4', '1'),
@@ -248,7 +253,7 @@ export function wahaUnit(change: Partial<WahaUnit> = {}): WahaUnit {
         ability: null,
       },
     ],
-    options: [],
+    options: [row({ description: 'The Warden can have their Staff replaced with 1 Wand.' })],
     composition: [
       row({ description: '1 Warden model' }),
       row({ description: '2-4 Keeper models' }),

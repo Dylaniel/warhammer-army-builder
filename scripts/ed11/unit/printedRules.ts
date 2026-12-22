@@ -16,18 +16,30 @@ export interface Rule {
   replaces: string[];
   gives: string[];
   cap: Cap;
+  /** Items a printed condition says the model must have, and keeps; omitted when none. */
+  needs?: string[];
+  /** Items given up and taken back, which cancel out; omitted when none. */
+  keeps?: string[];
 }
 
 /** Takes out of both lists what is in each, so "X for X and Y" reads as "add Y". */
 export function netRule(model: string | null, replaces: string[], gives: string[], cap: Cap): Rule {
   const kept = [...gives];
+  const keeps: string[] = [];
   const given = replaces.filter((item) => {
     const at = kept.indexOf(item);
     if (at < 0) return true;
     kept.splice(at, 1);
+    keeps.push(item);
     return false;
   });
-  return { model, replaces: given.sort(), gives: kept.sort(), cap };
+  return {
+    model,
+    replaces: given.sort(),
+    gives: kept.sort(),
+    cap,
+    ...(keeps.length && { keeps: keeps.sort() }),
+  };
 }
 
 /** "1 A and 2 B" or "A and B" as item keys; a known item's own "and" is not split. */
@@ -82,7 +94,25 @@ function subject(text: string): Subject | null {
   return match ? { model: match[1], cap: FREE } : null;
 }
 
-export function readSentence(sentence: string, known: ReadonlySet<string>): Rule[] | null {
+/** "If this model is equipped with X, it can be equipped with Y": Y is added, X is kept. */
+function conditionalAdd(text: string, known: ReadonlySet<string>) {
+  const match =
+    /^If this model is equipped with (.+?), it can be equipped with ([^()]+?)(?: \(this model's ([^()]+?) cannot be replaced\))?\.?$/i.exec(
+      text
+    );
+  if (!match) return null;
+  const needs = itemList(match[1], known).sort();
+  // A remark that locks some other item says more than is read here.
+  const locked = match[3] === undefined ? needs : itemList(match[3], known).sort();
+  return JSON.stringify(locked) === JSON.stringify(needs) ? { needs, taken: match[2] } : null;
+}
+
+/** `rename` turns a printed item name key into the data's, where the two are known to differ. */
+export function readSentence(
+  sentence: string,
+  known: ReadonlySet<string>,
+  rename: (key: string) => string = (key) => key
+): Rule[] | null {
   const text = sentence
     .replace(/[\u2010-\u2015]/g, '-')
     .replace(/[\u2018\u2019]/g, "'")
@@ -91,9 +121,19 @@ export function readSentence(sentence: string, known: ReadonlySet<string>): Rule
     .trim();
   const rules = (who: Subject, replaced: string, taken: string): Rule[] => {
     const model = who.model === null ? null : looseKey(who.model);
-    const given = replaced ? itemList(replaced, known) : [];
-    return choiceList(taken, known).map((gives) => netRule(model, given, gives, who.cap));
+    const given = replaced ? itemList(replaced, known).map(rename) : [];
+    return choiceList(taken, known).map((gives) =>
+      netRule(model, given, gives.map(rename), who.cap)
+    );
   };
+  const conditional = conditionalAdd(text, known);
+  if (conditional) {
+    const needs = conditional.needs.map(rename).sort();
+    return rules({ model: null, cap: FREE }, '', conditional.taken).map((rule) => ({
+      ...rule,
+      needs,
+    }));
+  }
   // "<who>'s X [and Y] can [each] be replaced with ..."
   let match = /^(This model|The .+?)'s (.+?) can be replaced with (.+)$/i.exec(text);
   if (match) return rules(subject(match[1])!, match[2], match[3]);

@@ -1,6 +1,7 @@
 // Builds one unit record from its official card(s) and its matched records, and collects what
 // the report must list about it.
 
+import type { WargearName } from '../aliases';
 import type { GdcUnit } from '../gdc';
 import { isObject, recordList, stringList } from '../json';
 import type { Discard } from '../json';
@@ -44,6 +45,7 @@ export interface BuildContext {
   official: OfficialUnit[];
   slugs: SlugIndex;
   rulings: Ruling[];
+  wargearNames?: WargearName[];
 }
 
 export interface UnitRecord {
@@ -172,6 +174,7 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
     models,
     allWeapons,
     sizes,
+    (context.wargearNames ?? []).filter((n) => n.unit === official.id),
     findings,
     discard
   );
@@ -247,6 +250,7 @@ function wargearOf(
   models: ModelType[],
   weapons: Weapon[],
   sizes: SquadSize[],
+  names: WargearName[],
   findings: Findings,
   discard: Discard
 ): {
@@ -276,21 +280,19 @@ function wargearOf(
       byItem.set(item, sorted([...(byItem.get(item) ?? []), weapon.id]));
   }
   const structured = structuredWargear(kdc, models, byItem, findings, discard);
-  if (text) {
+  // The text source whose sentences are written out comes first.
+  const texts = sheets
+    .filter((s) => s.source === 'gdc' || s.source === 'wahapedia')
+    .map((s) => ({
+      source: s.source as 'gdc' | 'wahapedia',
+      sentences: s.options,
+      loadout: s.loadout,
+    }));
+  if (texts.length) {
     const totals = sizes.flatMap((s) =>
       s.composition ? [Object.values(s.composition).reduce((a, b) => a + b, 0)] : []
     );
-    compareWargear(
-      {
-        wargear: structured,
-        source: text.source,
-        sentences: printed.options,
-        loadout: printed.loadout,
-        models,
-        sizes: totals,
-      },
-      findings
-    );
+    compareWargear({ wargear: structured, texts, models, sizes: totals, names }, findings);
   }
   const rules = inexpressible(structured).sort(compareBy((r) => r.reason));
   for (const rule of rules) findings.note('app-shape', 'wargear.inexpressible', rule.reason);

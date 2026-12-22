@@ -26,6 +26,8 @@ export class Findings {
   readonly list: Finding[] = [];
   private readonly rulings: ReadonlyMap<string, unknown>;
   readonly ruled = new Set<string>();
+  /** The hand-confirmed wargear names applied. */
+  readonly namesUsed = new Set<object>();
 
   /** `rulings` are this unit's, by path. */
   constructor(rulings: ReadonlyMap<string, unknown> = new Map()) {

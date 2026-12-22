@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { parseAliases } from './aliases';
+import { parseAliases, parseWargearNames } from './aliases';
 import { FACTIONS, kdcFaction, wahapediaFaction } from './factions';
 import { loadSources } from './load';
 import { assertWritable, writeOutputs } from './output';
@@ -278,5 +278,22 @@ describe('factions and aliases', () => {
         'aliases.json'
       )
     ).toThrow('unknown alias source');
+  });
+});
+
+describe('parseWargearNames', () => {
+  const entry = { unit: 'u', printed: 'Leaf Comb', name: 'Rake', reason: 'r' };
+  const parse = (file: object) => parseWargearNames(JSON.stringify(file), 'aliases.json');
+
+  it('reads the list, which may be left out', () => {
+    expect(parse({ aliases: [], wargearNames: [entry] })).toEqual([entry]);
+    expect(parse({ aliases: [] })).toEqual([]);
+  });
+
+  it('refuses an entry with no reason and a repeated name', () => {
+    expect(() => parse({ wargearNames: [{ ...entry, reason: undefined }] })).toThrow('reason');
+    expect(() =>
+      parse({ wargearNames: [entry, { ...entry, printed: 'leaf comb', name: 'Hoe' }] })
+    ).toThrow('two wargear names');
   });
 });

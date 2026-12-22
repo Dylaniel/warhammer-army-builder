@@ -1,5 +1,6 @@
 // The units of the factions built so far, with their ids, and what the report lists for them.
 
+import type { WargearName } from '../aliases';
 import { FACTIONS } from '../factions';
 import type { GdcUnit } from '../gdc';
 import type { KdcUnit } from '../kdc';
@@ -28,6 +29,7 @@ export interface FactionInput {
   /** Plain text of each faction's official update page. */
   updates: Record<string, string>;
   rulings: Ruling[];
+  wargearNames?: WargearName[];
 }
 
 export interface FactionFile {
@@ -70,12 +72,14 @@ export function unitSlugs(official: OfficialUnit[]): Map<string, string> {
 
 export function buildFactions(input: FactionInput, built: string[] = BUILT): Factions {
   const slugs = unitSlugs(input.official);
-  const context = { official: input.official, slugs, rulings: input.rulings };
+  const { wargearNames = [] } = input;
+  const context = { official: input.official, slugs, rulings: input.rulings, wargearNames };
   const kdc = new Map(input.kdc.map((u) => [`${u.folder}/${u.id}`, u]));
   const gdc = new Map(input.gdc.map((u) => [`${u.file}:${u.id}`, u]));
   const waha = new Map(input.waha.map((u) => [u.id, u]));
   const out: Factions = { files: [], items: [] };
   const used = new Set<Ruling>();
+  const usedNames = new Set<object>();
 
   for (const faction of built) {
     const matched = input.match.units.filter((u) => u.unit.faction === faction);
@@ -106,6 +110,7 @@ export function buildFactions(input: FactionInput, built: string[] = BUILT): Fac
           `${faction}/${record.id}: unknown values with no gap: ${missing.join(', ')}`
         );
       file.units.push(record);
+      findings.namesUsed.forEach((name) => usedNames.add(name));
       for (const ruling of input.rulings) {
         if (ruling.unit === unit.id && findings.ruled.has(ruling.field)) used.add(ruling);
       }
@@ -137,6 +142,12 @@ export function buildFactions(input: FactionInput, built: string[] = BUILT): Fac
           `no built unit used the ruling ${ruling.unit} ${ruling.field}`
         )
       );
+    }
+  }
+  for (const entry of wargearNames) {
+    if (!usedNames.has(entry)) {
+      const detail = `no built unit used the wargear name ${entry.unit} "${entry.printed}"`;
+      out.items.push(factionNote('', 'wargear-name-unused', detail));
     }
   }
   // A stable sort: items of one unit keep the order they were found in.

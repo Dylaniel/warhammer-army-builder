@@ -3,8 +3,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseAliases } from './aliases';
-import type { Alias } from './aliases';
+import { parseAliases, parseWargearNames } from './aliases';
+import type { Alias, WargearName } from './aliases';
 import { parseTable } from './csv';
 import { FACTIONS } from './factions';
 import type { GdcFile } from './gdc';
@@ -27,6 +27,7 @@ export interface Sources {
   gdcFiles: GdcFile[];
   wahaTables: WahaTables;
   aliases: Alias[];
+  wargearNames: WargearName[];
   /** Plain text of the official update page of each built faction that has one. */
   updates: Record<string, string>;
   rulings: Ruling[];
@@ -115,9 +116,9 @@ export function loadSources(dataRoot: string): Sources {
     wahaTables[table] = parseTable(data.text(relative), relative, WAHAPEDIA_COLUMNS[table]);
   }
 
-  const aliases = data.exists('aliases.json')
-    ? parseAliases(data.text('aliases.json'), '11th/aliases.json')
-    : [];
+  const aliasText = data.exists('aliases.json') ? data.text('aliases.json') : null;
+  const aliases = aliasText === null ? [] : parseAliases(aliasText, '11th/aliases.json');
+  const wargearNames = aliasText === null ? [] : parseWargearNames(aliasText, '11th/aliases.json');
   const updates: Record<string, string> = {};
   for (const slug of BUILT) {
     const relative = `sources/gw-40k-rules/text/updates/${slug}.txt`;
@@ -126,5 +127,15 @@ export function loadSources(dataRoot: string): Sources {
   const rulings = data.exists('rulings.json')
     ? parseRulings(data.text('rulings.json'), '11th/rulings.json')
     : [];
-  return { pages, kdcFolders, kdcAbilities, gdcFiles, wahaTables, aliases, updates, rulings };
+  return {
+    pages,
+    kdcFolders,
+    kdcAbilities,
+    gdcFiles,
+    wahaTables,
+    aliases,
+    wargearNames,
+    updates,
+    rulings,
+  };
 }

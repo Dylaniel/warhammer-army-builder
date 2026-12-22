@@ -1,15 +1,21 @@
-// Compares structured wargear with the printed sentences: a swap, limit or starting item one
-// has and the other lacks is listed.
+// Compares structured wargear with the printed sentences of both text sources: a swap, limit or
+// starting item on which they differ is listed, with what each says. The unit file holds the
+// structured (40kdc) version.
 
+import type { WargearName } from '../aliases';
+import { sorted } from '../text';
+import { combinations } from './combine';
+import type { Holding, PrintedRule } from './combine';
 import type { Findings } from './findings';
 import { NO_ROW } from './findings';
 import type { StructuredWargear } from './kdcWargear';
 import type { ModelType } from './models';
-import { looseKey } from './notation';
+import { looseKey, wordingKey } from './notation';
 import { netRule, readSentence } from './printedRules';
 import type { Cap, Rule } from './printedRules';
 import { readLoadout } from './printedText';
-import type { Source } from './vote';
+import { SOURCES, vote } from './vote';
+import type { Source, Statements } from './vote';
 
 /** The structured options as rules, each capped by the tightest limit on what it gives. */
 export function structuredRules(
@@ -46,13 +52,25 @@ export function structuredRules(
 
 const shape = (rule: Rule): string => JSON.stringify([rule.replaces, rule.gives]);
 
+const needsOf = (rule: Rule): string => JSON.stringify(rule.needs ?? []);
+
+const sameModel = (a: Rule, b: Rule): boolean =>
+  a.model === null || b.model === null || a.model === b.model;
+
+/** Whether `have` allows what the printed `want` allows: it may hold more items back. */
+const covers = (have: Rule, want: Rule): boolean =>
+  shape(have) === shape(want) &&
+  sameModel(have, want) &&
+  (want.needs ?? []).every((n) => have.needs?.includes(n) || have.keeps?.includes(n));
+
 /** A rule in words; `shown` turns a name key back into the name. */
 export const describeRule = (rule: Rule, shown: (key: string) => string): string => {
   const list = (keys: string[]): string => keys.map(shown).join(' + ');
   const swap = rule.replaces.length
     ? `replace ${list(rule.replaces)} with ${list(rule.gives)}`
     : `add ${list(rule.gives)}`;
-  return rule.model ? `${shown(rule.model)}: ${swap}` : swap;
+  const only = rule.needs && !rule.replaces.length ? ` (only with ${list(rule.needs)})` : '';
+  return rule.model ? `${shown(rule.model)}: ${swap}${only}` : `${swap}${only}`;
 };
 
 const describeCap = (cap: Cap): string => {
@@ -67,128 +85,325 @@ export function capAt(cap: Cap, size: number): number {
   return Math.min(Math.floor(size / cap.per) * cap.n, size);
 }
 
-export interface Comparison {
-  wargear: StructuredWargear;
-  source: Source;
+/** One way of making a swap: the limits of its parts, all of which apply. */
+type Way = Cap[];
+
+const mostAt = (ways: Way[], size: number): number =>
+  Math.max(...ways.map((way) => Math.min(...way.map((cap) => capAt(cap, size)))));
+
+/** The limit of the most generous way, in words. */
+function describeWays(ways: Way[], sizes: number[]): string {
+  const total = (way: Way): number => sizes.reduce((sum, size) => sum + mostAt([way], size), 0);
+  const best = ways.reduce((a, b) => (total(b) > total(a) ? b : a));
+  const limits = best.filter((cap) => cap.kind !== 'free');
+  if (!limits.length) return describeCap({ kind: 'free' });
+  const tightest = sizes.length
+    ? limits.find((cap) => sizes.every((size) => capAt(cap, size) === mostAt([limits], size)))
+    : undefined;
+  return Array.from(new Set((tightest ? [tightest] : limits).map(describeCap))).join(' and ');
+}
+
+/** What one text source prints. */
+export interface PrintedText {
+  source: Exclude<Source, 'kdc'>;
   sentences: string[];
   loadout: string[];
+}
+
+export interface Comparison {
+  wargear: StructuredWargear;
+  /** The first is the source whose sentences the unit file holds. */
+  texts: PrintedText[];
   models: ModelType[];
   /** Total models of each printed squad size. */
   sizes: number[];
+  /** This unit's hand-confirmed names. */
+  names?: WargearName[];
 }
 
-export function compareWargear(input: Comparison, findings: Findings): void {
-  const { wargear, source, models } = input;
-  const names = new Map(wargear.items.map((i) => [i.id, looseKey(i.name)]));
-  const keyOf = (id: string): string => names.get(id) ?? looseKey(id);
-  const modelKey = (id: string): string => looseKey(models.find((m) => m.id === id)?.name ?? id);
-  const known = new Set(names.values());
-  const structured = structuredRules(wargear, keyOf, modelKey);
-  const printed: { rule: Rule; sentence: string }[] = [];
-  let unread = 0;
-  input.sentences.forEach((sentence, index) => {
-    const rules = readSentence(sentence, known);
-    if (!rules) unread += 1;
-    if (!rules)
-      findings.note(
-        'printed-option-not-compared',
-        `wargear.printed.options[${index}]`,
-        `check by hand against the structured options: "${sentence}"`
-      );
-    else printed.push(...rules.map((rule) => ({ rule, sentence })));
+interface Read {
+  source: PrintedText['source'];
+  rules: PrintedRule[];
+  /** Whether it says anything about swaps: false when it prints some and none could be read. */
+  speaks: boolean;
+  unread: number;
+}
+
+/** One swap, and the sentence of each text source that states it outright. */
+interface Candidate {
+  rule: Rule;
+  from: Partial<Record<Source, PrintedRule>>;
+}
+
+interface Names {
+  keyOf: (itemId: string) => string;
+  modelKey: (modelId: string) => string;
+  shown: (key: string) => string;
+  /** A printed item name key as the data's; records the hand-confirmed names it used. */
+  rename: (source: Source) => (key: string) => string;
+  known: ReadonlySet<string>;
+  used: Map<WargearName, Set<Source>>;
+}
+
+export const SOURCE_NAMES: Record<Source, string> = {
+  kdc: '40kdc',
+  gdc: 'game-datacards',
+  wahapedia: 'Wahapedia',
+};
+
+function namesOf({ wargear, models, names = [] }: Comparison): Names {
+  const items = new Map(wargear.items.map((i) => [i.id, looseKey(i.name)]));
+  const own = new Set(items.values());
+  // A name for an item the unit does not have is left unused, and so reported.
+  const pairs = new Map(
+    names.filter((n) => own.has(looseKey(n.name))).map((n) => [looseKey(n.printed), n])
+  );
+  const shown = new Map<string, string>();
+  for (const named of [...wargear.items, ...models]) shown.set(looseKey(named.name), named.name);
+  const used = new Map<WargearName, Set<Source>>();
+  return {
+    keyOf: (id) => items.get(id) ?? looseKey(id),
+    modelKey: (id) => looseKey(models.find((m) => m.id === id)?.name ?? id),
+    shown: (key) => shown.get(key) ?? key,
+    rename: (source) => (key) => {
+      const pair = pairs.get(key);
+      if (!pair) return key;
+      used.set(pair, (used.get(pair) ?? new Set()).add(source));
+      return looseKey(pair.name);
+    },
+    known: new Set(Array.from(own).concat(Array.from(pairs.keys()))),
+    used,
+  };
+}
+
+/** Reads each source's sentences; one that could not be read is noted for a check by hand. */
+function readTexts(texts: PrintedText[], names: Names, findings: Findings): Read[] {
+  const noted = new Set<string>();
+  return texts.map(({ source, sentences }, at) => {
+    const read: Read = { source, rules: [], speaks: true, unread: 0 };
+    sentences.forEach((sentence, index) => {
+      const rules = readSentence(sentence, names.known, names.rename(source));
+      if (rules) read.rules.push(...rules.map((rule) => ({ rule, sentence, index })));
+      else {
+        read.unread += 1;
+        // The other source printing the same words needs no second check.
+        if (!noted.has(wordingKey(sentence))) {
+          noted.add(wordingKey(sentence));
+          // Only the first source's sentences are in the unit file, so only they have a path.
+          const wording = at ? ` (${SOURCE_NAMES[source]} wording)` : '';
+          findings.note(
+            'printed-option-not-compared',
+            at ? 'wargear.printed' : `wargear.printed.options[${index}]`,
+            `check by hand against the structured options${wording}: "${sentence}"`
+          );
+        }
+      }
+    });
+    read.speaks = read.rules.length > 0 || sentences.length === 0;
+    return read;
   });
-  const fits = (a: Rule, b: Rule): boolean =>
-    shape(a) === shape(b) && (a.model === null || b.model === null || a.model === b.model);
-  const path = 'wargear.structured';
-  const otherSource = (kdc: string, text: string) => ({ kdc, [source]: text });
-  const shown = shownNames(wargear, models);
-  const describe = (rule: Rule): string => describeRule(rule, shown);
+}
 
-  for (const { rule, sentence } of printed) {
-    const match = structured.find((s) => fits(s, rule));
-    if (!match) {
-      findings.differ('wargear-option', path, otherSource(NO_ROW, describe(rule)), {
-        detail: sentence,
-      });
-      continue;
-    }
-    if (input.sizes.some((size) => capAt(match.cap, size) !== capAt(rule.cap, size))) {
-      findings.differ(
-        'wargear-limit',
-        path,
-        otherSource(describeCap(match.cap), describeCap(rule.cap)),
-        { detail: `${describe(rule)}; printed: "${sentence}"` }
+function candidatesOf(reads: Read[], structured: Rule[]): Candidate[] {
+  const out: Candidate[] = [];
+  for (const { source, rules } of reads) {
+    for (const printed of rules) {
+      const { rule } = printed;
+      const match = out.find(
+        (c) =>
+          !c.from[source] &&
+          shape(c.rule) === shape(rule) &&
+          needsOf(c.rule) === needsOf(rule) &&
+          sameModel(c.rule, rule)
       );
+      if (match) match.from[source] = printed;
+      else out.push({ rule, from: { [source]: printed } });
     }
   }
-  const unparsed = printed.length === 0 && input.sentences.length > 0;
+  const printedCount = out.length;
   for (const rule of structured) {
-    if (!unparsed && !printed.some((p) => fits(rule, p.rule)))
-      findings.differ('wargear-option', path, otherSource(describe(rule), NO_ROW), {
-        ...(unread > 0 && { detail: 'a printed sentence could not be read and may cover this' }),
-      });
-  }
-  for (const rule of wargear.uniform) {
-    const items = rule.choices.map((c) => c.items.map((i) => shown(keyOf(i.itemId))).join(' + '));
-    findings.differ(
-      'wargear-limit',
-      path,
-      otherSource(
-        `all models alike: ${items.join(' or ')}`,
-        'no such limit read from the printed sentences'
-      )
+    const listed = out.some((c, i) =>
+      i < printedCount
+        ? covers(rule, c.rule)
+        : shape(c.rule) === shape(rule) &&
+          needsOf(c.rule) === needsOf(rule) &&
+          c.rule.model === rule.model
     );
+    if (!listed) out.push({ rule, from: {} });
   }
-  compareDefaults(input, keyOf, modelKey, shown, findings);
+  return out;
 }
 
-function shownNames(wargear: StructuredWargear, models: ModelType[]): (key: string) => string {
-  const names = new Map<string, string>();
-  for (const named of [...wargear.items, ...models]) names.set(looseKey(named.name), named.name);
-  return (key) => names.get(key) ?? key;
+/** What one source says of one swap; null when it does not have it. */
+interface Said {
+  ways: Way[];
+  /** The printed sentences behind it, in words for the report. */
+  printed: string;
 }
 
-function compareDefaults(
-  { wargear, source, loadout, models }: Comparison,
-  keyOf: (id: string) => string,
-  modelKey: (id: string) => string,
+function printedSays(candidate: Candidate, read: Read, holdings: Holding[]): Said | null {
+  const direct = candidate.from[read.source];
+  if (direct) return { ways: [[direct.rule.cap]], printed: `printed: "${direct.sentence}"` };
+  const made = combinations(candidate.rule, read.rules, holdings);
+  if (!made.length) return null;
+  return {
+    ways: made.map((parts) => parts.map((p) => p.rule.cap)),
+    // Sorted, so that two sources listing the sentences in another order read the same.
+    printed: `printed as separate swaps: ${sorted(made[0].map((p) => `"${p.sentence}"`)).join(' + ')}`,
+  };
+}
+
+/** Who is outvoted, by what each statement means rather than how it is worded. */
+const oddOnes = (meanings: Statements): Source[] => vote(meanings).odd;
+
+function compareSwap(
+  candidate: Candidate,
+  structured: Rule[],
+  reads: Read[],
+  holdings: Holding[],
+  sizes: number[],
   shown: (key: string) => string,
   findings: Findings
 ): void {
-  const lines = loadout.map(readLoadout).filter((l) => l !== null);
-  if (!lines.length) {
+  const path = 'wargear.structured';
+  const mine = structured.find((s) => covers(s, candidate.rule));
+  const said = new Map<Source, Said | null>([
+    ['kdc', mine ? { ways: [[mine.cap]], printed: '' } : null],
+  ]);
+  for (const read of reads) {
+    if (read.speaks) said.set(read.source, printedSays(candidate, read, holdings));
+  }
+  const speaking = SOURCES.filter((s) => said.has(s));
+  const present = speaking.filter((s) => said.get(s));
+  const description = describeRule(candidate.rule, shown);
+  const list = (
+    kind: string,
+    text: (said: Said) => string,
+    meaning: (said: Said) => string,
+    detail: string | undefined
+  ): void => {
+    const values: Statements = {};
+    const meanings: Statements = {};
+    for (const source of speaking) {
+      const one = said.get(source);
+      values[source] = one ? text(one) : NO_ROW;
+      meanings[source] = one ? meaning(one) : NO_ROW;
+    }
+    findings.differ(kind, path, values, {
+      odd: oddOnes(meanings),
+      result: values.kdc,
+      ...(detail !== undefined && { detail }),
+    });
+  };
+  const printed = Array.from(
+    new Set(present.flatMap((s) => (s === 'kdc' ? [] : [said.get(s)!.printed])))
+  );
+  if (present.length && present.length < speaking.length) {
+    const unread = reads.some((r) => r.unread > 0);
+    list(
+      'wargear-option',
+      () => description,
+      () => 'yes',
+      printed.length
+        ? printed.join('; ')
+        : unread
+          ? 'a printed sentence could not be read and may cover this'
+          : undefined
+    );
+  }
+  const most = ({ ways }: Said): string =>
+    sizes.length
+      ? JSON.stringify(sizes.map((size) => mostAt(ways, size)))
+      : describeWays(ways, sizes);
+  if (new Set(present.map((s) => most(said.get(s)!))).size > 1) {
+    list(
+      'wargear-limit',
+      ({ ways }) => describeWays(ways, sizes),
+      most,
+      [description, ...printed].join('; ')
+    );
+  }
+}
+
+export function compareWargear(input: Comparison, findings: Findings): void {
+  const { wargear, texts, models } = input;
+  const names = namesOf(input);
+  const { keyOf, modelKey, shown } = names;
+  const structured = structuredRules(wargear, keyOf, modelKey);
+  const reads = readTexts(texts, names, findings);
+  const holdings = wargear.defaults.map((d) => ({
+    model: modelKey(d.modelId),
+    items: d.items.flatMap((i) => Array.from({ length: i.count }, () => keyOf(i.itemId))),
+  }));
+  for (const candidate of candidatesOf(reads, structured))
+    compareSwap(candidate, structured, reads, holdings, input.sizes, shown, findings);
+
+  for (const rule of wargear.uniform) {
+    const items = rule.choices.map((c) => c.items.map((i) => shown(keyOf(i.itemId))).join(' + '));
+    const values: Statements = { kdc: `all models alike: ${items.join(' or ')}` };
+    for (const { source } of texts)
+      values[source] = 'no such limit read from the printed sentences';
+    findings.differ('wargear-limit', 'wargear.structured', values, {
+      odd: oddOnes(values),
+      result: values.kdc,
+    });
+  }
+  compareDefaults(input, names, findings);
+  for (const [pair, sources] of Array.from(names.used)) {
+    findings.namesUsed.add(pair);
+    const where = sorted(Array.from(sources, (s) => SOURCE_NAMES[s])).join(' and ');
+    findings.note(
+      'wargear-name',
+      'wargear.printed',
+      `"${pair.printed}" in ${where} is taken as "${pair.name}": ${pair.reason}`
+    );
+  }
+}
+
+function compareDefaults(
+  { wargear, texts, models }: Comparison,
+  { keyOf, modelKey, shown, rename }: Names,
+  findings: Findings
+): void {
+  const read = texts.flatMap(({ source, loadout }) => {
+    const lines = loadout.map(readLoadout).filter((l) => l !== null);
+    if (lines.length) return [{ source, lines }];
     findings.note(
       'printed-loadout-not-compared',
       'wargear.printed.loadout',
-      'no readable starting equipment sentence'
+      `no readable starting equipment sentence in ${SOURCE_NAMES[source]}`
     );
-    return;
-  }
+    return [];
+  });
+  if (!read.length) return;
+  type Items = { name: string; count: number }[];
+  const listed = (items: Items | undefined): string =>
+    items
+      ?.map((i) => `${i.count} ${i.name}`)
+      .sort()
+      .join(', ') ?? NO_ROW;
+  // Compared by loose name, shown by each source's own.
+  const loose = (items: Items | undefined, name: (key: string) => string): string =>
+    JSON.stringify((items ?? []).map((i) => `${i.count} ${name(looseKey(i.name))}`).sort());
   for (const model of models) {
-    const line =
-      lines.find((l) => l.model !== null && model.keys.includes(looseKey(l.model))) ??
-      lines.find((l) => l.model === null);
-    const mine = wargear.defaults.find((d) => d.modelId === model.id);
-    const listed = (items: { name: string; count: number }[] | undefined): string | undefined =>
-      items
-        ?.map((i) => `${i.count} ${i.name}`)
-        .sort()
-        .join(', ');
-    // Compared by loose name, shown by each source's own.
-    const loose = (items: { name: string; count: number }[] | undefined): string =>
-      JSON.stringify((items ?? []).map((i) => `${i.count} ${looseKey(i.name)}`).sort());
-    const printed = line?.items;
-    const structured = mine?.items.map((i) => ({ name: shown(keyOf(i.itemId)), count: i.count }));
-    if (loose(printed) !== loose(structured)) {
-      findings.differ(
-        'wargear-default',
-        'wargear.structured.defaults',
-        {
-          kdc: listed(structured) ?? NO_ROW,
-          [source]: listed(printed) ?? NO_ROW,
-        },
-        { detail: shown(modelKey(model.id)) }
-      );
+    const mine = wargear.defaults
+      .find((d) => d.modelId === model.id)
+      ?.items.map((i) => ({ name: shown(keyOf(i.itemId)), count: i.count }));
+    const values: Statements = { kdc: listed(mine) };
+    const meanings: Statements = { kdc: loose(mine, (key) => key) };
+    for (const { source, lines } of read) {
+      const line =
+        lines.find((l) => l.model !== null && model.keys.includes(looseKey(l.model))) ??
+        lines.find((l) => l.model === null);
+      values[source] = listed(line?.items);
+      meanings[source] = loose(line?.items, rename(source));
+    }
+    if (new Set(Object.values(meanings)).size > 1) {
+      findings.differ('wargear-default', 'wargear.structured.defaults', values, {
+        odd: oddOnes(meanings),
+        result: values.kdc,
+        detail: shown(modelKey(model.id)),
+      });
     }
   }
 }

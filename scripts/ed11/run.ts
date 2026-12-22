@@ -118,6 +118,7 @@ export function run(repoRoot: string, args: string[], log: (line: string) => voi
     waha: read.waha.units,
     updates: sources.updates,
     rulings: sources.rulings,
+    wargearNames: sources.wargearNames,
   });
   writeOutputs(dataRoot, [
     { relative: 'reports/matching.json', content: reportJson(report) },
