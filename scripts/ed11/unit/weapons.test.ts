@@ -55,6 +55,13 @@ describe('buildWeapons pairing', () => {
     expect(findings).toEqual([]);
   });
 
+  it('gives one entry for a repeated profile whose tags a source lists in another order', () => {
+    const tagged = (...keys: string[]) =>
+      row('Tin Lamp', {}, { tags: keys.map((key) => ({ key, value: '' })) });
+    const { out } = build([tagged('glow', 'hum'), tagged('hum', 'glow')], [tagged('glow', 'hum')]);
+    expect(out.map((w) => w.id)).toEqual(['tin-lamp']);
+  });
+
   it('reads an identical repeated profile once, keeping both item ids', () => {
     const { out } = build(
       [row('Tin Lamp', {}, { itemId: 'b' }), row('Tin Lamp', {}, { itemId: 'a' })],

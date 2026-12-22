@@ -115,10 +115,12 @@ const both = (gdc: SheetStatline[], waha: SheetStatline[]) => [
 
 describe('buildStatlines rows', () => {
   it('uses the row 40kdc names for a model, in 40kdc only', () => {
-    const rows = [line('Lantern'), line('Moth')];
     const profiles = new Map([['warden', 'Moth']]);
     const { out, findings } = statlines(
-      [sheet('kdc', { statlines: rows }), sheet('gdc', { statlines: rows })],
+      [
+        sheet('kdc', { statlines: [line('Lantern'), line('Moth')] }),
+        sheet('gdc', { statlines: [line('Lantern'), line('Moth')] }),
+      ],
       ['Warden'],
       profiles
     );
@@ -126,7 +128,7 @@ describe('buildStatlines rows', () => {
     expect(findings.list.find((f) => f.kind === 'statline-single-source')?.values).toHaveProperty(
       'kdc'
     );
-    expect(out.map((s) => s.name)).toEqual(['Warden', 'Lantern']);
+    expect(out.map((s) => s.name)).toEqual(['Warden', 'Lantern', 'Moth']);
   });
 
   it('looks the 40kdc profile up under the name 40kdc uses', () => {

@@ -136,7 +136,7 @@ describe('buildAbilities', () => {
   it('does not report the repeat of a Support list as a one-sided ability', () => {
     const repeat = ability('Lantern Team', {
       type: 'special',
-      text: 'This model can be attached to the following units.',
+      text: 'This model can be attached to the following widgets.',
     });
     expect(build([repeat], []).findings).toEqual([]);
   });
