@@ -130,9 +130,10 @@ Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11t
 - [/] **11.20 11th datasheet schema extensions, `InSv`/weapons UI & paid wargear pricing** *(from `10.20`; High tier — points maths & wargear engine)*
   - Adds additive 11th datasheet fields (`InSv`, bracketed weapon abilities, `CopyPointBracket`, paid wargear, `LEADER`/`SUPPORT` metadata) and wires MFM `- per <Item> <N> pts` wargear costs into the `8.00` engine.
   - Subtasks: `11.21`–`11.22`. Design: `tasks/designs/10.20-11th-datasheets-wargear.md`.
-- [ ] **11.22 Paid wargear pricing engine & wargear screen badges** *(High tier — points maths; review + QA)*
-  - Add `calculateUnitWargearPoints` to `src/utils/unitUtils.ts` (`calculateUnitPoints`), reprice on wargear edits in `unitTypeWargear.ts` / `unitWargear.ts`, expose `points` on `TypeItemView` (`typeWargear.ts`) and `WargearOptionView` (`wargearSelection.ts`), show `+N pts` chips in `WargearItemRow.tsx` / `WargearGroupBlock.tsx`, and verify 4,000-pt ceiling refusal on paid wargear clicks.
-  - Acceptance criteria: 10th units stay 0-pt wargear unchanged; paid option and `move`-provider swaps add/refund points accurately and refuse growth past 4,000 pts; tests in `unitUtils.test.ts`, `unitWargear.test.ts`, and `typeWargear.test.ts`.
+- [/] **11.22 Paid wargear pricing engine & wargear screen badges** *(High tier — points maths; review + QA)*
+  - Every copy of a paid item is charged, default copies included (owner decision 2026-12-21), so one price list per unit, `Unit.wargearPoints` by item key, is enough; the unused `WargearOption.points` goes. `calculateUnitPoints` adds the sum, every wargear edit reprices, `TypeItemView` and `WargearOptionView` carry the item's price, and `WargearItemRow.tsx` / `WargearGroupBlock.tsx` show it as `+N pts`.
+  - Acceptance criteria: 10th prices and screens unchanged; swaps by option and by moving a model add and refund the right amount; a click that would take the army past 4,000 points is refused with the usual alert; a reload or import never keeps an old price; tests for each.
+  - Running since 2026-12-22, 10:20: branch `task-11.22-paid-wargear`, worktree `openforge-wt3`.
 - [/] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
   - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
   - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.
