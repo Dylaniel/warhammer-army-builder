@@ -52,7 +52,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Each batch ends with the orchestrator's proposal for the next batch**, plus an assessment of how much open work is left and whether the list is running out, for the owner to approve. *(2026-12-16)*
 - **Task numbers, from 8.00 on.** Always two decimal places. A batch takes the next whole number after the highest finished task (batch 5 is 8, since 7.11 was the highest). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a primary task large enough to need them (8.01–8.04): typically four or fewer, only as many as it takes to manage the work. A subtask is listed straight after its primary task and archived when it merges; the primary task is archived after its last subtask. Finished tasks keep their old ids (6.9b, 7.11b). *(2026-12-17)*
 - **This project gives up artifacts, workflows and `/loop` self-pacing** to keep their tools out of context; implementers have no browser. *(2026-12-21, task 14.00)*
-- **Ask the owner before starting any further Batch 8 work, planning included.** Approved so far: 11.53 and 11.00 with 11.01–11.03 (done), and planning and starting 11.51. Nothing else in the batch is covered. *(2026-12-21)*
+- **Ask the owner before starting any further Batch 8 work, planning included.** Approved so far: 11.53 and 11.00 with 11.01–11.03 (done), and 11.51 with its steps 11.54–11.59, stopping after 11.55 for the owner's OK. Nothing else in the batch is covered. *(2026-12-21)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -80,7 +80,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Waiting on the owner
 
-- **Go-ahead for Batch 8 beyond 11.51 (2026-12-21):** 11.53 and 11.00 (with 11.01–11.03) are done, and 11.51 is approved to plan and start. The owner wants to be asked before anything else in the batch starts, planning included; the design questions are settled (`batch-8-11th-edition.md`).
+- **Go-ahead for Batch 8 beyond 11.51 (2026-12-21):** 11.53 and 11.00 (with 11.01–11.03) are done, and 11.51 is approved, with a stop after 11.55 to show the owner the results. The owner wants to be asked before anything else in the batch starts, planning included; the design questions are settled (`batch-8-11th-edition.md`).
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
 ---
@@ -95,9 +95,33 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 8 — 11th edition (no task in progress)
+## Batch 8 — 11th edition (11.51 in progress)
 
-11.00 (edition support) and 11.53 are done. **Next: 11.51** (11th data parser), approved to plan and start 2026-12-21. The 11th-edition toggle stays disabled until 11.60. Ask the owner before starting or planning anything else in this batch.
+11.00 (edition support) and 11.53 are done. **In progress: 11.51** (11th data parser), one step at a time: 11.54, then 11.55, then stop for the owner. The 11th-edition toggle stays disabled until 11.60, and 11.51 changes nothing under `src/`. Ask the owner before starting or planning anything else in this batch.
+
+- [/] **11.50 Private data repo migration (10th + 11th) & 11th data ingestion pipeline** *(from `10.00`, updated 2026-12-21; High tier — parser, data loading, tests & storage; `11.53`, the source capture, is done)*
+  - Moves all 10th data out of the public repo and builds the 11th data scraper/parser targeting the new private GitHub data repo so agents have exact rules while the public repo stays code-only (minimal synthetic fixtures for public CI).
+  - Subtasks: `11.51` (steps `11.54`–`11.59`) and `11.52` (still in the batch file, not approved). Design: `warhammerEditionData/docs/10.00-11th-data-sources.md` (§9).
+- [/] **11.51 11th data scraper/parser pipeline & private data repo layout** *(High tier — parser; review + data QA)*
+  - Build pure testable `scripts/ed11/` ingestion modules + `scripts/parse-11e.ts` collecting complete 11th edition data across all 30 official factions (exact stats/`InSv`, weapons/`Hunter`, structured wargear swap trees + paid wargear, scaling copy costs, detachments/DP/Force Dispositions/`UNIQUE:`, enhancements/`(Upgrade)`, `Leader`/`Support` attachments, allies, and exact rules/abilities/stratagems from official GW `40k-rules` v1.7 + `wn-mitch/40kdc-data` + Wahapedia/`game-datacards` as needed) targeting the **private data repo** (gitignored local mount/link from the public repo). Keep `scripts/parse-bsdata.ts` working against the private repo's 10th `raw-data/` backup.
+  - Acceptance criteria: deterministic reproducible generation across all 30 official MFM factions into the private data repo; Vitest tests in `scripts/ed11/` covering ordinal brackets, paid wargear, SM chapter exclusions, `Hunter` profiles, and malformed inputs.
+  - Input: the pinned captures in the private repo's `11th/sources/` (11.53), never the live sites. Known gaps there: `40kdc-data` has no Legends units (the other three do); game-datacards and Wahapedia lack Chaos Titan Legions; some Wahapedia text fields contain line breaks, so split records by field count, and `Datasheets_models_cost.csv` repeats some rows.
+  - **Plan approved by the owner 2026-12-21**, including merging each step once its gate and CI pass. **Stop after 11.55, show the owner the results, and wait for their OK before 11.56.** The source rules are in the batch file's Owner decisions.
+    - Sources: official site for points, sizes, copy brackets, paid wargear, ally prices, detachments, enhancement names/prices and leader/support links. 40kdc-data for structured wargear. game-datacards, then Wahapedia, for rules wording. Stats, saves and weapons by the two-of-three rule.
+    - Joins: 40kdc-data carries the official site's ids (`external_refs`, namespace `mfm`). Match the other two by faction and name, not by 40kdc-data's game-datacards ids (some point at another faction's unit), and pair the Black Templars versions of shared vehicles separately.
+    - Traps: 40kdc-data's `models` is the smallest squad paying a price, not the printed size; it drops most conditional invulnerable saves; its Combat Patrol records must be filtered out. Wolf Guard Headtakers have two 6-model squads at different prices, so model count alone can't price them. About 52 units have wargear rules the current app shape can't express: store the full rule and count it.
+    - Double-check: in the planning comparison 40kdc-data was the odd one out in about 60 of the roughly 70 invulnerable-save differences, but not usually for statlines or weapon profiles.
+    - Output: one generated file per official faction in the private repo, chapters holding only their own units, plus a gaps-and-conflicts report. Nothing under `src/` changes.
+- [ ] **11.54 11th source readers and id matching** *(High tier; review + data QA)*
+  - Pure readers in `scripts/ed11/` for the four captures, a map of the 30 official factions to each source's names, and the matching of every official unit to its records in the other three. Tests use invented fixtures only.
+  - Acceptance criteria: every official unit in all 30 factions is matched, or listed with a reason, in a generated match report in the private repo; two runs are byte-identical.
+- [ ] **11.55 First slice: Adeptus Custodes and Black Templars, with an independent checker** *(High tier; review + data QA)*
+  - Generates the two faction files and the gaps-and-conflicts report. A separate checker reads the sources itself and shares no code with the parser. Then stop and show the owner.
+  - Test cases: Shield-Captain (paid default shield), Crusader Squad (mixed squad sizes), Black Templars Gladiator Valiant (145 + 2 x 10 = the standard version's 165).
+- [ ] **11.56 All 30 factions** *(not approved to start: needs the owner's OK after 11.55)*
+- [ ] **11.57 Detachments, enhancements, stratagems, army rules, allies**
+- [ ] **11.58 Legends units**, flagged; those with no datasheet in any source are listed as gaps
+- [ ] **11.59 Final audit**
 
 ---
 
