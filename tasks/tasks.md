@@ -101,10 +101,11 @@ Owner, 2026-12-21: do the rest of the batch without stopping between tasks. Not 
 
 - [/] **13.10 Claude Code and Antigravity hooks** *(Standard tier; review; then a live test in Claude Code and a trial the owner runs in Antigravity)*
   - One shared script that blocks recursive deletes through a linked folder, edits to captured or generated data, `--no-verify` and `--force-live-fetch`, with a tested adapter per tool. The tools differ: exit code 2 blocks in Claude Code, but Antigravity ignores a hook that exits non-zero and wants exit 0 with a JSON `deny`. Codex gets an adapter when it joins.
-  - **Second review: REQUEST_CHANGES. Owner, 2026-12-21: do one more round, limited to these findings.** Branch `task-13.10-agent-hooks` at `f1c45bc`, CI green, worktree `../openforge-wt4`. The Claude Code half met its criteria apart from the time limit below.
-  - *High:* `.agents/hooks.json` and `antigravity.mjs` listen for `write_file` and `edit_file`, names taken from online docs. The installed Antigravity's built-in hook docs derive the name from the step type (`CORTEX_STEP_TYPE_CODE_ACTION` gives `code_action`), and its file tools are `write_to_file`, `replace_file_content` and `multi_replace_file_content` with a `TargetFile` argument. File edits there would go unchecked; shell commands (`run_command`) are covered. The same docs confirm `cmd /c`, a start folder of `.agents/`, and regex matchers, with `*` for all tools.
-  - *Medium:* a command of 50,000 targets takes about 10 s, the hook's timeout (3,000 targets: 0.6 s). It is then allowed, so nothing gets stuck.
-  - *Low:* PowerShell `foreach` keeps an old loop value; `./.githooks` isn't accepted as the hooks folder; the denial tells sub-agents to run `worktree.mjs remove`, which only the orchestrator may do.
+  - **Third review: APPROVE** on `231bdaa` (branch `task-13.10-agent-hooks`, worktree `../openforge-wt4`), after an extra round the owner allowed. Not merged yet.
+  - **Open question:** with no objection the Antigravity hook answers `{}`. Its built-in docs say a missing decision defaults to `allow`, which runs the tool automatically, so the hook might silence the owner's permission prompts. Don't turn it on in this repo until that is known.
+  - **Owner, 2026-12-21:** Antigravity tests this itself and reports back. It works in `../openforge-antigravity-lab`: fake data, no remote, a hook that logs every call to `lab/log.jsonl`; the prompt is `lab/PROMPT.md`. Delete that folder when 13.10 is archived; take off the link `lab/box/link` first.
+  - **Before merging:** a test for the glob deadline in `expand` (`paths.mjs`) and one showing that `args.Cwd` wins over `cwd` (`antigravity.mjs`), both low findings; then a live test in Claude Code.
+
 ---
 **Batch 10 (end)**
 
