@@ -5,22 +5,80 @@ import type { CsvRow } from './csv';
 import { sorted } from './text';
 import type { Problem } from './types';
 
-export const WAHAPEDIA_TABLES = [
-  'Abilities',
-  'Datasheets',
-  'Datasheets_abilities',
-  'Datasheets_keywords',
-  'Datasheets_leader',
-  'Datasheets_models',
-  'Datasheets_models_cost',
-  'Datasheets_options',
-  'Datasheets_unit_composition',
-  'Datasheets_wargear',
-  'Factions',
-  'Source',
-] as const;
+/** The tables read, and the columns each must have. None of them may be empty. */
+export const WAHAPEDIA_COLUMNS = {
+  Abilities: ['id', 'name', 'legend', 'faction_id', 'description'],
+  Datasheets: [
+    'id',
+    'name',
+    'faction_id',
+    'source_id',
+    'legend',
+    'role',
+    'loadout',
+    'transport',
+    'virtual',
+    'is_support',
+    'leader_head',
+    'leader_footer',
+    'damaged_w',
+    'damaged_description',
+    'link',
+  ],
+  Datasheets_abilities: [
+    'datasheet_id',
+    'line',
+    'ability_id',
+    'model',
+    'name',
+    'description',
+    'type',
+    'parameter',
+  ],
+  Datasheets_keywords: ['datasheet_id', 'keyword', 'model', 'is_faction_keyword'],
+  Datasheets_leader: ['leader_id', 'attached_id'],
+  Datasheets_models: [
+    'datasheet_id',
+    'line',
+    'name',
+    'M',
+    'T',
+    'Sv',
+    'inv_sv',
+    'inv_sv_descr',
+    'W',
+    'Ld',
+    'OC',
+    'base_size',
+    'base_size_descr',
+  ],
+  Datasheets_models_cost: ['datasheet_id', 'line', 'description', 'cost'],
+  Datasheets_options: ['datasheet_id', 'line', 'button', 'description'],
+  Datasheets_unit_composition: ['datasheet_id', 'line', 'description'],
+  Datasheets_wargear: [
+    'datasheet_id',
+    'line',
+    'line_in_wargear',
+    'dice',
+    'name',
+    'description',
+    'range',
+    'type',
+    'A',
+    'BS_WS',
+    'S',
+    'AP',
+    'D',
+  ],
+  Factions: ['id', 'name', 'link'],
+  Source: ['id', 'name', 'type', 'edition', 'version', 'errata_date', 'errata_link'],
+} as const;
 
-export type WahaTables = Record<(typeof WAHAPEDIA_TABLES)[number], CsvRow[]>;
+export type WahaTable = keyof typeof WAHAPEDIA_COLUMNS;
+
+export const WAHAPEDIA_TABLES = Object.keys(WAHAPEDIA_COLUMNS) as WahaTable[];
+
+export type WahaTables = Record<WahaTable, CsvRow[]>;
 
 /** One priced line with the headings that apply to it. */
 export interface WahaCost {

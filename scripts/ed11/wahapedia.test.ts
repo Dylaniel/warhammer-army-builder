@@ -4,6 +4,18 @@ import { WAHAPEDIA_TABLES, readCosts, readWahapedia } from './wahapedia';
 import type { WahaTables } from './wahapedia';
 
 describe('parseTable', () => {
+  it('refuses a table without a required column or without rows, naming both', () => {
+    expect(() => parseTable('id|cots|\n1|2|\n', 't.csv', ['id', 'cost'])).toThrow(
+      't.csv: the column "cost" is missing'
+    );
+    expect(() => parseTable('id|cost|\n', 't.csv', ['id', 'cost'])).toThrow(
+      't.csv: the table has no rows'
+    );
+    expect(() => parseTable('id|id|\n1|2|\n', 't.csv')).toThrow(
+      't.csv: the column "id" appears twice'
+    );
+  });
+
   it('keeps line breaks inside fields and drops the BOM', () => {
     const text = '\uFEFFid|note|\r\n1|first line\r\nsecond <b>line</b>|\r\n2||\r\n';
     expect(parseTable(text, 't.csv')).toEqual([

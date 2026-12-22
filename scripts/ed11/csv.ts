@@ -6,7 +6,8 @@ export type CsvRow = Record<string, string>;
 
 const LINE_BREAK = /^\r?\n/;
 
-export function parseTable(text: string, file: string): CsvRow[] {
+/** `required` lists columns the table must have; a table that names them must also hold rows. */
+export function parseTable(text: string, file: string, required?: readonly string[]): CsvRow[] {
   const tokens = text.replace(/^\uFEFF/, '').split('|');
   const header: string[] = [];
   for (const token of tokens) {
@@ -14,6 +15,12 @@ export function parseTable(text: string, file: string): CsvRow[] {
     header.push(token);
   }
   if (!header.length || header.length === tokens.length) throw new Error(`${file}: no header row`);
+  // A repeated name would let the later column replace the earlier one.
+  const repeated = header.find((name, column) => header.indexOf(name) !== column);
+  if (repeated) throw new Error(`${file}: the column "${repeated}" appears twice`);
+  for (const name of required ?? []) {
+    if (!header.includes(name)) throw new Error(`${file}: the column "${name}" is missing`);
+  }
   const rows: CsvRow[] = [];
   let at = header.length;
   for (; at + header.length <= tokens.length; at += header.length) {
@@ -31,5 +38,6 @@ export function parseTable(text: string, file: string): CsvRow[] {
   if (tokens.length - at !== 1 || tokens[at].trim() !== '') {
     throw new Error(`${file}: the last record is incomplete or has the wrong field count`);
   }
+  if (required && !rows.length) throw new Error(`${file}: the table has no rows`);
   return rows;
 }

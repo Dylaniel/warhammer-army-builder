@@ -14,7 +14,7 @@ import { asRecords, parseJson } from './json';
 import type { JsonObject } from './json';
 import type { KdcAbilities, KdcFolder } from './kdc';
 import { compareText, sorted } from './text';
-import { WAHAPEDIA_TABLES } from './wahapedia';
+import { WAHAPEDIA_COLUMNS, WAHAPEDIA_TABLES } from './wahapedia';
 import type { WahaTables } from './wahapedia';
 
 export interface Sources {
@@ -106,7 +106,7 @@ export function loadSources(dataRoot: string): Sources {
   const wahaTables = {} as WahaTables;
   for (const table of WAHAPEDIA_TABLES) {
     const relative = `sources/wahapedia/${table}.csv`;
-    wahaTables[table] = parseTable(data.text(relative), relative);
+    wahaTables[table] = parseTable(data.text(relative), relative, WAHAPEDIA_COLUMNS[table]);
   }
 
   const aliases = data.exists('aliases.json')

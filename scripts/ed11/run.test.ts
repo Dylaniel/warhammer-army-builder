@@ -10,7 +10,8 @@ import { loadSources } from './load';
 import { assertWritable, writeOutputs } from './output';
 import { costBlock, pageHtml, unitCard } from './pageFixture';
 import { findDataRoot, run } from './run';
-import { WAHAPEDIA_TABLES } from './wahapedia';
+import { WAHAPEDIA_COLUMNS, WAHAPEDIA_TABLES } from './wahapedia';
+import type { WahaTable } from './wahapedia';
 
 const made: string[] = [];
 afterEach(() => {
@@ -29,9 +30,30 @@ const put = (root: string, relative: string, content: string): void => {
   fs.writeFileSync(file, content);
 };
 
-const HEADERS: Record<string, string> = {
-  Datasheets: 'id|name|faction_id|source_id|virtual|',
+/** One invented row per Wahapedia table; columns not named here are empty. */
+const ROWS: Record<WahaTable, Record<string, string>> = {
+  Abilities: { id: 'a1', faction_id: 'ORK', name: 'Shine' },
+  Datasheets: {
+    id: 'w1',
+    name: 'Lamp Wardens',
+    faction_id: 'ORK',
+    source_id: 's',
+    virtual: 'false',
+  },
+  Datasheets_abilities: { datasheet_id: 'w1' },
+  Datasheets_keywords: { datasheet_id: 'w1', keyword: 'Glow', is_faction_keyword: 'false' },
+  Datasheets_leader: { leader_id: 'w1', attached_id: 'w1' },
+  Datasheets_models: { datasheet_id: 'w1' },
+  Datasheets_models_cost: { datasheet_id: 'w1', description: 'Heading' },
+  Datasheets_options: { datasheet_id: 'w1' },
+  Datasheets_unit_composition: { datasheet_id: 'w1' },
+  Datasheets_wargear: { datasheet_id: 'w1' },
+  Factions: { id: 'ORK', name: 'Orks' },
+  Source: { id: 's', name: 'Book' },
 };
+
+const csv = (columns: readonly string[], row: Record<string, string>): string =>
+  `\uFEFF${columns.join('|')}|\r\n${columns.map((c) => row[c] ?? '').join('|')}|\r\n`;
 
 /** Every file a run needs, with one unit in the Orks page and in each source. */
 function dataRepo(): string {
@@ -70,11 +92,7 @@ function dataRepo(): string {
   }
   put(root, `${sources}/40kdc-data/data/enrichment/orks/abilities.json`, '[]');
   for (const table of WAHAPEDIA_TABLES) {
-    let text = `\uFEFF${HEADERS[table] ?? 'id|name|type|datasheet_id|leader_id|faction_id|'}\r\n`;
-    if (table === 'Datasheets') text += 'w1|Lamp Wardens|ORK|s|false|\r\n';
-    if (table === 'Factions') text += 'ORK|Orks||||ORK|\r\n';
-    if (table === 'Source') text += 's|Book|App||||\r\n';
-    put(root, `${sources}/wahapedia/${table}.csv`, text);
+    put(root, `${sources}/wahapedia/${table}.csv`, csv(WAHAPEDIA_COLUMNS[table], ROWS[table]));
   }
   return root;
 }
@@ -122,6 +140,26 @@ describe('run', () => {
     fs.rmSync(units);
     expect(() => loadSources(root)).toThrow(
       '11th/sources/40kdc-data/data/core/orks/units.json: cannot read it (file is missing)'
+    );
+  });
+
+  it('names the Wahapedia file and column that are wrong', () => {
+    const root = dataRepo();
+    const file = (table: string): string =>
+      path.join(root, '11th', 'sources', 'wahapedia', `${table}.csv`);
+    const columns = WAHAPEDIA_COLUMNS.Datasheets_models;
+    const renamed = columns.map((c) => (c === 'inv_sv' ? 'invsv' : c));
+    fs.writeFileSync(file('Datasheets_models'), csv(renamed, ROWS.Datasheets_models));
+    expect(() => loadSources(root)).toThrow(
+      'sources/wahapedia/Datasheets_models.csv: the column "inv_sv" is missing'
+    );
+    fs.writeFileSync(file('Datasheets_models'), csv(columns, ROWS.Datasheets_models));
+    fs.writeFileSync(
+      file('Datasheets_wargear'),
+      `${WAHAPEDIA_COLUMNS.Datasheets_wargear.join('|')}|\r\n`
+    );
+    expect(() => loadSources(root)).toThrow(
+      'sources/wahapedia/Datasheets_wargear.csv: the table has no rows'
     );
   });
 
