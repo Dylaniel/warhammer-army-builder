@@ -26,16 +26,7 @@
 > Drafted by `10.50` (2026-12-19) from `warhammerEditionData/docs/10.00-11th-data-sources.md` through `tasks/designs/10.40-edition-architecture.md`; updated `2026-12-20` and `2026-12-21` with owner decisions (per-tab `10th Ed`/`11th Ed` toggles, private data repo for both 10th and 11th data, `edition` JSON/header/refusal, `>2,000 pts` no soft warnings, all 30 MFM factions, and `11.70` Port-to-11th translator). **The whole batch is approved (owner, 2026-12-22); `11.53` and `11.00`–`11.03` are done.** `Q3`/`Q7`/`Q8` are settled (above). Standard `ORCHESTRATOR.md` routing applies. Canonical edition type is `ArmyEdition = '10th' | '11th'`, edition wiring lives in `src/editions/`, and per-edition game data targets the planned private data repository (linked locally, keeping the public repo code-only).
 
 - **11.00–11.03** (edition support): done 2026-12-21, in `TASKS_ARCHIVE.md`.
-- [ ] **11.10 Per-edition Reference Tab & Battle Mode rules engine** *(from `10.30`; can run after `11.01`, independent of 11th datasheets)*
-  - Updates Reference Tab for official Core Rules v1.7 (concise IP-safe original summaries + section citations) and extracts Battle Mode rules logic into a tested pure module.
-  - Subtasks: `11.11`–`11.12`. Design: `tasks/designs/10.30-11th-rules-text.md`.
-- [ ] **11.11 Per-edition Reference data (`10th` & `11th` v1.7) & `ReferenceTab` switcher** *(Standard tier; review + light/dark screenshot check)*
-  - Add `src/types/reference.ts`, `src/data/editions/10th/reference.ts` (migrated 10th cards), and `src/data/editions/11th/reference.ts` (v1.7 Turn/Phase sequence, Attack/Cover `-1 BS`/Terrain, Army Construction/DP/Reserves `50%`/`>8"`, 10 Core Stratagems, 37 Core Abilities — original concise summaries with section citations); refactor `ReferenceTab.tsx` with `10th Ed` / `11th Ed` toggle, `AccordionCard`, and in-card search/filter for Core Abilities & Stratagems on 390px width.
-  - Acceptance criteria: all 5 phases, 10 Core Stratagems, and 37 Core Abilities present with citations in `11th`; `src/utils/referenceData.test.ts` verifies schema, counts, citations, and unique IDs; zero overflow at 390×844.
-  - From 11.03: `headerPillLabel` (`src/utils/editionView.ts`) fixes the Reference pill at 10th until this toggle exists, and `OpenForgeApp.tsx` has one line left under its lint cap, so something has to move out of it first.
-- [ ] **11.12 Pure `battleModeRules.ts` engine, phase grouping & 11th Core Stratagems** *(Standard tier; review)*
-  - Extract `getBattleModeRules` into `src/utils/battleModeRules.ts` (trimming `BattleModeTab.tsx` under 150 lines), separate phase-matched abilities (conservative phrase inference) from passive/untagged abilities, accept single or multiple detachment keys, and surface phase-relevant 11th Core Stratagems for 11th armies.
-  - Acceptance criteria: `src/utils/battleModeRules.test.ts` covers phase filtering, passive grouping, `missingDatasheet` stubs, single/multi-detachment matching, and 10th vs 11th Core Stratagem filtering.
+- **11.10–11.12** (Reference tab and Battle Mode): in progress, in `tasks.md`.
 - [ ] **11.20 11th datasheet schema extensions, `InSv`/weapons UI & paid wargear pricing** *(from `10.20`; High tier — points maths & wargear engine)*
   - Adds additive 11th datasheet fields (`InSv`, bracketed weapon abilities, `CopyPointBracket`, paid wargear, `LEADER`/`SUPPORT` metadata) and wires MFM `- per <Item> <N> pts` wargear costs into the `8.00` engine.
   - Subtasks: `11.21`–`11.22`. Design: `tasks/designs/10.20-11th-datasheets-wargear.md`.
