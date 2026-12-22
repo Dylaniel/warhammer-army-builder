@@ -155,9 +155,13 @@ describe('assertWritable', () => {
     const root = tempDir();
     fs.mkdirSync(path.join(root, '11th', 'sources'), { recursive: true });
     const link = path.join(root, '11th', 'reports');
+    put(root, '11th/sources/kept.txt', 'kept');
     fs.symlinkSync(path.join(root, '11th', 'sources'), link, 'junction');
     expect(() => assertWritable(root, path.join(link, 'a.json'))).toThrow('refusing to write');
-    fs.rmdirSync(link);
+    // unlink, not rmdir: rmdir refuses a symlink on Linux. Only the link goes.
+    fs.unlinkSync(link);
+    expect(fs.existsSync(link)).toBe(false);
+    expect(fs.readdirSync(path.join(root, '11th', 'sources'))).toEqual(['kept.txt']);
   });
 });
 
