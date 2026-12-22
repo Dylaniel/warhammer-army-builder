@@ -12,7 +12,7 @@ The rules (role, caps, Opus escalation, standing authorization) are in `.agents/
 
 | Work | Type | Notes |
 |---|---|---|
-| Code, data, script or config change; fix passes for review or QA | `openforge-implementer` | One branch per task (`task-<id>-<slug>`). Fix passes are always a **fresh** implementer, never the author. |
+| Code, data, script or config change; fix passes for review or QA | `openforge-implementer` | One branch per task (`task-<id>-<slug>`). Fix passes are always a **fresh** implementer, never the author. It has no browser (owner decision 2026-12-21): QA or you check the running app. |
 | Static review of a change | `openforge-reviewer` | Preloads `reviewer-checklist`. Fresh per review. See `orchestrator-review-gate`. |
 | Adversarial runtime or data QA | `openforge-qa` | Preloads `qa-browser-harness`. Fresh per pass and per loop. See `orchestrator-qa-loop`. |
 | Read-only design or investigation | `Plan` (or `Explore` for wide searches) | Tell it where to write its output; it changes nothing in the repo. |
@@ -32,9 +32,9 @@ Every brief has these parts, in this order (templates in [templates.md](template
 1. **Role and branch.** One line restating the role, plus the branch and the worktree path to work in. Keep it even though sub-agents see `CLAUDE.md`: a probe with no brief was only "not certain" it was a sub-agent (task 7.5). If the agent may edit `.claude/`, `tasks/` or `.agents/`, say so explicitly; by default it may not.
 2. **Task and acceptance criteria**, in testable terms. One criterion names the tests: which `.test.ts` files and which behaviours and edge cases they cover (AGENTS.md §6). Only UI-only and docs-only work is exempt, and the brief says why.
 3. **Scope:** files in scope, and explicitly what is out of scope.
-4. **Required reading:** only what the task needs. Point to files; don't paste them. Folder READMEs and `.claude/rules/` files load by themselves when the agent opens a file they cover, so don't repeat their rules in the brief. Name one only for an agent that won't open that code, such as a QA tester given a storage rule to break. Common ones: `.agents/TABLETOP_RULES.md` (rules logic), `.agents/RUNBOOK.md` (running the app). For parser or data work, name the shared skill file `.claude/skills/data-audit/SKILL.md` (implementers and reviewers don't load skills themselves; they read it by path).
+4. **Required reading:** only what the task needs. Point to files; don't paste them. **List the docs that cover the files in scope:** run `node .claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs map <files>` and paste its "Folder README" and "Rules" paths, for every role. They don't load by themselves in a worktree (`AGENTS.md` §0). Don't repeat their rules in the brief. Common others: `.agents/TABLETOP_RULES.md` (rules logic), `.agents/RUNBOOK.md` (running the app). For parser or data work, name the shared skill file `.claude/skills/data-audit/SKILL.md` (implementers and reviewers don't load skills themselves; they read it by path).
 5. **Constraints** beyond `AGENTS.md`: worktree, no build while the dev server runs, no new dependencies, read-only areas.
-6. **Verification:** the exact checks and the concrete evidence to report (numbers, observed text, output excerpts), including runtime steps where behaviour changed. Prefer checks over all the data to samples.
+6. **Verification:** the exact checks and the concrete evidence to report (numbers, observed text, output excerpts), including runtime steps where behaviour changed (for QA or you, not the implementer). Prefer checks over all the data to samples.
 7. **Report format:** what changed, evidence per criterion, check output verbatim, and what it could **not** verify. Ask for honesty over a clean result.
 8. **Budget:** a number of tool calls, then report what was covered and what wasn't. About 40 for QA Pass 1, 20 for a narrow re-verification or a review, and proportionate for implementation. Batch checks into one command where possible.
 

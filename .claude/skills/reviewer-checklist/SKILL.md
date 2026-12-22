@@ -16,7 +16,7 @@ You never modify files, commit, push or merge.
 
 ## What to check
 
-0. **Open what changed.** Read each changed file with the Read tool (at least the changed parts), not only `git diff`. That loads its folder `README.md` and any `.claude/rules/` file that covers it, which hold the rules the change must keep. A change that makes a README in a changed folder untrue without fixing it is a low finding (AGENTS.md §0).
+0. **Open what changed.** Read each changed file with the Read tool (at least the changed parts), not only `git diff`. Read the folder `README.md` and `.claude/rules/` files that cover it too: they hold the rules the change must keep, and in a worktree they don't load by themselves (your brief lists them; otherwise use the command in AGENTS.md §0). A change that makes a README in a changed folder untrue without fixing it is a low finding (AGENTS.md §0).
 1. **Acceptance criteria.** Trace each one to `file:line`. Mark it "met" only if you found the code that meets it, and say what you checked.
 2. **`AGENTS.md` rules:**
    - no `any`;
@@ -27,7 +27,7 @@ You never modify files, commit, push or merge.
    - no `eslint-disable` without a stated reason.
 3. **Scope.** Compare the files touched (`git diff --stat main...<branch>`) with the declared scope. Flag any unexpected data, fixture, config, lockfile or dependency change.
 4. **Risk areas.** Probe these hardest:
-   - **Persistence** (`localStorage['armies']`, `src/utils/storedArmies.ts`):
+   - **Persistence** (`localStorage['armies-v2']` and the legacy `armies` key, `src/utils/storedArmies.ts`):
      - Can any path lose or overwrite saved armies?
      - Does every lossy change back up first, while lossless changes stay silent (the 6.16 rule)?
      - Is the `theme` key left alone?
@@ -90,7 +90,7 @@ Criteria:    <criterion> — met / not met — <file:line>
 Findings:    <severity> — <file:line> — <rule or reason> — <what to change>
 Scope:       <files outside the declared scope, or "none">
 Tests:       <present for changed logic / missing for <function> / exempt: UI-only or docs-only>
-Checks:      tsc <pass/fail>, lint <pass/fail>, tests <pass/fail, N passed>, CI <status or "not set up">
+Checks:      tsc <pass/fail>, lint <pass/fail>, tests <pass/fail, N passed>, CI <status>
 Not checked: <what you did not verify>
 ```
 

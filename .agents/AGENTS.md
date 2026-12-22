@@ -10,7 +10,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 - **Sub-agents** (started by the orchestrator with a task brief, usually as an `openforge-*` agent type): this file, your brief, and `.agents/RUNBOOK.md` if you run the app. The sub-agent rules below apply to you.
 - **The orchestrator** (the main session the owner talks to): this file plus `.agents/ORCHESTRATOR.md`.
-- **Everyone, automatically:** the first time you read or edit a file in a folder that has a `CLAUDE.md`, that folder's `README.md` is added to your context. The first time you read or edit a file that a rule in `.claude/rules/` lists, that rule is added too. Follow them as you follow this file. In Claude Code they only load through the Read, Edit and Write tools (or `cat`/`head` on one file): if you only saw a file in `git diff` or a search, read it before judging it. **Under any other tool** neither loads by itself: read the `README.md` of each folder you change, and every `.claude/rules/` file whose `paths:` frontmatter lists a file you change.
+- **Everyone: read the docs that cover your files** before you change or judge them, and follow them as you follow this file: the folder's `README.md`, and every `.claude/rules/` file whose `paths:` lists the file. Your brief should list them; if it doesn't, `node .claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs map <files>` prints them. Don't rely on them loading by themselves: Claude Code adds them only in the checkout the session started in, and only through Read, Edit and Write (or `cat`/`head` on one file), so in a task worktree they don't load (1 of 45 runs, audit 2026-12-21). No other tool loads them.
 
 ### Sub-agent rules
 

@@ -19,7 +19,7 @@ N. Tests (AGENTS.md §6): `<path>.test.ts` covers <the behaviours and edge cases
 In: <files/folders>. Out: <everything else, named where tempting>.
 
 ## Required reading
-`.agents/AGENTS.md`; <only what this task needs>.
+`.agents/AGENTS.md`; <the README and rule paths from `doc-check.mjs map <files in scope>`>; <only what else this task needs>.
 
 ## Constraints
 <worktree, no build while the dev server runs, no new dependencies, data that must stay byte-identical, ...>
@@ -41,6 +41,7 @@ You are the reviewer for task <id>. Review branch `<branch>` (tip `<sha>`), read
 Acceptance criteria: <list, copied from the implementer brief, including the tests criterion>
 Diff: `git diff main...<branch>` (<N> files, +<a>/-<b>)
 Declared scope: <files>
+Required reading: `.agents/AGENTS.md`; <the README and rule paths from `doc-check.mjs map <changed files>`>.
 Scope note: <what the change is meant to do and not do; risk areas to probe; owner decisions it implements>
 <For data or parser changes: read `.claude/skills/data-audit/SKILL.md` and use its scripts.>
 <Suggested exhaustive checks, e.g. run a read-only tsx script over all 1653 units comparing against `main`.>
@@ -57,6 +58,7 @@ Changelog and test criteria:
 
 Try to break it: <specific edge cases, hostile inputs, boundaries, rapid clicks, reloads, corrupted storage relevant to this change>.
 Regression sweep: <adjacent features to re-check>.
+Required reading: `.agents/RUNBOOK.md`, `.agents/AGENTS.md`; <the README and rule paths from `doc-check.mjs map <changed files>`>.
 Runtime: you are <the only agent using the browser | sharing the runtime with ...>.
 ```
 
@@ -66,7 +68,7 @@ Runtime: you are <the only agent using the browser | sharing the runtime with ..
 You are the fix implementer for task <id>, <review revision | QA loop N>. You did not write the original change. Work on branch `<branch>` in `<path>`; commit there; don't push.
 
 Inputs (all you get): <the review artifact | the failure list at <path>>, the diff `git diff main...<branch>`, the acceptance criteria below, and this scope note.
-Fix: <each finding/defect to address>. Each fix to logic adds or updates a test that fails without it (AGENTS.md §6); run `npm test`. Out of scope: <findings deliberately deferred, with where they go>.
+Fix: <each finding/defect to address>. Each fix to logic adds or updates a test that fails without it (AGENTS.md §6); run `npm run verify`. Out of scope: <findings deliberately deferred, with where they go>.
 Report a Fixes Changelog: per defect, what changed (file:line) and the commit hash.
 ```
 

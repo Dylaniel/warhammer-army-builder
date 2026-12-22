@@ -26,6 +26,8 @@ Size limits are in bytes, listed in `AGENTS.md` §4 and enforced by `doc-check.m
 
 ## Doc sync
 
+**Delegate the reading** when more than two docs cover the change: a read-only agent (`Explore`, Light; Standard for parser, storage or points docs) does steps 2 and 3 and returns only findings: doc and line, what it says, what the code does (`file:line`), the suggested wording. Check each finding against the code, then edit and commit yourself. With one or two docs, do it all yourself.
+
 1. **The task's diff.** `BASE` is the first parent of the task's first merge commit (`git log --merges --oneline --grep "<id>"`). Then run `git diff --name-only $BASE..HEAD`. Leave out `tasks/` and the archive.
 2. **Docs covering those files.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs map <changed files...>` (exits 0), or collect manually for each changed file:
    - the `README.md` of its folder or the nearest parent (follow the folder's `CLAUDE.md` import if it points elsewhere);
@@ -85,7 +87,7 @@ Then fix the docs directly, put code-comment fixes and missing code checks into 
 
 ## Checking that docs still load
 
-Run this when the harness or the layout changes. Folder `CLAUDE.md` files and path-scoped rules load only when an agent opens a matching file with Read, Edit or Write (or `cat`/`head` on one file). A reviewer that only reads `git diff` gets neither, so `reviewer-checklist` tells reviewers to open each changed file.
+Run this when the harness or the layout changes. Folder `CLAUDE.md` files and path-scoped rules load only when an agent opens a matching file with Read, Edit or Write (or `cat`/`head` on one file). They load only in the checkout the session started in: over 45 sub-agent runs in sibling worktrees they loaded once (audit 2026-12-21). So briefs list the covering docs (`doc-check.mjs map`).
 
 To test:
 1. Put a unique marker string in a temporary rule file (with `paths:` naming one file) and in a temporary folder `CLAUDE.md`.

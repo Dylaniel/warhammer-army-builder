@@ -38,6 +38,8 @@ Sub-agents use `reviewer-checklist`, `qa-browser-harness` (both preloaded by rol
 3. Read `tasks/tasks.md`: the in-progress (`[/]`) entries and the Decisions.
 4. If the owner has been away for a while, open with a short plain-language status before asking for decisions.
 
+**Suggest a new session** after each batch, or every two or three tasks, once the work is archived and pushed. After a compaction a session restarts at 133,000 tokens or more; a fresh one starts at about 88,000 (audit 2026-12-21). `tasks/tasks.md` and `of-git.mjs status` are the handover, so first write down there anything else the next session needs.
+
 ## Owner prompts
 
 - Some prompts are drafted by another LLM that can't see the repo. Verify every factual claim against the repo before acting, and say plainly when one is wrong.

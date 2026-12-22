@@ -56,7 +56,7 @@ Then run these steps by hand, or use `of-git.mjs merge <branch> --message-file <
 
 If `main` is checked out in another worktree, merge on a detached `origin/main` instead and run `git push origin HEAD:main`.
 
-If a check fails after the merge commit, the merge is local only. Fix forward through a fixer, or undo it with `git reset --hard ORIG_HEAD`. That reset is allowed only because the commit is unpushed.
+If a check fails after the merge commit, the merge is local only. Fix forward through a fixer. If it has to be undone, give the owner `git reset --hard ORIG_HEAD` to run: the owner's settings block it for agents. It is safe only while the commit is unpushed.
 
 ## 3. Archive
 

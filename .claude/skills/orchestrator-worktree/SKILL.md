@@ -30,10 +30,11 @@ The rules are in `.agents/ORCHESTRATOR.md` §2 and §5: one branch per task, the
   ```
   cmd //c "mklink /J ..\\openforge-wt<N>\\node_modules node_modules"
   ```
-- **`raw-data/`.** Parser and data-audit work needs the BSData XML, which is gitignored and only present in the main checkout. Link it the same way:
+- **Game data.** It is gitignored, and `worktree.mjs add` doesn't link the live data, so the real-data tests are skipped until you run this **in the worktree** (tested 2026-12-21):
   ```
-  cmd //c "mklink /J ..\\openforge-wt<N>\\raw-data raw-data"
+  npm run link:data
   ```
+  It links `src/data/factions-v3`, `src/data/chapterOverlays.json` and `raw-data` from the private data repo.
 - **Check.** Run `git -C ../openforge-wt<N> status --short`. It must be empty: the junctions must not show as untracked.
 - **Brief.** Give the agent the worktree's absolute path, and tell it never to touch the main checkout.
 
