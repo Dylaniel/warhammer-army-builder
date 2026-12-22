@@ -45,6 +45,7 @@ describe('generateArmyId', () => {
 describe('withNewArmyId', () => {
   const data: Omit<Army, 'id'> = {
     armyName: 'A',
+    edition: '10th',
     faction: 'Orks',
     detachment: '',
     points: 1000,

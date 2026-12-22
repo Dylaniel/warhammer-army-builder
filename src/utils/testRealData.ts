@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { Unit } from '../types/army';
+import type { ArmyEdition, Unit } from '../types/army';
 import { createRosterLoader, type RosterLoader } from './rosterLoader';
 
 export const REAL_DATA_DIR: string = path.resolve(process.cwd(), 'src', 'data', 'factions-v3');
@@ -25,7 +25,8 @@ export const loadRealFactionSync = (slug: string): Unit[] => {
 
 /** Roster loader backed by local `src/data/factions-v3/` files (for real-data tests only). */
 export const createRealDataLoader = (): RosterLoader =>
-  createRosterLoader(async (slug: string): Promise<unknown> => {
+  createRosterLoader(async (slug: string, edition: ArmyEdition): Promise<unknown> => {
+    if (edition !== '10th') throw new Error(`No real ${edition} edition data.`);
     const filePath = path.join(REAL_DATA_DIR, `${slug}.json`);
     return { default: JSON.parse(fs.readFileSync(filePath, 'utf8')) as Unit[] };
   });

@@ -11,6 +11,7 @@ import {
 const baseArmy = (extra: Partial<Army> = {}): Army => ({
   id: 'army-1',
   armyName: 'Test Army',
+  edition: '10th',
   faction: 'Orks',
   detachment: 'War Horde',
   points: 2000,
@@ -132,5 +133,17 @@ describe('applyArmyEdit', () => {
     expect(next.id).toBe('keep-id');
     expect(next.faction).toBe('Orks');
     expect('subFaction' in next).toBe(false);
+  });
+});
+
+describe('applyArmyEdit and the edition (task 11.02)', () => {
+  it.each<['10th' | '11th', '10th' | '11th']>([
+    ['10th', '11th'],
+    ['11th', '10th'],
+  ])('keeps a %s army as it is when the form data says %s', (edition, other) => {
+    const next = applyArmyEdit(baseArmy({ edition }), { edition: other, armyName: 'Renamed' });
+    expect(next.edition).toBe(edition);
+    expect(next.armyName).toBe('Renamed');
+    expect(applyArmyEdit(baseArmy({ edition }), { edition: undefined }).edition).toBe(edition);
   });
 });

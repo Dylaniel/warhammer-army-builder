@@ -1,6 +1,7 @@
 import { Army } from '../types/army';
 import { ARMIES_SCHEMA_VERSION, ARMIES_V2_KEY } from '../types/storedArmy';
-import { loadRoster } from './rosterLoader';
+import { formatRosterName, loadRoster } from './rosterLoader';
+import type { RosterRef } from './rosterLoader';
 import { hydrateArmies, toStoredArmy } from './storedArmyHydration';
 import type { HydrationResult, RosterLoad } from './storedArmyHydration';
 import { parseStoredEnvelope } from './storedArmyShape';
@@ -74,10 +75,10 @@ const joinNames = (names: readonly string[]): string =>
     : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 
 /** The notice for rosters that failed to load (a transient error), or null when all loaded. */
-const describeFailedRosters = (failedRosters: readonly string[]): string | null =>
+const describeFailedRosters = (failedRosters: readonly RosterRef[]): string | null =>
   failedRosters.length === 0
     ? null
-    : `The ${joinNames(failedRosters)} faction data could not be loaded, so those units show as unavailable and are not counted in points. Your choices for them are kept; reload the page to try again.`;
+    : `The ${joinNames(failedRosters.map(formatRosterName))} faction data could not be loaded, so those units show as unavailable and are not counted in points. Your choices for them are kept; reload the page to try again.`;
 
 /**
  * The outcome when a lossy load's backup could not be made: the readable armies are returned for

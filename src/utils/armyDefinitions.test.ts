@@ -8,6 +8,7 @@ const ids = (units: Unit[]): string[] => units.map((u) => u.id);
 const emptyArmy = (): Army => ({
   id: 'a',
   armyName: 'A',
+  edition: '10th',
   faction: 'Orks',
   detachment: '',
   points: 2000,

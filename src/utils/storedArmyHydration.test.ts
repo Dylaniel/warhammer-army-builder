@@ -1,6 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import type { Army, ModelGroup, Unit, UnitOption } from '../types/army';
+import { afterEach, beforeEach, describe, it, expect } from 'vitest';
+import type { Army, ArmyEdition, ModelGroup, Unit, UnitOption } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
+import { isKnownRoster } from './rosterLoader';
 import type { RosterLoader } from './rosterLoader';
 import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
 import { CATEGORIES } from './armyUnitIds';
@@ -14,8 +15,9 @@ import {
   hydrateUnit,
   toStoredArmy,
   toStoredUnit,
+  withRoster,
 } from './storedArmyHydration';
-import type { ChoiceLoss, HydrationResult } from './storedArmyHydration';
+import type { ChoiceLoss, HydrationResult, RosterLoad } from './storedArmyHydration';
 import {
   applyTypeCountChange,
   applyTypeItemChange,
@@ -30,6 +32,9 @@ import {
   SUPPORTED_FACTIONS,
 } from './unitUtils';
 import { SUB_FACTIONS } from '../data/subFactions';
+import { fakeEditionLoader, fakeEleventhEdition } from './testEditions';
+import { getArmyTotalPoints } from './armyLimits';
+import { parseStoredEnvelope } from './storedArmyShape';
 
 /** The real faction files, as the app loads them, with no browser. */
 const real: RosterLoader = createRealDataLoader();
@@ -49,6 +54,7 @@ const emptyArmy = (id: string, faction: string, subFaction?: string): Army => {
   const army: Army = {
     id,
     armyName: `${id} army`,
+    edition: '10th',
     faction,
     detachment: 'Some Detachment',
     points: 2000,
@@ -73,7 +79,7 @@ const realArmy = async (
   subFaction?: string,
   perCategory = 3
 ): Promise<Army> => {
-  const roster: Unit[] = await real.loadRoster(subFaction ?? faction);
+  const roster: Unit[] = await real.loadRoster(subFaction ?? faction, '10th');
   const army: Army = emptyArmy(id, faction, subFaction);
   const taken: Record<UnitCategory, number> = {
     characters: 0,
@@ -116,6 +122,7 @@ const own = (record: StoredUnit): StoredUnit => {
 const storedArmy = (overrides: Partial<StoredArmy> = {}): StoredArmy => ({
   id: 'army-1',
   armyName: 'Test',
+  edition: '10th',
   faction: 'Orks',
   detachment: 'D',
   points: 2000,
@@ -199,7 +206,7 @@ const SQUAD_V1: FixtureSpec = {
 
 describe.runIf(HAS_REAL_DATA)('toStoredUnit and toStoredArmy', () => {
   it('stores the references and choices of a unit as created, and nothing derived', async () => {
-    const roster: Unit[] = await real.loadRoster('Orks');
+    const roster: Unit[] = await real.loadRoster('Orks', '10th');
     const sheet: Unit = roster.find((u: Unit) => u.options.length > 0)!;
     const unit: Unit = createArmyUnit(sheet, [sheet.options[0].id]);
     const stored: StoredUnit = toStoredUnit(unit);
@@ -249,7 +256,7 @@ describe.runIf(HAS_REAL_DATA)('toStoredUnit and toStoredArmy', () => {
       new Set(['Blood Angels'])
     );
     // a base Space Marines datasheet, stamped with the chapter name
-    const base: Unit[] = await real.loadRoster('Space Marines');
+    const base: Unit[] = await real.loadRoster('Space Marines', '10th');
     const baseIds: Set<string> = new Set(base.map((u: Unit) => u.id));
     expect(allStored(stored).some((u: StoredUnit) => baseIds.has(u.datasheetId))).toBe(true);
   });
@@ -371,7 +378,7 @@ describe.runIf(HAS_REAL_DATA)('toStoredArmy -> hydrateArmy -> toStoredArmy', () 
   it('shares the cached datasheet objects instead of copying them', async () => {
     const army: Army = await realArmy('share', 'Orks');
     const hydrated = await hydrateArmy(toStoredArmy(army), real.loadRoster);
-    const roster: Unit[] = await real.loadRoster('Orks');
+    const roster: Unit[] = await real.loadRoster('Orks', '10th');
     const unit: Unit = hydrated.army.characters[0] ?? hydrated.army.battleline[0];
     const sheet: Unit = roster.find((u: Unit) => u.id === unit.datasheetId)!;
     expect(unit).not.toBe(sheet);
@@ -384,7 +391,7 @@ describe.runIf(HAS_REAL_DATA)('toStoredArmy -> hydrateArmy -> toStoredArmy', () 
   });
 
   it('gives a repeated instance id a fresh one instead of keeping two units with one id', async () => {
-    const roster: Unit[] = await real.loadRoster('Orks');
+    const roster: Unit[] = await real.loadRoster('Orks', '10th');
     const stored: StoredArmy = storedArmy({
       battleline: [
         storedUnit({ instanceId: 'same', datasheetId: roster[0].id, name: roster[0].name }),
@@ -478,7 +485,7 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
   });
 
   it('does not count towards the army total', async () => {
-    const roster: Unit[] = await real.loadRoster('Orks');
+    const roster: Unit[] = await real.loadRoster('Orks', '10th');
     const boss: Unit = roster.find((u: Unit) => u.role === 'HQ')!;
     const { army } = await hydrateArmy(
       storedArmy({
@@ -513,7 +520,7 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
     });
 
     it('does not re-link when the name matches two units (Space Wolves Wolf Guard Headtakers)', async () => {
-      const roster: Unit[] = await real.loadRoster('Space Wolves');
+      const roster: Unit[] = await real.loadRoster('Space Wolves', '10th');
       const same: Unit[] = roster.filter((u: Unit) => u.name === 'Wolf Guard Headtakers');
       expect(same).toHaveLength(2);
       const result = await hydrateArmy(
@@ -580,10 +587,10 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
 
   describe('a roster that fails to load', () => {
     it('makes its units stubs and reports the roster as failed, not missing', async () => {
-      const orks: Unit[] = await real.loadRoster('Orks');
+      const orks: Unit[] = await real.loadRoster('Orks', '10th');
       const load = async (roster: string): Promise<Unit[]> => {
         if (roster === 'Necrons') throw new Error('network down');
-        return real.loadRoster(roster);
+        return real.loadRoster(roster, '10th');
       };
       const necron = storedUnit({
         instanceId: 'n1',
@@ -599,7 +606,7 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
         ],
       });
       const result = await hydrateArmies([stored], load);
-      expect(result.failedRosters).toEqual(['Necrons']);
+      expect(result.failedRosters).toEqual([{ edition: '10th', roster: 'Necrons' }]);
       expect(result.missing).toEqual([]);
       expect(result.armies[0].battleline[0].missingDatasheet).toBeUndefined();
       expect(result.armies[0].battleline[1].missingDatasheet).toBe(true);
@@ -619,7 +626,7 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
       const load = async (roster: string): Promise<Unit[]> => {
         calls.push(roster);
         if (roster === 'Orks') throw new Error('boom');
-        return real.loadRoster(roster);
+        return real.loadRoster(roster, '10th');
       };
       const result = await hydrateArmies(
         [
@@ -632,7 +639,7 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
         load
       );
       expect(calls.sort()).toEqual(['Necrons', 'Orks']);
-      expect(result.failedRosters).toEqual(['Orks']);
+      expect(result.failedRosters).toEqual([{ edition: '10th', roster: 'Orks' }]);
       expect(result.missing.map((m) => m.roster)).toEqual(['Necrons']);
       expect(result.armies).toHaveLength(2);
     });
@@ -787,10 +794,7 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
     ],
   });
 
-  const compare = async (
-    chosen: Army,
-    load: (roster: string) => Promise<Unit[]>
-  ): Promise<ChoiceLoss[]> => {
+  const compare = async (chosen: Army, load: RosterLoad): Promise<ChoiceLoss[]> => {
     const result = await hydrateArmies([toStoredArmy(chosen)], load);
     return compareArmyChoices(chosen, result.armies[0], result.failedRosters);
   };
@@ -976,7 +980,7 @@ describe.runIf(HAS_REAL_DATA)('wargear', () => {
   });
 
   it('round-trips a real unit’s wargear (Sternguard sergeant, combi-weapon)', async () => {
-    const roster: Unit[] = await real.loadRoster('Space Marines');
+    const roster: Unit[] = await real.loadRoster('Space Marines', '10th');
     const sheet: Unit = roster.find((u) => u.id === 'sternguard-veteran-squad') as Unit;
     const unit: Unit = {
       ...createArmyUnit(sheet),
@@ -1098,7 +1102,7 @@ describe.runIf(HAS_REAL_DATA)(
   { timeout: 30_000 },
   () => {
     const sheetOf = async (roster: string, id: string): Promise<Unit> =>
-      ((await real.loadRoster(roster)) as Unit[]).find((u) => u.id === id) as Unit;
+      ((await real.loadRoster(roster, '10th')) as Unit[]).find((u) => u.id === id) as Unit;
 
     /** Sternguard at 10 models with a Heavy bolter, a Pyrecannon and a Combi-weapon. */
     const editedSternguard = async (): Promise<Unit> => {
@@ -1323,7 +1327,7 @@ describe.runIf(HAS_REAL_DATA)('every real unit through the stored form and back'
     for (const { faction, subFaction } of rosters) {
       const roster: string = subFaction ?? faction;
       const army: Army = emptyArmy(roster, faction, subFaction);
-      for (const sheet of await real.loadRoster(roster)) {
+      for (const sheet of await real.loadRoster(roster, '10th')) {
         const options: string[] = sheet.options.slice(0, 1).map((o: UnitOption) => o.id);
         army[categoryOf(sheet)].push(createArmyUnit(sheet, options));
       }
@@ -1340,4 +1344,194 @@ describe.runIf(HAS_REAL_DATA)('every real unit through the stored form and back'
     }
     expect(checked).toBeGreaterThan(1500);
   }, 60_000);
+});
+
+describe('two editions in one list (task 11.02)', () => {
+  let restore: () => void = () => {};
+  beforeEach(() => {
+    restore = fakeEleventhEdition();
+  });
+  afterEach(() => {
+    restore();
+  });
+
+  const unit = (instanceId: string, datasheetId: string, roster?: string): StoredUnit => ({
+    instanceId,
+    datasheetId,
+    ...(roster === undefined ? {} : { roster }),
+    name: 'Name of ' + datasheetId,
+    composition: {},
+  });
+
+  const storedArmy = (
+    id: string,
+    edition: ArmyEdition,
+    battleline: StoredUnit[],
+    subFaction?: string
+  ): StoredArmy => ({
+    id,
+    armyName: id,
+    edition,
+    faction: 'Space Marines',
+    detachment: 'Some Detachment',
+    points: 2000,
+    characters: [],
+    battleline,
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+    ...(subFaction === undefined ? {} : { subFaction }),
+  });
+
+  /** For each edition a plain army and a chapter army, with and without a stored roster. */
+  const list = (): StoredArmy[] =>
+    (['10th', '11th'] as const).flatMap((edition) => [
+      storedArmy('plain-' + edition, edition, [
+        unit('a', 'intercessor-squad'),
+        unit('b', 'intercessor-squad', 'Space Marines'),
+      ]),
+      storedArmy(
+        'chapter-' + edition,
+        edition,
+        [unit('c', 'death-company'), unit('d', 'intercessor-squad', 'Space Marines')],
+        'Blood Angels'
+      ),
+    ]);
+
+  /** As saved: a roster equal to the army's own is left out (task 15.10). */
+  const canonical = (army: StoredArmy): StoredArmy => ({
+    ...army,
+    battleline: army.battleline.map((entry: StoredUnit): StoredUnit => {
+      if (entry.roster !== (army.subFaction ?? army.faction)) return entry;
+      const { roster, ...rest } = entry;
+      void roster;
+      return rest;
+    }),
+  });
+
+  const summary = (army: Army): [string, number, boolean][] =>
+    army.battleline.map((u: Unit) => [u.roster ?? '', u.basePoints, u.missingDatasheet === true]);
+
+  const PLAIN = (points: number): [string, number, boolean][] => [
+    ['Space Marines', points, false],
+    ['Space Marines', points, false],
+  ];
+  const CHAPTER = (own: number, base: number): [string, number, boolean][] => [
+    ['Blood Angels', own, false],
+    ['Space Marines', base, false],
+  ];
+  const STUB = (roster: string): [string, number, boolean] => [roster, 0, true];
+
+  it('gives every unit its own edition’s datasheet, roster and price', async () => {
+    const loader = fakeEditionLoader();
+    const result = await hydrateArmies(list(), loader.loadRoster);
+    expect(result.armies.map(summary)).toEqual([
+      PLAIN(80),
+      CHAPTER(120, 80),
+      PLAIN(111),
+      CHAPTER(222, 111),
+    ]);
+    expect(result.armies.map((a) => a.edition)).toEqual(['10th', '10th', '11th', '11th']);
+    expect(result.armies.map(getArmyTotalPoints)).toEqual([160, 200, 222, 333]);
+    expect(result.failedRosters).toEqual([]);
+    // Saved again, only the roster that equals the army's own is left out.
+    const saved = result.armies.map(toStoredArmy);
+    expect(saved.map((a) => a.edition)).toEqual(['10th', '10th', '11th', '11th']);
+    expect(saved.map((a) => a.battleline.map((u) => u.roster))).toEqual([
+      [undefined, undefined],
+      [undefined, 'Space Marines'],
+      [undefined, undefined],
+      [undefined, 'Space Marines'],
+    ]);
+  });
+
+  it.each<[ArmyEdition, ArmyEdition]>([
+    ['11th', '10th'],
+    ['10th', '11th'],
+  ])('a failed %s load marks only that edition’s units unavailable', async (bad, good) => {
+    const stored = list();
+    const loader = fakeEditionLoader(
+      (slug, edition) => edition === bad && slug === 'space-marines'
+    );
+    const result = await hydrateArmies(stored, loader.loadRoster);
+    // The base file failed, so the chapter composed from it failed too.
+    expect(result.failedRosters).toEqual([
+      { edition: bad, roster: 'Space Marines' },
+      { edition: bad, roster: 'Blood Angels' },
+    ]);
+    result.armies.forEach((army: Army, index: number) => {
+      const stubbed = army.battleline.map((u) => u.missingDatasheet === true);
+      expect(stubbed, army.armyName).toEqual(army.edition === bad ? [true, true] : [false, false]);
+      // A stub saves back its stored choices exactly.
+      if (army.edition === bad) expect(toStoredArmy(army)).toEqual(canonical(stored[index]));
+      const chosen: Army = hydrateArmyWithRosters(stored[index], new Map()).army;
+      const losses: ChoiceLoss[] = compareArmyChoices(chosen, army, result.failedRosters);
+      const label = bad === '11th' ? ' (11th Edition)' : '';
+      const first = army.subFaction ?? 'Space Marines';
+      expect(
+        losses.map((loss) => [loss.kind, loss.reason]),
+        army.armyName
+      ).toEqual(
+        army.edition === good
+          ? []
+          : [
+              ['roster-unavailable', 'the ' + first + label + ' data could not be loaded'],
+              ['roster-unavailable', 'the Space Marines' + label + ' data could not be loaded'],
+            ]
+      );
+    });
+  });
+
+  it('does not let one edition’s failed roster explain the other’s missing unit', async () => {
+    const stored = storedArmy('m', '11th', [unit('a', 'no-such-datasheet')]);
+    const { armies } = await hydrateArmies([stored], fakeEditionLoader().loadRoster);
+    const chosen: Army = hydrateArmyWithRosters(stored, new Map()).army;
+    const losses = compareArmyChoices(chosen, armies[0], [
+      { edition: '10th', roster: 'Space Marines' },
+    ]);
+    expect(losses.map((loss) => loss.kind)).toEqual(['datasheet-missing']);
+  });
+
+  it('with no 11th data keeps 11th units as stubs that save back exactly', async () => {
+    restore();
+    restore = () => {};
+    const stored: StoredArmy[] = [
+      storedArmy('plain', '11th', [
+        unit('a', 'intercessor-squad'),
+        unit('b', 'intercessor-squad', 'Orks'),
+      ]),
+      // A chapter army, with a unit added before the chapter was chosen.
+      storedArmy(
+        'chapter',
+        '11th',
+        [unit('c', 'death-company'), unit('d', 'intercessor-squad', 'Space Marines')],
+        'Blood Angels'
+      ),
+    ];
+    const loader = fakeEditionLoader();
+    const result = await hydrateArmies(stored, async (roster, edition) => {
+      if (!isKnownRoster(roster, edition)) throw new Error('Unknown roster.');
+      return loader.loadRoster(roster, edition);
+    });
+    expect(loader.calls).toEqual([]);
+    expect(result.armies.map(summary)).toEqual([
+      [STUB('Space Marines'), STUB('Orks')],
+      [STUB('Blood Angels'), STUB('Space Marines')],
+    ]);
+    expect(result.armies.map(toStoredArmy)).toEqual(stored);
+    const text = JSON.stringify({ schemaVersion: 6, armies: result.armies.map(toStoredArmy) });
+    const read = parseStoredEnvelope(text);
+    expect(read).toMatchObject({ status: 'ok', lossy: 0, armies: stored });
+  });
+
+  it('reads a missing roster with the army’s edition', () => {
+    const chapter = { faction: 'Space Marines', subFaction: 'Blood Angels' };
+    // A chapter only the 10th edition has: an 11th army with data does not take it.
+    restore();
+    restore = fakeEleventhEdition({ subFactions: {} });
+    expect(withRoster(unit('a', 'x'), { ...chapter, edition: '10th' }).roster).toBe('Blood Angels');
+    expect(withRoster(unit('a', 'x'), { ...chapter, edition: '11th' }).roster).toBe(
+      'Space Marines'
+    );
+  });
 });

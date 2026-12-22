@@ -24,6 +24,7 @@ export const TENTH_EDITION: EditionDefinition = {
   id: '10th',
   shortLabel: '10th',
   pillLabel: '10th Ed',
+  rosterNameSuffix: '',
   selectable: true,
   factions: SUPPORTED_FACTIONS,
   subFactions: SUB_FACTIONS,

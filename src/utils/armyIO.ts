@@ -1,11 +1,16 @@
-import type { Army } from '../types/army';
+import type { Army, ArmyEdition } from '../types/army';
 import type { StoredArmy } from '../types/storedArmy';
 import { ARMIES_SCHEMA_VERSION } from '../types/storedArmy';
-import { SUPPORTED_FACTIONS } from './unitUtils';
+import { EDITIONS, getEdition } from '../editions/registry';
 import { ARMY_POINTS_CEILING, MAX_ARMIES } from './armyLimits';
 import { generateArmyId } from './armyId';
 import { isSubFactionOf, resolveFactionSelection } from './subFactions';
-import { KNOWN_ARMY_FIELDS, newShapeContext, sanitizeStoredArmy } from './storedArmyShape';
+import {
+  KNOWN_ARMY_FIELDS,
+  newShapeContext,
+  readArmyEdition,
+  sanitizeStoredArmy,
+} from './storedArmyShape';
 import type { ShapeContext } from './storedArmyShape';
 import { toStoredArmy } from './storedArmyHydration';
 
@@ -153,6 +158,7 @@ const describeUnknownKeys = (keys: readonly string[], known: readonly string[]):
  */
 const readReferenceArmy = (
   parsed: Record<string, unknown>,
+  edition: ArmyEdition,
   resolved: { faction: string; subFaction: string | undefined },
   points: number,
   warnings: string[],
@@ -164,6 +170,7 @@ const readReferenceArmy = (
       entry[field] = parsed[field];
     }
   }
+  entry.edition = edition;
   entry.faction = resolved.faction;
   entry.points = points;
   if (resolved.subFaction === undefined) delete entry.subFaction;
@@ -236,7 +243,41 @@ const validateSchemaVersion = (
   return null;
 };
 
+/** An untrusted `edition` value as a message names it. Never stringifies an object or a list. */
+const describeEditionValue = (value: unknown): string => {
+  if (typeof value === 'string') return `"${clip(value)}"`;
+  if (Array.isArray(value)) return 'a list';
+  if (typeof value === 'object' && value !== null) return 'an object';
+  return String(value);
+};
+
+/**
+ * A file's `edition`: missing is read as `readArmyEdition` says; a value that is not an edition, or
+ * an edition the user can't choose yet (`selectable`), refuses the army.
+ */
+const validateEdition = (
+  value: unknown
+): { ok: true; edition: ArmyEdition } | ArmyImportFailure => {
+  const edition: ArmyEdition | null = readArmyEdition(value);
+  if (edition === null) {
+    const known: string = EDITIONS.map(({ id }) => `"${id}"`).join(' and ');
+    return {
+      ok: false,
+      error: `"edition" is ${describeEditionValue(value)}, which isn't an edition OpenForge knows. The editions it knows are ${known}.`,
+    };
+  }
+  const { selectable, shortLabel } = getEdition(edition);
+  if (!selectable) {
+    return {
+      ok: false,
+      error: `This army is for ${shortLabel} Edition, which OpenForge doesn't support yet.`,
+    };
+  }
+  return { ok: true, edition };
+};
+
 interface ValidatedArmyHeader {
+  edition: ArmyEdition;
   faction: string;
   points: number;
   importedPoints: number;
@@ -248,6 +289,10 @@ const validateArmyHeader = (
   raw: Record<string, unknown>
 ): { ok: true; header: ValidatedArmyHeader } | ArmyImportFailure => {
   const { armyName, faction, detachment, points } = raw;
+  // First: the faction, chapter and known rosters below are all the edition's.
+  const editionResult = validateEdition(raw.edition);
+  if (!editionResult.ok) return editionResult;
+  const { edition } = editionResult;
   if (!isString(armyName)) return { ok: false, error: '"armyName" must be a string.' };
   if (!isString(faction)) return { ok: false, error: '"faction" must be a string.' };
   if (!isString(detachment)) return { ok: false, error: '"detachment" must be a string.' };
@@ -261,7 +306,7 @@ const validateArmyHeader = (
   }
 
   // A chapter given as `faction` becomes Space Marines + sub-faction.
-  const resolved = resolveFactionSelection(faction, undefined);
+  const resolved = resolveFactionSelection(faction, undefined, edition);
   const rawSubFaction: unknown = raw.subFaction;
   const warnings: string[] = [];
   let subFaction: string | undefined = resolved.subFaction;
@@ -276,7 +321,7 @@ const validateArmyHeader = (
     );
   }
   if (subFaction === undefined && rawSubFaction !== undefined && rawSubFaction !== null) {
-    if (isString(rawSubFaction) && isSubFactionOf(resolved.faction, rawSubFaction)) {
+    if (isString(rawSubFaction) && isSubFactionOf(resolved.faction, rawSubFaction, edition)) {
       subFaction = rawSubFaction;
     } else {
       warnings.push(
@@ -290,6 +335,7 @@ const validateArmyHeader = (
   return {
     ok: true,
     header: {
+      edition,
       faction,
       points,
       importedPoints,
@@ -303,9 +349,10 @@ const appendFactionAndPointsWarnings = (
   faction: string,
   resolvedFaction: string,
   points: number,
+  edition: ArmyEdition,
   warnings: string[]
 ): void => {
-  if (!SUPPORTED_FACTIONS.includes(resolvedFaction)) {
+  if (!getEdition(edition).factions.includes(resolvedFaction)) {
     warnings.push(
       `"${clip(faction, 80)}" isn't a recognized faction. The army was imported anyway, but the unit picker and other faction-aware features may not work correctly for it.`
     );
@@ -335,10 +382,17 @@ const parseReferenceArmyRecord = (
 ): { ok: true; army: StoredArmy; warnings: string[] } | ArmyImportFailure => {
   const headerResult = validateArmyHeader(raw);
   if (!headerResult.ok) return headerResult;
-  const { faction, importedPoints, points, resolved, warnings } = headerResult.header;
-  const army = readReferenceArmy(raw, resolved, importedPoints, warnings, ignoreEnvelopeKeys);
+  const { edition, faction, importedPoints, points, resolved, warnings } = headerResult.header;
+  const army = readReferenceArmy(
+    raw,
+    edition,
+    resolved,
+    importedPoints,
+    warnings,
+    ignoreEnvelopeKeys
+  );
   if (army === null) return { ok: false, error: 'That file does not describe an army.' };
-  appendFactionAndPointsWarnings(faction, resolved.faction, points, warnings);
+  appendFactionAndPointsWarnings(faction, resolved.faction, points, edition, warnings);
   return { ok: true, army, warnings };
 };
 
@@ -360,7 +414,10 @@ const formatArmyPrefix = (index: number, raw: unknown): string =>
  * `sanitizeStoredArmy`, the sanitizer storage uses. A file with no `format`, or any other one, is
  * refused rather than guessed at.
  *
- * Per Task 6.7: an unrecognized `faction` (not in `SUPPORTED_FACTIONS`) warns but never blocks the
+ * The army's `edition` is read first (`validateEdition`): a file without one is 10th; an unknown
+ * value, or an edition the user can't choose yet, is refused. Faction and chapter are judged by it.
+ *
+ * Per Task 6.7: an unrecognized `faction` (not one of the edition's) warns but never blocks the
  * import. The same applies to malformed units and to a `points` value the manual creation form
  * would refuse: those are dropped/kept-with-a-warning rather than failing the import. The army's
  * own `id` in the file is ignored and a new one is made.

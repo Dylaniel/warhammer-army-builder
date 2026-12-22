@@ -27,6 +27,7 @@ const unit = (id: string, extra: Partial<Unit> = {}): Unit => ({
 const armyOf = (battleline: Unit[], characters: Unit[] = []): Army => ({
   id: 'a1',
   armyName: 'Test',
+  edition: '10th',
   faction: 'Orks',
   detachment: 'War Horde',
   points: 2000,

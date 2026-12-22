@@ -31,6 +31,7 @@ const makeUnit = (
 const makeArmy = (overrides: Partial<Army> = {}): Army => ({
   id: 'army-1',
   armyName: 'Test Army',
+  edition: '10th',
   faction: 'Space Marines',
   detachment: 'Gladius Task Force',
   points: 2000,

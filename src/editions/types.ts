@@ -15,6 +15,8 @@ export interface EditionDefinition {
   readonly shortLabel: string;
   /** e.g. '10th Ed' */
   readonly pillLabel: string;
+  /** Appended to a roster name in a message, so two editions' rosters can be told apart. */
+  readonly rosterNameSuffix: string;
   /** Whether the user can choose this edition. */
   readonly selectable: boolean;
   /** Top-level faction names (chapters are sub-factions). */

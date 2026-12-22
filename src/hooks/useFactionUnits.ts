@@ -1,8 +1,8 @@
 import { useState, useEffect, useMemo } from 'react';
-import { Unit } from '../types/army';
-import genericUnits from '../data/units.json';
+import { ArmyEdition, Unit } from '../types/army';
+import { getEdition } from '../editions/registry';
 import { getRosterName } from '../utils/subFactions';
-import { loadRoster } from '../utils/rosterLoader';
+import { loadPickerUnits, rosterKey } from '../utils/rosterLoader';
 import { dedupeIdenticalDatasheets } from '../utils/uniqueDatasheets';
 
 interface UseFactionUnitsResult {
@@ -16,11 +16,16 @@ interface UseFactionUnitsResult {
   error: Error | null;
 }
 
-export function useFactionUnits(armyFaction: string, subFaction?: string): UseFactionUnitsResult {
+export function useFactionUnits(
+  edition: ArmyEdition,
+  armyFaction: string,
+  subFaction?: string
+): UseFactionUnitsResult {
   // A valid sub-faction (a chapter) loads its composed roster; otherwise the faction's own.
-  const faction: string = getRosterName(armyFaction, subFaction);
+  const faction: string = getRosterName(armyFaction, subFaction, edition);
+  const wanted: string = rosterKey(edition, faction);
   const [units, setUnits] = useState<Unit[]>([]);
-  // Which roster `units` belongs to, so a changed faction/sub-faction never shows the old one.
+  // Which edition and roster `units` belongs to, so a change of either never shows the old one.
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -28,10 +33,11 @@ export function useFactionUnits(armyFaction: string, subFaction?: string): UseFa
     let isMounted = true;
 
     async function loadFactionData() {
+      const loadedKey: string = rosterKey(edition, faction);
       if (!faction) {
         if (isMounted) {
-          setUnits(genericUnits as Unit[]);
-          setLoadedFor(faction);
+          setUnits(getEdition(edition).genericUnits);
+          setLoadedFor(loadedKey);
           setLoading(false);
         }
         return;
@@ -39,19 +45,13 @@ export function useFactionUnits(armyFaction: string, subFaction?: string): UseFa
 
       setLoading(true);
 
-      let rosterUnits: Unit[];
-      try {
-        // The faction's units (a chapter's composed) followed by the generic units
-        rosterUnits = await loadRoster(faction);
-      } catch (importError) {
-        console.warn(`Could not load specific data for faction: ${faction}`, importError);
-        // If the specific faction JSON doesn't exist, we fallback to just generics
-        rosterUnits = genericUnits as Unit[];
-      }
+      // The faction's units (a chapter's composed) followed by the generic units, or just the
+      // generic ones if they can't be loaded
+      const rosterUnits: Unit[] = await loadPickerUnits(faction, edition);
 
       if (isMounted) {
         setUnits(rosterUnits);
-        setLoadedFor(faction);
+        setLoadedFor(loadedKey);
         setLoading(false);
       }
     }
@@ -61,12 +61,12 @@ export function useFactionUnits(armyFaction: string, subFaction?: string): UseFa
     return () => {
       isMounted = false;
     };
-  }, [faction]);
+  }, [edition, faction]);
 
   // Collapsed once per loaded roster, not on every render.
   const pickerUnits: Unit[] = useMemo(() => dedupeIdenticalDatasheets(units), [units]);
 
-  const isCurrent: boolean = loadedFor === faction;
+  const isCurrent: boolean = loadedFor === wanted;
   // A failed roster load is not an error state: the generic units are shown, as before.
   return { units: isCurrent ? pickerUnits : [], loading: loading || !isCurrent, error: null };
 }

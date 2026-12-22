@@ -1,16 +1,17 @@
-import type { Army, Unit, UnitRole } from '../types/army';
+import type { Army, ArmyEdition, Unit, UnitRole } from '../types/army';
 import type { StoredArmy, StoredUnit } from '../types/storedArmy';
 import { ensureUniqueUnitIds } from './armyUnitIds';
 import { CATEGORIES } from './armyDefinitions';
 import type { UnitCategory } from './armyDefinitions';
-import { loadRoster } from './rosterLoader';
+import { formatRosterName, loadRoster, rosterKey } from './rosterLoader';
+import type { RosterRef } from './rosterLoader';
 import {
   KNOWN_ARMY_FIELDS,
   isValidQuantity,
   sanitizeArmySource,
   sanitizeWargear,
 } from './storedArmyShape';
-import { getRosterName } from './subFactions';
+import { getStoredRosterName } from './subFactions';
 import { normalizeStoredUnit } from './unitNormalize';
 import { compositionsMatch } from './unitUtils';
 
@@ -22,7 +23,7 @@ import { compositionsMatch } from './unitUtils';
  * A stored unit holds the army's own choices; hydration looks the datasheet up in current data
  * and puts the choices back on it. Prices always come from current data, never from storage.
  * A stored unit with no `roster` is from the army's own (`withRoster`); in memory every unit
- * names its roster.
+ * names its roster. A roster name is only meaningful with the army's edition (`rosterKey`).
  */
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -108,12 +109,13 @@ export const toStoredArmy = (army: Army): StoredArmy => {
   KNOWN_ARMY_FIELDS.forEach((field: string) => {
     delete extra[field];
   });
-  const armyRoster: string = getRosterName(army.faction, army.subFaction);
+  const armyRoster: string = getStoredRosterName(army.faction, army.subFaction, army.edition);
   const toStored = (unit: Unit): StoredUnit => toStoredUnit(unit, armyRoster);
   const stored: StoredArmy = {
     ...extra,
     id: army.id,
     armyName: army.armyName,
+    edition: army.edition,
     faction: army.faction,
     detachment: army.detachment,
     points: army.points,
@@ -138,15 +140,15 @@ export type RosteredUnit = StoredUnit & { roster: string };
 
 /**
  * The one place that decides what a missing `roster` means: the army's own roster, from the
- * faction and sub-faction the stored army has (so after the sanitizer or import dropped or
- * resolved one). Every reader of a stored unit's roster goes through this.
+ * edition, faction and sub-faction the stored army has (so after the sanitizer or import dropped
+ * or resolved one). Every reader of a stored unit's roster goes through this.
  */
 export const withRoster = (
   unit: StoredUnit,
-  army: Pick<StoredArmy, 'faction' | 'subFaction'>
+  army: Pick<StoredArmy, 'faction' | 'subFaction' | 'edition'>
 ): RosteredUnit => ({
   ...unit,
-  roster: unit.roster ?? getRosterName(army.faction, army.subFaction),
+  roster: unit.roster ?? getStoredRosterName(army.faction, army.subFaction, army.edition),
 });
 
 /** One roster's units, looked up by datasheet id and by name (for the re-link). */
@@ -311,7 +313,7 @@ export interface UnitReport {
   datasheetId: string;
 }
 
-/** Rosters by name; a roster that failed to load is `null` (a roster that is absent counts as failed). */
+/** Rosters by `rosterKey`; one that failed to load is `null` (an absent one counts as failed). */
 export type RosterIndexes = ReadonlyMap<string, RosterIndex | null>;
 
 export interface HydratedArmy {
@@ -332,7 +334,11 @@ export const hydrateArmyWithRosters = (
   const hydrateCategory = (category: UnitCategory): Unit[] =>
     stored[category].map((entry: StoredUnit): Unit => {
       const unit: RosteredUnit = withRoster(entry, stored);
-      const result: HydratedUnit = hydrateUnit(unit, indexes.get(unit.roster) ?? null, category);
+      const result: HydratedUnit = hydrateUnit(
+        unit,
+        indexes.get(rosterKey(stored.edition, unit.roster)) ?? null,
+        category
+      );
       const report: UnitReport = {
         armyId: stored.id,
         armyName: stored.armyName,
@@ -352,6 +358,7 @@ export const hydrateArmyWithRosters = (
     ...extra,
     id: stored.id,
     armyName: stored.armyName,
+    edition: stored.edition,
     faction: stored.faction,
     detachment: stored.detachment,
     points: stored.points,
@@ -370,24 +377,27 @@ export const hydrateArmyWithRosters = (
 export interface HydrationResult {
   armies: Army[];
   /** Rosters that failed to load (transient: "couldn't load", not "missing"). Their units are stubs. */
-  failedRosters: string[];
+  failedRosters: RosterRef[];
   /** Units whose roster loaded but whose datasheet was not found. */
   missing: UnitReport[];
   /** Units re-linked by name. */
   relinked: UnitReport[];
 }
 
-export type RosterLoad = (roster: string) => Promise<Unit[]>;
+export type RosterLoad = (roster: string, edition: ArmyEdition) => Promise<Unit[]>;
 
-/** The distinct rosters the stored units name, in first-use order. */
-const collectRosters = (armies: readonly StoredArmy[]): string[] => {
-  const rosters = new Set<string>();
+/** The distinct edition rosters the stored units name, in first-use order. */
+const collectRosters = (armies: readonly StoredArmy[]): RosterRef[] => {
+  const rosters = new Map<string, RosterRef>();
   armies.forEach((army: StoredArmy) =>
     CATEGORIES.forEach((category: UnitCategory) =>
-      army[category].forEach((unit: StoredUnit) => rosters.add(withRoster(unit, army).roster))
+      army[category].forEach((unit: StoredUnit) => {
+        const { roster } = withRoster(unit, army);
+        rosters.set(rosterKey(army.edition, roster), { edition: army.edition, roster });
+      })
     )
   );
-  return Array.from(rosters);
+  return Array.from(rosters.values());
 };
 
 /**
@@ -399,17 +409,20 @@ export const hydrateArmies = async (
   stored: readonly StoredArmy[],
   load: RosterLoad = loadRoster
 ): Promise<HydrationResult> => {
-  const rosters: string[] = collectRosters(stored);
-  const settled = await Promise.allSettled(rosters.map((roster: string) => load(roster)));
+  const rosters: RosterRef[] = collectRosters(stored);
+  const settled = await Promise.allSettled(
+    rosters.map(({ roster, edition }: RosterRef) => load(roster, edition))
+  );
   const indexes = new Map<string, RosterIndex | null>();
-  const failedRosters: string[] = [];
+  const failedRosters: RosterRef[] = [];
   settled.forEach((result, position: number) => {
-    const roster: string = rosters[position];
+    const ref: RosterRef = rosters[position];
+    const key: string = rosterKey(ref.edition, ref.roster);
     if (result.status === 'fulfilled') {
-      indexes.set(roster, buildRosterIndex(result.value));
+      indexes.set(key, buildRosterIndex(result.value));
     } else {
-      indexes.set(roster, null);
-      failedRosters.push(roster);
+      indexes.set(key, null);
+      failedRosters.push(ref);
     }
   });
   const hydrated: HydratedArmy[] = stored.map((army: StoredArmy) =>
@@ -484,8 +497,9 @@ const countLostWargear = (before: unknown, after: unknown): number => {
 const compareUnitChoices = (
   chosen: Unit,
   hydrated: Unit,
-  failedRosters: readonly string[],
-  at: { armyId: string; armyName: string }
+  failedRosters: readonly RosterRef[],
+  at: { armyId: string; armyName: string },
+  edition: ArmyEdition
 ): ChoiceLoss[] => {
   const loss = (kind: ChoiceLossKind, reason: string): ChoiceLoss => ({
     ...at,
@@ -494,8 +508,17 @@ const compareUnitChoices = (
     reason,
   });
   if (hydrated.missingDatasheet === true) {
-    return failedRosters.includes(hydrated.roster ?? '')
-      ? [loss('roster-unavailable', `the ${hydrated.roster ?? ''} data could not be loaded`)]
+    const roster: string = hydrated.roster ?? '';
+    const failed: boolean = failedRosters.some(
+      (ref: RosterRef) => ref.edition === edition && ref.roster === roster
+    );
+    return failed
+      ? [
+          loss(
+            'roster-unavailable',
+            `the ${formatRosterName({ edition, roster })} data could not be loaded`
+          ),
+        ]
       : [loss('datasheet-missing', 'its datasheet was not found')];
   }
   const losses: ChoiceLoss[] = [];
@@ -543,13 +566,21 @@ const compareUnitChoices = (
 export const compareArmyChoices = (
   chosen: Army,
   hydrated: Army,
-  failedRosters: readonly string[] = []
+  failedRosters: readonly RosterRef[] = []
 ): ChoiceLoss[] => {
   const at = { armyId: hydrated.id, armyName: chosen.armyName };
   const losses: ChoiceLoss[] = [];
   CATEGORIES.forEach((category: UnitCategory) => {
     chosen[category].forEach((unit: Unit, position: number) => {
-      losses.push(...compareUnitChoices(unit, hydrated[category][position], failedRosters, at));
+      losses.push(
+        ...compareUnitChoices(
+          unit,
+          hydrated[category][position],
+          failedRosters,
+          at,
+          hydrated.edition
+        )
+      );
     });
   });
   return losses;

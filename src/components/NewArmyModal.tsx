@@ -7,6 +7,7 @@ import FactionSelects from './FactionSelects';
 import ImportArmyPanel from './ImportArmyPanel';
 import { getArmyFormError, parsePointsText } from '../utils/armyForm';
 import { ARMY_LIMIT_MESSAGE, isArmyListFull } from '../utils/armyLimits';
+import { DEFAULT_NEW_ARMY_EDITION } from '../editions/registry';
 import ActionButton from './ActionButton';
 import SurfaceCard from './SurfaceCard';
 
@@ -47,6 +48,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
     const trimmedSource = source.trim();
     onSubmit({
       ...rest,
+      edition: DEFAULT_NEW_ARMY_EDITION,
       ...(trimmedSource === '' ? {} : { source: trimmedSource }),
       points,
       characters: [],
@@ -95,6 +97,7 @@ export default function NewArmyModal({ isOpen, onClose, armyCount, onSubmit }: N
           />
         </div>
         <FactionSelects
+          edition={DEFAULT_NEW_ARMY_EDITION}
           value={{
             faction: formData.faction,
             subFaction: formData.subFaction,

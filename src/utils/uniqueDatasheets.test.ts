@@ -32,7 +32,7 @@ const ids = (units: Unit[]): string[] => units.map((u: Unit) => u.id);
 
 describe.runIf(HAS_REAL_DATA)('dedupeIdenticalDatasheets, real data', () => {
   it('lists Space Wolves Wolf Guard Headtakers once, as the first id', async () => {
-    const roster: Unit[] = await real.loadRoster('Space Wolves');
+    const roster: Unit[] = await real.loadRoster('Space Wolves', '10th');
     expect(roster.filter((u: Unit) => u.name === 'Wolf Guard Headtakers')).toHaveLength(2);
     const picker: Unit[] = dedupeIdenticalDatasheets(roster);
     const headtakers: Unit[] = picker.filter((u: Unit) => u.name === 'Wolf Guard Headtakers');
@@ -43,7 +43,7 @@ describe.runIf(HAS_REAL_DATA)('dedupeIdenticalDatasheets, real data', () => {
   });
 
   it('keeps every other Space Wolves unit in roster order', async () => {
-    const roster: Unit[] = await real.loadRoster('Space Wolves');
+    const roster: Unit[] = await real.loadRoster('Space Wolves', '10th');
     expect(ids(dedupeIdenticalDatasheets(roster))).toEqual(
       ids(roster).filter((id: string) => id !== 'wolf-guard-headtakers-2')
     );
@@ -54,7 +54,7 @@ describe.runIf(HAS_REAL_DATA)('dedupeIdenticalDatasheets, real data', () => {
     expect(rosters).toHaveLength(34);
     const dropped: string[] = [];
     for (const roster of rosters) {
-      const units: Unit[] = await real.loadRoster(roster);
+      const units: Unit[] = await real.loadRoster(roster, '10th');
       const picker: Unit[] = dedupeIdenticalDatasheets(units);
       const kept = new Set<Unit>(picker);
       units

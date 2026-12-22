@@ -8,6 +8,7 @@ import { decideArmyView, describeArmyViewClose } from './armyViewDecision';
 const army = (id: string, extra: Partial<Army> = {}): Army => ({
   id,
   armyName: `Army ${id}`,
+  edition: '10th',
   faction: 'Orks',
   detachment: 'War Horde',
   points: 2000,
@@ -80,7 +81,7 @@ describe.runIf(HAS_REAL_DATA)(
   () => {
     const real = createRealDataLoader();
     const withUnits = async (): Promise<Army[]> => {
-      const sheets: Unit[] = await real.loadRoster('Orks');
+      const sheets: Unit[] = await real.loadRoster('Orks', '10th');
       const sheet = sheets.find((u) => u.id === 'beast-snagga-boyz') as Unit;
       const boyz: Unit = createArmyUnit(sheet);
       return [army('a', { battleline: [boyz] }), army('b')];

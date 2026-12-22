@@ -93,7 +93,7 @@ const main = async (): Promise<void> => {
   const t0 = Date.now();
   const io = await load('src/utils/armyIO.ts');
   const uu = await load('src/utils/unitUtils.ts');
-  let getParent: (n: string) => string | undefined = () => undefined;
+  let getParent: (n: string, edition: '10th') => string | undefined = () => undefined;
   try {
     const sf = await load('src/utils/subFactions.ts');
     if (typeof sf.getParentFaction === 'function') getParent = sf.getParentFaction as typeof getParent;
@@ -115,11 +115,11 @@ const main = async (): Promise<void> => {
       const label = `${f} | ${String(unit.id)}`;
       try {
         const au = create(unit);
-        const parent = getParent(String(unit.faction));
+        const parent = getParent(String(unit.faction), '10th');
         const cat = unit.role === 'HQ' ? 'characters' : unit.role === 'TROOPS' ? 'battleline'
           : unit.role === 'DEDICATED_TRANSPORT' ? 'dedicatedTransports' : 'otherDatasheets';
         const army: Rec = {
-          armyName: 'audit', faction: parent ?? unit.faction, detachment: 'Audit', points: au.totalPoints ?? 0,
+          armyName: 'audit', edition: '10th', faction: parent ?? unit.faction, detachment: 'Audit', points: au.totalPoints ?? 0,
           characters: [], battleline: [], dedicatedTransports: [], otherDatasheets: [], alliedUnits: [],
         };
         if (parent) army.subFaction = unit.faction;
