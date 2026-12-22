@@ -86,7 +86,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53, Batch 9 (12.00–12.02) and Batch 10 (13.00–13.40) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.53, Batch 9 (12.00–12.02), Batch 10 (13.00–13.40) and Batch 11 (14.00–14.10) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
 
 ---
 
@@ -94,17 +94,12 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-## Batch 11 — Context efficiency (owner-approved 2026-12-21)
+No batch is in progress.
 
-From the 2026-12-21 context audit. Its docs changes (covering docs in briefs, tool lists for implementers and QA, session length, doc-sync legwork, stale text) went straight to `main`.
-
-- [/] **14.10 A code outline command** *(branch `task-14.10-code-outline`)*
-  - **What:** `scripts/code-outline.mjs` lists a source file's functions, types and constants with line ranges, or prints one of them by name.
-  - **Why:** reading code is the largest sub-agent cost (57% of implementer output, 44% of reviewer output in the latest session).
-  - **Accept:** right for every tracked `.ts`, `.tsx`, `.mjs` and `.js` file, with tests; documented where agents will find it. Reviewers still read every changed section in full.
-
----
-**Batch 11 (end)**
+**To check in the next session** (Batch 11 follow-up; delete once done):
+- the first call is well below 78,000 tokens, and the five built-in tools denied in 14.00 are gone;
+- an implementer starts near 12,000 tokens (was 40,000) and QA near 20,000 (was 40,500; estimate), and QA's shorter tool list is enough for a browser run;
+- agents use `scripts/code-outline.mjs` and read the covering docs their brief lists.
 
 ## Parking Lot
 

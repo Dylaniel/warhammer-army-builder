@@ -90,6 +90,7 @@
 | 13.30 A machine-checked schema for unit data | `436131e` | Review APPROVE after one revision round (3 findings: 1 high, 2 low, all fixed); one new low finding fixed before merge; QA not required; CI green on `8c22126`. |
 | 13.40 A command that prints one unit from any source | data repo `7c73b0f` | Review APPROVE after one revision round (11 findings: 4 high, 2 medium, 5 low, all fixed); two new low findings fixed before merge; QA not required; 38 `node --test` tests pass (the data repo has no CI). |
 | 14.00 Remove unused tools from context | `a00070c` | Review APPROVE (Haiku), no findings, no revision round; QA not required; CI green on `cad7b7a`. |
+| 14.10 A code outline command | `6166a15` | Review REQUEST_CHANGES (Sonnet; 2 medium, 5 low), all fixed, fresh re-review APPROVE (4 low, in `parking-lot.md`); QA not required; CI green on `e65d2da`. |
 
 ---
 
@@ -701,11 +702,22 @@
   - **Accepted limits:** wargear wording was not compared with the rules; `--full` and `--json` for the JSON sources were not compared field by field; 40kdc links are joined within one faction folder.
   - **Docs:** the data repo's `SKILL.md`, stub, `AGENTS.md` and `README.md`; here, `src/data/README.md` and `scripts/README.md`.
 
+## Batch 11 — Context efficiency (completed 2026-12-21)
+
+From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58ab3e4`): briefs list the docs that cover the files in scope, because folder READMEs and path rules had loaded by themselves in only 1 of 45 sub-agent runs in worktrees; implementers and QA have tool lists; when to start a new session; doc-sync reading delegated; stale text fixed.
+
 - [x] **14.00 Remove tools this project never uses from context** *(owner decision and merged 2026-12-21, `a00070c`)*
   - **What:** `permissions.deny` in `.claude/settings.json` names `Workflow`, `ScheduleWakeup`, `SuggestPluginInstall`, `SuggestSkills`, `SearchPlugins`, `mcp__visualize` and `mcp__claude-artifacts`. The settings test in `scripts/agent-guard/adapters.test.ts` accepts exactly that list and still fails on any key that grants something.
   - **Why:** the 2026-12-21 context audit measured about 13,000 tokens of definitions for them on every orchestrator call, and no use in six sessions. The project gives up artifacts, workflows and `/loop` self-pacing.
   - **Checked:** `hooks` unchanged; adding an `allow` key fails the test; nothing in the repo relies on the seven tools. Seen live on merging: the running session lost the artifacts and visualize tools, so a deny rule also covers servers the desktop app adds, which the documentation doesn't say. Not yet seen: the five built-in tools gone, and the size of a new session's first call.
   - **Docs:** no change needed.
+
+- [x] **14.10 A code outline command** *(owner-approved and merged 2026-12-21, `6166a15`)*
+  - **What:** `scripts/code-outline.mjs <file>` lists a source file's declarations (and, in test files, its tests) with line ranges and signatures; `--symbol <name>` prints one in full with its comment. It parses with the installed `typescript`, syntax only, and never writes.
+  - **Why:** the 2026-12-21 context audit found that reading code was the largest sub-agent cost (57% of implementer and 44% of reviewer output in the latest session). A plain script works in every tool that has a shell and costs no context when unused.
+  - **Review found:** a local helper named `test` was listed as 28 false tests, and tests inside a helper function were missing without notice. Both fixed, each with a test.
+  - **Checked:** over all 186 tracked source files every range and printed body matched the source; output is 12% of the source size; about 0.6 s per command. Not yet measured: how much it saves in real runs, or that agents choose to use it.
+  - **Docs:** `scripts/README.md` (in the branch); `.agents/AGENTS.md` §0 and `reviewer-checklist`.
 
 ---
 
