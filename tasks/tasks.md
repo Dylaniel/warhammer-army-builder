@@ -52,7 +52,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Each batch ends with the orchestrator's proposal for the next batch**, plus an assessment of how much open work is left and whether the list is running out, for the owner to approve. *(2026-12-16)*
 - **Task numbers, from 8.00 on.** Always two decimal places. A batch takes the next whole number after the highest finished task (batch 5 is 8, since 7.11 was the highest). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a primary task large enough to need them (8.01–8.04): typically four or fewer, only as many as it takes to manage the work. A subtask is listed straight after its primary task and archived when it merges; the primary task is archived after its last subtask. Finished tasks keep their old ids (6.9b, 7.11b). *(2026-12-17)*
 - **This project gives up artifacts, workflows and `/loop` self-pacing** to keep their tools out of context; implementers have no browser. *(2026-12-21, task 14.00)*
-- **Ask the owner before starting any further Batch 8 work, planning included.** Only 11.53 (11th source capture) was approved, and it is done. *(2026-12-21)*
+- **Ask the owner before starting any further Batch 8 work, planning included.** Approved so far: 11.53 (done), and 11.00 with 11.01, 11.02 and 11.03, including merging each once its review, any required QA and CI pass. 11.10 and later are not covered. *(2026-12-21)*
 
 ### Intentional Out-of-Scope Decisions
 
@@ -80,7 +80,7 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Waiting on the owner
 
-- **Go-ahead for Batch 8 beyond 11.53 (2026-12-21):** all its design questions are settled (`batch-8-11th-edition.md`), and the sources are captured (`11.53`, done 2026-12-21), but the owner wants to be asked before anything else in the batch starts, planning included.
+- **Go-ahead for Batch 8 beyond 11.00 (2026-12-21):** 11.53 is done and 11.00 (with 11.01–11.03) is approved. The owner wants to be asked before 11.10 or anything later starts, planning included; the design questions are settled (`batch-8-11th-edition.md`).
 - **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
 
 ---
@@ -95,9 +95,26 @@ Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00
 
 Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
 
-No batch is in progress.
+## Batch 8 — 11th edition (in progress: 11.00 only)
 
-**To check in the next session** (Batch 11 follow-up; delete once done): the orchestrator's first call is well below 78,000 tokens, and the five built-in tools denied in 14.00 are gone. The rest is confirmed (2026-12-21): implementers start near 12,500 tokens (was 40,000), QA near 22,500 (was 40,500) with no tool missing, and most agents opened the covering docs they were given (the first QA run opened no rules file). The outline command is used by implementers, but not by any reviewer in Batch 12.
+Approved by the owner 2026-12-21: 11.00 and its subtasks, merging each once its review, any required QA and CI pass. The 11th-edition toggle stays disabled until 11.60.
+
+- [/] **11.00 Edition architecture, storage v6 migration & Edition Picker UI** *(from `10.40` & Parking Lot "Edition Picker"; High tier — review + QA on `11.02` & `11.03`)*
+  - Isolates today's implicit 10th-edition rules/data behind `src/editions/` so 10th and 11th armies coexist cleanly without breaking `OpenForgeApp` prop-drilling (`AGENTS.md` §3).
+  - Subtasks: `11.01`–`11.03`. Design: `tasks/designs/10.40-edition-architecture.md`.
+- [/] **11.01 Edition type, registry & 10th-edition extraction** *(Standard tier; review)*
+  - Add `ArmyEdition = '10th' | '11th'` to `src/types/army.ts`, create `src/editions/{types,tenth,eleventh,registry}.ts` (`DEFAULT_LEGACY_EDITION = '10th'`, `DEFAULT_NEW_ARMY_EDITION = '10th'` and `eleventh.selectable = false` until `11.60`), and move 10th factions, sub-factions, detachments, chapter overlays, pricing hook (`calculateArmyPoints`), and composition warnings into `tenth.ts` with backward-compatible defaults on `subFactions.ts` / `unitUtils.ts`.
+  - Acceptance criteria: 10th behavior is unchanged; `getEdition('10th')` exposes complete 10th tables/hooks; `src/editions/registry.test.ts` verifies lookup, defaults, and parity with existing 10th exports.
+- [ ] **11.02 Per-edition roster loading, schema v6 migration & import/export** *(High tier — persistence & untrusted input; review + QA)*
+  - Key `rosterLoader.ts` caches and `useFactionUnits(edition, faction, subFaction)` by `(edition, roster)` / `(edition, slug)`; bump `ARMIES_SCHEMA_VERSION` `5 -> 6` (15.10 took 5) with `edition: ArmyEdition` on `Army` / `StoredArmy`; default absent `edition` silently and losslessly to `'10th'` across v1–v5 `armies-v2` and pre-v6 exports (15.01 removed the `armies` key and full-copy files); a unit with no `roster` takes the army's own (`withRoster`), so look rosters up by edition there; a chapter removed or renamed in either edition needs a migration step (`.claude/rules/persistence.md`) (`noteLoss` + backup on corrupt `edition` in storage; inline refusal on invalid `edition` on JSON import); update `storedArmyHydration.ts` (`collectRosters`), `armyIO.ts`, `armyImport.ts`, and `import-roundtrip.ts`.
+  - Acceptance criteria: mixed 10th/11th lists load without cache collision; v1–v5 saves upgrade silently with zero backups/notices; corrupt storage triggers backup; invalid import `edition` is refused; Vitest suites (`rosterLoader.test.ts`, `storedArmyShape.test.ts`, `storedArmies.test.ts`, `storedArmyHydration.test.ts`, `armyIO.test.ts`, `armyImport.test.ts`) pass plus `import-roundtrip.ts` 1,653/0.
+- [ ] **11.03 Per-tab Edition Toggle UI (`OpenForgeTab`, `ArmyCard` bookmark, `EditArmyModal`, `Header`)** *(Medium/Standard tier, UI + form logic; review + browser QA at 390×844 light/dark)*
+  - Add `10th Ed` / `11th Ed` toggle on `OpenForgeTab` filtering the visible army list so `+ New Army` creates armies in the active tab's edition (no edition dropdown in `NewArmyModal`); keep right-edge grey sideways bookmark (`10th` / `11th`) on `ArmyCard` vertically between `PointsBadge` and Edit/View buttons; lock `edition` read-only in `EditArmyModal` and display on `ArmyHeaderCard`; keep global `MAX_ARMIES = 10` with per-edition count breakdown when hit; implement guaranteed cross-edition JSON import flow (import under file's own edition and auto-switch the Armies tab with a notice); contextual `Header` pill (active army/reference edition; hidden on neutral Armies list & Profile).
+  - Acceptance criteria: zero horizontal overflow on 390×844 light/dark; Armies tab hides the inactive edition and creates in the active edition; importing the other edition switches the tab with a notice; `armyForm.test.ts` covers edition-scoped creation/validation helpers.
+
+---
+
+**Batch 8 (end)**
 
 ## Parking Lot
 
