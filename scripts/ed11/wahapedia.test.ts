@@ -81,6 +81,23 @@ describe('readWahapedia', () => {
     expect(data.units[0].abilities[0].ability?.name).toBe('Shine');
   });
 
+  it('counts the linked rows that belong to no datasheet, per table', () => {
+    const orphaned = readWahapedia({
+      ...tables,
+      Datasheets_wargear: [{ datasheet_id: '9' }, { datasheet_id: '8' }, { datasheet_id: '9' }],
+      Datasheets_leader: [{ leader_id: '7', attached_id: '1' }],
+      Datasheets_keywords: [{ datasheet_id: '2', keyword: 'Glow' }],
+    });
+    expect(
+      orphaned.problems
+        .filter((p) => p.where !== 'wahapedia/Datasheets.csv')
+        .map((p) => [p.where, p.message])
+    ).toEqual([
+      ['wahapedia/Datasheets_leader.csv', '1 row(s) dropped, no datasheet has their id: 7'],
+      ['wahapedia/Datasheets_wargear.csv', '3 row(s) dropped, no datasheet has their id: 8, 9'],
+    ]);
+  });
+
   it('reports a datasheet with no known source', () => {
     expect(data.problems.map((p) => p.message)).toEqual(['3 Unit 3: unknown source id ""']);
   });

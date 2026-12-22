@@ -2,6 +2,7 @@
 // Rules text is kept as written, HTML included.
 
 import type { CsvRow } from './csv';
+import { sorted } from './text';
 import type { Problem } from './types';
 
 export const WAHAPEDIA_TABLES = [
@@ -114,6 +115,29 @@ export function readWahapedia(tables: WahaTables): WahaData {
   const costs = by('Datasheets_models_cost');
   const leads = by('Datasheets_leader', 'leader_id');
   const seen = new Set<string>();
+
+  // A linked row whose datasheet does not exist joins to nothing below, so say so.
+  const sheetIds = new Set(tables.Datasheets.map((row) => row.id));
+  const linked: [keyof WahaTables, string][] = [
+    ['Datasheets_abilities', 'datasheet_id'],
+    ['Datasheets_keywords', 'datasheet_id'],
+    ['Datasheets_leader', 'leader_id'],
+    ['Datasheets_models', 'datasheet_id'],
+    ['Datasheets_models_cost', 'datasheet_id'],
+    ['Datasheets_options', 'datasheet_id'],
+    ['Datasheets_unit_composition', 'datasheet_id'],
+    ['Datasheets_wargear', 'datasheet_id'],
+  ];
+  for (const [table, key] of linked) {
+    const orphans = tables[table].filter((row) => !sheetIds.has(row[key]));
+    if (!orphans.length) continue;
+    const ids = sorted(new Set(orphans.map((row) => row[key] || '(blank)')));
+    data.problems.push({
+      source: 'wahapedia',
+      where: `wahapedia/${table}.csv`,
+      message: `${orphans.length} row(s) dropped, no datasheet has their id: ${ids.join(', ')}`,
+    });
+  }
 
   for (const sheet of tables.Datasheets) {
     const { id, name } = sheet;
