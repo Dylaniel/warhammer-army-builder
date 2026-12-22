@@ -313,9 +313,22 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
 });
 
 describe('the hook configurations', () => {
-  it('gives Claude Code a settings file that only adds the hook', () => {
+  it('gives Claude Code a settings file that only adds the hook and a list of denied tools', () => {
     const settings = read('.claude/settings.json');
-    expect(Object.keys(settings)).toEqual(['hooks']);
+    expect(Object.keys(settings).sort()).toEqual(['hooks', 'permissions']);
+    // The file must never grant anything quietly: `permissions` holds only `deny`.
+    expect(Object.keys(settings.permissions)).toEqual(['deny']);
+    expect([...settings.permissions.deny].sort()).toEqual(
+      [
+        'Workflow',
+        'ScheduleWakeup',
+        'SuggestPluginInstall',
+        'SuggestSkills',
+        'SearchPlugins',
+        'mcp__visualize',
+        'mcp__claude-artifacts',
+      ].sort(),
+    );
     const [entry] = settings.hooks.PreToolUse;
     expect(entry.matcher).toBe('Bash|PowerShell|Edit|Write|NotebookEdit');
     const script = /^node "\$CLAUDE_PROJECT_DIR\/(.+)"$/.exec(entry.hooks[0].command)?.[1];
