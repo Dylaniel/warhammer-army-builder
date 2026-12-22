@@ -1,0 +1,89 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { FACTIONS } from './factions';
+import { outputFolder, parseOptions } from './options';
+import { writeFolder } from './output';
+import { BUILT } from './unit/faction';
+
+const made: string[] = [];
+const tempDir = (): string => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ed11-options-'));
+  made.push(dir);
+  return dir;
+};
+afterEach(() => {
+  for (const dir of made.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
+});
+
+describe('parseOptions', () => {
+  it('builds the built factions into the data repo when nothing is asked', () => {
+    expect(parseOptions([])).toEqual({ data: undefined, factions: BUILT, out: undefined });
+  });
+
+  it('takes all factions, or a list, into another folder', () => {
+    expect(parseOptions(['--factions', 'all', '--out', 'x']).factions).toHaveLength(
+      FACTIONS.length
+    );
+    expect(parseOptions(['--out', 'x', '--factions', 'orks,necrons']).factions).toEqual([
+      'orks',
+      'necrons',
+    ]);
+    expect(parseOptions(['--out', 'x']).factions).toEqual(BUILT);
+  });
+
+  it('refuses factions for the data repo, an unknown faction and a malformed list', () => {
+    expect(() => parseOptions(['--factions', 'all'])).toThrow('usage:');
+    expect(() => parseOptions(['--factions', 'moths', '--out', 'x'])).toThrow('called moths');
+    expect(() => parseOptions(['--nope', 'x'])).toThrow('usage:');
+    expect(() => parseOptions(['--out'])).toThrow('usage:');
+    expect(() => parseOptions(['--out', 'x', '--out', 'y'])).toThrow('usage:');
+  });
+});
+
+describe('outputFolder', () => {
+  /** A repository with a second checkout outside it, as a worktree is. */
+  const repos = () => {
+    const main = tempDir();
+    const tree = tempDir();
+    const own = path.join(main, '.git', 'worktrees', 'tree');
+    fs.mkdirSync(own, { recursive: true });
+    fs.writeFileSync(path.join(own, 'commondir'), '../..\n');
+    fs.writeFileSync(path.join(tree, '.git'), `gitdir: ${own}\n`);
+    return { main, tree, data: tempDir() };
+  };
+
+  it('takes a folder outside both repositories, whether or not it exists', () => {
+    const { tree, data } = repos();
+    const out = path.join(tempDir(), 'new', 'folder');
+    expect(outputFolder(out, tree, data)).toBe(
+      path.join(fs.realpathSync.native(path.dirname(path.dirname(out))), 'new', 'folder')
+    );
+  });
+
+  it('refuses every checkout of the public repo, and the data repo', () => {
+    const { main, tree, data } = repos();
+    for (const out of [tree, path.join(tree, 'out'), main, path.join(main, 'deep', 'out')]) {
+      expect(() => outputFolder(out, tree, data)).toThrow('public repo');
+    }
+    expect(() => outputFolder(path.join(tree, 'out'), main, data)).toThrow('public repo');
+    expect(() => outputFolder(path.join(data, '11th'), tree, data)).toThrow('data repo');
+  });
+
+  it('follows a link into the public repo', () => {
+    const { tree, data } = repos();
+    const link = path.join(tempDir(), 'link');
+    fs.symlinkSync(tree, link, 'junction');
+    expect(() => outputFolder(path.join(link, 'out'), tree, data)).toThrow('public repo');
+    fs.unlinkSync(link);
+  });
+});
+
+describe('writeFolder', () => {
+  it('writes the files into the folder, making its parts', () => {
+    const folder = fs.realpathSync.native(tempDir());
+    writeFolder(folder, [{ relative: 'factions/a.json', content: 'x\n' }]);
+    expect(fs.readFileSync(path.join(folder, 'factions', 'a.json'), 'utf8')).toBe('x\n');
+  });
+});

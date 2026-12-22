@@ -28,7 +28,7 @@ export interface Sources {
   wahaTables: WahaTables;
   aliases: Alias[];
   wargearNames: WargearName[];
-  /** Plain text of the official update page of each built faction that has one. */
+  /** Plain text of the official update page of each faction being built that has one. */
   updates: Record<string, string>;
   rulings: Ruling[];
 }
@@ -57,7 +57,8 @@ function reader(dataRoot: string): {
   };
 }
 
-export function loadSources(dataRoot: string): Sources {
+/** `built` are the factions whose update pages are read. */
+export function loadSources(dataRoot: string, built: string[] = BUILT): Sources {
   const data = reader(dataRoot);
   const records = (relative: string): JsonObject[] =>
     asRecords(parseJson(data.text(relative), relative), relative);
@@ -120,7 +121,7 @@ export function loadSources(dataRoot: string): Sources {
   const aliases = aliasText === null ? [] : parseAliases(aliasText, '11th/aliases.json');
   const wargearNames = aliasText === null ? [] : parseWargearNames(aliasText, '11th/aliases.json');
   const updates: Record<string, string> = {};
-  for (const slug of BUILT) {
+  for (const slug of built) {
     const relative = `sources/gw-40k-rules/text/updates/${slug}.txt`;
     if (data.exists(relative)) updates[slug] = data.text(relative);
   }

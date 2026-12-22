@@ -13,7 +13,8 @@ import { loadSources } from './load';
 import type { Sources } from './load';
 import { matchUnits } from './match';
 import { collectOfficial } from './official';
-import { writeOutputs } from './output';
+import { outputFolder, parseOptions } from './options';
+import { writeFolder, writeOutputs } from './output';
 import { reportJson, reportMarkdown, summaries } from './report';
 import type { ReportInput } from './report';
 import { buildFactions } from './unit/faction';
@@ -90,14 +91,7 @@ export function buildReport(sources: Sources, read = readSources(sources)): Repo
 }
 
 /** `--data <dir>` names the data repo; otherwise it is found as `npm run link:data` finds it. */
-export function findDataRoot(repoRoot: string, args: string[]): string {
-  let explicit: string | undefined;
-  for (let i = 0; i < args.length; i += 1) {
-    if (args[i] !== '--data' || !args[i + 1])
-      throw new Error('usage: npm run parse:11e -- [--data <data repo dir>]');
-    explicit = args[i + 1];
-    i += 1;
-  }
+export function findDataRoot(repoRoot: string, explicit?: string): string {
   const root = explicit ? path.resolve(explicit) : path.dirname(resolveDataSource(repoRoot));
   if (!fs.existsSync(path.join(root, '11th', 'sources'))) {
     throw new Error(`${root} holds no 11th/sources/ folder`);
@@ -106,21 +100,26 @@ export function findDataRoot(repoRoot: string, args: string[]): string {
 }
 
 export function run(repoRoot: string, args: string[], log: (line: string) => void): void {
-  const dataRoot = findDataRoot(repoRoot, args);
-  const sources = loadSources(dataRoot);
+  const options = parseOptions(args);
+  const dataRoot = findDataRoot(repoRoot, options.data);
+  const out = options.out === undefined ? null : outputFolder(options.out, repoRoot, dataRoot);
+  const sources = loadSources(dataRoot, options.factions);
   const read = readSources(sources);
   const report = buildReport(sources, read);
-  const factions = buildFactions({
-    match: read.match,
-    official: read.official.units,
-    kdc: read.kdc.units,
-    gdc: read.gdc.units,
-    waha: read.waha.units,
-    updates: sources.updates,
-    rulings: sources.rulings,
-    wargearNames: sources.wargearNames,
-  });
-  writeOutputs(dataRoot, [
+  const factions = buildFactions(
+    {
+      match: read.match,
+      official: read.official.units,
+      kdc: read.kdc.units,
+      gdc: read.gdc.units,
+      waha: read.waha.units,
+      updates: sources.updates,
+      rulings: sources.rulings,
+      wargearNames: sources.wargearNames,
+    },
+    options.factions
+  );
+  const outputs = [
     { relative: 'reports/matching.json', content: reportJson(report) },
     { relative: 'reports/matching.md', content: reportMarkdown(report) },
     ...factions.files.map((file) => ({
@@ -129,7 +128,10 @@ export function run(repoRoot: string, args: string[], log: (line: string) => voi
     })),
     { relative: 'reports/gaps-and-conflicts.json', content: gapJson(factions) },
     { relative: 'reports/gaps-and-conflicts.md', content: gapMarkdown(factions) },
-  ]);
+  ];
+  if (out === null) writeOutputs(dataRoot, outputs);
+  else writeFolder(out, outputs);
+  const where = out === null ? '11th' : out;
   log('faction: official | matched/ambiguous/unmatched in 40kdc, game-datacards, Wahapedia');
   for (const s of summaries(report.match)) {
     const cells = [s.sources.kdc, s.sources.gdc, s.sources.wahapedia];
@@ -138,7 +140,7 @@ export function run(repoRoot: string, args: string[], log: (line: string) => voi
     );
   }
   log(`${report.match.units.length} official units, ${report.problems.length} unexpected items`);
-  log('wrote 11th/reports/matching.json and matching.md');
+  log(`wrote ${where}/reports/matching.json and matching.md`);
   for (const file of factions.files) log(`${file.faction}: ${file.units.length} units written`);
-  log(`${factions.items.length} items in 11th/reports/gaps-and-conflicts.json`);
+  log(`${factions.items.length} items in ${where}/reports/gaps-and-conflicts.json`);
 }

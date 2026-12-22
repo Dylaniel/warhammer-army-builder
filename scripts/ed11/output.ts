@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const within = (parent: string, child: string): boolean => {
+export const within = (parent: string, child: string): boolean => {
   const relative = path.relative(parent, child);
   return (
     relative !== '' &&
@@ -15,7 +15,7 @@ const within = (parent: string, child: string): boolean => {
 };
 
 /** The path with every existing part of it resolved through links. */
-function realPath(target: string): string {
+export function realPath(target: string): string {
   const absolute = path.resolve(target);
   let existing = absolute;
   const rest: string[] = [];
@@ -39,8 +39,13 @@ export function assertWritable(dataRoot: string, target: string): void {
 }
 
 export interface Output {
-  /** Path inside `11th/`, with `/`. */
+  /** Path inside `11th/` (or the `--out` folder), with `/`. */
   relative: string;
+  content: string;
+}
+
+interface File {
+  target: string;
   content: string;
 }
 
@@ -48,16 +53,8 @@ export interface Output {
  * Writes the files as one set. Each goes to a temporary file first and is renamed into place;
  * if anything fails, those already replaced are put back and no temporary file is left.
  */
-export function writeOutputs(
-  dataRoot: string,
-  outputs: Output[],
-  rename: (from: string, to: string) => void = fs.renameSync
-): void {
-  const files = outputs.map(({ relative, content }) => {
-    const target = path.join(dataRoot, '11th', ...relative.split('/'));
-    assertWritable(dataRoot, target);
-    return { target, temp: `${target}.${process.pid}.tmp`, content };
-  });
+function writeSet(set: File[], rename: (from: string, to: string) => void): void {
+  const files = set.map((file) => ({ ...file, temp: `${file.target}.${process.pid}.tmp` }));
   const temps: string[] = [];
   const replaced: { target: string; before: Buffer | null }[] = [];
   try {
@@ -81,4 +78,31 @@ export function writeOutputs(
   } finally {
     for (const temp of temps) fs.rmSync(temp, { force: true });
   }
+}
+
+const under = (base: string, relative: string): string => path.join(base, ...relative.split('/'));
+
+export function writeOutputs(
+  dataRoot: string,
+  outputs: Output[],
+  rename: (from: string, to: string) => void = fs.renameSync
+): void {
+  const files = outputs.map(({ relative, content }) => {
+    const target = under(path.join(dataRoot, '11th'), relative);
+    assertWritable(dataRoot, target);
+    return { target, content };
+  });
+  writeSet(files, rename);
+}
+
+/** The `--out` form. `folder` has passed `outputFolder`, which decides where it may be. */
+export function writeFolder(folder: string, outputs: Output[]): void {
+  const files = outputs.map(({ relative, content }) => {
+    const target = under(folder, relative);
+    // A link already in the folder could lead anywhere.
+    if (fs.existsSync(target) && realPath(target) !== target)
+      throw new Error(`refusing to write ${target}: it is a link`);
+    return { target, content };
+  });
+  writeSet(files, fs.renameSync);
 }

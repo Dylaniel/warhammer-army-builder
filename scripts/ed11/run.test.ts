@@ -189,11 +189,27 @@ describe('run', () => {
     expect(fs.readdirSync(reports).sort()).toEqual(['matching.json', 'matching.md']);
   });
 
-  it('rejects an unknown argument and a folder that is not the data repo', () => {
-    expect(() => findDataRoot('unused', ['--out', 'x'])).toThrow('usage:');
-    expect(() => findDataRoot('unused', ['--data', tempDir()])).toThrow(
-      'holds no 11th/sources/ folder'
+  it('writes the factions asked for into --out, leaving the data repo as it was', () => {
+    const root = dataRepo();
+    const out = tempDir();
+    const before = fs.readdirSync(path.join(root, '11th')).sort();
+    run(
+      path.join(tempDir(), 'repo'),
+      ['--data', root, '--factions', 'necrons', '--out', out],
+      () => {}
     );
+    expect(fs.readdirSync(path.join(out, 'factions'))).toEqual(['necrons.json']);
+    expect(fs.readdirSync(path.join(out, 'reports')).sort()).toEqual([
+      'gaps-and-conflicts.json',
+      'gaps-and-conflicts.md',
+      'matching.json',
+      'matching.md',
+    ]);
+    expect(fs.readdirSync(path.join(root, '11th')).sort()).toEqual(before);
+  });
+
+  it('rejects a folder that is not the data repo', () => {
+    expect(() => findDataRoot('unused', tempDir())).toThrow('holds no 11th/sources/ folder');
   });
 });
 
