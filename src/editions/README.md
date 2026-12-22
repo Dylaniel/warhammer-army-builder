@@ -15,7 +15,7 @@ What differs between Warhammer 40,000 10th and 11th edition. `getEdition(edition
 
 Who reads the definitions: `utils/subFactions.ts`, `utils/chapterRoster.ts` and `utils/rosterLoader.ts` take the edition as a required argument; `utils/armyLimits.ts` (`getArmyTotalPoints`), `ArmyDetailTab` (warnings), `FactionSelects` (faction list) and `utils/armyIO.ts` (import checks) use the army's or the file's.
 
-An edition with no factions can't judge a saved chapter, so a stored army's is kept as written (`isStoredChapter`); otherwise its units, which leave the chapter's roster out, would be saved back meaning the parent faction.
+An edition with no factions can't judge a saved chapter, so a stored army's is kept as written unless blank (`isStoredChapter`); otherwise its units, which leave the chapter's roster out, would be saved back meaning the parent faction.
 
 ## Import rule
 

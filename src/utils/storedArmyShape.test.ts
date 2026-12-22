@@ -715,6 +715,14 @@ describe('the stored army edition (schema version 6, task 11.02)', () => {
     }
   });
 
+  it.each(['10th', '11th'])('drops a blank chapter of a %s army as lossy', (edition) => {
+    for (const blank of ['', '   ']) {
+      const { army: out, ctx } = run(chapterArmy(edition, blank));
+      expect(out).not.toHaveProperty('subFaction');
+      expect(ctx.lossy).toBe(1);
+    }
+  });
+
   it('judges a chapter by the army’s edition once it has data', () => {
     const restore = fakeEleventhEdition({ subFactions: { 'Space Marines': ['New Chapter'] } });
     try {

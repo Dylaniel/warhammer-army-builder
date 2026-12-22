@@ -68,14 +68,16 @@ export const getRosterName = (
 
 /**
  * Whether a saved army's chapter can be checked: only against an edition that has factions. With
- * none, the stored chapter is taken as it is; dropping it would change what its units mean.
+ * none, the stored chapter is taken as it is; dropping it would change what its units mean. A blank
+ * one is never a chapter, in any edition.
  */
 export const isStoredChapter = (
   faction: string,
   subFaction: string,
   edition: ArmyEdition
 ): boolean =>
-  getEdition(edition).factions.length === 0 || isSubFactionOf(faction, subFaction, edition);
+  subFaction.trim() !== '' &&
+  (getEdition(edition).factions.length === 0 || isSubFactionOf(faction, subFaction, edition));
 
 /**
  * The roster a saved army's units have when they name none: `getRosterName`, with the chapter

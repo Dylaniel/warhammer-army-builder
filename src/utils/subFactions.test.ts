@@ -182,4 +182,11 @@ describe('a saved army’s chapter (task 11.02)', () => {
     expect(getStoredRosterName('Space Marines', 'Anything', '11th')).toBe('Anything');
     expect(getStoredRosterName('Space Marines', undefined, '11th')).toBe('Space Marines');
   });
+
+  it.each(['', ' ', ' \t\n'])('is never blank (%j), in any edition', (blank) => {
+    for (const edition of ['10th', '11th'] as const) {
+      expect(isStoredChapter('Space Marines', blank, edition), edition).toBe(false);
+      expect(getStoredRosterName('Space Marines', blank, edition), edition).toBe('Space Marines');
+    }
+  });
 });
