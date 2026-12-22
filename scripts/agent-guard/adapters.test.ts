@@ -81,9 +81,16 @@ describe('claude-code.mjs', () => {
 
 const read = (file: string) => JSON.parse(fs.readFileSync(path.join(repo, file), 'utf8'));
 
-/** The command in .agents/hooks.json as it stands. `true` is `cmd /c` on Windows and sh elsewhere. */
+/** The Antigravity hook file: `.agents/hooks.json` where it is turned on, else where it is kept. */
+function antigravityHooks(): ReturnType<typeof read> {
+  const on = '.agents/hooks.json';
+  const kept = 'scripts/agent-guard/antigravity-hooks.json';
+  return read(fs.existsSync(path.join(repo, on)) ? on : kept);
+}
+
+/** The command in the Antigravity hook file as it stands. `true` is `cmd /c` on Windows and sh elsewhere. */
 function hook(input: string, shell: boolean | string = true, cwd = path.join(repo, '.agents')) {
-  const [entry] = read('.agents/hooks.json')['openforge-guard'].PreToolUse;
+  const [entry] = antigravityHooks()['openforge-guard'].PreToolUse;
   return spawnSync(entry.hooks[0].command, { input, cwd, shell, encoding: 'utf8' });
 }
 
@@ -200,6 +207,90 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
     expect(result.stdout).toBe('{}');
   });
 
+  // The argument shapes seen live in Antigravity (lab/log.jsonl, 2026-12-21).
+  it('denies write_file with Path on protected data, and allows Overwrite on a source file', () => {
+    expect(denied(toolCall('write_file', { Path: protectedFile(), Content: '[]' }))).toMatch(
+      /private game data/
+    );
+    allowed(
+      toolCall('write_file', {
+        Path: path.join(root, 'main', 'README.md'),
+        Content: 'x',
+        Overwrite: true,
+      })
+    );
+  });
+
+  it('denies edit_file with Target and Replacement, or Edits, on protected data', () => {
+    expect(
+      denied(toolCall('edit_file', { Path: protectedFile(), Target: 'a', Replacement: 'b' }))
+    ).toMatch(/private game data/);
+    expect(
+      denied(
+        toolCall('edit_file', {
+          Path: protectedFile(),
+          Edits: [{ Target: 'a', Replacement: 'b' }],
+        })
+      )
+    ).toMatch(/private game data/);
+  });
+
+  it('allows edit_file on an ordinary file whose Target and Replacement name a protected path', () => {
+    allowed(
+      toolCall('edit_file', {
+        Path: path.join(root, 'main', 'README.md'),
+        Target: protectedFile(),
+        Replacement: protectedFile(),
+      })
+    );
+  });
+
+  it('allows read_file with Path on protected data', () => {
+    allowed(toolCall('read_file', { Path: protectedFile() }));
+  });
+
+  it('denies run_command with no Cwd by judging a relative command from the input cwd', () => {
+    expect(
+      denied(
+        toolCall(
+          'run_command',
+          { CommandLine: 'rm -rf wt', WaitMsBeforeAsync: 0, toolSummary: 'delete' },
+          { cwd: root }
+        )
+      )
+    ).toMatch(/through the link/);
+  });
+
+  it('allows invoke_subagent whose Prompt mentions git push --no-verify', () => {
+    allowed(
+      toolCall('invoke_subagent', {
+        Model: 'flash',
+        Prompt: 'Explain why git push --no-verify is never used here.',
+        Role: 'research',
+        TypeName: 'general',
+      })
+    );
+  });
+
+  // Args.Cwd comes before the input's cwd: each fails if the order is swapped.
+  it('takes args.Cwd over the input cwd for a relative path', () => {
+    const dataFolder = path.join(root, 'data', '11th');
+    denied(
+      toolCall(
+        'write_file',
+        { Path: 'sources/index.md', Content: 'x', Cwd: dataFolder },
+        { cwd: root }
+      )
+    );
+    allowed(
+      toolCall(
+        'write_file',
+        { Path: 'sources/index.md', Content: 'x', Cwd: root },
+        { cwd: dataFolder }
+      )
+    );
+  });
+
   it('says so when the input is not JSON', () => {
     expect(hook('not json').stderr).toMatch(/internal error, allowing/);
   });
@@ -239,7 +330,7 @@ describe('the hook configurations', () => {
   });
 
   it('runs the Antigravity hook for every tool', () => {
-    expect(read('.agents/hooks.json')['openforge-guard'].PreToolUse[0].matcher).toBe('*');
+    expect(antigravityHooks()['openforge-guard'].PreToolUse[0].matcher).toBe('*');
   });
 
   // Antigravity runs the command with `cmd /c` from .agents/; the others cover another tool or a

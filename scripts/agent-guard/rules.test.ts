@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeTree, removeTree } from './fixture';
-import { findHazard } from './paths.mjs';
+import { expand, findHazard } from './paths.mjs';
 import { checkCommand, checkRemove, checkWrite } from './rules.mjs';
 
 type Expected = 'allow' | 'link' | 'data' | 'hooks' | 'fetch';
@@ -385,6 +385,19 @@ describe('checkCommand', () => {
     const reason = run('bash', '.', 'rm -rf wt');
     spy.mockRestore();
     expect(reason).toBeNull();
+  });
+
+  it('expands a glob to nothing once the deadline passes', () => {
+    const glob = path.join(root, 'data', '1*', 'sources', '*.md');
+    expect(expand(glob, Date.now() + 60_000).matches).toEqual([
+      path.join(root, 'data', '11th', 'sources', 'index.md'),
+    ]);
+    const spy = vi.spyOn(Date, 'now').mockImplementation(() => 10_000);
+    try {
+      expect(expand(glob, 0).matches).toEqual([]);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('says what was blocked, why, and what to do instead', () => {
