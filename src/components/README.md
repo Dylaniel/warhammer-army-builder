@@ -7,9 +7,12 @@ Components render only. Business logic (points, validation, unit lookups, import
 `src/app/layout.tsx` wraps the page in `ThemeProvider` (`ThemeContext.tsx`); `src/app/page.tsx` renders `OpenForgeApp`.
 
 ```
-OpenForgeApp              armies state, async load/save effects, active tab, edition toggle's choice, all notice state
+OpenForgeApp              armies state, async load/save effects, active tab, both edition choices, all notice state
   Header, BottomNavigation   tabs: reference | openForge | profile
-  ReferenceTab               static rules text
+  PhoneShell                 the 390x844 frame around the three parts
+  ReferenceTab               the chosen edition's guide (`src/data/editions/`), under its own EditionToggle
+    ReferenceSectionCard     one card: ReferenceEntries, or ReferenceSearchList (search box) with
+                             ReferenceStratagems / ReferenceAbilities
   ProfileTab                 theme, Clear All
     ExportAllArmiesControl, ImportAllArmiesPanel, BackupsSection
   ArmiesNotices              every notice about saved armies (DismissibleNotice); only above OpenForgeTab
@@ -36,7 +39,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, edi
 
 - Army state lives only in `OpenForgeApp` and is passed down as props. No store or context.
 - **Always update with functional updaters** (`(prev) => next`), so several quick clicks all apply. `ArmyDetailTab` gets `onArmyUpdate(update)`; `UnitDetailTab` gets `onUpdate(update)`, resolved by unit id. The open army and unit are kept as ids and re-derived each render, so they never go stale.
-- **Edition** (task 11.03): `OpenForgeApp` holds the toggle's choice (`EditionViewState`, never stored), so it survives a tab visit. The `Header` pill matches it on the Armies tab, says 10th on Reference and is absent on Profile (`headerPillLabel`). `OpenForgeTab` lists, opens, edits and creates only that edition's armies (`src/utils/editionView.ts`), and a switch closes the New Army card and Edit modal. An army's edition is never editable. Limits (`MAX_ARMIES`), Profile and Import All cover both editions.
+- **Edition** (task 11.03): `OpenForgeApp` holds the toggle's choice (`EditionViewState`, never stored), so it survives a tab visit. The Reference tab has its own choice in the same state (`referenceEdition`, task 11.11). The `Header` pill follows the Armies choice on that tab, the Reference choice on Reference, and is absent on Profile (`headerPillLabel`). `OpenForgeTab` lists, opens, edits and creates only that edition's armies (`src/utils/editionView.ts`), and a switch closes the New Army card and Edit modal. An army's edition is never editable. Limits (`MAX_ARMIES`), Profile and Import All cover both editions.
 - Screens are swapped by early returns, not routes: list, then army, then unit or Battle Mode.
 - `useArmyViewState` holds which army is viewed or edited. The Edit modal opened from the army screen uses it too, so view and modal close together with one notice. They close only when another browser tab changed or removed that army's stored record, never on a same-tab edit.
 - **Read-only list** (task 8.31): `setArmies` reaches the tabs wrapped by `guardArmiesSetter`. A new button that changes armies or stored data must check `listPermissions(readOnly, saveBlocked)` (`src/utils/readOnlyList.ts`) and say why it is disabled in visible text: a `title` is invisible on touch screens.
@@ -46,7 +49,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, edi
 - **Default exports:** `export default function Name`. Helpers used by one file stay unexported.
 - **Size:** about 150 lines per file. Lint fails above 160; the five files already over it are capped near their current length in `.eslintrc.json`. Put new sub-components in new files, and never raise a cap.
 - **Types:** typed props, no `any`; shared shapes come from `src/types/`.
-- **Styling:** Tailwind utilities only, with the semantic `of.*` color tokens, `rounded-card` / `rounded-control` and `shadow-card` / `shadow-card-dark` from `tailwind.config.js`. No new CSS file, and no new inline `style={{}}`: the phone shell's grid in `OpenForgeApp.tsx` is the only case.
+- **Styling:** Tailwind utilities only, with the semantic `of.*` color tokens, `rounded-card` / `rounded-control` and `shadow-card` / `shadow-card-dark` from `tailwind.config.js`. No new CSS file, and no new inline `style={{}}`: the phone shell's grid in `PhoneShell.tsx` is the only case.
 - **Theme:** use `dark:` variants. An inline script in `src/app/layout.tsx` sets the class on `<html>` before first paint. `ThemeProvider` is the only writer of the `theme` key; call `useTheme()` only to read or toggle it.
 - **Phone shell:** a fixed 390x844 frame; content scrolls inside `<main>`. Design for 390px width.
 

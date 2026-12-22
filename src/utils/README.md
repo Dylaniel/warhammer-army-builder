@@ -23,7 +23,8 @@ Business logic lives here, not in components. Components render and call these f
 | `armyLimits.ts` | The 4,000-point ceiling, the 10-army limit (with the per-edition counts shown when full), and `getArmyTotalPoints` (counted by the army's edition) |
 | `armyForm.ts` | Army form checks, `buildNewArmy`, `applyArmyEdit` (keeps the id and the edition), reading typed points (digits only, never rounded) |
 | `armyCompositionWarnings.ts` | Non-blocking 10th-edition warnings: Warlord, Battleline, Rule of 3 / 6 |
-| `editionView.ts` | The edition toggle: which armies show and can be opened, what an import does to it, the header pill, the hidden-armies line |
+| `editionView.ts` | The edition toggle: which armies show and can be opened, what an import does to it, the Reference tab's own choice, the header pill, the hidden-armies line |
+| `referenceData.ts` | `getReferenceGuide(edition)` (guides in `../data/editions/`) and the search inside its cards |
 
 ### Wargear and the unit screen
 

@@ -14,6 +14,7 @@ Unit and detachment data for the army builder: what each file is for and the sha
 | `units.json` | Merged into every 10th-edition faction's unit picker. Holds only `Max Point Tester`, a deliberate 2,500-point test fixture for the over-points warning (it fits the 4,000-point army ceiling and still trips the warning on a 2,000-point list; see the Decisions section of `tasks/tasks.md`). |
 | `factions.ts` | `SUPPORTED_FACTIONS`: the top-level factions. These `.ts` tables and `units.json` are 10th edition; the app reads them through the definition in `src/editions/tenth.ts` (see that folder's README), though tests import them directly. |
 | `detachments.ts` | `FACTION_DETACHMENTS`: the detachment choices per faction, offered by the army forms. A chapter lists only its own; the picker adds the Space Marines ones. Names for the 6.11b chapters and Emperor's Children are the BSData names (the "Detachment" group in the Space Marines and Emperor's Children catalogues); the older entries were written by hand and several are not BSData names (e.g. `Righteous Crusaders`, `Plague Company`). |
+| `editions/<edition>/reference.ts` | The Reference tab's content for one edition (`src/types/reference.ts`), read through `src/utils/referenceData.ts`. The 11th guide is our own summaries with section citations, never GW's wording: this repo is public. |
 | `subFactions.ts` | `SUB_FACTIONS`: which factions are sub-factions (chapters) of which (tasks 6.11a, 6.11b). |
 
 ## Shape of a unit
