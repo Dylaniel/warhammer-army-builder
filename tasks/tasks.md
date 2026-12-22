@@ -15,6 +15,112 @@
 
 ---
 
+## Start here
+
+State on 2026-12-22, evening. Nothing is running: no agents, no dev server, no scheduled jobs. The owner asked for the tasks to be set up, not started: **begin when they say so.**
+
+**Order of work**
+
+1. **Batch 13** (10th edition fixes, small): 16.00, then 16.10, then 16.20. One after another: all three change the 10th parser.
+2. **Batch 8** (11th edition): 11.56 is half done; then 11.57, 11.58, 11.59, and from the batch file 11.52, 11.30, 11.40, 11.60, 11.70. Runs beside Batch 13 (different parser, separate worktrees).
+3. **Batch 14** (reports and the fix pass), once Batch 8 is done.
+
+**Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
+
+| Folder | Holds |
+|---|---|
+| `warhammer-army-builder` | This repo, on `main` |
+| `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on |
+| `openforge-wt2`, `openforge-wt3` | Free worktrees, detached |
+| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions`, not `main`: the 11th parser writes there, and the app reads its 10th data from there |
+| `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
+
+**Research already done** (data repo, branch `task-11.56-all-factions`, `docs/`): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`.
+
+## Waiting on the owner
+
+Nothing here blocks work.
+
+- **More official faction packs, when convenient:** Chaos Daemons (promised), Orks, Space Marines and any separate chapter packs, Adeptus Custodes. Only the 11th edition ones: legal from June 2026 or later.
+- **Defaults they can change any time:** two wargear display choices, in [`parking-lot.md`](parking-lot.md).
+
+---
+
+## Open work, by batch
+
+Tasks run in the order listed; numbering is in Process decisions.
+
+## Batch 13 — 10th edition fixes
+
+Approved 2026-12-22. All three change `scripts/bsdata/` and regenerate `10th/factions-v3/` in the data repo: use a data worktree from its `main`, and read `data-audit` and the data repo's `data-checks` skill first. Printed rules are in the 10th lookup.
+
+- [ ] **16.00 Lost price steps (Harlequin Troupe)** *(High tier: parser; review + data QA)*
+  - The Troupe is always 12 models for 85 points (`aeldari.json`, `drukhari.json`). Printed: 5 for 85, 6 for 100, 11 for 190, 12 for 205. BSData has the steps (`Aeldari - Aeldari Library.cat`, from line 12106: cost modifiers inside a `modifierGroup`), so the parser loses them.
+  - Done when: the cause is fixed; the Troupe has 5 to 12 models and the four prices; every other unit is checked for lost steps by comparing BSData's cost modifiers with the generated tiers over all 1,653 units; each changed unit is listed and explained; tests cover the cause; saved armies still load (`import-roundtrip.ts`, 0 failures).
+- [ ] **16.10 Fill required weapons from the printed starting loadout** *(High tier: parser; review + data QA)*
+  - Some required picks stay empty with a warning because the data seemed not to say what the unit starts with. BSData seems to: it writes an option's minimum, then sets it to 0. That matched print in all 6 units compared (Deff Dread: 2 big shootas, 2 dread klaws). Lookup, question 19.
+  - **Owner: yes, if it fits the rules.** Check every affected unit against its printed loadout; fill only those that match, and leave the rest as they are, listed.
+  - Known exceptions: Chaos Lord on Steed of Slaanesh starts with a bolt pistol (BSData is wrong); Gladiator Valiant (Black Templars) must not reach three multi-meltas. Check 8.12's change C for Wolf Guard Pack Leader, who seems to start with both weapons. Update `DATA-NOTES.md`, which says BSData doesn't record this.
+- [ ] **16.20 A separate block for each named model** *(Standard tier: parser and unit screen; review + QA)*
+  - 13 model types put named models that share a statline in one block (Cadian Command Squad's four veterans, Missionaries), which hides who carries what and lists "Flamer" beside "Flamer and close combat weapon". Set in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`); design `tasks/designs/8.00-wargear-by-model-type.md` §10, Q3.
+  - **Owner: yes, if it fits the rules.** Go through all 13 against print: split where the datasheet gives each model its own loadout, keep one block where any of them may take any option. Only the Cadian squad has been checked so far.
+  - Done when: each of the 13 has a recorded decision with its reason; saved wargear is unchanged after load; checked at 390 px.
+
+---
+
+**Batch 13 (end)**
+
+## Batch 8 — 11th edition (11.51 in progress)
+
+Plan, owner's 11th-edition decisions and the later tasks: [`batch-8-11th-edition.md`](batch-8-11th-edition.md); move a primary task's block here when it starts. The whole batch is approved, merging each task once its gate and CI pass. **The 11th edition stays switched off until 11.60, Reference tab included** (owner, 2026-12-22), and 11.51 with its steps changes nothing under `src/`.
+
+- [/] **11.50 Private data repo and 11th data pipeline** *(High tier)*: 11.53 (source capture) is done; open are 11.51 and 11.52 (in the batch file). Design: `warhammerEditionData/docs/10.00-11th-data-sources.md` §9.
+- [/] **11.51 11th data parser** *(High tier; steps 11.54 to 11.59, the first two done)*
+  - `scripts/ed11/` turns the captures in the data repo's `11th/sources/` (never the live sites) into one file per official faction plus a gaps-and-conflicts report, the same bytes on every run. Rules, joins and traps: `11th/FORMAT.md`. Source order: the batch file's Owner decisions.
+  - **Method that works:** change `FORMAT.md` first; update parser and checker from it separately, neither seeing the other; compare over all 30 factions; then have a reviewer read real sentences. No differences doesn't prove a rule right: both sides once followed the same wrong rule.
+- [/] **11.56 Unit files for all 30 factions** *(High tier; review + data QA)*
+  - **Done:** 1,299 units (284 Legends) built; parser `69efa4c` and checker `31be7dc` agree with 0 differences; report committed (6,867 items). The parser's last review: APPROVE (3 low, in 11.59).
+  - **Left, in this order:**
+    1. **Save the official faction packs** in the data repo: the text of 20 packs goes in `11th/sources/gw-faction-packs/`, with the extended manifest. The owner allowed it (2026-12-22), but the agent guard blocks that folder, so the owner copies the files in by one command. If the folder exists, commit and push it; if not, the PDFs are in `C:/Users/xboxl/.claude/uploads/28fd2477-9797-4f20-bb96-87f00214b009/` (`pdftotext -layout -enc UTF-8`).
+    2. **`FORMAT.md` rules** (orchestrator). The packs' datasheets come first for stats, saves, weapons, keywords and wargear text of the units they hold. Chaos Titans use the loyalist titan cards with the keywords swapped (the Titanicus pack says so). 40kdc's `invuln_sv_melee` and `invuln_sv_ranged` are read, and a game-datacards save note counts when its value is empty (Judiciar, Wyches). The printed limit wins where the text sources agree, and limits of one swap in two sentences add up (Cadian Recon Squad: two long-las, confirmed by its official card). Rulings: Aleya's `Anathema Psykana` is an ordinary keyword, Oan Mkoll has no special save, the four Torrent weapons have no roll to hit.
+    3. **Parser and checker** updated separately; compare over all 30 factions.
+    4. **Reviews:** the parser's change; and the checker from `b210251` on, never reviewed since its fixes. The checker's one REQUEST_CHANGES is used: anything but APPROVE is a BLOCK.
+    5. **Data QA**, then merge both repos (checker branch into the data branch first), docs, archive.
+  - **What a first comparison with the packs showed:** 81 cards with the same stats as ours, 0 contradictions; 181 units whose empty stats a card fills; 18 cards the quick script couldn't read. Of 210 units found in one source only, 196 now have an official card; with the Chaos Titans, only 10 Chaos Daemons are left. Units whose card is only in a Codex (Wyches, Gaunt's Ghosts, Oan Mkoll) are not in the packs.
+- [ ] **11.57 Detachments, enhancements, stratagems, army rules, allies** *(High tier; review + data QA; after 11.56, whose files it changes)*
+  - 256 detachments, 817 enhancements, 1,213 stratagems. Survey and proposed format: see Start here. Output: `11th/rules/<slug>.json` and `core.json`. Steps: (1) official cards, enhancements, chapters; (2) detachment rules and stratagems; (3) army rules, who may take an enhancement; (4) allies; (5) rulings, report, all 30, review.
+  - Settled by the lookup (Q8 to Q11): the official text first, now including the packs' detachments and rules updates; then Wahapedia for nine named stratagems and wherever game-datacards has only part of the text; then game-datacards with its `secondary_effect` fields. 40kdc's "no enhancements" for Harlequins and Anathema Psykana and "no Warlord" for Ynnari are wrong. Stratagem types aren't printed in 11th: record none.
+  - Open: 21 phase and 11 turn differences between sources, and four stratagems with no official wording found (Combat Embarkation is in the Adepta Sororitas pack).
+- [ ] **11.58 Legends units** *(Standard tier; review)*
+  - Flag them in the data and the report. Use the packs' Legends cards; mark a unit as not cross-checked only where no official card exists. Of 284, 31 were in no source when surveyed: look for them in the packs, and list what is still missing.
+- [ ] **11.59 Final audit** *(High tier)*
+  - 68 `weapon-missing` items (29 units): at least two are one weapon under two names (Defiler, Acolyte Hybrids). Needs hand-confirmed weapon names, like `wargearNames`, before 11.60.
+  - 170 `wargear-option` items: some differ only in what a source calls the model (Paladin Squad's banner), and about 17 are printed swaps chained together, so "(no row)" doesn't mean "not allowed". Check them against the packs.
+  - From the parser's last review, low: several `uniform` rules for one pick read as a contradiction (Wraithblades); no test covers what the text sources say on a `uniform` item (`compareWargear.ts:553`).
+
+---
+
+**Batch 8 (end)**
+
+## Batch 14 — reports and the fix pass
+
+Asked for by the owner on 2026-12-22, in this order, after Batch 8. Reports recommend only: they change no code, agent rules, skills or settings.
+
+- [ ] **17.00 Report: gaps** *(report only)*: what is missing or weak in the app, the data for both editions, the tests and the plan, ranked by effect on users.
+- [ ] **17.10 Parking-lot check and fix-pass task**: a fresh sub-agent (sonnet, high) that has seen none of the earlier work checks every item in `parking-lot.md` against the current code. Real issues become one fix-pass task here; finished or irrelevant ones go; the owner's questions and ideas stay, each with a recommendation. **Show the owner the fix-pass task before starting it.**
+- [ ] **17.20 Report: how the agents work** *(report only)*: where the process wastes effort, with 11.55 as the case study: which agent runs found real problems, and what could have been caught earlier or cheaper. Don't recommend dropping independent review or QA just to save usage. Later evidence: 11.11 (three reviews of wording until the criterion asked for correct entries, not just present ones) and 11.56 (parser and checker agreed on a wrong rule).
+- [ ] **17.30 Report: other languages** *(report only)*: the app will have to run on hardware not yet named. State assumptions, show how the answer changes with the target, and ask. Compare TypeScript in a native shell, a shared core in another language, and a full rewrite, from current sources.
+
+---
+
+**Batch 14 (end)**
+
+## Parking Lot
+
+Unscheduled findings, ideas and open questions are in [`parking-lot.md`](parking-lot.md). Read it when planning a batch, or when a change touches wargear limits, the parser or the modals.
+
+---
+
 ## Decisions
 
 Owner rulings that constrain future work. Do not "fix" anything listed here without discussion.
@@ -37,7 +143,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Unit tests use Vitest.** *(2026-12-14, from 6.19; task 7.11)*
 - **Every task that introduces or changes logic ships tests for it** (pure functions in `src/utils/`, parser and import logic, points maths), next to the code. A change without them doesn't pass review. UI-only and docs-only changes are exempt. *(2026-12-15; set up by 7.11)*
 - **Duplicate datasheets stay in the data; the picker lists identical ones once.** Space Wolves keeps both "Wolf Guard Headtakers" datasheets so saved armies referencing either id still load; task 8.20 hides identical duplicates in the unit picker. *(2026-12-16, from 6.11b; updated 2026-12-17 after 6.11c and 8.20)*
-- **A required wargear choice with no default stays unpicked**, with a warning on the unit that never blocks anything (Battle Sisters Squad's weapon is one). A chosen option that later disappears from the data also goes back to unpicked. *(2026-12-16, from 6.9b)*
+- **A required wargear choice with no default stays unpicked**, with a warning on the unit that never blocks anything (Battle Sisters Squad's weapon is one). **Refined 2026-12-22:** where the printed datasheet says what the unit starts with, that is the default instead (16.10). A chosen option that later disappears from the data also goes back to unpicked. *(2026-12-16, from 6.9b)*
 - **Wargear limits BSData expresses as modifiers come into the data** (e.g. a second special weapon at 10 models, an option lost once another is taken), and the wargear counters respect them like any other limit. This is 6.9c, done before the 6.9b UI. *(2026-12-16)*
 - **Notices stay until dismissed**, never expiring, and each shows only on the app tab it concerns, not on every tab. *(2026-12-16, from 6.18)*
 - **Backups of unreadable saves get a Backups section on the Profile tab**: download or delete each one. Never pruned automatically. *(2026-12-16, from 6.18)*
@@ -53,6 +159,9 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Task numbers, from 8.00 on.** Always two decimal places. A batch takes the next whole number after the highest finished task (batch 5 is 8, since 7.11 was the highest). The tenths place numbers its primary tasks (8.00, 8.10, 8.20). The hundredths place numbers the subtasks of a primary task large enough to need them (8.01–8.04): typically four or fewer, only as many as it takes to manage the work. A subtask is listed straight after its primary task and archived when it merges; the primary task is archived after its last subtask. Finished tasks keep their old ids (6.9b, 7.11b). *(2026-12-17)*
 - **This project gives up artifacts, workflows and `/loop` self-pacing** to keep their tools out of context; implementers have no browser. *(2026-12-21, task 14.00)*
 - **All of Batch 8 is approved (2026-12-22):** 11.10 to 11.70 with their subtasks, merging each once its gate and CI pass. This replaces the stop after 11.55. Questions the sources don't settle still go to the owner.
+- **Ask the owner only what is theirs to choose (2026-12-22):** how the app behaves, scope and risk. They know no 11th edition and little 10th, so look rules questions up first and never ask them to check a card. Don't ask again for work already approved.
+- **No Opus sub-agents (2026-12-22)** until the owner decides that a collected set of questions is worth it. High effort is fine for research.
+- **No autonomous restarts (2026-12-22):** no scheduled resumes, cron jobs or wake-ups unless the owner asks.
 
 ### Intentional Out-of-Scope Decisions
 
@@ -78,66 +187,6 @@ Context that shapes decisions but isn't a task. Keep it current.
 - **10th edition data is final.** The game has moved to 11th edition, so 10th-edition points and stats no longer change upstream. The 11th-edition plan is `batch-8-11th-edition.md`.
 - **No accounts or server.** Armies live in each user's browser `localStorage`; moving between devices relies on 6.7's import and export.
 
-## Waiting on the owner
-
-- **Rules questions are looked up first** (owner, 2026-12-22: knows no 11th and little 10th): bring back only what is a choice about the app. Both lookups are done (data repo, `docs/11th-open-questions-lookup.md` and `10th-open-questions-lookup.md`); the 10th edition findings are in `parking-lot.md`, led by the Troupe's wrong size and price.
-- **Asked 2026-12-22, all recommended yes:** (1) finish 11.56; (2) fix the Troupe's size and price now and check for other lost price steps (`parking-lot.md`); (3) replaced by the official packs, see the next item; (4) keep the 11th Reference tab off until 11.60; (5) a separate block for each named model (8.00 Q3); (6) fill required picks from BSData's starting loadout, replacing the 2026-12-16 decision to leave them open (Deff Dread; `parking-lot.md`). Optional: the owner may download official faction pack PDFs to check datasheets against.
-- **Official faction packs (owner, 2026-12-22):** 20 PDFs in `C:/Users/xboxl/.claude/uploads/28fd2477-9797-4f20-bb96-87f00214b009/`, all 11th edition (legal from 9 December 2026; Titanicus 22 July). They hold full datasheets: a card for all 196 single-source units of their factions; the Titanicus pack says Chaos Titans use the loyalist cards with keywords swapped, so only 10 Chaos Daemons are left. First comparison on 11.56's data: 81 cards with the same stats, 0 contradictions, 181 units whose empty stats a card can fill, 18 cards the quick script couldn't read. Codex-only units (Wyches, Gaunt's Ghosts, Oan Mkoll) are not in them. **Asked:** may the extracted text be saved in the data repo under `11th/sources/gw-faction-packs/` (a hook blocks that folder); make the packs the first source for datasheets, as a step before 11.56 merges. Still to come: Chaos Daemons, Orks, Space Marines and chapters, Adeptus Custodes.
-- **No Opus sub-agents** (owner, 2026-12-22) until the owner decides that a collected set of questions is worth it.
-- **Answered by default, change any time.** Three sets of display and wargear questions shipped on the recommended answers or are parked: 6.9c leave-outs, 8.00 display (Q1-Q3), leader wargear (Q4-Q7). Full text: [`parking-lot.md`](parking-lot.md).
-
----
-
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), 11.00–11.03 and 11.53 of Batch 8, Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10) and Batch 12 (15.00–15.10) are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
-
----
-
-## Open work, by batch
-
-Tasks run in the order listed; numbering is in Process decisions. **Batch 8 (11th edition)** is planned in [`batch-8-11th-edition.md`](batch-8-11th-edition.md): when one of its primary tasks starts, move its block here first.
-
-## Batch 8 — 11th edition (11.51 in progress)
-
-11.00 (edition support) and 11.53 are done. **In progress: 11.51** (11th data parser), one step at a time: 11.54 and 11.55 are done; 11.56 is next, starting with its fix-first list. 11.10 (11.11, 11.12) is done. The 11th-edition toggle stays disabled until 11.60, and 11.51 changes nothing under `src/`. The whole batch is approved (2026-12-22).
-
-- [/] **11.50 Private data repo migration (10th + 11th) & 11th data ingestion pipeline** *(from `10.00`, updated 2026-12-21; High tier — parser, data loading, tests & storage; `11.53`, the source capture, is done)*
-  - Moves all 10th data out of the public repo and builds the 11th data scraper/parser targeting the new private GitHub data repo so agents have exact rules while the public repo stays code-only (minimal synthetic fixtures for public CI).
-  - Subtasks: `11.51` (steps `11.54`–`11.59`) and `11.52` (still in the batch file). Design: `warhammerEditionData/docs/10.00-11th-data-sources.md` (§9).
-- [/] **11.51 11th data scraper/parser pipeline & private data repo layout** *(High tier — parser; review + data QA)*
-  - Build pure testable `scripts/ed11/` ingestion modules + `scripts/parse-11e.ts` collecting complete 11th edition data across all 30 official factions (exact stats/`InSv`, weapons/`Hunter`, structured wargear swap trees + paid wargear, scaling copy costs, detachments/DP/Force Dispositions/`UNIQUE:`, enhancements/`(Upgrade)`, `Leader`/`Support` attachments, allies, and exact rules/abilities/stratagems from official GW `40k-rules` v1.7 + `wn-mitch/40kdc-data` + Wahapedia/`game-datacards` as needed) targeting the **private data repo** (gitignored local mount/link from the public repo). Keep `scripts/parse-bsdata.ts` working against the private repo's 10th `raw-data/` backup.
-  - Acceptance criteria: deterministic reproducible generation across all 30 official MFM factions into the private data repo; Vitest tests in `scripts/ed11/` covering ordinal brackets, paid wargear, SM chapter exclusions, `Hunter` profiles, and malformed inputs.
-  - Input: the pinned captures in the private repo's `11th/sources/` (11.53), never the live sites. Known gaps there: `40kdc-data` has no Legends units (the other three do); game-datacards and Wahapedia lack Chaos Titan Legions; some Wahapedia text fields contain line breaks, so split records by field count, and `Datasheets_models_cost.csv` repeats some rows.
-  - **Plan approved by the owner 2026-12-21**, including merging each step once its gate and CI pass. The planned stop after 11.55 was lifted on 2026-12-22; still show the owner its results. The source rules are in the batch file's Owner decisions.
-    - Sources: official site for points, sizes, copy brackets, paid wargear, ally prices, detachments, enhancement names/prices and leader/support links. 40kdc-data for structured wargear. game-datacards, then Wahapedia, for rules wording. Stats, saves and weapons by the two-of-three rule.
-    - Joins, traps and value rules: now in the private repo's `11th/FORMAT.md`.
-    - Output: one generated file per official faction in the private repo, chapters holding only their own units, plus a gaps-and-conflicts report. Nothing under `src/` changes.
-- [/] **11.56 All 30 factions** *(approved 2026-12-22; High tier; review + data QA)*
-  - **State 2026-12-22:** branch `task-11.56-all-factions` in both repos (worktree `openforge-wt`; the main data checkout is on it, because the parser writes there); the checker is built apart on data branch `task-11.56-checker` (worktree `warhammerEditionData-wt`).
-  - Specified from a survey of all 30 factions (1,299 units, 284 of them Legends); the rules are in `11th/FORMAT.md`, always changed there first.
-  - **Steps, each updated in parser and checker separately from `FORMAT.md`, then compared over all 30 factions, reviewed and merged into the branch:**
-    1. **Unit values: done and reviewed.** Names, main card, composition, statlines, saves, weapons, abilities, Leader targets, paid items. Parser and checker agree on every unit value of all 30 factions. Review of the first round: checker APPROVE; parser REQUEST_CHANGES (this step's one round; no wrong value found), its findings since fixed (`60701c7`, `339e3dc`, `6188cbe`) but not yet reviewed. New: `npm run parse:11e -- --factions all --out <folder outside the repos>`; the checker takes the same `--out`.
-    2. **Printed text and comparison (report only): done, not yet reviewed** (checker `4e51b92`).
-    3. **Rulings, report wording, update pages, empty inputs: done, not yet reviewed** (app `894c134`, checker `d5d3d72`, pushed). **Compared over all 30 factions: 0 differences** in 1,299 units and 7,384 report items.
-    4. **All 30 built; both first reviews returned REQUEST_CHANGES (each side's one round); fixes done 2026-12-22, 10:45.** No unit value was wrong. The report said false things about weapon swaps because `FORMAT.md` told it to; the corrected rules took swap differences from 694 to 170 (whole report 7,384 to 6,867 items). The checker had let 20 of 85 planted errors pass; now closed, or named in its `SKILL.md`. Parser `69efa4c` (CI green) and checker `31be7dc` agree: 0 differences over 1,299 units; report committed in the data repo (`86e3ce1`). Last review of the parser: APPROVE (3 low; 116 of the 241 swap items read against the sources, none false). **Next:** a fresh last review of the checker (`b210251..31be7dc`; anything but APPROVE is a BLOCK), data QA, merge both repos (checker branch into the data branch first), docs, archive.
-    - For Stage 4's report: 0 differences between parser and checker never showed this, as both followed the same wrong rule; reading raw sentences for 32 units did.
-  - **Looked up 2026-12-22** (data repo, `docs/11th-open-questions-lookup.md`; no official datasheet could be opened). Do before 11.56 merges: the printed limit wins where both text sources agree (19 of 20; not Cadian Recon Squad, which prints its long-las in two options, so limits of one swap in two sentences add up); read 40kdc's `invuln_sv_melee` and `invuln_sv_ranged` (37 values) and a game-datacards save note with an empty value, which gives Judiciar and Wyches their saves; rulings: Aleya `Anathema Psykana` an ordinary keyword, Oan Mkoll no special save, no roll to hit for the four Torrent weapons. Single-source units: 11.58; the 4 Chaos Titans can be checked against their loyalist twins.
-- [ ] **11.57 Detachments, enhancements, stratagems, army rules, allies**
-  - **Surveyed 2026-12-22** (private data repo, branch `task-11.56-all-factions`: `docs/11.57-rules-survey.md`, `docs/11.57-format-proposal.md`): 256 detachments, 817 enhancements, 1,213 stratagems. The sources agree on every Detachment Point, disposition, unique tag, enhancement price and stratagem cost; they differ on wording, stratagem phase (21) and turn (11), and who may take 58 enhancements.
-  - Shape: `11th/rules/<slug>.json` and `core.json` beside the unit files. Steps: (1) official cards, enhancements, chapters; (2) detachment rules and stratagems; (3) army rules, who may take an enhancement, its weapons; (4) allies; (5) rulings, report, all 30, review. Start after 11.56 merges (it changes `gwPage.ts`, `match.ts`, `run.ts`, `report.ts`, `rulings.ts`).
-  - **Looked up 2026-12-22** (same file, Q8-Q11): fill in the missing part from Wahapedia where game-datacards' text is only part of it; numeric ally limits are confirmed except the Chaos Titans' (mark that one), but 40kdc's "no enhancements" for Harlequins and Anathema Psykana and "no Warlord" for Ynnari are wrong; stratagem wording follows official text, then Wahapedia for nine named ones, then game-datacards with its `secondary_effect` fields; stratagem types aren't printed in 11th, so none are recorded and no gaps raised. Not looked up: the 21 phase and 11 turn differences.
-- [ ] **11.58 Legends units**, flagged; those with no datasheet in any source are listed as gaps
-  - The gaps report should say when a unit is a Legends unit: all 7 units without a 40kdc entry in the first two factions are.
-  - Of 284 Legends units, 1 is in three sources, 46 in two, 206 in one and 31 in none, so the two-of-three rule can't cover most. Ask the owner; the recommendation is to use the single source and mark the unit as not cross-checked.
-- [ ] **11.59 Final audit**
-  - Go through the 68 `weapon-missing` items (29 units): at least two are one weapon under two names (Defiler, Acolyte Hybrids), so the item 40kdc's swaps use has no stats. Needs hand-confirmed weapon names, like `wargearNames`, before 11.60.
-  - Go through the 170 `wargear-option` items: some differ only in what a source calls the model (Paladin Squad's banner), and about 17 of 40kdc's are printed swaps chained together, so "(no row)" must not be read as "not allowed".
-  - From 11.56's last review, both low: several `uniform` rules for one pick read as a contradiction (Wraithblades); no test covers what the text sources say on a `uniform` item (`compareWargear.ts:553`).
----
-
-**Batch 8 (end)**
-
-## Parking Lot
-
-Unscheduled findings, ideas and open questions are in [`parking-lot.md`](parking-lot.md). Read it when planning a batch, or when a change touches wargear limits, the parser or the modals.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10) and Batch 12 (15.00–15.10), and of Batch 8 11.00–11.03, 11.10–11.12, 11.20–11.22 and 11.53–11.55, are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
