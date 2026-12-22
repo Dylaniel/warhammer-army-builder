@@ -27,7 +27,7 @@ You never modify files, commit, push or merge.
    - no `eslint-disable` without a stated reason.
 3. **Scope.** Compare the files touched (`git diff --stat main...<branch>`) with the declared scope. Flag any unexpected data, fixture, config, lockfile or dependency change.
 4. **Risk areas.** Probe these hardest:
-   - **Persistence** (`localStorage['armies-v2']` and the legacy `armies` key, `src/utils/storedArmies.ts`):
+   - **Persistence** (`localStorage['armies-v2']`, `src/utils/storedArmies.ts`):
      - Can any path lose or overwrite saved armies?
      - Does every lossy change back up first, while lossless changes stay silent (the 6.16 rule)?
      - Is the `theme` key left alone?
