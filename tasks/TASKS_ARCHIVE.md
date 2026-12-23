@@ -115,6 +115,7 @@
 | 19.10 Only a unit's own abilities, and all of them (882 units) | `30a733d` | REQUEST_CHANGES (missing tests), then APPROVE; QA FAIL in pass 1, PASS in loop 1; CI green on `3848a08`. |
 | 19.20 Two missing units (Hand of the Archon, X-101) | `1e2e019` | APPROVE (2 low, one fixed in the QA loop, one in the doc sync); QA FAIL in pass 1, PASS in loop 1; CI green on `be4b761`. |
 | 19.30 Two weapon numbers BSData has wrong | `b301e8d` | REQUEST_CHANGES (1 medium, 7 low), then APPROVE (2 low); QA PASS in pass 1; CI green on `cacca7f`. |
+| 21.60 Full audit of 10th edition against print | `c8adcfc` | Report only; end check of ten findings (nine held, one corrected) and five clean units. |
 
 ---
 
@@ -889,6 +890,14 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: both numbers against Wahapedia's export; exactly two values changed in the 34 files. Review: REQUEST_CHANGES (1 medium: a mistyped value became 0 unnoticed; 7 low), then APPROVE (2 low). QA: PASS in pass 1. CI failed once, on a test cleanup that worked only on Windows; fixed before the merge.
   - Follow-ups: two older faults found on the way are in `known-issues.md` (Zzap gun, weapon skill); the low findings are in the parking lot.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` and `orchestrator-worktree` skills; data repo `DATA-NOTES.md` and two print checks.
+
+## Batch 18 — where 10th edition differs from print (in progress)
+
+- [x] **21.60 Full audit of 10th edition against print** *(owner-approved 2026-12-22, one Opus sub-agent at high effort; merged 2026-12-23)*
+  - 1,681 of 1,768 units compared with Wahapedia's export by script; all 1,768 run through the app's own functions. Log: `tasks/21.60-audit-log.md`; values and scripts in the data repo (merge `d362f95`). No code or data changed.
+  - Main cause: the parser leaves things out without saying so. Every finding is in a task of Batch 18.
+  - Not compared: [Crucible] characters with their book, which units a leader may join, unit keywords, screens.
+  - Docs: no change needed.
 
 ---
 

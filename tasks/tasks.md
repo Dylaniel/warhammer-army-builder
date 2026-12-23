@@ -19,20 +19,19 @@
 
 State on 2026-12-23: Batch 16 (10th edition units shown wrongly or missing) is done, merged and closed. 11.56 is half done.
 
-**21.60, the full audit against print, ran overnight on 2026-12-23 and is merged.** Findings: [`21.60-audit-log.md`](21.60-audit-log.md); the values behind them are in the data repo, `docs/21.60-print-audit.md` (read it in `warhammerEditionData-wt10`). Every part is done except [Crucible] against its book, which has no saved copy.
+**The full audit against print (21.60) is done**, and its findings are grouped into the tasks of Batch 18 (owner, 2026-12-23). Findings: [`21.60-audit-log.md`](21.60-audit-log.md); values: data repo, `docs/21.60-print-audit.md`.
 
-**Next: go through the findings with the owner** and group them into tasks, with 21.00 to 21.40. No task has been made from them yet. To put to the owner: the five questions under "Open questions" in the log; P-01, keeping the check scripts in the data repo's `data-checks` skill (`docs/21.60-starters/` could then go); whether to save a copy of the [Crucible] book.
+**Next: 22.00** (Batch 19), once the owner says to start. The weekly usage limit was at 93% on 2026-12-23 and resets on 2026-12-28. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work.
 
 **Order of work**
 
-1. Group the 21.60 findings with the owner.
-2. **Batch 19**, weapon skill on the cards: 22.00, below.
-3. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
-4. **Batch 18**, the other faults where 10th edition differs from print: 21.00 to 21.40, regrouped after the audit. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
-5. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
-6. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **Batch 19**, weapon skill on the cards: 22.00, below.
+2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
+3. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.70 (fix the converter), 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
+4. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
+5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
-The order of 1 to 5 is the owner's (2026-12-22 and 23).
+The order of 1 to 4 is the owner's (2026-12-22 and 23).
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 

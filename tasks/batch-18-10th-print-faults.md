@@ -1,48 +1,32 @@
 # Batch 18 — where 10th edition differs from print
 
-> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. 21.60 runs first of all, ahead of Batches 19 and 17 (owner, 2026-12-23); 21.00 to 21.40 run after Batch 17, before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
+> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. All but 21.50 run after Batch 17, before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
 
-**21.60 runs first.** The groups below are provisional: after the audit the owner and the orchestrator decide together how its findings and these items are grouped into tasks. 21.50 waits for 11.42, which builds the enhancement picker.
+**Grouped after the audit** (owner, 2026-12-23): each finding of 21.60 is in exactly one task below, by its id in [`21.60-audit-log.md`](21.60-audit-log.md), which has the full unit lists and causes; the values are in the data repo, `docs/21.60-print-audit.md`. Order: 21.70, 21.00, 21.20, 21.10, 21.80, 21.30, 21.40. 21.50 waits for 11.42, which builds the enhancement picker. "Sources disagree" in the log is not a list of faults: leave those as they are unless a third source turns up.
 
-## 21.60 Full audit against print (first)
+**Every task here also** reruns the audit's scripts for its findings (data repo, `docs/21.60-scripts/`) and shows that they are gone and nothing new appeared.
 
-- [ ] **21.60 Full audit against print** *(run and merged 2026-12-23, log in `21.60-audit-log.md`; [Crucible] not compared; open until the findings are grouped)* *(report only; one Opus sub-agent at high effort, approved by the owner on 2026-12-22 for this task alone)*. Done when: every 10th edition unit has been compared with print on every point below, and every difference is in the log.
+## 21.70 Fix the converter: nothing is skipped silently (first)
 
-**Why:** the parser skips what it doesn't recognise, and until 2026-12-22 the checks compared the data with itself or with BSData, never with print. Faults have therefore turned up one topic at a time.
+- [ ] **21.70 Fix the converter: nothing is skipped silently** *(High tier: parser; review + data QA)*. Done when: every kind of BSData content the parser doesn't use is named in its report, with a count and the units; anything it doesn't recognise stops the run; and the faction files are byte for byte the same as before.
 
-**Output, two files:**
-- `tasks/21.60-audit-log.md`, in this public repo: every finding with an id, the units and files, what is wrong in words, the likely cause (parser, app, data shape, BSData, left out on purpose), severity for a player, and how it was found. **No stats, prices or rules text.**
-- `docs/21.60-print-audit.md` in the private data repo: the values behind each id, app against print.
+- **Why first:** most of the audit's serious findings came from things the parser leaves out without a word, so later fixes can't be trusted to be complete until it says so. This task changes what the parser *reports*, not the data; the tasks after it fix the data.
+- **Report what is dropped** (part (e) of the log has the kinds and counts): linked groups it doesn't follow (D-01), extras that stand alone (D-03), gear on the unit instead of a model (D-02), changes to weapon numbers, rule names and prices (A-01, A-03, A-07, B-01), limits it can't carry, by unit (D-05), second statlines (A-02), and profile types nobody reads (B-05).
+- **A list of what is left out on purpose,** each with its reason. Anything dropped that isn't on it fails the run, so a new gap can't pass unnoticed.
+- **Stop instead of writing 0 or "Melee"** for a characteristic it can't read (Zzap gun, Deathstrike). Those two stay on the list until 21.80 fixes them.
+- **Clear out the seven "known" validation errors:** three were real faults (A-01), hidden because the check was told to expect them. An accepted error needs a reason that was checked against print.
+- **Keep the print check for good** (P-01): move the audit's scripts into the data repo's `data-checks` skill, with a list of accepted differences, run them after every parser change, and remove `docs/21.60-starters/`. A script is code: implementer and review.
 
-**What to compare,** by script over all units, never a sample:
-1. **Data against print:** which units exist, statlines, invulnerable saves, weapons with every number and keyword, unit sizes, prices, starting gear, options and their limits, abilities and rules with their values, transport, leaders, and factions that may take the unit. The options in print are sentences: parse what can be parsed, read the rest, and list what was not compared.
-2. **Data against BSData:** everything in the source that the parser drops without reporting it, by kind and count. The parser's report should name each kind afterwards.
-3. **The app against the data:** run every option of every unit through the app's own functions (`src/utils/typeWargear.ts`, `wargearSelection.ts`, `unitUtils.ts`). Can each be picked from a fresh unit and given back? Do price, model count and limits hold? 19.20's blaster fault was of this kind: the data was right and the buttons were not.
-4. **[Crucible] characters** against their own book, for whatever Batch 17 has not already checked.
+## 21.00 Prices, unit sizes and statlines
 
-**Rules for the audit:** change no code or data. Include the items below and Batch 17's under their existing task ids, marked as known, so the log is complete. Group findings that share one cause, with the full list of units. Say plainly what was not checked. Keep the scripts in the private data repo's `data-checks` skill if they are fit to stay as a permanent print check, and propose that as a finding.
+- [ ] **21.00 Prices, unit sizes and statlines** *(High tier: points maths and parser; review + data QA)*. Done when: Every price, legal size and statline matches print.
 
-**Print source:** Wahapedia's 10th edition data export, saved in the private data repo under `10th/print-sources/wahapedia/` (on its `main`; the `README.md` there says what it lacks). Anything further to download needs the owner's yes. The orchestrator checks the log before it is used: a sample of findings against print, and a sample of units reported as clean.
-
-### Running 21.60
-
-The owner wants it done overnight (2026-12-23) and may be asleep, so nothing may wait for an answer. The weekly usage limit was at 89% when this was written: **expect to be cut off, and lose nothing when it happens.**
-
-- **Folders:** reuse `openforge-wt2` (app) and `warhammerEditionData-wt10` (data), already linked to each other. Put both on a new branch `task-21.60-audit` from their up-to-date `main`. No new worktrees, no copies of `raw-data`, no deletes.
-- **One sub-agent:** `general-purpose`, model `opus`, effort `high`. The orchestrator itself stays light: it doesn't repeat the audit.
-- **Order, most useful first:** (a) weapons, statlines, saves, prices and sizes against print; (b) abilities, rules and their values, transport, leaders; (c) the app's buttons, point 3 above; (d) starting gear, options and limits; (e) what the parser drops, point 2; (f) [Crucible], only if usage is left.
-- **After each part:** write its findings in both files, update the "Progress" table at the top of the log (part, done or not, units compared, not compared, script used), and commit in both repos. The scripts are committed too, so a later session carries on at the first part not done.
-- **Starting points:** `docs/21.60-starters/` in the data repo has this batch's comparison scripts (matching names between the data and the export is the slow part, and they do much of it). The older print checks in `docs/*print-check.md` list differences already judged right.
-- **Judging a difference:** Wahapedia is a transcription. Where BSData and it disagree and no third source settles it, log it as "sources disagree", not as a fault.
-- **Nothing that needs a yes:** no downloads, no questions, no messages, no scheduled restarts. Write open questions in the log.
-- **At the end:** the orchestrator checks ten findings from different parts against print and five units reported as clean, runs `check-no-game-data.mjs --all` and reads the public log for stats, prices and rules text, merges both branches (docs and check scripts only; no parser or app change), and updates Start here. Grouping the findings into tasks waits for the owner. If cut off, the next session starts at "Session start" step 2 and the Progress table.
-
-## 21.00 Prices and unit sizes
-
-- [ ] **21.00 Prices and unit sizes** *(High tier: points maths and parser; review + data QA)*. Done when: Every price and legal size matches print.
-
+- **Three units cost nothing** *(A-01, high)*: Kravek Morne, Celestian Sacresant Aveline [Legends], Land Speeder Storm [Legends]. BSData has the price on the link that puts the unit in the faction.
+- **The second kind of model shows the first one's statline** *(A-02, high)*: Wolf Guard Headtakers' wolves, Kroot Farstalkers' hounds, Grimaldus' servitors, four Wardens of Ultramar.
+- **The largest size is one model short** *(A-06, high)*: Neurogaunts, Atalan Jackals.
+- **The Tidewall Shieldline's platform is free** *(A-07, high)*: an option's own cost isn't read; the same family as the next item.
 - **Three optional extra models are never charged for their own cost** *(from 16.00, 2026-12-22)*: Outrider Squad's ATV, Bike Squad [Legends]' Attack Bike and Shadow Spectres [Legends]' Exarch. A model entry's own cost is ignored when the datasheet has one, and the squad's step is read as the size of the whole unit, so sizes with the extra model are priced wrongly. Crusader Squad [Legends]' price depends on two model counts with too many combinations to list, so it keeps its old steps.
 - **Smallest size above the printed minimum** *(from 16.00, 2026-12-22)*: where one price covers a range of sizes the only tier is the largest, and the app takes it as the minimum: Deathwatch Spectrus Kill Team, Victrix Honour Guard, the Sanctifiers above.
 - **Sanctifiers are built two models too large** *(from the 16.20 print check, 2026-12-22)*: the one size in `adepta-sororitas.json` and `agents-of-the-imperium.json` counts both optional loadout models on top of the four Sanctifiers, where print has them among the four. The plasma gun Missionary's extra weapon isn't offered either. Not traced into BSData.
@@ -53,6 +37,7 @@ The owner wants it done overnight (2026-12-23) and may be asleep, so nothing may
 
 - [ ] **21.10 Wargear limits** *(High tier: parser and engine; review, then QA)*. Done when: A list print forbids shows its warning, and every list print allows can be built.
 
+- **57 units can go over a printed limit with no warning** *(D-05, high; full list in the log, and the items below are part of it)*: BSData has the limit in a form the parser doesn't carry, or as a plain maximum on a shared group. Thunderwolf Cavalry is BSData's own gap.
 - **Illegal 10th lists the app accepts** *(same lookup, simulated with the app's engine)*: Troupe 12 fusion pistols; Necron Overlord's orb with the tachyon arrow; two heavy venom cannons on a Hive Tyrant; Kasrkin 7 special weapons (print 4) and Death Korps 4 at 10 models (print 2), whose shared maximum is a plain number the 6.9c count misses; Chosen, Khorne Berzerkers and Chaos Terminators over their special weapon limits. Army-level conditions hardly matter in normal play.
 - **One weapon taken twice on one model** *(8.10 design Q5, answered by the lookup)*: add a per-model cap for the capped items only, because print allows some doubles (Havoc Champion's power fists). A Hive Tyrant can't take one of each cannon either, which a plain maximum doesn't catch. Parser and engine.
 - **Knight Destrier can take two of the same melee weapon** *(from 18.00)*: print allows one bellatus reaper chainsword and one thundershock spear; BSData's limit has scope "model", which the data doesn't express (4 other options have the same).
@@ -64,6 +49,12 @@ The owner wants it done overnight (2026-12-23) and may be asleep, so nothing may
 ## 21.20 Missing options and wrong starting gear
 
 - [ ] **21.20 Missing options and wrong starting gear** *(High tier: parser, data shape and screens; review, then QA)*. Done when: Each unit named starts with print's gear and offers print's options.
+
+The audit made this the largest task, so it runs as four subtasks, each with its own review and QA:
+- [ ] **21.21 Weapons the parser doesn't reach** *(parser)*: special weapons missing from a whole kind of model, such as Cadian Shock Troops *(D-01, high)*, and extras that stand on their own *(D-03, high)*. The cause of D-01 is also that of 20.10 in Batch 17: fix it once, in whichever comes first.
+- [ ] **21.22 Gear that belongs to the unit** *(parser, data shape, screens)*: instruments, icons and the like, about 70 units *(D-02)*. The god choice of Furies and "Instruments and icons" below belong here.
+- [ ] **21.23 Choices inside a bundle** *(parser, data shape, screens)*: *(D-04, high)*, first item below.
+- [ ] **21.24 Buttons and starting gear** *(app and starting loadouts)*: six units with models or gear no click can reach *(C-01, high)*; a fixed weapon left out of the gear list *(C-02)*; new units that start with a warning *(C-05)*; choices that can't be given back *(C-06)*; six units that start with another weapon than print *(D-06)*; Corsair squads without their leader *(D-07)*. The other items below belong here.
 
 - **Choices inside an option bundle aren't offered** *(8.10 design Q4, answered by the lookup)*: print allows the pistol and melee choices inside a Captain's bundles, and the same for Lieutenant, Watch Sergeant, Chaos champions and some Dreadnoughts (19 rows). Exception: a Chosen Champion with a power fist keeps the boltgun. Needs a data shape and screen change.
 - **Instruments and icons are offered nowhere** *(from 18.00; there before)*: "Instrument of Chaos" and "Daemonic Icon" hang on the unit in BSData, not on a model, and the parser reads wargear per model. Affects the eight Daemon squads that may take them in Chaos Daemons, and the same squads in the Chaos factions that list them. Check other factions for unit-level options at the same time.
@@ -78,16 +69,30 @@ The owner wants it done overnight (2026-12-23) and may be asleep, so nothing may
 - **Furies [Legends] has no god to choose** *(from 18.00; checked 2026-12-22)*: print makes the player pick one of the four gods' keywords ("Daemonic Allegiance"), and BSData has the choice as a required group "Allegiance" on the unit. The parser reads choices per model, so it is lost, like the instruments and icons above. The pick is a keyword, not gear.
 - **"Warlord" is listed as gear** on 12 leaders who must be the Warlord *(from 18.00; there before except Be'lakor)*: Abaddon, Guilliman, Angron, Magnus and others.
 
-## 21.30 Rules, weapons and datasheet parts not shown
+## 21.80 Weapon numbers and keywords
 
-- [ ] **21.30 Rules, weapons and datasheet parts not shown** *(High tier: parser and screens; review, then QA)*. Done when: Each unit shows every rule, value and weapon profile its datasheet prints.
+- [ ] **21.80 Weapon numbers and keywords** *(High tier: parser, data shape and corrections; review + data QA)*. Done when: Every weapon a printed datasheet lists is on the unit with print's numbers and keywords.
 
-- **About 55 units still lack a rule print gives them** *(from 19.10's print check, 2026-12-22; there before)*: BSData doesn't attach it. The Pact rules on the Daemons that Death Guard, Emperor's Children, Thousand Sons and World Eaters borrow (22 or so; the text is nowhere in BSData), a faction rule on about ten others, and a core rule on a dozen Legends units (Deep Strike, Hover). List in the data repo's `docs/19.10-print-check.md`. Needs a small table of additions, with the texts in the private repo.
-- **Rules lose their value** *(from 19.10, 2026-12-22; there before)*: "Deadly Demise", "Scouts" and "Feel No Pain" are listed without the number print gives. BSData adds it with a modifier on the name (about 830), which the parser doesn't read.
-- **Space Marines units list both Oath of Moment and Templar Vows** *(from 19.10; there before)*: a base unit keeps what any chapter could show, and the app doesn't narrow it to the army's chapter. Black Templars should see only the Vows, everyone else only the Oath.
+- **A weapon's fixed change is not applied** *(A-03)*: 39 units, 54 entries, mostly the skill of Captains, Sorcerers and Tech-Priests with a shared weapon. The parser reads no modifiers on weapons. Techmarine on Bike [Legends] is the one case where BSData's change is wrong.
+- **Numbers and keywords BSData has wrong** *(A-04)*: 121 entries, one row each in `stat-corrections.json`. That file corrects numbers only, so keywords need it extended; close its small gaps in `parking-lot.md` at the same time.
+- **Keywords spelled so that nothing recognises them** *(A-05, low)*: 15 entries, corrected in one place.
+- **The Deathstrike missile is listed as a melee weapon** *(A-09)*: a range that isn't a plain number becomes "Melee".
+- **Weapons print has and the unit lacks, and the reverse** *(A-10, A-11)*, **and weapons under another name** *(D-08, low)*: BSData's gaps; decide per unit whether a correction is worth it.
 - **Two versions of one weapon show as one** *(from 19.00, 2026-12-22; there before)*: where two profiles of the same kind share a name but not their numbers, the weapon table has only the first (46 units, most of them [Crucible] characters or Legends). Seen on Centurion Devastators (grav-cannon), the T'au Commanders (missile pod: suit and drone), Bike Squad [Legends], Deathwatch Terminator Squad [Legends]. Parser (`collectWeapons`).
 - **The Zzap gun shows Strength 0** *(from 19.30, 2026-12-22; there before; owner-approved for this task 2026-12-23)*: Battlewagon, Big Gunz [Legends] and Deff Rolla Battle Fortress [Legends] (Orks). Print gives a dice roll. The unit shape (`src/data/unit.schema.json`, `src/types/army.ts`) holds only a whole number for Strength, so the parser writes 0. Let it hold dice, as Attacks and Damage do, and make the parser stop on a characteristic it can't read.
 - **The Tesseract Vault has no C'tan powers** *(from 19.10 QA, 2026-12-22; there before)*: BSData gives these weapons a profile type of their own (`C'tan Powers`), which `collectWeapons` doesn't read.
+
+## 21.30 Rules and datasheet parts not shown
+
+- [ ] **21.30 Rules and datasheet parts not shown** *(High tier: parser and screens; review, then QA)*. Done when: Each unit shows every rule and value its datasheet prints.
+
+- **The "Damaged" rule is missing** *(B-02)*, **and an invulnerable save** on Nightwing [Legends], Wulfen with Storm Shields and Cerastus Knight Acheron *(A-08)*: not in BSData, or not where the app looks. The text needs a place in the private repo, as `stat-corrections.json` is for numbers.
+- **What a weapon's special rule does is shown nowhere** *(B-03)*: 19.10 took these texts out of the abilities; they belong with the weapon.
+- **Texts that say something else than print** *(B-06)*, **rules print doesn't give** *(B-07, low)* **and other names** *(B-08, low)*.
+- The items below are B-01 (lost numbers), B-04 (whole rules missing) and B-05 (missing boxes) in the log, which has the current lists.
+- **About 55 units still lack a rule print gives them** *(from 19.10's print check, 2026-12-22; there before)*: BSData doesn't attach it. The Pact rules on the Daemons that Death Guard, Emperor's Children, Thousand Sons and World Eaters borrow (22 or so; the text is nowhere in BSData), a faction rule on about ten others, and a core rule on a dozen Legends units (Deep Strike, Hover). List in the data repo's `docs/19.10-print-check.md`. Needs a small table of additions, with the texts in the private repo.
+- **Rules lose their value** *(from 19.10, 2026-12-22; there before)*: "Deadly Demise", "Scouts" and "Feel No Pain" are listed without the number print gives. BSData adds it with a modifier on the name (about 830), which the parser doesn't read.
+- **Space Marines units list both Oath of Moment and Templar Vows** *(from 19.10; there before)*: a base unit keeps what any chapter could show, and the app doesn't narrow it to the army's chapter. Black Templars should see only the Vows, everyone else only the Oath.
 - **Canis Rex's pilot is shown nowhere** *(from 18.00 review)*: Sir Hekhtur's statline and weapons apply once the Knight is destroyed. He is left out as a model (`EXCLUDED_MODEL_ENTRIES`), or he would count as a second one. The comment there says he has his own datasheet: true in print, not in the app.
 - **Transport capacity and officers' Orders are shown nowhere** *(same)*: print has a box for each; BSData has them as profile types `Transport` (148 units) and `Orders` (28). The parser's run report counts them.
 
@@ -95,6 +100,7 @@ The owner wants it done overnight (2026-12-23) and may be asleep, so nothing may
 
 - [ ] **21.40 Missing units: Titans and Unaligned Forces** *(Standard tier: parser; review + data QA)*. Done when: The four Titans and the Legends fortifications and creatures are in the factions that may take them.
 
+- **The audit's list is A-13:** what print has and no file of ours holds.
 - **Titans and Unaligned Forces are in no 10th file** *(2026-12-22)*: four Titan names from `Library - Titans`, and 23 entries of `Unaligned Forces` (mostly Legends fortifications). Many factions import both. 18.00 left them out: it gave Chaos Daemons and both Knights factions their own units only.
 
 ## 21.50 10th edition enhancements
@@ -102,3 +108,15 @@ The owner wants it done overnight (2026-12-23) and may be asleep, so nothing may
 - [ ] **21.50 10th edition enhancements** *(High tier: storage, points maths and screens; review, then QA)*. Done when: A character can take an enhancement of the army's detachment, with its price and text, within the printed limits.
 
 - **10th edition enhancements can't be picked or read** *(from 19.10, 2026-12-22)*: units carry each enhancement's name and price in `options`, but no screen offers them. Their text was only in the overlong ability lists 19.10 cleaned up, so whatever offers them (11.42 adds a picker for 11th) must have the parser read it again.
+
+## Questions for the owner (from the audit)
+
+None blocks a task above; each says where the answer goes.
+
+1. **Helper datasheets** (A-12: Ripper Swarms, Mucolid Spores, Spore Mines from another unit; free, only for models that appear in play): hide them from the unit list? Recommended: hide, but keep loading saved armies that hold one. → 21.00
+2. **Three older Ultramarines characters** (A-14: Captain Sicarius, Lieutenant Titus, Marneus Calgar) print no longer has: keep them? To look up first. → 21.40
+3. **Mark of Chaos and other paid extras that belong to detachments:** offer them? Recommended: with the enhancements. → 21.50
+4. **"Up to two of the following"** on Wraithlord and Wraithknights: may the two be the same? To look up first. → 21.10
+5. **A click that replaces two weapons** (C-04, 50 units) swaps one and warns about the other: clear the second as well? Recommended: yes. → 21.24
+
+C-03 (an item on Transcendent C'tan that can never be used) is no fault and needs no task. [Crucible] characters were not compared with their book: that is Batch 17's job.
