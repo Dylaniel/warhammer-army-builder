@@ -46,7 +46,7 @@ The order of 1 to 5 is the owner's (2026-12-22 and 23).
 | `warhammerEditionData-wt10` | Free data worktree on the data `main`, clean; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
-**Research already done** (data repo `docs/`, only on branch `task-11.56-all-factions`, so read it in the main data folder above): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`.
+**Research already done** (data repo `docs/`, only on branch `task-11.56-all-factions`, so read it in the main data folder above): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`, `11.56-parser-readings.md` (how the parser author read the format, with open doubts), `11th-scripts/` (checks our unit files against the official packs).
 
 ## Waiting on the owner
 
@@ -109,7 +109,7 @@ Asked for by the owner on 2026-12-22, in this order, after Batch 8 and 21.50. Re
 
 - [ ] **17.00 Report: gaps** *(report only)*: what is missing or weak in the app, the data for both editions, the tests and the plan, ranked by effect on users.
 - [ ] **17.10 Parking-lot check and fix-pass task**: a fresh sub-agent (sonnet, high) that has seen none of the earlier work checks every item in `parking-lot.md` against the current code. Real issues become one fix-pass task here (verified differences from the rules are already tasks, in Batch 18); finished or irrelevant ones go; the owner's questions and ideas stay, each with a recommendation. **Show the owner the fix-pass task before starting it.**
-- [ ] **17.20 Report: how the agents work** *(report only)*: where the process wastes effort, with 11.55 as the case study: which agent runs found real problems, and what could have been caught earlier or cheaper. Don't recommend dropping independent review or QA just to save usage. Later evidence: 11.11 (three reviews of wording until the criterion asked for correct entries, not just present ones) and 11.56 (parser and checker agreed on a wrong rule).
+- [ ] **17.20 Report: how the agents work** *(report only)*: where the process wastes effort, with 11.55 as the case study: which agent runs found real problems, and what could have been caught earlier or cheaper. Don't recommend dropping independent review or QA just to save usage. Later evidence: 11.11 (three reviews of wording until the criterion asked for correct entries, not just present ones) and 11.56 (parser and checker agreed on a wrong rule). Saved evidence: data repo `docs/17.20-evidence/` (context audit, usage audit, Antigravity trial, 11.55 QA notes), on branch `task-11.56-all-factions`.
 - [ ] **17.30 Report: other languages** *(report only)*: the app will have to run on hardware not yet named. State assumptions, show how the answer changes with the target, and ask. Compare TypeScript in a native shell, a shared core in another language, and a full rewrite, from current sources.
 
 ---
