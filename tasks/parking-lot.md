@@ -19,6 +19,8 @@ Printed rules for these are in the data repo, `docs/10th-open-questions-lookup.m
 
 - **Point tiers and gaps in legal sizes** *(from 16.00 review, low; no unit has this)*: if the legal sizes had a gap next to a price step, the size before the gap could pay the higher price. Pricing every legal size in `buildPointTiers` closes it, and changed nothing on today's data.
 
+- **Small gaps in the stat corrections** *(from 19.30 review and QA, 2026-12-23, low; the two rows in use are fine)*: a row whose old and new value are one number in two spellings (`12"` and `12`) counts as applied and changes nothing; `Melee` is accepted as the range of a gun; an empty list is accepted, so the corrections would be lost unnoticed; and the error messages give the relink command through `npm run`, which loses `--source` in PowerShell.
+
 ## App and screens
 
 - **Battle Mode cuts off long unit names** *(from 18.00 QA, 2026-12-22; there before)*: names of about 40 characters run past the card edge and squeeze the rule's title (`shrink-0`, `BattleModeRuleCard.tsx:26`; "Herald of Slaanesh on Steed of Slaanesh [Legends]").

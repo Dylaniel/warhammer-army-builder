@@ -114,6 +114,7 @@
 | 19.00 Both halves of a weapon that shoots and fights (77 units) | `b8d41be` | APPROVE (1 low, a comment); QA PASS in pass 1; CI green on `c1b84fb`. |
 | 19.10 Only a unit's own abilities, and all of them (882 units) | `30a733d` | REQUEST_CHANGES (missing tests), then APPROVE; QA FAIL in pass 1, PASS in loop 1; CI green on `3848a08`. |
 | 19.20 Two missing units (Hand of the Archon, X-101) | `1e2e019` | APPROVE (2 low, one fixed in the QA loop, one in the doc sync); QA FAIL in pass 1, PASS in loop 1; CI green on `be4b761`. |
+| 19.30 Two weapon numbers BSData has wrong | `b301e8d` | REQUEST_CHANGES (1 medium, 7 low), then APPROVE (2 low); QA PASS in pass 1; CI green on `cacca7f`. |
 
 ---
 
@@ -881,6 +882,13 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: every stat, price, weapon and option of both against Wahapedia's export. Review: APPROVE (2 low). QA pass 1 found that a blaster could be neither picked nor given back; fixed, and passed in loop 1. No other unit changed.
   - Still out, because BSData doesn't have them: Judiciar Xacharus, Chaplain Kastiel, Tomb Citadel Walls [Legends].
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` skill; data repo `DATA-NOTES.md` and `data-checks`.
+
+- [x] **19.30 Two weapon numbers BSData has wrong** *(owner-approved 2026-12-22, option A: these two only; merged 2026-12-23)*
+  - `10th/stat-corrections.json` in the private data repo lists weapon numbers BSData has wrong; the parser applies it in `collectWeapons` (`scripts/bsdata/corrections.ts`) and writes nothing if a row is wrong, stale or has no effect. This repo names no value. Two rows: Great Unclean One's bilesword sweep (Chaos Daemons) and Ogryn Bodyguard's ripper gun in melee, whose profile the Ogryn Squad shares and has right. Data repo merge `cf896f8`.
+  - `link-data.mjs` links the file, `check-no-game-data.mjs` blocks it, and every checkout linked before this needs linking again.
+  - Checked: both numbers against Wahapedia's export; exactly two values changed in the 34 files. Review: REQUEST_CHANGES (1 medium: a mistyped value became 0 unnoticed; 7 low), then APPROVE (2 low). QA: PASS in pass 1. CI failed once, on a test cleanup that worked only on Windows; fixed before the merge.
+  - Follow-ups: two older faults found on the way are in `known-issues.md` (Zzap gun, weapon skill); the low findings are in the parking lot.
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` and `orchestrator-worktree` skills; data repo `DATA-NOTES.md` and two print checks.
 
 ---
 

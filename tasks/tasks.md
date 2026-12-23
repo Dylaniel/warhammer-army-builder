@@ -17,13 +17,13 @@
 
 ## Start here
 
-State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Batch 16 is in progress: 19.00, 19.10 and 19.20 are merged; 19.30 is being built. 11.56 is half done.
+State on 2026-12-23: all four tasks of Batch 16 (10th edition units shown wrongly or missing) are merged. The batch closes when the owner has decided on the entries in [`known-issues.md`](known-issues.md). 11.56 is half done.
 
-**Next: Batch 16**, 10th edition faults the owner wants fixed, not parked (2026-12-22). Then Batches 17 and 18, and after them Batch 8, approved, starting with 11.56's step 2.
+**Next: settle `known-issues.md` with the owner, then Batch 17** in a new session, starting with 20.00. Then Batch 18, and after it Batch 8, approved, starting with 11.56's step 2.
 
 **Order of work**
 
-1. **Batch 16**, 10th edition units shown wrongly or missing: ~~19.00~~, ~~19.10~~, ~~19.20~~, 19.30.
+1. **Batch 16**: ~~19.00~~, ~~19.10~~, ~~19.20~~, ~~19.30~~. Only the known issues are left to settle.
 2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
 3. **Batch 18**, the other faults where 10th edition differs from print. First 21.60, a full audit of every unit against print; then the owner and the orchestrator group its findings with 21.00 to 21.40. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
 4. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
@@ -36,19 +36,20 @@ The order of 2 to 4 is the owner's (2026-12-22).
 | Folder | Holds |
 |---|---|
 | `warhammer-army-builder` | This repo, on `main` |
-| `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on |
-| `openforge-wt2` | Batch 16's app worktree, linked to `warhammerEditionData-wt10` |
+| `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on, then link its data again (19.30 added a file) |
+| `openforge-wt2` | Free worktree, detached and clean, linked to `warhammerEditionData-wt10`: reuse it for the next 10th parser task |
 | `openforge-wt3` | Free worktree, detached; its data links point at the data repo below, so relink before 10th parser work (setup steps in `parking-lot.md`) |
 | `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions` (data `main` merged in, pushed), not `main`: the 11th parser writes there, and the app reads its 10th data from there |
-| `warhammerEditionData-wt10` | Data worktree of Batch 16, on the data `main` or the open task branch; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
+| `warhammerEditionData-wt10` | Free data worktree on the data `main`, clean; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
 **Research already done** (data repo `docs/`, only on branch `task-11.56-all-factions`, so read it in the main data folder above): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`.
 
 ## Waiting on the owner
 
-Nothing here blocks work.
+Only the first item holds anything up: Batch 16 closes with it.
 
+- **Known issues to place:** the entries in [`known-issues.md`](known-issues.md), each with a recommendation.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
@@ -61,10 +62,6 @@ Tasks run in the order listed; numbering is in Process decisions.
 ## Batch 16 — 10th edition units shown wrongly or missing
 
 The owner wants these fixed (2026-12-22). All came from 18.00's checks and were there before it, except where noted. Set up first as the parking lot's "Setup for any 10th parser work" says. For every task: compare old and new data over all 34 files, explain every change, check the changed units against print, and saved armies must load with nothing lost.
-
-- [ ] **19.30 Two weapon numbers BSData has wrong** *(Standard tier; review + data QA)*
-  - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`), and so does the Ogryn Bodyguard's ripper gun in melee (`docs/19.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the values stay in the private repo.
-  - **Decided (owner, 2026-12-22):** the third fault, the price step of three [Crucible] Daemons, leaves this task. The step depends on weapon picks the app doesn't offer, as for 77 of the 80 [Crucible] characters. Picks and their prices are Batch 17, [`batch-17-crucible.md`](batch-17-crucible.md).
 
 ---
 
