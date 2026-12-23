@@ -668,6 +668,21 @@ describe('buildWargear: a starting loadout entry', () => {
     expect(diagnostics.startingLoadouts.get(entry)).toEqual(['Test unit / Arms']);
   });
 
+  it('takes away BSData\'s default for an empty list, in a group that requires a pick too', () => {
+    // Without the entry 'saw' is the default and is carried.
+    expect(withTable([]).result.groups[0].defaultOptionIds).toEqual(['arms-saw']);
+    expect(withTable([]).result.equipped).toEqual(['saw']);
+
+    const entry: StartingLoadout = { groupId: 'arms', optionIds: [] };
+    const { result, diagnostics } = withTable([entry]);
+    expect(result.groups[0].min).toBe(2);
+    expect(result.groups[0].defaultOptionIds).toEqual([]);
+    expect(result.groups[0]).not.toHaveProperty('replaces');
+    expect(result.equipped).toEqual([]);
+    expect(result.options.map((o) => o.name)).toEqual(['Gun', 'Claw', 'Saw']);
+    expect(diagnostics.startingLoadouts.get(entry)).toEqual(['Test unit / Arms']);
+  });
+
   it('lists an option twice for two copies, and carries its name once', () => {
     const { result } = withTable([{ groupId: 'arms', optionIds: ['claw', 'claw'] }]);
     expect(result.groups[0].defaultOptionIds).toEqual(['arms-claw', 'arms-claw']);

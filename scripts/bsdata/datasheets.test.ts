@@ -7,8 +7,13 @@ import type { Unit } from '../../src/types/army';
 import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 import { attr, isNode, listOf, newDiagnostics } from './common';
 import type { Catalogue, IndexedNode, SourceIndex, XmlNode } from './common';
-import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets } from './datasheets';
-import type { DatasheetLibrary } from './datasheets';
+import {
+  DATASHEET_LIBRARIES,
+  datasheetLibraryProblems,
+  discoverDatasheets,
+  unusedUpgradeDatasheets,
+} from './datasheets';
+import type { DatasheetLibrary, UpgradeDatasheet } from './datasheets';
 
 /* Invented catalogues and ids. */
 
@@ -81,6 +86,38 @@ describe('discoverDatasheets', () => {
     const diagnostics = newDiagnostics();
     expect(discoverDatasheets(index, index.catalogues.get('owner.cat') as Catalogue, diagnostics, PAIRS)).toEqual([]);
     expect(diagnostics.unresolvedEntryLinks).toBe(1);
+  });
+});
+
+describe('upgrade datasheets', () => {
+  const LISTED: UpgradeDatasheet[] = [
+    { id: 'squad', readAs: 'unit' },
+    { id: 'lone', readAs: 'model' },
+    { id: 'absent', readAs: 'unit' },
+  ];
+  const index = indexOf({
+    file: 'owner.cat',
+    id: 'own',
+    links: [link('squad'), link('gear'), link('squad')],
+    inline: [entry('lone', 'upgrade'), entry('pick', 'upgrade')],
+    shared: [entry('squad', 'upgrade'), entry('gear', 'upgrade')],
+  });
+  const diagnostics = newDiagnostics();
+  const found = discoverDatasheets(index, index.catalogues.get('owner.cat') as Catalogue, diagnostics, [], LISTED);
+
+  it('takes a listed upgrade entry once, typed as its row says, and no unlisted one', () => {
+    expect(found.map((node) => [attr(node, 'id'), attr(node, 'type')])).toEqual([
+      ['squad', 'unit'],
+      ['lone', 'model'],
+    ]);
+  });
+
+  it('leaves the source entry as it was', () => {
+    expect(attr(index.byId.get('squad')?.node as XmlNode, 'type')).toBe('upgrade');
+  });
+
+  it('reports the listed ids that no catalogue reached', () => {
+    expect(unusedUpgradeDatasheets(diagnostics.upgradeDatasheets, LISTED)).toEqual(['absent']);
   });
 });
 

@@ -57,11 +57,12 @@ describe('unusedStartingLoadouts', () => {
 });
 
 describe('STARTING_LOADOUTS', () => {
+  // An empty `optionIds` is something to do: it clears BSData's default.
   it('has one entry per group and scope, each with something to do', () => {
     const keys = STARTING_LOADOUTS.map((e) => [e.groupId, e.datasheetId, e.modelId].join('|'));
     expect(new Set(keys).size).toBe(keys.length);
     STARTING_LOADOUTS.forEach((entry) => {
-      expect((entry.optionIds?.length ?? 0) + (entry.fixedIds?.length ?? 0)).toBeGreaterThan(0);
+      expect(entry.optionIds !== undefined || (entry.fixedIds?.length ?? 0) > 0).toBe(true);
     });
   });
 });

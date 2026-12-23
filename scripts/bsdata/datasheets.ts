@@ -26,6 +26,32 @@ export const DATASHEET_LIBRARIES: readonly DatasheetLibrary[] = [
   { catalogue: 'Imperium - Imperial Knights.cat', library: 'Imperium - Imperial Knights - Library.cat' },
 ];
 
+/** A datasheet BSData types `upgrade`, so its type does not give it away. */
+export interface UpgradeDatasheet {
+  /** BSData id of the entry. */
+  id: string;
+  /** What it is read as: `model` when the entry is itself the one model, else `unit`. */
+  readAs: 'unit' | 'model';
+}
+
+/**
+ * The `upgrade` entries that are datasheets in print. The list is explicit because nearly every
+ * `upgrade` entry is wargear or an army pick. Check the printed datasheet before adding one; an
+ * id that no mapped catalogue reaches as an `upgrade` entry fails the run with nothing written.
+ */
+export const UPGRADE_DATASHEETS: readonly UpgradeDatasheet[] = [
+  // Hand of the Archon (Drukhari): model entries in two groups, as a unit has.
+  { id: '76ab-197c-bd41-181b', readAs: 'unit' },
+  // X-101 [Legends] (Adeptus Mechanicus): its own Unit profile and weapons, no model entries.
+  { id: 'a896-3e21-1319-c86', readAs: 'model' },
+];
+
+/** The listed ids that no catalogue reached as an `upgrade` entry. */
+export const unusedUpgradeDatasheets = (
+  used: ReadonlySet<string>,
+  listed: readonly UpgradeDatasheet[] = UPGRADE_DATASHEETS
+): string[] => listed.map((entry) => entry.id).filter((id) => !used.has(id));
+
 /** Does `owner` link the catalogue with this id and take its root entries? */
 export const importsRootEntries = (owner: Catalogue, targetId: string): boolean =>
   listOf(owner.root, 'catalogueLinks', 'catalogueLink').some(
@@ -56,26 +82,35 @@ export const datasheetLibraryProblems = (
 };
 
 /**
- * The `unit` and `model` root entries of a catalogue, then those of its listed library. The
- * catalogue's own come first, so adding a library cannot change the ids of the units the
- * catalogue already had; an entry reached twice is taken once.
+ * The `unit` and `model` root entries of a catalogue, and the listed `upgrade` ones, then those
+ * of its listed library. The catalogue's own come first, so adding a library cannot change the
+ * ids of the units the catalogue already had; an entry reached twice is taken once. A listed
+ * `upgrade` entry is returned as a copy typed by its row, so that everything that reads the
+ * type (model groups, gear, `hidden` scopes, costed upgrades) treats it as that.
  */
 export const discoverDatasheets = (
   index: SourceIndex,
   catalogue: Catalogue,
   diagnostics: RunDiagnostics,
-  libraries: readonly DatasheetLibrary[] = DATASHEET_LIBRARIES
+  libraries: readonly DatasheetLibrary[] = DATASHEET_LIBRARIES,
+  upgrades: readonly UpgradeDatasheet[] = UPGRADE_DATASHEETS
 ): XmlNode[] => {
   const out: XmlNode[] = [];
   const seen = new Set<string>();
 
   const consider = (node: XmlNode): void => {
     const type = attr(node, 'type');
-    if (type !== 'unit' && type !== 'model') return;
     const id = attr(node, 'id');
+    const upgrade = type === 'upgrade' ? upgrades.find((entry) => entry.id === id) : undefined;
+    if (type !== 'unit' && type !== 'model' && upgrade === undefined) return;
     if (id === undefined || seen.has(id)) return;
     seen.add(id);
-    out.push(node);
+    if (upgrade === undefined) {
+      out.push(node);
+      return;
+    }
+    diagnostics.upgradeDatasheets.add(upgrade.id);
+    out.push({ ...node, '@_type': upgrade.readAs });
   };
 
   const considerRoots = (source: Catalogue): void => {
