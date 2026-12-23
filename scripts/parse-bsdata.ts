@@ -32,11 +32,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup, Unit, UnitOption, UnitRole, UnitStats, Weapon } from '../src/types/army';
+import type { ModelGroup, Unit, UnitOption, UnitRole, UnitStats } from '../src/types/army';
 import {
-  RANGED_PROFILE,
-  MELEE_PROFILE,
-  META_SUBTREES,
   attr,
   isNode,
   listOf,
@@ -46,6 +43,7 @@ import {
   slug,
   toNumber,
   uniqueId,
+  walkSubtree,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
 import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets } from './bsdata/datasheets';
@@ -70,6 +68,7 @@ import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoad
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, validateUnit } from './bsdata/validate';
 import { buildWargear } from './bsdata/wargear';
+import { collectWeapons } from './bsdata/weapons';
 import { wrapperNameLookup } from './bsdata/wrapperNames';
 
 /* ------------------------------------------------------------------ */
@@ -128,13 +127,6 @@ const FACTION_CATALOGUES: { file: string; faction: string }[] = [
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
-
-/** Numeric when possible, otherwise the verbatim source string (e.g. "D6", "2D3"). */
-const numberOrText = (raw: string | undefined): number | string => {
-  const num = toNumber(raw);
-  if (num !== undefined) return num;
-  return raw === undefined ? 0 : raw.trim();
-};
 
 /** Faction JSON filename, matching the existing factions-v2 convention exactly. */
 const factionFileName = (faction: string): string =>
@@ -197,161 +189,6 @@ const loadSources = (): SourceIndex => {
   }
 
   return { byId, catalogues, ptsTypeId };
-};
-
-/* ------------------------------------------------------------------ */
-/* Statistics / diagnostics collected during a run                     */
-/* ------------------------------------------------------------------ */
-
-/* ------------------------------------------------------------------ */
-/* Subtree traversal (entryLink-resolving, cycle-safe)                 */
-/* ------------------------------------------------------------------ */
-
-/**
- * Yields every selectionEntry / selectionEntryGroup reachable beneath `root`,
- * following `entryLink`s through the global index. Stops at META_SUBTREES and at
- * `maxDepth` so Crusade bookkeeping and weapon-modification hooks stay out.
- */
-const walkSubtree = (
-  index: SourceIndex,
-  root: XmlNode,
-  diagnostics: RunDiagnostics,
-  maxDepth: number,
-  visit: (node: XmlNode, depth: number) => void
-): void => {
-  const seen = new Set<string>();
-
-  const step = (node: XmlNode, depth: number): void => {
-    if (depth > maxDepth) return;
-    const name = attr(node, 'name');
-    if (name !== undefined && META_SUBTREES.indexOf(name) !== -1) return;
-    const id = attr(node, 'id');
-    if (id !== undefined) {
-      if (seen.has(id)) return;
-      seen.add(id);
-    }
-    visit(node, depth);
-
-    const children = listOf(node, 'selectionEntries', 'selectionEntry')
-      .concat(listOf(node, 'selectionEntryGroups', 'selectionEntryGroup'))
-      .concat(listOf(node, 'sharedSelectionEntries', 'selectionEntry'));
-    for (let i = 0; i < children.length; i += 1) step(children[i], depth + 1);
-
-    const links = listOf(node, 'entryLinks', 'entryLink');
-    for (let i = 0; i < links.length; i += 1) {
-      const linkName = attr(links[i], 'name');
-      if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
-      const target = resolve(index, attr(links[i], 'targetId'));
-      if (target === undefined) {
-        diagnostics.unresolvedEntryLinks += 1;
-        continue;
-      }
-      step(target, depth + 1);
-    }
-  };
-
-  step(root, 0);
-};
-
-/* ------------------------------------------------------------------ */
-/* Weapons                                                             */
-/* ------------------------------------------------------------------ */
-
-const WEAPON_TYPE_KEYWORDS: { keyword: string; type: Weapon['type'] }[] = [
-  { keyword: 'pistol', type: 'Pistol' },
-  { keyword: 'grenade', type: 'Grenade' },
-  { keyword: 'rapid fire', type: 'Rapid Fire' },
-  { keyword: 'assault', type: 'Assault' },
-  { keyword: 'heavy', type: 'Heavy' },
-];
-
-const weaponFromProfile = (
-  profile: XmlNode,
-  melee: boolean,
-  diagnostics: RunDiagnostics
-): Weapon | undefined => {
-  const name = attr(profile, 'name');
-  if (name === undefined) return undefined;
-  diagnostics.totalWeaponProfiles += 1;
-  const c = characteristics(profile);
-
-  const rawKeywords = c.get('Keywords');
-  const abilities =
-    rawKeywords === undefined || rawKeywords === '-' || rawKeywords === ''
-      ? []
-      : rawKeywords
-          .split(',')
-          .map((k) => k.trim())
-          .filter((k) => k !== '' && k !== '-');
-
-  let type: Weapon['type'];
-  if (melee) {
-    type = 'Melee';
-  } else {
-    const lower = abilities.join(', ').toLowerCase();
-    let matched: Weapon['type'] | undefined;
-    for (let i = 0; i < WEAPON_TYPE_KEYWORDS.length && matched === undefined; i += 1) {
-      if (lower.indexOf(WEAPON_TYPE_KEYWORDS[i].keyword) !== -1) matched = WEAPON_TYPE_KEYWORDS[i].type;
-    }
-    if (matched === undefined) {
-      // 10th edition has no weapon "type"; the schema field is a 9th-edition
-      // holdover. When the source carries no type-like keyword we fall back to
-      // 'Assault' and count it rather than inventing a classification.
-      diagnostics.weaponTypeFallbacks += 1;
-      type = 'Assault';
-    } else {
-      type = matched;
-    }
-  }
-
-  const strength = toNumber(c.get('S'));
-  if (strength === undefined) diagnostics.nonNumericStrength += 1;
-  const ap = toNumber(c.get('AP'));
-  if (ap === undefined) diagnostics.nonNumericAp += 1;
-
-  const rangeRaw = c.get('Range');
-  const rangeNum = toNumber(rangeRaw);
-  const range: number | 'Melee' = melee || rangeNum === undefined ? 'Melee' : rangeNum;
-
-  const weapon: Weapon = {
-    id: slug(name),
-    name,
-    type,
-    range,
-    attacks: numberOrText(c.get('A')),
-    strength: strength === undefined ? 0 : strength,
-    armourPenetration: ap === undefined ? 0 : ap,
-    damage: numberOrText(c.get('D')),
-    abilities,
-  };
-
-  const skill = toNumber(c.get(melee ? 'WS' : 'BS'));
-  if (skill !== undefined) {
-    if (melee) weapon.weaponSkill = skill;
-    else weapon.ballisticSkill = skill;
-  }
-  return weapon;
-};
-
-const collectWeapons = (
-  index: SourceIndex,
-  datasheet: XmlNode,
-  diagnostics: RunDiagnostics
-): Weapon[] => {
-  const byId = new Map<string, Weapon>();
-  walkSubtree(index, datasheet, diagnostics, 8, (node) => {
-    const ranged = profilesOf(node, RANGED_PROFILE, index);
-    for (let i = 0; i < ranged.length; i += 1) {
-      const w = weaponFromProfile(ranged[i], false, diagnostics);
-      if (w !== undefined && !byId.has(w.id)) byId.set(w.id, w);
-    }
-    const melee = profilesOf(node, MELEE_PROFILE, index);
-    for (let i = 0; i < melee.length; i += 1) {
-      const w = weaponFromProfile(melee[i], true, diagnostics);
-      if (w !== undefined && !byId.has(w.id)) byId.set(w.id, w);
-    }
-  });
-  return Array.from(byId.values());
 };
 
 /* ------------------------------------------------------------------ */

@@ -26,6 +26,7 @@ In `factions-v3`, each unit has:
 - `modelGroups`: the distinct model types in the unit (e.g. Sergeant and Intercessor), keyed by group id, each with its own stats, `minQuantity` and `maxQuantity`.
 - `pointTiers`: priced squad configurations, each a `composition` (group id → count) plus `points`. A unit whose price depends on which models it has, not only how many (Wolf Guard Headtakers), has one tier for every legal composition (up to 100; past that the parser leaves those prices out and counts them).
 - `composition`: only on units inside a saved army, recording the player's current counts.
+- `weapons`: ids are unique within the unit. A weapon that both shoots and fights is two entries under one name, the second directly after the first with `-melee` or `-ranged` on its id.
 
 `stats` and `basePoints` are what a unit with no `modelGroups` shows and costs. Points follow `.agents/TABLETOP_RULES.md`: tier-based by total model count, never per model. Ability and rules text must be verbatim from the source.
 

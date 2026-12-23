@@ -7,11 +7,12 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced (10
 | File | What it does |
 |---|---|
 | `parse-bsdata.ts` | The parser (task 6.6, extended by 6.8, 6.9a, 6.12) and its entry point: it calls `main()` on load, so tests can't import it. Reads `raw-data/`, writes the live data. |
-| `bsdata/common.ts` | Helpers shared by the parser and its modules, with no side effects: XML plumbing (`attr`, `listOf`), `slug`, `uniqueId`, the index types and `resolve`, `RunDiagnostics`, `selectionBounds`. |
+| `bsdata/common.ts` | Helpers shared by the parser and its modules, with no side effects: XML plumbing (`attr`, `listOf`), `slug`, `uniqueId`, the index types and `resolve`, `walkSubtree`, `RunDiagnostics`, `selectionBounds`. |
 | `bsdata/datasheets.ts` | Which entries are datasheets (`discoverDatasheets`), and `DATASHEET_LIBRARIES`: the library catalogues that hold a faction's own datasheets. Pure; importable by tests. |
 | `bsdata/excludedModels.ts` | `EXCLUDED_MODEL_ENTRIES`: model entries BSData puts in a datasheet that are no model of the unit in print. Pure; importable by tests. |
 | `bsdata/wrapperNames.ts` | The wrapper group names each datasheet reaches, for `validate.ts`'s check that none became an option. Pure; importable by tests. |
 | `bsdata/modelEntries.ts` | Model entries, bounds, and point tiers (tasks 9.41, 9.42): `collectModelEntries` (scoped model constraints, wrapper-bounds path, unambiguous missing `Unit` profile fallback), `collectSquadLayout`, `bindSquadTree`, `isValidSquadTotal`, `modelGroupBounds`, hierarchical `computeSquadBounds` (with `[1..1]` upgrade composition wrappers and branch-conditioned bounds), `readCostModifiers`, `costAtTotal`, tree-aware `compositionFor`, and `buildPointTiers` (task 16.00). Pure; importable by tests. |
+| `bsdata/weapons.ts` | `collectWeapons`: a unit's `weapons`, from the ranged and melee profiles anywhere beneath the datasheet, both when one name has each. Pure; importable by tests. |
 | `bsdata/wargear.ts` | `buildWargear` and what it needs (`wargearGroupsOf`, `classifyContainerEntry`, defaults, per-N limits). Also returns the BSData source nodes of every group and option it emits (`sources`). Importable by tests. |
 | `bsdata/startingLoadouts.ts` | What a model starts with where BSData names no usable default (task 16.10): the `STARTING_LOADOUTS` table of BSData ids, and its matching. Pure; importable by tests. |
 | `bsdata/limits.ts` | Limit modifiers (task 6.9c): `bakeStaticBounds` (called while a group is built) and `attachLimits` (called once per unit, after every model group exists). Importable by tests. |
