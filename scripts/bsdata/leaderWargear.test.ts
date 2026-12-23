@@ -10,7 +10,8 @@ import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 /*
  * Task 8.12 on the generated data (`src/data/factions-v3/`): the defaults, carried items and
  * warnings that changes A (a default from the group name), C (a cancelled or in-group min 1 is not
- * carried gear) and D (an option that repeats a carried item is its default) produce. The parser
+ * carried gear) and D (an option that repeats a carried item is its default) produce, and task
+ * 16.10 (`startingLoadouts.ts`: starts confirmed against the printed datasheets). The parser
  * itself is not run here; `wargear.test.ts` covers the rules on small fixtures.
  */
 
@@ -73,10 +74,21 @@ describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
     );
   });
 
-  it('left 62 units with 68 warnings (61/67 after 9.41; +1 Devastator Squad after 9.42 default-entry priority)', () => {
-    expect(warned).toHaveLength(62);
-    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(68);
-    expect(new Set(warned.map((w) => w.unit.name)).size).toBe(50);
+  it('left 9 units with 12 warnings (62/68 before task 16.10)', () => {
+    expect(warned.map((w) => w.faction + '/' + w.unit.id).sort()).toEqual([
+      // The printed start is not one of the options, or there is no printed datasheet.
+      'blood-angels/death-company-dreadnought',
+      'space-marines/champion-of-the-chapter-crucible',
+      'space-marines/devastator-squad',
+      'space-marines/librarius-adept-crucible',
+      'space-marines/venerable-battle-brother-crucible',
+      // A default would be wrong or would change a saved army (task 16.10).
+      'space-marines/command-squad-legends',
+      't-au-empire/commander-in-crisis-battlesuit-legends',
+      't-au-empire/commander-in-enforcer-battlesuit',
+      't-au-empire/crisis-battlesuits-legends',
+    ].sort());
+    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(12);
   });
 
   it('gives a fresh Cadian Command Squad (and its Genestealer Cults copy) no warnings', () => {
@@ -129,13 +141,13 @@ describe.runIf(HAS_REAL_DATA)('equipped and offered pairs', () => {
     ].forEach((pair) => expect(pairs).not.toContain(pair));
   });
 
-  it('keeps the two in-group min 1 items that no default carries, until change B (an option min as a default)', () => {
-    expect(pairs).toContain('black-templars/gladiator-valiant/gladiator-valiant/multi-melta');
-    expect(pairs).toContain('orks/tankbustas/boss-nob/rokkit-pistol');
+  it('no longer has the two in-group min 1 items that task 16.10 settled', () => {
+    expect(pairs).not.toContain('black-templars/gladiator-valiant/gladiator-valiant/multi-melta');
+    expect(pairs).not.toContain('orks/tankbustas/boss-nob/rokkit-pistol');
   });
 
-  it('is 10 pairs now, from 26: the 4 Sister Superior bolt pistols, the 2 kept above and 4 slot-crossing items', () => {
-    expect(pairs).toHaveLength(10);
+  it('is 8 pairs now, from 26: the 4 Sister Superior bolt pistols and 4 slot-crossing items', () => {
+    expect(pairs).toHaveLength(8);
   });
 });
 

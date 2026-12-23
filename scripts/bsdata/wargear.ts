@@ -22,6 +22,8 @@ import {
   uniqueId,
 } from './common';
 import type { Bounds, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { STARTING_LOADOUTS, choicesNamed, findStartingLoadout } from './startingLoadouts';
+import type { StartingLoadout } from './startingLoadouts';
 
 const hasWeaponProfile = (index: SourceIndex, node: XmlNode): boolean =>
   profilesOf(node, RANGED_PROFILE, index).length > 0 || profilesOf(node, MELEE_PROFILE, index).length > 0;
@@ -392,7 +394,8 @@ export const buildWargear = (
   modelNode: XmlNode,
   diagnostics: RunDiagnostics,
   context: string,
-  unitId: string | undefined
+  unitId: string | undefined,
+  loadouts: readonly StartingLoadout[] = STARTING_LOADOUTS
 ): WargearBuild => {
   const options: WargearOption[] = [];
   const groups: WargearChoiceGroup[] = [];
@@ -422,6 +425,10 @@ export const buildWargear = (
   /** Per ref: the choice change A made the group's default by its name; it joins the loadout like any default. */
   const nameDefaults = new Map<number, string>();
   const amountDefaults = new Map<number, string[]>();
+  /** Per ref with a starting loadout entry: the names it makes the model carry. */
+  const tableNames = new Map<number, string[]>();
+  /** Refs whose defaults come from a starting loadout: BSData's default is neither used nor carried. */
+  const tableStarts = new Set<number>();
   const noteAmountDefault = (g: number, name: string): void => {
     const list = amountDefaults.get(g) || [];
     list.push(name);
@@ -584,17 +591,31 @@ export const buildWargear = (
       }
     };
     collectChoices(group);
+    const loadout = findStartingLoadout(
+      loadouts,
+      [refs[g].via, group].map((node) => (node === undefined ? undefined : attr(node, 'id'))).filter((id): id is string => id !== undefined),
+      unitId,
+      attr(modelNode, 'id')
+    );
+    const fixedNames: string[] = [];
+    if (loadout !== undefined) {
+      const fixed = choicesNamed(loadout, loadout.fixedIds || [], choices.map((c) => c.refIds));
+      fixed.sort((a, b) => b - a).forEach((i) => fixedNames.push(...choices.splice(i, 1).map((c) => c.name)));
+      tableNames.set(g, fixedNames.slice());
+    }
     unitMaxOf(index, group, diagnostics, 'group', unitId);
     const groupNodesForBounds = refs[g].via === undefined ? [group] : [refs[g].via as XmlNode, group];
     const bakedBounds = bakeStaticBounds(groupNodesForBounds, refs[g].bounds, diagnostics, context + ' / ' + groupName);
     baked.push(...bakedBounds.baked);
     const groupMin = bakedBounds.bounds.min;
     const min = groupMin !== undefined && groupMin > 0 ? groupMin : 0;
-    const groupMax = bakedBounds.bounds.max;
-    const max: number = groupMax === undefined ? 1 : groupMax;
+    let max: number = bakedBounds.bounds.max === undefined ? 1 : bakedBounds.bounds.max;
+    // With fixed gear taken out, the group holds no more than what is left to pick.
+    if (fixedNames.length > 0) max = Math.min(max, choices.reduce((sum, c) => sum + (c.bounds.max === undefined ? max : c.bounds.max), 0));
     // One alternative is no choice, unless the slot takes several of it (Dakkajet's
     // 'Twin Supa-shootas (2-3)' is one weapon, two to three times): that is a counter.
-    if (choices.length < 2 && !(choices.length === 1 && max > 1)) continue;
+    // One left after fixed gear was taken out is still an optional addition.
+    if (choices.length < 2 && !(choices.length === 1 && (max > 1 || fixedNames.length > 0))) continue;
     const choiceGroup: WargearChoiceGroup = {
       id: uniqueId(slug(groupName), usedGroupIds),
       name: groupName,
@@ -603,7 +624,9 @@ export const buildWargear = (
       defaultOptionIds: [],
     };
     const ids = choices.map((c) => uniqueId(slug(groupName + '-' + c.name), usedOptionIds));
-    const defaultId = attr(group, 'defaultSelectionEntryId');
+    // A starting loadout replaces whatever BSData says about this group's default.
+    const startIds = loadout === undefined ? undefined : loadout.optionIds;
+    const defaultId = startIds === undefined ? attr(group, 'defaultSelectionEntryId') : undefined;
     for (let i = 0; i < ids.length; i += 1) {
       const option: WargearOption = {
         id: ids[i],
@@ -629,7 +652,7 @@ export const buildWargear = (
     let amountTotal = 0;
     for (let i = 0; i < choices.length; i += 1) {
       const amount = choices[i].defaultAmount;
-      if (amount === undefined || amount < 1) continue;
+      if (startIds !== undefined || amount === undefined || amount < 1) continue;
       amountNames.push(choices[i].name);
       counts[ids[i]] = amount;
       amountTotal += amount;
@@ -686,7 +709,7 @@ export const buildWargear = (
     // default and such a choice agree. Two choices with the group's name, or none, gives no
     // default; "none" is BSData saying nothing is selected by default, so it is left alone.
     let nameDefault: string | undefined;
-    if (min >= 1 && choiceGroup.defaultOptionIds.length === 0 && defaultId !== 'none') {
+    if (startIds === undefined && min >= 1 && choiceGroup.defaultOptionIds.length === 0 && defaultId !== 'none') {
       const wantedName = slug(groupName);
       const named: number[] = [];
       for (let i = 0; i < choices.length; i += 1) if (slug(choices[i].name) === wantedName) named.push(i);
@@ -698,9 +721,27 @@ export const buildWargear = (
         if (unusableAt !== -1) diagnostics.unusableDefaults[unusableAt] += ' -> default by group name: ' + nameDefault;
       }
     }
+    if (loadout !== undefined && startIds !== undefined) {
+      const started = choicesNamed(loadout, startIds, choices.map((c) => c.refIds));
+      started.forEach((i) => {
+        const copies = started.filter((other) => other === i).length;
+        const ownMax = choices[i].bounds.max;
+        if (ownMax !== undefined && copies > ownMax) {
+          throw new Error('starting loadouts: ' + String(copies) + ' copies of an option capped at ' + String(ownMax) + ' in wargear group ' + loadout.groupId);
+        }
+      });
+      if (started.length < min || started.length > max) {
+        throw new Error('starting loadouts: ' + String(started.length) + ' copies in wargear group ' + loadout.groupId + ', which holds ' + String(min) + ' to ' + String(max));
+      }
+      choiceGroup.defaultOptionIds = started.map((i) => ids[i]);
+      tableStarts.add(g);
+      const startNames = started.map((i) => choices[i].name).filter((name, at, all) => all.indexOf(name) === at);
+      choiceGroup.replaces = startNames.map(slug);
+      tableNames.set(g, fixedNames.concat(startNames));
+    }
     // The equipped items this group's default stands in for, also in a group with a single
     // choice (Dakkajet's counter): the id default's resolved name, plus defaultAmount choices.
-    if (choiceGroup.defaultOptionIds.length > 0) {
+    if (choiceGroup.defaultOptionIds.length > 0 && startIds === undefined) {
       const replaced: string[] = [];
       if (defaultId !== undefined) {
         const defaultName = defaultEntryName(index, group);
@@ -717,6 +758,11 @@ export const buildWargear = (
     const groupNodes = refs[g].via === undefined ? [group] : [refs[g].via as XmlNode, group];
     sources.groups[choiceGroup.id] = { nodes: groupNodes, refIds: idsOf(groupNodes), addition: false };
     for (let i = 0; i < choices.length; i += 1) if (choices[i].nested !== '') diagnostics.nestedChoiceOptions.push(choices[i].nested);
+    if (loadout !== undefined) {
+      const uses = diagnostics.startingLoadouts.get(loadout) || [];
+      uses.push(context + ' / ' + groupName);
+      diagnostics.startingLoadouts.set(loadout, uses);
+    }
   }
 
   // --- default loadout ---------------------------------------------------
@@ -805,8 +851,9 @@ export const buildWargear = (
       // required outright count as loadout.
       addMandatoryLinks(refs[g].node, g);
     }
-    const defaultName = defaultEntryName(index, refs[g].node);
+    const defaultName = tableStarts.has(g) ? undefined : defaultEntryName(index, refs[g].node);
     if (defaultName !== undefined) add(defaultName);
+    (tableNames.get(g) || []).forEach(add);
     const byName = nameDefaults.get(g);
     if (byName !== undefined) add(byName);
     const byAmount = amountDefaults.get(g);

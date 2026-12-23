@@ -65,6 +65,7 @@ import {
 import { assignModelTypes } from './bsdata/modelTypes';
 import type { ModelProfile } from './bsdata/modelTypes';
 import { loadSchemaCheck } from './bsdata/schema';
+import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoadouts';
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, validateUnit } from './bsdata/validate';
 import { buildWargear } from './bsdata/wargear';
@@ -1020,7 +1021,8 @@ const run = (): void => {
   const baseUnitOrder: string[] = [];
   const baseCatalogueFile = 'Imperium - Space Marines.cat';
 
-  if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
+  // Written only once every faction is built, so a failed run leaves the data as it was.
+  const outputs: { outFile: string; units: Unit[] }[] = [];
 
   for (let i = 0; i < FACTION_CATALOGUES.length; i += 1) {
     const mapping = FACTION_CATALOGUES[i];
@@ -1043,11 +1045,23 @@ const run = (): void => {
 
     if (mapping.file === baseCatalogueFile) units.forEach((u) => baseUnitOrder.push(u.id));
     const outFile = factionFileName(mapping.faction);
+    outputs.push({ outFile, units });
+    reports.push(reportFor(mapping.faction, outFile, units));
+  }
+
+  const unused = unusedStartingLoadouts(STARTING_LOADOUTS, diagnostics.startingLoadouts);
+  if (unused.length > 0) {
+    console.error('Starting loadout entries that match no wargear group (nothing written):');
+    unused.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
+  outputs.forEach(({ outFile, units }) => {
     fs.writeFileSync(path.join(OUT_DIR, outFile), JSON.stringify(units, null, 2) + '\n', {
       encoding: 'utf8',
     });
-    reports.push(reportFor(mapping.faction, outFile, units));
-  }
+  });
 
   const ambiguities: string[] = [];
   const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
@@ -1085,6 +1099,10 @@ const run = (): void => {
   console.log('  defaults from the group name: ' + String(diagnostics.defaultsMatchedByGroupName));
   console.log('  group links not carried     : ' + String(diagnostics.groupLinksNotCarried.length));
   for (let i = 0; i < diagnostics.groupLinksNotCarried.length; i += 1) console.log('    - ' + diagnostics.groupLinksNotCarried[i]);
+  console.log('  starting loadout entries    : ' + String(diagnostics.startingLoadouts.size));
+  STARTING_LOADOUTS.forEach((entry) => {
+    console.log('    - ' + entry.groupId + ': ' + (diagnostics.startingLoadouts.get(entry) || []).join('; '));
+  });
   console.log('  carried items made defaults : ' + String(diagnostics.carriedItemDefaults.length));
   for (let i = 0; i < diagnostics.carriedItemDefaults.length; i += 1) console.log('    - ' + diagnostics.carriedItemDefaults[i]);
   console.log('  defaultAmount options      : ' + String(diagnostics.defaultAmountOptions.total) + ' (above 1: ' + String(diagnostics.defaultAmountOptions.above1.length) + ')');
