@@ -37,7 +37,6 @@ import {
   RANGED_PROFILE,
   MELEE_PROFILE,
   META_SUBTREES,
-  asArray,
   attr,
   isNode,
   listOf,
@@ -70,6 +69,7 @@ import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoad
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, validateUnit } from './bsdata/validate';
 import { buildWargear } from './bsdata/wargear';
+import { wrapperNameLookup } from './bsdata/wrapperNames';
 
 /* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
@@ -622,38 +622,12 @@ interface FactionReport {
 }
 
 /**
- * Names of selectionEntryGroups that nest other groups ("Wargear Options", "Wargear"):
- * wrappers of slots, never items. No emitted option may carry one of these names (the
- * fake "Wargear Options" option of the first 6.9a cut). Groups are not checked: real
- * slots share names such as "Weapon 2" with wrappers elsewhere. Set before validating,
- * from the BSData sources; undefined skips the check.
+ * The wrapper group names a unit's options may not carry (`bsdata/wrapperNames.ts`): a wrapper
+ * is a slot holder, never an item (the fake "Wargear Options" option of the first 6.9a cut).
+ * Groups are not checked: real slots share names such as "Weapon 2" with wrappers elsewhere.
+ * Set before validating, from the BSData sources; undefined skips the check.
  */
-let WRAPPER_GROUP_NAMES: Set<string> | undefined;
-
-const collectWrapperNames = (index: SourceIndex): Set<string> => {
-  const names = new Set<string>();
-  const walk = (node: unknown): void => {
-    if (Array.isArray(node)) {
-      node.forEach(walk);
-      return;
-    }
-    if (!isNode(node)) return;
-    const keys = Object.keys(node);
-    for (let i = 0; i < keys.length; i += 1) {
-      if (keys[i].indexOf('@_') === 0) continue;
-      if (keys[i] === 'selectionEntryGroup') {
-        const groups = asArray(node[keys[i]]);
-        for (let g = 0; g < groups.length; g += 1) {
-          const name = attr(groups[g], 'name');
-          if (name !== undefined && listOf(groups[g], 'selectionEntryGroups', 'selectionEntryGroup').length > 0) names.add(name);
-        }
-      }
-      walk(node[keys[i]]);
-    }
-  };
-  index.catalogues.forEach((c) => walk(c.root));
-  return names;
-};
+let WRAPPER_NAMES_OF: ((faction: string, unitName: string) => Set<string>) | undefined;
 
 /** Set by `main()` before anything is read or written. */
 let SCHEMA_CHECK: SchemaCheck;
@@ -695,7 +669,7 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
         break;
       }
     }
-    validateUnit(unit, report.schemaErrors, SCHEMA_CHECK, WRAPPER_GROUP_NAMES);
+    validateUnit(unit, report.schemaErrors, SCHEMA_CHECK, WRAPPER_NAMES_OF?.(unit.faction, unit.name));
   }
   return report;
 };
@@ -798,7 +772,7 @@ const runValidateOnly = (): void => {
   }
   if (fs.existsSync(RAW_DIR)) {
     console.log('Reading BSData for the wrapper-name check...');
-    WRAPPER_GROUP_NAMES = collectWrapperNames(loadSources());
+    WRAPPER_NAMES_OF = wrapperNameLookup(loadSources(), FACTION_CATALOGUES);
   } else {
     console.log('raw-data/ not found: wrapper-name check skipped.');
   }
@@ -983,7 +957,7 @@ const run = (): void => {
       index.ptsTypeId
   );
 
-  WRAPPER_GROUP_NAMES = collectWrapperNames(index);
+  WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
   const reports: FactionReport[] = [];
   const missingCatalogues: string[] = [];
