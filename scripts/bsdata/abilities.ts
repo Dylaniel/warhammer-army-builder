@@ -1,58 +1,524 @@
 /**
- * `collectAbilities`: a unit's `abilities`, from the BSData datasheet. No side effects, so
- * tests can import it.
+ * `collectAbilities`: a unit's `abilities`, its own, all of them, and nothing else. No side
+ * effects, so tests can import it.
+ *
+ * Read: `Abilities` profiles anywhere beneath the datasheet, in `infoGroup`s too; core and
+ * faction rules (linked or written inline) on the datasheet, its model entries and model
+ * groups; and what the faction catalogue's own links to the datasheet add.
+ *
+ * Left out, each counted by cause:
+ *  - what cannot be visible for this datasheet (`hidden.ts`), on itself or on the way to it;
+ *  - enhancement groups and Crusade content;
+ *  - weapon abilities, which a datasheet links only to explain another text.
+ * A rule link beside an `Abilities` profile in an infoGroup, or on a wargear entry, explains
+ * that profile and is not listed; a wargear entry with nothing but a rule link is reported.
  */
 
-import { attr, listOf, profilesOf, resolve, walkSubtree } from './common';
+import { META_SUBTREES, MELEE_PROFILE, RANGED_PROFILE, attr, listOf, newDiagnostics, resolve } from './common';
 import type { RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { DATASHEET_LIBRARIES, importsRootEntries } from './datasheets';
+import { categoryAdds, hiddenState } from './hidden';
+import type { Forces, HiddenResult, PathStep } from './hidden';
 import { characteristics } from './modelEntries';
 
 export const ABILITY_PROFILE = 'Abilities';
+
+/** 10th edition's weapon abilities: a rule of this name is never a unit's own ability. */
+export const WEAPON_ABILITY_RULES: ReadonlySet<string> = new Set([
+  'Anti-',
+  'Assault',
+  'Blast',
+  'Conversion',
+  'Conversion (Thunderkyn)',
+  'Devastating Wounds',
+  'Extra Attacks',
+  'Hazardous',
+  'Heavy',
+  'Ignores Cover',
+  'Indirect Fire',
+  'Lance',
+  'Lethal Hits',
+  'Melta',
+  'One Shot',
+  'Pistol',
+  'Precision',
+  'Psychic',
+  'Rapid Fire',
+  'Sustained Hits',
+  'Torrent',
+  'Twin-linked',
+]);
+
+/** "Enhancements" and "<something> Enhancements": detachment picks, not datasheet content. */
+export const isEnhancementGroup = (name: string): boolean => /(^| )Enhancements$/.test(name);
+
+const isCrusadeContent = (node: XmlNode): boolean => /^\s*crusade content/i.test(String(node.comment ?? ''));
 
 export interface NamedAbility {
   name: string;
   description: string;
 }
 
+/** Why something found beneath a datasheet is not one of its abilities. Most telling first. */
+export const LEFT_OUT_CAUSES = [
+  'detachment',
+  'other-faction',
+  'not-this-datasheet',
+  'never-shown',
+  'weapon-ability',
+  'hidden-entry',
+  'crusade',
+  'enhancement',
+] as const;
+export type LeftOutCause = (typeof LEFT_OUT_CAUSES)[number];
+
+export interface LeftOut {
+  cause: LeftOutCause;
+  /** The group, list or BSData condition that leaves it out. */
+  detail: string;
+}
+
+/** One place an ability was found. */
+export interface Candidate extends NamedAbility {
+  /** Set when this occurrence does not count. */
+  left?: LeftOut;
+  /** The model entry that holds it, below the datasheet. */
+  owner?: string;
+  /** How it was reached, to explain a change in the data. */
+  via: {
+    infoGroup: boolean;
+    inlineRule: boolean;
+    ruleLink: boolean;
+    /** In what the catalogue's own link to the datasheet adds. */
+    rootLink: boolean;
+    /** Entries and groups between the datasheet and it. */
+    depth: number;
+  };
+}
+
+export interface AbilityContext {
+  /**
+   * The catalogues an ability may be visible in: the faction's own, and for a base roster also
+   * those of the chapters that import it, since its units are composed into each of them.
+   */
+  catalogueIds: string[];
+  /** The catalogue's root links to each datasheet, by datasheet id. */
+  rootLinks: ReadonlyMap<string, XmlNode[]>;
+  forces: Forces;
+}
+
+/**
+ * The context of one faction catalogue. `factionFiles` are the catalogues that have a roster;
+ * those of them that import `baseFile` are its chapters.
+ */
+export const abilityContextFor = (
+  index: SourceIndex,
+  catalogueFile: string,
+  baseFile: string,
+  factionFiles: readonly string[]
+): AbilityContext => {
+  const idOf = (file: string): string | undefined => {
+    const catalogue = index.catalogues.get(file);
+    return catalogue === undefined ? undefined : attr(catalogue.root, 'id');
+  };
+  const catalogueIds = [idOf(catalogueFile) ?? ''];
+  const baseId = idOf(baseFile);
+  if (catalogueFile === baseFile && baseId !== undefined) {
+    factionFiles.forEach((file) => {
+      const catalogue = index.catalogues.get(file);
+      const id = idOf(file);
+      if (file !== baseFile && id !== undefined && catalogue !== undefined && importsRootEntries(catalogue, baseId)) {
+        catalogueIds.push(id);
+      }
+    });
+  }
+
+  const rootLinks = new Map<string, XmlNode[]>();
+  const sources = [catalogueFile].concat(
+    DATASHEET_LIBRARIES.filter((pair) => pair.catalogue === catalogueFile).map((pair) => pair.library)
+  );
+  sources.forEach((file) => {
+    const catalogue = index.catalogues.get(file);
+    if (catalogue === undefined) return;
+    listOf(catalogue.root, 'entryLinks', 'entryLink').forEach((link) => {
+      const target = attr(link, 'targetId');
+      if (target === undefined) return;
+      rootLinks.set(target, (rootLinks.get(target) ?? []).concat([link]));
+    });
+  });
+
+  const forceIds = new Set<string>();
+  let chosen: string | undefined;
+  index.catalogues.forEach((catalogue) => {
+    listOf(catalogue.root, 'forceEntries', 'forceEntry').forEach((force) => {
+      const id = attr(force, 'id');
+      if (id === undefined) return;
+      forceIds.add(id);
+      if (attr(force, 'name') === 'Army Roster') chosen = id;
+    });
+  });
+
+  return { catalogueIds, rootLinks, forces: { ids: forceIds, chosen } };
+};
+
+/* ------------------------------------------------------------------ */
+/* Helpers                                                             */
+/* ------------------------------------------------------------------ */
+
+const nameOfId = (index: SourceIndex, id: string): string => {
+  const node = resolve(index, id);
+  return (node === undefined ? undefined : attr(node, 'name')) ?? id;
+};
+
+/** A condition in words, with entry and category names for ids. */
+export const describeCondition = (index: SourceIndex, condition: XmlNode): string => {
+  const word = (key: string): string => nameOfId(index, attr(condition, key) ?? '');
+  const type = attr(condition, 'type') ?? '';
+  const value = /instanceOf$/i.test(type) ? '' : ' ' + (attr(condition, 'value') ?? '');
+  return type + value + ' ' + word('childId') + ' in ' + word('scope');
+};
+
+const causeOf = (result: HiddenResult): LeftOutCause => {
+  if (result.deciding.length === 0) return 'never-shown';
+  const scopes = result.deciding.map((c) => attr(c, 'scope'));
+  if (scopes.indexOf('force') !== -1 || scopes.indexOf('roster') !== -1) return 'detachment';
+  return scopes.indexOf('primary-catalogue') !== -1 ? 'other-faction' : 'not-this-datasheet';
+};
+
+const childEntries = (node: XmlNode): XmlNode[] =>
+  listOf(node, 'selectionEntries', 'selectionEntry')
+    .concat(listOf(node, 'selectionEntryGroups', 'selectionEntryGroup'))
+    .concat(listOf(node, 'sharedSelectionEntries', 'selectionEntry'));
+
+/** Whether a holder itself carries a profile of one of these kinds, inline or linked. */
+const hasProfile = (index: SourceIndex, holders: XmlNode[], typeNames: string[]): boolean =>
+  holders.some(
+    (holder) =>
+      listOf(holder, 'profiles', 'profile').some((p) => typeNames.indexOf(attr(p, 'typeName') ?? '') !== -1) ||
+      listOf(holder, 'infoLinks', 'infoLink').some((link) => {
+        const target = resolve(index, attr(link, 'targetId'));
+        return target !== undefined && typeNames.indexOf(attr(target, 'typeName') ?? '') !== -1;
+      })
+  );
+
+/** A model entry, or an entry or group that has model entries beneath it. */
+const holdsModels = (index: SourceIndex, node: XmlNode, seen: Set<XmlNode> = new Set()): boolean => {
+  const type = attr(node, 'type');
+  if (type === 'model' || type === 'unit' || hasProfile(index, [node], ['Unit'])) return true;
+  if (seen.has(node)) return false;
+  seen.add(node);
+  const linked = listOf(node, 'entryLinks', 'entryLink')
+    .map((link) => resolve(index, attr(link, 'targetId')))
+    .filter((target): target is XmlNode => target !== undefined);
+  return childEntries(node)
+    .concat(linked)
+    .some((child) => META_SUBTREES.indexOf(attr(child, 'name') ?? '') === -1 && holdsModels(index, child, seen));
+};
+
+const pathStepOf = (node: XmlNode, links: XmlNode[]): PathStep => {
+  const holders = [node].concat(links);
+  const of = (read: (holder: XmlNode) => (string | undefined)[]): string[] =>
+    holders.reduce<string[]>((out, holder) => out.concat(read(holder).filter((v): v is string => v !== undefined)), []);
+  return {
+    ids: of((h) => [attr(h, 'id'), attr(h, 'targetId')]),
+    categories: of((h) => listOf(h, 'categoryLinks', 'categoryLink').map((c) => attr(c, 'targetId'))),
+    addedCategories: [],
+    type: attr(node, 'type'),
+    isEntry: attr(node, 'type') !== undefined,
+  };
+};
+
+/** Two texts that differ only in layout or emphasis marks are one. */
+const sameText = (a: string, b: string): boolean => {
+  const plain = (s: string): string => s.replace(/[\^*■]/g, '').replace(/\s+/g, ' ').trim();
+  return plain(a) === plain(b);
+};
+
+/* ------------------------------------------------------------------ */
+/* The walk                                                            */
+/* ------------------------------------------------------------------ */
+
+/** Where the walk is: an entry or group, and what has been decided on the way to it. */
+interface Frame {
+  path: PathStep[];
+  /** The catalogues the way here is still visible in. */
+  catalogueIds: string[];
+  left?: LeftOut;
+  owner?: string;
+  /** Model entries and groups take rules; wargear entries only explain with them. */
+  takesRules: boolean;
+  rootLink: boolean;
+}
+
+export interface AbilitySurvey {
+  abilities: NamedAbility[];
+  /** Every occurrence, those left out included. */
+  candidates: Candidate[];
+  /** Conditions that could not be decided (their node is kept), in words. */
+  unknownConditions: string[];
+  /** Rules a wargear entry links with no text of its own beside it, as "entry | rule". */
+  wargearRules: string[];
+}
+
+/**
+ * One walk of the datasheet, assuming the unit's picks can add the categories `addable`.
+ * `added` returns those the picks it found visible really can.
+ */
+const walkDatasheet = (
+  index: SourceIndex,
+  datasheet: XmlNode,
+  context: AbilityContext,
+  diagnostics: RunDiagnostics,
+  addable: string[]
+): AbilitySurvey & { added: Set<string> } => {
+  const added = new Set<string>();
+  const found: Candidate[] = [];
+  /** The datasheet's own rule links, listed after everything else the walk reads. */
+  const sheetRules: Candidate[] = [];
+  const unknownConditions: string[] = [];
+  const wargearRules: string[] = [];
+  const stack = new Set<XmlNode>();
+
+  /** Judges one node's `hidden` in every catalogue still open, and narrows the frame. */
+  const judge = (node: XmlNode, frame: Frame, onTheWay = false): Frame => {
+    let first: HiddenResult | undefined;
+    const open = frame.catalogueIds.filter((catalogueId) => {
+      const result = hiddenState(node, { catalogueId, path: frame.path, forces: context.forces });
+      if (first === undefined) first = result;
+      result.unknown.forEach((c) => unknownConditions.push(describeCondition(index, c)));
+      return result.state !== true;
+    });
+    if (open.length > 0) return { ...frame, catalogueIds: open };
+    if (frame.left !== undefined || first === undefined) return frame;
+    const words = first.deciding.map((c) => describeCondition(index, c)).join(first.unless ? ' or ' : ' and ');
+    const why = words === '' ? 'hidden="true"' : (first.unless ? 'hidden unless ' : 'hidden if ') + words;
+    const left: LeftOut = onTheWay
+      ? { cause: 'hidden-entry', detail: (attr(node, 'name') ?? '') + ': ' + why }
+      : { cause: causeOf(first), detail: why };
+    return { ...frame, left };
+  };
+
+  const add = (
+    list: Candidate[],
+    name: string | undefined,
+    text: string | undefined,
+    frame: Frame,
+    how: { infoGroup: boolean; inlineRule: boolean; ruleLink: boolean }
+  ): void => {
+    if (name === undefined || text === undefined || text.trim() === '') return;
+    const candidate: Candidate = {
+      name,
+      description: text.trim(),
+      via: { ...how, rootLink: frame.rootLink, depth: frame.path.length - 1 },
+    };
+    if (frame.left !== undefined) candidate.left = frame.left;
+    if (frame.owner !== undefined) candidate.owner = frame.owner;
+    list.push(candidate);
+  };
+
+  const addProfile = (profile: XmlNode, frame: Frame, infoGroup: boolean): void => {
+    const judged = judge(profile, frame);
+    add(found, attr(profile, 'name'), characteristics(profile).get('Description'), judged, {
+      infoGroup,
+      inlineRule: false,
+      ruleLink: false,
+    });
+  };
+
+  /** A rule, linked (`link`) or written inline. */
+  const addRule = (rule: XmlNode, link: XmlNode | undefined, frame: Frame, infoGroup: boolean, wargear: string): void => {
+    const name = attr(rule, 'name') || (link === undefined ? undefined : attr(link, 'name'));
+    if (name === undefined || typeof rule.description !== 'string') return;
+    let judged = judge(rule, link === undefined ? frame : judge(link, frame));
+    const isWeaponAbility = WEAPON_ABILITY_RULES.has(name);
+    if (!frame.takesRules) {
+      if (wargear !== '' && !isWeaponAbility && judged.left === undefined) wargearRules.push(wargear + ' | ' + name);
+      return;
+    }
+    if (isWeaponAbility && frame.left === undefined) {
+      judged = { ...judged, left: { cause: 'weapon-ability', detail: 'on the weapon ability list' } };
+    }
+    const onSheet = frame.path.length === 1 && !infoGroup && link !== undefined;
+    add(onSheet ? sheetRules : found, name, rule.description, judged, {
+      infoGroup,
+      inlineRule: link === undefined,
+      ruleLink: link !== undefined,
+    });
+  };
+
+  /**
+   * The profiles, infoGroups and rules one holder (an entry, group, link or infoGroup) carries.
+   * `explained`: a profile sits beside the rules, so they only explain it. `wargear` names a
+   * wargear entry whose rules are to be reported.
+   */
+  const read = (holder: XmlNode, frame: Frame, infoGroup: boolean, explained: boolean, wargear: string): void => {
+    listOf(holder, 'profiles', 'profile')
+      .filter((p) => attr(p, 'typeName') === ABILITY_PROFILE)
+      .forEach((p) => addProfile(p, frame, infoGroup));
+
+    const groups: { group: XmlNode; link?: XmlNode }[] = [];
+    const rules: { rule: XmlNode; link: XmlNode }[] = [];
+    listOf(holder, 'infoLinks', 'infoLink').forEach((link) => {
+      const target = resolve(index, attr(link, 'targetId'));
+      if (target === undefined) {
+        diagnostics.unresolvedInfoLinks += 1;
+      } else if (attr(link, 'type') === 'infoGroup') {
+        groups.push({ group: target, link });
+      } else if (attr(target, 'typeName') === ABILITY_PROFILE) {
+        addProfile(target, judge(link, frame), infoGroup);
+      } else if (attr(target, 'typeName') === undefined) {
+        rules.push({ rule: target, link });
+      }
+    });
+    listOf(holder, 'infoGroups', 'infoGroup').forEach((group) => groups.push({ group }));
+
+    groups.forEach(({ group, link }) => {
+      if (stack.has(group)) return;
+      stack.add(group);
+      const inner = judge(group, link === undefined ? frame : judge(link, frame));
+      read(group, inner, true, hasProfile(index, [group], [ABILITY_PROFILE]), wargear);
+      stack.delete(group);
+    });
+
+    if (explained) return;
+    listOf(holder, 'rules', 'rule').forEach((rule) => addRule(rule, undefined, frame, infoGroup, wargear));
+    rules.forEach(({ rule, link }) => addRule(rule, link, frame, infoGroup, wargear));
+  };
+
+  const visit = (node: XmlNode, links: XmlNode[], above: Frame): void => {
+    const holders = [node].concat(links);
+    const names = holders.map((h) => attr(h, 'name') ?? '');
+    if (names.some((n) => META_SUBTREES.indexOf(n) !== -1) || stack.has(node)) return;
+    stack.add(node);
+
+    const isSheet = above.path.length === 0;
+    const modelBearing = isSheet || holdsModels(index, node);
+    const step = pathStepOf(node, links);
+    // What a pick adds to the datasheet is asked of the datasheet, the first step.
+    if (isSheet) step.addedCategories = addable;
+    let frame: Frame = {
+      ...above,
+      path: above.path.concat([step]),
+      takesRules: modelBearing,
+      owner: !isSheet && attr(node, 'type') === 'model' ? attr(node, 'id') : above.owner,
+    };
+
+    // A subtree left out is still read, so that what it holds is counted.
+    if (frame.left === undefined) {
+      const enhancements = names.find(isEnhancementGroup);
+      const crusade = holders.find(isCrusadeContent);
+      if (enhancements !== undefined) {
+        frame.left = { cause: 'enhancement', detail: 'group "' + enhancements + '"' };
+      } else if (crusade !== undefined) {
+        frame.left = { cause: 'crusade', detail: (attr(crusade, 'name') ?? '') + ': <comment>Crusade content' };
+      }
+    }
+    // The datasheet itself is what the player picks, so its own `hidden` is not judged.
+    if (!isSheet) holders.forEach((holder) => (frame = judge(holder, frame, true)));
+
+    if (frame.left === undefined) {
+      const scene = { catalogueId: frame.catalogueIds[0], path: frame.path, forces: context.forces };
+      holders.forEach((holder) => categoryAdds(holder, scene).forEach((category) => added.add(category)));
+    }
+
+    // Reported only for an entry with no ability or weapon profile of its own.
+    const wargear =
+      modelBearing || hasProfile(index, holders, [ABILITY_PROFILE, RANGED_PROFILE, MELEE_PROFILE]) ? '' : names[0];
+    // Beside a wargear entry's own Abilities profile, its rules only explain that text.
+    const explained = !modelBearing && hasProfile(index, holders, [ABILITY_PROFILE]);
+    const frameOf = (i: number): Frame => (isSheet && i > 0 ? { ...frame, rootLink: true } : frame);
+    holders.forEach((holder, i) => read(holder, frameOf(i), false, explained, wargear));
+    holders.forEach((holder, i) => {
+      childEntries(holder).forEach((child) => visit(child, [], frameOf(i)));
+      listOf(holder, 'entryLinks', 'entryLink').forEach((link) => {
+        const target = resolve(index, attr(link, 'targetId'));
+        if (target === undefined) diagnostics.unresolvedEntryLinks += 1;
+        else visit(target, [link], frameOf(i));
+      });
+    });
+    stack.delete(node);
+  };
+
+  visit(datasheet, context.rootLinks.get(attr(datasheet, 'id') ?? '') ?? [], {
+    path: [],
+    catalogueIds: context.catalogueIds,
+    takesRules: true,
+    rootLink: false,
+  });
+
+  // A rule the datasheet itself links keeps its place in the list, wherever else it is met.
+  const listed = sheetRules.filter((c) => c.left === undefined);
+  const ordered = found
+    .filter((c) => !listed.some((r) => r.name === c.name && sameText(r.description, c.description)))
+    .concat(sheetRules);
+
+  const kept: Candidate[] = [];
+  ordered.forEach((candidate) => {
+    if (candidate.left !== undefined) return;
+    const same = kept.filter((k) => k.name === candidate.name);
+    // One name twice: only when each is a different model's and the texts differ.
+    const otherModel =
+      candidate.owner !== undefined &&
+      same.every(
+        (k) => k.owner !== undefined && k.owner !== candidate.owner && !sameText(k.description, candidate.description)
+      );
+    if (same.length === 0 || otherModel) kept.push(candidate);
+  });
+
+  return {
+    added,
+    abilities: kept.map(({ name, description }) => ({ name, description })),
+    candidates: found.concat(sheetRules),
+    unknownConditions: Array.from(new Set(unknownConditions)),
+    wargearRules: Array.from(new Set(wargearRules)),
+  };
+};
+
+export const surveyAbilities = (
+  index: SourceIndex,
+  datasheet: XmlNode,
+  context: AbilityContext,
+  diagnostics: RunDiagnostics
+): AbilitySurvey => {
+  // A pick may show another pick that adds a category in turn: walk until no more appear.
+  const addable = new Set<string>();
+  for (;;) {
+    const counted = newDiagnostics();
+    const survey = walkDatasheet(index, datasheet, context, counted, Array.from(addable));
+    const more = Array.from(survey.added).filter((category) => !addable.has(category));
+    if (more.length === 0) {
+      diagnostics.unresolvedEntryLinks += counted.unresolvedEntryLinks;
+      diagnostics.unresolvedInfoLinks += counted.unresolvedInfoLinks;
+      return survey;
+    }
+    more.forEach((category) => addable.add(category));
+  }
+};
+
+/** `surveyAbilities`' list, with what was left out recorded in the run's diagnostics. */
 export const collectAbilities = (
   index: SourceIndex,
   datasheet: XmlNode,
-  diagnostics: RunDiagnostics
+  context: AbilityContext,
+  diagnostics: RunDiagnostics,
+  unitLabel: string
 ): NamedAbility[] => {
-  const out = new Map<string, NamedAbility>();
-
-  const addProfile = (profile: XmlNode): void => {
-    const name = attr(profile, 'name');
-    if (name === undefined || out.has(name)) return;
-    const description = characteristics(profile).get('Description');
-    if (description === undefined || description.trim() === '') return;
-    out.set(name, { name, description: description.trim() });
-  };
-
-  // Abilities declared on the datasheet itself and on its model entries.
-  walkSubtree(index, datasheet, diagnostics, 3, (node) => {
-    const profiles = profilesOf(node, ABILITY_PROFILE, index);
-    for (let i = 0; i < profiles.length; i += 1) addProfile(profiles[i]);
+  const survey = surveyAbilities(index, datasheet, context, diagnostics);
+  const listed = new Set(survey.abilities.map((a) => a.name));
+  const causes = new Map<string, number>();
+  survey.candidates.forEach(({ name, left }) => {
+    if (left === undefined || listed.has(name)) return;
+    const rank = LEFT_OUT_CAUSES.indexOf(left.cause);
+    causes.set(name, Math.min(rank, causes.get(name) ?? rank));
   });
-
-  // Core / faction rules referenced by infoLink; `rule` nodes carry <description>.
-  const infoLinks = listOf(datasheet, 'infoLinks', 'infoLink');
-  for (let i = 0; i < infoLinks.length; i += 1) {
-    const link = infoLinks[i];
-    const target = resolve(index, attr(link, 'targetId'));
-    if (target === undefined) {
-      diagnostics.unresolvedInfoLinks += 1;
-      continue;
-    }
-    const name = attr(target, 'name') || attr(link, 'name');
-    if (name === undefined || out.has(name)) continue;
-    const rawDescription = target.description;
-    if (typeof rawDescription === 'string' && rawDescription.trim() !== '') {
-      out.set(name, { name, description: rawDescription.trim() });
-      continue;
-    }
-    if (attr(target, 'typeName') === ABILITY_PROFILE) addProfile(target);
-  }
-
-  return Array.from(out.values());
+  causes.forEach((rank, name) => {
+    const cause = LEFT_OUT_CAUSES[rank];
+    const units = diagnostics.abilitiesLeftOut.get(cause) ?? new Set<string>();
+    diagnostics.abilitiesLeftOut.set(cause, units.add(unitLabel + ' | ' + name));
+  });
+  survey.unknownConditions.forEach((condition) => {
+    diagnostics.abilityUnknownConditions.set(condition, (diagnostics.abilityUnknownConditions.get(condition) ?? 0) + 1);
+  });
+  survey.wargearRules.forEach((entry) => diagnostics.wargearRuleLinks.add(entry));
+  return survey.abilities;
 };

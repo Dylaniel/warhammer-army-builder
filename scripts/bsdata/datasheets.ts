@@ -26,6 +26,12 @@ export const DATASHEET_LIBRARIES: readonly DatasheetLibrary[] = [
   { catalogue: 'Imperium - Imperial Knights.cat', library: 'Imperium - Imperial Knights - Library.cat' },
 ];
 
+/** Does `owner` link the catalogue with this id and take its root entries? */
+export const importsRootEntries = (owner: Catalogue, targetId: string): boolean =>
+  listOf(owner.root, 'catalogueLinks', 'catalogueLink').some(
+    (link) => attr(link, 'targetId') === targetId && attr(link, 'importRootEntries') === 'true'
+  );
+
 /**
  * Why a listed pair cannot be used, one line each: the library is missing, or the faction
  * catalogue has no `catalogueLink` to it with `importRootEntries="true"`. The run fails on any.
@@ -43,12 +49,7 @@ export const datasheetLibraryProblems = (
     }
     const id = attr(target.root, 'id');
     const owner = index.catalogues.get(catalogue);
-    const imports =
-      owner !== undefined &&
-      id !== undefined &&
-      listOf(owner.root, 'catalogueLinks', 'catalogueLink').some(
-        (link) => attr(link, 'targetId') === id && attr(link, 'importRootEntries') === 'true'
-      );
+    const imports = owner !== undefined && id !== undefined && importsRootEntries(owner, id);
     if (!imports) problems.push(catalogue + ': no catalogueLink with importRootEntries="true" to ' + library);
   });
   return problems;

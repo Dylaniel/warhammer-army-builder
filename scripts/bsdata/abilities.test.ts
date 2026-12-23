@@ -1,0 +1,342 @@
+import { describe, expect, it } from 'vitest';
+
+import { abilityContextFor, collectAbilities, isEnhancementGroup, surveyAbilities } from './abilities';
+import { isNode, newDiagnostics } from './common';
+import type { IndexedNode, SourceIndex, XmlNode } from './common';
+
+/* Invented data in BSData's shape. */
+
+const many = (wrapper: string, item: string, list: XmlNode[] | undefined): XmlNode =>
+  list === undefined ? {} : { [wrapper]: { [item]: list } };
+
+interface Parts {
+  type?: string;
+  hidden?: boolean;
+  comment?: string;
+  profiles?: XmlNode[];
+  rules?: XmlNode[];
+  infoLinks?: XmlNode[];
+  infoGroups?: XmlNode[];
+  entries?: XmlNode[];
+  groups?: XmlNode[];
+  links?: XmlNode[];
+  categories?: string[];
+  modifiers?: XmlNode[];
+}
+
+const entry = (id: string, name: string, parts: Parts = {}): XmlNode => ({
+  '@_id': id,
+  '@_name': name,
+  ...(parts.type === undefined ? {} : { '@_type': parts.type }),
+  ...(parts.hidden === true ? { '@_hidden': 'true' } : {}),
+  ...(parts.comment === undefined ? {} : { comment: parts.comment }),
+  ...many('profiles', 'profile', parts.profiles),
+  ...many('rules', 'rule', parts.rules),
+  ...many('infoLinks', 'infoLink', parts.infoLinks),
+  ...many('infoGroups', 'infoGroup', parts.infoGroups),
+  ...many('selectionEntries', 'selectionEntry', parts.entries),
+  ...many('selectionEntryGroups', 'selectionEntryGroup', parts.groups),
+  ...many('entryLinks', 'entryLink', parts.links),
+  ...many(
+    'categoryLinks',
+    'categoryLink',
+    parts.categories?.map((targetId) => ({ '@_targetId': targetId }))
+  ),
+  ...many('modifiers', 'modifier', parts.modifiers),
+});
+
+const ability = (name: string, text = name + ' text', parts: Parts = {}): XmlNode => ({
+  ...entry('p-' + name + '-' + text, name, parts),
+  '@_typeName': 'Abilities',
+  characteristics: { characteristic: [{ '@_name': 'Description', '#text': text }] },
+});
+
+const rule = (name: string, parts: Parts = {}): XmlNode => ({
+  ...entry('r-' + name, name, parts),
+  description: name + ' rule',
+});
+
+const link = (target: XmlNode, type?: string, parts: Parts = {}): XmlNode => ({
+  ...entry('l-' + String(target['@_id']), String(target['@_name']), parts),
+  '@_targetId': target['@_id'],
+  ...(type === undefined ? {} : { '@_type': type }),
+});
+
+const model = (id: string, parts: Parts = {}): XmlNode => entry(id, id, { type: 'model', ...parts });
+const upgrade = (id: string, parts: Parts = {}): XmlNode => entry(id, id, { type: 'upgrade', ...parts });
+
+const hiddenIf = (type: string, scope: string, childId: string): XmlNode => ({
+  '@_type': 'set',
+  '@_field': 'hidden',
+  '@_value': 'true',
+  conditions: {
+    condition: [{ '@_type': type, '@_scope': scope, '@_childId': childId, '@_value': '1', '@_field': 'selections' }],
+  },
+});
+
+const catalogueRoot = (id: string, imports: string[] = [], rootLinks: XmlNode[] = []): XmlNode => ({
+  '@_id': id,
+  ...many('catalogueLinks', 'catalogueLink', imports.map((targetId) => ({ '@_targetId': targetId, '@_importRootEntries': 'true' }))),
+  ...many('entryLinks', 'entryLink', rootLinks),
+});
+
+/** `shared` holds every node a link may point at. */
+const indexOf = (shared: XmlNode[], catalogues: Record<string, XmlNode> = { 'a.cat': catalogueRoot('cat-a') }): SourceIndex => {
+  const byId = new Map<string, IndexedNode>();
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach(walk);
+    if (!isNode(value)) return;
+    const id = value['@_id'];
+    if (typeof id === 'string' && !byId.has(id)) byId.set(id, { node: value, file: 'x' });
+    Object.values(value).forEach(walk);
+  };
+  walk(shared);
+  return {
+    byId,
+    catalogues: new Map(Object.entries(catalogues).map(([file, root]) => [file, { file, name: file, root }])),
+    ptsTypeId: '',
+  };
+};
+
+const survey = (sheet: XmlNode, shared: XmlNode[] = [], catalogues?: Record<string, XmlNode>, file = 'a.cat', files = ['a.cat']) => {
+  const index = indexOf([sheet, ...shared], catalogues);
+  const context = abilityContextFor(index, file, 'a.cat', files);
+  return surveyAbilities(index, sheet, context, newDiagnostics());
+};
+
+const names = (sheet: XmlNode, shared: XmlNode[] = []): string[] => survey(sheet, shared).abilities.map((a) => a.name);
+
+const causeOf = (sheet: XmlNode, shared: XmlNode[], name: string): string | undefined =>
+  survey(sheet, shared).candidates.find((c) => c.name === name)?.left?.cause;
+
+const sheet = (parts: Parts): XmlNode => entry('sheet', 'Test Walker', { type: 'unit', ...parts });
+
+describe('enhancements and Crusade content', () => {
+  it('knows an enhancement group by its name', () => {
+    expect(isEnhancementGroup('Enhancements')).toBe(true);
+    expect(isEnhancementGroup('Ashen Host Enhancements')).toBe(true);
+    expect(isEnhancementGroup('Enhancement Upgrades')).toBe(false);
+  });
+
+  it('leaves out a linked enhancement library and counts it', () => {
+    const library = entry('lib', 'Ashen Host Enhancements', { entries: [upgrade('e', { profiles: [ability('Gift')] })] });
+    const unit = sheet({ profiles: [ability('Own')], links: [link(library)] });
+    expect(names(unit, [library])).toEqual(['Own']);
+    expect(causeOf(unit, [library], 'Gift')).toBe('enhancement');
+  });
+
+  it('leaves out what BSData comments as Crusade content', () => {
+    const boons = entry('boons', 'Boons', {
+      comment: 'Crusade content',
+      entries: [upgrade('b', { profiles: [ability('Boon')] })],
+    });
+    const unit = sheet({ links: [link(boons)] });
+    expect(names(unit, [boons])).toEqual([]);
+    expect(causeOf(unit, [boons], 'Boon')).toBe('crusade');
+  });
+});
+
+describe('what is hidden', () => {
+  const unit = sheet({
+    categories: ['walker'],
+    profiles: [
+      ability('Own'),
+      ability('Retired', 'gone', { hidden: true }),
+      ability('Prince Mark', 'mark', { modifiers: [hiddenIf('notInstanceOf', 'ancestor', 'prince')] }),
+      ability('Walker Mark', 'walk', { modifiers: [hiddenIf('notInstanceOf', 'ancestor', 'walker')] }),
+      ability('Own Pick', 'pick', { modifiers: [hiddenIf('atLeast', 'self', 'thing')] }),
+    ],
+    infoLinks: [
+      link(rule('Detachment Rule', { modifiers: [hiddenIf('lessThan', 'roster', 'detachment')] }), 'rule'),
+      link(rule('Their Rule', { modifiers: [hiddenIf('notInstanceOf', 'primary-catalogue', 'cat-b')] }), 'rule'),
+    ],
+  });
+  const shared = [
+    rule('Detachment Rule', { modifiers: [hiddenIf('lessThan', 'roster', 'detachment')] }),
+    rule('Their Rule', { modifiers: [hiddenIf('notInstanceOf', 'primary-catalogue', 'cat-b')] }),
+  ];
+
+  it('keeps what can be visible for this datasheet and nothing else', () => {
+    expect(names(unit, shared)).toEqual(['Own', 'Walker Mark', 'Own Pick']);
+  });
+
+  it('gives each removal its cause', () => {
+    expect(causeOf(unit, shared, 'Retired')).toBe('never-shown');
+    expect(causeOf(unit, shared, 'Prince Mark')).toBe('not-this-datasheet');
+    expect(causeOf(unit, shared, 'Detachment Rule')).toBe('detachment');
+    expect(causeOf(unit, shared, 'Their Rule')).toBe('other-faction');
+  });
+
+  it('leaves out what sits under a hidden entry, group or link', () => {
+    const hidden = [hiddenIf('lessThan', 'force', 'detachment')];
+    const gear = upgrade('gear', { profiles: [ability('Gear Trick')] });
+    const byLink = sheet({ links: [link(gear, undefined, { modifiers: hidden })] });
+    expect(names(byLink, [gear])).toEqual([]);
+    expect(causeOf(byLink, [gear], 'Gear Trick')).toBe('hidden-entry');
+    const byGroup = sheet({ groups: [entry('g', 'Extras', { hidden: true, entries: [gear] })] });
+    expect(names(byGroup)).toEqual([]);
+  });
+
+  it('does not judge the datasheet itself', () => {
+    expect(names(sheet({ hidden: true, profiles: [ability('Own')] }))).toEqual(['Own']);
+  });
+
+  it('keeps a pick hidden until another pick adds the category it needs', () => {
+    const addsFlyer = { '@_type': 'add', '@_field': 'category', '@_value': 'flyer' };
+    const needsFlyer = [hiddenIf('notInstanceOf', 'ancestor', 'flyer')];
+    const wings = upgrade('wings', { modifiers: [addsFlyer] });
+    const dive = upgrade('dive', { modifiers: needsFlyer, profiles: [ability('Dive')] });
+    expect(names(sheet({ entries: [dive, wings] }))).toEqual(['Dive']);
+    expect(names(sheet({ entries: [dive] }))).toEqual([]);
+  });
+
+  it('keeps on a base unit what is visible for the base or any chapter that imports it', () => {
+    const vow = (name: string, id: string): XmlNode =>
+      rule(name, { modifiers: [hiddenIf('notInstanceOf', 'primary-catalogue', id)] });
+    const shared2 = [vow('Base Vow', 'cat-a'), vow('Chapter Vow', 'cat-c'), vow('Stranger Vow', 'cat-z')];
+    const unit2 = sheet({ infoLinks: shared2.map((r) => link(r, 'rule')) });
+    const catalogues = {
+      'a.cat': catalogueRoot('cat-a'),
+      'c.cat': catalogueRoot('cat-c', ['cat-a']),
+      'z.cat': catalogueRoot('cat-z'),
+    };
+    const files = ['a.cat', 'c.cat', 'z.cat'];
+    const listed = (file: string): string[] => survey(unit2, shared2, catalogues, file, files).abilities.map((a) => a.name);
+    expect(listed('a.cat')).toEqual(['Base Vow', 'Chapter Vow']);
+    expect(listed('c.cat')).toEqual(['Chapter Vow']);
+  });
+});
+
+describe('weapon abilities and rule links', () => {
+  it('never lists a weapon ability rule, and keeps core unit abilities', () => {
+    const shared = [rule('Sustained Hits'), rule('Anti-'), rule('Deep Strike')];
+    const unit = sheet({ infoLinks: shared.map((r) => link(r, 'rule')), rules: [rule('Blast')] });
+    expect(names(unit, shared)).toEqual(['Deep Strike']);
+    expect(causeOf(unit, shared, 'Sustained Hits')).toBe('weapon-ability');
+  });
+
+  it('reads inline rules and rule links on model entries and model groups', () => {
+    const shared = [rule('Scouts'), rule('Stealth')];
+    const unit = sheet({
+      rules: [rule('Written Here')],
+      groups: [
+        entry('g', 'Crew', {
+          infoLinks: [link(shared[0], 'rule')],
+          entries: [model('crewman', { infoLinks: [link(shared[1], 'rule')] })],
+        }),
+      ],
+    });
+    expect(names(unit, shared)).toEqual(['Written Here', 'Scouts', 'Stealth']);
+  });
+
+  it('does not list a wargear entry’s rule links, and reports those with nothing else', () => {
+    const shared = [rule('Stealth'), rule('Hover')];
+    const unit = sheet({
+      entries: [
+        upgrade('cloak', { infoLinks: [link(shared[0], 'rule')] }),
+        upgrade('wings', { profiles: [ability('Wings')], infoLinks: [link(shared[1], 'rule')] }),
+      ],
+    });
+    expect(names(unit, shared)).toEqual(['Wings']);
+    expect(survey(unit, shared).wargearRules).toEqual(['cloak | Stealth']);
+  });
+});
+
+describe('infoGroups', () => {
+  it('reads inline and linked groups; a rule beside a profile only explains it', () => {
+    const shared = [rule('Leader'), rule('Hover')];
+    const linked = entry('ig', 'Shared Group', { profiles: [ability('Linked')] });
+    const unit = sheet({
+      infoGroups: [
+        entry('g1', 'Leader', { profiles: [ability('Leader', 'attach list')], infoLinks: [link(shared[0], 'rule')] }),
+        entry('g2', 'Rules only', { infoLinks: [link(shared[1], 'rule')] }),
+      ],
+      infoLinks: [link(linked, 'infoGroup')],
+    });
+    expect(survey(unit, [...shared, linked]).abilities).toEqual([
+      { name: 'Linked', description: 'Linked text' },
+      { name: 'Leader', description: 'attach list' },
+      { name: 'Hover', description: 'Hover rule' },
+    ]);
+  });
+
+  it('judges the group and the link to it', () => {
+    const hidden = [hiddenIf('lessThan', 'force', 'detachment')];
+    const linked = entry('ig', 'Shared Group', { profiles: [ability('Linked')] });
+    const unit = sheet({
+      infoGroups: [entry('g1', 'Off', { modifiers: hidden, profiles: [ability('Inline')] })],
+      infoLinks: [link(linked, 'infoGroup', { modifiers: hidden })],
+    });
+    expect(names(unit, [linked])).toEqual([]);
+  });
+});
+
+describe('the walk', () => {
+  it('reads wargear at any depth', () => {
+    const deep = [1, 2, 3, 4, 5].reduce<XmlNode>(
+      (inner, i) => upgrade('level' + String(i), { entries: [inner] }),
+      upgrade('shield', { profiles: [ability('Deep Shield')] })
+    );
+    expect(names(sheet({ entries: [deep] }))).toEqual(['Deep Shield']);
+  });
+
+  it('lists a library reached twice once, and stops at a cycle', () => {
+    const library = entry('lib', 'Gear', { entries: [upgrade('u', { profiles: [ability('Shared')] })] });
+    const loop = entry('loop', 'Loop', { links: [{ '@_targetId': 'loop' }], profiles: [ability('Looped')] });
+    const unit = sheet({ entries: [model('a', { links: [link(library)] }), model('b', { links: [link(library)] })], links: [link(loop)] });
+    expect(names(unit, [library, loop])).toEqual(['Shared', 'Looped']);
+  });
+
+  it('keeps one name twice only for two models with different texts', () => {
+    const own = (id: string, text: string): XmlNode => model(id, { profiles: [ability('Ward', text)] });
+    expect(survey(sheet({ entries: [own('a', 'four'), own('b', 'five')] })).abilities).toEqual([
+      { name: 'Ward', description: 'four' },
+      { name: 'Ward', description: 'five' },
+    ]);
+    expect(names(sheet({ entries: [own('a', 'four'), own('b', '**four**')] }))).toEqual(['Ward']);
+  });
+
+  it('takes the first of two texts on the datasheet, or of the datasheet and a shared copy', () => {
+    const copy = ability('Ward', 'shared');
+    const unit = sheet({
+      profiles: [ability('Ward', 'first'), ability('Ward', 'second')],
+      infoLinks: [link(copy, 'profile')],
+      entries: [model('a', { profiles: [ability('Ward', 'model')] })],
+    });
+    expect(survey(unit, [copy]).abilities).toEqual([{ name: 'Ward', description: 'first' }]);
+  });
+
+  it('keeps the datasheet’s own rule links after the profiles, wherever else they are met', () => {
+    const shared = [rule('Stealth'), rule('Scouts')];
+    const unit = sheet({
+      profiles: [ability('First')],
+      infoLinks: [link(shared[0], 'rule')],
+      entries: [model('a', { profiles: [ability('Later')], infoLinks: [link(shared[0], 'rule'), link(shared[1], 'rule')] })],
+    });
+    expect(names(unit, shared)).toEqual(['First', 'Later', 'Scouts', 'Stealth']);
+  });
+
+  it('adds what the catalogue’s own link to the datasheet carries', () => {
+    const pact = rule('Pact');
+    const unit = sheet({ profiles: [ability('Own')] });
+    const rootLink = link(unit, undefined, { infoLinks: [link(pact, 'rule')] });
+    const catalogues = { 'a.cat': catalogueRoot('cat-a', [], [rootLink]) };
+    expect(survey(unit, [pact], catalogues).abilities.map((a) => a.name)).toEqual(['Own', 'Pact']);
+  });
+});
+
+describe('collectAbilities', () => {
+  it('records what was left out, once per unit and name, with the most telling cause', () => {
+    const library = entry('lib', 'Enhancements', { entries: [upgrade('e', { profiles: [ability('Gift')] })] });
+    const unit = sheet({
+      profiles: [ability('Gift', 'Gift text', { hidden: true }), ability('Pick', 'x', { modifiers: [hiddenIf('atLeast', 'self', 'thing')] })],
+      links: [link(library)],
+    });
+    const index = indexOf([unit, library]);
+    const diagnostics = newDiagnostics();
+    const context = abilityContextFor(index, 'a.cat', 'a.cat', ['a.cat']);
+    expect(collectAbilities(index, unit, context, diagnostics, 'F / Unit')).toEqual([{ name: 'Pick', description: 'x' }]);
+    expect(Array.from(diagnostics.abilitiesLeftOut)).toEqual([['never-shown', new Set(['F / Unit | Gift'])]]);
+    expect(Array.from(diagnostics.abilityUnknownConditions)).toEqual([['atLeast 1 thing in self', 1]]);
+  });
+});

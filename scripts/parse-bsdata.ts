@@ -45,9 +45,10 @@ import {
   walkSubtree,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
-import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets } from './bsdata/datasheets';
+import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets, importsRootEntries } from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
-import { collectAbilities } from './bsdata/abilities';
+import { LEFT_OUT_CAUSES, abilityContextFor, collectAbilities } from './bsdata/abilities';
+import type { AbilityContext } from './bsdata/abilities';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
@@ -230,6 +231,7 @@ const buildUnit = (
   datasheet: XmlNode,
   faction: string,
   usedUnitIds: Set<string>,
+  abilityContext: AbilityContext,
   diagnostics: RunDiagnostics
 ): Unit | undefined => {
   const name = attr(datasheet, 'name');
@@ -296,7 +298,7 @@ const buildUnit = (
   const weapons = collectWeapons(index, sheet, diagnostics);
   if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
 
-  const abilities = collectAbilities(index, datasheet, diagnostics);
+  const abilities = collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name);
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
@@ -696,11 +698,7 @@ const buildChapterOverlays = (
     if (mapping.file === baseCatalogueFile) continue;
     const chapter = index.catalogues.get(mapping.file);
     if (chapter === undefined) continue;
-    const links = listOf(chapter.root, 'catalogueLinks', 'catalogueLink');
-    const importsBase = links.some(
-      (l) => attr(l, 'targetId') === baseId && attr(l, 'importRootEntries') === 'true'
-    );
-    if (!importsBase) continue;
+    if (baseId === undefined || !importsRootEntries(chapter, baseId)) continue;
     const chapterId = attr(chapter.root, 'id');
     if (chapterId === undefined) continue;
 
@@ -724,6 +722,21 @@ const buildChapterOverlays = (
     };
   }
   return out;
+};
+
+/** What `collectAbilities` left out, per cause, and what it could not decide. */
+const printAbilityStats = (diagnostics: RunDiagnostics): void => {
+  console.log('  abilities left out, per cause (unit and ability name pairs):');
+  LEFT_OUT_CAUSES.forEach((cause) => {
+    console.log('    ' + cause + ' = ' + String(diagnostics.abilitiesLeftOut.get(cause)?.size ?? 0));
+  });
+  console.log('  wargear entries with only a rule link (not listed): ' + String(diagnostics.wargearRuleLinks.size));
+  Array.from(diagnostics.wargearRuleLinks).sort().forEach((entry) => console.log('    - ' + entry));
+  const unknown = diagnostics.abilityUnknownConditions;
+  console.log('  ability conditions that could not be evaluated (node kept), times met: ' + String(unknown.size));
+  Array.from(unknown.keys())
+    .sort()
+    .forEach((condition) => console.log('    - ' + condition + ' = ' + String(unknown.get(condition))));
 };
 
 const run = (): void => {
@@ -771,9 +784,15 @@ const run = (): void => {
     }
     const datasheets = discoverDatasheets(index, catalogue, diagnostics);
     const usedUnitIds = new Set<string>();
+    const abilityContext = abilityContextFor(
+      index,
+      mapping.file,
+      baseCatalogueFile,
+      FACTION_CATALOGUES.map((m) => m.file)
+    );
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
-      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, diagnostics);
+      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, abilityContext, diagnostics);
       if (unit !== undefined) {
         units.push(unit);
         if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
@@ -888,6 +907,8 @@ const run = (): void => {
   printLimitStats('limit modifiers not carried (counted, by kind)', diagnostics.limits.notCarried);
   console.log('  groups with unusable default: ' + String(diagnostics.unusableDefaults.length));
   for (let i = 0; i < diagnostics.unusableDefaults.length; i += 1) console.log('    - ' + diagnostics.unusableDefaults[i]);
+
+  printAbilityStats(diagnostics);
 
   if (missingCatalogues.length > 0) {
     console.log('');
