@@ -17,15 +17,16 @@
 
 ## Start here
 
-State on 2026-12-22, late evening: Batch 13 is running: 16.00 and 16.10 are merged, 16.20 is being built on `task-16.20-named-models` in both repos, in `openforge-wt2` and `warhammerEditionData-wt10` (the 10th data worktree, which `openforge-wt2` is linked to). The check against print for 16.20 is in the data repo's `docs/16.20-named-models-print-check.md`.
+State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. No 10th edition task is open.
 
-**Next: Batch 13.** The owner approved it and hands it to a fresh session. That session does Batch 13 only, then reports. Batch 8 is approved too and comes next, in a session of its own.
+**Next: Batch 8**, approved, in a session of its own.
+
+**Suggested to the owner, not approved yet:** a small 10th edition task for the missing Chaos Daemons, the first item under "10th edition lists the app gets wrong" in [`parking-lot.md`](parking-lot.md).
 
 **Order of work**
 
-1. **Batch 13**, 10th edition fixes (running; 16.00 and 16.10 merged): 16.20 is left.
-2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
-3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
+2. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -33,7 +34,7 @@ State on 2026-12-22, late evening: Batch 13 is running: 16.00 and 16.10 are merg
 |---|---|
 | `warhammer-army-builder` | This repo, on `main` |
 | `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on |
-| `openforge-wt2`, `openforge-wt3` | Free worktrees, detached; their data links point at the data repo below, so relink before 10th parser work (Batch 13, Setup) |
+| `openforge-wt2`, `openforge-wt3` | Free worktrees, detached; their data links point at the data repo below, so relink before 10th parser work (setup steps in `parking-lot.md`) |
 | `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions`, not `main`: the 11th parser writes there, and the app reads its 10th data from there |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
@@ -44,31 +45,13 @@ State on 2026-12-22, late evening: Batch 13 is running: 16.00 and 16.10 are merg
 Nothing here blocks work.
 
 - **Two faction packs, when convenient:** Chaos Daemons 1.2 (promised) and Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has direct links to both; whether they still open is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
-- **Defaults they can change any time:** two wargear display choices, in [`parking-lot.md`](parking-lot.md).
+- **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
 ---
 
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
-
-## Batch 13 — 10th edition fixes
-
-Approved 2026-12-22, merging each task once its gate and CI pass. All three change `scripts/bsdata/` and regenerate `10th/factions-v3/` in the data repo. Read the `data-audit` skill and the data repo's `data-checks` skill first. Printed rules: `10th-open-questions-lookup.md`.
-
-**Setup (don't skip):** `npm run link:data` on its own links a worktree to the main data folder, which is on the 11.56 branch, and the parser writes through that link. So:
-- add a data worktree on a task branch from the data repo's `main`, and link the app worktree to it with `npm run link:data -- --source <data worktree>`; check with `--status`;
-- first run the parser unchanged (`repro-check.mjs`): it must reproduce the committed data;
-- merge the data branch into the data repo's `main`, then the app branch into the app's `main`, then merge the data `main` into `task-11.56-all-factions`, because the app reads its data from that folder. Browser QA before the merge needs the main checkout linked to the data worktree, and linked back afterwards.
-
-- [/] **16.20 A separate block for each named model** *(Standard tier: parser and unit screen; review + QA)*
-  - 13 model types put named models that share a statline in one block (Cadian Command Squad's four veterans, Missionaries), which hides who carries what and lists "Flamer" beside "Flamer and close combat weapon". Split them with entries in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`), which is empty today; design `tasks/designs/8.00-wargear-by-model-type.md` §10, Q3 (the 13 are named in its B3 list).
-  - **Owner: yes, if it fits the rules.** Go through all 13 against print: split where the datasheet gives each model its own loadout, keep one block where any of them may take any option. All 13 checked against print 2026-12-22 (Wahapedia): split 12, keep Canoptek Tomb Crawlers in one block, because either model may take its swap.
-  - Done when: each of the 13 has a recorded decision with its reason; saved wargear is unchanged after load; checked at 390 px.
-
----
-
-**Batch 13 (end)**
 
 ## Batch 8 — 11th edition (11.51 in progress)
 
@@ -189,4 +172,4 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10) and Batch 12 (15.00–15.10), and of Batch 8 11.00–11.03, 11.10–11.12, 11.20–11.22 and 11.53–11.55, are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10), Batch 12 (15.00–15.10) and Batch 13 (16.00–16.20), and of Batch 8 11.00–11.03, 11.10–11.12, 11.20–11.22 and 11.53–11.55, are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.

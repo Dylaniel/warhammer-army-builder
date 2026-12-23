@@ -8,9 +8,12 @@
 The owner can change these any time; each is a small change in `ITEM_PRESENTATION` (`src/components/WargearItemRow.tsx`). From design 8.00 §10.
 
 - **An item nothing can change** (Infernus bolt pistol) shows as a counter with both buttons off, as in the owner's official-app screenshots. Instead: a plain count, or not at all.
+- **Units split into named blocks** *(16.20)* repeat the same statline per block (Krieg Command Squad: five times, about three quarters of a phone screen) and list every block in the roster line (about ten lines for Krieg, or Aquila at 10 models). A block also keeps the name of its original item after a swap ("w/ Regimental standard" with a flamer). Instead: show equal statlines once, with all the names, and shorten the roster line to the shared name ("5x Veteran Guardsman"). In `UnitStatsCard` and `describeUnitComposition`, not `ITEM_PRESENTATION`.
 - **A default item's own buttons** are read-only, and its count follows the other picks. Instead: "+" undoes the latest swap. New Recruit has nothing comparable.
 
 ## 10th edition lists the app gets wrong
+
+**Setup for any 10th parser work.** `npm run link:data` alone links a worktree to the main data folder, which is on the 11.56 branch, and the parser writes through that link. So: add a data worktree on a task branch from the data repo's `main`; in the app worktree run `node scripts/link-data.mjs --source <data worktree>` in Git Bash (through npm, PowerShell loses the option) and check with `--status`; run `repro-check.mjs` before changing anything. Browser QA needs the main checkout linked to the data worktree, and linked back afterwards. Merge data `main` first, then the app, then data `main` into `task-11.56-all-factions`, because the app reads its data there.
 
 Printed rules for these are in the data repo, `docs/10th-open-questions-lookup.md` (Wahapedia's 10th edition pages and BSData agree; no official datasheet was read).
 
@@ -40,6 +43,9 @@ Printed rules for these are in the data repo, `docs/10th-open-questions-lookup.m
 
 ## App and screens
 
+- **Weapon names are cut on a phone** *(from 16.20 QA, 2026-12-22; there before)*: both plasma pistol rows (standard and supercharge) read "Plasma pistol - ..." in `UnitStatsCard`, and so do the plasma gun and grenade launcher pairs. They can't be told apart by name.
+- **A swap that is blocked without a reason** *(same QA; there before)*: on the Krieg chainsword veteran, picking the plasma pistol greys out the bolt pistol and the reverse, and nothing says to go back to the laspistol first.
+- **A comment to correct with the next parser change** *(from 16.20 review)*: `scripts/bsdata/modelTypes.ts` says each kill team Veteran loadout has its own swap; the xenophase blade one has none.
 - **Battle Mode: list a lasting rule under its phase too** *(from 11.12, 2026-12-22)*: a rule used in one phase whose effect lasts longer ("after shooting, move, then no charge") gets no phase, so it isn't listed under Shooting. Showing it under its own phase and still in the no-phase group in the others would help without hiding anything.
 - **Minor modal & notice cleanups** *(from 8.32 review and QA, 2026-12-17)*: neither `NewArmyModal` nor `EditArmyModal` trims leading/trailing whitespace on army names (`NewArmyModal.tsx` also relies on native `required` `<select>` validation instead of `noValidate` + `getArmyFormError`); and after a lossy migration sets `loadNotice`, running Clear All on Profile removes the retained old copy without auto-clearing `loadNotice` on the Armies tab.
 - **Minor UI refresh polish notes** *(from 9.10 screenshots, 2026-12-19)*: in `NewArmyModal` (`390px`), `"Select a Detachment..."` truncates slightly inside the select (`formOv: false`, no horizontal overflow); `ArmyTopBar`, `UnitDetailTab`, and `BattleModeTab` sticky headers sit inside `<main>`'s `px-4` padding showing 16 px canvas side strips rather than edge-to-edge bars; `UnitStatsCard` weapons grid leaves `D6+1` tight against `S6 AP-1` in `col-span-1`; and dev server logs a single 404 (no `favicon.ico` in repo).

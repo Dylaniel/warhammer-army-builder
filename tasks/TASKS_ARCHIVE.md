@@ -109,6 +109,7 @@
 | 15.10 Trim the save and export format (schema version 5) | `5ceb016` | APPROVE (1 low, recorded in `persistence.md`); QA PASS in pass 1; CI green on `bbfa60c`. |
 | 16.00 Lost price steps (Harlequin Troupe and 18 more units) | `1fce085` | REQUEST_CHANGES (1 unlisted gap, 1 weak test, 2 low), fixed, then APPROVE; QA PASS in pass 1; CI green on `4ade9b9`. |
 | 16.10 Printed starting weapons (61 units) | `bc2ce32` | APPROVE (5 low, two counts fixed); QA PASS in pass 1; CI green on `1725ad0`. |
+| 16.20 A block for each named model (12 units) | `9d844eb` | APPROVE (2 low); QA PASS in pass 1; CI green on `1d91bd9`. |
 
 ---
 
@@ -822,6 +823,8 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Review compared `main` and the branch over 1,500 random edit, save and reload sequences (12,085 unit checks): no difference. QA covered Black Templars overrides, chapter and faction edits, old saves, id bursts, import and export, the file picker, the Edit modal during a cross-tab change and the 80% warning. Not covered: unavailable storage, versions 1 to 3 as import files, the real clipboard.
   - Docs: `persistence.md` (removing or renaming a chapter needs a migration), `army-import.md`, the QA harness, `src/utils/README.md`; the Batch 8 plan and its designs moved to schema version 6.
 
+## Batch 13 — 10th edition fixes (completed 2026-12-22)
+
 - [x] **16.00 Lost price steps (Harlequin Troupe)** *(owner-approved 2026-12-22; merged 2026-12-22)*
   - `readCostModifiers` (`scripts/bsdata/modelEntries.ts`) reads any and/or tree of counts of the unit's own models (at least, at most, more, less, equal), its modifierGroups' conditions included, in BSData's order. Army state and wargear picks stay unsupported and counted. Tier building moved out of `parse-bsdata.ts` into `buildPointTiers`: one tier per run of sizes with one price, or one per legal composition when the price depends on which models are in the unit (Wolf Guard Headtakers, 28 tiers).
   - Why: a step written as "equal to", a range or an OR was dropped. The first diagnosis (steps inside a `modifierGroup`) was wrong. The Troupe was always 12 models at the 5-model price; 19 units changed, only in `pointTiers`. Data repo merge `56194ec`; every price BSData has that the tiers don't carry is listed with its reason in `10th/DATA-NOTES.md`.
@@ -834,6 +837,12 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Left empty, listed with reasons in `10th/DATA-NOTES.md`: 41 choices whose printed start isn't one of the options, 8 without a datasheet page, Death Company Dreadnought (wrong weapons in the data), and 11 where a default would change saved armies or can't be given up.
   - Checked: every affected unit against Wahapedia (data repo `docs/16.10-loadout-print-check.md`), and all 13 groups with new swaps (`docs/16.10-new-swaps-print-check.md`: all allowed). QA compared all 1,653 units before and after: no price or size changed, 61 units lost their warning, none gained one; 20 units added and weapons swapped in the browser at 390 px, old saves loaded, exported and imported. A Valiant saved with extra multi-meltas loses them on load.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, `DATA-NOTES.md`. Leftovers are in the parking lot.
+
+- [x] **16.20 A separate block for each named model** *(owner-approved 2026-12-22 where print agrees; merged 2026-12-22)*
+  - Ten entries in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`) split the named models of 12 units, which shared one block because they share a statline: both Sanctifiers, Servitor Battleclade, Aquila and Decimus Kill Teams, the Cadian and Krieg Command Squads (each in two factions), Gaunt's Ghosts, Hell's Last and Company Heroes. Print gives each of those models its own loadout. Canoptek Tomb Crawlers, the 13th checked, stay one block: either model may take the swap. Reasons per unit: data repo `docs/16.20-named-models-print-check.md`; data merge `9e056ba`.
+  - An override that matches no datasheet now stops the parser before it writes. `describeUnitComposition` adds up types with the same name ("4x Lesk's Hero"), which also shortens Indomitor Kill Team [Legends].
+  - Checked: only `typeId` / `typeName` changed, in those 12 units. The author, review and QA each compared old and new by script: the same legal loadouts, prices and warnings, and saved armies load unchanged. QA opened all 13 units at 390 px and clicked through both command squads and the Decimus team in the browser.
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, `src/utils/README.md`. Leftovers (repeated statlines, long roster lines, titles after a swap) are in the parking lot.
 
 ---
 
