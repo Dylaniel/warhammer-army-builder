@@ -75,7 +75,7 @@ Each chapter catalogue (Black Templars, Blood Angels, Dark Angels, Deathwatch, I
 
 ## Gotchas
 
-- **Don't open a whole faction file to learn the shape.** `space-marines.json` is about 3.4 MB. For a summary of any unit, from this data or an 11th-edition capture, run the data repo's `.claude/skills/data-checks/scripts/unit-find.mjs <name>`. For the raw JSON of one unit:
+- **Don't open a whole faction file to learn the shape.** `space-marines.json` is about 3.7 MB. For a summary of any unit, from this data or an 11th-edition capture, run the data repo's `.claude/skills/data-checks/scripts/unit-find.mjs <name>`. For the raw JSON of one unit:
   `node -e "const u=require('./src/data/factions-v3/space-marines.json').find(x=>x.name==='Intercessor Squad');console.log(JSON.stringify(u,null,2))"`
 - **Unit ids** in `factions-v3` are plain kebab-case (`intercessor-squad`) and unique within a faction file; older data used faction prefixes (`sm-...`). Saved armies store each unit's `datasheetId` (since 6.19d); a stored id that no longer exists re-links by exact name when that is unique in the roster, else the unit becomes a "datasheet unavailable" stub with its choices kept.
 - **Never omit a required list key** (`weapons`, `abilities`, `options`); an empty `[]` is valid.
