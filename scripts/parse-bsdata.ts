@@ -49,6 +49,7 @@ import {
   uniqueId,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
+import { discoverDatasheets } from './bsdata/datasheets';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
@@ -598,38 +599,6 @@ const buildUnit = (
     modelGroups,
     pointTiers,
   };
-};
-
-/* ------------------------------------------------------------------ */
-/* Datasheet discovery                                                 */
-/* ------------------------------------------------------------------ */
-
-const discoverDatasheets = (index: SourceIndex, catalogue: Catalogue, diagnostics: RunDiagnostics): XmlNode[] => {
-  const out: XmlNode[] = [];
-  const seen = new Set<string>();
-
-  const consider = (node: XmlNode): void => {
-    const type = attr(node, 'type');
-    if (type !== 'unit' && type !== 'model') return;
-    const id = attr(node, 'id');
-    if (id === undefined || seen.has(id)) return;
-    seen.add(id);
-    out.push(node);
-  };
-
-  const links = listOf(catalogue.root, 'entryLinks', 'entryLink');
-  for (let i = 0; i < links.length; i += 1) {
-    const target = resolve(index, attr(links[i], 'targetId'));
-    if (target === undefined) {
-      diagnostics.unresolvedEntryLinks += 1;
-      continue;
-    }
-    consider(target);
-  }
-  const inline = listOf(catalogue.root, 'selectionEntries', 'selectionEntry');
-  for (let i = 0; i < inline.length; i += 1) consider(inline[i]);
-
-  return out;
 };
 
 /* ------------------------------------------------------------------ */
