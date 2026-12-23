@@ -193,6 +193,8 @@ export interface RunDiagnostics {
   datasheetIds: Set<string>;
   /** Ids of the listed model entries a datasheet held and was built without (`excludedModels.ts`). */
   excludedModels: Set<string>;
+  /** Ids of the listed `upgrade` datasheets a catalogue reached (`datasheets.ts`). */
+  upgradeDatasheets: Set<string>;
   /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
   defaultAmountOptions: { total: number; above1: string[]; list: string[] };
   /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
@@ -261,6 +263,7 @@ export const newDiagnostics = (): RunDiagnostics => ({
   startingLoadouts: new Map<StartingLoadout, string[]>(),
   datasheetIds: new Set<string>(),
   excludedModels: new Set<string>(),
+  upgradeDatasheets: new Set<string>(),
   defaultAmountOptions: { total: 0, above1: [], list: [] },
   defaultConflicts: [],
   defaultsOverMax: [],

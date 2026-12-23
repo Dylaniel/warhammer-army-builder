@@ -45,7 +45,13 @@ import {
   walkSubtree,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
-import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets, importsRootEntries } from './bsdata/datasheets';
+import {
+  DATASHEET_LIBRARIES,
+  datasheetLibraryProblems,
+  discoverDatasheets,
+  importsRootEntries,
+  unusedUpgradeDatasheets,
+} from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
 import {
   LEFT_OUT_CAUSES,
@@ -826,6 +832,13 @@ const run = (): void => {
     reports.push(reportFor(mapping.faction, outFile, units));
   }
 
+  const unusedUpgrades = unusedUpgradeDatasheets(diagnostics.upgradeDatasheets);
+  if (unusedUpgrades.length > 0) {
+    console.error('Upgrade datasheets that no catalogue reaches (nothing written):');
+    unusedUpgrades.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
   const unused = unusedStartingLoadouts(STARTING_LOADOUTS, diagnostics.startingLoadouts);
   if (unused.length > 0) {
     console.error('Starting loadout entries that match no wargear group (nothing written):');
