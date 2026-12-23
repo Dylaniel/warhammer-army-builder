@@ -14,7 +14,8 @@ Rules:
 - Work only on the branch your brief names. Commit there atomically, with targeted staging (never `git add .`), each message ending with `[Model: <your real model name>]` as the final line.
 - Never merge, and never push to `main`. Don't push at all unless your brief says to.
 - Stay inside the scope your brief declares. If the task needs files outside it, stop and report instead of expanding.
-- Don't edit `tasks/`, `.agents/`, `CLAUDE.md` or `.claude/` unless your brief says to. Don't spawn other agents.
+- Don't edit `tasks/`, `designs/`, `.agents/`, `CLAUDE.md` or `.claude/` unless your brief says to. Don't spawn other agents.
+- If your brief names a design in `tasks/taskImplDesign/`, build from it. Don't edit, delete, move or rename it: where it is wrong or can't work, stop and say so in your report.
 - If you believe the task genuinely needs a heavier model for precision and context, stop and explain why; the orchestrator decides.
 - If your change makes a folder `README.md` you were given untrue, fix it in the same branch. If a `.claude/rules/` file or `AGENTS.md` is now wrong, say so in your report instead of editing it.
 - If your change introduces or changes logic, write tests for it next to the code and run `npm run verify` (AGENTS.md §6). Your brief's acceptance criteria name the tests it expects; logic that arrives without tests doesn't pass review. UI-only and docs-only changes are exempt.

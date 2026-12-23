@@ -49,12 +49,13 @@ Size limits are in bytes, listed in `AGENTS.md` §4 and enforced by `doc-check.m
    - a new coupling ("change X, also change Y").
 
    Write each one where AGENTS.md §4 puts it, naming the enforcing function. The task history itself goes only in the archive.
-6. **Size and duplicates.**
+6. **Designs.** For each design in `tasks/taskImplDesign/` that this task used and no open task still needs: follow "When the work is finished" in the README there. You decide whether it belongs in `designs/` and write that yourself; a read-only agent then checks it against the code, however few docs there are, and only after that do you delete the original (owner decision 2026-12-23). Also correct anything in `designs/` that the task made untrue.
+7. **Size and duplicates.**
    - Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` (reports line counts against targets as informational, checks byte sizes against `SIZE_LIMITS`, and checks `.claude/skills/<name>/SKILL.md` vs `.agents/skills/<name>/SKILL.md` stub parity; exits 0 when every doc is within its byte limit and parity passes, 1 otherwise). A doc over its byte limit gets split, or loses history that belongs in the archive.
    - If the same fact now sits in two docs, keep it in the one closest to the code and point to it from the other.
-7. **Commit and record.**
+8. **Commit and record.**
    - Commit with `docs: sync docs after <id>`, then push.
-   - In the archive entry, add a `Docs:` line listing the docs changed, or "no change needed".
+   - In the archive entry, add a `Docs:` line listing the docs changed, or "no change needed", and where each finished design went.
    - Code comments found wrong go into the entry's follow-ups.
 
 Most tasks touch one or two docs. A task that changed nothing documented takes a minute: say so in the `Docs:` line.

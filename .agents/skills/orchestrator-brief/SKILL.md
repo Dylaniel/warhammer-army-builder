@@ -1,6 +1,6 @@
 ---
 name: orchestrator-brief
-description: Orchestrator only. Use before spawning any OpenForge sub-agent (implementer, fixer, reviewer, QA tester, planner) and when its report comes back - choosing the agent type and model tier, writing the brief, and checking the result instead of trusting the summary. Templates in templates.md.
+description: Orchestrator only. Use before spawning any OpenForge sub-agent (implementer, fixer, reviewer, QA tester, design agent) and when its report comes back - choosing the agent type and model tier, writing the brief, and checking the result instead of trusting the summary. Templates in templates.md.
 ---
 
 # orchestrator-brief (stub)

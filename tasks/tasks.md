@@ -9,7 +9,7 @@
 > - Task numbers: see Process decisions (from 8.00 on: two decimal places, primary tasks in the tenths place, subtasks in the hundredths).
 > - Keep each task entry to about five lines: what, why, acceptance criteria, pointers. QA narratives, defect logs and fix histories go in commit messages and the archive, not here.
 > - This file loads at the start of every orchestrator session: keep it to current state. A large batch that isn't being worked on has its own file, and history goes to the archive.
-> - **Designs.** A design for work not built yet goes in `tasks/taskImplDesign/`. When that work is done, delete it, or if it explains how the app now works, cut it down to that and move it to `designs/` (owner, 2026-12-23).
+> - **Designs.** The design of an unfinished task goes in `tasks/taskImplDesign/`, and the task names the file. Its README says which tasks need one, who writes it, and how the orchestrator moves what is worth keeping to `designs/` and clears the rest away.
 > - A task moves to the archive once **verified**: merged to `main`, its QA verdict recorded (or explicitly waived), any unfinished work found along the way split into its own task, and any owner decision moved into **Decisions** below. The orchestrator makes the move in the same commit that records the merge.
 > - Each open batch has a `## Batch X …` header above its tasks and a `---` + `**Batch X (end)**` footer below them (the `---` keeps `of-git.mjs archive` from eating the footer when archiving a batch's last task).
 
@@ -65,6 +65,7 @@ Tasks run in the order listed; numbering is in Process decisions.
   - Print gives a roll to hit for every 10th edition weapon and the data has it, but the 10th row in `src/components/WeaponRows.tsx` leaves it out, on the unit card and in the unit picker. The 11th row in the same file shows it (`getHitRoll`).
   - Done when: every 10th weapon shows its skill in both places, a weapon with no roll to hit says so, and at 390 px nothing overflows and two profiles of one weapon can be told apart.
   - Cut off today in the same row *(16.20 and 19.00 QA)*: the plasma pistol, plasma gun and grenade launcher pairs all read "Plasma pistol - ..." and the like, Cerastus Knight Atrapos' lascutter too, and a damage value such as D6+2 is too wide for its cell.
+  - Its doc sync also checks both files in `designs/` against the code, by a read-only agent: the orchestrator shortened them on 2026-12-23 and nobody else has checked them.
 
 ---
 

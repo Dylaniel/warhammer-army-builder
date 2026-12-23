@@ -1,6 +1,6 @@
 ---
 name: orchestrator-brief
-description: Orchestrator only. Use before spawning any OpenForge sub-agent (implementer, fixer, reviewer, QA tester, planner) and when its report comes back - choosing the agent type and model tier, writing the brief, and checking the result instead of trusting the summary. Templates in templates.md.
+description: Orchestrator only. Use before spawning any OpenForge sub-agent (implementer, fixer, reviewer, QA tester, design agent) and when its report comes back - choosing the agent type and model tier, writing the brief, and checking the result instead of trusting the summary. Templates in templates.md.
 user-invocable: false
 ---
 
@@ -15,7 +15,8 @@ The rules (role, caps, Opus escalation, standing authorization) are in `.agents/
 | Code, data, script or config change; fix passes for review or QA | `openforge-implementer` | One branch per task (`task-<id>-<slug>`). Fix passes are always a **fresh** implementer, never the author. It has no browser (owner decision 2026-12-21): QA or you check the running app. |
 | Static review of a change | `openforge-reviewer` | Preloads `reviewer-checklist`. Fresh per review. See `orchestrator-review-gate`. |
 | Adversarial runtime or data QA | `openforge-qa` | Preloads `qa-browser-harness`. Fresh per pass and per loop. See `orchestrator-qa-loop`. |
-| Read-only design or investigation | `Plan` (or `Explore` for wide searches) | Tell it where to write its output; it changes nothing in the repo. |
+| Design of a task, before anyone builds it | `Plan` | Which tasks need one, and who does what: `tasks/taskImplDesign/README.md`. You don't write designs yourself. It writes `tasks/taskImplDesign/<id>-<title>.md` and nothing else (or returns the text, and you save it as it is). Check it against the code, bring the owner the product choices, then commit it. The implementer is always a different agent, and its brief names the design. |
+| Read-only investigation | `Explore`, or `Plan` when it needs judgment | Tell it where in the scratchpad to write its output; it changes nothing in the repo. |
 
 ## 2. Pick the model and effort (ORCHESTRATOR.md §0, §1, §1b)
 

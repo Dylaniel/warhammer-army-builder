@@ -82,9 +82,9 @@ Your four artifacts, and nothing else, are in `<scratchpad>/qa-<id>-loop<N>/`:
 Confirm independently that the diff matches the changelog, re-verify each listed defect, and look for side effects outside the stated scope. Follow the PASS/FAIL rules in the scope note.
 ```
 
-## Planner (read-only design)
+## Design agent or investigation (read-only)
 
 ```
-You are the planning sub-agent for task <id> in `<repo>` (on `main` at `<sha>`). Read-only: don't edit, commit or run a dev server. Write your output only to `<scratchpad path>`.
+You are the <design | investigation> sub-agent for task <id> in `<repo>` (on `main` at `<sha>`). Read-only apart from your output: don't edit anything else, delete anything, commit or run a dev server. Write only `<for a design: <repo>/tasks/taskImplDesign/<id>-<title>.md | for an investigation: <scratchpad path>>`. <For a design: follow the README in that folder. The repo is public, so no game text, stats or prices. Another agent builds from it, so it must stand on its own.>
 Problem: <...>. What exists: <files>. Deliverable: <sections, length cap>. Flag what is genuinely the owner's call. Cite file:line. Be honest about uncertainty.
 ```
