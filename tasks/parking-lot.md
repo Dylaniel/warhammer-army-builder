@@ -17,7 +17,6 @@ The owner can change these any time; each is a small change in `ITEM_PRESENTATIO
 
 Printed rules for these are in the data repo, `docs/10th-open-questions-lookup.md` (Wahapedia's 10th edition pages and BSData agree; no official datasheet was read).
 
-- **Furies [Legends] has no god to choose** *(from 18.00; unchecked)*: the printed datasheet lists no options, so this may be no fault. Read its abilities and keywords in print, then make it a task or delete it.
 - **Point tiers and gaps in legal sizes** *(from 16.00 review, low; no unit has this)*: if the legal sizes had a gap next to a price step, the size before the gap could pay the higher price. Pricing every legal size in `buildPointTiers` closes it, and changed nothing on today's data.
 
 ## App and screens
