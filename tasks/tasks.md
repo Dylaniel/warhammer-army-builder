@@ -19,11 +19,13 @@
 
 State on 2026-12-23: Batch 16 (10th edition units shown wrongly or missing) is done, merged and closed. 11.56 is half done.
 
-**Next: 21.60, the full audit against print, alone** (owner, 2026-12-23: overnight, ahead of everything else, and nothing after it). How to run it, and how to carry on if it was cut off: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md), "Running 21.60". Its log is `tasks/21.60-audit-log.md`, on branch `task-21.60-audit` until it is merged.
+**21.60, the full audit against print, ran overnight on 2026-12-23 and is merged.** Findings: [`21.60-audit-log.md`](21.60-audit-log.md); the values behind them are in the data repo, `docs/21.60-print-audit.md` (read it in `warhammerEditionData-wt10`). Every part is done except [Crucible] against its book, which has no saved copy.
+
+**Next: go through the findings with the owner** and group them into tasks, with 21.00 to 21.40. No task has been made from them yet. To put to the owner: the five questions under "Open questions" in the log; P-01, keeping the check scripts in the data repo's `data-checks` skill (`docs/21.60-starters/` could then go); whether to save a copy of the [Crucible] book.
 
 **Order of work**
 
-1. **21.60**, the full audit, then the owner and the orchestrator group its findings.
+1. Group the 21.60 findings with the owner.
 2. **Batch 19**, weapon skill on the cards: 22.00, below.
 3. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
 4. **Batch 18**, the other faults where 10th edition differs from print: 21.00 to 21.40, regrouped after the audit. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).

@@ -8,7 +8,7 @@ Before planning a task, check each of its items against the current code: later 
 
 ## 21.60 Full audit against print (first)
 
-- [ ] **21.60 Full audit against print** *(report only; one Opus sub-agent at high effort, approved by the owner on 2026-12-22 for this task alone)*. Done when: every 10th edition unit has been compared with print on every point below, and every difference is in the log.
+- [ ] **21.60 Full audit against print** *(run and merged 2026-12-23, log in `21.60-audit-log.md`; [Crucible] not compared; open until the findings are grouped)* *(report only; one Opus sub-agent at high effort, approved by the owner on 2026-12-22 for this task alone)*. Done when: every 10th edition unit has been compared with print on every point below, and every difference is in the log.
 
 **Why:** the parser skips what it doesn't recognise, and until 2026-12-22 the checks compared the data with itself or with BSData, never with print. Faults have therefore turned up one topic at a time.
 
