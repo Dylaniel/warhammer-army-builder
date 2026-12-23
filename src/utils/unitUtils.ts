@@ -432,9 +432,10 @@ export const getUnitPickerPrice = (unit: Unit): number => {
  * resolving each key against `modelGroups`. A unit with no `modelGroups` is described by its
  * `quantity` and name.
  *
- * Types are grouped here by `typeId` / `typeName`. A group without `typeId` (a fixture, old
- * data) is its own type under its own name, as `getModelTypes` has it.
- * Types are listed in the order their first group appears in the data.
+ * Types are grouped here by the name the line shows: `typeName`, so two types of one unit with
+ * the same name (the four "Lesk's Hero" of Hell's Last) are one entry with their counts added.
+ * A group without `typeId` (a fixture, old data) shows its own name, as `getModelTypes` has it.
+ * Entries are listed in the order their first group appears in the data.
  *
  * A `composition` map is keyed by ModelGroup *id* (kebab-case, e.g.
  * "warrior-w-gauss-reaper"), never shown raw. This matters especially for the
@@ -445,7 +446,7 @@ export const getUnitPickerPrice = (unit: Unit): number => {
 export const describeUnitComposition = (unit: Unit): string => {
   if (unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
     const composition = normalizeModelGroupComposition(unit, unit.composition);
-    const byType = new Map<string, { name: string; count: number }>();
+    const byName = new Map<string, number>();
     for (const [groupId, count] of Object.entries(composition)) {
       const group = unit.modelGroups[groupId];
       const typeId = typeof group?.typeId === 'string' && group.typeId !== '' ? group.typeId : '';
@@ -453,19 +454,15 @@ export const describeUnitComposition = (unit: Unit): string => {
         typeId !== '' && typeof group?.typeName === 'string' && group.typeName !== ''
           ? group.typeName
           : undefined;
-      // The prefixes keep a real type id from meeting a group id of the same text.
-      const key = typeId !== '' ? `type:${typeId}` : `group:${groupId}`;
-      const found = byType.get(key);
-      if (found) found.count += count;
-      else byType.set(key, { name: typeName ?? group?.name ?? groupId, count });
+      const name = typeName ?? group?.name ?? groupId;
+      byName.set(name, (byName.get(name) ?? 0) + count);
     }
-    const parts = Array.from(byType.values())
-      .filter((type) => type.count > 0)
-      .map((type) => `${type.count}x ${type.name}`);
+    const parts = Array.from(byName)
+      .filter(([, count]) => count > 0)
+      .map(([name, count]) => `${count}x ${name}`);
     if (parts.length > 0) return parts.join(', ');
 
-    const typeNames = Array.from(byType.values()).map((type) => type.name);
-    return `No models selected (choose from: ${typeNames.join(', ')})`;
+    return `No models selected (choose from: ${Array.from(byName.keys()).join(', ')})`;
   }
 
   return `${unit.quantity || 1}x ${unit.name} Models`;

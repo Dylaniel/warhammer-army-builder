@@ -40,6 +40,8 @@ Every group of the generated data has both. Groups are one type when they carry 
 
 The fields are additive: group ids, `pointTiers`, limits and `category` are unchanged (`category` is *not* the type's leader/main kind and is not derived from it; `getDisplayStats` reads it). The unit screen reads them through `src/utils/modelTypes.ts`; a group without them (fixtures, old data) is its own type. Saved armies and exported files don't hold them: they come from the datasheet.
 
+Named models that share a statline are split into one type each by `MODEL_TYPE_OVERRIDES` where the printed datasheet gives each its own loadout (the Cadian Command Squad's four veterans); each is named by its group's name, and the four of Hell's Last all by `Lesk's Hero`. Add an entry only after checking print: `apart` when each model has its own loadout, one block when any of them may take the option.
+
 ### Wargear on a model group (task 6.9a)
 
 Each `ModelGroup` carries its default loadout and its choices. The parser keys on BSData selection entries, never on item names.

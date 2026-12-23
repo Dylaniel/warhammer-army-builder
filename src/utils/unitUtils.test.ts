@@ -776,6 +776,27 @@ describe('describeUnitComposition (task 8.04: counted by model type)', () => {
     ).toBe('1x boss, 5x Grunt, 1x Loner');
   });
 
+  it('adds up two types that show the same name, at the place of the first', () => {
+    const unit = makeUnit({
+      modelGroups: {
+        a: { ...group('a', 0, 9), typeId: 'hero', typeName: 'Hero' },
+        boss: group('boss', 1, 1),
+        b: { ...group('b', 0, 9), typeId: 'hero-2', typeName: 'Hero' },
+      },
+    });
+    expect(describeUnitComposition({ ...unit, composition: { a: 1, boss: 1, b: 2 } })).toBe(
+      '3x Hero, 1x boss'
+    );
+    expect(describeUnitComposition({ ...unit, composition: { a: 0, boss: 1, b: 2 } })).toBe(
+      '2x Hero, 1x boss'
+    );
+  });
+
+  it.runIf(HAS_REAL_DATA)("reads Hell's Last as one entry for its four same-named heroes", () => {
+    const sheet = real(loadRealFactionSync('astra-militarum'), 'hells-last-legends');
+    expect(describeUnitComposition(createArmyUnit(sheet))).toBe("1x Minka Lesk, 4x Lesk's Hero");
+  });
+
   it('does not merge a typeId with a group id of the same text', () => {
     const unit = makeUnit({
       modelGroups: {

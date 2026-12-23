@@ -430,26 +430,120 @@ describe.runIf(HAS_REAL_DATA)('Infernus Squad by type', { timeout: 30_000 }, () 
 });
 
 describe.runIf(HAS_REAL_DATA)('Cadian Command Squad by type', { timeout: 30_000 }, () => {
+  const STANDARD = 'cadian-veteran-guardsman-w-regimental-standard';
+  const PLAIN = 'cadian-veteran-guardsman';
+  const VOX = 'cadian-veteran-guardsman-w-master-vox';
+  const MEDI = 'cadian-veteran-guardsman-w-medi-pack';
   let unit: Unit;
   beforeAll(() => {
     unit = createArmyUnit(realUnit(astraMilitarum, 'cadian-command-squad'));
   });
+  const choices = (typeId: string): string[][] =>
+    (typeOf(unit, typeId).groups ?? []).map((g) => g.options.map((o) => o.id).sort());
 
-  it('is a fixed type of 4 whose named veterans are items that cannot change', () => {
-    const view = typeOf(unit, 'cadian-veteran-guardsman');
-    expect(view.kind).toBe('fixed');
-    expect(view.models).toBe(4);
+  it('draws each veteran as a one-model type that the header cannot change', () => {
+    [STANDARD, PLAIN, VOX, MEDI].forEach((typeId) => {
+      const view = typeOf(unit, typeId);
+      expect([view.kind, view.models, view.canIncrease, view.canDecrease]).toEqual([
+        'oneModel',
+        1,
+        false,
+        false,
+      ]);
+    });
+  });
+
+  it('offers each veteran only the choices of that model', () => {
+    expect(choices(PLAIN)).toEqual([
+      [
+        'chainsword-chainsword',
+        'chainsword-flamer-and-close-combat-weapon',
+        'chainsword-grenade-launcher-and-close-combat-weapon',
+        'chainsword-meltagun-and-close-combat-weapon',
+        'chainsword-plasma-gun-and-close-combat-weapon',
+        'chainsword-power-fist',
+        'chainsword-power-weapon',
+      ],
+      ['laspistol-bolt-pistol', 'laspistol-laspistol', 'laspistol-plasma-pistol'],
+    ]);
+    expect(choices(STANDARD)).toEqual([
+      [
+        'wargear-options-flamer',
+        'wargear-options-grenade-launcher',
+        'wargear-options-meltagun',
+        'wargear-options-plasma-gun',
+        'wargear-options-regimental-standard-and-lasgun',
+      ],
+    ]);
+    expect(choices(VOX)).toEqual([]);
+    expect(choices(MEDI)).toEqual([]);
+    expect(itemOf(unit, VOX, 'master vox').itemClass).toBe('fixed');
+    expect(itemOf(unit, MEDI, 'medi pack').itemClass).toBe('fixed');
+  });
+
+  it('keeps a swap on the veteran that made it', () => {
+    const taken = applyTypeWargearChange(unit, STANDARD, 'wargear-options-flamer', 'select');
+    expect(taken.wargear).toEqual({ [STANDARD]: { 'wargear-options-flamer': 1 } });
+    expect(taken.composition).toEqual(unit.composition);
+    expect(applyTypeWargearChange(taken, VOX, 'wargear-options-flamer', 'select')).toBe(taken);
+  });
+});
+
+// A made-up fixed type of four single-model groups, each carrying its own item (the shape the real
+// Cadian veterans had before they became four types): the items are listed but cannot change.
+describe('a fixed type of single-model groups', () => {
+  const stats = {
+    movement: 6,
+    toughness: 4,
+    save: '3+',
+    wounds: 1,
+    leadership: '7+',
+    objectiveControl: 1,
+  };
+  const member = (n: number, item: string): ModelGroup => ({
+    id: `aide-${n}`,
+    name: `Aide w/ ${item}`,
+    category: 'follower',
+    stats,
+    minQuantity: 1,
+    maxQuantity: 1,
+    equippedWargear: [item],
+    availableOptions: [],
+    typeId: 'aide',
+    typeName: 'Aide',
+  });
+  const groups = [member(1, 'gong'), member(2, 'horn'), member(3, 'drum'), member(4, 'flute')];
+  const sheet: Unit = {
+    id: 'aides',
+    name: 'Aides',
+    faction: 'Test',
+    role: 'ELITES',
+    basePoints: 50,
+    stats,
+    options: [],
+    weapons: [],
+    abilities: [],
+    modelGroups: Object.fromEntries(groups.map((g) => [g.id, g])),
+    pointTiers: [
+      { composition: { 'aide-1': 1, 'aide-2': 1, 'aide-3': 1, 'aide-4': 1 }, points: 50 },
+    ],
+  };
+
+  it('counts each item once and refuses every click', () => {
+    const unit = createArmyUnit(sheet);
+    const view = typeOf(unit, 'aide');
+    expect([view.kind, view.models]).toEqual(['fixed', 4]);
     expect([view.canIncrease, view.canDecrease]).toEqual([false, false]);
-    const master = itemOf(unit, 'cadian-veteran-guardsman', 'master vox');
-    expect([master.count, master.itemClass, master.canAdd, master.canRemove]).toEqual([
+    const horn = itemOf(unit, 'aide', 'horn');
+    expect([horn.count, horn.itemClass, horn.canAdd, horn.canRemove]).toEqual([
       1,
       'option',
       false,
       false,
     ]);
-    expect(itemOf(unit, 'cadian-veteran-guardsman', 'medi pack').count).toBe(1);
-    expect(add(unit, 'cadian-veteran-guardsman', 'master vox')).toBe(unit);
-    expect(remove(unit, 'cadian-veteran-guardsman', 'master vox')).toBe(unit);
+    expect(itemOf(unit, 'aide', 'drum').count).toBe(1);
+    expect(add(unit, 'aide', 'horn')).toBe(unit);
+    expect(remove(unit, 'aide', 'horn')).toBe(unit);
   });
 });
 
