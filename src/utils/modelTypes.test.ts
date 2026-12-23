@@ -289,12 +289,12 @@ describe.runIf(HAS_REAL_DATA)('every real unit', () => {
         }
       });
     });
-    expect(units).toHaveLength(1653);
-    expect(types).toBe(2105); // the parser's typeId rule and override table (tasks 8.02, 9.42, 16.20)
+    expect(units).toHaveLength(1766);
+    expect(types).toBe(2226); // the parser's typeId rule and override table (tasks 8.02, 9.42, 16.20)
     expect(multiMemberOneModel).toEqual([
       'sicarian-infiltrators/sicarian-infiltrator-princeps',
       'sicarian-ruststalkers/sicarian-ruststalker-princeps',
     ]);
-    // Real data: all 1,653 units. Explicit limit so a loaded machine does not trip the 5 s default.
+    // Real data: all 1,766 units. Explicit limit so a loaded machine does not trip the 5 s default.
   }, 60_000);
 });

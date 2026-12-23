@@ -37,7 +37,6 @@ import {
   RANGED_PROFILE,
   MELEE_PROFILE,
   META_SUBTREES,
-  asArray,
   attr,
   isNode,
   listOf,
@@ -49,6 +48,8 @@ import {
   uniqueId,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
+import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets } from './bsdata/datasheets';
+import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
@@ -69,6 +70,7 @@ import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoad
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, validateUnit } from './bsdata/validate';
 import { buildWargear } from './bsdata/wargear';
+import { wrapperNameLookup } from './bsdata/wrapperNames';
 
 /* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
@@ -454,7 +456,10 @@ const buildUnit = (
     .map((c) => attr(c, 'name'))
     .filter((c): c is string => c !== undefined);
 
-  const squadLayout = collectSquadLayout(index, datasheet, diagnostics);
+  // What the unit's models, gear and points are read from. Abilities are read from the whole
+  // datasheet: an entry left out as a model can still hold one of the unit's abilities.
+  const sheet = withoutExcludedModels(datasheet, diagnostics.excludedModels);
+  const squadLayout = collectSquadLayout(index, sheet, diagnostics);
   const modelEntries = squadLayout.entries;
   const usedGroupIds = new Set<string>();
   const bareGroups = modelEntries.map((entry) => {
@@ -497,7 +502,7 @@ const buildUnit = (
     if (entry.linkNode !== undefined) limitInput.linkNode = entry.linkNode;
     limitInputs.push(limitInput);
   }
-  attachLimits(index, datasheet, { name, faction }, limitInputs, diagnostics);
+  attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
 
   const stats =
     orderedGroups.length > 0
@@ -505,14 +510,14 @@ const buildUnit = (
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
-  const weapons = collectWeapons(index, datasheet, diagnostics);
+  const weapons = collectWeapons(index, sheet, diagnostics);
   if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
 
   const abilities = collectAbilities(index, datasheet, diagnostics);
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
-  const costModifiers = readCostModifiers(index, datasheet, diagnostics, {
+  const costModifiers = readCostModifiers(index, sheet, diagnostics, {
     models: bareGroups.map((b) => costModelOf(b.entry, b.id)),
     branchUpgradeMins: squadLayout.branchUpgradeMins,
   });
@@ -566,7 +571,7 @@ const buildUnit = (
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];
   const usedOptionIds = new Set<string>();
-  walkSubtree(index, datasheet, diagnostics, 4, (node) => {
+  walkSubtree(index, sheet, diagnostics, 4, (node) => {
     if (attr(node, 'type') !== 'upgrade') return;
     const optionName = attr(node, 'name');
     if (optionName === undefined) return;
@@ -601,38 +606,6 @@ const buildUnit = (
 };
 
 /* ------------------------------------------------------------------ */
-/* Datasheet discovery                                                 */
-/* ------------------------------------------------------------------ */
-
-const discoverDatasheets = (index: SourceIndex, catalogue: Catalogue, diagnostics: RunDiagnostics): XmlNode[] => {
-  const out: XmlNode[] = [];
-  const seen = new Set<string>();
-
-  const consider = (node: XmlNode): void => {
-    const type = attr(node, 'type');
-    if (type !== 'unit' && type !== 'model') return;
-    const id = attr(node, 'id');
-    if (id === undefined || seen.has(id)) return;
-    seen.add(id);
-    out.push(node);
-  };
-
-  const links = listOf(catalogue.root, 'entryLinks', 'entryLink');
-  for (let i = 0; i < links.length; i += 1) {
-    const target = resolve(index, attr(links[i], 'targetId'));
-    if (target === undefined) {
-      diagnostics.unresolvedEntryLinks += 1;
-      continue;
-    }
-    consider(target);
-  }
-  const inline = listOf(catalogue.root, 'selectionEntries', 'selectionEntry');
-  for (let i = 0; i < inline.length; i += 1) consider(inline[i]);
-
-  return out;
-};
-
-/* ------------------------------------------------------------------ */
 /* Validation                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -653,38 +626,12 @@ interface FactionReport {
 }
 
 /**
- * Names of selectionEntryGroups that nest other groups ("Wargear Options", "Wargear"):
- * wrappers of slots, never items. No emitted option may carry one of these names (the
- * fake "Wargear Options" option of the first 6.9a cut). Groups are not checked: real
- * slots share names such as "Weapon 2" with wrappers elsewhere. Set before validating,
- * from the BSData sources; undefined skips the check.
+ * The wrapper group names a unit's options may not carry (`bsdata/wrapperNames.ts`): a wrapper
+ * is a slot holder, never an item (the fake "Wargear Options" option of the first 6.9a cut).
+ * Groups are not checked: real slots share names such as "Weapon 2" with wrappers elsewhere.
+ * Set before validating, from the BSData sources; undefined skips the check.
  */
-let WRAPPER_GROUP_NAMES: Set<string> | undefined;
-
-const collectWrapperNames = (index: SourceIndex): Set<string> => {
-  const names = new Set<string>();
-  const walk = (node: unknown): void => {
-    if (Array.isArray(node)) {
-      node.forEach(walk);
-      return;
-    }
-    if (!isNode(node)) return;
-    const keys = Object.keys(node);
-    for (let i = 0; i < keys.length; i += 1) {
-      if (keys[i].indexOf('@_') === 0) continue;
-      if (keys[i] === 'selectionEntryGroup') {
-        const groups = asArray(node[keys[i]]);
-        for (let g = 0; g < groups.length; g += 1) {
-          const name = attr(groups[g], 'name');
-          if (name !== undefined && listOf(groups[g], 'selectionEntryGroups', 'selectionEntryGroup').length > 0) names.add(name);
-        }
-      }
-      walk(node[keys[i]]);
-    }
-  };
-  index.catalogues.forEach((c) => walk(c.root));
-  return names;
-};
+let WRAPPER_NAMES_OF: ((faction: string, unitName: string) => Set<string>) | undefined;
 
 /** Set by `main()` before anything is read or written. */
 let SCHEMA_CHECK: SchemaCheck;
@@ -726,7 +673,7 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
         break;
       }
     }
-    validateUnit(unit, report.schemaErrors, SCHEMA_CHECK, WRAPPER_GROUP_NAMES);
+    validateUnit(unit, report.schemaErrors, SCHEMA_CHECK, WRAPPER_NAMES_OF?.(unit.faction, unit.name));
   }
   return report;
 };
@@ -829,7 +776,7 @@ const runValidateOnly = (): void => {
   }
   if (fs.existsSync(RAW_DIR)) {
     console.log('Reading BSData for the wrapper-name check...');
-    WRAPPER_GROUP_NAMES = collectWrapperNames(loadSources());
+    WRAPPER_NAMES_OF = wrapperNameLookup(loadSources(), FACTION_CATALOGUES);
   } else {
     console.log('raw-data/ not found: wrapper-name check skipped.');
   }
@@ -1014,7 +961,14 @@ const run = (): void => {
       index.ptsTypeId
   );
 
-  WRAPPER_GROUP_NAMES = collectWrapperNames(index);
+  const libraryProblems = datasheetLibraryProblems(index);
+  if (libraryProblems.length > 0) {
+    console.error('Datasheet libraries that cannot be read (nothing written):');
+    libraryProblems.forEach((problem) => console.error('  - ' + problem));
+    process.exitCode = 1;
+    return;
+  }
+  WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
   const reports: FactionReport[] = [];
   const missingCatalogues: string[] = [];
@@ -1064,6 +1018,13 @@ const run = (): void => {
     process.exitCode = 1;
     return;
   }
+  const unusedModels = unusedExcludedModels(diagnostics.excludedModels);
+  if (unusedModels.length > 0) {
+    console.error('Excluded model entries that match nothing (nothing written):');
+    unusedModels.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
   outputs.forEach(({ outFile, units }) => {
     fs.writeFileSync(path.join(OUT_DIR, outFile), JSON.stringify(units, null, 2) + '\n', {
@@ -1075,7 +1036,8 @@ const run = (): void => {
   const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
   fs.writeFileSync(OVERLAY_FILE, JSON.stringify(overlays, null, 2) + '\n', { encoding: 'utf8' });
 
-  const mapped = FACTION_CATALOGUES.map((m) => m.file);
+  // A listed library is read through its faction, so it is not reported as skipped.
+  const mapped = FACTION_CATALOGUES.map((m) => m.file).concat(DATASHEET_LIBRARIES.map((l) => l.library));
   const unmapped = Array.from(index.catalogues.keys()).filter(
     (f) => mapped.indexOf(f) === -1 && f.endsWith('.cat')
   );
