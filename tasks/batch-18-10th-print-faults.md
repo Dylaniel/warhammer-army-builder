@@ -1,23 +1,20 @@
 # Batch 18 — where 10th edition differs from print
 
-> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. All but 21.50 run after Batch 17, before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
+> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. 21.70 runs before Batch 17; the rest, except 21.50, after it and before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
 
-**Grouped after the audit** (owner, 2026-12-23): each finding of 21.60 is in exactly one task below, by its id in [`21.60-audit-log.md`](21.60-audit-log.md), which has the full unit lists and causes; the values are in the data repo, `docs/21.60-print-audit.md`. Order: 21.70, 21.00, 21.20, 21.10, 21.80, 21.30, 21.40. 21.50 waits for 11.42, which builds the enhancement picker. "Sources disagree" in the log is not a list of faults: leave those as they are unless a third source turns up.
+**Grouped after the audit** (owner, 2026-12-23): each finding of 21.60 is in exactly one task below, by its id in [`21.60-audit-log.md`](21.60-audit-log.md), which has the full unit lists and causes; the values are in the data repo, `docs/21.60-print-audit.md`. Order: 21.70 (before Batch 17), then 21.00, 21.20, 21.10, 21.80, 21.30, 21.40. 21.50 waits for 11.42, which builds the enhancement picker. "Sources disagree" in the log is not a list of faults: leave those as they are unless a third source turns up.
 
-**Every task here also** reruns the audit's scripts for its findings (data repo, `docs/21.60-scripts/`) and shows that they are gone and nothing new appeared.
+**Every task after 21.70 also** runs its print check and shows that they are gone and nothing new appeared.
 
-## 21.70 Fix the converter: nothing is skipped silently (first)
+## 21.70 A permanent print check (before Batch 17)
 
-- [ ] **21.70 Fix the converter: nothing is skipped silently** *(High tier: parser; review + data QA)*. Done when: every kind of BSData content the parser doesn't use is named in its report, with a count and the units; anything it doesn't recognise stops the run; and the faction files are byte for byte the same as before.
+- [ ] **21.70 A permanent print check** *(Standard tier: data repo scripts and the validation list; review + data QA; owner-approved 2026-12-23, before Batch 17)*. Done when: one command compares all 34 files with the saved print export and lists only differences that are not already accepted or recorded, and no validation error is accepted without a reason checked against print.
 
-- **Why first:** most of the audit's serious findings came from things the parser leaves out without a word, so later fixes can't be trusted to be complete until it says so. This task changes what the parser *reports*, not the data; the tasks after it fix the data.
-- **Report what is dropped** (part (e) of the log has the kinds and counts): linked groups it doesn't follow (D-01), extras that stand alone (D-03), gear on the unit instead of a model (D-02), changes to weapon numbers, rule names and prices (A-01, A-03, A-07, B-01), limits it can't carry, by unit (D-05), second statlines (A-02), and profile types nobody reads (B-05).
-- **A list of what is left out on purpose,** each with its reason. Anything dropped that isn't on it fails the run, so a new gap can't pass unnoticed.
-- **Stop instead of writing 0 or "Melee"** for a characteristic it can't read (Zzap gun, Deathstrike). Those two stay on the list until 21.80 fixes them.
-- **Clear out the seven "known" validation errors:** three were real faults (A-01), hidden because the check was told to expect them. An accepted error needs a reason that was checked against print.
-- **Keep the print check for good** (P-01): move the audit's scripts into the data repo's `data-checks` skill, with a list of accepted differences, run them after every parser change, and remove `docs/21.60-starters/`. A script is code: implementer and review.
+- **Keep the audit's comparison** (P-01): move the scripts worth keeping from `docs/21.60-scripts/` into the data repo's `data-checks` skill, with a list of today's differences, each marked as accepted (with its reason) or as belonging to a task. Run it after every parser change. Remove `docs/21.60-starters/`. [Crucible] characters aren't in the export, so it can't check Batch 17's result; that needs their book.
+- **Clear out the seven "known" validation errors** (`known-validate-errors.json`): three are real faults (A-01, fixed in 21.00), four are the helper datasheets (A-12).
+- **Cut on purpose (owner, 2026-12-23):** making the parser report everything it skips. 10th edition's source is final, so there is no new input to guard against, and the comparison with print shows more. The parser stays only to apply our own fixes: teach it where a fault repeats over many units, use `stat-corrections.json` for single slips, and retire it when 10th edition is done.
 
 ## 21.00 Prices, unit sizes and statlines
 
@@ -76,7 +73,7 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 - **A weapon's fixed change is not applied** *(A-03)*: 39 units, 54 entries, mostly the skill of Captains, Sorcerers and Tech-Priests with a shared weapon. The parser reads no modifiers on weapons. Techmarine on Bike [Legends] is the one case where BSData's change is wrong.
 - **Numbers and keywords BSData has wrong** *(A-04)*: 121 entries, one row each in `stat-corrections.json`. That file corrects numbers only, so keywords need it extended; close its small gaps in `parking-lot.md` at the same time.
 - **Keywords spelled so that nothing recognises them** *(A-05, low)*: 15 entries, corrected in one place.
-- **The Deathstrike missile is listed as a melee weapon** *(A-09)*: a range that isn't a plain number becomes "Melee".
+- **The Deathstrike missile is listed as a melee weapon** *(A-09)*: a range that isn't a plain number becomes "Melee". Make the parser stop on a value it can't read, here and for the Zzap gun.
 - **Weapons print has and the unit lacks, and the reverse** *(A-10, A-11)*, **and weapons under another name** *(D-08, low)*: BSData's gaps; decide per unit whether a correction is worth it.
 - **Two versions of one weapon show as one** *(from 19.00, 2026-12-22; there before)*: where two profiles of the same kind share a name but not their numbers, the weapon table has only the first (46 units, most of them [Crucible] characters or Legends). Seen on Centurion Devastators (grav-cannon), the T'au Commanders (missile pod: suit and drone), Bike Squad [Legends], Deathwatch Terminator Squad [Legends]. Parser (`collectWeapons`).
 - **The Zzap gun shows Strength 0** *(from 19.30, 2026-12-22; there before; owner-approved for this task 2026-12-23)*: Battlewagon, Big Gunz [Legends] and Deff Rolla Battle Fortress [Legends] (Orks). Print gives a dice roll. The unit shape (`src/data/unit.schema.json`, `src/types/army.ts`) holds only a whole number for Strength, so the parser writes 0. Let it hold dice, as Attacks and Damage do, and make the parser stop on a characteristic it can't read.
