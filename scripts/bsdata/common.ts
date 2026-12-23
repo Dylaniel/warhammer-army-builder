@@ -108,6 +108,56 @@ export const resolve = (index: SourceIndex, targetId: string | undefined): XmlNo
 };
 
 /* ------------------------------------------------------------------ */
+/* Subtree traversal (entryLink-resolving, cycle-safe)                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Yields every selectionEntry / selectionEntryGroup reachable beneath `root`,
+ * following `entryLink`s through the global index. Stops at META_SUBTREES and at
+ * `maxDepth` so Crusade bookkeeping and weapon-modification hooks stay out.
+ */
+export const walkSubtree = (
+  index: SourceIndex,
+  root: XmlNode,
+  diagnostics: RunDiagnostics,
+  maxDepth: number,
+  visit: (node: XmlNode, depth: number) => void
+): void => {
+  const seen = new Set<string>();
+
+  const step = (node: XmlNode, depth: number): void => {
+    if (depth > maxDepth) return;
+    const name = attr(node, 'name');
+    if (name !== undefined && META_SUBTREES.indexOf(name) !== -1) return;
+    const id = attr(node, 'id');
+    if (id !== undefined) {
+      if (seen.has(id)) return;
+      seen.add(id);
+    }
+    visit(node, depth);
+
+    const children = listOf(node, 'selectionEntries', 'selectionEntry')
+      .concat(listOf(node, 'selectionEntryGroups', 'selectionEntryGroup'))
+      .concat(listOf(node, 'sharedSelectionEntries', 'selectionEntry'));
+    for (let i = 0; i < children.length; i += 1) step(children[i], depth + 1);
+
+    const links = listOf(node, 'entryLinks', 'entryLink');
+    for (let i = 0; i < links.length; i += 1) {
+      const linkName = attr(links[i], 'name');
+      if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
+      const target = resolve(index, attr(links[i], 'targetId'));
+      if (target === undefined) {
+        diagnostics.unresolvedEntryLinks += 1;
+        continue;
+      }
+      step(target, depth + 1);
+    }
+  };
+
+  step(root, 0);
+};
+
+/* ------------------------------------------------------------------ */
 /* Statistics / diagnostics collected during a run                     */
 /* ------------------------------------------------------------------ */
 
