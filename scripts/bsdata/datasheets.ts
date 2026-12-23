@@ -37,7 +37,7 @@ export interface UpgradeDatasheet {
 /**
  * The `upgrade` entries that are datasheets in print. The list is explicit because nearly every
  * `upgrade` entry is wargear or an army pick. Check the printed datasheet before adding one; an
- * id that no mapped catalogue reaches fails the run with nothing written.
+ * id that no mapped catalogue reaches as an `upgrade` entry fails the run with nothing written.
  */
 export const UPGRADE_DATASHEETS: readonly UpgradeDatasheet[] = [
   // Hand of the Archon (Drukhari): model entries in two groups, as a unit has.
@@ -46,7 +46,7 @@ export const UPGRADE_DATASHEETS: readonly UpgradeDatasheet[] = [
   { id: 'a896-3e21-1319-c86', readAs: 'model' },
 ];
 
-/** The listed ids that no catalogue reached. */
+/** The listed ids that no catalogue reached as an `upgrade` entry. */
 export const unusedUpgradeDatasheets = (
   used: ReadonlySet<string>,
   listed: readonly UpgradeDatasheet[] = UPGRADE_DATASHEETS

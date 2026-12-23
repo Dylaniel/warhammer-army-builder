@@ -834,7 +834,7 @@ const run = (): void => {
 
   const unusedUpgrades = unusedUpgradeDatasheets(diagnostics.upgradeDatasheets);
   if (unusedUpgrades.length > 0) {
-    console.error('Upgrade datasheets that no catalogue reaches (nothing written):');
+    console.error('Upgrade datasheets that no catalogue reaches as an `upgrade` entry (nothing written):');
     unusedUpgrades.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;

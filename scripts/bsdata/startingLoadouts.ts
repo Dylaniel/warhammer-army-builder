@@ -3,11 +3,14 @@
  * choices confirmed by hand against the printed datasheets (owner decision: the printed start
  * is the default). Only BSData ids and unit names are written here, never a loadout.
  *
+ * An entry with an empty `optionIds` does the reverse: it takes away the default BSData names,
+ * so the group starts unpicked.
+ *
  * Why a table and not a rule: an option's own minimum covers only a few of these groups and is
  * wrong for others, and the 10th-edition data is final, so the list does not grow.
  *
  * `buildWargear` applies an entry to the choice group it names; the group then has these
- * defaults and no others, and they join the carried gear and `replaces` like any default. An
+ * defaults and no others (none for an empty list), and they join the carried gear and `replaces` like any default. An
  * entry that matches no group, or names an option the group doesn't offer, fails the run, so a
  * stale entry can't pass silently. Pure; importable by tests.
  */
@@ -20,7 +23,10 @@ export interface StartingLoadout {
   datasheetId?: string;
   /** Only this model entry, for a group shared by models whose printed start differs. */
   modelId?: string;
-  /** BSData ids of the options a model starts with; an id listed twice is two copies. */
+  /**
+   * BSData ids of the options a model starts with; an id listed twice is two copies. An empty
+   * list is no default at all, also in a group that requires a pick.
+   */
   optionIds?: readonly string[];
   /** BSData ids of options that are fixed gear, not a choice: carried, and no longer offered. */
   fixedIds?: readonly string[];
@@ -124,6 +130,10 @@ export const STARTING_LOADOUTS: readonly StartingLoadout[] = [
   // Gladiator Valiant (Black Templars): Pintle Mount Option. One option is fixed gear, as on
   // the Space Marines datasheet, which carries it and offers no choice of it.
   { groupId: '9b10-aced-7aeb-ba29', fixedIds: ['3144-17de-9e9c-18fe'] },
+  // Hand of the Archon: Weapon Choice (kabalite agent with special weapon). No default: the
+  // model is optional and the app cannot yet pick an optional model's default, so a BSData
+  // default could be neither picked nor given back. Remove this entry when it can (task 21.20).
+  { groupId: '0f18-c0f1-993a-ae14', optionIds: [] },
 ];
 
 /** The entry for a group, or undefined. Two entries matching one group is an error. */

@@ -730,13 +730,14 @@ export const buildWargear = (
           throw new Error('starting loadouts: ' + String(copies) + ' copies of an option capped at ' + String(ownMax) + ' in wargear group ' + loadout.groupId);
         }
       });
-      if (started.length < min || started.length > max) {
+      // No start at all is allowed: the group then begins unpicked.
+      if ((started.length > 0 && started.length < min) || started.length > max) {
         throw new Error('starting loadouts: ' + String(started.length) + ' copies in wargear group ' + loadout.groupId + ', which holds ' + String(min) + ' to ' + String(max));
       }
       choiceGroup.defaultOptionIds = started.map((i) => ids[i]);
       tableStarts.add(g);
       const startNames = started.map((i) => choices[i].name).filter((name, at, all) => all.indexOf(name) === at);
-      choiceGroup.replaces = startNames.map(slug);
+      if (startNames.length > 0) choiceGroup.replaces = startNames.map(slug);
       tableNames.set(g, fixedNames.concat(startNames));
     }
     // The equipped items this group's default stands in for, also in a group with a single
