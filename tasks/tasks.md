@@ -17,13 +17,13 @@
 
 ## Start here
 
-State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Batch 16 is in progress: 19.00 is merged, 19.10 is being built. 11.56 is half done.
+State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Batch 16 is in progress: 19.00 and 19.10 are merged; 19.20 is next, then 19.30. 11.56 is half done.
 
 **Next: Batch 16**, 10th edition faults the owner wants fixed, not parked (2026-12-22). Then Batch 8, approved, starting with 11.56's step 2.
 
 **Order of work**
 
-1. **Batch 16**, 10th edition units shown wrongly or missing: ~~19.00~~, 19.10, 19.20, 19.30.
+1. **Batch 16**, 10th edition units shown wrongly or missing: ~~19.00~~, ~~19.10~~, 19.20, 19.30.
 2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
 3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
@@ -58,15 +58,11 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 The owner wants these fixed (2026-12-22). All came from 18.00's checks and were there before it, except where noted. Set up first as the parking lot's "Setup for any 10th parser work" says. For every task: compare old and new data over all 34 files, explain every change, check the changed units against print, and saved armies must load with nothing lost.
 
-- [/] **19.10 List only a unit's own abilities, and all of them** *(High tier: parser; review + data QA)*
-  - **Cause, traced 2026-12-22:** `collectAbilities` follows links into shared libraries, so about 23,000 of the 29,800 abilities it finds are detachment enhancements. It also ignores BSData's `hidden` conditions, so units list detachment rules, other factions' rules and marks that belong to one datasheet.
-  - **Too few, more than the 11 units first found:** it never opens `infoGroup`s (all Imperial Knights' Bondsman abilities, Shadowsword, about 90 more), inline rules (5 units) or rules on model entries (11), and stops at depth 3 (storm shields, T'au drones, about 90 units).
-  - Done when every ability listed is the unit's own by BSData's conditions and by print, none it has is missing, and enhancements stay in `options` for 11.40.
 - [ ] **19.20 Add the two missing units** *(Standard tier; review + data QA)*
   - Hand of the Archon (Drukhari) and X-101 [Legends] (Adeptus Mechanicus). BSData types both `upgrade`; the parser takes only `unit` and `model` entries. Name them explicitly, so no other `upgrade` entry becomes a unit. Three printed datasheets are not in BSData at all and stay out: Judiciar Xacharus, Chaplain Kastiel, Tomb Citadel Walls [Legends].
 - [ ] **19.30 Two wrong values in the units 18.00 added** *(Standard tier; review + data QA)*
   - The three [Crucible] Daemons can be priced too low: a price step tied to the number of picks isn't read.
-  - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the value stays in the private repo.
+  - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`). So does the Ogryn Bodyguard's ripper gun in melee (`docs/19.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the value stays in the private repo.
 
 ---
 

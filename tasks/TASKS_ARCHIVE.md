@@ -112,6 +112,7 @@
 | 16.20 A block for each named model (12 units) | `9d844eb` | APPROVE (2 low); QA PASS in pass 1; CI green on `1d91bd9`. |
 | 18.00 Own units for Chaos Daemons and both Knights factions | `d940b56` | APPROVE (2 low, parked); QA PASS in pass 1; CI green on `2910b6e`. |
 | 19.00 Both halves of a weapon that shoots and fights (77 units) | `b8d41be` | APPROVE (1 low, a comment); QA PASS in pass 1; CI green on `c1b84fb`. |
+| 19.10 Only a unit's own abilities, and all of them (882 units) | `30a733d` | REQUEST_CHANGES (missing tests), then APPROVE; QA FAIL in pass 1, PASS in loop 1; CI green on `3848a08`. |
 
 ---
 
@@ -864,6 +865,14 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: every added half with a printed datasheet (74) agrees with Wahapedia's 10th edition export but one, Ogryn Bodyguard's ripper gun (parked), and no other unit in the 34 files lacks a half that print has. Review ran its own comparison and 8 mutations, all caught. QA swapped these weapons in the app at 390 px (one item, one count, one price) and loaded armies written from the old data: nothing lost.
   - Not checked: the 45 halves on [Crucible] characters, which have no printed datasheet to compare with.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`; data repo `docs/19.00-print-check.md`.
+
+- [x] **19.10 List only a unit's own abilities, and all of them** *(owner-approved 2026-12-22; merged 2026-12-22)*
+  - `collectAbilities` followed links into shared libraries and ignored BSData's `hidden` conditions, so units listed every enhancement in reach, detachment rules and other factions' rules. It also never read `infoGroup`s, inline rules, rules on model entries, entries deeper than 3 or the catalogue's own link to a datasheet.
+  - Now `scripts/bsdata/abilities.ts` lists what can be visible in the faction's catalogue with no detachment chosen; `scripts/bsdata/hidden.ts` evaluates the conditions with three values, and unknown keeps the ability. Small id tables hold the cases where print differs from BSData, and the nine choice types (Crimson King, Warmaster and others). The run report lists every profile type nobody reads. Data repo merge `2125c35`.
+  - 882 units changed, only in `abilities`: 24,548 entries removed (23,356 enhancements), 333 added; units with 15 or more went from 435 to 26, all [Crucible]. Enhancement names and prices stay in `options`, but their text was only in these lists, so an enhancement picker has to bring it back (parked).
+  - Checked: every removal against BSData's conditions; every changed unit with a printed datasheet against Wahapedia's export. Review 1 asked for tests (43 mutations, 12 survived), review 2 approved. QA pass 1 found the choosable abilities of nine characters (Magnus, Angron, Abaddon) missing; fixed and passed in loop 1. All 874 units changed by then were saved with the old data, loaded, exported and imported by script with nothing lost.
+  - Not checked: [Crucible] characters, which have no printed datasheet. Abilities BSData doesn't attach at all are still missing (parked).
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`; data repo `docs/19.10-print-check.md`.
 
 ---
 
