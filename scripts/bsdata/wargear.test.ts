@@ -5,6 +5,8 @@ import { attr, isNode, newDiagnostics } from './common';
 import type { IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './common';
 import { buildWargear } from './wargear';
 import type { WargearBuild } from './wargear';
+import { unusedStartingLoadouts } from './startingLoadouts';
+import type { StartingLoadout } from './startingLoadouts';
 
 /* Small hand-written BSData fragments, parsed with the parser's own XML settings. */
 
@@ -633,5 +635,68 @@ describe('buildWargear: absorbing a defaulted optional addition into a [0..1] mu
     expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
     expect(groupOf(result, 'pintle-weapon').replaces).toBeUndefined();
     expect(diagnostics.carriedItemDefaults).toEqual([]);
+  });
+});
+
+describe('buildWargear: a starting loadout entry', () => {
+  // A walker's two arms: exactly two of three weapons, BSData naming 'saw' as the default.
+  const model =
+    '<selectionEntry type="model" id="m" name="Walker">' +
+    '<selectionEntryGroups><selectionEntryGroup id="arms" name="Arms" defaultSelectionEntryId="saw">' +
+    '<selectionEntries>' +
+    upgrade('gun', 'Gun') +
+    upgrade('claw', 'Claw') +
+    upgrade('saw', 'Saw', 1) +
+    '</selectionEntries>' +
+    limits(2, 2) +
+    '</selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+
+  const withTable = (table: StartingLoadout[], unitId?: string) => {
+    const index = indexOf(model);
+    const diagnostics = newDiagnostics();
+    const node = index.byId.get('m')?.node as XmlNode;
+    const result = buildWargear(index, node, diagnostics, 'Test unit', unitId, table);
+    return { result, diagnostics };
+  };
+
+  it('makes the named options the defaults, carried and replaced, instead of BSData\'s', () => {
+    const entry: StartingLoadout = { groupId: 'arms', optionIds: ['gun', 'claw'] };
+    const { result, diagnostics } = withTable([entry]);
+    expect(result.groups[0].defaultOptionIds).toEqual(['arms-gun', 'arms-claw']);
+    expect(result.groups[0].replaces).toEqual(['gun', 'claw']);
+    expect(result.equipped).toEqual(['gun', 'claw']);
+    expect(diagnostics.startingLoadouts.get(entry)).toEqual(['Test unit / Arms']);
+  });
+
+  it('lists an option twice for two copies, and carries its name once', () => {
+    const { result } = withTable([{ groupId: 'arms', optionIds: ['claw', 'claw'] }]);
+    expect(result.groups[0].defaultOptionIds).toEqual(['arms-claw', 'arms-claw']);
+    expect(result.groups[0].replaces).toEqual(['claw']);
+    expect(result.equipped).toEqual(['claw']);
+  });
+
+  it('fails on an option the group does not offer', () => {
+    expect(() => withTable([{ groupId: 'arms', optionIds: ['lance'] }])).toThrow('matches 0 options');
+  });
+
+  it('fails on more copies than the option or the group holds', () => {
+    expect(() => withTable([{ groupId: 'arms', optionIds: ['saw', 'saw'] }])).toThrow('capped at 1');
+    expect(() => withTable([{ groupId: 'arms', optionIds: ['gun'] }])).toThrow('holds 2 to 2');
+  });
+
+  it('leaves an entry for another group or datasheet unused, for the run to fail on', () => {
+    const other: StartingLoadout = { groupId: 'legs', optionIds: ['gun', 'claw'] };
+    const scoped: StartingLoadout = { groupId: 'arms', datasheetId: 'sheet-1', optionIds: ['gun', 'claw'] };
+    const { result, diagnostics } = withTable([other, scoped], 'sheet-2');
+    expect(result.groups[0].defaultOptionIds).not.toContain('arms-gun');
+    expect(unusedStartingLoadouts([other, scoped], diagnostics.startingLoadouts)).toEqual([other, scoped]);
+    expect(withTable([scoped], 'sheet-1').result.groups[0].defaultOptionIds).toEqual(['arms-gun', 'arms-claw']);
+  });
+
+  it('turns a fixed option into carried gear and takes it off the choices', () => {
+    const { result } = withTable([{ groupId: 'arms', fixedIds: ['saw'] }]);
+    expect(result.options.map((o) => o.name)).toEqual(['Gun', 'Claw']);
+    expect(result.equipped).toContain('saw');
+    expect(result.groups[0].max).toBe(2);
   });
 });

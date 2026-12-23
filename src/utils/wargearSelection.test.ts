@@ -8,8 +8,11 @@ import {
   effectiveWargear,
   getWargearView,
   getWargearWarnings,
+  isFilledByDefaults,
 } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
+import { buildRosterIndex, hydrateUnit, toStoredUnit } from './storedArmyHydration';
+import { newShapeContext, sanitizeStoredUnit } from './storedArmyShape';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 const STATS = {
@@ -566,5 +569,118 @@ describe('view', () => {
 
   it('renders nothing for a unit with no model groups', () => {
     expect(getWargearView({ modelGroups: undefined }, {}, undefined)).toEqual([]);
+  });
+});
+
+describe('a group its defaults fill', () => {
+  /** Two arms, each starting with a different one of three weapons. */
+  const arms = (group: Partial<WargearChoiceGroup> = {}): Unit =>
+    fixtureUnit({ min: 2, max: 2, defaultOptionIds: ['a', 'b'], ...group }, [
+      opt('a'),
+      opt('b'),
+      opt('c'),
+    ]);
+  const one = { m: 1 };
+  const click = (
+    unit: Unit,
+    picks: WargearCounts | undefined,
+    id: string,
+    action: 'add' | 'remove' = 'add',
+    models = one
+  ) => changeWargear(unit, models, picks, 'm', id, action);
+
+  it('is one the group holds exactly, with no rule that can raise its max', () => {
+    const unit = arms();
+    const mg = unit.modelGroups?.m as ModelGroup;
+    const [group] = mg.wargearGroups as WargearChoiceGroup[];
+    expect(isFilledByDefaults(group, mg.availableOptions)).toBe(true);
+    expect(isFilledByDefaults({ ...group, max: 4 }, mg.availableOptions)).toBe(false);
+    expect(isFilledByDefaults({ ...group, defaultOptionIds: [] }, mg.availableOptions)).toBe(false);
+    expect(
+      isFilledByDefaults(
+        { ...group, limitModifiers: [{ field: 'max', op: 'set', value: 3 }] },
+        mg.availableOptions
+      )
+    ).toBe(false);
+  });
+
+  it('carries one copy of each default for each model', () => {
+    expect(effectiveWargear(arms(), one, undefined)).toEqual({ m: { a: 1, b: 1 } });
+    expect(effectiveWargear(arms(), { m: 3 }, undefined)).toEqual({ m: { a: 3, b: 3 } });
+  });
+
+  it('carries two copies of an option listed twice, not min copies of each listing', () => {
+    const unit = arms({ defaultOptionIds: ['a', 'a'] });
+    expect(effectiveWargear(unit, one, undefined)).toEqual({ m: { a: 2 } });
+    expect(effectiveWargear(unit, { m: 2 }, undefined)).toEqual({ m: { a: 4 } });
+    expect(getWargearWarnings(unit, one, undefined)).toEqual([]);
+  });
+
+  it('swaps a default for another option, first default first', () => {
+    const picks = click(arms(), undefined, 'c');
+    expect(effectiveWargear(arms(), one, picks)).toEqual({ m: { b: 1, c: 1 } });
+    expect(click(arms(), picks, 'c', 'remove')).toBeUndefined();
+  });
+
+  it('trades one default for another copy of the other, either way round, and back', () => {
+    const unit = arms();
+    const moreB = click(unit, undefined, 'b');
+    expect(effectiveWargear(unit, one, moreB)).toEqual({ m: { b: 2 } });
+    // A stored pick takes its own derived copy first, so two copies are stored as two.
+    expect(moreB).toEqual({ m: { b: 2 } });
+    const moreA = click(unit, undefined, 'a');
+    expect(effectiveWargear(unit, one, moreA)).toEqual({ m: { a: 2 } });
+    // Back to one of each, from two of one.
+    const back = click(unit, moreA, 'b');
+    expect(effectiveWargear(unit, one, back)).toEqual({ m: { a: 1, b: 1 } });
+    expect(effectiveWargear(unit, one, click(unit, moreB, 'b', 'remove'))).toEqual({
+      m: { a: 1, b: 1 },
+    });
+  });
+
+  it('refuses a click that would change nothing carried', () => {
+    const unit = arms();
+    const moreB = click(unit, undefined, 'b');
+    expect(click(unit, moreB, 'b')).toBe(moreB);
+  });
+
+  it('counts a stored pick of a default as one of the copies, never as an extra one', () => {
+    // A unit saved when the option was not a default yet, and picked by hand.
+    const unit = arms();
+    expect(effectiveWargear(unit, one, { m: { a: 1 } })).toEqual({ m: { a: 1, b: 1 } });
+    expect(effectiveWargear(unit, one, { m: { a: 1, b: 1 } })).toEqual({ m: { a: 1, b: 1 } });
+    expect(effectiveWargear(unit, one, { m: { a: 1, c: 1 } })).toEqual({ m: { a: 1, c: 1 } });
+    // Stored picks past what the group holds are not counted.
+    expect(effectiveWargear(unit, one, { m: { b: 5 } })).toEqual({ m: { b: 2 } });
+  });
+
+  it('keeps every split of the copies over several models reachable', () => {
+    const unit = arms();
+    const two = { m: 2 };
+    let picks = click(unit, undefined, 'b', 'add', two);
+    expect(effectiveWargear(unit, two, picks)).toEqual({ m: { a: 1, b: 3 } });
+    picks = click(unit, picks, 'b', 'add', two);
+    expect(effectiveWargear(unit, two, picks)).toEqual({ m: { b: 4 } });
+    picks = click(unit, picks, 'c', 'add', two);
+    expect(effectiveWargear(unit, two, picks)).toEqual({ m: { b: 3, c: 1 } });
+  });
+
+  it('keeps a trade through save and reload', () => {
+    const unit = arms();
+    const picks = click(unit, undefined, 'b');
+    const stored = toStoredUnit({ ...unit, composition: one, wargear: picks } as Unit);
+    const read = sanitizeStoredUnit(JSON.parse(JSON.stringify(stored)), newShapeContext());
+    const loaded = hydrateUnit(
+      { ...(read as NonNullable<typeof read>), roster: unit.faction },
+      buildRosterIndex([unit]),
+      'characters'
+    ).unit;
+    expect(loaded.wargear).toEqual(picks);
+    expect(effectiveWargear(loaded, one, loaded.wargear)).toEqual({ m: { b: 2 } });
+  });
+
+  it('leaves a group with room beyond its default alone: a stored pick is an extra copy', () => {
+    const unit = fixtureUnit({ min: 1, max: 4, defaultOptionIds: ['a'] }, [opt('a'), opt('b')]);
+    expect(effectiveWargear(unit, one, { m: { a: 1 } })).toEqual({ m: { a: 2 } });
   });
 });
