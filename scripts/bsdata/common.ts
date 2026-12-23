@@ -211,6 +211,10 @@ export interface RunDiagnostics {
   listedHiddenProfiles: Set<string>;
   /** Ids of the rules judged in further catalogues that a datasheet held, likewise. */
   judgedRulesMet: Set<string>;
+  /** Ids of the listed explaining rule links a datasheet held, likewise. */
+  explainingLinksMet: Set<string>;
+  /** Every profile type met on a datasheet, with the units ("faction / unit") that hold it. */
+  profileTypes: Map<string, Set<string>>;
   /** Wargear entries whose only ability text would be a rule link, as "entry | rule". */
   wargearRuleLinks: Set<string>;
   /** Options that carry choice groups of their own (not emitted), with the count of such groups. */
@@ -244,6 +248,8 @@ export const newDiagnostics = (): RunDiagnostics => ({
   abilityUnknownConditions: new Map<string, number>(),
   listedHiddenProfiles: new Set<string>(),
   judgedRulesMet: new Set<string>(),
+  explainingLinksMet: new Set<string>(),
+  profileTypes: new Map<string, Set<string>>(),
   wargearRuleLinks: new Set<string>(),
   perModelsGroups: 0,
   perModelsSkipped: [],

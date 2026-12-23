@@ -51,6 +51,9 @@ import {
   LEFT_OUT_CAUSES,
   abilityContextFor,
   collectAbilities,
+  unreadProfiles,
+  unusedAbilityProfiles,
+  unusedExplainingLinks,
   judgedInProblems,
   unusedJudgedRules,
   unusedListedProfiles,
@@ -737,6 +740,9 @@ const printAbilityStats = (diagnostics: RunDiagnostics): void => {
   LEFT_OUT_CAUSES.forEach((cause) => {
     console.log('    ' + cause + ' = ' + String(diagnostics.abilitiesLeftOut.get(cause)?.size ?? 0));
   });
+  const unread = unreadProfiles(diagnostics.profileTypes);
+  console.log('  profile types on datasheets that are not read, with units: ' + String(unread.length));
+  unread.forEach(([type, units]) => console.log('    - ' + type + ' = ' + String(units)));
   console.log('  wargear entries with only a rule link (not listed): ' + String(diagnostics.wargearRuleLinks.size));
   Array.from(diagnostics.wargearRuleLinks).sort().forEach((entry) => console.log('    - ' + entry));
   const unknown = diagnostics.abilityUnknownConditions;
@@ -852,6 +858,20 @@ const run = (): void => {
   if (unusedRules.length > 0) {
     console.error('Rules judged in further catalogues that match nothing (nothing written):');
     unusedRules.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedTypes = unusedAbilityProfiles(diagnostics.profileTypes);
+  if (unusedTypes.length > 0) {
+    console.error('Ability profile types that no datasheet holds (nothing written):');
+    unusedTypes.forEach((type) => console.error('  - ' + type));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedLinks = unusedExplainingLinks(diagnostics.explainingLinksMet);
+  if (unusedLinks.length > 0) {
+    console.error('Explaining rule links that match nothing (nothing written):');
+    unusedLinks.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }

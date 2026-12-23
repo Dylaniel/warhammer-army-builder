@@ -6,8 +6,13 @@ import {
   isEnhancementGroup,
   judgedInProblems,
   surveyAbilities,
+  unreadProfiles,
+  unusedAbilityProfiles,
+  unusedExplainingLinks,
   unusedJudgedRules,
   unusedListedProfiles,
+  CHOICE_ABILITY_PROFILES,
+  EXPLAINING_RULE_LINKS,
 } from './abilities';
 import { isNode, newDiagnostics } from './common';
 import type { IndexedNode, SourceIndex, XmlNode } from './common';
@@ -313,6 +318,12 @@ describe('the walk', () => {
     expect(names(sheet({ entries: [own('a', 'four'), own('b', '**four**')] }))).toEqual(['Ward']);
   });
 
+  it('compares a third model’s text with every text already listed', () => {
+    const own = (id: string, text: string): XmlNode => model(id, { profiles: [ability('Ward', text)] });
+    const unit = sheet({ entries: [own('a', 'four'), own('b', 'five'), own('c', 'four')] });
+    expect(survey(unit).abilities.map((a) => a.description)).toEqual(['four', 'five']);
+  });
+
   it('takes the first of two texts on the datasheet, or of the datasheet and a shared copy', () => {
     const copy = ability('Ward', 'shared');
     const unit = sheet({
@@ -516,5 +527,102 @@ describe('what print says and BSData does not', () => {
       'Written on the Pilot',
       'Lone Operative',
     ]);
+  });
+});
+
+describe('profile types of their own', () => {
+  const [type, other] = CHOICE_ABILITY_PROFILES;
+  const profile = (typeName: string, name: string, chars: string[], parts: Parts = {}): XmlNode => ({
+    ...entry('c-' + name, name, parts),
+    '@_typeName': typeName,
+    characteristics: { characteristic: chars.map((text, i) => ({ '@_name': 'Words ' + String(i), '#text': text })) },
+  });
+
+  it('reads a listed type as an ability, under the rules of an Abilities profile', () => {
+    const linked = profile(other, 'Linked Choice', ['linked words']);
+    const library = entry('lib', 'Enhancements', { entries: [upgrade('e', { profiles: [profile(type, 'Gift', ['g'])] })] });
+    const unit = sheet({
+      profiles: [ability('Own'), profile(type, 'First Choice', ['first words']), profile(type, 'Gone', ['x'], { hidden: true })],
+      infoLinks: [link(linked, 'profile')],
+      infoGroups: [entry('g1', 'Box', { profiles: [profile(type, 'Grouped', ['grouped words'])], infoLinks: [link(rule('Note'), 'rule')] })],
+      entries: [
+        upgrade('gear', { profiles: [profile(type, 'Gear Choice', ['gear words'])], infoLinks: [link(rule('Hover'), 'rule')] }),
+      ],
+      links: [link(library)],
+    });
+    const result = survey(unit, [linked, library, rule('Note'), rule('Hover')]);
+    expect(result.abilities).toEqual([
+      { name: 'Own', description: 'Own text' },
+      { name: 'First Choice', description: 'first words' },
+      { name: 'Linked Choice', description: 'linked words' },
+      { name: 'Grouped', description: 'grouped words' },
+      { name: 'Gear Choice', description: 'gear words' },
+    ]);
+    expect(result.wargearRules).toEqual([]);
+    expect(result.candidates.find((c) => c.name === 'Gift')?.left?.cause).toBe('enhancement');
+  });
+
+  it('does not report a wargear entry that has a choice profile as having only a rule link', () => {
+    const unit = sheet({
+      entries: [
+        upgrade('gear', {
+          profiles: [profile(type, 'Gear Choice', ['gear words'])],
+          infoGroups: [entry('g1', 'Rules only', { infoLinks: [link(rule('Hover'), 'rule')] })],
+        }),
+      ],
+    });
+    expect(survey(unit, [rule('Hover')]).wargearRules).toEqual([]);
+  });
+
+  it('reports with their units the types it does not read, and a listed type it cannot read', () => {
+    const unit = sheet({
+      profiles: [
+        profile('Sealed Box', 'Cargo', ['c']),
+        profile('Unit', 'Body', ['b']),
+        profile('Ranged Weapons', 'Gun', ['g']),
+        profile('Melee Weapons', 'Fist', ['f']),
+        profile(type, 'Two Texts', ['a', 'b']),
+      ],
+      infoLinks: [link(profile('Linked Box', 'Far', ['z']), 'profile')],
+    });
+    const index = indexOf([unit, profile('Linked Box', 'Far', ['z'])]);
+    const diagnostics = newDiagnostics();
+    const context = abilityContextFor(index, 'a.cat', 'a.cat', ['a.cat']);
+    expect(collectAbilities(index, unit, context, diagnostics, 'F / One')).toEqual([]);
+    collectAbilities(index, unit, context, diagnostics, 'F / Two');
+    expect(unreadProfiles(diagnostics.profileTypes)).toEqual(
+      [
+        ['Linked Box', 2],
+        ['Sealed Box', 2],
+        [type + ' (not one characteristic)', 2],
+      ].sort()
+    );
+    expect(unusedAbilityProfiles(diagnostics.profileTypes, [type, 'No Such Box'])).toEqual(['No Such Box']);
+  });
+});
+
+describe('rule links that only explain another ability', () => {
+  it('leaves out the links of the table without being told to', () => {
+    const pain = rule('Guard');
+    const unit = sheet({ infoLinks: EXPLAINING_RULE_LINKS.map((id) => ({ ...link(pain, 'rule'), '@_id': id })) });
+    expect(names(unit, [pain])).toEqual([]);
+    expect(causeOf(unit, [pain], 'Guard')).toBe('explains-another');
+  });
+
+  it('leaves out a listed link, keeps the ability and other links of the rule, and reports an unmatched id', () => {
+    const pain = rule('Guard');
+    const explaining = link(pain, 'rule');
+    const id = String(explaining['@_id']);
+    const unit = sheet({ profiles: [ability('Ward')], infoLinks: [explaining] });
+    const index = indexOf([unit, pain]);
+    const base = abilityContextFor(index, 'a.cat', 'a.cat', ['a.cat']);
+    const diagnostics = newDiagnostics();
+    const context = { ...base, explainingLinks: new Set([id]) };
+    expect(collectAbilities(index, unit, context, diagnostics, 'F / Unit').map((a) => a.name)).toEqual(['Ward']);
+    expect(Array.from(diagnostics.abilitiesLeftOut)).toEqual([['explains-another', new Set(['F / Unit | Guard'])]]);
+    expect(unusedExplainingLinks(diagnostics.explainingLinksMet, [id, 'no-such-id'])).toEqual(['no-such-id']);
+
+    const other = sheet({ profiles: [ability('Ward')], infoLinks: [{ ...explaining, '@_id': 'another-link' }] });
+    expect(surveyAbilities(index, other, context, newDiagnostics()).abilities.map((a) => a.name)).toEqual(['Ward', 'Guard']);
   });
 });

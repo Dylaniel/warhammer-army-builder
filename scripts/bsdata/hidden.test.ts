@@ -163,6 +163,24 @@ describe('hiddenState', () => {
     expect(state(nested(UNKNOWN))).toBeUndefined();
   });
 
+  it('reads the own conditions of a modifierGroup inside another', () => {
+    const nested = (condition: XmlNode): XmlNode => ({
+      modifierGroups: {
+        modifierGroup: [
+          {
+            conditions: { condition: [YES] },
+            modifierGroups: {
+              modifierGroup: [{ conditions: { condition: [condition] }, modifiers: { modifier: [set(true)] } }],
+            },
+          },
+        ],
+      },
+    });
+    expect(state(nested(YES))).toBe(true);
+    expect(state(nested(NO))).toBe(false);
+    expect(state(nested(UNKNOWN))).toBeUndefined();
+  });
+
   it('stays hidden when an unknown modifier would only hide it again', () => {
     expect(state(node(true, set(true, { conditions: { condition: [UNKNOWN] } })))).toBe(true);
   });

@@ -2,7 +2,8 @@
  * `collectAbilities`: a unit's `abilities`, its own, all of them, and nothing else. No side
  * effects, so tests can import it.
  *
- * Read: `Abilities` profiles anywhere beneath the datasheet, in `infoGroup`s too; core and
+ * Read: `Abilities` profiles, and those of the `CHOICE_ABILITY_PROFILES` types, anywhere
+ * beneath the datasheet, in `infoGroup`s too; core and
  * faction rules (linked or written inline) on the datasheet, its model entries and model
  * groups; and what the faction catalogue's own links to the datasheet add.
  *
@@ -12,7 +13,8 @@
  * Left out, each counted by cause:
  *  - what cannot be visible for this datasheet (`hidden.ts`), on itself or on the way to it;
  *  - enhancement groups and Crusade content;
- *  - weapon abilities, which a datasheet links only to explain another text.
+ *  - weapon abilities, which a datasheet links only to explain another text, and the other rule
+ *    links that do the same (`EXPLAINING_RULE_LINKS`).
  * A rule link beside an `Abilities` profile in an infoGroup, or on a wargear entry, explains
  * that profile and is not listed; a wargear entry with nothing but a rule link is reported.
  */
@@ -23,9 +25,80 @@ import { DATASHEET_LIBRARIES, importsRootEntries } from './datasheets';
 import { EXCLUDED_MODEL_ENTRIES } from './excludedModels';
 import { categoryAdds, hiddenState } from './hidden';
 import type { Forces, HiddenResult, PathStep } from './hidden';
-import { characteristics } from './modelEntries';
+import { UNIT_PROFILE, characteristics } from './modelEntries';
 
 export const ABILITY_PROFILE = 'Abilities';
+
+/**
+ * Profile types BSData gives to the abilities a datasheet prints in a box of their own, for the
+ * player to choose from: they are abilities too, and each has its text as its one
+ * characteristic. The run report lists the profile types nobody reads; add one here only after
+ * checking the printed datasheet. A type no datasheet holds fails the run with nothing written.
+ */
+export const CHOICE_ABILITY_PROFILES: readonly string[] = [
+  'Crimson King',
+  'Hero of Hades Hive',
+  'Lord of the Death Guard',
+  'Primarch of the First Legion',
+  'Shadow Form',
+  'Throttlerokkit Shokka Engine',
+  'Triarch Abilities',
+  'Warmaster',
+  'Wrathful Presence',
+];
+
+const ABILITY_PROFILES: readonly string[] = [ABILITY_PROFILE, ...CHOICE_ABILITY_PROFILES];
+
+/** What the parser reads; every other type met on a datasheet goes into the run report. */
+const READ_PROFILES: ReadonlySet<string> = new Set([...ABILITY_PROFILES, UNIT_PROFILE, RANGED_PROFILE, MELEE_PROFILE]);
+
+const isAbilityProfile = (profile: XmlNode): boolean => ABILITY_PROFILES.indexOf(attr(profile, 'typeName') ?? '') !== -1;
+
+/** An ability profile's text; of a choice type, its one characteristic, whatever it is called. */
+const abilityText = (profile: XmlNode): string | undefined => {
+  const texts = characteristics(profile);
+  if (attr(profile, 'typeName') === ABILITY_PROFILE) return texts.get('Description');
+  return texts.size === 1 ? Array.from(texts.values())[0] : undefined;
+};
+
+/** The listed types no datasheet held. */
+export const unusedAbilityProfiles = (
+  met: ReadonlyMap<string, unknown>,
+  listed: readonly string[] = CHOICE_ABILITY_PROFILES
+): string[] => listed.filter((type) => !met.has(type));
+
+/** The profile types met that the parser does not read, sorted, with the number of units each. */
+export const unreadProfiles = (met: ReadonlyMap<string, ReadonlySet<string>>): [string, number][] =>
+  Array.from(met.keys())
+    .filter((type) => !READ_PROFILES.has(type))
+    .sort()
+    .map((type) => [type, met.get(type)?.size ?? 0]);
+
+/**
+ * BSData infoLink ids whose rule only explains another ability of the unit, as weapon abilities
+ * do: print gives the rule under that ability's condition, not always. Check the printed
+ * datasheet before adding one; an id that matches nothing fails the run with nothing written.
+ */
+export const EXPLAINING_RULE_LINKS: readonly string[] = [
+  // Tech-Priest Enginseer: Lone Operative.
+  '028b-b76b-55cd-1355',
+  // Custodian Wardens: Feel No Pain.
+  'd20c-53ed-92b7-2b1d',
+  // Brotherhood Librarian: Feel No Pain.
+  '73ff-70af-f177-b8ce',
+  // Nekrosor Ammentar: Feel No Pain.
+  '09c6-240a-cf21-85ac',
+  // Broadside Battlesuits: Feel No Pain.
+  'aebe-ad51-3e2c-3405',
+  // Kroot Flesh Shaper: Feel No Pain.
+  '7b4c-4f1f-d847-7996',
+];
+
+/** The listed link ids no datasheet held. */
+export const unusedExplainingLinks = (
+  used: ReadonlySet<string>,
+  listed: readonly string[] = EXPLAINING_RULE_LINKS
+): string[] => listed.filter((id) => !used.has(id));
 
 /** 10th edition's weapon abilities: a rule of this name is never a unit's own ability. */
 export const WEAPON_ABILITY_RULES: ReadonlySet<string> = new Set([
@@ -124,6 +197,7 @@ export const LEFT_OUT_CAUSES = [
   'not-this-datasheet',
   'never-shown',
   'weapon-ability',
+  'explains-another',
   'excluded-model',
   'hidden-entry',
   'crusade',
@@ -169,6 +243,8 @@ export interface AbilityContext {
   forces: Forces;
   /** Profile ids listed although `hidden="true"` (`LISTED_ALTHOUGH_HIDDEN`). */
   listedAlthoughHidden: ReadonlySet<string>;
+  /** Rule link ids not listed (`EXPLAINING_RULE_LINKS`). */
+  explainingLinks: ReadonlySet<string>;
   /** Model entries whose rules are not the unit's (`EXCLUDED_MODEL_ENTRIES`). */
   excludedModels: ReadonlySet<string>;
 }
@@ -240,6 +316,7 @@ export const abilityContextFor = (
     rootLinks,
     forces: { ids: forceIds, chosen },
     listedAlthoughHidden: new Set(LISTED_ALTHOUGH_HIDDEN),
+    explainingLinks: new Set(EXPLAINING_RULE_LINKS),
     excludedModels: new Set(EXCLUDED_MODEL_ENTRIES),
   };
 };
@@ -284,7 +361,7 @@ const childEntries = (node: XmlNode): XmlNode[] =>
     .concat(listOf(node, 'sharedSelectionEntries', 'selectionEntry'));
 
 /** Whether a holder itself carries a profile of one of these kinds, inline or linked. */
-const hasProfile = (index: SourceIndex, holders: XmlNode[], typeNames: string[]): boolean =>
+const hasProfile = (index: SourceIndex, holders: XmlNode[], typeNames: readonly string[]): boolean =>
   holders.some(
     (holder) =>
       listOf(holder, 'profiles', 'profile').some((p) => typeNames.indexOf(attr(p, 'typeName') ?? '') !== -1) ||
@@ -297,7 +374,7 @@ const hasProfile = (index: SourceIndex, holders: XmlNode[], typeNames: string[])
 /** A model entry, or an entry or group that has model entries beneath it. */
 const holdsModels = (index: SourceIndex, node: XmlNode, seen: Set<XmlNode> = new Set()): boolean => {
   const type = attr(node, 'type');
-  if (type === 'model' || type === 'unit' || hasProfile(index, [node], ['Unit'])) return true;
+  if (type === 'model' || type === 'unit' || hasProfile(index, [node], [UNIT_PROFILE])) return true;
   if (seen.has(node)) return false;
   seen.add(node);
   const linked = listOf(node, 'entryLinks', 'entryLink')
@@ -353,6 +430,8 @@ export interface AbilitySurvey {
   unknownConditions: string[];
   /** Rules a wargear entry links with no text of its own beside it, as "entry | rule". */
   wargearRules: string[];
+  /** The types of the profiles met, left-out ones included. */
+  profileTypes: string[];
 }
 
 /**
@@ -373,6 +452,17 @@ const walkDatasheet = (
   const unknownConditions: string[] = [];
   const wargearRules: string[] = [];
   const stack = new Set<XmlNode>();
+  const profileTypes = new Set<string>();
+
+  const meet = (profile: XmlNode): void => {
+    const type = attr(profile, 'typeName');
+    if (type === undefined) return;
+    profileTypes.add(type);
+    // A choice profile with no single text cannot be read, so it is reported like an unread type.
+    if (CHOICE_ABILITY_PROFILES.indexOf(type) !== -1 && abilityText(profile) === undefined) {
+      profileTypes.add(type + ' (not one characteristic)');
+    }
+  };
 
   /** Judges one node's `hidden` in every catalogue still open, and narrows the frame. */
   const judge = (node: XmlNode, frame: Frame, onTheWay = false): Frame => {
@@ -417,7 +507,7 @@ const walkDatasheet = (
     if (listed) diagnostics.listedHiddenProfiles.add(id);
     // A listed profile is judged without its `hidden` attribute; its modifiers still apply.
     const judged = judge(listed ? { ...profile, '@_hidden': 'false' } : profile, frame);
-    add(found, attr(profile, 'name'), characteristics(profile).get('Description'), judged, {
+    add(found, attr(profile, 'name'), abilityText(profile), judged, {
       infoGroup,
       inlineRule: false,
       ruleLink: false,
@@ -435,12 +525,17 @@ const walkDatasheet = (
     const here = further === undefined ? frame : { ...frame, catalogueIds: frame.catalogueIds.concat(further) };
     let judged = judge(rule, link === undefined ? here : judge(link, here));
     const isWeaponAbility = WEAPON_ABILITY_RULES.has(name);
+    const linkId = (link === undefined ? undefined : attr(link, 'id')) ?? '';
+    const explains = context.explainingLinks.has(linkId);
+    if (explains) diagnostics.explainingLinksMet.add(linkId);
     if (!frame.takesRules) {
       if (wargear !== '' && !isWeaponAbility && judged.left === undefined) wargearRules.push(wargear + ' | ' + name);
       return;
     }
     if (isWeaponAbility && frame.left === undefined) {
       judged = { ...judged, left: { cause: 'weapon-ability', detail: 'on the weapon ability list' } };
+    } else if (explains && frame.left === undefined) {
+      judged = { ...judged, left: { cause: 'explains-another', detail: 'a link in EXPLAINING_RULE_LINKS' } };
     } else if (frame.excludedModel && frame.left === undefined) {
       judged = { ...judged, left: { cause: 'excluded-model', detail: 'a rule of an entry in EXCLUDED_MODEL_ENTRIES' } };
     }
@@ -458,9 +553,10 @@ const walkDatasheet = (
    * wargear entry whose rules are to be reported.
    */
   const read = (holder: XmlNode, frame: Frame, infoGroup: boolean, explained: boolean, wargear: string): void => {
-    listOf(holder, 'profiles', 'profile')
-      .filter((p) => attr(p, 'typeName') === ABILITY_PROFILE)
-      .forEach((p) => addProfile(p, frame, infoGroup));
+    listOf(holder, 'profiles', 'profile').forEach((p) => {
+      meet(p);
+      if (isAbilityProfile(p)) addProfile(p, frame, infoGroup);
+    });
 
     const groups: { group: XmlNode; link?: XmlNode }[] = [];
     const rules: { rule: XmlNode; link: XmlNode }[] = [];
@@ -470,10 +566,11 @@ const walkDatasheet = (
         diagnostics.unresolvedInfoLinks += 1;
       } else if (attr(link, 'type') === 'infoGroup') {
         groups.push({ group: target, link });
-      } else if (attr(target, 'typeName') === ABILITY_PROFILE) {
-        addProfile(target, judge(link, frame), infoGroup);
       } else if (attr(target, 'typeName') === undefined) {
         rules.push({ rule: target, link });
+      } else {
+        meet(target);
+        if (isAbilityProfile(target)) addProfile(target, judge(link, frame), infoGroup);
       }
     });
     listOf(holder, 'infoGroups', 'infoGroup').forEach((group) => groups.push({ group }));
@@ -482,7 +579,7 @@ const walkDatasheet = (
       if (stack.has(group)) return;
       stack.add(group);
       const inner = judge(group, link === undefined ? frame : judge(link, frame));
-      read(group, inner, true, hasProfile(index, [group], [ABILITY_PROFILE]), wargear);
+      read(group, inner, true, hasProfile(index, [group], ABILITY_PROFILES), wargear);
       stack.delete(group);
     });
 
@@ -533,9 +630,9 @@ const walkDatasheet = (
 
     // Reported only for an entry with no ability or weapon profile of its own.
     const wargear =
-      modelBearing || hasProfile(index, holders, [ABILITY_PROFILE, RANGED_PROFILE, MELEE_PROFILE]) ? '' : names[0];
+      modelBearing || hasProfile(index, holders, [...ABILITY_PROFILES, RANGED_PROFILE, MELEE_PROFILE]) ? '' : names[0];
     // Beside a wargear entry's own Abilities profile, its rules only explain that text.
-    const explained = !modelBearing && hasProfile(index, holders, [ABILITY_PROFILE]);
+    const explained = !modelBearing && hasProfile(index, holders, ABILITY_PROFILES);
     const frameOf = (i: number): Frame => (isSheet && i > 0 ? { ...frame, rootLink: true } : frame);
     holders.forEach((holder, i) => read(holder, frameOf(i), false, explained, wargear));
     holders.forEach((holder, i) => {
@@ -582,6 +679,7 @@ const walkDatasheet = (
     candidates: found.concat(sheetRules),
     unknownConditions: Array.from(new Set(unknownConditions)),
     wargearRules: Array.from(new Set(wargearRules)),
+    profileTypes: Array.from(profileTypes),
   };
 };
 
@@ -602,6 +700,7 @@ export const surveyAbilities = (
       diagnostics.unresolvedInfoLinks += counted.unresolvedInfoLinks;
       counted.listedHiddenProfiles.forEach((id) => diagnostics.listedHiddenProfiles.add(id));
       counted.judgedRulesMet.forEach((id) => diagnostics.judgedRulesMet.add(id));
+      counted.explainingLinksMet.forEach((id) => diagnostics.explainingLinksMet.add(id));
       return survey;
     }
     more.forEach((category) => addable.add(category));
@@ -633,5 +732,9 @@ export const collectAbilities = (
     diagnostics.abilityUnknownConditions.set(condition, (diagnostics.abilityUnknownConditions.get(condition) ?? 0) + 1);
   });
   survey.wargearRules.forEach((entry) => diagnostics.wargearRuleLinks.add(entry));
+  survey.profileTypes.forEach((type) => {
+    const units = diagnostics.profileTypes.get(type) ?? new Set<string>();
+    diagnostics.profileTypes.set(type, units.add(unitLabel));
+  });
   return survey.abilities;
 };
