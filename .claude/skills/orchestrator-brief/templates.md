@@ -27,10 +27,11 @@ In: <files/folders>. Out: <everything else, named where tempting>.
 ## Verification (report exact output excerpts)
 1. <check + expected evidence>
 2. `npm run verify` passes (report its output; add `-- --data` for data or parser work).
-3. `git status` clean after commit; `git diff --stat main...HEAD` touches only the scope.
+3. Docs: every doc that `doc-check.mjs map <changed files>` lists is read against the change (AGENTS.md §0, "Answer for the docs").
+4. `git status` clean after commit; `git diff --stat main...HEAD` touches only the scope.
 
 ## Report
-What you changed and where; evidence per criterion; check output verbatim; what you couldn't verify. Honesty over a clean result. Keep tool calls proportionate and batch checks.
+What you changed and where; evidence per criterion; one line per doc (changed | read, still true | now wrong: <what>); check output verbatim; what you couldn't verify. Honesty over a clean result. Keep tool calls proportionate and batch checks.
 ```
 
 ## Reviewer (see `orchestrator-review-gate`)
@@ -42,6 +43,7 @@ Acceptance criteria: <list, copied from the implementer brief, including the tes
 Diff: `git diff main...<branch>` (<N> files, +<a>/-<b>)
 Declared scope: <files>
 Required reading: `.agents/AGENTS.md`; <the README and rule paths from `doc-check.mjs map <changed files>`>.
+Docs list from the implementer: <pasted: each covering doc, with "changed", "read, still true" or "now wrong">
 Scope note: <what the change is meant to do and not do; risk areas to probe; owner decisions it implements>
 <For data or parser changes: read `.claude/skills/data-audit/SKILL.md` and use its scripts.>
 <Suggested exhaustive checks, e.g. run a read-only tsx script over every unit in `factions-v3/` comparing against `main`.>
@@ -69,7 +71,7 @@ You are the fix implementer for task <id>, <review revision | QA loop N>. You di
 
 Inputs (all you get): <the review artifact | the failure list at <path>>, the diff `git diff main...<branch>`, the acceptance criteria below, and this scope note.
 Fix: <each finding/defect to address>. Each fix to logic adds or updates a test that fails without it (AGENTS.md §6); run `npm run verify`. Out of scope: <findings deliberately deferred, with where they go>.
-Report a Fixes Changelog: per defect, what changed (file:line) and the commit hash.
+Report a Fixes Changelog: per defect, what changed (file:line) and the commit hash. Add one line per doc that covers what you changed (AGENTS.md §0, "Answer for the docs").
 ```
 
 ## Re-verify tester (QA loop N)

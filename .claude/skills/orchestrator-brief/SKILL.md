@@ -56,6 +56,7 @@ Don't take a summary on trust.
 - Read the diff, and compare `git diff --stat main...<branch>` with the declared scope.
 - Scan for `any` and unchecked casts at trust boundaries.
 - Check that changed logic came with tests (AGENTS.md §6). If it didn't, send it back before review.
+- Check the docs list: every doc that `doc-check.mjs map` gives for the changed files has an answer, or it goes back. Fix the ones the implementer may not edit (`.claude/`, `.agents/`, `designs/`) yourself, on the task branch, before merging.
 - Re-run the checks yourself (`npm run verify`; add `-- --data` for data or parser work) and **read the output before pushing anything**: a chained build-and-push once put a broken `main` on the remote.
 - For data changes, validate with a script over all the data, not a sample (`data-audit`, and `data-checks` in the data repo).
 - Validate a measurement method before trusting its numbers. Known false trails: counting `\r` with `grep -cU` in Git Bash (use `git cat-file -p <blob> | od -c`), and heuristic counts that undercount (one reported 120 where the true figure was 177).

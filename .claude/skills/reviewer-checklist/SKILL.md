@@ -16,7 +16,7 @@ You never modify files, commit, push or merge.
 
 ## What to check
 
-0. **Open what changed.** Read each changed file with the Read tool (at least the changed parts, in full), not only `git diff`. For the code around them, `scripts/code-outline.mjs` gives a map (AGENTS.md §0). Read the folder `README.md` and `.claude/rules/` files that cover it too: they hold the rules the change must keep, and in a worktree they don't load by themselves (your brief lists them; otherwise use the command in AGENTS.md §0). A change that makes a README in a changed folder untrue without fixing it is a low finding (AGENTS.md §0).
+0. **Open what changed.** Read each changed file with the Read tool (at least the changed parts, in full), not only `git diff`. For the code around them, `scripts/code-outline.mjs` gives a map (AGENTS.md §0). Read the folder `README.md` and `.claude/rules/` files that cover it too: they hold the rules the change must keep, and in a worktree they don't load by themselves (your brief lists them; otherwise use the command in AGENTS.md §0). Check the implementer's docs list against the diff (your brief has it): run `doc-check.mjs map <changed files>`, and open the docs it calls "still true". **A doc the change makes untrue, neither fixed nor reported, is a medium finding**, wherever it is; so is a missing list.
 1. **Acceptance criteria.** Trace each one to `file:line`. Mark it "met" only if you found the code that meets it, and say what you checked.
 2. **`AGENTS.md` rules:**
    - no `any`;
@@ -65,7 +65,7 @@ You never modify files, commit, push or merge.
 ## Grading
 
 - **high:** wrong behaviour users will hit, data loss, a criterion not met, a security problem.
-- **medium:** a real bug in an edge case, a rule violation with consequences, missing validation at a boundary, logic without tests.
+- **medium:** a real bug in an edge case, a rule violation with consequences, missing validation at a boundary, logic without tests, a doc made untrue and not reported.
 - **low:** style, naming, small duplication, comment accuracy, or an edge case reachable only by hand-editing data.
 
 Verdicts:
@@ -90,6 +90,7 @@ Criteria:    <criterion> — met / not met — <file:line>
 Findings:    <severity> — <file:line> — <rule or reason> — <what to change>
 Scope:       <files outside the declared scope, or "none">
 Tests:       <present for changed logic / missing for <function> / exempt: UI-only or docs-only>
+Docs:        <all covering docs still true or fixed / untrue: doc:line, what is wrong / to fix by the orchestrator: doc:line>
 Checks:      tsc <pass/fail>, lint <pass/fail>, tests <pass/fail, N passed>, CI <status>
 Not checked: <what you did not verify>
 ```
