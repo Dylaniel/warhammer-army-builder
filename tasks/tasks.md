@@ -60,9 +60,9 @@ The owner wants these fixed (2026-12-22). All came from 18.00's checks and were 
 
 - [ ] **19.20 Add the two missing units** *(Standard tier; review + data QA)*
   - Hand of the Archon (Drukhari) and X-101 [Legends] (Adeptus Mechanicus). BSData types both `upgrade`; the parser takes only `unit` and `model` entries. Name them explicitly, so no other `upgrade` entry becomes a unit. Three printed datasheets are not in BSData at all and stay out: Judiciar Xacharus, Chaplain Kastiel, Tomb Citadel Walls [Legends].
-- [ ] **19.30 Two wrong values in the units 18.00 added** *(Standard tier; review + data QA)*
-  - The three [Crucible] Daemons can be priced too low: a price step tied to the number of picks isn't read.
-  - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`). So does the Ogryn Bodyguard's ripper gun in melee (`docs/19.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the value stays in the private repo.
+- [ ] **19.30 Two weapon numbers BSData has wrong** *(Standard tier; review + data QA)*
+  - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`), and so does the Ogryn Bodyguard's ripper gun in melee (`docs/19.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the values stay in the private repo.
+  - **Decided (owner, 2026-12-22):** the third fault, the price step of three [Crucible] Daemons, leaves this task. The step depends on weapon picks the app doesn't offer, as for 77 of the 80 [Crucible] characters. Picks and their prices become a task of their own (parking lot).
 
 ---
 
