@@ -36,6 +36,7 @@ State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. No
 | `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on |
 | `openforge-wt2`, `openforge-wt3` | Free worktrees, detached; their data links point at the data repo below, so relink before 10th parser work (setup steps in `parking-lot.md`) |
 | `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions`, not `main`: the 11th parser writes there, and the app reads its 10th data from there |
+| `warhammerEditionData-wt10` | Spare data worktree from Batch 13, detached at the data `main`, clean and pushed; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
 **Research already done** (data repo `docs/`, only on branch `task-11.56-all-factions`, so read it in the main data folder above): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`.
