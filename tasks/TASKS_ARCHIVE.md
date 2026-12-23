@@ -110,6 +110,7 @@
 | 16.00 Lost price steps (Harlequin Troupe and 18 more units) | `1fce085` | REQUEST_CHANGES (1 unlisted gap, 1 weak test, 2 low), fixed, then APPROVE; QA PASS in pass 1; CI green on `4ade9b9`. |
 | 16.10 Printed starting weapons (61 units) | `bc2ce32` | APPROVE (5 low, two counts fixed); QA PASS in pass 1; CI green on `1725ad0`. |
 | 16.20 A block for each named model (12 units) | `9d844eb` | APPROVE (2 low); QA PASS in pass 1; CI green on `1d91bd9`. |
+| 18.00 Own units for Chaos Daemons and both Knights factions | `d940b56` | APPROVE (2 low, parked); QA PASS in pass 1; CI green on `2910b6e`. |
 
 ---
 
@@ -843,6 +844,16 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - An override that matches no datasheet now stops the parser before it writes. `describeUnitComposition` adds up types with the same name ("4x Lesk's Hero"), which also shortens Indomitor Kill Team [Legends].
   - Checked: only `typeId` / `typeName` changed, in those 12 units. The author, review and QA each compared old and new by script: the same legal loadouts, prices and warnings, and saved armies load unchanged. QA opened all 13 units at 390 px and clicked through both command squads and the Decimus team in the browser.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, `src/utils/README.md`. Leftovers (repeated statlines, long roster lines, titles after a swap) are in the parking lot.
+
+## Batch 15 — units missing from three 10th edition factions (completed 2026-12-22)
+
+- [x] **18.00 Give Chaos Daemons, Chaos Knights and Imperial Knights their own units** *(owner-approved 2026-12-22; merged 2026-12-22)*
+  - `discoverDatasheets` (`scripts/bsdata/datasheets.ts`) also reads the root entries of a faction's own library catalogue, from the explicit list `DATASHEET_LIBRARIES`: many factions import the same libraries for allies, so following every import would have changed their files. A listed library that is missing, or no longer linked with `importRootEntries`, stops the parser before it writes. Data repo merge `67e6eaa`.
+  - Why: the three files held only 31, 17 and 5 units, the ones linked directly. 113 were added: 71 Daemons, 20 Chaos Knights, 22 Imperial Knights (the task had guessed about 45, 20 and 22). Canis Rex is one model as printed: `EXCLUDED_MODEL_ENTRIES` leaves out his pilot, which BSData counts as a second. The validator's wrapper-name check became one list per datasheet (`wrapperNames.ts`), since a weapon in one unit can share its name with a wrapper in another.
+  - Checked: no existing unit changed and the other 31 files are byte-identical. Every added unit was compared by script with Wahapedia's 10th edition export: sizes and prices agree for all 110 with a printed datasheet; every other difference is in the data repo's `docs/18.00-print-check.md`. All 1,653 earlier units, saved by the old version at their smallest and largest size, load and save again byte-identical. Review's mutation probe of the validator missed nothing. QA built, saved, reloaded, exported, imported and used in Battle Mode an army of each faction at 390 px, loaded eight old armies and compared 17 units with print.
+  - Not checked: weapon keywords, ability texts and invulnerable saves against print; the three [Crucible] characters, which have no printed datasheet; how smoothly the longer picker scrolls on a phone.
+  - Every other faction was checked for missing units of its own: two found (Hand of the Archon, X-101 [Legends]), parked with the other leftovers, first the 57 units that show half a weapon and the enhancements listed as abilities.
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` skill, the reviewer brief template; in the data repo `DATA-NOTES.md`, `data-checks` and the print check.
 
 ---
 

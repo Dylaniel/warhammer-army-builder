@@ -17,15 +17,14 @@
 
 ## Start here
 
-State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. Nothing is in progress in 10th edition; 11.56 is half done.
+State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Nothing is in progress in 10th edition; 11.56 is half done.
 
-**Next: Batch 15**, approved by the owner on 2026-12-22 to come before Batch 8 ("fix what is broken" before finishing the 11th edition). It gets a session of its own, and so does Batch 8 after it.
+**Next: Batch 8**, approved, in a session of its own, starting with 11.56's step 2.
 
 **Order of work**
 
-1. **Batch 15**, units missing from three 10th edition factions: 18.00.
-2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
-3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
+2. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -34,8 +33,8 @@ State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. No
 | `warhammer-army-builder` | This repo, on `main` |
 | `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on |
 | `openforge-wt2`, `openforge-wt3` | Free worktrees, detached; their data links point at the data repo below, so relink before 10th parser work (setup steps in `parking-lot.md`) |
-| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions`, not `main`: the 11th parser writes there, and the app reads its 10th data from there |
-| `warhammerEditionData-wt10` | Spare data worktree from Batch 13, detached at the data `main`, clean and pushed; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
+| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions` (`d9a5148`, data `main` merged in, pushed), not `main`: the 11th parser writes there, and the app reads its 10th data from there |
+| `warhammerEditionData-wt10` | Spare data worktree, detached at the data `main`, clean and pushed; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
 **Research already done** (data repo `docs/`, only on branch `task-11.56-all-factions`, so read it in the main data folder above): `11th-open-questions-lookup.md`, `10th-open-questions-lookup.md`, `11.57-rules-survey.md`, `11.57-format-proposal.md`.
@@ -44,6 +43,7 @@ State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. No
 
 Nothing here blocks work.
 
+- **Two 10th edition faults worth fixing sooner than the fix pass?** Both hide or bury what a player needs, were there before 18.00, and are in the parking lot: 57 units show only half of a weapon that both shoots and fights, and characters in most factions list detachment enhancements as their own abilities. Proposed: one small parser batch after Batch 8, ahead of Batch 14. Without an answer they wait for 17.10.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
@@ -52,20 +52,6 @@ Nothing here blocks work.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
-
-## Batch 15 — units missing from three 10th edition factions
-
-Approved 2026-12-22, merging once its gate and CI pass. Set up first as the parking lot's "Setup for any 10th parser work" says; the spare data worktree `warhammerEditionData-wt10` can be reused. Read the `data-audit` skill and the data repo's `data-checks` skill.
-
-- [/] **18.00 Give Chaos Daemons, Chaos Knights and Imperial Knights their own units** *(High tier: parser; review + data QA)*
-  - Their datasheets sit in library catalogues (`Chaos - Chaos Daemons Library`, `Chaos - Chaos Knights Library`, `Imperium - Imperial Knights - Library`), reached by a `catalogueLink` with `importRootEntries="true"`, which the parser doesn't follow. The three files hold only the 31, 17 and 5 units linked directly. Missing, counted from the data and matched to print: 71 Daemons, 20 Chaos Knights, 22 Imperial Knights.
-  - Take only a faction's **own** library, by an explicit list: many factions import the same ones as allies, and their files must not change. Library root links that aren't units stay out ("Detachment", "Code Chivalric", perhaps "Unseated Pilot").
-  - Out of scope: Titans, Unaligned Forces and allies in general (parking lot). The allied units these three files already list stay.
-  - Done when: each faction's unit list is compared with print, each difference explained; new units have right sizes, prices, statlines, weapons and starting gear against print (all Knights; all Daemons for size and price); the other 31 files are byte-identical; an army of each faction can be built, saved, reloaded, exported and used in Battle Mode at 390 px; every other mapped catalogue is checked for units of its own that are missing.
-
----
-
-**Batch 15 (end)**
 
 ## Batch 8 — 11th edition (11.51 in progress)
 
@@ -186,4 +172,4 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10), Batch 12 (15.00–15.10) and Batch 13 (16.00–16.20), and of Batch 8 11.00–11.03, 11.10–11.12, 11.20–11.22 and 11.53–11.55, are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10), Batch 12 (15.00–15.10), Batch 13 (16.00–16.20) and Batch 15 (18.00), and of Batch 8 11.00–11.03, 11.10–11.12, 11.20–11.22 and 11.53–11.55, are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
