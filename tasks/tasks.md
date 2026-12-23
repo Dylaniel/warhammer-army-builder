@@ -27,6 +27,8 @@ State on 2026-12-22, night: Batch 15 (units missing from three 10th edition fact
 2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
 3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
+**Planned, not scheduled:** Batch 17, picks and prices for the [Crucible] characters (20.00 to 20.30): [`batch-17-crucible.md`](batch-17-crucible.md). The owner decides whether it runs before or after Batch 8.
+
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
 | Folder | Holds |
@@ -62,7 +64,7 @@ The owner wants these fixed (2026-12-22). All came from 18.00's checks and were 
   - Hand of the Archon (Drukhari) and X-101 [Legends] (Adeptus Mechanicus). BSData types both `upgrade`; the parser takes only `unit` and `model` entries. Name them explicitly, so no other `upgrade` entry becomes a unit. Three printed datasheets are not in BSData at all and stay out: Judiciar Xacharus, Chaplain Kastiel, Tomb Citadel Walls [Legends].
 - [ ] **19.30 Two weapon numbers BSData has wrong** *(Standard tier; review + data QA)*
   - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`), and so does the Ogryn Bodyguard's ripper gun in melee (`docs/19.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the values stay in the private repo.
-  - **Decided (owner, 2026-12-22):** the third fault, the price step of three [Crucible] Daemons, leaves this task. The step depends on weapon picks the app doesn't offer, as for 77 of the 80 [Crucible] characters. Picks and their prices become a task of their own (parking lot).
+  - **Decided (owner, 2026-12-22):** the third fault, the price step of three [Crucible] Daemons, leaves this task. The step depends on weapon picks the app doesn't offer, as for 77 of the 80 [Crucible] characters. Picks and their prices are Batch 17, [`batch-17-crucible.md`](batch-17-crucible.md).
 
 ---
 
