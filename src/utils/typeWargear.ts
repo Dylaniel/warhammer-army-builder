@@ -1,5 +1,5 @@
 /**
- * The unit screen by model type (task 8.03; design `tasks/designs/8.00-wargear-by-model-type.md`).
+ * The unit screen by model type (task 8.03; design `designs/8.00-wargear-by-model-type.md`).
  * The stored state does not change shape: a unit keeps `composition` (models per ModelGroup id)
  * and `wargear` (picks per ModelGroup id and option id, beyond the defaults). This module is
  * a view over that state and a way to edit it:

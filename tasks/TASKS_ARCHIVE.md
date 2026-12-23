@@ -1,6 +1,7 @@
 # OpenForge — Task Archive
 
 > Completed, verified tasks moved out of [`tasks.md`](tasks.md) to keep the live list short. Entries are kept verbatim as history: file names, line numbers and status notes inside them describe the codebase **at the time**, not today.
+> **Design files moved on 2026-12-23.** Entries below still say `tasks/designs/`. 6.19 and 8.00 are now in `designs/`, shortened; 6.9c, 8.10, 10.10, 10.20 and 10.40 are in `tasks/taskImplDesign/`; 6.11c, 9.10 and 10.30 were deleted. All of them are in git as they were at commit `284fe24`.
 > Open work, owner decisions and the definition of "verified" live in `tasks.md`.
 
 ## Archive index

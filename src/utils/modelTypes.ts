@@ -1,5 +1,5 @@
 /**
- * Model types (task 8.03; design `tasks/designs/8.00-wargear-by-model-type.md`): the ModelGroups
+ * Model types (task 8.03; design `designs/8.00-wargear-by-model-type.md`): the ModelGroups
  * of a unit that are one kind of model on the printed datasheet ("Sternguard Veteran w/ Bolt
  * Rifle", "... w/ Special Weapon" and "... w/ Combi-weapon" are one type). The parser writes
  * `typeId` / `typeName` on every ModelGroup (task 8.02); a group without `typeId` (a fixture, old

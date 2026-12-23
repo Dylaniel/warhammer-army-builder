@@ -1,5 +1,5 @@
 /**
- * Model types (task 8.02; design: tasks/designs/8.00-wargear-by-model-type.md, section 1).
+ * Model types (task 8.02; design: designs/8.00-wargear-by-model-type.md, section 1).
  *
  * BSData builds one model entry per *loadout* ("Sternguard Veteran w/ Bolt Rifle", "Sternguard
  * Veteran w/ Special Weapon"), and the parser emits one ModelGroup for each. A *model type* is

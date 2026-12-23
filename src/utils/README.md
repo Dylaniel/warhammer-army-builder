@@ -4,7 +4,7 @@ Business logic lives here, not in components. Components render and call these f
 
 - **How a module works:** its header comment. Read it before changing the module.
 - **Storage, import, points:** `.claude/rules/persistence.md`, `army-import.md` and `points-and-unit-size.md`. Each loads by itself when you open a file it covers.
-- **Why:** `tasks/designs/6.19-stored-army-references.md` (stored armies) and `8.00-wargear-by-model-type.md` (the unit screen).
+- **Why:** `designs/6.19-stored-army-references.md` (stored armies) and `8.00-wargear-by-model-type.md` (the unit screen).
 
 ## Files
 
