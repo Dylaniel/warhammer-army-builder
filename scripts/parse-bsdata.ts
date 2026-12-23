@@ -65,6 +65,14 @@ import {
   unusedListedProfiles,
 } from './bsdata/abilities';
 import type { AbilityContext } from './bsdata/abilities';
+import {
+  CORRECTIONS_FILE_NAME,
+  correctionProblems,
+  editHint,
+  loadCorrections,
+  newCorrectionRun,
+} from './bsdata/corrections';
+import type { CorrectionRun } from './bsdata/corrections';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
@@ -97,6 +105,7 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(REPO_ROOT, 'raw-data');
 const OUT_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v3');
 const V2_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v2');
+const CORRECTIONS_FILE = path.join(REPO_ROOT, 'src', 'data', CORRECTIONS_FILE_NAME);
 
 /**
  * BSData catalogue file -> canonical faction string from SUPPORTED_FACTIONS
@@ -248,6 +257,7 @@ const buildUnit = (
   faction: string,
   usedUnitIds: Set<string>,
   abilityContext: AbilityContext,
+  corrections: CorrectionRun,
   diagnostics: RunDiagnostics
 ): Unit | undefined => {
   const name = attr(datasheet, 'name');
@@ -311,7 +321,7 @@ const buildUnit = (
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
-  const weapons = collectWeapons(index, sheet, diagnostics);
+  const weapons = collectWeapons(index, sheet, diagnostics, { run: corrections, unit: faction + ' / ' + name });
   if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
 
   const abilities = collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name);
@@ -765,6 +775,17 @@ const run = (): void => {
     return;
   }
 
+  // Read before anything else: without the corrections the run would quietly undo them.
+  let corrections: CorrectionRun;
+  try {
+    corrections = newCorrectionRun(loadCorrections(CORRECTIONS_FILE, OUT_DIR, REPO_ROOT));
+  } catch (error) {
+    console.error('Stat corrections cannot be read (nothing written):');
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+    return;
+  }
+
   console.log('Indexing BSData catalogues...');
   const index = loadSources();
   console.log(
@@ -818,7 +839,7 @@ const run = (): void => {
     );
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
-      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, abilityContext, diagnostics);
+      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, abilityContext, corrections, diagnostics);
       if (unit !== undefined) {
         units.push(unit);
         if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
@@ -832,6 +853,14 @@ const run = (): void => {
     reports.push(reportFor(mapping.faction, outFile, units));
   }
 
+  const badCorrections = correctionProblems(corrections);
+  if (badCorrections.length > 0) {
+    console.error('Stat corrections that cannot be applied (nothing written):');
+    badCorrections.forEach((problem) => console.error('  - ' + problem));
+    console.error(editHint(OUT_DIR, REPO_ROOT));
+    process.exitCode = 1;
+    return;
+  }
   const unusedUpgrades = unusedUpgradeDatasheets(diagnostics.upgradeDatasheets);
   if (unusedUpgrades.length > 0) {
     console.error('Upgrade datasheets that no catalogue reaches as an `upgrade` entry (nothing written):');
@@ -922,6 +951,8 @@ const run = (): void => {
   console.log('  per-model-costed units     : ' + String(diagnostics.perModelCostedUnits.length));
   console.log('  non-numeric weapon S       : ' + String(diagnostics.nonNumericStrength));
   console.log('  non-numeric weapon AP      : ' + String(diagnostics.nonNumericAp));
+  console.log('  stat corrections applied   : ' + String(corrections.applied.size));
+  Array.from(corrections.applied.values()).sort().forEach((line) => console.log('    - ' + line));
   console.log('  datasheets with no stats   : ' + String(diagnostics.datasheetsWithoutStats.length));
   console.log('  datasheets with no weapons : ' + String(diagnostics.datasheetsWithoutWeapons.length));
   console.log('  datasheets with 0 points   : ' + String(diagnostics.datasheetsWithoutPoints.length));

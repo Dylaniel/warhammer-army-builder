@@ -89,7 +89,8 @@ describe('link-data.mjs', () => {
     const status = getLinkStatus(app);
     expect(status[0].state).toBe('linked');
     expect(status[1].state).toBe('file');
-    expect(status[2].state).toBe('linked');
+    expect(status[2].state).toBe('missing'); // this source has no stat corrections
+    expect(status[3].state).toBe('linked');
 
     // Re-linking should be idempotent.
     linkData(app);
@@ -109,6 +110,36 @@ describe('link-data.mjs', () => {
     expect(fs.existsSync(path.join(tenth, 'factions-v3', 'space-marines.json'))).toBe(true);
     expect(fs.existsSync(path.join(tenth, 'chapterOverlays.json'))).toBe(true);
     expect(fs.existsSync(path.join(tenth, 'raw-data', 'sample.gst'))).toBe(true);
+  });
+
+  it('links the stat corrections when the source has them, and unlinks them', () => {
+    const ws = makeTempDir();
+    const app = path.join(ws, 'warhammer-army-builder');
+    const tenth = path.join(ws, 'warhammerEditionData', '10th');
+    const linked = path.join(app, 'src', 'data', 'stat-corrections.json');
+    fs.mkdirSync(app, { recursive: true });
+    writeFakeTenthData(tenth);
+    fs.writeFileSync(path.join(tenth, 'stat-corrections.json'), '[]');
+
+    expect(linkData(app).actions.map((a) => a.path)).toContain('src/data/stat-corrections.json');
+    expect(fs.readFileSync(linked, 'utf8')).toBe('[]');
+    expect(getLinkStatus(app).find((s) => s.path === 'src/data/stat-corrections.json')?.state).toBe('file');
+
+    expect(unlinkData(app).removed).toContain('src/data/stat-corrections.json');
+    expect(fs.existsSync(linked)).toBe(false);
+    expect(fs.existsSync(path.join(tenth, 'stat-corrections.json'))).toBe(true);
+  });
+
+  it('leaves no stat corrections behind when the source has none', () => {
+    const ws = makeTempDir();
+    const app = path.join(ws, 'warhammer-army-builder');
+    const linked = path.join(app, 'src', 'data', 'stat-corrections.json');
+    fs.mkdirSync(path.dirname(linked), { recursive: true });
+    fs.writeFileSync(linked, '[]');
+    writeFakeTenthData(path.join(ws, 'warhammerEditionData', '10th'));
+
+    linkData(app);
+    expect(fs.existsSync(linked)).toBe(false);
   });
 
   it('refuses to overwrite a real non-link directory', () => {
