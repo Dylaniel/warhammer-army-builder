@@ -8,6 +8,23 @@ Before planning a task, check each of its items against the current code: later 
 
 **Every task after 21.70 also** runs its print check and shows that they are gone and nothing new appeared.
 
+## Code this batch makes obsolete (read before starting)
+
+From the dead-code scan of 2026-12-23 and the owner's decisions of that day. "Obsolete" here means *after* the step named; nothing in this list is removed earlier, and each removal is a code change with its own review.
+
+| Code | State now | When it can go |
+|---|---|---|
+| Old weapon-picking code: `unitWargear.ts`, `unitWarnings.ts`, `getWargearWarnings` with its helper `chooseLabel` (`wargearSelection.ts`), `getModelGroupCounterState` (`unitUtils.ts`), all in `src/utils/` | No screen has called it since 8.04. **Keep it during this batch**: `typeFindings.parity.test.ts`, `typeWargear.property.test.ts`, `typeWargear.test.ts` and `typeWarnings.test.ts` check the current code against it, over every real unit | After the last task here that changes limits or options (21.10, 21.20). Then bring the owner the choice: keep the comparison, or remove it with the old code and its own tests (`unitWargear.test.ts`, `unitWarnings.test.ts`, parts of `wargearSelection.test.ts`) |
+| The 10th edition parser: `scripts/parse-bsdata.ts`, `scripts/bsdata/`, `scripts/fetch-data.js`, the `data-audit` skill's `repro-check` and `known-validate-errors.json`, and what `scripts/agent-guard/` and `package.json` say about them | In use: this batch's fixes go through it. The 11th edition parser (`scripts/ed11/`) imports none of it | When 10th edition is finished: after this batch **and** 21.50, which may still need data from it. The finished files in the data repo stay |
+| `docs/21.60-starters/` (data repo) | Superseded by `docs/21.60-scripts/` | In 21.70 |
+| `10th/factions/` and `10th/factions-v2/` (data repo) | Old formats, kept as history; the app reads only `factions-v3/` | With the parser |
+
+**If a comparison test fails during 21.10 or 21.20,** find out which side is right first. If the task changed the rule on purpose, change the old code to match, or limit the comparison to what still applies, and say so in the report. Never loosen the test just to make it pass.
+
+**Not dead, although a scan says so:** `CategoriesMatchArmy` and `CategoriesMatchStoredArmy` (`armyDefinitions.ts`) are compile-time checks. `getPointsTextError` (`armyForm.ts`) and `collectModelEntries` (`scripts/bsdata/modelEntries.ts`) are one-line shortcuts through which tests reach live code. `StoredArmiesEnvelope` (`storedArmy.ts`) describes the saved format for tests.
+
+**At the end of the batch:** repeat the search for unused code, because its own changes may leave some behind, and put this table's open rows to the owner in the closing summary.
+
 ## 21.70 A permanent print check (before Batch 17)
 
 - [ ] **21.70 A permanent print check** *(Standard tier: data repo scripts and the validation list; review + data QA; owner-approved 2026-12-23, before Batch 17)*. Done when: one command compares all 34 files with the saved print export and lists only differences that are not already accepted or recorded, and no validation error is accepted without a reason checked against print.
