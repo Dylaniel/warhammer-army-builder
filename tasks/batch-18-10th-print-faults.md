@@ -4,7 +4,27 @@
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
 
-Suggested order: prices first, then limits, options, rules, missing units. 21.50 waits for 11.42, which builds the enhancement picker.
+**21.60 runs first.** The groups below are provisional: after the audit the owner and the orchestrator decide together how its findings and these items are grouped into tasks. 21.50 waits for 11.42, which builds the enhancement picker.
+
+## 21.60 Full audit against print (first)
+
+- [ ] **21.60 Full audit against print** *(report only; one Opus sub-agent at high effort, approved by the owner on 2026-12-22 for this task alone)*. Done when: every 10th edition unit has been compared with print on every point below, and every difference is in the log.
+
+**Why:** the parser skips what it doesn't recognise, and until 2026-12-22 the checks compared the data with itself or with BSData, never with print. Faults have therefore turned up one topic at a time.
+
+**Output, two files:**
+- `tasks/21.60-audit-log.md`, in this public repo: every finding with an id, the units and files, what is wrong in words, the likely cause (parser, app, data shape, BSData, left out on purpose), severity for a player, and how it was found. **No stats, prices or rules text.**
+- `docs/21.60-print-audit.md` in the private data repo: the values behind each id, app against print.
+
+**What to compare,** by script over all units, never a sample:
+1. **Data against print:** which units exist, statlines, invulnerable saves, weapons with every number and keyword, unit sizes, prices, starting gear, options and their limits, abilities and rules with their values, transport, leaders, and factions that may take the unit. The options in print are sentences: parse what can be parsed, read the rest, and list what was not compared.
+2. **Data against BSData:** everything in the source that the parser drops without reporting it, by kind and count. The parser's report should name each kind afterwards.
+3. **The app against the data:** run every option of every unit through the app's own functions (`src/utils/typeWargear.ts`, `wargearSelection.ts`, `unitUtils.ts`). Can each be picked from a fresh unit and given back? Do price, model count and limits hold? 19.20's blaster fault was of this kind: the data was right and the buttons were not.
+4. **[Crucible] characters** against their own book, for whatever Batch 17 has not already checked.
+
+**Rules for the audit:** change no code or data. Include the items below and Batch 17's under their existing task ids, marked as known, so the log is complete. Group findings that share one cause, with the full list of units. Say plainly what was not checked. Keep the scripts in the private data repo's `data-checks` skill if they are fit to stay as a permanent print check, and propose that as a finding.
+
+**Print source:** Wahapedia's 10th edition data export. It is not saved in either repo, and downloading it needs the owner's yes. The orchestrator checks the log before it is used: a sample of findings against print, and a sample of units reported as clean.
 
 ## 21.00 Prices and unit sizes
 

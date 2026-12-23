@@ -25,7 +25,7 @@ State on 2026-12-22, night: Batch 15 (units missing from three 10th edition fact
 
 1. **Batch 16**, 10th edition units shown wrongly or missing: ~~19.00~~, ~~19.10~~, 19.20, 19.30.
 2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
-3. **Batch 18**, the other faults where 10th edition differs from print: 21.00 to 21.40. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
+3. **Batch 18**, the other faults where 10th edition differs from print. First 21.60, a full audit of every unit against print; then the owner and the orchestrator group its findings with 21.00 to 21.40. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
 4. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
@@ -162,7 +162,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **This project gives up artifacts, workflows and `/loop` self-pacing** to keep their tools out of context; implementers have no browser. *(2026-12-21, task 14.00)*
 - **All of Batch 8 is approved (2026-12-22):** 11.10 to 11.70 with their subtasks, merging each once its gate and CI pass. This replaces the stop after 11.55. Questions the sources don't settle still go to the owner.
 - **Ask the owner only what is theirs to choose (2026-12-22):** how the app behaves, scope and risk. They know no 11th edition and little 10th, so look rules questions up first and never ask them to check a card. Don't ask again for work already approved.
-- **No Opus sub-agents (2026-12-22)** until the owner decides that a collected set of questions is worth it. High effort is fine for research.
+- **No Opus sub-agents (2026-12-22)** until the owner decides that a collected set of questions is worth it. One exception so far: the full audit, 21.60, runs on Opus at high effort (owner, 2026-12-22). High effort is fine for research.
 - **No autonomous restarts (2026-12-22):** no scheduled resumes, cron jobs or wake-ups unless the owner asks.
 
 ### Intentional Out-of-Scope Decisions
