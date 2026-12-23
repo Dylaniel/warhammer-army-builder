@@ -17,13 +17,13 @@
 
 ## Start here
 
-State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Batch 16 is in progress: 19.00 and 19.10 are merged; 19.20 is in QA, then 19.30. 11.56 is half done.
+State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Batch 16 is in progress: 19.00, 19.10 and 19.20 are merged; 19.30 is being built. 11.56 is half done.
 
 **Next: Batch 16**, 10th edition faults the owner wants fixed, not parked (2026-12-22). Then Batches 17 and 18, and after them Batch 8, approved, starting with 11.56's step 2.
 
 **Order of work**
 
-1. **Batch 16**, 10th edition units shown wrongly or missing: ~~19.00~~, ~~19.10~~, 19.20, 19.30.
+1. **Batch 16**, 10th edition units shown wrongly or missing: ~~19.00~~, ~~19.10~~, ~~19.20~~, 19.30.
 2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
 3. **Batch 18**, the other faults where 10th edition differs from print. First 21.60, a full audit of every unit against print; then the owner and the orchestrator group its findings with 21.00 to 21.40. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
 4. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
@@ -62,8 +62,6 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 The owner wants these fixed (2026-12-22). All came from 18.00's checks and were there before it, except where noted. Set up first as the parking lot's "Setup for any 10th parser work" says. For every task: compare old and new data over all 34 files, explain every change, check the changed units against print, and saved armies must load with nothing lost.
 
-- [ ] **19.20 Add the two missing units** *(Standard tier; review + data QA)*
-  - Hand of the Archon (Drukhari) and X-101 [Legends] (Adeptus Mechanicus). BSData types both `upgrade`; the parser takes only `unit` and `model` entries. Name them explicitly, so no other `upgrade` entry becomes a unit. Three printed datasheets are not in BSData at all and stay out: Judiciar Xacharus, Chaplain Kastiel, Tomb Citadel Walls [Legends].
 - [ ] **19.30 Two weapon numbers BSData has wrong** *(Standard tier; review + data QA)*
   - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`), and so does the Ogryn Bodyguard's ripper gun in melee (`docs/19.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the values stay in the private repo.
   - **Decided (owner, 2026-12-22):** the third fault, the price step of three [Crucible] Daemons, leaves this task. The step depends on weapon picks the app doesn't offer, as for 77 of the 80 [Crucible] characters. Picks and their prices are Batch 17, [`batch-17-crucible.md`](batch-17-crucible.md).

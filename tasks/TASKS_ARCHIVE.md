@@ -113,6 +113,7 @@
 | 18.00 Own units for Chaos Daemons and both Knights factions | `d940b56` | APPROVE (2 low, parked); QA PASS in pass 1; CI green on `2910b6e`. |
 | 19.00 Both halves of a weapon that shoots and fights (77 units) | `b8d41be` | APPROVE (1 low, a comment); QA PASS in pass 1; CI green on `c1b84fb`. |
 | 19.10 Only a unit's own abilities, and all of them (882 units) | `30a733d` | REQUEST_CHANGES (missing tests), then APPROVE; QA FAIL in pass 1, PASS in loop 1; CI green on `3848a08`. |
+| 19.20 Two missing units (Hand of the Archon, X-101) | `1e2e019` | APPROVE (2 low, one fixed in the QA loop, one in the doc sync); QA FAIL in pass 1, PASS in loop 1; CI green on `be4b761`. |
 
 ---
 
@@ -873,6 +874,13 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: every removal against BSData's conditions; every changed unit with a printed datasheet against Wahapedia's export. Review 1 asked for tests (43 mutations, 12 survived), review 2 approved. QA pass 1 found the choosable abilities of nine characters (Magnus, Angron, Abaddon) missing; fixed and passed in loop 1. All 874 units changed by then were saved with the old data, loaded, exported and imported by script with nothing lost.
   - Not checked: [Crucible] characters, which have no printed datasheet. Abilities BSData doesn't attach at all are still missing (parked).
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`; data repo `docs/19.10-print-check.md`.
+
+- [x] **19.20 Add the two missing units** *(owner-approved 2026-12-22; merged 2026-12-22)*
+  - Hand of the Archon (Drukhari) and X-101 [Legends] (Adeptus Mechanicus) were in no file, because BSData types both `upgrade` and the parser takes `unit` and `model` entries. `UPGRADE_DATASHEETS` (`scripts/bsdata/datasheets.ts`) names them by id; no other `upgrade` entry becomes a unit. Data repo merge `921ee25`; 1,768 units now.
+  - A starting loadout entry with an empty list now clears a BSData default. Only Hand of the Archon's special weapon uses it, until the app can pick an optional model's default (21.20).
+  - Checked: every stat, price, weapon and option of both against Wahapedia's export. Review: APPROVE (2 low). QA pass 1 found that a blaster could be neither picked nor given back; fixed, and passed in loop 1. No other unit changed.
+  - Still out, because BSData doesn't have them: Judiciar Xacharus, Chaplain Kastiel, Tomb Citadel Walls [Legends].
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` skill; data repo `DATA-NOTES.md` and `data-checks`.
 
 ---
 

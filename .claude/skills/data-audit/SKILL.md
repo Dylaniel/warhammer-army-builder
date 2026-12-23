@@ -14,7 +14,7 @@ Scripts live in `${CLAUDE_SKILL_DIR}/scripts/`. If that variable isn't filled in
 
 ## Baseline facts (2026-12-16, `main`, after 6.9c)
 
-- 1,766 units across 34 faction files (2026-12-22, after 18.00).
+- 1,768 units across 34 faction files (2026-12-22, after 19.20).
 - The parser's run report counts each modifier kind it carries and each it leaves out (`scripts/README.md`).
 - `npm run parse:bsdata -- --validate` reports 7 errors, all "pointTier 0 has non-positive/NaN points". They are listed in `${CLAUDE_SKILL_DIR}/known-validate-errors.json`. Importing those 7 units also gives 7 "points (0)" warnings.
 - The parser needs about 8 GB of heap (`npm run parse:bsdata` sets it).
