@@ -15,6 +15,8 @@ import {
   walkSubtree,
 } from './common';
 import type { RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { correctCharacteristics } from './corrections';
+import type { Correction, CorrectionRun } from './corrections';
 import { characteristics } from './modelEntries';
 
 /** Numeric when possible, otherwise the verbatim source string (e.g. "D6", "2D3"). */
@@ -35,12 +37,12 @@ const WEAPON_TYPE_KEYWORDS: { keyword: string; type: Weapon['type'] }[] = [
 const weaponFromProfile = (
   profile: XmlNode,
   melee: boolean,
+  c: Map<string, string>,
   diagnostics: RunDiagnostics
 ): Weapon | undefined => {
   const name = attr(profile, 'name');
   if (name === undefined) return undefined;
   diagnostics.totalWeaponProfiles += 1;
-  const c = characteristics(profile);
 
   const rawKeywords = c.get('Keywords');
   const abilities =
@@ -111,19 +113,38 @@ interface Halves {
  * The weapons in the order first met. A weapon that both shoots and fights has a ranged and a melee
  * profile under one name: both are kept, the second directly after the first with `-melee` or
  * `-ranged` on its id. Of two profiles of the same kind under one slug, the first wins.
+ * `corrections` changes the numbers BSData has wrong (`corrections.ts`) before they are read; a row
+ * counts as used only when the profile it changed is one of the weapons kept.
  */
 export const collectWeapons = (
   index: SourceIndex,
   datasheet: XmlNode,
-  diagnostics: RunDiagnostics
+  diagnostics: RunDiagnostics,
+  corrections?: { run: CorrectionRun; unit: string }
 ): Weapon[] => {
   const bySlug = new Map<string, Halves>();
+  const datasheetId = attr(datasheet, 'id');
+  const note = (name: string, applied: Correction[]): void => {
+    applied.forEach((row) => {
+      corrections?.run.used.add(row);
+      corrections?.run.applied.add(corrections.unit + ': ' + name + ' - ' + row.characteristic);
+    });
+  };
   const add = (profile: XmlNode, melee: boolean): void => {
-    const w = weaponFromProfile(profile, melee, diagnostics);
+    const corrected = correctCharacteristics(
+      corrections?.run.rows ?? [],
+      attr(profile, 'id'),
+      datasheetId,
+      characteristics(profile)
+    );
+    corrected.problems.forEach((problem) => corrections?.run.problems.add(problem));
+    const w = weaponFromProfile(profile, melee, corrected.characteristics, diagnostics);
     if (w === undefined) return;
     const held = bySlug.get(w.id);
     if (held === undefined) bySlug.set(w.id, { first: w, firstIsMelee: melee });
     else if (held.other === undefined && held.firstIsMelee !== melee) held.other = w;
+    else return;
+    note(w.name, corrected.applied);
   };
   walkSubtree(index, datasheet, diagnostics, 8, (node) => {
     const ranged = profilesOf(node, RANGED_PROFILE, index);

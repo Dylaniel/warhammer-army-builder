@@ -8,10 +8,11 @@ import { fileURLToPath } from 'node:url';
 
 const USAGE = `Usage: node scripts/link-data.mjs [options]
 
-  (no flags)      Link src/data/factions-v3, src/data/chapterOverlays.json, and raw-data
-                  from warhammerEditionData/10th into this repository.
+  (no flags)      Link src/data/factions-v3, src/data/chapterOverlays.json,
+                  src/data/stat-corrections.json and raw-data from
+                  warhammerEditionData/10th into this repository.
   --status        Report the current link state of each target.
-  --unlink        Remove linked data (junctions/symlinks and chapterOverlays.json copy/hardlink).
+  --unlink        Remove linked data (junctions/symlinks and the copied or hardlinked files).
   --source <dir>  Explicit path to warhammerEditionData or its 10th/ directory.
   -h, --help      Show this help text.
 `;
@@ -128,6 +129,16 @@ function linkSingleFile(linkPath, targetPath) {
   }
 }
 
+function removeFileLink(filePath) {
+  const stat = safeLstat(filePath);
+  if (!stat) return false;
+  if (stat.isDirectory() && !stat.isSymbolicLink()) {
+    throw new Error(`Refusing to remove directory: ${filePath}.`);
+  }
+  fs.unlinkSync(filePath);
+  return true;
+}
+
 export function linkData(repoRoot, explicitSource) {
   const root = path.resolve(repoRoot);
   const sourceDir = resolveDataSource(root, explicitSource);
@@ -146,6 +157,17 @@ export function linkData(repoRoot, explicitSource) {
     kind: overlayKind,
     target: overlaysTarget,
   });
+
+  // Hand-written parser input (task 19.30). A source without it leaves none behind here, so the
+  // parser says it is missing instead of reading another source's copy.
+  const correctionsTarget = path.join(sourceDir, 'stat-corrections.json');
+  const correctionsLink = path.join(root, 'src', 'data', 'stat-corrections.json');
+  if (fs.existsSync(correctionsTarget)) {
+    const kind = linkSingleFile(correctionsLink, correctionsTarget);
+    actions.push({ path: 'src/data/stat-corrections.json', kind, target: correctionsTarget });
+  } else {
+    removeFileLink(correctionsLink);
+  }
 
   const rawTarget = path.join(sourceDir, 'raw-data');
   const rawLink = path.join(root, 'raw-data');
@@ -166,14 +188,8 @@ export function unlinkData(repoRoot) {
     if (removeDirLink(full)) removed.push(rel);
   }
 
-  const overlaysPath = path.join(root, 'src', 'data', 'chapterOverlays.json');
-  const stat = safeLstat(overlaysPath);
-  if (stat) {
-    if (stat.isDirectory() && !stat.isSymbolicLink()) {
-      throw new Error(`Refusing to remove directory: ${overlaysPath}.`);
-    }
-    fs.unlinkSync(overlaysPath);
-    removed.push('src/data/chapterOverlays.json');
+  for (const rel of ['src/data/chapterOverlays.json', 'src/data/stat-corrections.json']) {
+    if (removeFileLink(path.join(root, rel))) removed.push(rel);
   }
 
   return { removed };
@@ -194,6 +210,7 @@ export function getLinkStatus(repoRoot) {
   return [
     describe('src/data/factions-v3'),
     describe('src/data/chapterOverlays.json'),
+    describe('src/data/stat-corrections.json'),
     describe('raw-data'),
   ];
 }

@@ -7,7 +7,8 @@
 // removed at the end unless --keep. Exit 1 if any output differs or the
 // validate errors differ from the known list; 0 otherwise.
 //
-// Inputs scripts/parse-bsdata.ts (and its scripts/bsdata/ modules) reads: raw-data/*.cat|.gst (and optionally
+// Inputs scripts/parse-bsdata.ts (and its scripts/bsdata/ modules) reads: raw-data/*.cat|.gst,
+// src/data/stat-corrections.json (and optionally
 // src/data/factions-v2 for a count column only); type-only imports from
 // src/types/army.ts; and src/data/unit.schema.json, which every unit is checked against. Outputs it writes: src/data/factions-v3/*.json and
 // src/data/chapterOverlays.json. `--validate` reads factions-v3 back.
@@ -36,9 +37,11 @@ const copy = (rel) => {
   fs.cpSync(src, path.join(tmp, rel), { recursive: true, dereference: true });
   return true;
 };
-['scripts', 'src/types', 'src/data/unit.schema.json', 'package.json', 'tsconfig.json', 'raw-data'].forEach((r) => {
+const inputs = ['scripts', 'src/types', 'src/data/unit.schema.json', 'src/data/stat-corrections.json', 'package.json', 'tsconfig.json', 'raw-data'];
+inputs.forEach((r) => {
   if (!copy(r)) {
-    console.error(`missing in repo: ${r}`);
+    console.error(`missing in repo: ${r} (data files come from \`npm run link:data\`)`);
+    fs.rmSync(tmp, { recursive: true, force: true }); // no junction in it yet
     process.exit(2);
   }
 });

@@ -26,6 +26,7 @@ describe('classify', () => {
     '10th/anything.txt',
     '11th/anything.txt',
     'src/data/chapterOverlays.json',
+    'src/data/stat-corrections.json',
     'somewhere/Orks.cat',
     'Warhammer 40,000.GST',
   ])('blocks %s by path', (file) => {
