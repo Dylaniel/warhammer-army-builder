@@ -17,13 +17,13 @@
 
 ## Start here
 
-State on 2026-12-22, late evening: Batch 13 is running. 16.10 is on `task-16.10-starting-weapons` in both repos, in `openforge-wt2` and `warhammerEditionData-wt10` (the 10th data worktree, which `openforge-wt2` is linked to). The checks against print for 16.10 and 16.20 are in the data repo's `docs/16.*`.
+State on 2026-12-22, late evening: Batch 13 is running: 16.00 and 16.10 are merged, 16.20 is being built on `task-16.20-named-models` in both repos, in `openforge-wt2` and `warhammerEditionData-wt10` (the 10th data worktree, which `openforge-wt2` is linked to). The check against print for 16.20 is in the data repo's `docs/16.20-named-models-print-check.md`.
 
 **Next: Batch 13.** The owner approved it and hands it to a fresh session. That session does Batch 13 only, then reports. Batch 8 is approved too and comes next, in a session of its own.
 
 **Order of work**
 
-1. **Batch 13**, 10th edition fixes (running; 16.00 merged): 16.10, then 16.20, one after another, because all three change the same parser and data files.
+1. **Batch 13**, 10th edition fixes (running; 16.00 and 16.10 merged): 16.20 is left.
 2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
 3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
@@ -61,12 +61,7 @@ Approved 2026-12-22, merging each task once its gate and CI pass. All three chan
 - first run the parser unchanged (`repro-check.mjs`): it must reproduce the committed data;
 - merge the data branch into the data repo's `main`, then the app branch into the app's `main`, then merge the data `main` into `task-11.56-all-factions`, because the app reads its data from that folder. Browser QA before the merge needs the main checkout linked to the data worktree, and linked back afterwards.
 
-- [/] **16.10 Fill required weapons from the printed starting loadout** *(High tier: parser; review + data QA)*
-  - Some required picks stay empty with a warning because the data seemed not to say what the unit starts with. BSData seems to: it writes an option's minimum, then sets it to 0. That matched print in all 6 units compared (Deff Dread: 2 big shootas, 2 dread klaws). Lookup, question 19.
-  - **Owner: yes, if it fits the rules.** Check every affected unit against its printed loadout; fill only those that match, and leave the rest as they are, listed.
-  - **Print check done 2026-12-22** (Wahapedia; 125 empty groups, 108 distinct): 6 have BSData evidence that matches print, 52 have none but print names one of the options, 41 start with something that isn't an option (leave empty), 1 contradicts, 8 have no page to check. Also 6 Pack Leader picks to fill. Fill the first two kinds, the second through a table of BSData ids; a pick of two different weapons twice (Deff Dread) needs a count per default, in the data and in `src/utils/`.
-  - Known exceptions: Chaos Lord on Steed of Slaanesh starts with a bolt pistol (BSData is wrong); Gladiator Valiant (Black Templars) must not reach three multi-meltas. Check 8.12's change C for Wolf Guard Pack Leader, who seems to start with both weapons. Update `DATA-NOTES.md`, which says BSData doesn't record this.
-- [ ] **16.20 A separate block for each named model** *(Standard tier: parser and unit screen; review + QA)*
+- [/] **16.20 A separate block for each named model** *(Standard tier: parser and unit screen; review + QA)*
   - 13 model types put named models that share a statline in one block (Cadian Command Squad's four veterans, Missionaries), which hides who carries what and lists "Flamer" beside "Flamer and close combat weapon". Split them with entries in `MODEL_TYPE_OVERRIDES` (`scripts/bsdata/modelTypes.ts`), which is empty today; design `tasks/designs/8.00-wargear-by-model-type.md` §10, Q3 (the 13 are named in its B3 list).
   - **Owner: yes, if it fits the rules.** Go through all 13 against print: split where the datasheet gives each model its own loadout, keep one block where any of them may take any option. All 13 checked against print 2026-12-22 (Wahapedia): split 12, keep Canoptek Tomb Crawlers in one block, because either model may take its swap.
   - Done when: each of the 13 has a recorded decision with its reason; saved wargear is unchanged after load; checked at 390 px.

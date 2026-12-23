@@ -108,6 +108,7 @@
 | 15.02 Old unit fields | `5e9f1ce` | Merged with 15.00. |
 | 15.10 Trim the save and export format (schema version 5) | `5ceb016` | APPROVE (1 low, recorded in `persistence.md`); QA PASS in pass 1; CI green on `bbfa60c`. |
 | 16.00 Lost price steps (Harlequin Troupe and 18 more units) | `1fce085` | REQUEST_CHANGES (1 unlisted gap, 1 weak test, 2 low), fixed, then APPROVE; QA PASS in pass 1; CI green on `4ade9b9`. |
+| 16.10 Printed starting weapons (61 units) | `bc2ce32` | APPROVE (5 low, two counts fixed); QA PASS in pass 1; CI green on `1725ad0`. |
 
 ---
 
@@ -826,6 +827,13 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Why: a step written as "equal to", a range or an OR was dropped. The first diagnosis (steps inside a `modifierGroup`) was wrong. The Troupe was always 12 models at the 5-model price; 19 units changed, only in `pointTiers`. Data repo merge `56194ec`; every price BSData has that the tiers don't carry is listed with its reason in `10th/DATA-NOTES.md`.
   - Checked: two reviewers and the author each compared all 1,653 units with BSData by their own scripts; 14 datasheets matched Wahapedia's printed sizes and prices (data repo `docs/16.00-price-print-check.md`), except that print prices only four Headtakers mixes. QA clicked through 11 changed units, all 28 Headtakers mixes and six armies saved before the change, and stepped every unit through every size by script. Saved armies reprice on load, some upward.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, `points-and-unit-size.md`, `DATA-NOTES.md`. Leftovers are in the parking lot, the missing Chaos Daemons first among them.
+
+- [x] **16.10 Fill required weapons from the printed starting loadout** *(owner-approved 2026-12-22 where print agrees; merged 2026-12-22)*
+  - A table of BSData ids (`scripts/bsdata/startingLoadouts.ts`) gives 53 required choices, in 61 units, the weapon the printed datasheet starts with; they used to start empty with a warning. An entry that matches nothing stops the parser. Black Templars Gladiator Valiant's multi-melta became fixed gear, so a third is impossible. Data repo merge `d07abe9`.
+  - An id can stand twice in `defaultOptionIds` (Deff Dread: two big shootas, two dread klaws). In a group its defaults exactly fill (`isFilledByDefaults`, `src/utils/wargearSelection.ts`) one default can be traded for a second copy of another, which also gave eight units outside the table swaps they lacked.
+  - Left empty, listed with reasons in `10th/DATA-NOTES.md`: 41 choices whose printed start isn't one of the options, 8 without a datasheet page, Death Company Dreadnought (wrong weapons in the data), and 11 where a default would change saved armies or can't be given up.
+  - Checked: every affected unit against Wahapedia (data repo `docs/16.10-loadout-print-check.md`), and all 13 groups with new swaps (`docs/16.10-new-swaps-print-check.md`: all allowed). QA compared all 1,653 units before and after: no price or size changed, 61 units lost their warning, none gained one; 20 units added and weapons swapped in the browser at 390 px, old saves loaded, exported and imported. A Valiant saved with extra multi-meltas loses them on load.
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, `DATA-NOTES.md`. Leftovers are in the parking lot.
 
 ---
 
