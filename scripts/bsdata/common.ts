@@ -1,7 +1,7 @@
 /**
  * Helpers shared by `scripts/parse-bsdata.ts` and the modules split out of it
- * (`wargear.ts`): XML plumbing, id slugs, the id index types, the run diagnostics
- * and selection bounds. No side effects, so tests can import it.
+ * (`wargear.ts`): XML plumbing, id slugs, the id index types, the subtree walk
+ * (`walkSubtree`), the run diagnostics and selection bounds. No side effects, so tests can import it.
  */
 
 import type { StartingLoadout } from './startingLoadouts';
@@ -203,6 +203,20 @@ export interface RunDiagnostics {
   scopedConstraints: Map<string, number>;
   /** Options that received a unitMax. */
   unitMaxOptions: number;
+  /** Abilities left out of a unit, per cause (`abilities.ts`), as "faction / unit | ability". */
+  abilitiesLeftOut: Map<string, Set<string>>;
+  /** Conditions `collectAbilities` could not decide, in words, with the number of units each was met on. */
+  abilityUnknownConditions: Map<string, number>;
+  /** Ids of the listed hidden profiles a datasheet held, to catch a listed id that matches none. */
+  listedHiddenProfiles: Set<string>;
+  /** Ids of the rules judged in further catalogues that a datasheet held, likewise. */
+  judgedRulesMet: Set<string>;
+  /** Ids of the listed explaining rule links a datasheet held, likewise. */
+  explainingLinksMet: Set<string>;
+  /** Every profile type met on a datasheet, with the units ("faction / unit") that hold it. */
+  profileTypes: Map<string, Set<string>>;
+  /** Wargear entries whose only ability text would be a rule link, as "entry | rule". */
+  wargearRuleLinks: Set<string>;
   /** Options that carry choice groups of their own (not emitted), with the count of such groups. */
   nestedChoiceOptions: string[];
   /** Limit modifiers (task 6.9c): what was carried or baked, and what was counted and left out, by kind. */
@@ -230,6 +244,13 @@ export const newDiagnostics = (): RunDiagnostics => ({
   datasheetsWithoutStats: [],
   datasheetsWithoutWeapons: [],
   datasheetsWithoutPoints: [],
+  abilitiesLeftOut: new Map<string, Set<string>>(),
+  abilityUnknownConditions: new Map<string, number>(),
+  listedHiddenProfiles: new Set<string>(),
+  judgedRulesMet: new Set<string>(),
+  explainingLinksMet: new Set<string>(),
+  profileTypes: new Map<string, Set<string>>(),
+  wargearRuleLinks: new Set<string>(),
   perModelsGroups: 0,
   perModelsSkipped: [],
   unusableDefaults: [],

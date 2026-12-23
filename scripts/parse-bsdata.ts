@@ -38,7 +38,6 @@ import {
   isNode,
   listOf,
   newDiagnostics,
-  profilesOf,
   resolve,
   slug,
   toNumber,
@@ -46,8 +45,20 @@ import {
   walkSubtree,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
-import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets } from './bsdata/datasheets';
+import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets, importsRootEntries } from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
+import {
+  LEFT_OUT_CAUSES,
+  abilityContextFor,
+  collectAbilities,
+  unreadProfiles,
+  unusedAbilityProfiles,
+  unusedExplainingLinks,
+  judgedInProblems,
+  unusedJudgedRules,
+  unusedListedProfiles,
+} from './bsdata/abilities';
+import type { AbilityContext } from './bsdata/abilities';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
@@ -80,8 +91,6 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(REPO_ROOT, 'raw-data');
 const OUT_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v3');
 const V2_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v2');
-
-const ABILITY_PROFILE = 'Abilities';
 
 /**
  * BSData catalogue file -> canonical faction string from SUPPORTED_FACTIONS
@@ -192,58 +201,6 @@ const loadSources = (): SourceIndex => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Abilities (verbatim)                                                */
-/* ------------------------------------------------------------------ */
-
-interface NamedAbility {
-  name: string;
-  description: string;
-}
-
-const collectAbilities = (
-  index: SourceIndex,
-  datasheet: XmlNode,
-  diagnostics: RunDiagnostics
-): NamedAbility[] => {
-  const out = new Map<string, NamedAbility>();
-
-  const addProfile = (profile: XmlNode): void => {
-    const name = attr(profile, 'name');
-    if (name === undefined || out.has(name)) return;
-    const description = characteristics(profile).get('Description');
-    if (description === undefined || description.trim() === '') return;
-    out.set(name, { name, description: description.trim() });
-  };
-
-  // Abilities declared on the datasheet itself and on its model entries.
-  walkSubtree(index, datasheet, diagnostics, 3, (node) => {
-    const profiles = profilesOf(node, ABILITY_PROFILE, index);
-    for (let i = 0; i < profiles.length; i += 1) addProfile(profiles[i]);
-  });
-
-  // Core / faction rules referenced by infoLink; `rule` nodes carry <description>.
-  const infoLinks = listOf(datasheet, 'infoLinks', 'infoLink');
-  for (let i = 0; i < infoLinks.length; i += 1) {
-    const link = infoLinks[i];
-    const target = resolve(index, attr(link, 'targetId'));
-    if (target === undefined) {
-      diagnostics.unresolvedInfoLinks += 1;
-      continue;
-    }
-    const name = attr(target, 'name') || attr(link, 'name');
-    if (name === undefined || out.has(name)) continue;
-    const rawDescription = target.description;
-    if (typeof rawDescription === 'string' && rawDescription.trim() !== '') {
-      out.set(name, { name, description: rawDescription.trim() });
-      continue;
-    }
-    if (attr(target, 'typeName') === ABILITY_PROFILE) addProfile(target);
-  }
-
-  return Array.from(out.values());
-};
-
-/* ------------------------------------------------------------------ */
 /* Role                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -284,6 +241,7 @@ const buildUnit = (
   datasheet: XmlNode,
   faction: string,
   usedUnitIds: Set<string>,
+  abilityContext: AbilityContext,
   diagnostics: RunDiagnostics
 ): Unit | undefined => {
   const name = attr(datasheet, 'name');
@@ -350,7 +308,7 @@ const buildUnit = (
   const weapons = collectWeapons(index, sheet, diagnostics);
   if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
 
-  const abilities = collectAbilities(index, datasheet, diagnostics);
+  const abilities = collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name);
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
@@ -750,11 +708,7 @@ const buildChapterOverlays = (
     if (mapping.file === baseCatalogueFile) continue;
     const chapter = index.catalogues.get(mapping.file);
     if (chapter === undefined) continue;
-    const links = listOf(chapter.root, 'catalogueLinks', 'catalogueLink');
-    const importsBase = links.some(
-      (l) => attr(l, 'targetId') === baseId && attr(l, 'importRootEntries') === 'true'
-    );
-    if (!importsBase) continue;
+    if (baseId === undefined || !importsRootEntries(chapter, baseId)) continue;
     const chapterId = attr(chapter.root, 'id');
     if (chapterId === undefined) continue;
 
@@ -778,6 +732,24 @@ const buildChapterOverlays = (
     };
   }
   return out;
+};
+
+/** What `collectAbilities` left out, per cause, and what it could not decide. */
+const printAbilityStats = (diagnostics: RunDiagnostics): void => {
+  console.log('  abilities left out, per cause (unit and ability name pairs):');
+  LEFT_OUT_CAUSES.forEach((cause) => {
+    console.log('    ' + cause + ' = ' + String(diagnostics.abilitiesLeftOut.get(cause)?.size ?? 0));
+  });
+  const unread = unreadProfiles(diagnostics.profileTypes);
+  console.log('  profile types on datasheets that are not read, with units: ' + String(unread.length));
+  unread.forEach(([type, units]) => console.log('    - ' + type + ' = ' + String(units)));
+  console.log('  wargear entries with only a rule link (not listed): ' + String(diagnostics.wargearRuleLinks.size));
+  Array.from(diagnostics.wargearRuleLinks).sort().forEach((entry) => console.log('    - ' + entry));
+  const unknown = diagnostics.abilityUnknownConditions;
+  console.log('  ability conditions that could not be evaluated (node kept), distinct: ' + String(unknown.size));
+  Array.from(unknown.keys())
+    .sort()
+    .forEach((condition) => console.log('    - ' + condition + ' = ' + String(unknown.get(condition))));
 };
 
 const run = (): void => {
@@ -805,6 +777,13 @@ const run = (): void => {
     process.exitCode = 1;
     return;
   }
+  const judgedProblems = judgedInProblems(index);
+  if (judgedProblems.length > 0) {
+    console.error('Catalogues that datasheets are also judged in, not found (nothing written):');
+    judgedProblems.forEach((problem) => console.error('  - ' + problem));
+    process.exitCode = 1;
+    return;
+  }
   WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
   const reports: FactionReport[] = [];
@@ -825,9 +804,15 @@ const run = (): void => {
     }
     const datasheets = discoverDatasheets(index, catalogue, diagnostics);
     const usedUnitIds = new Set<string>();
+    const abilityContext = abilityContextFor(
+      index,
+      mapping.file,
+      baseCatalogueFile,
+      FACTION_CATALOGUES.map((m) => m.file)
+    );
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
-      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, diagnostics);
+      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, abilityContext, diagnostics);
       if (unit !== undefined) {
         units.push(unit);
         if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
@@ -859,6 +844,34 @@ const run = (): void => {
   if (unusedModels.length > 0) {
     console.error('Excluded model entries that match nothing (nothing written):');
     unusedModels.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedProfiles = unusedListedProfiles(diagnostics.listedHiddenProfiles);
+  if (unusedProfiles.length > 0) {
+    console.error('Listed hidden profiles that match nothing (nothing written):');
+    unusedProfiles.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedRules = unusedJudgedRules(diagnostics.judgedRulesMet);
+  if (unusedRules.length > 0) {
+    console.error('Rules judged in further catalogues that match nothing (nothing written):');
+    unusedRules.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedTypes = unusedAbilityProfiles(diagnostics.profileTypes);
+  if (unusedTypes.length > 0) {
+    console.error('Ability profile types that no datasheet holds (nothing written):');
+    unusedTypes.forEach((type) => console.error('  - ' + type));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedLinks = unusedExplainingLinks(diagnostics.explainingLinksMet);
+  if (unusedLinks.length > 0) {
+    console.error('Explaining rule links that match nothing (nothing written):');
+    unusedLinks.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }
@@ -942,6 +955,8 @@ const run = (): void => {
   printLimitStats('limit modifiers not carried (counted, by kind)', diagnostics.limits.notCarried);
   console.log('  groups with unusable default: ' + String(diagnostics.unusableDefaults.length));
   for (let i = 0; i < diagnostics.unusableDefaults.length; i += 1) console.log('    - ' + diagnostics.unusableDefaults[i]);
+
+  printAbilityStats(diagnostics);
 
   if (missingCatalogues.length > 0) {
     console.log('');
