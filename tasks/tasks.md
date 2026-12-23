@@ -19,12 +19,13 @@
 
 State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Nothing is in progress in 10th edition; 11.56 is half done.
 
-**Next: Batch 8**, approved, in a session of its own, starting with 11.56's step 2.
+**Next: Batch 16**, 10th edition faults the owner wants fixed, not parked (2026-12-22). Then Batch 8, approved, starting with 11.56's step 2.
 
 **Order of work**
 
-1. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
-2. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **Batch 16**, 10th edition units shown wrongly or missing: 19.00, 19.10, 19.20, 19.30.
+2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
+3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -43,7 +44,6 @@ State on 2026-12-22, night: Batch 15 (units missing from three 10th edition fact
 
 Nothing here blocks work.
 
-- **Two 10th edition faults worth fixing sooner than the fix pass?** Both hide or bury what a player needs, were there before 18.00, and are in the parking lot: 57 units show only half of a weapon that both shoots and fights, and characters in most factions list detachment enhancements as their own abilities. Proposed: one small parser batch after Batch 8, ahead of Batch 14. Without an answer they wait for 17.10.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
@@ -52,6 +52,26 @@ Nothing here blocks work.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
+
+## Batch 16 — 10th edition units shown wrongly or missing
+
+The owner wants these fixed (2026-12-22). All came from 18.00's checks and were there before it, except where noted. Set up first as the parking lot's "Setup for any 10th parser work" says. For every task: compare old and new data over all 34 files, explain every change, check the changed units against print, and saved armies must load with nothing lost.
+
+- [ ] **19.00 Show both halves of a weapon that shoots and fights** *(High tier: parser; review + data QA)*
+  - 57 units miss one half. Where BSData gives the ranged and melee profile the same name, `collectWeapons` (`scripts/parse-bsdata.ts`) keeps the first by id and drops the other. Custodian Guard and 9 more Custodes, 12 Aeldari, 11 Necrons, Abaddon, Guilliman, Arjac, the Ogryns, and four units 18.00 added.
+  - Done when no unit in any file lacks a half that print has, and picking or swapping such a weapon still counts as one item.
+- [ ] **19.10 List only a unit's own abilities, and all of them** *(High tier: parser; review + data QA)*
+  - Too many: characters list detachment enhancements as abilities (Daemon Prince of Chaos 33, about 24 of them enhancements; also Knight Paladin, Chaos Lord). 435 units in 28 files list 15 or more, not checked one by one. Cause not yet traced; probably linked Enhancements groups. 11.40 will need enhancements as real picks, so don't lose them from the source reading.
+  - Too few: 11 units lack rules BSData puts only on a model entry: Canis Rex (Deadly Demise, Super-Heavy Walker, Code Chivalric), Vypers, Starfangs and Hyperadapted Raveners (two files each), The Silent King, Rubric Marines, Scarab Occult Terminators, Vigilators, Vanguard Veteran Squad [Legends].
+- [ ] **19.20 Add the two missing units** *(Standard tier; review + data QA)*
+  - Hand of the Archon (Drukhari) and X-101 [Legends] (Adeptus Mechanicus). BSData types both `upgrade`; the parser takes only `unit` and `model` entries. Name them explicitly, so no other `upgrade` entry becomes a unit. Three printed datasheets are not in BSData at all and stay out: Judiciar Xacharus, Chaplain Kastiel, Tomb Citadel Walls [Legends].
+- [ ] **19.30 Two wrong values in the units 18.00 added** *(Standard tier; review + data QA)*
+  - The three [Crucible] Daemons can be priced too low: a price step tied to the number of picks isn't read.
+  - Great Unclean One's bilesword sweep differs from print in Chaos Daemons only (data repo `docs/18.00-print-check.md`). Needs a small, explicit way to correct a stat that BSData has wrong; the value stays in the private repo.
+
+---
+
+**Batch 16 (end)**
 
 ## Batch 8 — 11th edition (11.51 in progress)
 
