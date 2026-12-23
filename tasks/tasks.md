@@ -17,16 +17,15 @@
 
 ## Start here
 
-State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. No 10th edition task is open.
+State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. Nothing is in progress in 10th edition; 11.56 is half done.
 
-**Next: Batch 8**, approved, in a session of its own.
-
-**Suggested to the owner, not approved yet:** a 10th edition task for the units missing from Chaos Daemons, Chaos Knights and Imperial Knights, the first item under "10th edition lists the app gets wrong" in [`parking-lot.md`](parking-lot.md).
+**Next: Batch 15**, approved by the owner on 2026-12-22 to come before Batch 8 ("fix what is broken" before finishing the 11th edition). It gets a session of its own, and so does Batch 8 after it.
 
 **Order of work**
 
-1. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
-2. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **Batch 15**, units missing from three 10th edition factions: 18.00.
+2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
+3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -53,6 +52,20 @@ Nothing here blocks work.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
+
+## Batch 15 — units missing from three 10th edition factions
+
+Approved 2026-12-22, merging once its gate and CI pass. Set up first as the parking lot's "Setup for any 10th parser work" says; the spare data worktree `warhammerEditionData-wt10` can be reused. Read the `data-audit` skill and the data repo's `data-checks` skill.
+
+- [ ] **18.00 Give Chaos Daemons, Chaos Knights and Imperial Knights their own units** *(High tier: parser; review + data QA)*
+  - Their datasheets sit in library catalogues (`Chaos - Chaos Daemons Library`, `Chaos - Chaos Knights Library`, `Imperium - Imperial Knights - Library`), reached by a `catalogueLink` with `importRootEntries="true"`, which the parser doesn't follow. The three files hold only the 31, 17 and 5 units linked directly. Missing by name: about 45 Daemons (others are only in the four Chaos factions that link them), 20 Chaos Knights, about 22 Imperial Knights.
+  - Take only a faction's **own** library, by an explicit list: many factions import the same ones as allies, and their files must not change. Library root links that aren't units stay out ("Detachment", "Code Chivalric", perhaps "Unseated Pilot").
+  - Out of scope: Titans, Unaligned Forces and allies in general (parking lot). The allied units these three files already list stay.
+  - Done when: each faction's unit list is compared with print, each difference explained; new units have right sizes, prices, statlines, weapons and starting gear against print (all Knights; all Daemons for size and price); the other 31 files are byte-identical; an army of each faction can be built, saved, reloaded, exported and used in Battle Mode at 390 px; every other mapped catalogue is checked for units of its own that are missing.
+
+---
+
+**Batch 15 (end)**
 
 ## Batch 8 — 11th edition (11.51 in progress)
 
