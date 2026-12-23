@@ -38,7 +38,6 @@ import {
   isNode,
   listOf,
   newDiagnostics,
-  profilesOf,
   resolve,
   slug,
   toNumber,
@@ -48,6 +47,7 @@ import {
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
 import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets } from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
+import { collectAbilities } from './bsdata/abilities';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
@@ -80,8 +80,6 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(REPO_ROOT, 'raw-data');
 const OUT_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v3');
 const V2_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v2');
-
-const ABILITY_PROFILE = 'Abilities';
 
 /**
  * BSData catalogue file -> canonical faction string from SUPPORTED_FACTIONS
@@ -189,58 +187,6 @@ const loadSources = (): SourceIndex => {
   }
 
   return { byId, catalogues, ptsTypeId };
-};
-
-/* ------------------------------------------------------------------ */
-/* Abilities (verbatim)                                                */
-/* ------------------------------------------------------------------ */
-
-interface NamedAbility {
-  name: string;
-  description: string;
-}
-
-const collectAbilities = (
-  index: SourceIndex,
-  datasheet: XmlNode,
-  diagnostics: RunDiagnostics
-): NamedAbility[] => {
-  const out = new Map<string, NamedAbility>();
-
-  const addProfile = (profile: XmlNode): void => {
-    const name = attr(profile, 'name');
-    if (name === undefined || out.has(name)) return;
-    const description = characteristics(profile).get('Description');
-    if (description === undefined || description.trim() === '') return;
-    out.set(name, { name, description: description.trim() });
-  };
-
-  // Abilities declared on the datasheet itself and on its model entries.
-  walkSubtree(index, datasheet, diagnostics, 3, (node) => {
-    const profiles = profilesOf(node, ABILITY_PROFILE, index);
-    for (let i = 0; i < profiles.length; i += 1) addProfile(profiles[i]);
-  });
-
-  // Core / faction rules referenced by infoLink; `rule` nodes carry <description>.
-  const infoLinks = listOf(datasheet, 'infoLinks', 'infoLink');
-  for (let i = 0; i < infoLinks.length; i += 1) {
-    const link = infoLinks[i];
-    const target = resolve(index, attr(link, 'targetId'));
-    if (target === undefined) {
-      diagnostics.unresolvedInfoLinks += 1;
-      continue;
-    }
-    const name = attr(target, 'name') || attr(link, 'name');
-    if (name === undefined || out.has(name)) continue;
-    const rawDescription = target.description;
-    if (typeof rawDescription === 'string' && rawDescription.trim() !== '') {
-      out.set(name, { name, description: rawDescription.trim() });
-      continue;
-    }
-    if (attr(target, 'typeName') === ABILITY_PROFILE) addProfile(target);
-  }
-
-  return Array.from(out.values());
 };
 
 /* ------------------------------------------------------------------ */
