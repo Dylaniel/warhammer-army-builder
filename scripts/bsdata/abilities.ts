@@ -6,6 +6,9 @@
  * faction rules (linked or written inline) on the datasheet, its model entries and model
  * groups; and what the faction catalogue's own links to the datasheet add.
  *
+ * Where print says otherwise than BSData, a table decides: `ALSO_JUDGED_IN` and
+ * `LISTED_ALTHOUGH_HIDDEN` below, and `excludedModels.ts`, whose entries give no rules.
+ *
  * Left out, each counted by cause:
  *  - what cannot be visible for this datasheet (`hidden.ts`), on itself or on the way to it;
  *  - enhancement groups and Crusade content;
@@ -17,6 +20,7 @@
 import { META_SUBTREES, MELEE_PROFILE, RANGED_PROFILE, attr, listOf, newDiagnostics, resolve } from './common';
 import type { RunDiagnostics, SourceIndex, XmlNode } from './common';
 import { DATASHEET_LIBRARIES, importsRootEntries } from './datasheets';
+import { EXCLUDED_MODEL_ENTRIES } from './excludedModels';
 import { categoryAdds, hiddenState } from './hidden';
 import type { Forces, HiddenResult, PathStep } from './hidden';
 import { characteristics } from './modelEntries';
@@ -49,6 +53,47 @@ export const WEAPON_ABILITY_RULES: ReadonlySet<string> = new Set([
   'Twin-linked',
 ]);
 
+/** A catalogue whose datasheets are judged in further catalogues too. */
+export interface JudgedIn {
+  catalogue: string;
+  files: readonly string[];
+  reason: string;
+}
+
+/**
+ * An ability visible for a datasheet in any of these is listed, as for the chapters that import
+ * a base roster. Add a row only after checking the printed datasheets.
+ */
+export const ALSO_JUDGED_IN: readonly JudgedIn[] = [
+  {
+    catalogue: 'Imperium - Agents of the Imperium.cat',
+    files: ['Imperium - Space Marines.cat'],
+    reason: 'BSData hides Agents rules that only matter in another army; their datasheets print them',
+  },
+];
+
+/** The catalogue files of a table that were not found, one line each. The run fails on any. */
+export const judgedInProblems = (index: SourceIndex, table: readonly JudgedIn[] = ALSO_JUDGED_IN): string[] =>
+  table
+    .reduce<string[]>((out, row) => out.concat(row.catalogue, row.files), [])
+    .filter((file) => !index.catalogues.has(file))
+    .map((file) => file + ': catalogue not found');
+
+/**
+ * BSData ids of `Abilities` profiles that are listed although `hidden="true"`, because the
+ * printed datasheet lists them. Check it first.
+ */
+export const LISTED_ALTHOUGH_HIDDEN: readonly string[] = [
+  // Telemon Heavy Dreadnought, "Devoted to Destruction": BSData applies it to the weapon itself.
+  'bad7-0704-956b-29e3',
+];
+
+/** The listed ids no datasheet held. */
+export const unusedListedProfiles = (
+  used: ReadonlySet<string>,
+  listed: readonly string[] = LISTED_ALTHOUGH_HIDDEN
+): string[] => listed.filter((id) => !used.has(id));
+
 /** "Enhancements" and "<something> Enhancements": detachment picks, not datasheet content. */
 export const isEnhancementGroup = (name: string): boolean => /(^| )Enhancements$/.test(name);
 
@@ -66,6 +111,7 @@ export const LEFT_OUT_CAUSES = [
   'not-this-datasheet',
   'never-shown',
   'weapon-ability',
+  'excluded-model',
   'hidden-entry',
   'crusade',
   'enhancement',
@@ -98,13 +144,18 @@ export interface Candidate extends NamedAbility {
 
 export interface AbilityContext {
   /**
-   * The catalogues an ability may be visible in: the faction's own, and for a base roster also
-   * those of the chapters that import it, since its units are composed into each of them.
+   * The catalogues an ability may be visible in: the faction's own; for a base roster also those
+   * of the chapters that import it, since its units are composed into each of them; and those
+   * `ALSO_JUDGED_IN` names.
    */
   catalogueIds: string[];
   /** The catalogue's root links to each datasheet, by datasheet id. */
   rootLinks: ReadonlyMap<string, XmlNode[]>;
   forces: Forces;
+  /** Profile ids listed although `hidden="true"` (`LISTED_ALTHOUGH_HIDDEN`). */
+  listedAlthoughHidden: ReadonlySet<string>;
+  /** Model entries whose rules are not the unit's (`EXCLUDED_MODEL_ENTRIES`). */
+  excludedModels: ReadonlySet<string>;
 }
 
 /**
@@ -115,7 +166,8 @@ export const abilityContextFor = (
   index: SourceIndex,
   catalogueFile: string,
   baseFile: string,
-  factionFiles: readonly string[]
+  factionFiles: readonly string[],
+  judgedIn: readonly JudgedIn[] = ALSO_JUDGED_IN
 ): AbilityContext => {
   const idOf = (file: string): string | undefined => {
     const catalogue = index.catalogues.get(file);
@@ -132,6 +184,15 @@ export const abilityContextFor = (
       }
     });
   }
+
+  judgedIn
+    .filter((row) => row.catalogue === catalogueFile)
+    .forEach((row) =>
+      row.files.forEach((file) => {
+        const id = idOf(file);
+        if (id !== undefined) catalogueIds.push(id);
+      })
+    );
 
   const rootLinks = new Map<string, XmlNode[]>();
   const sources = [catalogueFile].concat(
@@ -158,7 +219,13 @@ export const abilityContextFor = (
     });
   });
 
-  return { catalogueIds, rootLinks, forces: { ids: forceIds, chosen } };
+  return {
+    catalogueIds,
+    rootLinks,
+    forces: { ids: forceIds, chosen },
+    listedAlthoughHidden: new Set(LISTED_ALTHOUGH_HIDDEN),
+    excludedModels: new Set(EXCLUDED_MODEL_ENTRIES),
+  };
 };
 
 /* ------------------------------------------------------------------ */
@@ -247,6 +314,8 @@ interface Frame {
   owner?: string;
   /** Model entries and groups take rules; wargear entries only explain with them. */
   takesRules: boolean;
+  /** At or under a model entry of `EXCLUDED_MODEL_ENTRIES`: its profiles count, its rules do not. */
+  excludedModel: boolean;
   rootLink: boolean;
 }
 
@@ -317,7 +386,11 @@ const walkDatasheet = (
   };
 
   const addProfile = (profile: XmlNode, frame: Frame, infoGroup: boolean): void => {
-    const judged = judge(profile, frame);
+    const id = attr(profile, 'id');
+    const listed = id !== undefined && context.listedAlthoughHidden.has(id);
+    if (listed) diagnostics.listedHiddenProfiles.add(id);
+    // A listed profile is judged without its `hidden` attribute; its modifiers still apply.
+    const judged = judge(listed ? { ...profile, '@_hidden': 'false' } : profile, frame);
     add(found, attr(profile, 'name'), characteristics(profile).get('Description'), judged, {
       infoGroup,
       inlineRule: false,
@@ -337,6 +410,8 @@ const walkDatasheet = (
     }
     if (isWeaponAbility && frame.left === undefined) {
       judged = { ...judged, left: { cause: 'weapon-ability', detail: 'on the weapon ability list' } };
+    } else if (frame.excludedModel && frame.left === undefined) {
+      judged = { ...judged, left: { cause: 'excluded-model', detail: 'a rule of an entry in EXCLUDED_MODEL_ENTRIES' } };
     }
     const onSheet = frame.path.length === 1 && !infoGroup && link !== undefined;
     add(onSheet ? sheetRules : found, name, rule.description, judged, {
@@ -400,6 +475,7 @@ const walkDatasheet = (
       ...above,
       path: above.path.concat([step]),
       takesRules: modelBearing,
+      excludedModel: above.excludedModel || context.excludedModels.has(attr(node, 'id') ?? ''),
       owner: !isSheet && attr(node, 'type') === 'model' ? attr(node, 'id') : above.owner,
     };
 
@@ -443,6 +519,7 @@ const walkDatasheet = (
     path: [],
     catalogueIds: context.catalogueIds,
     takesRules: true,
+    excludedModel: false,
     rootLink: false,
   });
 
@@ -489,6 +566,7 @@ export const surveyAbilities = (
     if (more.length === 0) {
       diagnostics.unresolvedEntryLinks += counted.unresolvedEntryLinks;
       diagnostics.unresolvedInfoLinks += counted.unresolvedInfoLinks;
+      counted.listedHiddenProfiles.forEach((id) => diagnostics.listedHiddenProfiles.add(id));
       return survey;
     }
     more.forEach((category) => addable.add(category));

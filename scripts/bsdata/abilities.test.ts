@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { abilityContextFor, collectAbilities, isEnhancementGroup, surveyAbilities } from './abilities';
+import {
+  abilityContextFor,
+  collectAbilities,
+  isEnhancementGroup,
+  judgedInProblems,
+  surveyAbilities,
+  unusedListedProfiles,
+} from './abilities';
 import { isNode, newDiagnostics } from './common';
 import type { IndexedNode, SourceIndex, XmlNode } from './common';
 
@@ -338,5 +345,57 @@ describe('collectAbilities', () => {
     expect(collectAbilities(index, unit, context, diagnostics, 'F / Unit')).toEqual([{ name: 'Pick', description: 'x' }]);
     expect(Array.from(diagnostics.abilitiesLeftOut)).toEqual([['never-shown', new Set(['F / Unit | Gift'])]]);
     expect(Array.from(diagnostics.abilityUnknownConditions)).toEqual([['atLeast 1 thing in self', 1]]);
+  });
+});
+
+describe('what print says and BSData does not', () => {
+  it('judges a catalogue’s datasheets in the further catalogues its row names', () => {
+    const away = rule('Away Rule', { modifiers: [hiddenIf('instanceOf', 'primary-catalogue', 'cat-a')] });
+    const unit = sheet({ infoLinks: [link(away, 'rule')] });
+    const index = indexOf([unit, away], { 'a.cat': catalogueRoot('cat-a'), 'b.cat': catalogueRoot('cat-b') });
+    const listed = (files: string[]): string[] => {
+      const rows = [{ catalogue: 'a.cat', files, reason: 'invented' }];
+      const context = abilityContextFor(index, 'a.cat', 'base.cat', ['a.cat'], rows);
+      return surveyAbilities(index, unit, context, newDiagnostics()).abilities.map((a) => a.name);
+    };
+    expect(listed([])).toEqual([]);
+    expect(listed(['b.cat'])).toEqual(['Away Rule']);
+  });
+
+  it('reports a row that names a catalogue that is not there', () => {
+    const index = indexOf([], { 'a.cat': catalogueRoot('cat-a') });
+    const rows = [{ catalogue: 'a.cat', files: ['gone.cat'], reason: 'invented' }];
+    expect(judgedInProblems(index, rows)).toEqual(['gone.cat: catalogue not found']);
+    expect(judgedInProblems(index, [{ ...rows[0], files: ['a.cat'] }])).toEqual([]);
+  });
+
+  it('lists a listed hidden profile, and reports a listed id that matches nothing', () => {
+    const kept = ability('Kept', 'kept', { hidden: true });
+    const unit = sheet({ profiles: [kept, ability('Gone', 'gone', { hidden: true })] });
+    const index = indexOf([unit]);
+    const context = abilityContextFor(index, 'a.cat', 'a.cat', ['a.cat']);
+    const id = String(kept['@_id']);
+    const diagnostics = newDiagnostics();
+    const listing = { ...context, listedAlthoughHidden: new Set([id]) };
+    expect(collectAbilities(index, unit, listing, diagnostics, 'F / Unit').map((a) => a.name)).toEqual(['Kept']);
+    expect(unusedListedProfiles(diagnostics.listedHiddenProfiles, [id, 'no-such-id'])).toEqual(['no-such-id']);
+  });
+
+  it('takes an excluded model entry’s profiles and not its rules', () => {
+    const lone = rule('Lone Operative');
+    const pilot = model('pilot', {
+      profiles: [ability('Using the Pilot')],
+      infoLinks: [link(lone, 'rule')],
+      rules: [rule('Written on the Pilot')],
+    });
+    const unit = sheet({ entries: [pilot] });
+    const index = indexOf([unit, lone]);
+    const context = abilityContextFor(index, 'a.cat', 'a.cat', ['a.cat']);
+    const result = surveyAbilities(index, unit, { ...context, excludedModels: new Set(['pilot']) }, newDiagnostics());
+    expect(result.abilities.map((a) => a.name)).toEqual(['Using the Pilot']);
+    expect(result.candidates.filter((c) => c.left?.cause === 'excluded-model').map((c) => c.name)).toEqual([
+      'Written on the Pilot',
+      'Lone Operative',
+    ]);
   });
 });

@@ -207,6 +207,8 @@ export interface RunDiagnostics {
   abilitiesLeftOut: Map<string, Set<string>>;
   /** Conditions `collectAbilities` could not decide, in words, with the units they were met on. */
   abilityUnknownConditions: Map<string, number>;
+  /** Ids of the listed hidden profiles a datasheet held, to catch a listed id that matches none. */
+  listedHiddenProfiles: Set<string>;
   /** Wargear entries whose only ability text would be a rule link, as "entry | rule". */
   wargearRuleLinks: Set<string>;
   /** Options that carry choice groups of their own (not emitted), with the count of such groups. */
@@ -238,6 +240,7 @@ export const newDiagnostics = (): RunDiagnostics => ({
   datasheetsWithoutPoints: [],
   abilitiesLeftOut: new Map<string, Set<string>>(),
   abilityUnknownConditions: new Map<string, number>(),
+  listedHiddenProfiles: new Set<string>(),
   wargearRuleLinks: new Set<string>(),
   perModelsGroups: 0,
   perModelsSkipped: [],

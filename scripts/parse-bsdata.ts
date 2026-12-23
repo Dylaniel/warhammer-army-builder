@@ -47,7 +47,13 @@ import {
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
 import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets, importsRootEntries } from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
-import { LEFT_OUT_CAUSES, abilityContextFor, collectAbilities } from './bsdata/abilities';
+import {
+  LEFT_OUT_CAUSES,
+  abilityContextFor,
+  collectAbilities,
+  judgedInProblems,
+  unusedListedProfiles,
+} from './bsdata/abilities';
 import type { AbilityContext } from './bsdata/abilities';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
@@ -764,6 +770,13 @@ const run = (): void => {
     process.exitCode = 1;
     return;
   }
+  const judgedProblems = judgedInProblems(index);
+  if (judgedProblems.length > 0) {
+    console.error('Catalogues that datasheets are also judged in, not found (nothing written):');
+    judgedProblems.forEach((problem) => console.error('  - ' + problem));
+    process.exitCode = 1;
+    return;
+  }
   WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
   const reports: FactionReport[] = [];
@@ -824,6 +837,13 @@ const run = (): void => {
   if (unusedModels.length > 0) {
     console.error('Excluded model entries that match nothing (nothing written):');
     unusedModels.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedProfiles = unusedListedProfiles(diagnostics.listedHiddenProfiles);
+  if (unusedProfiles.length > 0) {
+    console.error('Listed hidden profiles that match nothing (nothing written):');
+    unusedProfiles.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }
