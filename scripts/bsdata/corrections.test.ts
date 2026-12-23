@@ -37,7 +37,8 @@ afterEach(() => {
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop() as string;
     const link = path.join(dir, 'app', 'factions-v3');
-    if (fs.existsSync(link)) fs.rmdirSync(link); // removes the junction only
+    // Takes off the link (a junction on Windows, a symlink elsewhere), never what it points to.
+    if (fs.existsSync(link)) fs.unlinkSync(link);
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
