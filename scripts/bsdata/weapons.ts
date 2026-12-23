@@ -11,6 +11,7 @@ import {
   profilesOf,
   slug,
   toNumber,
+  uniqueId,
   walkSubtree,
 } from './common';
 import type { RunDiagnostics, SourceIndex, XmlNode } from './common';
@@ -99,23 +100,46 @@ const weaponFromProfile = (
   return weapon;
 };
 
+/** The profiles held for one name slug: the first met, and the first of the other kind. */
+interface Halves {
+  first: Weapon;
+  firstIsMelee: boolean;
+  other?: Weapon;
+}
+
+/**
+ * The weapons in the order first met. A weapon that both shoots and fights has a ranged and a melee
+ * profile under one name: both are kept, the second directly after the first with `-melee` or
+ * `-ranged` on its id. Of two profiles of the same kind under one slug, the first wins.
+ */
 export const collectWeapons = (
   index: SourceIndex,
   datasheet: XmlNode,
   diagnostics: RunDiagnostics
 ): Weapon[] => {
-  const byId = new Map<string, Weapon>();
+  const bySlug = new Map<string, Halves>();
+  const add = (profile: XmlNode, melee: boolean): void => {
+    const w = weaponFromProfile(profile, melee, diagnostics);
+    if (w === undefined) return;
+    const held = bySlug.get(w.id);
+    if (held === undefined) bySlug.set(w.id, { first: w, firstIsMelee: melee });
+    else if (held.other === undefined && held.firstIsMelee !== melee) held.other = w;
+  };
   walkSubtree(index, datasheet, diagnostics, 8, (node) => {
     const ranged = profilesOf(node, RANGED_PROFILE, index);
-    for (let i = 0; i < ranged.length; i += 1) {
-      const w = weaponFromProfile(ranged[i], false, diagnostics);
-      if (w !== undefined && !byId.has(w.id)) byId.set(w.id, w);
-    }
+    for (let i = 0; i < ranged.length; i += 1) add(ranged[i], false);
     const melee = profilesOf(node, MELEE_PROFILE, index);
-    for (let i = 0; i < melee.length; i += 1) {
-      const w = weaponFromProfile(melee[i], true, diagnostics);
-      if (w !== undefined && !byId.has(w.id)) byId.set(w.id, w);
-    }
+    for (let i = 0; i < melee.length; i += 1) add(melee[i], true);
   });
-  return Array.from(byId.values());
+
+  // Every first half's id is reserved before any suffix is chosen, so none of them can change.
+  const used = new Set<string>(bySlug.keys());
+  const weapons: Weapon[] = [];
+  bySlug.forEach(({ first, firstIsMelee, other }) => {
+    weapons.push(first);
+    if (other === undefined) return;
+    const suffix = firstIsMelee ? '-ranged' : '-melee';
+    weapons.push({ ...other, id: uniqueId(other.id + suffix, used) });
+  });
+  return weapons;
 };
