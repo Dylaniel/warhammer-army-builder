@@ -7,11 +7,19 @@
  * - **Stored picks** (`Unit.wargear`): per ModelGroup id, per option id, how many of the
  *   user's choices sit on that option, beyond the defaults. Zero counts are not kept.
  * - **Defaults are derived, never stored.** Each model of a choice group with a default carries
- *   one copy of each default option; a group with `min` above 1 and a single default carries
- *   `min` copies (BSData means that many copies; the data has no count: `defaultCopies`). The
- *   picks swapped in for a default (non-default options of that group) displace default copies,
- *   first default first. So defaults follow the model count by themselves. A group with no
- *   default (Battle Sisters' "Weapon") has none: its required slots stay unpicked.
+ *   one copy of each time an option is listed as a default (`defaultOptionIds`; an id listed twice
+ *   is two copies). A single default listed once in a group with `min` above 1 is carried `min`
+ *   times (BSData means that many copies; the data has no count: `defaultCopies`). The picks
+ *   swapped in for a default (non-default options of that group) displace default copies, first
+ *   default first. So defaults follow the model count by themselves. A group with no default
+ *   (Battle Sisters' "Weapon") has none: its required slots stay unpicked.
+ * - **A group its defaults fill** (`isFilledByDefaults`: it holds exactly what they come to,
+ *   like every pick-one group with a default) has no room for extra copies, so a stored pick of
+ *   a default option takes a derived copy's place, its own first and then another default's.
+ *   That keeps a pick saved before the option was a default at one copy, and lets one default be
+ *   traded for another copy of the other (two different weapons, taken as two of one). Stored
+ *   default picks past what the group holds are not counted. Groups with room beyond their
+ *   defaults are not affected: there a default pick is an extra copy.
  * - **Effective state** = derived defaults + stored picks, only for ModelGroups that currently
  *   have models (a group at 0 models counts nothing, but its stored picks stay for later). This
  *   is the `wargear` handed to `wargearLimits.ts`, so conditions count default picks too.
@@ -76,6 +84,97 @@ export const defaultCopies = (group: WargearChoiceGroup, options: WargearOption[
     : group.min;
 };
 
+/** Copies of each distinct default one model of the group carries, in data order. */
+const defaultsPerModel = (
+  group: WargearChoiceGroup,
+  options: WargearOption[]
+): Map<string, number> => {
+  const each = defaultCopies(group, options);
+  const result = new Map<string, number>();
+  group.defaultOptionIds.forEach((id) => {
+    if (options.some((option) => option.id === id)) result.set(id, (result.get(id) ?? 0) + each);
+  });
+  return result;
+};
+
+/**
+ * Whether the group's defaults fill it: it holds exactly what they come to per model, so there
+ * is no room for a copy that doesn't take a default's place. Never when a rule can change its
+ * `max`, or with `perModels`.
+ */
+export const isFilledByDefaults = (
+  group: WargearChoiceGroup,
+  options: WargearOption[]
+): boolean => {
+  if (group.defaultOptionIds.length === 0 || group.perModels !== undefined) return false;
+  if ((group.limitModifiers ?? []).some((m) => m.field === 'max')) return false;
+  let held = 0;
+  defaultsPerModel(group, options).forEach((n) => (held += n));
+  return group.max === held;
+};
+
+/** One default option of a group: its derived copies, and the stored picks on it that count. */
+interface DefaultSlot {
+  id: string;
+  derived: number;
+  picked: number;
+}
+
+/** The defaults of one choice group of a ModelGroup with `models` models, after the stored picks. */
+const defaultSlots = (
+  group: WargearChoiceGroup,
+  options: WargearOption[],
+  models: number,
+  picks: WargearCounts | undefined,
+  modelGroupId: string
+): DefaultSlot[] => {
+  const slots: DefaultSlot[] = [];
+  defaultsPerModel(group, options).forEach((each, id) => {
+    slots.push({ id, derived: each * models, picked: countAt(picks, modelGroupId, id) });
+  });
+  // Picks swapped in for the defaults: every stored pick of the group that is not a default.
+  let displaced = options
+    .filter((option) => !group.defaultOptionIds.includes(option.id))
+    .reduce((sum, option) => sum + countAt(picks, modelGroupId, option.id), 0);
+  const filled = isFilledByDefaults(group, options);
+  if (filled) {
+    let free = Math.max(0, (group.max ?? 0) * models - displaced);
+    slots.forEach((slot) => {
+      slot.picked = Math.min(slot.picked, free);
+      free -= slot.picked;
+    });
+  }
+  /** Takes up to `n` derived copies from the slot; returns what is left of `n`. */
+  const take = (slot: DefaultSlot, n: number): number => {
+    const taken = Math.min(slot.derived, n);
+    slot.derived -= taken;
+    return n - taken;
+  };
+  slots.forEach((slot) => (displaced = take(slot, displaced)));
+  if (filled) {
+    let extra = 0;
+    slots.forEach((slot) => (extra += take(slot, slot.picked)));
+    slots.forEach((slot) => (extra = take(slot, extra)));
+  }
+  return slots;
+};
+
+/** Effective copies of each option of one choice group, by option id. */
+const choiceCounts = (
+  group: WargearChoiceGroup,
+  options: WargearOption[],
+  models: number,
+  picks: WargearCounts | undefined,
+  modelGroupId: string
+): Map<string, number> => {
+  const counts = new Map<string, number>();
+  options.forEach((option) => counts.set(option.id, countAt(picks, modelGroupId, option.id)));
+  defaultSlots(group, options, models, picks, modelGroupId).forEach((slot) =>
+    counts.set(slot.id, slot.derived + slot.picked)
+  );
+  return counts;
+};
+
 /** Copies of each default of each choice group: the carried loadout of the models now in the unit. */
 export const derivedDefaults = (
   unit: WargearSheet,
@@ -88,18 +187,9 @@ export const derivedDefaults = (
     if (models <= 0 || modelGroup.wargearGroups === undefined) return;
     const counts: Record<string, number> = {};
     modelGroup.wargearGroups.forEach((group) => {
-      if (group.defaultOptionIds.length === 0) return;
       const options = optionsOf(modelGroup, group);
-      // Picks swapped in for the defaults: every stored pick of the group that is not a default.
-      let displaced = options
-        .filter((option) => !group.defaultOptionIds.includes(option.id))
-        .reduce((sum, option) => sum + countAt(picks, modelGroupId, option.id), 0);
-      group.defaultOptionIds.forEach((defaultId) => {
-        if (!options.some((option) => option.id === defaultId)) return;
-        const carried = models * defaultCopies(group, options);
-        const taken = Math.min(carried, displaced);
-        displaced -= taken;
-        if (carried - taken > 0) counts[defaultId] = (counts[defaultId] ?? 0) + carried - taken;
+      defaultSlots(group, options, models, picks, modelGroupId).forEach((slot) => {
+        if (slot.derived > 0) counts[slot.id] = (counts[slot.id] ?? 0) + slot.derived;
       });
     });
     if (Object.keys(counts).length > 0) result[modelGroupId] = counts;
@@ -116,10 +206,19 @@ export const effectiveWargear = (
   const result: WargearCounts = {};
   const defaults = derivedDefaults(unit, composition, picks);
   groupEntries(unit).forEach(([modelGroupId, modelGroup]) => {
-    if (modelsOf(composition, modelGroupId) <= 0) return;
+    const models = modelsOf(composition, modelGroupId);
+    if (models <= 0) return;
     const counts: Record<string, number> = { ...ownEntry(defaults, modelGroupId) };
+    // Stored picks on a default, as far as they count (`defaultSlots`).
+    const picked = new Map<string, number>();
+    (modelGroup.wargearGroups ?? []).forEach((group) => {
+      const options = optionsOf(modelGroup, group);
+      defaultSlots(group, options, models, picks, modelGroupId).forEach((slot) =>
+        picked.set(slot.id, slot.picked)
+      );
+    });
     modelGroup.availableOptions.forEach((option) => {
-      const stored = countAt(picks, modelGroupId, option.id);
+      const stored = picked.get(option.id) ?? countAt(picks, modelGroupId, option.id);
       if (stored > 0) counts[option.id] = (counts[option.id] ?? 0) + stored;
     });
     if (Object.keys(counts).length > 0) result[modelGroupId] = counts;
@@ -224,6 +323,72 @@ const withCount = (
   return pruned(next);
 };
 
+/**
+ * In a group its defaults fill, `picks` with "one more of the default `optionId`" when adding
+ * to its stored count alone changes nothing: the option is stored at what it should come to, and
+ * the other defaults' stored picks give up the room, last default first.
+ */
+const raiseDefault = (
+  group: WargearChoiceGroup,
+  options: WargearOption[],
+  models: number,
+  picks: WargearCounts | undefined,
+  modelGroupId: string,
+  optionId: string
+): WargearCounts | undefined => {
+  const target =
+    (choiceCounts(group, options, models, picks, modelGroupId).get(optionId) ?? 0) + 1;
+  let next = withCount(picks, modelGroupId, optionId, target);
+  let room = (group.max ?? 0) * models - target;
+  options.forEach((option) => {
+    if (!group.defaultOptionIds.includes(option.id)) {
+      room -= countAt(picks, modelGroupId, option.id);
+    }
+  });
+  Array.from(defaultsPerModel(group, options).keys()).forEach((id) => {
+    if (id === optionId) return;
+    const kept = Math.max(0, Math.min(countAt(picks, modelGroupId, id), room));
+    next = withCount(next, modelGroupId, id, kept);
+    room -= kept;
+  });
+  return next;
+};
+
+/** Whether the group's effective counts are the same in both states. */
+const sameChoice = (a: Map<string, number>, b: Map<string, number>): boolean =>
+  Array.from(a).every(([id, n]) => b.get(id) === n);
+
+/**
+ * `picks` with each stored default pick of a filled group lowered to the smallest count that
+ * leaves the group as it is, so a change never leaves behind picks that only repeat a default.
+ */
+const leanDefaults = (
+  group: WargearChoiceGroup,
+  options: WargearOption[],
+  models: number,
+  picks: WargearCounts | undefined,
+  modelGroupId: string
+): WargearCounts | undefined => {
+  const wanted = choiceCounts(group, options, models, picks, modelGroupId);
+  let result = picks;
+  let lowered = true;
+  while (lowered) {
+    lowered = false;
+    defaultsPerModel(group, options).forEach((_, id) => {
+      const stored = countAt(result, modelGroupId, id);
+      for (let n = 0; n < stored; n += 1) {
+        const lower = withCount(result, modelGroupId, id, n);
+        if (sameChoice(wanted, choiceCounts(group, options, models, lower, modelGroupId))) {
+          result = lower;
+          lowered = true;
+          break;
+        }
+      }
+    });
+  }
+  return result;
+};
+
 /** Whether two stored picks are the same counts. */
 export const sameWargear = (a: WargearCounts | undefined, b: WargearCounts | undefined): boolean =>
   JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
@@ -256,9 +421,14 @@ export const changeWargear = (
   const stored = countAt(picks, modelGroupId, optionId);
   const group = modelGroup.wargearGroups?.find((g) => g.id === option.groupId);
 
+  const models = modelsOf(composition, modelGroupId);
+  const options = group === undefined ? [] : optionsOf(modelGroup, group);
+  const filled = group !== undefined && isFilledByDefaults(group, options);
+
   let next: WargearCounts | undefined;
   if (action === 'remove') {
-    return stored > 0 ? withCount(picks, modelGroupId, optionId, stored - 1) : picks;
+    if (stored <= 0) return picks;
+    next = withCount(picks, modelGroupId, optionId, stored - 1);
   } else if (action === 'select' && group !== undefined) {
     let cleared = picks;
     optionsOf(modelGroup, group).forEach((o) => {
@@ -271,8 +441,31 @@ export const changeWargear = (
     next = stored > 0 ? picks : withCount(picks, modelGroupId, optionId, 1);
   } else {
     next = withCount(picks, modelGroupId, optionId, stored + 1);
+    if (filled && group !== undefined && group.defaultOptionIds.includes(optionId)) {
+      const count = (p: WargearCounts | undefined): number =>
+        choiceCounts(group, options, models, p, modelGroupId).get(optionId) ?? 0;
+      if (count(next) <= count(picks)) {
+        next = raiseDefault(group, options, models, picks, modelGroupId, optionId);
+      }
+    }
   }
   if (sameWargear(next, picks)) return picks;
+  // A filled group: a click that would change nothing carried is refused.
+  if (
+    filled &&
+    group !== undefined &&
+    sameChoice(
+      choiceCounts(group, options, models, picks, modelGroupId),
+      choiceCounts(group, options, models, next, modelGroupId)
+    )
+  ) {
+    return picks;
+  }
+  const result = (): WargearCounts | undefined =>
+    filled && group !== undefined
+      ? leanDefaults(group, options, models, next, modelGroupId)
+      : next;
+  if (action === 'remove') return result();
 
   const ctx = ctxOf(composition, effectiveWargear(unit, composition, picks));
   const after = effectiveWargear(unit, composition, next);
@@ -286,7 +479,7 @@ export const changeWargear = (
   if (own !== null && countAt(after, modelGroupId, optionId) > own) return picks;
   const unitCap = optionUnitMax(unit, modelGroupId, option, ctx);
   if (unitCap !== null && unitTotal(unit, after, optionId) > unitCap) return picks;
-  return next;
+  return result();
 };
 
 // ---------------------------------------------------------------------------

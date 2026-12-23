@@ -149,7 +149,7 @@ export interface WargearChoiceGroup {
   name: string; // BSData group name, or the item's name for a one-option group
   min: number; // selections required per model (0 if none)
   max: number | null; // selections allowed per model; null = no cap; 0 = not selectable unless a BSData modifier enables it (see `limitModifiers`)
-  defaultOptionIds: string[]; // options selected by default, one copy each: BSData's default entry and any entry with `defaultAmount` >= 1; [] when BSData names no valid default (a dangling or foreign id, or "none")
+  defaultOptionIds: string[]; // options selected by default, one copy per listing (an id listed twice is two copies): BSData's default entry, any entry with `defaultAmount` >= 1, or the printed start (`scripts/bsdata/startingLoadouts.ts`); [] when none is known (BSData names no valid default: a dangling or foreign id, or "none")
   replaces?: string[]; // equippedWargear ids this group's default option(s) stand in for; set whenever the group has a known default, including a group with one option (a counter)
   perModels?: number; // when set, `max` applies once per this many models in the unit
   limitModifiers?: LimitModifier[]; // Modifiers of this group's `min` / `max`; omitted when none
