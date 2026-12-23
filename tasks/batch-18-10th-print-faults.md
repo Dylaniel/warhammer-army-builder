@@ -24,7 +24,7 @@ Before planning a task, check each of its items against the current code: later 
 
 **Rules for the audit:** change no code or data. Include the items below and Batch 17's under their existing task ids, marked as known, so the log is complete. Group findings that share one cause, with the full list of units. Say plainly what was not checked. Keep the scripts in the private data repo's `data-checks` skill if they are fit to stay as a permanent print check, and propose that as a finding.
 
-**Print source:** Wahapedia's 10th edition data export. It is not saved in either repo, and downloading it needs the owner's yes. The orchestrator checks the log before it is used: a sample of findings against print, and a sample of units reported as clean.
+**Print source:** Wahapedia's 10th edition data export, saved in the private data repo under `10th/print-sources/wahapedia/` (on its `main`; the `README.md` there says what it lacks). Anything further to download needs the owner's yes. The orchestrator checks the log before it is used: a sample of findings against print, and a sample of units reported as clean.
 
 ## 21.00 Prices and unit sizes
 
