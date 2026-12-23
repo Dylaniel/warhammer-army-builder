@@ -34,7 +34,7 @@ Size limits are in bytes, listed in `AGENTS.md` §4 and enforced by `doc-check.m
    - each `.claude/rules/*.md` whose `paths:` lists it: `grep -l "<path>" .claude/rules/*.md`;
    - every other doc that names it or one of its exported functions: `git grep -l -e "<file name>" -e "<exportedName>" -- '*.md' ':!tasks/' ':!docs/archive/'`;
    - skills whose scripts changed, and their `SKILL.md`.
-3. **Check each doc against the code.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs refs` (exits 0 when clean, 1 if broken refs are found; checks backticked paths and symbols in active docs, excluding `tasks/`, `docs/archive/`, `docs/handovers/`, `.agents/skills/`, and `ALLOW_REFS` historical/example names). Then for every file path, function name, count, size and status in the covering docs:
+3. **Check each doc against the code.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs refs` (exits 0 when clean, 1 if broken refs are found; checks backticked paths and symbols in active docs, excluding `tasks/`, `docs/archive/`, `.agents/skills/`, and `ALLOW_REFS` historical/example names). Then for every file path, function name, count, size and status in the covering docs:
    - Does the path exist (`git ls-files <path>`)?
    - Does the name exist (`git grep -w <name> -- src scripts .claude`)?
    - Does the number match (`wc -l`, a count over the data)?
