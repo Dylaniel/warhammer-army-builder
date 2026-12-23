@@ -20,6 +20,7 @@ The agent that designs a task never builds it, so the plan is checked before the
 ## Writing a design
 
 - Name it `<task id>-<short-title>.md`, for example `20.00-crucible-characters.md`. Data that belongs to it gets the same task id in front.
+- **Read the code in the codebase; don't write from memory.** Give the file and line behind each statement about how the app works today.
 - Start with the task, the date, and the commit it was written against.
 - This repo is public: no game text, stats or prices.
 - The open tasks that need the design name its file, so that it's clear when nothing needs it any more.
@@ -30,6 +31,6 @@ A design is finished when **every** task that needs it is merged and verified, n
 
 1. **Look for loose ends.** An idea or question in it that no task covers goes in the batch plan or the parking lot, and to the owner if it's theirs to decide.
 2. **Decide if it belongs in `designs/`.** It does if it explains why a part of the app is built the way it is, and the code comments, folder READMEs and `.claude/rules/` don't already say so.
-3. **If it does, write it there.** Add to the design that covers the same part, or make a new one. Describe what was really built, not the plan. Leave out build steps, line numbers, measurements that no longer matter, and anything replaced since.
-4. **Have it checked.** The doc sync's read-only agent compares the new text with the code. Whoever wrote it is not the one who checks it. Fix what it finds and commit.
+3. **If it does, write it there.** Add to the design that covers the same part, or make a new one. **Read the code in the codebase as you write, and never write from memory**, nor from the design, a report or a chat summary: open the files each statement is about. Describe what was really built, not the plan. Leave out build steps, line numbers, measurements that no longer matter, and anything replaced since.
+4. **Have it checked.** The doc sync's read-only agent opens the code behind every statement and compares. Whoever wrote it is not the one who checks it. Fix what it finds and commit.
 5. **Then clear it away.** Delete the original here together with its data files, fix what pointed to it, and say in the task's archive entry where it went and at which commit the original can be found.

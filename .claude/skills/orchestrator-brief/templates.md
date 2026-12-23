@@ -86,5 +86,5 @@ Confirm independently that the diff matches the changelog, re-verify each listed
 
 ```
 You are the <design | investigation> sub-agent for task <id> in `<repo>` (on `main` at `<sha>`). Read-only apart from your output: don't edit anything else, delete anything, commit or run a dev server. Write only `<for a design: <repo>/tasks/taskImplDesign/<id>-<title>.md | for an investigation: <scratchpad path>>`. <For a design: follow the README in that folder. The repo is public, so no game text, stats or prices. Another agent builds from it, so it must stand on its own.>
-Problem: <...>. What exists: <files>. Deliverable: <sections, length cap>. Flag what is genuinely the owner's call. Cite file:line. Be honest about uncertainty.
+Problem: <...>. What exists: <files>. Deliverable: <sections, length cap>. Flag what is genuinely the owner's call. Read the code in the codebase rather than relying on memory, and cite file:line. Be honest about uncertainty.
 ```
