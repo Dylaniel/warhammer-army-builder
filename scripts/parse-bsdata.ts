@@ -48,7 +48,8 @@ import {
   uniqueId,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
-import { discoverDatasheets } from './bsdata/datasheets';
+import { DATASHEET_LIBRARIES, datasheetLibraryProblems, discoverDatasheets } from './bsdata/datasheets';
+import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
@@ -455,7 +456,10 @@ const buildUnit = (
     .map((c) => attr(c, 'name'))
     .filter((c): c is string => c !== undefined);
 
-  const squadLayout = collectSquadLayout(index, datasheet, diagnostics);
+  // What the unit's models, gear and points are read from. Abilities are read from the whole
+  // datasheet: an entry left out as a model can still hold one of the unit's abilities.
+  const sheet = withoutExcludedModels(datasheet, diagnostics.excludedModels);
+  const squadLayout = collectSquadLayout(index, sheet, diagnostics);
   const modelEntries = squadLayout.entries;
   const usedGroupIds = new Set<string>();
   const bareGroups = modelEntries.map((entry) => {
@@ -498,7 +502,7 @@ const buildUnit = (
     if (entry.linkNode !== undefined) limitInput.linkNode = entry.linkNode;
     limitInputs.push(limitInput);
   }
-  attachLimits(index, datasheet, { name, faction }, limitInputs, diagnostics);
+  attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
 
   const stats =
     orderedGroups.length > 0
@@ -506,14 +510,14 @@ const buildUnit = (
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
-  const weapons = collectWeapons(index, datasheet, diagnostics);
+  const weapons = collectWeapons(index, sheet, diagnostics);
   if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
 
   const abilities = collectAbilities(index, datasheet, diagnostics);
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
-  const costModifiers = readCostModifiers(index, datasheet, diagnostics, {
+  const costModifiers = readCostModifiers(index, sheet, diagnostics, {
     models: bareGroups.map((b) => costModelOf(b.entry, b.id)),
     branchUpgradeMins: squadLayout.branchUpgradeMins,
   });
@@ -567,7 +571,7 @@ const buildUnit = (
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];
   const usedOptionIds = new Set<string>();
-  walkSubtree(index, datasheet, diagnostics, 4, (node) => {
+  walkSubtree(index, sheet, diagnostics, 4, (node) => {
     if (attr(node, 'type') !== 'upgrade') return;
     const optionName = attr(node, 'name');
     if (optionName === undefined) return;
@@ -957,6 +961,13 @@ const run = (): void => {
       index.ptsTypeId
   );
 
+  const libraryProblems = datasheetLibraryProblems(index);
+  if (libraryProblems.length > 0) {
+    console.error('Datasheet libraries that cannot be read (nothing written):');
+    libraryProblems.forEach((problem) => console.error('  - ' + problem));
+    process.exitCode = 1;
+    return;
+  }
   WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
   const reports: FactionReport[] = [];
@@ -1007,6 +1018,13 @@ const run = (): void => {
     process.exitCode = 1;
     return;
   }
+  const unusedModels = unusedExcludedModels(diagnostics.excludedModels);
+  if (unusedModels.length > 0) {
+    console.error('Excluded model entries that match nothing (nothing written):');
+    unusedModels.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
   if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
   outputs.forEach(({ outFile, units }) => {
     fs.writeFileSync(path.join(OUT_DIR, outFile), JSON.stringify(units, null, 2) + '\n', {
@@ -1018,7 +1036,8 @@ const run = (): void => {
   const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
   fs.writeFileSync(OVERLAY_FILE, JSON.stringify(overlays, null, 2) + '\n', { encoding: 'utf8' });
 
-  const mapped = FACTION_CATALOGUES.map((m) => m.file);
+  // A listed library is read through its faction, so it is not reported as skipped.
+  const mapped = FACTION_CATALOGUES.map((m) => m.file).concat(DATASHEET_LIBRARIES.map((l) => l.library));
   const unmapped = Array.from(index.catalogues.keys()).filter(
     (f) => mapped.indexOf(f) === -1 && f.endsWith('.cat')
   );

@@ -170,6 +170,6 @@ describe.runIf(HAS_REAL_DATA)(
       // (804 of 49,590, 1.6%). The floor was states / 25, then states / 30.
       expect(withChoose).toBeGreaterThan(states / 80);
     }, 120_000);
-    // The 5 s default is too tight: 1,653 units x 30 states, each judged three ways.
+    // The 5 s default is too tight: 1,766 units x 30 states, each judged three ways.
   }
 );

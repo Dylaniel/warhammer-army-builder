@@ -736,7 +736,7 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
     // eslint-disable-next-line no-console
     console.log(`type walk coverage: ${JSON.stringify(coverage)}`);
     expect(failures).toEqual([]);
-    expect(coverage.units).toBe(1653);
+    expect(coverage.units).toBe(1766);
     expect(coverage.skipped).toEqual([]);
     expect(coverage.accepted).toBeGreaterThan(15000);
     // The walks must reach the deep states, not only the easy ones.
@@ -751,6 +751,6 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
     });
     expect(coverage.cleanClicks).toBeGreaterThan(coverage.bundledClicks);
   }, 300_000);
-  // The 5 s default would be far too tight on a loaded machine: 1,653 units x 18 to 40 steps, each with
+  // The 5 s default would be far too tight on a loaded machine: 1,766 units x 18 to 40 steps, each with
   // a type view built before the click, plus the brute-force search on refused item "+".
 });

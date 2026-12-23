@@ -74,7 +74,7 @@ describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
     );
   });
 
-  it('left 9 units with 12 warnings (62/68 before task 16.10)', () => {
+  it('left 9 units with 12 warnings (62/68 before task 16.10), and 4 Daemons with an unpicked god (18.00)', () => {
     expect(warned.map((w) => w.faction + '/' + w.unit.id).sort()).toEqual([
       // The printed start is not one of the options, or there is no printed datasheet.
       'blood-angels/death-company-dreadnought',
@@ -87,8 +87,13 @@ describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
       't-au-empire/commander-in-crisis-battlesuit-legends',
       't-au-empire/commander-in-enforcer-battlesuit',
       't-au-empire/crisis-battlesuits-legends',
+      // The player must pick an Allegiance: a required choice with no default (owner decision, 18.00).
+      'chaos-daemons/daemon-prince-of-chaos',
+      'chaos-daemons/daemon-prince-of-chaos-with-wings',
+      'chaos-daemons/giant-chaos-spawn-legends',
+      'chaos-daemons/spined-chaos-beast-legends',
     ].sort());
-    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(12);
+    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(16);
   });
 
   it('gives a fresh Cadian Command Squad (and its Genestealer Cults copy) no warnings', () => {
@@ -146,8 +151,10 @@ describe.runIf(HAS_REAL_DATA)('equipped and offered pairs', () => {
     expect(pairs).not.toContain('orks/tankbustas/boss-nob/rokkit-pistol');
   });
 
-  it('is 8 pairs now, from 26: the 4 Sister Superior bolt pistols and 4 slot-crossing items', () => {
-    expect(pairs).toHaveLength(8);
+  it('is 9 pairs now, from 26: the 4 Sister Superior bolt pistols and 5 slot-crossing items', () => {
+    expect(pairs).toHaveLength(9);
+    // 18.00: the Knight carries one heavy stubber and may swap another weapon for a second.
+    expect(pairs).toContain('imperial-knights/knight-paladin/knight-paladin/questoris-heavy-stubber');
   });
 });
 
