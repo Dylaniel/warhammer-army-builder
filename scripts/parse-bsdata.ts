@@ -52,6 +52,7 @@ import {
   abilityContextFor,
   collectAbilities,
   judgedInProblems,
+  unusedJudgedRules,
   unusedListedProfiles,
 } from './bsdata/abilities';
 import type { AbilityContext } from './bsdata/abilities';
@@ -844,6 +845,13 @@ const run = (): void => {
   if (unusedProfiles.length > 0) {
     console.error('Listed hidden profiles that match nothing (nothing written):');
     unusedProfiles.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedRules = unusedJudgedRules(diagnostics.judgedRulesMet);
+  if (unusedRules.length > 0) {
+    console.error('Rules judged in further catalogues that match nothing (nothing written):');
+    unusedRules.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }

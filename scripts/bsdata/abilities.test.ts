@@ -6,6 +6,7 @@ import {
   isEnhancementGroup,
   judgedInProblems,
   surveyAbilities,
+  unusedJudgedRules,
   unusedListedProfiles,
 } from './abilities';
 import { isNode, newDiagnostics } from './common';
@@ -360,6 +361,28 @@ describe('what print says and BSData does not', () => {
     };
     expect(listed([])).toEqual([]);
     expect(listed(['b.cat'])).toEqual(['Away Rule']);
+  });
+
+  it('judges only a row’s listed rules further, and reports a listed rule that matches nothing', () => {
+    const elsewhere = [hiddenIf('notInstanceOf', 'primary-catalogue', 'cat-b')];
+    const shared = rule('Shared Rule', { modifiers: elsewhere });
+    const other = rule('Other Rule', { modifiers: elsewhere });
+    const unit = sheet({
+      infoLinks: [link(shared, 'rule'), link(other, 'rule')],
+      profiles: [ability('Pick Text', 'pick', { modifiers: elsewhere })],
+      entries: [upgrade('pick', { modifiers: elsewhere, profiles: [ability('Under a Pick')] })],
+    });
+    const index = indexOf([unit, shared, other], { 'a.cat': catalogueRoot('cat-a'), 'b.cat': catalogueRoot('cat-b') });
+    const id = String(shared['@_id']);
+    const rows = [{ catalogue: 'a.cat', files: ['b.cat'], rules: [id], reason: 'invented' }];
+    const context = abilityContextFor(index, 'a.cat', 'base.cat', ['a.cat'], rows);
+    const diagnostics = newDiagnostics();
+    const listed = collectAbilities(index, unit, context, diagnostics, 'F / Unit').map((a) => a.name);
+    expect(listed).toEqual(['Shared Rule']);
+    expect(unusedJudgedRules(diagnostics.judgedRulesMet, rows)).toEqual([]);
+    expect(unusedJudgedRules(diagnostics.judgedRulesMet, [{ ...rows[0], rules: [id, 'no-such-id'] }])).toEqual([
+      'no-such-id',
+    ]);
   });
 
   it('reports a row that names a catalogue that is not there', () => {

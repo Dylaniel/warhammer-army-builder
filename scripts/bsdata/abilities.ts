@@ -57,6 +57,8 @@ export const WEAPON_ABILITY_RULES: ReadonlySet<string> = new Set([
 export interface JudgedIn {
   catalogue: string;
   files: readonly string[];
+  /** BSData rule ids: only these rules are judged further. Without it, everything is. */
+  rules?: readonly string[];
   reason: string;
 }
 
@@ -70,6 +72,13 @@ export const ALSO_JUDGED_IN: readonly JudgedIn[] = [
     files: ['Imperium - Space Marines.cat'],
     reason: 'BSData hides Agents rules that only matter in another army; their datasheets print them',
   },
+  {
+    catalogue: 'Genestealer Cults.cat',
+    files: ['Tyranids.cat'],
+    // Synapse and Shadow in the Warp. Not everything: BSData rightly hides some Crucible picks here.
+    rules: ['86aa-437f-260b-5cad', '395b-a159-b293-27aa'],
+    reason: 'the Genestealer Cults versions of Tyranids datasheets print these two rules',
+  },
 ];
 
 /** The catalogue files of a table that were not found, one line each. The run fails on any. */
@@ -78,6 +87,10 @@ export const judgedInProblems = (index: SourceIndex, table: readonly JudgedIn[] 
     .reduce<string[]>((out, row) => out.concat(row.catalogue, row.files), [])
     .filter((file) => !index.catalogues.has(file))
     .map((file) => file + ': catalogue not found');
+
+/** The listed rule ids no datasheet of their row's catalogue held. */
+export const unusedJudgedRules = (used: ReadonlySet<string>, table: readonly JudgedIn[] = ALSO_JUDGED_IN): string[] =>
+  table.reduce<string[]>((out, row) => out.concat((row.rules ?? []).filter((id) => !used.has(id))), []);
 
 /**
  * BSData ids of `Abilities` profiles that are listed although `hidden="true"`, because the
@@ -149,6 +162,8 @@ export interface AbilityContext {
    * `ALSO_JUDGED_IN` names.
    */
   catalogueIds: string[];
+  /** Further catalogues for single rules, by rule id (the rows of `ALSO_JUDGED_IN` with `rules`). */
+  ruleCatalogueIds: ReadonlyMap<string, readonly string[]>;
   /** The catalogue's root links to each datasheet, by datasheet id. */
   rootLinks: ReadonlyMap<string, XmlNode[]>;
   forces: Forces;
@@ -185,14 +200,14 @@ export const abilityContextFor = (
     });
   }
 
+  const ruleCatalogueIds = new Map<string, string[]>();
   judgedIn
     .filter((row) => row.catalogue === catalogueFile)
-    .forEach((row) =>
-      row.files.forEach((file) => {
-        const id = idOf(file);
-        if (id !== undefined) catalogueIds.push(id);
-      })
-    );
+    .forEach((row) => {
+      const ids = row.files.map(idOf).filter((id): id is string => id !== undefined);
+      if (row.rules === undefined) catalogueIds.push(...ids);
+      else row.rules.forEach((rule) => ruleCatalogueIds.set(rule, (ruleCatalogueIds.get(rule) ?? []).concat(ids)));
+    });
 
   const rootLinks = new Map<string, XmlNode[]>();
   const sources = [catalogueFile].concat(
@@ -221,6 +236,7 @@ export const abilityContextFor = (
 
   return {
     catalogueIds,
+    ruleCatalogueIds,
     rootLinks,
     forces: { ids: forceIds, chosen },
     listedAlthoughHidden: new Set(LISTED_ALTHOUGH_HIDDEN),
@@ -402,7 +418,12 @@ const walkDatasheet = (
   const addRule = (rule: XmlNode, link: XmlNode | undefined, frame: Frame, infoGroup: boolean, wargear: string): void => {
     const name = attr(rule, 'name') || (link === undefined ? undefined : attr(link, 'name'));
     if (name === undefined || typeof rule.description !== 'string') return;
-    let judged = judge(rule, link === undefined ? frame : judge(link, frame));
+    // A rule of a row with `rules` is judged in that row's catalogues too; the way to it is not.
+    const ruleId = attr(rule, 'id') ?? '';
+    const further = context.ruleCatalogueIds.get(ruleId);
+    if (further !== undefined) diagnostics.judgedRulesMet.add(ruleId);
+    const here = further === undefined ? frame : { ...frame, catalogueIds: frame.catalogueIds.concat(further) };
+    let judged = judge(rule, link === undefined ? here : judge(link, here));
     const isWeaponAbility = WEAPON_ABILITY_RULES.has(name);
     if (!frame.takesRules) {
       if (wargear !== '' && !isWeaponAbility && judged.left === undefined) wargearRules.push(wargear + ' | ' + name);
@@ -567,6 +588,7 @@ export const surveyAbilities = (
       diagnostics.unresolvedEntryLinks += counted.unresolvedEntryLinks;
       diagnostics.unresolvedInfoLinks += counted.unresolvedInfoLinks;
       counted.listedHiddenProfiles.forEach((id) => diagnostics.listedHiddenProfiles.add(id));
+      counted.judgedRulesMet.forEach((id) => diagnostics.judgedRulesMet.add(id));
       return survey;
     }
     more.forEach((category) => addable.add(category));
