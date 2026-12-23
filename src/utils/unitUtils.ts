@@ -1,4 +1,4 @@
-import { Army, ModelGroup, Unit, UnitOption, UnitPointTier, UnitStats } from '../types/army';
+import { Army, ModelGroup, Unit, UnitPointTier, UnitStats } from '../types/army';
 import { effectiveLimit, limitEnvOf } from './wargearLimits';
 import { effectiveWargear } from './wargearSelection';
 import { isValidPoints } from './armyDefinitions';
@@ -506,13 +506,6 @@ export const calculateUnitPoints = (unit: Unit, selectedOptionIds: string[] = []
   return baseCost + optionPoints;
 };
 
-/**
- * Get selected options for a unit
- */
-export const getSelectedOptions = (unit: Unit, selectedOptionIds: string[]): UnitOption[] => {
-  return unit.options.filter((option) => selectedOptionIds.includes(option.id));
-};
-
 /** Length of a new unit id. */
 const UNIT_ID_LENGTH = 8;
 
@@ -577,15 +570,6 @@ export const createArmyUnit = (
     totalPoints,
     quantity,
   };
-};
-
-/**
- * Validate if selected options are valid for a unit
- */
-export const validateUnitOptions = (unit: Unit, selectedOptionIds: string[]): boolean => {
-  return selectedOptionIds.every((optionId) =>
-    unit.options.some((option) => option.id === optionId)
-  );
 };
 
 /**

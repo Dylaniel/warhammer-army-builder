@@ -32,13 +32,12 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup, Unit, UnitOption, UnitRole, UnitStats } from '../src/types/army';
+import type { ModelGroup, Unit, UnitOption, UnitRole } from '../src/types/army';
 import {
   attr,
   isNode,
   listOf,
   newDiagnostics,
-  resolve,
   slug,
   toNumber,
   uniqueId,
@@ -76,7 +75,6 @@ import type { CorrectionRun } from './bsdata/corrections';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
-  UNIT_PROFILE,
   bindSquadTree,
   characteristics,
   collectSquadLayout,

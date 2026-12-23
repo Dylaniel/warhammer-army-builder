@@ -330,7 +330,7 @@ describe('rosters by edition (task 11.02)', () => {
     ['10th', '11th'],
   ])('a failed %s load leaves %s alone, and a retry then works', async (bad, good) => {
     let failures = 0;
-    const loader = fakeEditionLoader((slug, edition) => edition === bad && failures++ === 0);
+    const loader = fakeEditionLoader((_slug, edition) => edition === bad && failures++ === 0);
     const [failed, loaded] = await Promise.allSettled([
       loader.loadRoster('Orks', bad),
       loader.loadRoster('Orks', good),

@@ -68,13 +68,6 @@ export const findModelType = (
   typeId: string
 ): ModelType | undefined => getModelTypes(unit).find((type) => type.id === typeId);
 
-/** The type that holds this ModelGroup id. */
-export const typeOfGroup = (
-  unit: Pick<Unit, 'modelGroups'>,
-  modelGroupId: string
-): ModelType | undefined =>
-  getModelTypes(unit).find((type) => type.members.some((member) => member.id === modelGroupId));
-
 /**
  * The type's fewest and most models over the unit's priced tiers (the sum of its members' tier
  * counts, per tier). A unit without usable tiers falls back to the members' own minimums and

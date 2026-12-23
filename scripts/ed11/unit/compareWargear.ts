@@ -314,7 +314,7 @@ function compareSwap(candidate: Candidate, context: Context): void {
 }
 
 export function compareWargear(input: Comparison, findings: Findings): void {
-  const { wargear, texts, models } = input;
+  const { wargear, texts } = input;
   const names = namesOf(input);
   const { keyOf, modelKey, shown } = names;
   const structured = structuredSwaps(wargear, keyOf, modelKey);

@@ -17,7 +17,6 @@ import {
   costAtTotal,
   costModelOf,
   inheritedMaxFromWrappers,
-  isValidSquadTotal,
   modelEntryBounds,
   modelGroupBounds,
   ptsCostOf,
