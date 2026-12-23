@@ -575,10 +575,11 @@ describe('view', () => {
 describe('a group its defaults fill', () => {
   /** Two arms, each starting with a different one of three weapons. */
   const arms = (group: Partial<WargearChoiceGroup> = {}): Unit =>
-    fixtureUnit(
-      { min: 2, max: 2, defaultOptionIds: ['a', 'b'], ...group },
-      [opt('a'), opt('b'), opt('c')]
-    );
+    fixtureUnit({ min: 2, max: 2, defaultOptionIds: ['a', 'b'], ...group }, [
+      opt('a'),
+      opt('b'),
+      opt('c'),
+    ]);
   const one = { m: 1 };
   const click = (
     unit: Unit,

@@ -336,8 +336,7 @@ const raiseDefault = (
   modelGroupId: string,
   optionId: string
 ): WargearCounts | undefined => {
-  const target =
-    (choiceCounts(group, options, models, picks, modelGroupId).get(optionId) ?? 0) + 1;
+  const target = (choiceCounts(group, options, models, picks, modelGroupId).get(optionId) ?? 0) + 1;
   let next = withCount(picks, modelGroupId, optionId, target);
   let room = (group.max ?? 0) * models - target;
   options.forEach((option) => {
@@ -462,9 +461,7 @@ export const changeWargear = (
     return picks;
   }
   const result = (): WargearCounts | undefined =>
-    filled && group !== undefined
-      ? leanDefaults(group, options, models, next, modelGroupId)
-      : next;
+    filled && group !== undefined ? leanDefaults(group, options, models, next, modelGroupId) : next;
   if (action === 'remove') return result();
 
   const ctx = ctxOf(composition, effectiveWargear(unit, composition, picks));
