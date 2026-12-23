@@ -21,7 +21,7 @@ State on 2026-12-22, night: Batch 13 (10th edition fixes) is done and merged. No
 
 **Next: Batch 8**, approved, in a session of its own.
 
-**Suggested to the owner, not approved yet:** a small 10th edition task for the missing Chaos Daemons, the first item under "10th edition lists the app gets wrong" in [`parking-lot.md`](parking-lot.md).
+**Suggested to the owner, not approved yet:** a 10th edition task for the units missing from Chaos Daemons, Chaos Knights and Imperial Knights, the first item under "10th edition lists the app gets wrong" in [`parking-lot.md`](parking-lot.md).
 
 **Order of work**
 
