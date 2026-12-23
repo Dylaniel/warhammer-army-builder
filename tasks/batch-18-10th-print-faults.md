@@ -1,6 +1,6 @@
 # Batch 18 — where 10th edition differs from print
 
-> Faults checked against print, moved here from the parking lot on 2026-12-22 under the owner's rule that such faults always become tasks (`.agents/ORCHESTRATOR.md`, "Where a finding goes"). **Not scheduled or approved to start.** New ones join the task that fits. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
+> Faults checked against print, moved here from the parking lot on 2026-12-22 under the owner's rule that such faults always become tasks (`.agents/ORCHESTRATOR.md`, "Where a finding goes"). 21.00 to 21.40 run after Batch 17, before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones join the task that fits. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
 

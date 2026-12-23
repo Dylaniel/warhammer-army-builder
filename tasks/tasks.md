@@ -17,17 +17,19 @@
 
 ## Start here
 
-State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Batch 16 is in progress: 19.00 and 19.10 are merged; 19.20 is next, then 19.30. 11.56 is half done.
+State on 2026-12-22, night: Batch 15 (units missing from three 10th edition factions) is done and merged. Batch 16 is in progress: 19.00 and 19.10 are merged; 19.20 is in QA, then 19.30. 11.56 is half done.
 
-**Next: Batch 16**, 10th edition faults the owner wants fixed, not parked (2026-12-22). Then Batch 8, approved, starting with 11.56's step 2.
+**Next: Batch 16**, 10th edition faults the owner wants fixed, not parked (2026-12-22). Then Batches 17 and 18, and after them Batch 8, approved, starting with 11.56's step 2.
 
 **Order of work**
 
 1. **Batch 16**, 10th edition units shown wrongly or missing: ~~19.00~~, ~~19.10~~, 19.20, 19.30.
-2. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it.
-3. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
+3. **Batch 18**, the other faults where 10th edition differs from print: 21.00 to 21.40. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
+4. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
+5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
-**Planned, not scheduled:** Batch 17, picks and prices for the [Crucible] characters (20.00 to 20.30): [`batch-17-crucible.md`](batch-17-crucible.md). The owner decides whether it runs before or after Batch 8. Batch 18, the other faults where 10th edition differs from print (21.00 to 21.50): [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
+The order of 2 to 4 is the owner's (2026-12-22).
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -104,7 +106,7 @@ Plan, owner's 11th-edition decisions and the later tasks: [`batch-8-11th-edition
 
 ## Batch 14 — reports and the fix pass
 
-Asked for by the owner on 2026-12-22, in this order, after Batch 8. Reports recommend only: they change no code, agent rules, skills or settings.
+Asked for by the owner on 2026-12-22, in this order, after Batch 8 and 21.50. Reports recommend only: they change no code, agent rules, skills or settings.
 
 - [ ] **17.00 Report: gaps** *(report only)*: what is missing or weak in the app, the data for both editions, the tests and the plan, ranked by effect on users.
 - [ ] **17.10 Parking-lot check and fix-pass task**: a fresh sub-agent (sonnet, high) that has seen none of the earlier work checks every item in `parking-lot.md` against the current code. Real issues become one fix-pass task here (verified differences from the rules are already tasks, in Batch 18); finished or irrelevant ones go; the owner's questions and ideas stay, each with a recommendation. **Show the owner the fix-pass task before starting it.**

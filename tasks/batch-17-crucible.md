@@ -1,6 +1,6 @@
 # Batch 17 — picks and prices for [Crucible] characters
 
-> Planned 2026-12-22 at the owner's request (split off from 19.30). **Not approved to start yet;** when it runs is the owner's choice. Work the parser tasks as `parking-lot.md`'s "Setup for any 10th parser work" says.
+> Planned 2026-12-22 at the owner's request (split off from 19.30). It runs directly after Batch 16, in a new session (owner, 2026-12-22). Work the parser tasks as `parking-lot.md`'s "Setup for any 10th parser work" says.
 
 ## What is wrong
 
