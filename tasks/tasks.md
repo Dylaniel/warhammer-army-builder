@@ -17,19 +17,20 @@
 
 ## Start here
 
-State on 2026-12-23: all four tasks of Batch 16 (10th edition units shown wrongly or missing) are merged. The batch closes when the owner has decided on the entries in [`known-issues.md`](known-issues.md). 11.56 is half done.
+State on 2026-12-23: Batch 16 (10th edition units shown wrongly or missing) is done, merged and closed. 11.56 is half done.
 
-**Next: settle `known-issues.md` with the owner, then Batch 17** in a new session, starting with 20.00. Then Batch 18, and after it Batch 8, approved, starting with 11.56's step 2.
+**Next: 21.60, the full audit against print, alone** (owner, 2026-12-23: overnight, ahead of everything else, and nothing after it). How to run it, and how to carry on if it was cut off: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md), "Running 21.60". Its log is `tasks/21.60-audit-log.md`, on branch `task-21.60-audit` until it is merged.
 
 **Order of work**
 
-1. **Batch 16**: ~~19.00~~, ~~19.10~~, ~~19.20~~, ~~19.30~~. Only the known issues are left to settle.
-2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
-3. **Batch 18**, the other faults where 10th edition differs from print. First 21.60, a full audit of every unit against print; then the owner and the orchestrator group its findings with 21.00 to 21.40. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
-4. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
-5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **21.60**, the full audit, then the owner and the orchestrator group its findings.
+2. **Batch 19**, weapon skill on the cards: 22.00, below.
+3. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
+4. **Batch 18**, the other faults where 10th edition differs from print: 21.00 to 21.40, regrouped after the audit. Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
+5. **Batch 8**, 11th edition: 11.56 (half done), 11.58, 11.57, 11.59, then from the batch file 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Then **21.50** (10th edition enhancements), which needs 11.42's picker.
+6. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
-The order of 2 to 4 is the owner's (2026-12-22).
+The order of 1 to 5 is the owner's (2026-12-22 and 23).
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -47,9 +48,8 @@ The order of 2 to 4 is the owner's (2026-12-22).
 
 ## Waiting on the owner
 
-Only the first item holds anything up: Batch 16 closes with it.
+Nothing here blocks work.
 
-- **Known issues to place:** the entries in [`known-issues.md`](known-issues.md), each with a recommendation.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
@@ -59,13 +59,15 @@ Only the first item holds anything up: Batch 16 closes with it.
 
 Tasks run in the order listed; numbering is in Process decisions.
 
-## Batch 16 — 10th edition units shown wrongly or missing
+## Batch 19 — weapon skill on the cards
 
-The owner wants these fixed (2026-12-22). All came from 18.00's checks and were there before it, except where noted. Set up first as the parking lot's "Setup for any 10th parser work" says. For every task: compare old and new data over all 34 files, explain every change, check the changed units against print, and saved armies must load with nothing lost.
+- [ ] **22.00 Show each weapon's Ballistic or Weapon Skill** *(Standard tier; review, then QA; owner-approved 2026-12-23, before Batch 17)*
+  - Print gives a roll to hit for every 10th edition weapon and the data has it, but the 10th row in `src/components/WeaponRows.tsx` leaves it out, on the unit card and in the unit picker. The 11th row in the same file shows it (`getHitRoll`).
+  - Done when: every 10th weapon shows its skill in both places, a weapon with no roll to hit says so, and at 390 px nothing overflows and two profiles of one weapon can be told apart (the cut-off names in `parking-lot.md`, same row).
 
 ---
 
-**Batch 16 (end)**
+**Batch 19 (end)**
 
 ## Batch 8 — 11th edition (11.51 in progress)
 
@@ -158,6 +160,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **All of Batch 8 is approved (2026-12-22):** 11.10 to 11.70 with their subtasks, merging each once its gate and CI pass. This replaces the stop after 11.55. Questions the sources don't settle still go to the owner.
 - **Ask the owner only what is theirs to choose (2026-12-22):** how the app behaves, scope and risk. They know no 11th edition and little 10th, so look rules questions up first and never ask them to check a card. Don't ask again for work already approved.
 - **No Opus sub-agents (2026-12-22)** until the owner decides that a collected set of questions is worth it. One exception so far: the full audit, 21.60, runs on Opus at high effort (owner, 2026-12-22). High effort is fine for research.
+- **No more folders on the owner's machine (2026-12-23):** no new worktrees or shared temp folder beside the repos. Reuse the free worktrees listed in Start here, and keep scratch files in the session's own scratchpad, without copies of `raw-data`.
 - **No autonomous restarts (2026-12-22):** no scheduled resumes, cron jobs or wake-ups unless the owner asks.
 
 ### Intentional Out-of-Scope Decisions
@@ -186,4 +189,4 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed phases
 
-Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10), Batch 12 (15.00–15.10), Batch 13 (16.00–16.20) and Batch 15 (18.00), and of Batch 8 11.00–11.03, 11.10–11.12, 11.20–11.22 and 11.53–11.55, are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.
+Phases 0–5, Phases 6–7 (Batches 1–4), Batch 5 (8.00–8.50), Batch 6 (9.00–9.32), Batch 6b (9.40–9.43), Batch 7 (10.00–10.50), Batch 9 (12.00–12.02), Batch 10 (13.00–13.40), Batch 11 (14.00–14.10), Batch 12 (15.00–15.10), Batch 13 (16.00–16.20), Batch 15 (18.00) and Batch 16 (19.00–19.30), and of Batch 8 11.00–11.03, 11.10–11.12, 11.20–11.22 and 11.53–11.55, are complete and archived in `TASKS_ARCHIVE.md`, each with its merge and QA record.

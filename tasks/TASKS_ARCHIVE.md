@@ -859,7 +859,7 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Every other faction was checked for missing units of its own: two found (Hand of the Archon, X-101 [Legends]), parked with the other leftovers, first the 57 units that show half a weapon and the enhancements listed as abilities.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` skill, the reviewer brief template; in the data repo `DATA-NOTES.md`, `data-checks` and the print check.
 
-## Batch 16 — 10th edition units shown wrongly or missing
+## Batch 16 — 10th edition units shown wrongly or missing (completed 2026-12-23)
 
 - [x] **19.00 Show both halves of a weapon that shoots and fights** *(owner-approved 2026-12-22; merged 2026-12-22)*
   - `collectWeapons` (now in `scripts/bsdata/weapons.ts`) kept one weapon per name, so where BSData gives the ranged and the melee profile the same name one was dropped. Both are kept now, the second directly after the first with `-melee` or `-ranged` on its id. Data repo merge `5e6b119`.

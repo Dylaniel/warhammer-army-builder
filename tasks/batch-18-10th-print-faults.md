@@ -1,6 +1,6 @@
 # Batch 18 — where 10th edition differs from print
 
-> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. 21.00 to 21.40 run after Batch 17, before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
+> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. 21.60 runs first of all, ahead of Batches 19 and 17 (owner, 2026-12-23); 21.00 to 21.40 run after Batch 17, before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
 
@@ -25,6 +25,19 @@ Before planning a task, check each of its items against the current code: later 
 **Rules for the audit:** change no code or data. Include the items below and Batch 17's under their existing task ids, marked as known, so the log is complete. Group findings that share one cause, with the full list of units. Say plainly what was not checked. Keep the scripts in the private data repo's `data-checks` skill if they are fit to stay as a permanent print check, and propose that as a finding.
 
 **Print source:** Wahapedia's 10th edition data export, saved in the private data repo under `10th/print-sources/wahapedia/` (on its `main`; the `README.md` there says what it lacks). Anything further to download needs the owner's yes. The orchestrator checks the log before it is used: a sample of findings against print, and a sample of units reported as clean.
+
+### Running 21.60
+
+The owner wants it done overnight (2026-12-23) and may be asleep, so nothing may wait for an answer. The weekly usage limit was at 89% when this was written: **expect to be cut off, and lose nothing when it happens.**
+
+- **Folders:** reuse `openforge-wt2` (app) and `warhammerEditionData-wt10` (data), already linked to each other. Put both on a new branch `task-21.60-audit` from their up-to-date `main`. No new worktrees, no copies of `raw-data`, no deletes.
+- **One sub-agent:** `general-purpose`, model `opus`, effort `high`. The orchestrator itself stays light: it doesn't repeat the audit.
+- **Order, most useful first:** (a) weapons, statlines, saves, prices and sizes against print; (b) abilities, rules and their values, transport, leaders; (c) the app's buttons, point 3 above; (d) starting gear, options and limits; (e) what the parser drops, point 2; (f) [Crucible], only if usage is left.
+- **After each part:** write its findings in both files, update the "Progress" table at the top of the log (part, done or not, units compared, not compared, script used), and commit in both repos. The scripts are committed too, so a later session carries on at the first part not done.
+- **Starting points:** `docs/21.60-starters/` in the data repo has this batch's comparison scripts (matching names between the data and the export is the slow part, and they do much of it). The older print checks in `docs/*print-check.md` list differences already judged right.
+- **Judging a difference:** Wahapedia is a transcription. Where BSData and it disagree and no third source settles it, log it as "sources disagree", not as a fault.
+- **Nothing that needs a yes:** no downloads, no questions, no messages, no scheduled restarts. Write open questions in the log.
+- **At the end:** the orchestrator checks ten findings from different parts against print and five units reported as clean, runs `check-no-game-data.mjs --all` and reads the public log for stats, prices and rules text, merges both branches (docs and check scripts only; no parser or app change), and updates Start here. Grouping the findings into tasks waits for the owner. If cut off, the next session starts at "Session start" step 2 and the Progress table.
 
 ## 21.00 Prices and unit sizes
 
@@ -73,6 +86,7 @@ Before planning a task, check each of its items against the current code: later 
 - **Rules lose their value** *(from 19.10, 2026-12-22; there before)*: "Deadly Demise", "Scouts" and "Feel No Pain" are listed without the number print gives. BSData adds it with a modifier on the name (about 830), which the parser doesn't read.
 - **Space Marines units list both Oath of Moment and Templar Vows** *(from 19.10; there before)*: a base unit keeps what any chapter could show, and the app doesn't narrow it to the army's chapter. Black Templars should see only the Vows, everyone else only the Oath.
 - **Two versions of one weapon show as one** *(from 19.00, 2026-12-22; there before)*: where two profiles of the same kind share a name but not their numbers, the weapon table has only the first (46 units, most of them [Crucible] characters or Legends). Seen on Centurion Devastators (grav-cannon), the T'au Commanders (missile pod: suit and drone), Bike Squad [Legends], Deathwatch Terminator Squad [Legends]. Parser (`collectWeapons`).
+- **The Zzap gun shows Strength 0** *(from 19.30, 2026-12-22; there before; owner-approved for this task 2026-12-23)*: Battlewagon, Big Gunz [Legends] and Deff Rolla Battle Fortress [Legends] (Orks). Print gives a dice roll. The unit shape (`src/data/unit.schema.json`, `src/types/army.ts`) holds only a whole number for Strength, so the parser writes 0. Let it hold dice, as Attacks and Damage do, and make the parser stop on a characteristic it can't read.
 - **The Tesseract Vault has no C'tan powers** *(from 19.10 QA, 2026-12-22; there before)*: BSData gives these weapons a profile type of their own (`C'tan Powers`), which `collectWeapons` doesn't read.
 - **Canis Rex's pilot is shown nowhere** *(from 18.00 review)*: Sir Hekhtur's statline and weapons apply once the Knight is destroyed. He is left out as a model (`EXCLUDED_MODEL_ENTRIES`), or he would count as a second one. The comment there says he has his own datasheet: true in print, not in the app.
 - **Transport capacity and officers' Orders are shown nowhere** *(same)*: print has a box for each; BSData has them as profile types `Transport` (148 units) and `Orders` (28). The parser's run report counts them.
