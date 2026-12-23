@@ -3,7 +3,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { MELEE_PROFILE, newDiagnostics } from './common';
+import { MELEE_PROFILE, RANGED_PROFILE, newDiagnostics } from './common';
 import type { SourceIndex, XmlNode } from './common';
 import {
   CORRECTIONS_FILE_NAME,
@@ -34,7 +34,12 @@ const makeTempDir = (): string => {
   return dir;
 };
 afterEach(() => {
-  while (tempDirs.length > 0) fs.rmSync(tempDirs.pop() as string, { recursive: true, force: true });
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop() as string;
+    const link = path.join(dir, 'app', 'factions-v3');
+    if (fs.existsSync(link)) fs.rmdirSync(link); // removes the junction only
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 describe('parseCorrections', () => {
@@ -61,43 +66,85 @@ describe('parseCorrections', () => {
     expect(parse(value)).toThrow(message);
   });
 
+  it.each<[string, string[], string[]]>([
+    ['Range', ['18', '18"', 'N/A', 'Melee'], ['0', '18in', 'melee']],
+    ['A', ['4', 'D6', '2D3', 'D6+1', '2D6+3', 'd3'], ['0', '5x', '5.0', '-1', 'D4', '*']],
+    ['D', ['1', 'D3', 'D6+2'], ['2.5', 'D6 + 1', '*']],
+    ['BS', ['3+', '3', 'N/A', 'n/a'], ['7+', '3x', '-']],
+    ['WS', ['2+', '6'], ['N/A', '1+']],
+    ['S', ['0', '9', '12'], ['5x', '5.0', '8+', '-1', '2D6', '*']],
+    ['AP', ['0', '-1', '-6', '-'], ['1', '-1.0', '\u22121', '\u20131', '*']],
+  ])('takes only the forms %s can have', (characteristic, good, bad) => {
+    const load = (value: string) => parse([row(), row({ profileId: 'p-2', characteristic, bsdata: 'x', value })]);
+    good.forEach((value) => expect(load(value), value).not.toThrow());
+    bad.forEach((value) => expect(load(value), value).toThrow(/row 2: "value" .* is not a form/));
+  });
+
   it('rejects text that is not JSON', () => {
     expect(() => parseCorrections('[,')).toThrow(/not valid JSON/);
   });
 });
 
 describe('loadCorrections', () => {
+  /** A checkout whose `factions-v3` links to a data folder outside it, as `link:data` makes it. */
   const setup = () => {
     const dir = makeTempDir();
-    const outDir = path.join(dir, 'data', 'factions-v3');
-    fs.mkdirSync(outDir, { recursive: true });
-    return { file: path.join(dir, 'linked.json'), outDir, original: path.join(dir, 'data', CORRECTIONS_FILE_NAME) };
+    const root = path.join(dir, 'app');
+    const data = path.join(dir, 'data');
+    const outDir = path.join(root, 'factions-v3');
+    fs.mkdirSync(path.join(data, 'factions-v3'), { recursive: true });
+    fs.mkdirSync(root);
+    fs.symlinkSync(path.join(data, 'factions-v3'), outDir, 'junction');
+    const file = path.join(root, 'linked.json');
+    const original = path.join(data, CORRECTIONS_FILE_NAME);
+    const write = (text: string): void => {
+      fs.writeFileSync(original, text);
+      fs.writeFileSync(file, text);
+    };
+    const load = () => loadCorrections(file, outDir, root);
+    return { root, data: fs.realpathSync(data), outDir, file, original, write, load };
   };
 
-  it('says to link the data again when the file is missing', () => {
-    const { file, outDir } = setup();
-    expect(() => loadCorrections(file, outDir)).toThrow(/is missing\. Run `npm run link:data` again/);
+  it('reads a copy that matches the original', () => {
+    const { write, load } = setup();
+    write(JSON.stringify([row()]));
+    expect(load()).toEqual([row()]);
   });
 
-  it('names the file when it is malformed', () => {
-    const { file, outDir } = setup();
-    fs.writeFileSync(file, '{');
-    expect(() => loadCorrections(file, outDir)).toThrow(/linked\.json:\nnot valid JSON/);
+  it('names the data folder to link again when the copy is missing', () => {
+    const { data, original, load } = setup();
+    fs.writeFileSync(original, '[]');
+    expect(load).toThrow('is missing. Run `npm run link:data -- --source "' + data + '"`');
   });
 
-  it('refuses a copy that is no longer the file beside the faction files', () => {
-    const { file, outDir, original } = setup();
+  it('refuses a leftover copy when the data folder has no file', () => {
+    const { file, load } = setup();
+    fs.writeFileSync(file, JSON.stringify([row()]));
+    expect(load).toThrow(/has no stat-corrections\.json/);
+  });
+
+  it('refuses a copy that is no longer the original', () => {
+    const { file, original, load } = setup();
     fs.writeFileSync(file, '[]');
     fs.writeFileSync(original, JSON.stringify([row()]));
-    expect(() => loadCorrections(file, outDir)).toThrow(/is not the same as/);
+    expect(load).toThrow(/is not the same as[\s\S]*discards the copy/);
   });
 
-  it('reads a file that matches the original, or has none beside it', () => {
-    const { file, outDir, original } = setup();
+  it('names a malformed file and says to edit the original', () => {
+    const { write, original, data, load } = setup();
+    write('{');
+    expect(load).toThrow(/linked\.json:\nnot valid JSON/);
+    expect(load).toThrow('Edit ' + path.join(data, path.basename(original)));
+  });
+
+  it('reads the file alone when factions-v3 is not there or is inside the checkout', () => {
+    const root = makeTempDir();
+    const file = path.join(root, 'linked.json');
+    const outDir = path.join(root, 'factions-v3');
     fs.writeFileSync(file, JSON.stringify([row()]));
-    expect(loadCorrections(file, outDir)).toEqual([row()]);
-    fs.writeFileSync(original, JSON.stringify([row()]));
-    expect(loadCorrections(file, outDir)).toEqual([row()]);
+    expect(loadCorrections(file, outDir, root)).toEqual([row()]);
+    fs.mkdirSync(outDir);
+    expect(loadCorrections(file, outDir, root)).toEqual([row()]);
   });
 });
 
@@ -105,24 +152,24 @@ describe('correctCharacteristics', () => {
   const chars = new Map([['A', '7']]);
 
   it('returns a corrected copy', () => {
-    const result = correctCharacteristics([row()], 'p-1', 'd-1', chars);
+    const result = correctCharacteristics([row()], 'p-1', 'd-1', chars, false);
     expect(result.characteristics.get('A')).toBe('9');
     expect(result.applied).toEqual([row()]);
     expect(chars.get('A')).toBe('7');
   });
 
   it('keeps to its profile and, when it names one, its datasheet', () => {
-    expect(correctCharacteristics([row()], 'p-2', 'd-1', chars).applied).toEqual([]);
+    expect(correctCharacteristics([row()], 'p-2', 'd-1', chars, false).applied).toEqual([]);
     const scoped = [row({ datasheetId: 'd-1' })];
-    expect(correctCharacteristics(scoped, 'p-1', 'd-2', chars).applied).toEqual([]);
-    expect(correctCharacteristics(scoped, 'p-1', 'd-1', chars).applied).toHaveLength(1);
+    expect(correctCharacteristics(scoped, 'p-1', 'd-2', chars, false).applied).toEqual([]);
+    expect(correctCharacteristics(scoped, 'p-1', 'd-1', chars, false).applied).toHaveLength(1);
   });
 
   it('reports another value than expected, and a characteristic the profile lacks', () => {
-    const other = correctCharacteristics([row({ bsdata: '6' })], 'p-1', 'd-1', chars);
+    const other = correctCharacteristics([row({ bsdata: '6' })], 'p-1', 'd-1', chars, false);
     expect(other.characteristics.get('A')).toBe('7');
     expect(other.problems).toEqual([expect.stringMatching(/does not have the value/)]);
-    const lacking = correctCharacteristics([row({ characteristic: 'WS' })], 'p-1', 'd-1', chars);
+    const lacking = correctCharacteristics([row({ characteristic: 'WS' })], 'p-1', 'd-1', chars, false);
     expect(lacking.problems).toEqual([expect.stringMatching(/no such characteristic/)]);
   });
 });
@@ -140,6 +187,14 @@ describe('corrections in collectWeapons', () => {
     profiles: { profile: profiles },
   });
   const shared = profile('p-1', '7');
+  const shot = (id: string, characteristics: Record<string, string>): XmlNode => ({
+    '@_id': id,
+    '@_name': 'Glimmer Pole',
+    '@_typeName': RANGED_PROFILE,
+    characteristics: {
+      characteristic: Object.entries(characteristics).map(([name, text]) => ({ '@_name': name, '#text': text })),
+    },
+  });
 
   const attacksOf = (rows: Correction[], sheets: XmlNode[]) => {
     const run = newCorrectionRun(rows);
@@ -152,7 +207,7 @@ describe('corrections in collectWeapons', () => {
   it('corrects a shared profile for one datasheet only, and lists it', () => {
     const { attacks, run } = attacksOf([row({ datasheetId: 'd-1' })], [sheet('d-1', shared), sheet('d-2', shared)]);
     expect(attacks).toEqual([9, 7]);
-    expect(Array.from(run.applied)).toEqual(['Faction / d-1: Glimmer Pole - A']);
+    expect(Array.from(run.applied.values())).toEqual(['Faction / d-1: Glimmer Pole (melee) - A']);
     expect(correctionProblems(run)).toEqual([]);
   });
 
@@ -160,6 +215,50 @@ describe('corrections in collectWeapons', () => {
     const { attacks, run } = attacksOf([row()], [sheet('d-1', shared), sheet('d-2', shared)]);
     expect(attacks).toEqual([9, 9]);
     expect(run.applied.size).toBe(2);
+  });
+
+  it('corrects the melee half of a weapon with two profiles, for one datasheet only', () => {
+    const run = newCorrectionRun([row({ datasheetId: 'd-1' })]);
+    const [first, second] = ['d-1', 'd-2'].map((id) =>
+      collectWeapons(index, sheet(id, shot('p-0', { A: '7' }), shared), newDiagnostics(), { run, unit: id }).map((w) => [
+        w.id,
+        w.attacks,
+      ])
+    );
+    expect(first).toEqual([['glimmer-pole', 7], ['glimmer-pole-melee', 9]]);
+    expect(second).toEqual([['glimmer-pole', 7], ['glimmer-pole-melee', 7]]);
+    expect(correctionProblems(run)).toEqual([]);
+  });
+
+  it('counts both halves, and both datasheets of one unit name', () => {
+    const rows = [row(), row({ profileId: 'p-0' })];
+    const run = newCorrectionRun(rows);
+    ['d-1', 'd-2'].forEach((id) =>
+      collectWeapons(index, sheet(id, shot('p-0', { A: '7' }), shared), newDiagnostics(), { run, unit: 'Twin' })
+    );
+    expect(run.applied.size).toBe(4);
+    expect(Array.from(new Set(run.applied.values())).sort()).toEqual([
+      'Twin: Glimmer Pole (melee) - A',
+      'Twin: Glimmer Pole (ranged) - A',
+    ]);
+  });
+
+  it('refuses a range on a melee profile, and applies it to a ranged one', () => {
+    const rows = [row({ characteristic: 'Range', bsdata: 'Melee', value: '6' })];
+    const melee: XmlNode = {
+      ...profile('p-1', '7'),
+      characteristics: { characteristic: { '@_name': 'Range', '#text': 'Melee' } },
+    };
+    const { run } = attacksOf(rows, [sheet('d-1', melee)]);
+    expect(run.applied.size).toBe(0);
+    expect(correctionProblems(run)).toEqual([expect.stringMatching(/a melee weapon has no range/)]);
+
+    const other = newCorrectionRun([row({ characteristic: 'Range', bsdata: '12"', value: '18"' })]);
+    const [weapon] = collectWeapons(index, sheet('d-1', shot('p-1', { Range: '12"' })), newDiagnostics(), {
+      run: other,
+      unit: 'd-1',
+    });
+    expect(weapon.range).toBe(18);
   });
 
   it('reports a row that matches no profile, or no datasheet', () => {

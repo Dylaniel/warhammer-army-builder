@@ -124,10 +124,16 @@ export const collectWeapons = (
 ): Weapon[] => {
   const bySlug = new Map<string, Halves>();
   const datasheetId = attr(datasheet, 'id');
-  const note = (name: string, applied: Correction[]): void => {
+  const note = (name: string, melee: boolean, applied: Correction[]): void => {
+    if (corrections === undefined) return;
+    const weapon = name + ' (' + (melee ? 'melee' : 'ranged') + ')';
     applied.forEach((row) => {
-      corrections?.run.used.add(row);
-      corrections?.run.applied.add(corrections.unit + ': ' + name + ' - ' + row.characteristic);
+      corrections.run.used.add(row);
+      // Two datasheets of a faction can share a name, and a weapon's two halves do.
+      corrections.run.applied.set(
+        [corrections.unit, datasheetId, weapon, row.characteristic].join('|'),
+        corrections.unit + ': ' + weapon + ' - ' + row.characteristic
+      );
     });
   };
   const add = (profile: XmlNode, melee: boolean): void => {
@@ -135,7 +141,8 @@ export const collectWeapons = (
       corrections?.run.rows ?? [],
       attr(profile, 'id'),
       datasheetId,
-      characteristics(profile)
+      characteristics(profile),
+      melee
     );
     corrected.problems.forEach((problem) => corrections?.run.problems.add(problem));
     const w = weaponFromProfile(profile, melee, corrected.characteristics, diagnostics);
@@ -144,7 +151,7 @@ export const collectWeapons = (
     if (held === undefined) bySlug.set(w.id, { first: w, firstIsMelee: melee });
     else if (held.other === undefined && held.firstIsMelee !== melee) held.other = w;
     else return;
-    note(w.name, corrected.applied);
+    note(w.name, melee, corrected.applied);
   };
   walkSubtree(index, datasheet, diagnostics, 8, (node) => {
     const ranged = profilesOf(node, RANGED_PROFILE, index);

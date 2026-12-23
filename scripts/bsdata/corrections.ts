@@ -11,8 +11,24 @@ import * as path from 'path';
 /** The file's name, in the data repo's `10th/` and linked under `src/data/`. */
 export const CORRECTIONS_FILE_NAME = 'stat-corrections.json';
 
-/** BSData's names of the weapon numbers a row may correct. */
-export const CORRECTABLE = ['Range', 'A', 'BS', 'WS', 'S', 'AP', 'D'];
+const DICE = /^([1-9]\d*|([1-9]\d*)?[Dd][36](\+[1-9]\d*)?)$/;
+
+/**
+ * The weapon numbers a row may correct, by BSData's names, and the forms a `value` may take for
+ * each: those BSData writes that the generated data can hold (`unit.schema.json`). Anything else
+ * would be written as 0 or dropped (`toNumber`), so it is refused.
+ */
+const VALUE_FORMS = new Map<string, RegExp>([
+  ['Range', /^([1-9]\d*"?|N\/A|Melee)$/], // N/A and Melee are written as "Melee"
+  ['A', DICE],
+  ['BS', /^([2-6]\+?|N\/A|n\/a)$/], // N/A: no roll to hit, the skill is left out
+  ['WS', /^[2-6]\+?$/],
+  ['S', /^(0|[1-9]\d*)$/], // the data holds only a whole number
+  ['AP', /^(-|0|-[1-9]\d*)$/], // an ASCII minus; "-" is 0
+  ['D', DICE],
+]);
+
+export const CORRECTABLE = Array.from(VALUE_FORMS.keys());
 
 export interface Correction {
   /** BSData id of the weapon profile. */
@@ -72,8 +88,12 @@ export const parseCorrections = (text: string): Correction[] => {
       source: read('source'),
     };
     if (record.datasheetId !== undefined) row.datasheetId = read('datasheetId');
-    if (row.characteristic !== '' && CORRECTABLE.indexOf(row.characteristic) === -1) {
+    const form = VALUE_FORMS.get(row.characteristic);
+    if (row.characteristic !== '' && form === undefined) {
       problems.push(where + 'unknown characteristic "' + row.characteristic + '" (one of ' + CORRECTABLE.join(', ') + ')');
+    }
+    if (form !== undefined && row.value !== '' && !form.test(row.value)) {
+      problems.push(where + '"value" "' + row.value + '" is not a form ' + row.characteristic + ' can take');
     }
     if (row.value !== '' && row.value === row.bsdata) problems.push(where + '"value" is the same as "bsdata"');
     const overlaps = rows.some(
@@ -89,29 +109,53 @@ export const parseCorrections = (text: string): Correction[] => {
   return rows;
 };
 
+/** The data repo's `10th/` this checkout's `factions-v3/` links to; undefined if it links nowhere else. */
+const dataSourceOf = (outDir: string, root: string): string | undefined => {
+  if (!fs.existsSync(outDir)) return undefined;
+  const target = fs.realpathSync(outDir);
+  const inside = path.relative(fs.realpathSync(root), target);
+  return inside.startsWith('..') || path.isAbsolute(inside) ? path.dirname(target) : undefined;
+};
+
+/** Relinking without `--source` picks the main data folder, whatever this checkout was linked to. */
+const relink = (source: string | undefined): string =>
+  source === undefined
+    ? '`npm run link:data` (with the same `--source` as before, if it was given one)'
+    : '`npm run link:data -- --source "' + source + '"`';
+
+/** Where a row is to be changed, for the messages about a row that is wrong. */
+export const editHint = (outDir: string, root: string): string => {
+  const source = dataSourceOf(outDir, root);
+  const original = source === undefined ? "the data repo's 10th/" + CORRECTIONS_FILE_NAME : path.join(source, CORRECTIONS_FILE_NAME);
+  return 'Edit ' + original + ', not the copy under src/data/: relinking discards the copy.';
+};
+
 /**
- * The rows of `file`, the data repo's file as linked into this checkout. `outDir` is `factions-v3/`,
- * normally a junction into the data repo: the file beside its target is the original, and a git
- * checkout there replaces that file without updating a hard link to it, so the two are compared.
- * Throws if `file` is missing, malformed or no longer the original.
+ * The rows of `file`, the data repo's file as linked into this checkout `root`. `outDir` is
+ * `factions-v3/`, normally a junction into the data repo: the file beside its target is the
+ * original, and a git checkout there replaces or removes that file without touching a hard link to
+ * it, so the two are compared. Throws if `file` is missing, malformed or no longer the original.
  */
-export const loadCorrections = (file: string, outDir: string): Correction[] => {
-  if (!fs.existsSync(file)) {
+export const loadCorrections = (file: string, outDir: string, root: string): Correction[] => {
+  const source = dataSourceOf(outDir, root);
+  if (source !== undefined && !fs.existsSync(path.join(source, CORRECTIONS_FILE_NAME))) {
     throw new Error(
-      file + ' is missing. Run `npm run link:data` again (it comes from the data repo, 10th/' + CORRECTIONS_FILE_NAME + ').'
+      source + ' has no ' + CORRECTIONS_FILE_NAME + '. Check out a data repo commit that has it, then run ' + relink(source) + '.'
     );
   }
+  if (!fs.existsSync(file)) throw new Error(file + ' is missing. Run ' + relink(source) + '.');
   const text = fs.readFileSync(file, 'utf8');
-  if (fs.existsSync(outDir)) {
-    const original = path.join(fs.realpathSync(outDir), '..', CORRECTIONS_FILE_NAME);
-    if (fs.existsSync(original) && fs.readFileSync(original, 'utf8') !== text) {
-      throw new Error(file + ' is not the same as ' + original + '. Run `npm run link:data` again.');
-    }
+  if (source !== undefined && fs.readFileSync(path.join(source, CORRECTIONS_FILE_NAME), 'utf8') !== text) {
+    throw new Error(
+      file + ' is not the same as the one in ' + source + '. Run ' + relink(source) + '. This discards the copy: make any edit in the data repo.'
+    );
   }
   try {
     return parseCorrections(text);
   } catch (error) {
-    throw new Error(file + ':\n' + (error instanceof Error ? error.message : String(error)));
+    throw new Error(
+      file + ':\n' + (error instanceof Error ? error.message : String(error)) + '\n' + editHint(outDir, root)
+    );
   }
 };
 
@@ -120,8 +164,8 @@ export interface CorrectionRun {
   rows: Correction[];
   /** Rows that changed a weapon that is kept. */
   used: Set<Correction>;
-  /** "faction / unit: weapon - characteristic", one for each number changed. */
-  applied: Set<string>;
+  /** One entry for each number changed: its datasheet, weapon and number, to the report's line. */
+  applied: Map<string, string>;
   /** Rows that met a profile they cannot be applied to. */
   problems: Set<string>;
 }
@@ -129,7 +173,7 @@ export interface CorrectionRun {
 export const newCorrectionRun = (rows: Correction[]): CorrectionRun => ({
   rows,
   used: new Set(),
-  applied: new Set(),
+  applied: new Map(),
   problems: new Set(),
 });
 
@@ -143,13 +187,14 @@ const describeRow = (row: Correction): string =>
 /**
  * One profile's characteristics, corrected for one datasheet. The input is not changed. A row whose
  * characteristic the profile lacks, or has at another value than the row expects, is a problem and
- * changes nothing.
+ * changes nothing; so is a range on a `melee` profile, which is never read.
  */
 export const correctCharacteristics = (
   rows: Correction[],
   profileId: string | undefined,
   datasheetId: string | undefined,
-  characteristics: Map<string, string>
+  characteristics: Map<string, string>,
+  melee: boolean
 ): { characteristics: Map<string, string>; applied: Correction[]; problems: string[] } => {
   const result = new Map(characteristics);
   const applied: Correction[] = [];
@@ -158,7 +203,8 @@ export const correctCharacteristics = (
     if (row.profileId !== profileId) return;
     if (row.datasheetId !== undefined && row.datasheetId !== datasheetId) return;
     const now = characteristics.get(row.characteristic);
-    if (now === undefined) problems.push(describeRow(row) + ': the profile has no such characteristic');
+    if (melee && row.characteristic === 'Range') problems.push(describeRow(row) + ': a melee weapon has no range');
+    else if (now === undefined) problems.push(describeRow(row) + ': the profile has no such characteristic');
     else if (now !== row.bsdata) problems.push(describeRow(row) + ': BSData does not have the value the row expects');
     else {
       result.set(row.characteristic, row.value);

@@ -68,6 +68,7 @@ import type { AbilityContext } from './bsdata/abilities';
 import {
   CORRECTIONS_FILE_NAME,
   correctionProblems,
+  editHint,
   loadCorrections,
   newCorrectionRun,
 } from './bsdata/corrections';
@@ -777,7 +778,7 @@ const run = (): void => {
   // Read before anything else: without the corrections the run would quietly undo them.
   let corrections: CorrectionRun;
   try {
-    corrections = newCorrectionRun(loadCorrections(CORRECTIONS_FILE, OUT_DIR));
+    corrections = newCorrectionRun(loadCorrections(CORRECTIONS_FILE, OUT_DIR, REPO_ROOT));
   } catch (error) {
     console.error('Stat corrections cannot be read (nothing written):');
     console.error(error instanceof Error ? error.message : String(error));
@@ -856,6 +857,7 @@ const run = (): void => {
   if (badCorrections.length > 0) {
     console.error('Stat corrections that cannot be applied (nothing written):');
     badCorrections.forEach((problem) => console.error('  - ' + problem));
+    console.error(editHint(OUT_DIR, REPO_ROOT));
     process.exitCode = 1;
     return;
   }
@@ -950,7 +952,7 @@ const run = (): void => {
   console.log('  non-numeric weapon S       : ' + String(diagnostics.nonNumericStrength));
   console.log('  non-numeric weapon AP      : ' + String(diagnostics.nonNumericAp));
   console.log('  stat corrections applied   : ' + String(corrections.applied.size));
-  Array.from(corrections.applied).sort().forEach((line) => console.log('    - ' + line));
+  Array.from(corrections.applied.values()).sort().forEach((line) => console.log('    - ' + line));
   console.log('  datasheets with no stats   : ' + String(diagnostics.datasheetsWithoutStats.length));
   console.log('  datasheets with no weapons : ' + String(diagnostics.datasheetsWithoutWeapons.length));
   console.log('  datasheets with 0 points   : ' + String(diagnostics.datasheetsWithoutPoints.length));
