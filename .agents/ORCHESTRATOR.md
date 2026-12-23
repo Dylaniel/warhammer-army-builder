@@ -60,10 +60,10 @@ Everything else: act, then report. Record every owner decision in the same turn:
 
 ### Where a finding goes
 
-- **The app or its data differs from the rules, and you checked it against print** (or against the official wording): make it a task in the same turn. Creating the task needs no approval from the owner (owner decision 2026-12-22). Name the source you checked, and tell the owner in your next report.
-- **Never add it to the batch that is running.** It goes into a later batch, or into the open batch file that collects such faults.
-- **It never stays in the parking lot.** That holds only ideas, choices for the owner, faults in the app or the code that no rule decides, and suspicions nobody has checked. Check a suspicion about the rules as soon as you can; then make it a task or delete it.
-- The rule covers creating the task. Whether and when its batch starts is still the owner's choice.
+- **The app or its data differs from the rules, and you checked it against print** (or against the official wording): write it in `tasks/known-issues.md` in the same turn. That needs no approval from the owner (owner decision 2026-12-22). Name the source you checked, and mention it in your next report.
+- **Never add it to the batch that is running.** It waits in that file until the batch ends.
+- **At the end of every batch, go through the file with the owner,** with a recommendation for each entry: which task, which batch. Each one then becomes a task or is dropped by the owner, and the file is empty again. A batch isn't closed before that.
+- **It never goes in the parking lot.** That holds only ideas, choices for the owner, faults in the app or the code that no rule decides, and suspicions nobody has checked. Check a suspicion about the rules as soon as you can; then move it to `known-issues.md` or delete it.
 
 ## Checking sub-agents
 

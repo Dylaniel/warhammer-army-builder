@@ -1,6 +1,6 @@
 # Parking lot
 
-> Ideas, choices the owner can change any time, faults in the app or code that no rule decides, and suspicions still to check. **A verified difference from the rules never stays here: it becomes a task** (`.agents/ORCHESTRATOR.md`, "Where a finding goes"; the 10th edition ones are in [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md)). Not loaded at session start; `tasks.md` points here.
+> Ideas, choices the owner can change any time, faults in the app or code that no rule decides, and suspicions still to check. **A verified difference from the rules never stays here:** it goes in [`known-issues.md`](known-issues.md) (`.agents/ORCHESTRATOR.md`, "Where a finding goes"). Not loaded at session start; `tasks.md` points here.
 > Task 17.10 checks every item against the current code and turns the real ones into one fix-pass task, shown to the owner before it starts.
 
 ## Choices shipped on a default
