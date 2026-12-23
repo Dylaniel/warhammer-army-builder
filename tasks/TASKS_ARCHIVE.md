@@ -111,6 +111,7 @@
 | 16.10 Printed starting weapons (61 units) | `bc2ce32` | APPROVE (5 low, two counts fixed); QA PASS in pass 1; CI green on `1725ad0`. |
 | 16.20 A block for each named model (12 units) | `9d844eb` | APPROVE (2 low); QA PASS in pass 1; CI green on `1d91bd9`. |
 | 18.00 Own units for Chaos Daemons and both Knights factions | `d940b56` | APPROVE (2 low, parked); QA PASS in pass 1; CI green on `2910b6e`. |
+| 19.00 Both halves of a weapon that shoots and fights (77 units) | `b8d41be` | APPROVE (1 low, a comment); QA PASS in pass 1; CI green on `c1b84fb`. |
 
 ---
 
@@ -854,6 +855,15 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Not checked: weapon keywords, ability texts and invulnerable saves against print; the three [Crucible] characters, which have no printed datasheet; how smoothly the longer picker scrolls on a phone.
   - Every other faction was checked for missing units of its own: two found (Hand of the Archon, X-101 [Legends]), parked with the other leftovers, first the 57 units that show half a weapon and the enhancements listed as abilities.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` skill, the reviewer brief template; in the data repo `DATA-NOTES.md`, `data-checks` and the print check.
+
+## Batch 16 — 10th edition units shown wrongly or missing
+
+- [x] **19.00 Show both halves of a weapon that shoots and fights** *(owner-approved 2026-12-22; merged 2026-12-22)*
+  - `collectWeapons` (now in `scripts/bsdata/weapons.ts`) kept one weapon per name, so where BSData gives the ranged and the melee profile the same name one was dropped. Both are kept now, the second directly after the first with `-melee` or `-ranged` on its id. Data repo merge `5e6b119`.
+  - 77 units in 17 files gain 119 weapon entries (the task had guessed 57 units; 15 of the 77 are [Crucible] characters). Nothing else in any file changed. Two profiles of the same kind under one name still give the first one only (parked).
+  - Checked: every added half with a printed datasheet (74) agrees with Wahapedia's 10th edition export but one, Ogryn Bodyguard's ripper gun (parked), and no other unit in the 34 files lacks a half that print has. Review ran its own comparison and 8 mutations, all caught. QA swapped these weapons in the app at 390 px (one item, one count, one price) and loaded armies written from the old data: nothing lost.
+  - Not checked: the 45 halves on [Crucible] characters, which have no printed datasheet to compare with.
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`; data repo `docs/19.00-print-check.md`.
 
 ---
 
