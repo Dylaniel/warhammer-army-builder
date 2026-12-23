@@ -58,6 +58,13 @@ Ask about:
 
 Everything else: act, then report. Record every owner decision in the same turn: product decisions in `tasks/tasks.md`, process decisions in `AGENTS.md` or this file.
 
+### Where a finding goes
+
+- **The app or its data differs from the rules, and you checked it against print** (or against the official wording): make it a task in the same turn. Creating the task needs no approval from the owner (owner decision 2026-12-22). Name the source you checked, and tell the owner in your next report.
+- **Never add it to the batch that is running.** It goes into a later batch, or into the open batch file that collects such faults.
+- **It never stays in the parking lot.** That holds only ideas, choices for the owner, faults in the app or the code that no rule decides, and suspicions nobody has checked. Check a suspicion about the rules as soon as you can; then make it a task or delete it.
+- The rule covers creating the task. Whether and when its batch starts is still the owner's choice.
+
 ## Checking sub-agents
 
 Don't take a summary on trust. Read the diff against the declared scope, re-run the cheap checks, and **read their output before pushing anything**: a chained build-and-push once put a broken `main` on the remote. Validate data changes over all the data, not a sample. Changed logic must arrive with tests (`AGENTS.md` §6); name them in the brief's acceptance criteria.

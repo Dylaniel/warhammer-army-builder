@@ -40,6 +40,8 @@ Follows from decisions already made in `tasks.md`; no new ruling needed.
 - More than three [Crucible] units in an army gives a warning, not a block.
 - Saved armies load with nothing lost. A saved unit without picks loads as unpicked. The weapon ids of the three Space Marines characters stay as they are.
 
+- Three Space Marines characters have a required weapon choice with no default. The book names none, so it stays unpicked, with the warning.
+
 ## Tasks, in this order
 
 - [ ] **20.00 Design** *(High tier; design only, no code)*
