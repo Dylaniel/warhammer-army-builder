@@ -107,6 +107,7 @@
 | 15.01 Old full-copy saves and files | `5e9f1ce` | Merged with 15.00. |
 | 15.02 Old unit fields | `5e9f1ce` | Merged with 15.00. |
 | 15.10 Trim the save and export format (schema version 5) | `5ceb016` | APPROVE (1 low, recorded in `persistence.md`); QA PASS in pass 1; CI green on `bbfa60c`. |
+| 16.00 Lost price steps (Harlequin Troupe and 18 more units) | `1fce085` | REQUEST_CHANGES (1 unlisted gap, 1 weak test, 2 low), fixed, then APPROVE; QA PASS in pass 1; CI green on `4ade9b9`. |
 
 ---
 
@@ -819,6 +820,12 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Why: a 2,000-point army repeated its faction and datasheet names on every unit. Average size fell from about 4,000 to 2,900 characters stored, and from about 5,500 to 4,100 exported (100 generated armies for each of three factions).
   - Review compared `main` and the branch over 1,500 random edit, save and reload sequences (12,085 unit checks): no difference. QA covered Black Templars overrides, chapter and faction edits, old saves, id bursts, import and export, the file picker, the Edit modal during a cross-tab change and the 80% warning. Not covered: unavailable storage, versions 1 to 3 as import files, the real clipboard.
   - Docs: `persistence.md` (removing or renaming a chapter needs a migration), `army-import.md`, the QA harness, `src/utils/README.md`; the Batch 8 plan and its designs moved to schema version 6.
+
+- [x] **16.00 Lost price steps (Harlequin Troupe)** *(owner-approved 2026-12-22; merged 2026-12-22)*
+  - `readCostModifiers` (`scripts/bsdata/modelEntries.ts`) reads any and/or tree of counts of the unit's own models (at least, at most, more, less, equal), its modifierGroups' conditions included, in BSData's order. Army state and wargear picks stay unsupported and counted. Tier building moved out of `parse-bsdata.ts` into `buildPointTiers`: one tier per run of sizes with one price, or one per legal composition when the price depends on which models are in the unit (Wolf Guard Headtakers, 28 tiers).
+  - Why: a step written as "equal to", a range or an OR was dropped. The first diagnosis (steps inside a `modifierGroup`) was wrong. The Troupe was always 12 models at the 5-model price; 19 units changed, only in `pointTiers`. Data repo merge `56194ec`; every price BSData has that the tiers don't carry is listed with its reason in `10th/DATA-NOTES.md`.
+  - Checked: two reviewers and the author each compared all 1,653 units with BSData by their own scripts; 14 datasheets matched Wahapedia's printed sizes and prices (data repo `docs/16.00-price-print-check.md`), except that print prices only four Headtakers mixes. QA clicked through 11 changed units, all 28 Headtakers mixes and six armies saved before the change, and stepped every unit through every size by script. Saved armies reprice on load, some upward.
+  - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, `points-and-unit-size.md`, `DATA-NOTES.md`. Leftovers are in the parking lot, the missing Chaos Daemons first among them.
 
 ---
 
