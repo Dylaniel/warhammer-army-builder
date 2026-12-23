@@ -124,13 +124,16 @@ describe.runIf(HAS_REAL_DATA)('getModelTypes and getModelTypeKind on real units'
     });
   });
 
-  it('Cadian Command Squad: four veterans of four groups are one fixed type', () => {
+  it('Cadian Command Squad: each of the four veterans is a one-model type of one group', () => {
     const unit = realUnit(astraMilitarum, 'cadian-command-squad');
     expect(kinds(unit)).toEqual({
       'cadian-commander': 'oneModel',
-      'cadian-veteran-guardsman': 'fixed',
+      'cadian-veteran-guardsman-w-regimental-standard': 'oneModel',
+      'cadian-veteran-guardsman': 'oneModel',
+      'cadian-veteran-guardsman-w-master-vox': 'oneModel',
+      'cadian-veteran-guardsman-w-medi-pack': 'oneModel',
     });
-    expect(getModelTypes(unit)[1].members).toHaveLength(4);
+    getModelTypes(unit).forEach((type) => expect(type.members).toHaveLength(1));
   });
 
   it('a vehicle and a character are one one-model type each', () => {
@@ -287,7 +290,7 @@ describe.runIf(HAS_REAL_DATA)('every real unit', () => {
       });
     });
     expect(units).toHaveLength(1653);
-    expect(types).toBe(2074); // the count the parser's typeId rule gives (task 8.02, updated in 9.42)
+    expect(types).toBe(2105); // the parser's typeId rule and override table (tasks 8.02, 9.42, 16.20)
     expect(multiMemberOneModel).toEqual([
       'sicarian-infiltrators/sicarian-infiltrator-princeps',
       'sicarian-ruststalkers/sicarian-ruststalker-princeps',

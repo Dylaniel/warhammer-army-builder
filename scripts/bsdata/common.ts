@@ -139,6 +139,8 @@ export interface RunDiagnostics {
   carriedItemDefaults: string[];
   /** Per starting loadout entry applied (`startingLoadouts.ts`): the groups it was applied to. */
   startingLoadouts: Map<StartingLoadout, string[]>;
+  /** Ids of the datasheets parsed into a unit, to catch a model type override that matches none. */
+  datasheetIds: Set<string>;
   /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
   defaultAmountOptions: { total: number; above1: string[]; list: string[] };
   /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
@@ -184,6 +186,7 @@ export const newDiagnostics = (): RunDiagnostics => ({
   groupLinksNotCarried: [],
   carriedItemDefaults: [],
   startingLoadouts: new Map<StartingLoadout, string[]>(),
+  datasheetIds: new Set<string>(),
   defaultAmountOptions: { total: 0, above1: [], list: [] },
   defaultConflicts: [],
   defaultsOverMax: [],

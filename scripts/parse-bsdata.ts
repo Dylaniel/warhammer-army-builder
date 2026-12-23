@@ -62,7 +62,7 @@ import {
   ptsCostOf,
   readCostModifiers,
 } from './bsdata/modelEntries';
-import { assignModelTypes } from './bsdata/modelTypes';
+import { assignModelTypes, MODEL_TYPE_OVERRIDES, unusedModelTypeOverrides } from './bsdata/modelTypes';
 import type { ModelProfile } from './bsdata/modelTypes';
 import { loadSchemaCheck } from './bsdata/schema';
 import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoadouts';
@@ -550,6 +550,7 @@ const buildUnit = (
   // `typeId` / `typeName` are the ModelGroup fields; not BSData's profile attribute `typeName`.
   const datasheetId = attr(datasheet, 'id');
   if (datasheetId === undefined) throw new Error('datasheet without id: ' + faction + ' / ' + name);
+  diagnostics.datasheetIds.add(datasheetId);
   const modelTypes = assignModelTypes(
     datasheetId,
     orderedGroups.map((group, i) => Object.assign({}, group, { profile: modelProfileOf(bareGroups[i].entry.profile) })),
@@ -1053,6 +1054,13 @@ const run = (): void => {
   if (unused.length > 0) {
     console.error('Starting loadout entries that match no wargear group (nothing written):');
     unused.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedOverrides = unusedModelTypeOverrides(MODEL_TYPE_OVERRIDES, diagnostics.datasheetIds);
+  if (unusedOverrides.length > 0) {
+    console.error('Model type overrides that match no datasheet (nothing written):');
+    unusedOverrides.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }
