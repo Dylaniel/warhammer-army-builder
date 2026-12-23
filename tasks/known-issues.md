@@ -10,4 +10,6 @@ One entry each, in this form:
 
 ## Waiting for the end of Batch 16
 
-Nothing yet. What this batch found before this file existed is already in Batches 17 and 18.
+What this batch found before this file existed is already in Batches 17 and 18.
+
+- **The Zzap gun shows Strength 0** *(found in 19.30, 2026-12-22; there before)*: Battlewagon, Big Gunz [Legends] and Deff Rolla Battle Fortress [Legends] (Orks). Print gives a dice roll. Checked per unit against Wahapedia's export; no other weapon in the 34 files has Strength 0. Cause: the unit shape (`src/data/unit.schema.json`, `src/types/army.ts`) holds only a whole number for Strength, so the parser writes 0. Severity: medium, a wrong number on the card with no sign that it is wrong. Recommended: a small task of its own in Batch 18: let Strength hold dice, as Attacks and Damage do, and make the parser stop on a characteristic it can't read instead of writing 0.
