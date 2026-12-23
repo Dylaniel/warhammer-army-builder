@@ -103,6 +103,19 @@ describe('conditionState', () => {
     expect(state(cond('instanceOf', 'elsewhere', 'group'))).toBeUndefined();
   });
 
+  it('finds the nearest model or unit', () => {
+    expect(state(cond('instanceOf', 'model-or-unit', 'pilot'))).toBe(true);
+    expect(state(cond('instanceOf', 'model-or-unit', 'walker'))).toBe(false);
+    const sheetOnly = scene({ path: [step('sheet', { categories: ['walker'], type: 'unit' })] });
+    expect(state(cond('instanceOf', 'model-or-unit', 'walker'), sheetOnly)).toBe(true);
+  });
+
+  it('does not decide the parent of the datasheet itself', () => {
+    const sheetOnly = scene({ path: [step('sheet', { type: 'unit' })] });
+    expect(state(cond('instanceOf', 'parent', 'sheet'), sheetOnly)).toBeUndefined();
+    expect(state(cond('notInstanceOf', 'parent', 'sheet'), sheetOnly)).toBeUndefined();
+  });
+
   it('does not decide a category a pick can add', () => {
     const s = scene({ path: [step('sheet', { addedCategories: ['flyer'] })] });
     expect(state(cond('instanceOf', 'ancestor', 'flyer'), s)).toBeUndefined();
@@ -134,6 +147,26 @@ describe('hiddenState', () => {
     expect(state(wrapped(NO))).toBe(false);
   });
 
+  it('reads the conditions of an outer modifierGroup around an inner one', () => {
+    const nested = (condition: XmlNode): XmlNode => ({
+      modifierGroups: {
+        modifierGroup: [
+          {
+            conditions: { condition: [condition] },
+            modifierGroups: { modifierGroup: [{ modifiers: { modifier: [set(true)] } }] },
+          },
+        ],
+      },
+    });
+    expect(state(nested(YES))).toBe(true);
+    expect(state(nested(NO))).toBe(false);
+    expect(state(nested(UNKNOWN))).toBeUndefined();
+  });
+
+  it('stays hidden when an unknown modifier would only hide it again', () => {
+    expect(state(node(true, set(true, { conditions: { condition: [UNKNOWN] } })))).toBe(true);
+  });
+
   it('keeps a hidden node that something may show again', () => {
     expect(state(node(true))).toBe(true);
     expect(state(node(true, set(false, { conditions: { condition: [NO] } })))).toBe(true);
@@ -141,8 +174,12 @@ describe('hiddenState', () => {
     expect(state(node(true, set(false, { conditions: { condition: [YES] } })))).toBe(false);
   });
 
-  it('does not decide a repeated modifier', () => {
-    expect(state(node(false, set(true, { repeats: { repeat: [{}] } })))).toBeUndefined();
+  it('does not decide a repeated modifier, and names its holder as the condition', () => {
+    const repeated = set(true, { repeats: { repeat: [{}] } });
+    expect(state(node(false, repeated))).toBeUndefined();
+    expect(hiddenState(node(false, repeated), scene()).unknown).toEqual([repeated]);
+    const local = set(true, { localConditionGroups: {} });
+    expect(hiddenState(node(false, local), scene()).unknown).toEqual([local]);
   });
 
   it('says which conditions decided', () => {
@@ -166,5 +203,10 @@ describe('categoryAdds', () => {
   it('lists the categories whose conditions can hold', () => {
     const picks = { modifiers: { modifier: [add('a'), add('b', [UNKNOWN]), add('c', [NO])] } };
     expect(categoryAdds(picks, scene())).toEqual(['a', 'b']);
+  });
+
+  it('counts a category set as primary', () => {
+    const picks = { modifiers: { modifier: [{ ...add('a'), '@_type': 'set-primary' }] } };
+    expect(categoryAdds(picks, scene())).toEqual(['a']);
   });
 });

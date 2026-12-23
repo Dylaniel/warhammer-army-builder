@@ -740,7 +740,7 @@ const printAbilityStats = (diagnostics: RunDiagnostics): void => {
   console.log('  wargear entries with only a rule link (not listed): ' + String(diagnostics.wargearRuleLinks.size));
   Array.from(diagnostics.wargearRuleLinks).sort().forEach((entry) => console.log('    - ' + entry));
   const unknown = diagnostics.abilityUnknownConditions;
-  console.log('  ability conditions that could not be evaluated (node kept), times met: ' + String(unknown.size));
+  console.log('  ability conditions that could not be evaluated (node kept), distinct: ' + String(unknown.size));
   Array.from(unknown.keys())
     .sort()
     .forEach((condition) => console.log('    - ' + condition + ' = ' + String(unknown.get(condition))));

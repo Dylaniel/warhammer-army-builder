@@ -11,6 +11,7 @@ import {
 } from './abilities';
 import { isNode, newDiagnostics } from './common';
 import type { IndexedNode, SourceIndex, XmlNode } from './common';
+import { DATASHEET_LIBRARIES } from './datasheets';
 
 /* Invented data in BSData's shape. */
 
@@ -252,11 +253,11 @@ describe('weapon abilities and rule links', () => {
 
 describe('infoGroups', () => {
   it('reads inline and linked groups; a rule beside a profile only explains it', () => {
-    const shared = [rule('Leader'), rule('Hover')];
+    const shared = [rule('Leader'), rule('Hover'), rule('Attach Note')];
     const linked = entry('ig', 'Shared Group', { profiles: [ability('Linked')] });
     const unit = sheet({
       infoGroups: [
-        entry('g1', 'Leader', { profiles: [ability('Leader', 'attach list')], infoLinks: [link(shared[0], 'rule')] }),
+        entry('g1', 'Leader', { profiles: [ability('Leader', 'attach list')], infoLinks: [link(shared[0], 'rule'), link(shared[2], 'rule')] }),
         entry('g2', 'Rules only', { infoLinks: [link(shared[1], 'rule')] }),
       ],
       infoLinks: [link(linked, 'infoGroup')],
@@ -276,6 +277,14 @@ describe('infoGroups', () => {
       infoLinks: [link(linked, 'infoGroup', { modifiers: hidden })],
     });
     expect(names(unit, [linked])).toEqual([]);
+  });
+
+  it('stops at an infoGroup that links itself', () => {
+    const loop = entry('ig-loop', 'Loop Group', {
+      profiles: [ability('Looped')],
+      infoLinks: [{ '@_targetId': 'ig-loop', '@_type': 'infoGroup' }],
+    });
+    expect(names(sheet({ infoLinks: [link(loop, 'infoGroup')] }), [loop])).toEqual(['Looped']);
   });
 });
 
@@ -314,6 +323,25 @@ describe('the walk', () => {
     expect(survey(unit, [copy]).abilities).toEqual([{ name: 'Ward', description: 'first' }]);
   });
 
+  it('takes the first of two texts under one name on the same model', () => {
+    const unit = sheet({ entries: [model('a', { profiles: [ability('Ward', 'one'), ability('Ward', 'two')] })] });
+    expect(survey(unit).abilities).toEqual([{ name: 'Ward', description: 'one' }]);
+  });
+
+  it('does not add a unit-level text after a model’s of the same name', () => {
+    const unit = sheet({
+      entries: [model('a', { profiles: [ability('Ward', 'model')] }), upgrade('b', { profiles: [ability('Ward', 'gear')] })],
+    });
+    expect(survey(unit).abilities).toEqual([{ name: 'Ward', description: 'model' }]);
+  });
+
+  it('does not read Crusade and campaign subtrees at all', () => {
+    const skipped = ['Crusade', 'Weapon Modifications', 'Experience Points', 'Battle Honours'].map((name, i) =>
+      entry('meta' + String(i), name, { profiles: [ability('In ' + name)] })
+    );
+    expect(survey(sheet({ groups: skipped })).candidates).toEqual([]);
+  });
+
   it('keeps the datasheet’s own rule links after the profiles, wherever else they are met', () => {
     const shared = [rule('Stealth'), rule('Scouts')];
     const unit = sheet({
@@ -331,6 +359,45 @@ describe('the walk', () => {
     const catalogues = { 'a.cat': catalogueRoot('cat-a', [], [rootLink]) };
     expect(survey(unit, [pact], catalogues).abilities.map((a) => a.name)).toEqual(['Own', 'Pact']);
   });
+
+  it('adds what a link to the datasheet in the faction’s library carries', () => {
+    const { catalogue, library } = DATASHEET_LIBRARIES[0];
+    const pact = rule('Pact');
+    const unit = sheet({ profiles: [ability('Own')] });
+    const rootLink = link(unit, undefined, { infoLinks: [link(pact, 'rule')] });
+    const catalogues = { [catalogue]: catalogueRoot('cat-a'), [library]: catalogueRoot('cat-lib', [], [rootLink]) };
+    expect(survey(unit, [pact], catalogues, catalogue).abilities.map((a) => a.name)).toEqual(['Own', 'Pact']);
+  });
+
+  it('leaves out an ability visible only where the entry holding it is not', () => {
+    const only = (id: string): XmlNode[] => [hiddenIf('notInstanceOf', 'primary-catalogue', id)];
+    const gear = upgrade('gear', {
+      modifiers: only('cat-a'),
+      profiles: [ability('Elsewhere', 'x', { modifiers: only('cat-c') })],
+    });
+    const catalogues = { 'a.cat': catalogueRoot('cat-a'), 'c.cat': catalogueRoot('cat-c', ['cat-a']) };
+    const result = survey(sheet({ entries: [gear] }), [], catalogues, 'a.cat', ['a.cat', 'c.cat']);
+    expect(result.abilities).toEqual([]);
+  });
+
+  it('counts a category a pick adds only for a chapter', () => {
+    const addsFlyer = {
+      '@_type': 'add',
+      '@_field': 'category',
+      '@_value': 'flyer',
+      conditions: {
+        condition: [{ '@_type': 'instanceOf', '@_scope': 'primary-catalogue', '@_childId': 'cat-c' }],
+      },
+    };
+    const wings = upgrade('wings', { modifiers: [addsFlyer] });
+    const dive = upgrade('dive', {
+      modifiers: [hiddenIf('notInstanceOf', 'ancestor', 'flyer')],
+      profiles: [ability('Dive')],
+    });
+    const catalogues = { 'a.cat': catalogueRoot('cat-a'), 'c.cat': catalogueRoot('cat-c', ['cat-a']) };
+    const result = survey(sheet({ entries: [dive, wings] }), [], catalogues, 'a.cat', ['a.cat', 'c.cat']);
+    expect(result.abilities.map((a) => a.name)).toEqual(['Dive']);
+  });
 });
 
 describe('collectAbilities', () => {
@@ -346,6 +413,35 @@ describe('collectAbilities', () => {
     expect(collectAbilities(index, unit, context, diagnostics, 'F / Unit')).toEqual([{ name: 'Pick', description: 'x' }]);
     expect(Array.from(diagnostics.abilitiesLeftOut)).toEqual([['never-shown', new Set(['F / Unit | Gift'])]]);
     expect(Array.from(diagnostics.abilityUnknownConditions)).toEqual([['atLeast 1 thing in self', 1]]);
+  });
+
+  it('does not count a name that is listed as left out', () => {
+    const unit = sheet({ profiles: [ability('Ward', 'old', { hidden: true }), ability('Ward', 'new')] });
+    const index = indexOf([unit]);
+    const diagnostics = newDiagnostics();
+    const context = abilityContextFor(index, 'a.cat', 'a.cat', ['a.cat']);
+    expect(collectAbilities(index, unit, context, diagnostics, 'F / Unit')).toEqual([{ name: 'Ward', description: 'new' }]);
+    expect(Array.from(diagnostics.abilitiesLeftOut)).toEqual([]);
+  });
+
+  it('reports a modifier it cannot read for its repeats or local condition groups', () => {
+    const unread = (extra: XmlNode): XmlNode[] => [{ '@_type': 'set', '@_field': 'hidden', '@_value': 'true', ...extra }];
+    const repeat = { '@_value': '1', '@_childId': 'thing', '@_scope': 'self' };
+    const unit = sheet({
+      profiles: [
+        ability('Repeated', 'r', { modifiers: unread({ repeats: { repeat: [repeat] } }) }),
+        ability('Local', 'l', { modifiers: unread({ localConditionGroups: {} }) }),
+      ],
+    });
+    const index = indexOf([unit]);
+    const diagnostics = newDiagnostics();
+    const context = abilityContextFor(index, 'a.cat', 'a.cat', ['a.cat']);
+    const listed = collectAbilities(index, unit, context, diagnostics, 'F / Unit').map((a) => a.name);
+    expect(listed).toEqual(['Repeated', 'Local']);
+    expect(Array.from(diagnostics.abilityUnknownConditions)).toEqual([
+      ['repeats 1 thing in self', 1],
+      ['localConditionGroups', 1],
+    ]);
   });
 });
 

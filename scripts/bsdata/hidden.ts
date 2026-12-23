@@ -51,7 +51,10 @@ export interface HiddenResult {
   deciding: XmlNode[];
   /** True when `deciding` are conditions that would have shown the node, none of which holds. */
   unless: boolean;
-  /** When unknown: the conditions that could not be decided. */
+  /**
+   * When unknown: the conditions that could not be decided. A holder with `repeats` or
+   * `localConditionGroups` stands here itself.
+   */
   unknown: XmlNode[];
 }
 
@@ -95,7 +98,8 @@ const memberOf = (scope: string, childId: string | undefined, scene: Scene): Tri
   if (scope === 'force') return scene.forces.ids.has(childId) ? childId === scene.forces.chosen : undefined;
   if (scope === 'roster') return undefined;
   const steps = stepsOf(scope, scene.path);
-  if (steps === undefined) return undefined;
+  // A scope that reaches no step (`parent` of the datasheet itself) is not known.
+  if (steps === undefined || steps.length === 0) return undefined;
   const results = steps.map((step) => matches(childId, step));
   if (results.indexOf(true) !== -1) return true;
   return results.indexOf(undefined) !== -1 ? undefined : false;
@@ -131,8 +135,11 @@ const combine = (states: Tri[], mode: 'and' | 'or'): Tri => {
 
 /** A modifier's, modifierGroup's or conditionGroup's `conditions` and `conditionGroups`. */
 const holderState = (holder: XmlNode, mode: 'and' | 'or', scene: Scene, leaves: Leaf[]): Tri => {
-  // Not modelled: it could be either.
-  if (holder.repeats !== undefined || holder.localConditionGroups !== undefined) return undefined;
+  // Not modelled: it could be either. The holder stands as the condition, so that it is reported.
+  if (holder.repeats !== undefined || holder.localConditionGroups !== undefined) {
+    leaves.push({ condition: holder, state: undefined });
+    return undefined;
+  }
   const states: Tri[] = listOf(holder, 'conditions', 'condition').map((condition) => {
     const state = conditionState(condition, scene);
     leaves.push({ condition, state });

@@ -253,9 +253,19 @@ const nameOfId = (index: SourceIndex, id: string): string => {
   return (node === undefined ? undefined : attr(node, 'name')) ?? id;
 };
 
-/** A condition in words, with entry and category names for ids. */
+/**
+ * A condition in words, with entry and category names for ids. Also a holder `hidden.ts` could
+ * not read for its `repeats` or `localConditionGroups`.
+ */
 export const describeCondition = (index: SourceIndex, condition: XmlNode): string => {
-  const word = (key: string): string => nameOfId(index, attr(condition, key) ?? '');
+  const word = (key: string, node: XmlNode = condition): string => nameOfId(index, attr(node, key) ?? '');
+  if (condition.repeats !== undefined) {
+    const repeats = listOf(condition, 'repeats', 'repeat').map(
+      (r) => (attr(r, 'value') ?? '') + ' ' + word('childId', r) + ' in ' + word('scope', r)
+    );
+    return 'repeats ' + repeats.join(', ');
+  }
+  if (condition.localConditionGroups !== undefined) return 'localConditionGroups';
   const type = attr(condition, 'type') ?? '';
   const value = /instanceOf$/i.test(type) ? '' : ' ' + (attr(condition, 'value') ?? '');
   return type + value + ' ' + word('childId') + ' in ' + word('scope');
@@ -514,8 +524,11 @@ const walkDatasheet = (
     if (!isSheet) holders.forEach((holder) => (frame = judge(holder, frame, true)));
 
     if (frame.left === undefined) {
-      const scene = { catalogueId: frame.catalogueIds[0], path: frame.path, forces: context.forces };
-      holders.forEach((holder) => categoryAdds(holder, scene).forEach((category) => added.add(category)));
+      // In every catalogue still open: a chapter's pick can add what the base's cannot.
+      frame.catalogueIds.forEach((catalogueId) => {
+        const scene = { catalogueId, path: frame.path, forces: context.forces };
+        holders.forEach((holder) => categoryAdds(holder, scene).forEach((category) => added.add(category)));
+      });
     }
 
     // Reported only for an entry with no ability or weapon profile of its own.
