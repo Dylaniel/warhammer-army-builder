@@ -11,9 +11,11 @@ import {
   bindSquadTree,
   collectModelEntries,
   collectSquadLayout,
+  buildPointTiers,
   compositionFor,
   computeSquadBounds,
   costAtTotal,
+  costModelOf,
   inheritedMaxFromWrappers,
   isValidSquadTotal,
   modelEntryBounds,
@@ -674,21 +676,32 @@ describe('hierarchical tree bounds, [1..1] wrappers, optional upgrades & composi
       })),
       tree
     );
-    const costModifiers = readCostModifiers(hit.node as XmlNode, index.ptsTypeId, diagnostics, layout.branchUpgradeMins);
-    const basePoints = ptsCostOf(hit.node as XmlNode);
-    const candidates = [bounds.totalMin, bounds.totalMax, ...layout.branchCandidateTotals];
-    costModifiers.forEach((m) => candidates.push(m.threshold - 1, m.threshold));
-    const totals = Array.from(
-      new Set(candidates.filter((t) => t >= bounds.totalMin && t <= bounds.totalMax && isValidSquadTotal(t, tree)))
-    ).sort((a, b) => a - b);
-    const byCost = new Map<number, { total: number; composition: Record<string, number> }>();
-    totals.forEach((t) => {
-      byCost.set(costAtTotal(basePoints, costModifiers, t), {
-        total: t,
-        composition: compositionFor(ordered, t, tree),
-      });
+    const costModifiers = readCostModifiers(index, hit.node as XmlNode, diagnostics, {
+      models: layout.entries.map((e, i) => costModelOf(e, ids[i])),
+      branchUpgradeMins: layout.branchUpgradeMins,
     });
-    return { layout, diagnostics, ids, modelGroups, ordered, tree, bounds, costModifiers, tiers: Array.from(byCost.entries()) };
+    const { pointTiers } = buildPointTiers({
+      groups: ordered,
+      boundInputs: layout.entries.map((e, i) => ({
+        id: ids[i],
+        minQuantity: modelGroups[ids[i]].minQuantity,
+        maxQuantity: modelGroups[ids[i]].maxQuantity,
+        wrapperId: e.wrapperId,
+        wrapperBounds: e.wrapperBounds,
+        wrapperPath: e.wrapperPath,
+        wrapperBoundsPath: e.wrapperBoundsPath,
+      })),
+      tree,
+      basePoints: ptsCostOf(hit.node as XmlNode),
+      costModifiers,
+      groupCosts: {},
+      extraTotals: layout.branchCandidateTotals,
+    });
+    const tiers = pointTiers.map((t): [number, { total: number; composition: Record<string, number> }] => [
+      t.points,
+      { total: Object.values(t.composition).reduce((sum, n) => sum + n, 0), composition: t.composition },
+    ]);
+    return { layout, diagnostics, ids, modelGroups, ordered, tree, bounds, costModifiers, tiers };
   };
 
   it('evaluates Raptors-like, Crusader-like, and 3-level nested bounds bottom-up', () => {
@@ -717,7 +730,7 @@ describe('hierarchical tree bounds, [1..1] wrappers, optional upgrades & composi
       '<selectionEntries><selectionEntry id="ds-crus" name="Crusaders" type="unit">' +
       '<costs><cost name="pts" typeId="pts-id" value="150"/></costs>' +
       '<modifiers><modifier type="set" field="pts-id" value="300"><conditions>' +
-      '<condition type="atLeast" field="selections" value="11" childId="wrap-all"/>' +
+      '<condition type="atLeast" field="selections" value="11" scope="ds-crus" childId="wrap-all"/>' +
       '</conditions></modifier></modifiers>' +
       '<selectionEntryGroups><selectionEntryGroup id="wrap-all" name="Crusaders">' +
       '<constraints>' + constraintXml('min', 10) + constraintXml('max', 20) + '</constraints>' +
@@ -761,10 +774,10 @@ describe('hierarchical tree bounds, [1..1] wrappers, optional upgrades & composi
       '<costs><cost name="pts" typeId="pts-id" value="100"/></costs>' +
       '<modifiers>' +
       '<modifier type="set" field="pts-id" value="200"><conditions>' +
-      '<condition type="atLeast" field="selections" value="1" childId="br-10"/>' +
+      '<condition type="atLeast" field="selections" value="1" scope="ds-11" childId="br-10"/>' +
       '</conditions></modifier>' +
       '<modifier type="increment" field="pts-id" value="99"><conditions>' +
-      '<condition type="atLeast" field="selections" value="2" childId="br-10"/>' +
+      '<condition type="atLeast" field="selections" value="2" scope="ds-11" childId="br-10"/>' +
       '</conditions></modifier>' +
       '</modifiers>' +
       '<selectionEntryGroups><selectionEntryGroup id="comp-grp" name="Composition" defaultSelectionEntryId="br-5">' +
@@ -800,14 +813,12 @@ describe('hierarchical tree bounds, [1..1] wrappers, optional upgrades & composi
     expect(res.bounds).toEqual({ totalMin: 5, totalMax: 10 });
     expect(res.layout.branchUpgradeMins.get('br-5')).toBe(5);
     expect(res.layout.branchUpgradeMins.get('br-10')).toBe(10);
-    // atLeast 1 br-10 translates to threshold 10; atLeast 2 br-10 stays threshold 2 (ignored as non-1)!
-    expect(res.costModifiers).toEqual([
-      { kind: 'set', value: 200, threshold: 10 },
-      { kind: 'increment', value: 99, threshold: 2 },
-    ]);
+    // atLeast 1 br-10 means the 10-model branch; atLeast 2 counts upgrade picks, not models.
+    expect(res.costModifiers).toEqual([{ kind: 'set', value: 200, when: { op: 'atLeast', value: 10 } }]);
+    expect(res.diagnostics.unsupportedCostModifiers).toBe(1);
     expect(res.tiers.map(([pts, v]) => ({ pts, total: v.total }))).toEqual([
-      { pts: 199, total: 5 },
-      { pts: 299, total: 10 },
+      { pts: 100, total: 5 },
+      { pts: 200, total: 10 },
     ]);
   });
 
@@ -877,7 +888,7 @@ describe('hierarchical tree bounds, [1..1] wrappers, optional upgrades & composi
       '<selectionEntries><selectionEntry id="ds-jak" name="Cultists" type="unit">' +
       '<costs><cost name="pts" typeId="pts-id" value="65"/></costs>' +
       '<modifiers><modifier type="set" field="pts-id" value="140"><conditions>' +
-      '<condition type="greaterThan" field="selections" value="10" childId="model"/>' +
+      '<condition type="greaterThan" field="selections" value="10" scope="ds-jak" childId="model"/>' +
       '</conditions></modifier></modifiers>' +
       '<selectionEntries><selectionEntry id="lead" name="Pack Leader" type="model">' +
       unitProfileXml('Cultist') + '<constraints>' + constraintXml('min', 1) + constraintXml('max', 1) + '</constraints>' +
@@ -928,5 +939,266 @@ describe('hierarchical tree bounds, [1..1] wrappers, optional upgrades & composi
     ];
     expect(compositionFor(groups, 5)).toEqual({ sgt: 1, marine: 4 });
     expect(compositionFor(groups, 10)).toEqual({ sgt: 1, marine: 9 });
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* Point cost modifiers                                                */
+/* ------------------------------------------------------------------ */
+
+describe('point cost modifiers', () => {
+  const test = (type: string, value: number, childId = 'model', scope = 'u', extra = ''): string =>
+    '<condition type="' + type + '" value="' + String(value) + '" field="selections" scope="' + scope + '" childId="' + childId + '" ' + extra + '/>';
+  const conditions = (...items: string[]): string => '<conditions>' + items.join('') + '</conditions>';
+  const groupOf = (type: 'and' | 'or', ...items: string[]): string =>
+    '<conditionGroups><conditionGroup type="' + type + '">' + conditions(...items) + '</conditionGroup></conditionGroups>';
+  const modifier = (value: number, inner: string, type = 'set'): string =>
+    '<modifier type="' + type + '" field="pts-id" value="' + String(value) + '">' + inner + '</modifier>';
+
+  const model = (id: string, name: string, max: number, min = 0): string =>
+    '<selectionEntry type="model" id="' + id + '" name="' + name + '"><constraints>' +
+    constraintXml('min', min, 'parent', id + '-min') + constraintXml('max', max, 'parent', id + '-max') +
+    '</constraints></selectionEntry>';
+  const squad = (id: string, min: number, max: number, inner: string): string =>
+    '<selectionEntryGroup id="' + id + '" name="' + id + '"><constraints>' +
+    constraintXml('min', min, 'parent', id + '-min') + constraintXml('max', max, 'parent', id + '-max') +
+    '</constraints><selectionEntries>' + inner + '</selectionEntries></selectionEntryGroup>';
+
+  /** A unit "u" with base cost `base`: `models` directly in it, `groups` around model entries. */
+  const unitXml = (base: number, modifiers: string, models: string, groups = '', extra = ''): string =>
+    '<selectionEntry type="unit" id="u" name="Lantern Guild">' + unitProfileXml('Lantern Guild') +
+    '<costs><cost name="pts" typeId="pts-id" value="' + String(base) + '"/></costs>' + modifiers + extra +
+    '<selectionEntries>' + models + '</selectionEntries><selectionEntryGroups>' + groups + '</selectionEntryGroups></selectionEntry>';
+  const direct = (...mods: string[]): string => '<modifiers>' + mods.join('') + '</modifiers>';
+
+  /** 1 leader and 4 to 11 followers: a unit of 5 to 12. */
+  const troupeShape = (modifiers: string, extra = ''): string =>
+    unitXml(10, modifiers, model('lead', 'Lamplighter', 1, 1), squad('rest', 4, 11, model('wick', 'Wickbearer', 11)), extra);
+
+  /** What the parser does with one datasheet, down to its tiers. */
+  const parseUnit = (xml: string, catalogueRoot = '') => {
+    const index = indexOf(xml + catalogueRoot);
+    if (catalogueRoot !== '') {
+      const root = (xmlParser.parse('<catalogue>' + catalogueRoot + '</catalogue>') as { catalogue: XmlNode }).catalogue;
+      index.catalogues.set('test.cat', { file: 'test.cat', name: 'Test', root });
+    }
+    const datasheet = index.byId.get('u')?.node as XmlNode;
+    const diagnostics = newDiagnostics();
+    const layout = collectSquadLayout(index, datasheet, diagnostics);
+    const groups: ModelGroup[] = layout.entries.map((entry) => {
+      const bounds = modelGroupBounds(entry, layout.entries.length);
+      return {
+        id: attr(entry.node, 'id') as string,
+        name: attr(entry.node, 'name') as string,
+        category: 'follower',
+        stats: entry.stats,
+        minQuantity: bounds.min,
+        maxQuantity: bounds.max,
+        availableOptions: [],
+        equippedWargear: [],
+      };
+    });
+    const modifiers = readCostModifiers(index, datasheet, diagnostics, {
+      models: layout.entries.map((entry, i) => costModelOf(entry, groups[i].id)),
+    });
+    const tree = bindSquadTree(layout.draftTree, groups.map((g) => g.id), Object.fromEntries(groups.map((g) => [g.id, g])));
+    const built = buildPointTiers({
+      groups,
+      boundInputs: layout.entries.map((entry, i) => ({
+        id: groups[i].id,
+        minQuantity: groups[i].minQuantity,
+        maxQuantity: groups[i].maxQuantity,
+        wrapperId: entry.wrapperId,
+        wrapperBounds: entry.wrapperBounds,
+        wrapperPath: entry.wrapperPath,
+        wrapperBoundsPath: entry.wrapperBoundsPath,
+      })),
+      tree,
+      basePoints: ptsCostOf(datasheet),
+      costModifiers: modifiers,
+      groupCosts: {},
+      extraTotals: layout.branchCandidateTotals,
+    });
+    const sizes = built.pointTiers.map((t) => [Object.values(t.composition).reduce((a, b) => a + b, 0), t.points]);
+    return { modifiers, diagnostics, sizes, ...built };
+  };
+
+  const pricesAt = (parsed: ReturnType<typeof parseUnit>, totals: number[]): number[] =>
+    totals.map((total) => costAtTotal(10, parsed.modifiers, total));
+
+  it('reads equalTo, a two-sided range and an OR', () => {
+    const equal = parseUnit(troupeShape(direct(modifier(20, conditions(test('equalTo', 6))))));
+    expect(pricesAt(equal, [5, 6, 7])).toEqual([10, 20, 10]);
+
+    const range = parseUnit(troupeShape(direct(modifier(30, groupOf('and', test('greaterThan', 6), test('lessThan', 12))))));
+    expect(pricesAt(range, [6, 7, 11, 12])).toEqual([10, 30, 30, 10]);
+    expect(range.sizes).toEqual([[6, 10], [12, 10], [11, 30]]);
+
+    const either = parseUnit(troupeShape(direct(modifier(40, groupOf('or', test('atMost', 5), test('atLeast', 11))))));
+    expect(pricesAt(either, [5, 6, 10, 11])).toEqual([40, 10, 10, 40]);
+    expect(either.diagnostics.unsupportedCostModifiers).toBe(0);
+  });
+
+  it('ANDs the conditions of enclosing modifierGroups with the modifier\'s own', () => {
+    const nested =
+      '<modifierGroups><modifierGroup type="and">' + conditions(test('atLeast', 7)) +
+      '<modifierGroups><modifierGroup>' + direct(modifier(50, conditions(test('lessThan', 9)))) +
+      '</modifierGroup></modifierGroups></modifierGroup></modifierGroups>';
+    const parsed = parseUnit(troupeShape(nested));
+    expect(pricesAt(parsed, [6, 7, 8, 9])).toEqual([10, 50, 50, 10]);
+  });
+
+  it('gives a Troupe-shaped unit one tier for each price, at its largest size', () => {
+    const parsed = parseUnit(
+      troupeShape(
+        '<modifierGroups><modifierGroup>' +
+          direct(
+            modifier(40, conditions(test('equalTo', 12))),
+            modifier(30, groupOf('and', test('greaterThan', 6), test('lessThan', 12))),
+            modifier(20, conditions(test('equalTo', 6)))
+          ) +
+          '</modifierGroup></modifierGroups>'
+      )
+    );
+    expect(parsed.sizes).toEqual([[5, 10], [6, 20], [11, 30], [12, 40]]);
+    expect(parsed.pointTiers[0].composition).toEqual({ lead: 1, wick: 4 });
+  });
+
+  it('applies modifiers in source order, so a later set wins', () => {
+    const parsed = parseUnit(
+      troupeShape(
+        direct(
+          modifier(20, conditions(test('atLeast', 6))),
+          modifier(30, conditions(test('greaterThan', 6))),
+          modifier(5, conditions(test('atLeast', 8)), 'increment'),
+          modifier(1, conditions(test('atLeast', 9)), 'decrement')
+        )
+      )
+    );
+    expect(pricesAt(parsed, [5, 6, 7, 8, 9])).toEqual([10, 20, 30, 35, 34]);
+  });
+
+  it('lets a later set win even when its threshold is the lower one', () => {
+    const parsed = parseUnit(
+      troupeShape(direct(modifier(30, conditions(test('atLeast', 8))), modifier(20, conditions(test('atLeast', 6)))))
+    );
+    expect(pricesAt(parsed, [5, 6, 8, 12])).toEqual([10, 20, 20, 20]);
+  });
+
+  it('overwrites an increment with a later set', () => {
+    const parsed = parseUnit(
+      troupeShape(
+        direct(modifier(5, conditions(test('atLeast', 6)), 'increment'), modifier(20, conditions(test('atLeast', 7))))
+      )
+    );
+    expect(pricesAt(parsed, [5, 6, 7, 12])).toEqual([10, 15, 20, 20]);
+  });
+
+  it('gives a price that comes back after another one a tier for each run of sizes', () => {
+    const parsed = parseUnit(troupeShape(direct(modifier(20, conditions(test('equalTo', 6))))));
+    // Sizes 5 and 7 to 12 cost the same: one tier for both would charge 5 models the 6-model
+    // price and make 6 the smallest unit.
+    expect(parsed.sizes).toEqual([[5, 10], [12, 10], [6, 20]]);
+  });
+
+  it('drops and counts army state, repeats and a missing condition', () => {
+    const parsed = parseUnit(
+      troupeShape(
+        direct(
+          modifier(20, conditions(test('notInstanceOf', 1, 'cafe-1', 'primary-catalogue'))),
+          modifier(20, conditions(test('atLeast', 1, 'cafe-2', 'roster'))),
+          modifier(20, conditions(test('atLeast', 1, 'model', 'force'))),
+          modifier(20, groupOf('or', test('atLeast', 6), test('instanceOf', 1, 'cafe-3', 'force'))),
+          modifier(20, conditions(test('atLeast', 6)) + '<repeats><repeat value="1"/></repeats>'),
+          modifier(20, '')
+        )
+      )
+    );
+    expect(parsed.modifiers).toEqual([]);
+    expect(parsed.diagnostics.unsupportedCostModifiers).toBe(6);
+    expect(parsed.sizes).toEqual([[12, 10]]);
+  });
+
+  it('does not read a count of wargear picks as a unit size', () => {
+    const lamp = '<selectionEntry type="upgrade" id="cafe-4" name="Spare Lamp"/>';
+    const parsed = parseUnit(
+      troupeShape(direct(modifier(5, conditions(test('atLeast', 6, 'cafe-4')), 'increment')), '<entryLinks/>' + lamp)
+    );
+    expect(parsed.modifiers).toEqual([]);
+    expect(parsed.diagnostics.unsupportedCostModifiers).toBe(1);
+  });
+
+  it('counts a category nothing in the datasheet carries as zero', () => {
+    const category = '<categoryEntries><categoryEntry id="cafe-5" name="Visiting Keeper"/></categoryEntries>';
+    const either =
+      '<conditionGroups><conditionGroup type="or"><conditionGroups>' +
+      '<conditionGroup type="and">' + conditions(test('greaterThan', 6), test('lessThan', 1, 'cafe-5')) + '</conditionGroup>' +
+      '<conditionGroup type="and">' + conditions(test('greaterThan', 8), test('atLeast', 1, 'cafe-5')) + '</conditionGroup>' +
+      '</conditionGroups></conditionGroup></conditionGroups>';
+    const parsed = parseUnit(troupeShape(direct(modifier(20, either))), category);
+    expect(parsed.sizes).toEqual([[6, 10], [12, 20]]);
+    expect(parsed.diagnostics.unsupportedCostModifiers).toBe(0);
+  });
+
+  it('takes a condition scoped to the unit\'s root link as the unit', () => {
+    const link = '<entryLinks><entryLink id="cafe-6" targetId="u"/></entryLinks>';
+    const parsed = parseUnit(troupeShape(direct(modifier(20, conditions(test('atLeast', 7, 'model', 'cafe-6'))))), link);
+    expect(parsed.sizes).toEqual([[6, 10], [12, 20]]);
+  });
+
+  it('counts a group that holds every model as the whole unit', () => {
+    const everyone = squad('cafe-7', 5, 10, model('lead', 'Lamplighter', 1, 1) + model('wick', 'Wickbearer', 9, 4));
+    const parsed = parseUnit(unitXml(10, direct(modifier(20, conditions(test('atLeast', 6, 'cafe-7')))), '', everyone));
+    expect(parsed.sizes).toEqual([[5, 10], [10, 20]]);
+  });
+
+  it('reads a lone lower bound on some of the models as the unit size', () => {
+    const riders = squad('cafe-8', 3, 6, model('rider', 'Rider', 6, 3));
+    const parsed = parseUnit(
+      unitXml(10, direct(modifier(20, conditions(test('atLeast', 4, 'cafe-8')))), model('cart', 'Cart', 1), riders)
+    );
+    expect(parsed.sizes).toEqual([[3, 10], [7, 20]]);
+    expect(parsed.unsupported).toBe(0);
+  });
+
+  it('prices each composition when the cost depends on which models are in the unit', () => {
+    const keepers = squad('cafe-9', 3, 6, model('cafe-10', 'Keeper', 6, 3));
+    const hounds = squad('cafe-11', 0, 6, model('cafe-12', 'Hound', 6));
+    const parsed = parseUnit(
+      unitXml(
+        10,
+        direct(
+          modifier(20, groupOf('and', test('atLeast', 4, 'cafe-10'), test('equalTo', 0, 'cafe-12'))),
+          modifier(30, groupOf('and', test('atLeast', 4, 'cafe-10'), test('atLeast', 1, 'cafe-12'))),
+          modifier(15, groupOf('and', test('equalTo', 3, 'cafe-10'), test('atLeast', 1, 'cafe-12'))),
+          modifier(30, conditions(test('atLeast', 4, 'cafe-12')))
+        ),
+        '',
+        keepers + hounds
+      )
+    );
+    expect(parsed.pointTiers).toHaveLength(4 * 7);
+    const price = (k: number, h: number): number | undefined =>
+      parsed.pointTiers.find((t) => t.composition['cafe-10'] === k && t.composition['cafe-12'] === h)?.points;
+    expect([price(3, 0), price(3, 3), price(3, 4), price(4, 0), price(6, 0), price(4, 1), price(6, 6)]).toEqual([
+      10, 15, 30, 20, 20, 30, 30,
+    ]);
+  });
+
+  it('leaves out, and counts, what would need too many compositions', () => {
+    const many = squad('cafe-13', 0, 10, model('a1', 'Ash', 10) + model('a2', 'Birch', 10) + model('a3', 'Cedar', 10));
+    const parsed = parseUnit(
+      unitXml(
+        10,
+        direct(
+          modifier(20, conditions(test('atLeast', 4, 'cafe-13'))),
+          modifier(30, groupOf('and', test('atLeast', 1, 'cafe-13'), test('lessThan', 4, 'cafe-13')))
+        ),
+        model('lead', 'Lamplighter', 1, 1),
+        many
+      )
+    );
+    expect(parsed.unsupported).toBe(1);
+    expect(parsed.sizes).toEqual([[3, 10], [11, 20]]);
   });
 });

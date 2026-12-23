@@ -19,10 +19,10 @@
  *    The one place `catalogueLink` is read is the chapter overlay step (task 6.12):
  *    chapter catalogues that import the base Space Marines roster get an entry in
  *    `src/data/chapterOverlays.json` listing base units hidden for that chapter.
- *  - `modifier` elements are only interpreted for point costs, and only the simple
- *    `set` / `increment` / `decrement` forms driven by an `atLeast` / `greaterThan`
- *    `selections` condition. Conditional-on-anything-else and `repeats`-driven cost
- *    modifiers are counted and reported as UNSUPPORTED rather than guessed at.
+ *  - Point cost `modifier` elements are read when their conditions count the unit's own
+ *    models. Conditions on anything else, and `repeats`-driven costs, are counted and
+ *    reported as UNSUPPORTED rather than guessed at. (Wargear limit modifiers:
+ *    `bsdata/limits.ts`.)
  *  - Nothing is invented. Ability text is copied verbatim. Where a schema field has
  *    no source (e.g. the 9th-edition-era `Weapon.type`), the fallback used is stated
  *    in the report.
@@ -32,7 +32,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup, Unit, UnitOption, UnitPointTier, UnitRole, UnitStats, Weapon } from '../src/types/army';
+import type { ModelGroup, Unit, UnitOption, UnitRole, UnitStats, Weapon } from '../src/types/army';
 import {
   RANGED_PROFILE,
   MELEE_PROFILE,
@@ -56,10 +56,8 @@ import {
   bindSquadTree,
   characteristics,
   collectSquadLayout,
-  compositionFor,
-  computeSquadBounds,
-  costAtTotal,
-  isValidSquadTotal,
+  buildPointTiers,
+  costModelOf,
   modelGroupBounds,
   ptsCostOf,
   readCostModifiers,
@@ -513,12 +511,10 @@ const buildUnit = (
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
-  const costModifiers = readCostModifiers(
-    datasheet,
-    index.ptsTypeId,
-    diagnostics,
-    squadLayout.branchUpgradeMins
-  );
+  const costModifiers = readCostModifiers(index, datasheet, diagnostics, {
+    models: bareGroups.map((b) => costModelOf(b.entry, b.id)),
+    branchUpgradeMins: squadLayout.branchUpgradeMins,
+  });
 
   const squadTree = bindSquadTree(
     squadLayout.draftTree,
@@ -526,8 +522,11 @@ const buildUnit = (
     modelGroups
   );
 
-  const { totalMin, totalMax } = computeSquadBounds(
-    bareGroups.map((b) => ({
+  const groupCosts: Record<string, number> = {};
+  for (let i = 0; i < bareGroups.length; i += 1) groupCosts[bareGroups[i].id] = bareGroups[i].entry.ownCost;
+  const { pointTiers, usePerModelCost, unsupported } = buildPointTiers({
+    groups: orderedGroups,
+    boundInputs: bareGroups.map((b) => ({
       id: b.id,
       minQuantity: modelGroups[b.id].minQuantity,
       maxQuantity: modelGroups[b.id].maxQuantity,
@@ -536,57 +535,14 @@ const buildUnit = (
       wrapperPath: b.entry.wrapperPath,
       wrapperBoundsPath: b.entry.wrapperBoundsPath,
     })),
-    squadTree
-  );
-
-  // Some datasheets (mostly 1-3 identical walkers/bikes) price per model in the
-  // source: unit cost 0, each model entry carries its own `pts`. That is the
-  // source's own pricing, not a per-model formula we invented, so it is evaluated
-  // per composition — and every such unit is listed in the diagnostics.
-  const groupCosts: Record<string, number> = {};
-  let hasPerModelCost = false;
-  for (let i = 0; i < bareGroups.length; i += 1) {
-    groupCosts[bareGroups[i].id] = bareGroups[i].entry.ownCost;
-    if (bareGroups[i].entry.ownCost > 0) hasPerModelCost = true;
-  }
-  const usePerModelCost = basePoints === 0 && hasPerModelCost;
+    tree: squadTree,
+    basePoints,
+    costModifiers,
+    groupCosts,
+    extraTotals: squadLayout.branchCandidateTotals,
+  });
   if (usePerModelCost) diagnostics.perModelCostedUnits.push(faction + ' / ' + name);
-
-  // Candidate totals: the declared bounds plus each cost threshold and the model
-  // count immediately below it, plus any [1..1] branch totals. Nothing between
-  // thresholds is interpolated — except for per-model-costed units, where every
-  // legal size has its own cost.
-  const candidates: number[] = [totalMin, totalMax, ...squadLayout.branchCandidateTotals];
-  for (let i = 0; i < costModifiers.length; i += 1) {
-    candidates.push(costModifiers[i].threshold - 1, costModifiers[i].threshold);
-  }
-  if (usePerModelCost) {
-    for (let t = totalMin; t <= Math.min(totalMax, 60); t += 1) candidates.push(t);
-  }
-  const totals = Array.from(
-    new Set(candidates.filter((t) => t >= totalMin && t <= totalMax && isValidSquadTotal(t, squadTree)))
-  ).sort((a, b) => a - b);
-
-  const pointsForTotal = (total: number, composition: Record<string, number>): number => {
-    let points = costAtTotal(basePoints, costModifiers, total);
-    if (!usePerModelCost) return points;
-    const ids = Object.keys(composition);
-    for (let i = 0; i < ids.length; i += 1) {
-      points += composition[ids[i]] * (groupCosts[ids[i]] === undefined ? 0 : groupCosts[ids[i]]);
-    }
-    return points;
-  };
-
-  // Collapse to one tier per distinct cost, keeping the largest legal model count
-  // for that cost — that is the real 10th-edition tier breakpoint.
-  const byCost = new Map<number, Record<string, number>>();
-  for (let i = 0; i < totals.length; i += 1) {
-    const composition = compositionFor(orderedGroups, totals[i], squadTree);
-    byCost.set(pointsForTotal(totals[i], composition), composition);
-  }
-  const pointTiers: UnitPointTier[] = Array.from(byCost.entries())
-    .map(([points, composition]) => ({ composition, points }))
-    .sort((a, b) => a.points - b.points);
+  diagnostics.unsupportedCostModifiers += unsupported;
 
   // --- model types (task 8.02) ----------------------------------------
   // Which loadout groups are one model type on the printed datasheet; needs the tiers (rule R2).
