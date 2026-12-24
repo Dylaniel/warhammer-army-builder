@@ -51,10 +51,7 @@ The design of 20.00 is [`taskImplDesign/20.00-crucible-characters.md`](taskImplD
 
 20.00 regrouped the tasks. Weapons can't go first alone: many need a god, a specialism or a mount. Each part merges by itself, data branch and app together.
 
-- **20.40** (two small screen changes) is done. **20.00** has started: its entry is in [`tasks.md`](tasks.md).
-- [ ] **20.10 Choosing** *(High tier: parser; review + data QA)*. **Starts only after the owner has agreed to the screen.**
-  - Every pick (god, specialism, ability, weapons) as an option with its limits and dependencies, one copy per chapter or god army, Tri-lobe Vectors as three models, and the six ordinary units. Enhancements, Crusade and Weapon Modifications stay out. No effects or prices yet.
-  - Done when all 80 entries offer the picks and limits print gives, the six units match their datasheets, and no other unit in the 34 files changes.
+- **20.40** (two small screen changes) and **20.00** (the design) are done. **20.10 Choosing** is in progress: its entry is in [`tasks.md`](tasks.md).
 - [ ] **20.20 Effects and prices** *(High tier: schema and points maths; review + data QA)*
   - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and taking off picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
   - Done when every price, statline change and weapon profile is compared with print.

@@ -116,6 +116,7 @@
 | 19.10 Only a unit's own abilities, and all of them (882 units) | `30a733d` | REQUEST_CHANGES (missing tests), then APPROVE; QA FAIL in pass 1, PASS in loop 1; CI green on `3848a08`. |
 | 19.20 Two missing units (Hand of the Archon, X-101) | `1e2e019` | APPROVE (2 low, one fixed in the QA loop, one in the doc sync); QA FAIL in pass 1, PASS in loop 1; CI green on `be4b761`. |
 | 19.30 Two weapon numbers BSData has wrong | `b301e8d` | REQUEST_CHANGES (1 medium, 7 low), then APPROVE (2 low); QA PASS in pass 1; CI green on `cacca7f`. |
+| 20.00 Design for the [Crucible] characters | `2fa663d` | Design only: written by a design sub-agent, checked by the orchestrator against the page, the BSData files and the code; the owner agreed to the screen on 2026-12-24. |
 | 20.40 Two small screen changes | `692cfbb` | APPROVE, two low notes that need no change; no QA (UI only), looked at by the orchestrator at 390 px; CI green on `e498d3a`. |
 | 21.60 Full audit of 10th edition against print | `c8adcfc` | Report only; end check of ten findings (nine held, one corrected) and five clean units. |
 | 21.70 A permanent print check | `c16c940` | REQUEST_CHANGES (17 findings; app half 3 low), then BLOCK (1 medium, 2 low); re-scoped, then APPROVE twice (code, then lists); QA failed pass 1 and both loops, each time on less, then PASS in one more round the owner allowed; app half PASS; CI green on `193ac27`. |
@@ -897,6 +898,13 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: both numbers against Wahapedia's export; exactly two values changed in the 34 files. Review: REQUEST_CHANGES (1 medium: a mistyped value became 0 unnoticed; 7 low), then APPROVE (2 low). QA: PASS in pass 1. CI failed once, on a test cleanup that worked only on Windows; fixed before the merge.
   - Follow-ups: two older faults found on the way are in `known-issues.md` (Zzap gun, weapon skill); the low findings are in the parking lot.
   - Docs: `scripts/README.md`, `scripts/bsdata/README.md`, `src/data/README.md`, the `data-audit` and `orchestrator-worktree` skills; data repo `DATA-NOTES.md` and two print checks.
+
+- [x] **20.00 Design for the [Crucible] characters** *(design only; owner agreed to the screen 2026-12-24)*
+  - The design is `tasks/taskImplDesign/20.00-crucible-characters.md` and stays there until 20.30 is merged: picks are ordinary wargear options in ordinary choice groups, an option may carry what it does (`PickEffect`), a price step per weapon (`WeaponStep`), `resolveUnit` for the statline and abilities that a unit's picks give it, no new save format, and one screen at 390 px.
+  - All 80 entries in 21 faction files fit that shape; the five characters worked through with values and the screen are in the private data repo, `docs/20.00-*`. The weapons, first planned as a task of their own, can't go first alone: the work was regrouped into 20.10, 20.20 and 20.30.
+  - Owner's answers: picks that a click makes impossible are taken off at once, with a line that names them; the two army limits refuse; the screen as drawn.
+  - Left open, for 20.10: whether a Ghost Warrior may take pistols (recommended: yes). One fault found on the way waits in `known-issues.md`.
+  - Docs: no change needed.
 
 - [x] **20.40 Two small screen changes** *(owner-approved 2026-12-23; merged 2026-12-24)*
   - The title "Edit Army" is centred, like "Create New Army" (`EditArmyModal.tsx`), and an army's card in the list shows at most three lines of its note, then "…" (`line-clamp-3` in `ArmyCard.tsx`). The army's own screen (`ArmyHeaderCard.tsx`) still shows the whole note; nothing stored changed. Nothing to do with [Crucible]: it was put first in Batch 17 so it wasn't forgotten.

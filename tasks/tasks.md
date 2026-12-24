@@ -19,11 +19,11 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is running.** 20.40 (two small screen changes) is merged. 20.00, the design for the [Crucible] characters, is written and checked, and **waits for the owner to agree to its screen; 20.10 starts only after that.** The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled, and **20.10 is in progress**; 20.20 and 20.30 follow. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
-1. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30 (regrouped by 20.00). Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
+1. **Batch 17**, picks and prices for the [Crucible] characters: 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
 2. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
 3. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 4. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
@@ -48,9 +48,8 @@ The order of 1 to 3 is the owner's (2026-12-22 and 23).
 
 ## Waiting on the owner
 
-The first blocks Batch 17; the others block nothing.
+These block nothing.
 
-- **20.00: agree to the screen.** Its one question is answered (2026-12-24: impossible picks are taken off). Screen: data repo, `docs/20.00-crucible-screen.png`.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
@@ -62,11 +61,11 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 17 — picks and prices for [Crucible] characters
 
-Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.10 to 20.30 until they start. **The owner agrees to the screen of 20.00 before 20.10 starts.** One fault found so far waits in [`known-issues.md`](known-issues.md).
+Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.20 and 20.30 until they start. Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). One fault found so far waits in [`known-issues.md`](known-issues.md).
 
-- [/] **20.00 Design** *(High tier; design only, no code)*: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md)
-  - Done: the data shape, no new save format, one screen at 390 px, the five characters worked through against print, and the fit with 11.42, 11.60 and 21.50. Checked by the orchestrator on 2026-12-24.
-  - Open: the owner's agreement to the screen. Then record it in the design, archive this task and start 20.10.
+- [/] **20.10 Choosing** *(High tier: parser; review + data QA)*
+  - Every pick (god, specialism, ability, weapons) as an option with its limits and dependencies, one copy per chapter or god army, Tri-lobe Vectors as three models, and the six ordinary units. Enhancements, Crusade and Weapon Modifications stay out. No effects or prices yet.
+  - Done when all 80 entries offer the picks and limits print gives, the six units match their datasheets, and no other unit in the 34 files changes.
 
 ---
 
