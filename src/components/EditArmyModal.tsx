@@ -66,7 +66,9 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <SurfaceCard className="w-full max-w-md mx-auto">
-        <h3 className="text-xl font-bold mb-4 text-of-ink dark:text-of-ink-dark">Edit Army</h3>
+        <h3 className="text-xl font-bold mb-4 text-center text-of-ink dark:text-of-ink-dark">
+          Edit Army
+        </h3>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="flex items-center mb-2">
             <label className={FORM_LABEL_CLASS} htmlFor="armyName">
