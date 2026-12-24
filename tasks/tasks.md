@@ -38,7 +38,7 @@ The order of 1 to 3 is the owner's (2026-12-22 and 23).
 | `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on, then link its data again (19.30 added a file) |
 | `openforge-wt2` | Free worktree, detached and clean, linked to `warhammerEditionData-wt10`: reuse it for the next 10th parser task |
 | `openforge-wt3` | Free worktree, detached; its data links point at the data repo below, so relink before 10th parser work (setup steps in `parking-lot.md`) |
-| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions` (pushed; data `main` merged in up to 21.70: merge it again after the next data merge), not `main`: the 11th parser writes there, and the app reads its 10th data from there |
+| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions` (pushed; data `main` merged in up to `9e1ff37`, the saved Crucible page: merge it again after the next data merge), not `main`: the 11th parser writes there, and the app reads its 10th data from there |
 | `warhammerEditionData-wt10` | Free data worktree on the data `main`, clean; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
