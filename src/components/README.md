@@ -60,7 +60,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 - **Inline errors:** `role="alert"` text under the form. A change refused by the points ceiling uses `CeilingAlert`, with `getCeilingGrowthError` (`armyLimits.ts`).
 - **Advisories** never block: `WarlordWarningBanner` (`role="status"`), the unit screen's warnings, and the amber badge on `ArmyUnitRow`, which lists the same `getUnitTypeWarnings`.
 - **⋮ menu** (`ArmyUnitRow`, content in `UnitMenu`): the button, the closing overlay and the menu box all call `e.stopPropagation()`, or the row opens. The open id lives in `ArmyDetailTab`, so only one menu is open. `UnitMenu` is mounted only while open, so its delete question resets on close.
-- **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`). The confirming button must not appear where the first button was, so a double tap can't delete.
+- **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`). A double tap must never confirm: `ArmyCard` puts the confirming button away from the first one; `UnitMenu` scrolls its question into view, which can move a button under the finger, so its "Yes" ignores a click within 500 ms of the tap that asked.
 - **Import:** `ImportFileControl` only fills the paste box, so the user can review it; it never imports. The panels await `importArmy` / `importAllArmies`, lock while running, and ignore a result that arrives after closing. The all-armies panel shows success only once the save held (`saveError === null`).
 
 ## Before you change the unit screen (task 8.04)
