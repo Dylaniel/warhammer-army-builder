@@ -25,6 +25,7 @@ import {
   tableOf,
   wrap,
 } from './crucibleFixture';
+import type { CruciblePagePick } from './crucibleTable';
 import { collectWeapons } from './weapons';
 
 /* ------------------------------------------------------------------ */
@@ -527,3 +528,69 @@ describe('what is not read', () => {
   });
 
 });
+
+describe('what fails the run', () => {
+  const companions = [{ weapon: 'Alpha', with: 'Beta' }];
+  const keyed = datasheetOf(
+    group('g-abl', 'Abilities', entry('a-grant', 'Granted Sight', { modifiers: category('add', 'c-psy') })) + stick
+  );
+
+  it('throws on a pick of one model that changes keywords in a split unit', () => {
+    expect(() => build(keyed)).not.toThrow();
+    expect(() => build(keyed, { datasheet: { splitModels: 3 } }, 3)).toThrow(
+      'a pick of one model changes keywords'
+    );
+  });
+
+  it('throws on a companion weapon beside more than one ranged weapon', () => {
+    const options = { datasheet: { limits: { ranged: 2 } }, section: { companions } };
+    expect(() => build(armory(), options)).toThrow('a companion weapon beside more than one ranged weapon');
+  });
+
+  it('throws on a companion limit beside another', () => {
+    const options = { section: { companions, once: ['Gamma'] } };
+    expect(() => build(armory(), options)).toThrow('a companion weapon limit beside another: Gamma');
+  });
+
+  it('throws on a datasheet with several model groups', () => {
+    const twice = (): unknown =>
+      build(armory(), {
+        unit: (u) => ({ ...u, modelGroups: { ...u.modelGroups, other: u.modelGroups[HERO] } }),
+      });
+    expect(twice).toThrow('a [Crucible] datasheet with 2 model groups');
+  });
+
+  it('throws on a split unit of another size', () => {
+    expect(() => build(armory(), { datasheet: { splitModels: 3 } }, 2)).toThrow('not 3 models');
+  });
+
+  it('throws on a point tier that does not price all models of a split unit', () => {
+    const priced = (composition: Record<string, number>): (() => unknown) => () =>
+      build(
+        armory(),
+        { datasheet: { splitModels: 3 }, unit: (u) => ({ ...u, pointTiers: [{ composition, points: 7 }] }) },
+        3
+      );
+    expect(priced({ [HERO]: 2 })).toThrow('a point tier that does not price all 3 models');
+    expect(priced({ [HERO]: 3, other: 1 })).toThrow('a point tier that does not price all 3 models');
+  });
+
+  it('throws on two chapters in one catalogue', () => {
+    const two = group('g-chap', 'Chapter', entry('ch-one', 'One') + entry('ch-two', 'Two'));
+    expect(() => build(datasheetOf(two + stick))).toThrow('more than one chapter in one catalogue');
+  });
+
+  it('throws on a keyword the table names and BSData does not define', () => {
+    const options = { section: { page: [{ slot: 'melee-weapons' as const, name: 'Fist', needs: ['Absent'] }] } };
+    expect(() => build(armory(), options)).toThrow('no category is named Absent');
+  });
+
+  it('throws on a weapon taken from another entry that BSData lists, or from no entry', () => {
+    const taking = (name: string): { section: { page: CruciblePagePick[] } } => ({
+      section: { page: [{ slot: 'ranged-weapons', name, to: ['Test Hero'], from: 'x-none' }] },
+    });
+    expect(() => build(armory(), taking('Alpha'))).toThrow('Alpha is listed by BSData and also taken from elsewhere');
+    expect(() => build(armory(), taking('Delta'))).toThrow('no entry x-none for Delta');
+  });
+});
+

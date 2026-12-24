@@ -12,7 +12,7 @@ import type { WargearCounts, WargearSheet } from '../../src/utils/wargearSelecti
 import { attr, isNode } from './common';
 import type { IndexedNode, SourceIndex, XmlNode } from './common';
 import { applyCrucible, crucibleRowOf, newCrucibleRun } from './crucible';
-import type { CrucibleRun } from './crucible';
+import type { CrucibleRun, CrucibleUnit } from './crucible';
 import type { CrucibleDatasheet, CrucibleSection } from './crucibleTable';
 
 /* Made-up BSData fragments, parsed with the parser's own XML settings. */
@@ -141,6 +141,8 @@ export interface Options {
   section?: Partial<CrucibleSection>;
   catalogueId?: string;
   names?: Record<string, string>;
+  /** Changes the unit the parser would hand in, to try one it can't dress. */
+  unit?: (unit: CrucibleUnit) => CrucibleUnit;
 }
 
 export const tableOf = (options: Options): CrucibleSection[] => [
@@ -175,6 +177,10 @@ export const build = (datasheet: string, options: Options = {}, models = 1, shar
     typeId: HERO,
     typeName: 'Test Hero',
   };
+  const unit: CrucibleUnit = {
+    modelGroups: { [HERO]: base },
+    pointTiers: [{ composition: { [HERO]: models }, points: 7 }],
+  };
   const built = applyCrucible(
     {
       index,
@@ -185,7 +191,7 @@ export const build = (datasheet: string, options: Options = {}, models = 1, shar
       names: options.names ?? {},
     },
     sheet,
-    { modelGroups: { [HERO]: base }, pointTiers: [{ composition: { [HERO]: models }, points: 7 }] }
+    options.unit === undefined ? unit : options.unit(unit)
   );
   return {
     unit: { modelGroups: built.modelGroups },
