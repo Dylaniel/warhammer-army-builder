@@ -22,7 +22,7 @@ You never modify files, commit, push or merge.
    - no `any`;
    - no unchecked casts (`as X`) at a trust boundary (storage, import, parsed JSON, network);
    - business logic in `src/utils/` or `src/hooks/`, with components kept thin;
-   - styling and state rules;
+   - styling and state rules; a new or changed pop-up is checked point by point against "Pop-ups" in `src/components/README.md`, even where the brief asks for something else (say so in a finding);
    - atomic commits, each ending `[Model: …]`;
    - no `eslint-disable` without a stated reason.
 3. **Scope.** Compare the files touched (`git diff --stat main...<branch>`) with the declared scope. Flag any unexpected data, fixture, config, lockfile or dependency change.

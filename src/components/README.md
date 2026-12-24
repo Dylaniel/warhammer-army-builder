@@ -55,6 +55,13 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 - **Styling:** Tailwind utilities only, with the semantic `of.*` color tokens, `rounded-card` / `rounded-control` and `shadow-card` / `shadow-card-dark` from `tailwind.config.js`. No new CSS file, and no new inline `style={{}}`: the phone shell's grid in `PhoneShell.tsx` is the only case.
 - **Theme:** use `dark:` variants. An inline script in `src/app/layout.tsx` sets the class on `<html>` before first paint. `ThemeProvider` is the only writer of the `theme` key; call `useTheme()` only to read or toggle it.
 - **Phone shell:** a fixed 390x844 frame; content scrolls inside `<main>`. Design for 390px width.
+- **Pop-ups** (owner decision 2026-12-23) follow best practice without being asked, and `ConfirmDialog` is the model:
+  - In the centre of the screen, always in the same spot, over a dimmed background.
+  - Heading, text and buttons centred. Never push them to the left or the right: it looks odd, people notice, and it is harder to use for left-handed people. Only a form's labels and fields, or a long text to read, may start at the left.
+  - Buttons stacked, at least 44 px high, the safe one (Cancel) at the bottom, slightly larger and focused first.
+  - The heading names the thing it is about.
+  - A native `<dialog>` (keyboard focus, Escape, nothing behind it can be tapped). It fits a 320 px screen and both themes, and a long name never hides the buttons.
+  - Older pop-ups that don't do this yet are in `tasks/parking-lot.md`: don't copy them.
 
 ## Patterns to reuse
 
