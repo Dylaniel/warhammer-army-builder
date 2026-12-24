@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Re-run the BSData parser in a scratch copy and byte-compare its output with
 // the repo's committed files; then run `--validate` and compare its errors with
-// known-validate-errors.json (one folder up).
+// known-validate-errors.json (one folder up), where every entry has a task or
+// an acceptance reason (checked by validate-errors.mjs before the parser runs).
 // Usage: node repro-check.mjs --repo <repo> [--keep]
 // Never writes inside <repo>. Scratch is a fresh folder under os.tmpdir(),
 // removed at the end unless --keep. Exit 1 if any output differs or the
-// validate errors differ from the known list; 0 otherwise.
+// validate errors differ from the known list; 2 if it cannot run (usage, a
+// missing input, a bad known list); 0 otherwise.
 //
 // Inputs scripts/parse-bsdata.ts (and its scripts/bsdata/ modules) reads: raw-data/*.cat|.gst,
 // src/data/stat-corrections.json (and optionally
@@ -17,6 +19,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { compareErrors, loadKnownList, summaryLine } from './validate-errors.mjs';
 
 const args = process.argv.slice(2);
 const repoArg = args.indexOf('--repo') === -1 ? undefined : args[args.indexOf('--repo') + 1];
@@ -26,7 +29,12 @@ if (!repoArg) {
 }
 const repo = fs.realpathSync(repoArg);
 const here = path.dirname(fileURLToPath(import.meta.url));
-const known = JSON.parse(fs.readFileSync(path.join(here, '..', 'known-validate-errors.json'), 'utf8'));
+const { entries: known, problems } = loadKnownList(path.join(here, '..', 'known-validate-errors.json'));
+if (problems.length) {
+  console.error('known-validate-errors.json is not usable (SKILL.md says what an entry needs):');
+  problems.forEach((p) => console.error('  ' + p));
+  process.exit(2);
+}
 const t0 = Date.now();
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'data-audit-repro-'));
@@ -87,15 +95,13 @@ for (const l of lines) {
   const m = /^\s+- (.+?) \/ (.+?): (.+)$/.exec(l);
   if (m) found.set(`${m[1]} / ${m[2]}: ${m[3]}`, true);
 }
-const knownKeys = new Map(known.errors.map((e) => [`${e.faction} / ${e.unit}: ${e.message}`, true]));
-const newErrs = [...found.keys()].filter((k) => !knownKeys.has(k));
-const goneErrs = [...knownKeys.keys()].filter((k) => !found.has(k));
+const { newErrors: newErrs, goneErrors: goneErrs } = compareErrors(found.keys(), known);
 const header = lines.find((l) => /SCHEMA \/ DATA ERRORS/.test(l)) ?? '(no error header: 0 errors)';
 const total = lines.find((l) => /^TOTAL/.test(l)) ?? '';
 console.log(`validate (run in scratch copy, exit ${val.status}): ${header.trim()}`);
 console.log(total.trim());
 if (/\((\d+) total, first (\d+) shown/.test(header) && Number(RegExp.$1) > Number(RegExp.$2)) console.log('NOTE: the parser truncates its error list; new errors beyond the cap would be hidden');
-console.log(`validate errors: ${found.size} found, ${knownKeys.size} known; new ${newErrs.length}, gone ${goneErrs.length}`);
+console.log(summaryLine([...found.keys()], known));
 newErrs.forEach((e) => console.log('  NEW  ' + e));
 goneErrs.forEach((e) => console.log('  GONE ' + e));
 
