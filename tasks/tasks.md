@@ -67,6 +67,7 @@ Tasks run in the order listed; numbering is in Process decisions.
   - Print gives a roll to hit for every 10th edition weapon and the data has it, but the 10th row in `src/components/WeaponRows.tsx` leaves it out, on the unit card and in the unit picker. The 11th row in the same file shows it (`getHitRoll`).
   - Done when: every 10th weapon shows its skill in both places, a weapon with no roll to hit says so, and at 390 px nothing overflows and two profiles of one weapon can be told apart.
   - Cut off today in the same row *(16.20 and 19.00 QA)*: the plasma pistol, plasma gun and grenade launcher pairs all read "Plasma pistol - ..." and the like, Cerastus Knight Atrapos' lascutter too, and a damage value such as D6+2 is too wide for its cell.
+  - Data checked on 2026-12-23: of 11,454 weapon entries in the 10th files, 776 have no skill, and all of those have Torrent, so no roll to hit is right for them. Four have a ballistic skill but the range `Melee`: the Deathstrike missile (A-09, in Batch 18) and the Greater plague probe [Legends], which BSData itself has that way. They will show BS; that is a data matter, not this task's.
   - Its doc sync also checks both files in `designs/` against the code, by a read-only agent: the orchestrator shortened them on 2026-12-23 and nobody else has checked them.
 
 ---
