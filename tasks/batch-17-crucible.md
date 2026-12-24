@@ -40,7 +40,7 @@ Follows from decisions already made in `tasks.md`; no new ruling needed.
 - Picks use the same rows as wargear, with their price. A required pick with no default stays unpicked, with a warning that never blocks.
 - The unit page, Battle Mode and the price show only what was picked: its abilities, weapons and changed statline.
 - A pick that isn't available (wrong god, chapter or mount) isn't offered. In a chapter's army only that chapter's picks show; in the four god armies the god is fixed.
-- More than three [Crucible] units in an army gives a warning, not a block.
+- A fourth [Crucible] unit can't be added (owner's ruling, 2026-12-24: rules are always followed).
 - Saved armies load with nothing lost. A saved unit without picks loads as unpicked. The weapon ids of the three Space Marines characters stay as they are.
 
 - Three Space Marines characters have a required weapon choice with no default. The book names none, so it stays unpicked, with the warning.
@@ -56,10 +56,10 @@ The design of 20.00 is [`taskImplDesign/20.00-crucible-characters.md`](taskImplD
   - Every pick (god, specialism, ability, weapons) as an option with its limits and dependencies, one copy per chapter or god army, Tri-lobe Vectors as three models, and the six ordinary units. Enhancements, Crusade and Weapon Modifications stay out. No effects or prices yet.
   - Done when all 80 entries offer the picks and limits print gives, the six units match their datasheets, and no other unit in the 34 files changes.
 - [ ] **20.20 Effects and prices** *(High tier: schema and points maths; review + data QA)*
-  - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and removing picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
+  - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and taking off picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
   - Done when every price, statline change and weapon profile is compared with print.
 - [ ] **20.30 Screen and warnings** *(High tier: UI; review + browser QA)*
-  - The sections, the changed statline, the row texts, the warnings on the unit and on the army. Depends on 20.20.
+  - The sections, the changed statline, the row texts, the warnings on the unit, and the two army limits, which refuse. Depends on 20.20.
   - Done when the five characters of 20.00 can be built at 390 px with print's statline, abilities and price, and armies saved before the change load unchanged.
 
 After 20.10 users can choose, but price and statline follow only with 20.20.

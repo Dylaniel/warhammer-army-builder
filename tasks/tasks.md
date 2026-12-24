@@ -19,12 +19,12 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is running.** 20.40 (two small screen changes) is merged. 20.00, the design for the [Crucible] characters, is written and checked, and **waits for the owner to agree to its screen; 20.10 starts only after that.** The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is running.** 20.40 (two small screen changes) is merged. 20.00, the design for the [Crucible] characters, is written and checked, and **waits for the owner to agree to its screen; 20.10 starts only after that.** The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
 1. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30 (regrouped by 20.00). Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
-2. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
+2. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
 3. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 4. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
@@ -50,8 +50,7 @@ The order of 1 to 3 is the owner's (2026-12-22 and 23).
 
 The first blocks Batch 17; the others block nothing.
 
-- **20.00: agree to the screen**, and choose what happens to picks that another pick makes impossible (removed at once with a notice, recommended; or kept with a warning). Screen: data repo, `docs/20.00-crucible-screen.png`.
-
+- **20.00: agree to the screen.** Its one question is answered (2026-12-24: impossible picks are taken off). Screen: data repo, `docs/20.00-crucible-screen.png`.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
@@ -67,7 +66,7 @@ Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which al
 
 - [/] **20.00 Design** *(High tier; design only, no code)*: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md)
   - Done: the data shape, no new save format, one screen at 390 px, the five characters worked through against print, and the fit with 11.42, 11.60 and 21.50. Checked by the orchestrator on 2026-12-24.
-  - Open: the owner's agreement to the screen and the answer to its one question. Record both in the design, then archive this task and start 20.10.
+  - Open: the owner's agreement to the screen. Then record it in the design, archive this task and start 20.10.
 
 ---
 
@@ -100,7 +99,8 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 
 - **Tier round-up is intended.** Any total within each model group's min/max can be built; a total that isn't a priced squad size pays the next tier up. Never limit units to the priced sizes. *(2026-08-05)*
 - **A unit can never have 0 models**, only its minimum size or more. *(2026-12-13)*
-- **4,000 points is the ceiling for any army**, the one hard limit. The army's own points limit is only a warning. *(2026-12-14)*
+- **The rules are always followed; points are the only exception.** What the rules forbid can't be added or chosen, and picks that a click makes impossible are taken off at once, with a line that names them. Don't ask the owner whether to follow a rule. The army's own points limit stays a warning, because having to remove a unit before adding another is a nuisance. *(2026-12-24)* How the orchestrator applies it: something still missing (a required pick, a Warlord) stays a warning, since nobody can build a unit or army in one click; a saved or imported army that breaks a rule loads whole, with a warning, and can't be made worse. Tasks: 20.20, 20.30, 21.90, 11.40, 11.42.
+- **4,000 points is the ceiling for any army**, the one hard points limit. The army's own points limit is only a warning. *(2026-12-14)*
 - **`Max Point Tester` stays** in `src/data/units.json`, so the over-points warning can be tested. Before a public launch, put it behind a dev-only flag; don't delete it. *(2026-12-14)*
 - **Wargear uses counters**, one per item per *type* of model (the unit's leader, its main models), defaults included; checkboxes only where the type is a single model. The model is the official app's Infernus Squad screen. *(2026-12-17; why: `designs/8.00-wargear-by-model-type.md`)*
 - **A required wargear choice with no default stays unpicked**, with a warning that never blocks. Where print says what the unit starts with, that is the default. A chosen option that later leaves the data goes back to unpicked. *(2026-12-16, 2026-12-22)*

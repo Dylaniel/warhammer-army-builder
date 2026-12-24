@@ -5,7 +5,7 @@
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
 
-**Grouped after the audit** (owner, 2026-12-23): each finding of 21.60 is in exactly one task below, by its id in [`21.60-audit-log.md`](21.60-audit-log.md), which has the full unit lists and causes; the values are in the data repo, `docs/21.60-print-audit.md`. Order: 21.00, 21.20, 21.10, 21.80, 21.30, 21.40. 21.50 waits for 11.42, which builds the enhancement picker. "Sources disagree" in the log is not a list of faults: leave those as they are unless a third source turns up.
+**Grouped after the audit** (owner, 2026-12-23): each finding of 21.60 is in exactly one task below, by its id in [`21.60-audit-log.md`](21.60-audit-log.md), which has the full unit lists and causes; the values are in the data repo, `docs/21.60-print-audit.md`. Order: 21.00, 21.20, 21.10, 21.80, 21.30, 21.40, 21.90. 21.50 waits for 11.42, which builds the enhancement picker. "Sources disagree" in the log is not a list of faults: leave those as they are unless a third source turns up.
 
 **Every task after 21.70 also** runs the print check in the data repo, `node .claude/skills/data-checks/scripts/print-check.mjs --task <id>`, shows that its differences are gone and nothing new appeared, then takes them off the lists with `--prune`. How to read it, and what it can't see: `data-checks/SKILL.md` there.
 
@@ -48,7 +48,7 @@ From the dead-code scan of 2026-12-23 and the owner's decisions of that day. "Ob
 
 ## 21.10 Wargear limits
 
-- [ ] **21.10 Wargear limits** *(High tier: parser and engine; review, then QA)*. Done when: A list print forbids shows its warning, and every list print allows can be built.
+- [ ] **21.10 Wargear limits** *(High tier: parser and engine; review, then QA)*. Done when: A list print forbids can't be built, and every list print allows can.
 
 - **57 units can go over a printed limit with no warning** *(D-05, high; full list in the log, and the items below are part of it)*: BSData has the limit in a form the parser doesn't carry, or as a plain maximum on a shared group. Thunderwolf Cavalry is BSData's own gap.
 - **Illegal 10th lists the app accepts** *(same lookup, simulated with the app's engine)*: Troupe 12 fusion pistols; Necron Overlord's orb with the tachyon arrow; two heavy venom cannons on a Hive Tyrant; Kasrkin 7 special weapons (print 4) and Death Korps 4 at 10 models (print 2), whose shared maximum is a plain number the 6.9c count misses; Chosen, Khorne Berzerkers and Chaos Terminators over their special weapon limits. Army-level conditions hardly matter in normal play.
@@ -152,14 +152,22 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 
 - **10th edition enhancements can't be picked or read** *(from 19.10, 2026-12-22)*: units carry each enhancement's name and price in `options`, but no screen offers them. Their text was only in the overlong ability lists 19.10 cleaned up, so whatever offers them (11.42 adds a picker for 11th) must have the parser read it again.
 
-## Questions for the owner (from the audit)
+## 21.90 Limits that hold
 
-None blocks a task above; each says where the answer goes.
+- [ ] **21.90 Limits that hold** *(High tier: army screen and wargear engine; review, then QA)*. From the owner's ruling of 2026-12-24 (Decisions in `tasks.md`): what the rules forbid can't be added or chosen. Done when: no click can make a list the rules forbid, except by points.
 
-1. **Helper datasheets** (A-12: Ripper Swarms, Mucolid Spores, Spore Mines from another unit; free, only for models that appear in play): hide them from the unit list? Recommended: hide, but keep loading saved armies that hold one. → 21.00
-2. **Three older Ultramarines characters** (A-14: Captain Sicarius, Lieutenant Titus, Marneus Calgar) print no longer has: keep them? To look up first. → 21.40
-3. **Mark of Chaos and other paid extras that belong to detachments:** offer them? Recommended: with the enhancements. → 21.50
-4. **"Up to two of the following"** on Wraithlord and Wraithknights: may the two be the same? To look up first. → 21.10
-5. **A click that replaces two weapons** (C-04, 50 units) swaps one and warns about the other: clear the second as well? Recommended: yes. → 21.24
+- **Copies of a unit:** a copy over the limit is refused when added or duplicated, with the reason, where the points ceiling shows its message. Today `armyCompositionWarnings.ts` only warns. Look the limits up first: 3 per datasheet, 6 for Battleline and Dedicated Transports, and whether an Epic Hero may be taken only once, which the app doesn't check at all.
+- **A click that lowers a limit** (a smaller squad, another choice) leaves an ordinary unit's picks over it, with a warning. Take them off and name them, as 20.20 does for [Crucible] characters.
+- A saved or imported army that breaks a limit still loads whole, with the warning, and can't be made worse. Reuse what 20.30 builds for its two army limits.
+
+## Questions of the audit, answered
+
+Settled on 2026-12-24 by the owner's ruling that rules are always followed. None needs the owner any more.
+
+1. **Helper datasheets** (A-12: Ripper Swarms, Mucolid Spores, Spore Mines from another unit; only for models that appear in play): not offered in the unit list; a saved army that holds one still loads. → 21.00
+2. **Three older Ultramarines characters** (A-14: Captain Sicarius, Lieutenant Titus, Marneus Calgar) print no longer has: look up whether they may still be used, and follow that. → 21.40
+3. **Mark of Chaos and other paid extras that belong to detachments:** offered only with their detachment, together with the enhancements. → 21.50
+4. **"Up to two of the following"** on Wraithlord and Wraithknights, whether the two may be the same: look it up and follow it. → 21.10
+5. **A click that replaces two weapons** (C-04, 50 units) clears both. → 21.24
 
 C-03 (an item on Transcendent C'tan that can never be used) is no fault and needs no task. [Crucible] characters were not compared with their book: that is Batch 17's job.
