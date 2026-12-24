@@ -47,14 +47,19 @@ Follows from decisions already made in `tasks.md`; no new ruling needed.
 
 ## Tasks, in this order
 
+The design of 20.00 is [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md): read it before any of these. It holds the data shape, the screen, the warnings and each task's tests. Its five characters are worked through with values in the data repo, `docs/20.00-crucible-worked-examples.md`, with the screen beside it.
+
+20.00 regrouped the tasks. Weapons can't go first alone: many need a god, a specialism or a mount. Each part merges by itself, data branch and app together.
+
 - **20.40** (two small screen changes) is done. **20.00** has started: its entry is in [`tasks.md`](tasks.md).
-- [ ] **20.10 Weapons** *(High tier: parser; review + data QA)*
-  - Read linked groups that hold only groups, with the dependencies between picks. Fixes the weapon picks of the 77 and the six ordinary units. Enhancements, Crusade and Weapon Modifications must stay out.
-  - Done when all 80 entries offer the weapons and limits print gives, the six units match their datasheets, and no other unit in the 34 files changes.
-- [ ] **20.20 Specialisms, abilities and prices in the data** *(High tier: parser and schema; review + data QA)*
-  - The picks, their effects and all prices, as 20.00 designs them. The unit's own `abilities` then hold only the archetype's. Every price is compared with print.
-- [ ] **20.30 Building the character in the app** *(High tier: points maths, storage and UI; review + browser QA)*
-  - Pick rows, the changed statline and abilities, the total, the warnings, export and import. Depends on 20.20.
+- [ ] **20.10 Choosing** *(High tier: parser; review + data QA)*. **Starts only after the owner has agreed to the screen.**
+  - Every pick (god, specialism, ability, weapons) as an option with its limits and dependencies, one copy per chapter or god army, Tri-lobe Vectors as three models, and the six ordinary units. Enhancements, Crusade and Weapon Modifications stay out. No effects or prices yet.
+  - Done when all 80 entries offer the picks and limits print gives, the six units match their datasheets, and no other unit in the 34 files changes.
+- [ ] **20.20 Effects and prices** *(High tier: schema and points maths; review + data QA)*
+  - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and removing picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
+  - Done when every price, statline change and weapon profile is compared with print.
+- [ ] **20.30 Screen and warnings** *(High tier: UI; review + browser QA)*
+  - The sections, the changed statline, the row texts, the warnings on the unit and on the army. Depends on 20.20.
   - Done when the five characters of 20.00 can be built at 390 px with print's statline, abilities and price, and armies saved before the change load unchanged.
 
-20.10 changes something users see by itself: the weapons can be picked, though the price stays too low until 20.30. Merge it on its own.
+After 20.10 users can choose, but price and statline follow only with 20.20.
