@@ -59,6 +59,22 @@ Nothing here blocks work.
 
 Tasks run in the order listed; numbering is in Process decisions.
 
+## Batch 17 — picks and prices for [Crucible] characters
+
+Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.10 to 20.30 until they start. **The owner agrees to the screen of 20.00 before 20.10 starts.**
+
+- [/] **20.40 Two small screen changes** *(Low tier: UI only; review, then a look at 390 px; owner-approved 2026-12-23, first in this batch)*. Nothing to do with [Crucible]; placed here so it isn't forgotten. Done when:
+  - the title "Edit Army" is centred, like "Create New Army" (`EditArmyModal.tsx`, `NewArmyModal.tsx`);
+  - an army's card in the list shows at most three lines of its note, ending in "…" when there is more (`ArmyCard.tsx`); a shorter note looks as it does now, the army's own screen still shows all of it, and nothing stored changes.
+- [/] **20.00 Design** *(High tier; design only, no code)*
+  - The data shape for a pick that isn't a weapon, for its effects (abilities, statline, keywords), for the price step by number of weapons, and for picks tied to a chapter. One screen design at 390 px. How saves hold the picks: `StoredUnit` already stores choices as counts, so aim for no new save format.
+  - Check it against 11th edition: 11.42 (enhancements) and 11.60 may need the same shape. The 10th edition enhancement picker (21.50, Batch 18) could use it too.
+  - Done when five characters are worked through by hand against print: Daemonic Herald (god, mount), Champion of the Chapter (chapters, armour), Ghost Warrior (own weapon limits), Venerable Battle-Brother (priced weapons), and Tri-lobe Vectors, the only one built as a unit. **Show the owner the screen before 20.10 starts.**
+
+---
+
+**Batch 17 (end)**
+
 ## Batch 14 — reports and the fix pass
 
 Asked for by the owner on 2026-12-22, in this order, after Batch 8 and 21.50. Reports recommend only: they change no code, agent rules, skills or settings.
