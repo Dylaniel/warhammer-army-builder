@@ -17,7 +17,7 @@
 
 ## Start here
 
-State on 2026-12-23: Batch 19 (22.00, 22.10, 22.20) is merged and archived. 22.30, a small screen fix, is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: Batch 19 (22.00, 22.10, 22.20) is merged and archived. 22.30, a small fix of the army form, is in progress. 11.56 (11th edition) is half done and waits its turn.
 
 **In progress: 22.30**, below, on branch `task-22.30-form-fields` in `openforge-wt3`. **Next: 21.70**, in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
@@ -62,8 +62,8 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 20 — army form fields
 
-- [/] **22.30 More room for the army form's fields** *(Medium; review, and the orchestrator checks the screens; owner-approved 2026-12-23)*
-  - Owner's list, and nothing else: "(optional)" goes under "Source" as small text, so the label column gets narrower and the fields wider; the dropdowns match the text fields; "Create New Army" is centred; the "copy it manually" line in both export pop-ups is centred.
+- [/] **22.30 More room for the army form's fields** *(review, then a short QA because the saved armies change; the orchestrator checks the screens; owner-approved 2026-12-23)*
+  - Owner's list, and nothing else: "(optional)" goes under "Source" as small text, so the label column gets narrower and the fields wider; the dropdowns match the text fields; "Create New Army" is centred; the "copy it manually" line in both export pop-ups is centred. Added the same day: the field is called "Note" on screen instead of "Source"; and because the owner wants the source idea dropped entirely, the code, saved armies and exported files say `note` too. Nothing is converted and the format version stays 6: the app has no users yet (owner).
   - Stays as it is: labels at the left, buttons at the right, the "Edit Army" title, the `Close` buttons.
   - Measured on 2026-12-23 at 390 px: fields are 156 px wide in Create and 188 in Edit; a dropdown is 1 px lower than a text field and its text starts 4 px further in. "Select a Detachment..." is cut off today.
 
@@ -111,6 +111,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **A save that would overflow browser storage is refused with a warning**, not after the fact. An early warning must rest on a careful estimate and say so, showing current use and the expected limit. *(2026-12-14)*
 - **Backups of unreadable saves** are listed on the Profile tab, to download or delete one by one. Never delete them automatically. *(2026-12-16)*
 - **Deleting asks first when it loses work.** An army always asks; a unit asks only when it was changed from how it is added, or when its datasheet is missing. The question always appears in the same spot, in the centre of the screen: it names what is deleted, everything is centred, and "DELETE" stands above a slightly larger "CANCEL". *(2026-12-23)*
+- **The app has no users yet**, so a change to how armies are saved needs no conversion of old saves. An army has a `note`; the idea of a "source" is dropped. *(2026-12-23)*
 - **Notices stay until dismissed**, and each shows only on the app tab it concerns. *(2026-12-16)*
 - **Duplicate datasheets stay in the data**, so saved armies with either id still load; the picker lists identical ones once. *(2026-12-16)*
 - **Dark mode is the default**, also in screenshots, and the green create buttons use the darker fill and lighter outline of the points counter and delete buttons. *(2026-12-19)*
