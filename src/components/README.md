@@ -22,7 +22,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
     EditArmyModal            overlay; opened from a list card or from ArmyHeaderCard
     ArmyDetailTab            one army; unit add, delete, duplicate, warlord; the 4,000-point ceiling
       ArmyTopBar, ArmyHeaderCard (ExportArmyControl, DownloadArmyButton), WarlordWarningBanner, CeilingAlert
-      CategorySection        ArmyUnitRow (in the army), AvailableUnitRow (the picker)
+      CategorySection        ArmyUnitRow (in the army; UnitMenu is its ⋮ menu), AvailableUnitRow (the picker)
       UnitDetailTab          one unit
         UnitStatsCard        StatGrid per model type, WeaponRows (both also used by AvailableUnitRow); StatCell is one labelled value of a statline or a weapon
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
@@ -59,7 +59,8 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 
 - **Inline errors:** `role="alert"` text under the form. A change refused by the points ceiling uses `CeilingAlert`, with `getCeilingGrowthError` (`armyLimits.ts`).
 - **Advisories** never block: `WarlordWarningBanner` (`role="status"`), the unit screen's warnings, and the amber badge on `ArmyUnitRow`, which lists the same `getUnitTypeWarnings`.
-- **⋮ menu** (`ArmyUnitRow`): the button and the closing overlay both call `e.stopPropagation()`, or the row opens. The open id lives in `ArmyDetailTab`, so only one menu is open.
+- **⋮ menu** (`ArmyUnitRow`, content in `UnitMenu`): the button, the closing overlay and the menu box all call `e.stopPropagation()`, or the row opens. The open id lives in `ArmyDetailTab`, so only one menu is open. `UnitMenu` is mounted only while open, so its delete question resets on close.
+- **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`). The confirming button must not appear where the first button was, so a double tap can't delete.
 - **Import:** `ImportFileControl` only fills the paste box, so the user can review it; it never imports. The panels await `importArmy` / `importAllArmies`, lock while running, and ignore a result that arrives after closing. The all-armies panel shows success only once the save held (`saveError === null`).
 
 ## Before you change the unit screen (task 8.04)

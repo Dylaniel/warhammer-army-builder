@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { Army } from '../types/army';
 import { getEdition } from '../editions/registry';
 import { getArmyTotalPoints } from '../utils/armyLimits';
@@ -17,11 +18,13 @@ interface ArmyCardProps {
   readOnly: boolean;
 }
 
-/** One army in the list, with its edition as a sideways bookmark on the right edge. */
+/** One army in the list, with its edition as a sideways bookmark on the right edge.
+ * Delete asks first, in place of the card's buttons. */
 export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: ArmyCardProps) {
   const { canChange, canView } = listPermissions(readOnly);
   const currentPoints = getArmyTotalPoints(army);
   const isOverPoints = currentPoints > army.points;
+  const [confirming, setConfirming] = useState(false);
   const metaCls = 'mb-1 text-sm text-of-muted dark:text-of-muted-dark';
 
   return (
@@ -50,37 +53,54 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
           <span className="sr-only"> edition</span>
         </span>
       </div>
-      <div className="mt-4 flex items-center justify-between">
-        <ActionButton
-          variant="danger"
-          size="sm"
-          onClick={onDelete}
-          disabled={!canChange}
-          title={canChange ? 'Delete Army' : READ_ONLY_REASON}
-        >
-          Delete Army
-        </ActionButton>
-        <div className="flex gap-2">
-          <ActionButton
-            variant="secondary"
-            size="sm"
-            onClick={onEdit}
-            disabled={!canChange}
-            title={canChange ? 'Edit Army' : READ_ONLY_REASON}
-          >
-            Edit
-          </ActionButton>
-          <ActionButton
-            variant="primary"
-            size="sm"
-            onClick={onView}
-            disabled={!canView}
-            title={canView ? 'View Army' : READ_ONLY_REASON}
-          >
-            View Army
-          </ActionButton>
+      {confirming && canChange ? (
+        // The question comes first, so the confirming button is below where "Delete Army" was.
+        <div className="mt-4 rounded-control border border-of-danger-border bg-of-danger-bg p-3 dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark">
+          <p className="mb-2 text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
+            Delete this army? This cannot be undone.
+          </p>
+          <div className="flex gap-2">
+            <ActionButton size="sm" variant="danger" onClick={onDelete}>
+              Yes, delete army
+            </ActionButton>
+            <ActionButton size="sm" variant="secondary" onClick={() => setConfirming(false)}>
+              Cancel
+            </ActionButton>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="mt-4 flex items-center justify-between">
+          <ActionButton
+            variant="danger"
+            size="sm"
+            onClick={() => setConfirming(true)}
+            disabled={!canChange}
+            title={canChange ? 'Delete Army' : READ_ONLY_REASON}
+          >
+            Delete Army
+          </ActionButton>
+          <div className="flex gap-2">
+            <ActionButton
+              variant="secondary"
+              size="sm"
+              onClick={onEdit}
+              disabled={!canChange}
+              title={canChange ? 'Edit Army' : READ_ONLY_REASON}
+            >
+              Edit
+            </ActionButton>
+            <ActionButton
+              variant="primary"
+              size="sm"
+              onClick={onView}
+              disabled={!canView}
+              title={canView ? 'View Army' : READ_ONLY_REASON}
+            >
+              View Army
+            </ActionButton>
+          </div>
+        </div>
+      )}
     </SurfaceCard>
   );
 }

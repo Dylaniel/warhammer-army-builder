@@ -3,6 +3,7 @@ import { Unit } from '../types/army';
 import { describeUnitComposition, getSafeUnitPoints } from '../utils/unitUtils';
 import { getUnitTypeWarnings } from '../utils/unitTypeWargear';
 import PointsBadge from './PointsBadge';
+import UnitMenu from './UnitMenu';
 
 interface ArmyUnitRowProps {
   unit: Unit;
@@ -105,36 +106,13 @@ export default function ArmyUnitRow({
           <>
             {/* Invisible overlay to catch clicks outside the dropdown */}
             <div className="fixed inset-0 z-40" onClick={stop(onCloseMenu)} />
-            <div className="absolute right-0 top-10 z-[50] mt-1 w-40 overflow-hidden rounded-control border border-of-border bg-of-surface shadow-card dark:border-of-border-dark dark:bg-of-surface-dark dark:shadow-card-dark">
-              <div className="relative z-50 flex flex-col py-1 text-sm">
-                <button
-                  type="button"
-                  onClick={stop(onDuplicate)}
-                  className="w-full px-3 py-2 text-left text-of-ink transition-colors hover:bg-of-inset dark:text-of-ink-dark dark:hover:bg-of-inset-dark"
-                >
-                  Duplicate
-                </button>
-                {category === 'Characters' && (
-                  <button
-                    type="button"
-                    onClick={stop(() => {
-                      if (!unit.isWarlord) onMakeWarlord();
-                    })}
-                    disabled={unit.isWarlord}
-                    className={`w-full px-3 py-2 text-left transition-colors ${unit.isWarlord ? 'cursor-not-allowed text-of-disabled-ink dark:text-of-disabled-ink-dark' : 'text-of-ink hover:bg-of-inset dark:text-of-ink-dark dark:hover:bg-of-inset-dark'}`}
-                  >
-                    Make Warlord (HQ)
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={stop(onDelete)}
-                  className="w-full px-3 py-2 text-left text-of-danger-ink transition-colors hover:bg-of-danger-bg dark:text-of-danger-ink-dark dark:hover:bg-of-danger-bg-dark"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
+            <UnitMenu
+              unit={unit}
+              category={category}
+              onDuplicate={onDuplicate}
+              onMakeWarlord={onMakeWarlord}
+              onDelete={onDelete}
+            />
           </>
         )}
       </div>
