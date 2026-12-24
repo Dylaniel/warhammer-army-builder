@@ -14,6 +14,7 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced (10
 | `bsdata/modelGroupLinks.ts` | `MODEL_GROUP_LINKS`: the shared wargear groups a model links itself that are followed although not every entry is a weapon (task 20.10), and `attachSharedUnitCaps`, a cap over all options of such a group. Pure; importable by tests. |
 | `bsdata/crucible.ts` | `applyCrucible`: a [Crucible] character's god, specialism, ability and weapon choice groups with their limits, and the split of Tri-lobe Vectors into one model group per model (task 20.10). Importable by tests. |
 | `bsdata/crucibleRead.ts` | For `crucible.ts`: reads a datasheet's picks and judges BSData's `hidden` and keyword conditions on them; an unread form throws. Pure; importable by tests. |
+| `bsdata/crucibleLimits.ts` | For `crucible.ts`: one model's group bounds, copies and `limitModifiers`. Pure. |
 | `bsdata/crucibleExpress.ts` | For `crucible.ts`: writes "holds in these states" as a `LimitWhen` over the held picks. Pure. |
 | `bsdata/crucibleTable.ts` | What print says about those picks that BSData doesn't: limits, shared limits, only-with rules, added picks and names, by BSData id and by name. An unused row fails the run. |
 | `bsdata/crucibleChapters.ts` | `chapterCopies`: the chapter files' own copies of the Space Marines [Crucible] characters. Pure; importable by tests. |

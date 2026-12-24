@@ -7,13 +7,13 @@
  * BSData says what a character can pick and what hides a pick: its conditions are judged in
  * every state of god, specialism and keyword-giving pick (`crucibleRead.ts`), and the answer is
  * written back as a condition over the held picks (`crucibleExpress.ts`). Print says how many,
- * and where it differs from BSData: `crucibleTable.ts`.
+ * and where it differs from BSData: `crucibleTable.ts`. The limits of a model's groups and
+ * picks are worked out in `crucibleLimits.ts`.
  *
  * Pure apart from `run.used`; importable by tests.
  */
 
 import type {
-  LimitModifier,
   LimitWhen,
   ModelGroup,
   UnitPointTier,
@@ -36,9 +36,11 @@ import {
 } from './crucibleRead';
 import type { CrucibleSheet, Pick, PickState, Slot, Source } from './crucibleRead';
 import { express } from './crucibleExpress';
+import { modelLimits, refTo } from './crucibleLimits';
+import type { CharacterRules, GroupLimit } from './crucibleLimits';
 import type { OptionRef, Variable } from './crucibleExpress';
-import { CRUCIBLE_NAMES, CRUCIBLE_TABLE, USUAL_LIMITS } from './crucibleTable';
-import type { CrucibleDatasheet, CrucibleLimits, CruciblePagePick, CrucibleSection } from './crucibleTable';
+import { CRUCIBLE_NAMES, CRUCIBLE_TABLE } from './crucibleTable';
+import type { CrucibleDatasheet, CruciblePagePick, CrucibleSection } from './crucibleTable';
 
 /* ------------------------------------------------------------------ */
 /* Table rows                                                          */
@@ -309,19 +311,6 @@ const GROUP_NAMES: Record<Slot, string> = {
   'melee-weapons': 'Melee weapons',
 };
 
-/** The groups with the same bounds on every datasheet: one pick, required or not. */
-const FIXED_BOUNDS: Partial<Record<Slot, { min: number; max: number }>> = {
-  'weapon-arm-1': { min: 1, max: 1 },
-  'weapon-arm-2': { min: 1, max: 1 },
-  'aux-weapons': { min: 1, max: 1 },
-  'icarus-rocket-pod': { min: 0, max: 1 },
-  'psychic-weapon': { min: 0, max: 1 },
-  'ravenwing-weapons': { min: 1, max: 1 },
-};
-
-/** Groups that are shut, and ask for nothing, while none of their picks can be taken. */
-const CLOSABLE: readonly Slot[] = ['weapon-arm-2', 'icarus-rocket-pod', 'psychic-weapon', 'ravenwing-weapons'];
-
 /** What one model group of the character gets. */
 export interface CrucibleWargear {
   options: WargearOption[];
@@ -331,14 +320,6 @@ export interface CrucibleWargear {
   /** Entries from elsewhere whose weapon profiles this model's picks need. */
   added: XmlNode[];
 }
-
-const set = (field: 'min' | 'max', value: number, when?: LimitWhen): LimitModifier =>
-  when === undefined ? { field, op: 'set', value } : { field, op: 'set', value, when };
-
-const countOf = (refs: OptionRef[]): { kind: 'option'; refs: OptionRef[] } => ({ kind: 'option', refs });
-const held = (refs: OptionRef[]): LimitWhen => ({ count: countOf(refs), op: 'atLeast', value: 1 });
-
-const both = (a: LimitWhen | true, b: LimitWhen): LimitWhen => (a === true ? b : { all: [a, b] });
 
 /** The names of the picks, slugged, mapped to the options a model group emits under them. */
 const byName = (picks: Pick[]): Map<string, Pick[]> => {
@@ -394,7 +375,6 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
   });
   const split = modelGroupIds.length > 1;
   const first = modelGroupIds[0];
-  const ref = (modelGroupId: string, pick: Pick): OptionRef => ({ modelGroupId, optionId: pick.id });
   const sharedSlot = (slot: Slot): boolean => slot === 'god' || slot === 'specialisms';
 
   sheet.picks.forEach((pick) => {
@@ -406,16 +386,10 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
   const godless = judgeOf(input, sheet, [], () => []);
   const gods = sheet.picks.filter((p) => p.slot === 'god' && godless.available(p, godless.variables.map(() => '')));
   const preset = gods.length === 1 ? gods[0] : undefined;
-  const judge = judgeOf(input, sheet, gods, (pick) => [ref(first, pick)]);
+  const judge = judgeOf(input, sheet, gods, (pick) => [refTo(first, pick)]);
   if (split && judge.variables.some((v) => v.values.some((id) => id !== '' && !sheet.picks.some((p) => p.id === id && sharedSlot(p.slot))))) {
     throw new Error(context + ': a pick of one model changes keywords; not read for a split unit');
   }
-
-  // Every full assignment of the state, to know which picks can ever be chosen.
-  const assignments = judge.variables.reduce<string[][]>(
-    (list, variable) => list.flatMap((a) => variable.values.map((v) => a.concat([v]))),
-    [[]]
-  );
 
   const whenNot = new Map<Pick, LimitWhen | false>();
   sheet.picks.forEach((pick) => {
@@ -460,7 +434,6 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
   }
 
   const inOrder = SLOTS.flatMap((slot) => sheet.picks.filter((p) => p.slot === slot && whenNot.has(p)));
-  const chosen = (slot: Slot): Pick[] => inOrder.filter((p) => p.slot === slot);
 
   const required = new Set((row.datasheet.required ?? []).flatMap((name) => own('required', name)));
   const insteadOwn = new Set((row.datasheet.instead?.names ?? []).flatMap((name) => own('instead', name)));
@@ -473,25 +446,21 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
     other: meet('companion', c.with)[0] as Pick | undefined,
   }));
 
-  // --- limits per state ---------------------------------------------------
-  const limitsOf = (values: string[]): CrucibleLimits => {
-    const limits = { ...USUAL_LIMITS, ...row.datasheet.limits };
-    judge.held(values).forEach((pick) => {
-      Object.entries(row.datasheet.specialismLimits ?? {})
-        .filter(([name]) => slug(name) === slug(pick.name))
-        .forEach(([, change]) => Object.assign(limits, change));
-    });
-    return limits;
+  const rules: CharacterRules = {
+    context,
+    datasheet: row.datasheet,
+    modelGroupIds,
+    judge,
+    whenNot,
+    once,
+    required,
+    insteadOwn,
+    joints,
+    companions,
   };
   Object.keys(row.datasheet.specialismLimits ?? {}).forEach((name) => {
     if (named.has(slug(name))) run.used.add(rowKey(row, 'limits', name));
   });
-  const specialismSets = (values: string[], key: keyof CrucibleLimits): boolean =>
-    judge.held(values).some((pick) =>
-      Object.entries(row.datasheet.specialismLimits ?? {}).some(
-        ([name, change]) => slug(name) === slug(pick.name) && change[key] !== undefined
-      )
-    );
 
   return modelGroupIds.map((modelGroupId, model): CrucibleWargear => {
     const options: WargearOption[] = [];
@@ -504,225 +473,15 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
     });
 
     const mine = model === 0 ? inOrder : inOrder.filter((p) => !sharedSlot(p.slot));
-    const modifiers = new Map<Pick, LimitModifier[]>(mine.map((p) => [p, []]));
-    const maxOf = new Map<Pick, number>();
-    const push = (pick: Pick, modifier: LimitModifier): void => {
-      modifiers.get(pick)?.push(modifier);
-    };
-    const refs = (picks: Pick[]): OptionRef[] => picks.map((p) => ref(modelGroupId, p));
     const mineIn = (slot: Slot): Pick[] => mine.filter((p) => p.slot === slot);
-    once.forEach((pick) => maxOf.set(pick, 1));
-
-    // --- the group limits -------------------------------------------------
-    const groupLimit = new Map<Slot, { min: number; max: number; modifiers: LimitModifier[] }>();
-    /** A group maximum that the state changes: the highest, lowered where it is lower. */
-    const stateMax = (
-      variables: Variable[],
-      maxIn: (values: string[]) => number
-    ): { max: number; modifiers: LimitModifier[] } => {
-      const all = variables.reduce<string[][]>(
-        (list, variable) => list.flatMap((a) => variable.values.map((v) => a.concat([v]))),
-        [[]]
-      );
-      const found = Array.from(new Set(all.map(maxIn))).sort((a, b) => b - a);
-      const lower = found.slice(1).map((value) => {
-        const when = express(variables, (values) => maxIn(values) === value);
-        return set('max', value, typeof when === 'boolean' ? undefined : when);
-      });
-      return { max: found[0], modifiers: lower };
-    };
-
-    mine.forEach((pick) => {
-      const bounds = FIXED_BOUNDS[pick.slot];
-      if (bounds === undefined || groupLimit.has(pick.slot)) return;
-      let modifiers: LimitModifier[] = [];
-      if (CLOSABLE.includes(pick.slot)) {
-        const theirs = mineIn(pick.slot);
-        const shut = express(judge.variables, (values) => theirs.every((p) => !judge.available(p, values)));
-        if (shut !== false && shut !== true) {
-          modifiers = [set('max', 0, shut)].concat(bounds.min > 0 ? [set('min', 0, shut)] : []);
-        }
-      }
-      groupLimit.set(pick.slot, { ...bounds, modifiers });
-    });
-
-    groupLimit.set('god', { min: 1, max: 1, modifiers: [] });
-    groupLimit.set('specialisms', { min: 0, max: 1, modifiers: [] });
-    groupLimit.set('pistols', { min: 0, ...stateMax(judge.variables, (v) => limitsOf(v).pistols) });
-    groupLimit.set('melee-weapons', { min: 1, ...stateMax(judge.variables, (v) => limitsOf(v).melee) });
-
-    // Abilities: one; a paired group allows two of its own instead.
-    const abilities = mineIn('abilities');
-    const paired = row.datasheet.pairedAbilities;
-    groupLimit.set('abilities', { min: 1, max: 1, modifiers: [] });
-    if (paired !== undefined) {
-      const pair = abilities.filter((p) => p.sources.some((s) => slug(s.subgroup ?? '') === slug(paired)));
-      const single = abilities.filter((p) => !pair.includes(p));
-      if (pair.length > 1) {
-        run.used.add(rowKey(row, 'paired', paired));
-        groupLimit.set('abilities', {
-          min: 1,
-          max: 2,
-          modifiers: single.length === 0 ? [] : [set('max', 1, held(refs(single)))],
-        });
-        pair.forEach((pick) => {
-          maxOf.set(pick, 1);
-          if (single.length > 0) push(pick, set('max', 0, held(refs(single))));
-        });
-        single.forEach((pick) => {
-          maxOf.set(pick, 1);
-          push(pick, set('max', 0, held(refs(abilities.filter((p) => p !== pick)))));
-        });
-      }
-    }
-
-    // Ranged weapons: a companion takes a slot of its own, and "instead" swaps the limit.
-    const ranged = mineIn('ranged-weapons');
-    const instead = row.datasheet.instead;
-    const companion = companions.find(
-      (c) => c.weapon !== undefined && c.other !== undefined && ranged.includes(c.weapon) && ranged.includes(c.other)
-    );
-    const flag = (flagRefs: OptionRef[]): Variable => ({ values: ['', 'held'], refs: () => flagRefs });
-    if (instead !== undefined && insteadOwn.size > 0) {
-      const theirs = ranged.filter((p) => insteadOwn.has(p));
-      const others = ranged.filter((p) => !insteadOwn.has(p));
-      const usual = { ...USUAL_LIMITS, ...row.datasheet.limits }.ranged;
-      groupLimit.set('ranged-weapons', {
-        min: 0,
-        max: instead.max,
-        modifiers: others.length === 0 ? [] : [set('max', usual, held(refs(others)))],
-      });
-      theirs.forEach((pick) => {
-        if (others.length > 0) push(pick, set('max', 0, held(refs(others))));
-      });
-      others.forEach((pick) => {
-        if (theirs.length > 0) push(pick, set('max', 0, held(refs(theirs))));
-      });
-    } else if (companion !== undefined) {
-      const weapon = companion.weapon as Pick;
-      const other = companion.other as Pick;
-      if ({ ...USUAL_LIMITS, ...row.datasheet.limits }.ranged !== 1) {
-        throw new Error(context + ': a companion weapon beside more than one ranged weapon is not read');
-      }
-      const pair = refs([weapon, other]);
-      const state = judge.variables.concat([flag(pair)]);
-      /** The group's maximum: two while either of the pair is held, unless a specialism set it. */
-      const maxIn = (values: string[]): number => {
-        const picks = values.slice(0, judge.variables.length);
-        const extra = values[judge.variables.length] === 'held' && !specialismSets(picks, 'ranged') ? 1 : 0;
-        return limitsOf(picks).ranged + extra;
-      };
-      const limit = stateMax(state, maxIn);
-      const withWeapon = held(refs([weapon]));
-      const rest = ranged.filter((p) => p !== other);
-      // While it is held, the group keeps one slot for the companion.
-      groupLimit.set('ranged-weapons', {
-        min: 0,
-        max: limit.max,
-        modifiers: [
-          ...limit.modifiers,
-          set('min', 1, withWeapon),
-          { field: 'min', op: 'add', value: 1, when: withWeapon, perCount: countOf(refs(rest)) },
-        ],
-      });
-      ranged.forEach((pick) => {
-        if (maxOf.has(pick)) throw new Error(context + ': a companion weapon limit beside another: ' + pick.name);
-        maxOf.set(pick, limit.max);
-      });
-      // Under a specialism that sets the limit: copies as usual, one place kept for the companion.
-      const raised = express(judge.variables, (values) => specialismSets(values, 'ranged'));
-      if (raised !== false) {
-        const room = (values: string[]): number | undefined =>
-          specialismSets(values, 'ranged') ? limitsOf(values).ranged - 1 : undefined;
-        const rooms = Array.from(new Set(assignments.map(room)));
-        rest.forEach((pick) => {
-          rooms.forEach((value) => {
-            if (value === undefined) return;
-            const when = express(judge.variables, (values) => room(values) === value);
-            if (when !== false) push(pick, set('max', value, both(when, withWeapon)));
-          });
-          const theirs = rest.filter((p) => p !== pick);
-          if (theirs.length > 0) {
-            push(pick, { field: 'max', op: 'add', value: -1, when: both(raised, withWeapon), perCount: countOf(refs(theirs)) });
-          }
-        });
-      }
-      // Otherwise one of each of the pair, and nothing else beside either of them.
-      const usual = express(judge.variables, (values) => !specialismSets(values, 'ranged'));
-      if (usual !== false) {
-        [weapon, other].forEach((pick) => {
-          if (usual === true) maxOf.set(pick, 1);
-          else push(pick, set('max', 1, usual));
-        });
-        ranged
-          .filter((p) => p !== weapon && p !== other)
-          .forEach((pick) => push(pick, set('max', 0, both(usual, held(pair)))));
-      }
-      push(other, set('min', 1, withWeapon));
-    } else {
-      groupLimit.set('ranged-weapons', { min: 0, ...stateMax(judge.variables, (v) => limitsOf(v).ranged) });
-    }
-
-    required.forEach((pick) => {
-      maxOf.set(pick, 1);
-      push(pick, set('min', 1));
-    });
-    // The app warns by group: each other pick in the group asks for one more, so it can't stand in.
-    SLOTS.forEach((slot) => {
-      const needed = mineIn(slot).filter((p) => required.has(p));
-      const limit = groupLimit.get(slot);
-      if (needed.length === 0 || limit === undefined) return;
-      const theirs = mineIn(slot).filter((p) => !required.has(p));
-      limit.min = Math.max(limit.min, needed.length);
-      if (theirs.length > 0) {
-        limit.modifiers = limit.modifiers.concat([{ field: 'min', op: 'add', value: 1, perCount: countOf(refs(theirs)) }]);
-      }
-    });
-
-    // One of a weapon listed in two groups.
-    mine.filter((p) => once.has(p)).forEach((pick) => {
-      const twins = mine.filter((p) => p.slot !== pick.slot && once.has(p) && slug(p.name) === slug(pick.name));
-      if (twins.length > 0) push(pick, set('max', 0, held(refs(twins))));
-    });
-
-    // Each model of a split unit has a different ability.
-    if (split) {
-      abilities.forEach((pick) => {
-        const theirs = modelGroupIds.filter((id) => id !== modelGroupId).map((id) => ref(id, pick));
-        push(pick, set('max', 0, held(theirs)));
-      });
-    }
-
-    // "Not more than N of these options". Last of the counts: an option can't have more copies
-    // than its group, so where N is above the group's maximum the steps are written out.
-    joints.forEach(({ joint, members }) => {
-      members.forEach((pick) => {
-        const rest = refs(members.filter((p) => p !== pick));
-        const inGroup = groupLimit.get(pick.slot)?.max ?? joint.max;
-        const max = Math.min(joint.once === true ? 1 : joint.max, inGroup);
-        maxOf.set(pick, max);
-        if (rest.length === 0) return;
-        if (joint.once !== true && max === joint.max) {
-          push(pick, { field: 'max', op: 'add', value: -1, perCount: countOf(rest) });
-          return;
-        }
-        for (let left = max - 1; left >= 0; left -= 1) {
-          push(pick, set('max', left, { count: countOf(rest), op: 'atLeast', value: joint.max - left }));
-        }
-      });
-    });
-
-    // Only with what gives it: last, so that it wins over every other limit.
-    mine.forEach((pick) => {
-      const when = whenNot.get(pick);
-      if (when !== false && when !== undefined) push(pick, set('max', 0, when));
-    });
+    const { groups: groupLimit, maxOf, modifiers, paired } = modelLimits(rules, modelGroupId, mine);
+    if (paired !== undefined) run.used.add(rowKey(row, 'paired', paired));
 
     // --- emit ---------------------------------------------------------------
     SLOTS.forEach((slot) => {
       const picks = mineIn(slot);
       if (picks.length === 0) return;
-      const limit = groupLimit.get(slot) as { min: number; max: number; modifiers: LimitModifier[] };
+      const limit = groupLimit.get(slot) as GroupLimit;
       const name = split
         ? sharedSlot(slot)
           ? GROUP_NAMES[slot] + ' (all ' + (modelGroupIds.length === 3 ? 'three' : String(modelGroupIds.length)) + ')'
