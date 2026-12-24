@@ -1,11 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import type { Army } from '../types/army';
 import { getEdition } from '../editions/registry';
 import { getArmyTotalPoints } from '../utils/armyLimits';
 import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
 import { formatFactionLabel } from '../utils/subFactions';
 import ActionButton from './ActionButton';
+import ConfirmDialog from './ConfirmDialog';
 import PointsBadge from './PointsBadge';
 import SurfaceCard from './SurfaceCard';
 
@@ -17,12 +19,17 @@ interface ArmyCardProps {
   readOnly: boolean;
 }
 
-/** One army in the list, with its edition as a sideways bookmark on the right edge. */
+/** One army in the list, with its edition as a sideways bookmark on the right edge.
+ * Delete asks first. */
 export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: ArmyCardProps) {
   const { canChange, canView } = listPermissions(readOnly);
   const currentPoints = getArmyTotalPoints(army);
   const isOverPoints = currentPoints > army.points;
+  const [confirming, setConfirming] = useState(false);
   const metaCls = 'mb-1 text-sm text-of-muted dark:text-of-muted-dark';
+
+  // A question that read-only takes away must not come back by itself.
+  if (confirming && !canChange) setConfirming(false);
 
   return (
     <SurfaceCard className="mb-3">
@@ -54,7 +61,7 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
         <ActionButton
           variant="danger"
           size="sm"
-          onClick={onDelete}
+          onClick={() => setConfirming(true)}
           disabled={!canChange}
           title={canChange ? 'Delete Army' : READ_ONLY_REASON}
         >
@@ -81,6 +88,14 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
           </ActionButton>
         </div>
       </div>
+      {confirming && canChange && (
+        <ConfirmDialog
+          heading={`Delete ${army.armyName.trim() || 'this army'}?`}
+          message="This cannot be undone."
+          onConfirm={onDelete}
+          onCancel={() => setConfirming(false)}
+        />
+      )}
     </SurfaceCard>
   );
 }
