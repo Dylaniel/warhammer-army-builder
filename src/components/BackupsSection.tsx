@@ -134,7 +134,6 @@ export default function BackupsSection({ refreshOn, readOnly }: BackupsSectionPr
         <ConfirmDialog
           heading="Delete this backup?"
           message={`${backupDate(asked)}. This cannot be undone.`}
-          confirmLabel="Yes, delete backup"
           onConfirm={() => handleDelete(asked.key)}
           onCancel={() => setConfirmKey(null)}
         />

@@ -5,7 +5,6 @@ import SurfaceCard from './SurfaceCard';
 interface ConfirmDialogProps {
   heading: string;
   message: string;
-  confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -21,7 +20,6 @@ const IGNORE_CLICKS_MS = 500;
 export default function ConfirmDialog({
   heading,
   message,
-  confirmLabel,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -53,7 +51,7 @@ export default function ConfirmDialog({
         e.preventDefault();
         onCancel();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-sm cursor-default overflow-visible bg-transparent p-0 text-left text-of-ink backdrop:bg-black/50 dark:text-of-ink-dark"
+      className="m-auto w-[calc(100%-2rem)] max-w-sm cursor-default overflow-visible bg-transparent p-0 text-center text-of-ink backdrop:bg-black/50 dark:text-of-ink-dark"
     >
       <SurfaceCard className="flex max-h-[calc(100dvh-3rem)] flex-col">
         <div className="min-h-0 overflow-y-auto break-words">
@@ -64,12 +62,18 @@ export default function ConfirmDialog({
             {message}
           </p>
         </div>
-        <div className="mt-4 flex shrink-0 justify-end gap-2">
-          <ActionButton variant="danger" onClick={onConfirm}>
-            {confirmLabel}
+        <div className="mt-4 flex shrink-0 flex-col items-center gap-2">
+          <ActionButton variant="danger" size="md" className="w-40" onClick={onConfirm}>
+            DELETE
           </ActionButton>
-          <ActionButton variant="secondary" onClick={onCancel} data-initial-focus>
-            Cancel
+          <ActionButton
+            variant="secondary"
+            size="lg"
+            className="w-48"
+            onClick={onCancel}
+            data-initial-focus
+          >
+            CANCEL
           </ActionButton>
         </div>
       </SurfaceCard>

@@ -39,7 +39,6 @@ export default function UnitMenu({
             ? "It can't be added again."
             : 'Your changes to it will be lost.'
         }
-        confirmLabel="Yes, delete unit"
         onConfirm={onDelete}
         onCancel={onCloseMenu}
       />

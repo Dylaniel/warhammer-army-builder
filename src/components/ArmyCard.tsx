@@ -92,7 +92,6 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
         <ConfirmDialog
           heading={`Delete ${army.armyName.trim() || 'this army'}?`}
           message="This cannot be undone."
-          confirmLabel="Yes, delete army"
           onConfirm={onDelete}
           onCancel={() => setConfirming(false)}
         />

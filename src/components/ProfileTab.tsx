@@ -105,7 +105,6 @@ export default function ProfileTab(props: ProfileTabProps) {
           <ConfirmDialog
             heading="Delete all armies?"
             message="This cannot be undone."
-            confirmLabel="Yes, delete all"
             onConfirm={handleClearArmies}
             onCancel={() => setShowConfirm(false)}
           />
