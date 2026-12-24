@@ -117,6 +117,7 @@
 | 19.20 Two missing units (Hand of the Archon, X-101) | `1e2e019` | APPROVE (2 low, one fixed in the QA loop, one in the doc sync); QA FAIL in pass 1, PASS in loop 1; CI green on `be4b761`. |
 | 19.30 Two weapon numbers BSData has wrong | `b301e8d` | REQUEST_CHANGES (1 medium, 7 low), then APPROVE (2 low); QA PASS in pass 1; CI green on `cacca7f`. |
 | 21.60 Full audit of 10th edition against print | `c8adcfc` | Report only; end check of ten findings (nine held, one corrected) and five clean units. |
+| 21.70 A permanent print check | `c16c940` | REQUEST_CHANGES (17 findings; app half 3 low), then BLOCK (1 medium, 2 low); re-scoped, then APPROVE twice (code, then lists); QA failed pass 1 and both loops, each time on less, then PASS in one more round the owner allowed; app half PASS; CI green on `193ac27`. |
 | 22.00 Weapon skill on the 10th edition cards | `a3458a0` | APPROVE, no findings; QA PASS in pass 1; CI green on `4cd1efa`. |
 | 22.10 Weapon keywords on the 10th edition cards | `85c6f58` | APPROVE, two low notes that need no change; QA PASS in pass 1; CI green on `2973161`. |
 | 22.20 Ask before a delete that loses work | `79c54d5` | APPROVE three times (first version, pop-up, final look), low notes only; QA: the first version failed pass 1 and was replaced on the owner's design, whose behaviour passed, and the final look was measured in all four places; CI green on `97cd0e4`. |
@@ -903,6 +904,18 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Main cause: the parser leaves things out without saying so. Every finding is in a task of Batch 18.
   - Not compared: [Crucible] characters with their book, which units a leader may join, unit keywords, screens.
   - Docs: no change needed.
+
+## Batch 18, first task (completed 2026-12-24)
+
+- [x] **21.70 A permanent print check** *(owner-approved 2026-12-23, before Batch 17; merged 2026-12-24)*
+  - `print-check.mjs` in the data repo's `data-checks` skill compares all 34 faction files, and what the app's own wargear functions do with them, with the saved print export, in about 30 seconds. It lists only differences nobody has judged. All 4,683 known ones are in `print-differences/`: 2,795 belong to a task of Batches 17 and 18, 1,641 are accepted with a reason checked against print, and 247 wait for the owner under 21 titles in `known-issues.md`. Data repo merge `c7a8c69`.
+  - `print-clicks.mjs` (every button of every unit, about 11 minutes) and `print-show.mjs` (one unit beside print) are commands of their own. The rest of the 21.60 scripts stays in `docs/21.60-scripts/` until Batch 18 ends; `docs/21.60-starters/` is gone.
+  - In this repo: each of the seven known validation errors has a task (three, 21.00) or a reason (four helper datasheets), and `validate-errors.mjs` refuses an entry without one.
+  - Why: every parser change can now be compared with print, so a fix shows as gone and a new fault as new. No faction file, parser or app code changed.
+  - Checked: a reviewer checked the judged lists, and pressed through all 296 accepted lines where the app seems to fall short of print: none was a fault. QA damaged fields in over 2,000 ways and seeded 104 faults. Its main finds, all fixed: the sign of AP was not compared, and a missing faction file went unnoticed.
+  - Can't check: [Crucible] characters and seven other units (not in the export), enhancements, who a leader may join, which weapon a choice takes off. Full list: "What it can't check" in the data repo's `data-checks/SKILL.md`.
+  - Withdrawn on the way: D-07 (the squads without a leader at the start are as print has them).
+  - Docs: `data-audit` and `reviewer-checklist` skills, `scripts/README.md`, `21.60-audit-log.md`, `batch-18-10th-print-faults.md`, `parking-lot.md`; data repo `AGENTS.md`, `README.md`, `data-checks` skill, `docs/21.60-print-audit.md`. Caught by: implementer the data repo's and `data-audit`; reviewer and QA the limits in `data-checks`; sync the rest.
 
 ## Batch 19 — weapon cards and delete questions (completed 2026-12-23)
 

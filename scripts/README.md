@@ -85,7 +85,7 @@ Runs at once: type-check, lint, tests, the three `doc-check.mjs` checks and the 
 
 Use the existing checks rather than writing new ones:
 - **In this repo** (`.claude/skills/data-audit/`): `repro-check.mjs`, does the parser reproduce the data; `import-roundtrip.ts`, every unit through export and import.
-- **In the private data repo** (`warhammerEditionData/.claude/skills/data-checks/`): the comparison of every faction file with print (`print-check.mjs` there, after every parser run), the structure of every file, per-unit changes against a git ref, looking up a BSData entry by id or name, and printing one unit from any source.
+- **In the private data repo** (`warhammerEditionData/.claude/skills/data-checks/`): the comparison of every faction file with print (the print check, after every parser run), the structure of every file, per-unit changes against a git ref, looking up a BSData entry by id or name, and printing one unit from any source.
 
 A parser change alters files in the data repo, so it is committed there; the parser itself is committed here.
 

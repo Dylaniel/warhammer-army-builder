@@ -50,6 +50,7 @@ The order of 1 to 3 is the owner's (2026-12-22 and 23).
 
 Nothing here blocks work.
 
+- **Placing the 21 faults the print check found** (21.70): each has a recommended task in [`known-issues.md`](known-issues.md). On a yes, move each to its task in Batch 18 and change its groups in the data repo's `print-differences/` from `waiting` to that task in the same turn.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
@@ -58,23 +59,6 @@ Nothing here blocks work.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
-
-## Batch 18, first task — a permanent print check
-
-The rest of Batch 18 is in [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md) and runs after Batch 17.
-
-- [/] **21.70 A permanent print check** *(Standard tier: data repo scripts and the validation list; review + data QA; owner-approved 2026-12-23, before Batch 17)*. Done when: one command compares all 34 files with the saved print export and lists only differences that are not already accepted or recorded, and no validation error is accepted without a reason checked against print.
-  - **Owner, 2026-12-24: "Fix then merge".** QA loop 2 of 2 had failed on one narrow point, so the task was halted; the owner allowed one more fix and test for the three points below, then the merge. Nothing is merged yet. Both halves are pushed, clean and reviewed: data repo `task-21.70-print-check` (`94c6f94`, in `warhammerEditionData-wt10`), app repo the same branch name (`193ac27`, in `openforge-wt2`, CI green, passed QA).
-  - **What is left:** (1) a unit with an empty `modelGroups` stops the run (exit 2) with an error that names the unit but not the file or field: `UNIT` in `print-lib.mjs` allows an empty map, and `print-walks.mjs:115` then fails. A narrow continuation of pass 1's D4, there before the fixes; no unit in the data is like that. (2) A melee weapon's `range` is not compared, and SKILL.md doesn't say so; all 3,917 say "Melee" today. (3) SKILL.md says a fault in a field only the app reads shows as "the app's code failed"; most show nothing. All else passed: exit 0 on the real data, 307 tests, every other fix confirmed.
-  - **After the merge:** data `main` into `task-11.56-all-factions`; then the docs: `21.60-audit-log.md` (where the scripts are, B-06 and D-06 not complete, transport 33 shown and 137 not, the drones in A-11, P-01 done), `batch-18-10th-print-faults.md` (the exact command, the `docs/21.60-scripts/` row), the data repo's `docs/21.60-print-audit.md` (its line on the scripts, D-06); then archive.
-
-- **Keep the audit's comparison** (P-01): move the scripts worth keeping from `docs/21.60-scripts/` into the data repo's `data-checks` skill, with a list of today's differences, each marked as accepted (with its reason) or as belonging to a task. Run it after every parser change. Remove `docs/21.60-starters/`. [Crucible] characters aren't in the export, so it can't check Batch 17's result; that needs their book.
-- **Clear out the seven "known" validation errors** (`known-validate-errors.json`): three are real faults (A-01, fixed in 21.00), four are the helper datasheets (A-12).
-- **Cut on purpose (owner, 2026-12-23):** making the parser report everything it skips. 10th edition's source is final, so there is no new input to guard against, and the comparison with print shows more. The parser stays only to apply our own fixes: teach it where a fault repeats over many units, use `stat-corrections.json` for single slips, and retire it when 10th edition is done.
-
----
-
-**Batch 18, first task (end)**
 
 ## Batch 14 — reports and the fix pass
 
