@@ -19,7 +19,7 @@
 
 State on 2026-12-23: 22.00 and 22.10 (Batch 19) are merged and archived, and 22.20 is in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**In progress: 22.20** (Batch 19), on branch `task-22.20-ask-before-delete` (`0e94df3`, pushed): review approved, CI green, browser QA next, then merge. Then **21.70** in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**In progress: 22.20** (Batch 19), on branch `task-22.20-ask-before-delete` in `openforge-wt3`: review approved; QA pass 1 failed on one point (for a unit low on the screen, the question's buttons open out of sight), and fix loop 1 of 2 is running. Then **21.70** in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
