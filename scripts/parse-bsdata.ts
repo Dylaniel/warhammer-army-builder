@@ -90,6 +90,8 @@ import { loadSchemaCheck } from './bsdata/schema';
 import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoadouts';
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, validateUnit } from './bsdata/validate';
+import { attachSharedUnitCaps, MODEL_GROUP_LINKS, unusedModelGroupLinks } from './bsdata/modelGroupLinks';
+import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
 import { buildWargear } from './bsdata/wargear';
 import { collectWeapons } from './bsdata/weapons';
 import { wrapperNameLookup } from './bsdata/wrapperNames';
@@ -104,6 +106,9 @@ const RAW_DIR = path.join(REPO_ROOT, 'raw-data');
 const OUT_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v3');
 const V2_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v2');
 const CORRECTIONS_FILE = path.join(REPO_ROOT, 'src', 'data', CORRECTIONS_FILE_NAME);
+
+/** The `MODEL_GROUP_LINKS` entries some model entry linked, over the whole run. */
+const usedModelGroupLinks = new Set<ModelGroupLink>();
 
 /**
  * BSData catalogue file -> canonical faction string from SUPPORTED_FACTIONS
@@ -286,6 +291,7 @@ const buildUnit = (
   const modelGroups: Record<string, ModelGroup> = {};
   const orderedGroups: ModelGroup[] = [];
   const limitInputs: LimitModelInput[] = [];
+  const cappedModels: CappedModel[] = [];
   for (let i = 0; i < bareGroups.length; i += 1) {
     const { entry, id, name: groupName, min, max } = bareGroups[i];
     // 'leader' only where the source structurally supports it: a max-1 group
@@ -310,8 +316,11 @@ const buildUnit = (
     const limitInput: LimitModelInput = { group, node: entry.node, wrapperId: entry.wrapperId, wrapperPath: entry.wrapperPath, build: wargear };
     if (entry.linkNode !== undefined) limitInput.linkNode = entry.linkNode;
     limitInputs.push(limitInput);
+    wargear.followed.forEach((followed) => usedModelGroupLinks.add(followed.entry));
+    cappedModels.push({ group, build: wargear });
   }
   attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
+  attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
 
   const stats =
     orderedGroups.length > 0
@@ -863,6 +872,13 @@ const run = (): void => {
   if (unusedUpgrades.length > 0) {
     console.error('Upgrade datasheets that no catalogue reaches as an `upgrade` entry (nothing written):');
     unusedUpgrades.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedGroupLinks = unusedModelGroupLinks(MODEL_GROUP_LINKS, usedModelGroupLinks);
+  if (unusedGroupLinks.length > 0) {
+    console.error('Model group link entries that no model entry links (nothing written):');
+    unusedGroupLinks.forEach((entry) => console.error('  - ' + entry.groupId));
     process.exitCode = 1;
     return;
   }
