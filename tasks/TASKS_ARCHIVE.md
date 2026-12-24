@@ -117,6 +117,7 @@
 | 19.20 Two missing units (Hand of the Archon, X-101) | `1e2e019` | APPROVE (2 low, one fixed in the QA loop, one in the doc sync); QA FAIL in pass 1, PASS in loop 1; CI green on `be4b761`. |
 | 19.30 Two weapon numbers BSData has wrong | `b301e8d` | REQUEST_CHANGES (1 medium, 7 low), then APPROVE (2 low); QA PASS in pass 1; CI green on `cacca7f`. |
 | 21.60 Full audit of 10th edition against print | `c8adcfc` | Report only; end check of ten findings (nine held, one corrected) and five clean units. |
+| 22.00 Weapon skill on the 10th edition cards | `a3458a0` | APPROVE, no findings; QA PASS in pass 1; CI green on `4cd1efa`. |
 
 ---
 
@@ -899,6 +900,13 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Main cause: the parser leaves things out without saying so. Every finding is in a task of Batch 18.
   - Not compared: [Crucible] characters with their book, which units a leader may join, unit keywords, screens.
   - Docs: no change needed.
+
+- [x] **22.00 Show each weapon's Ballistic or Weapon Skill** *(owner-approved 2026-12-23; merged 2026-12-23)*
+  - 10th weapons now use the row 11th weapons already had (`WeaponRows.tsx`): the full name on its own line, then six labelled cells with BS or WS, on the unit card and in the unit picker. A weapon with no roll to hit reads `N/A` (`formatHitRoll`, `characteristics.ts`); an 11th one keeps its dash. The old column row and its headings are gone. No data or parser change.
+  - Why: print gives every weapon a roll to hit and the card left it out. The old row also cut names off, so two profiles of one weapon looked the same, and dice values ran out of their cell. The price is a longer card.
+  - Checked: all 11,454 10th weapons against the data (6,761 BS, 3,917 WS, 776 `N/A`), and 1,299 11th units with identical HTML before and after, both by the implementer and again by the reviewer. QA measured 4,833 rows at 375 px, among them every unit of nine factions: no overflow, smallest gap between two values 9.7 px. Not measured: the other factions, and narrower screens.
+  - Found on the way: 10th cards show no weapon keywords (`known-issues.md`; B-03 in the audit log said they did).
+  - Docs: `src/components/README.md`, `src/utils/README.md`, both files in `designs/`, `21.60-audit-log.md` (B-03), `parking-lot.md`. Caught by: implementer both READMEs; reviewer none; sync both designs (11 statements, by a separate read-only agent), the audit log and the parking lot.
 
 ---
 

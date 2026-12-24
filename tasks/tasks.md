@@ -17,13 +17,13 @@
 
 ## Start here
 
-State on 2026-12-23: Batch 16 is closed, and 22.00 is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: 22.00 (Batch 19) is merged and archived, and no task is in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**In progress: 22.00** (Batch 19), on branch `task-22.00-weapon-skill` in `openforge-wt2`. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**Next:** the owner's answer on the two entries in [`known-issues.md`](known-issues.md), which closes Batch 19; then **21.70**, in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
-1. **Batch 19**, weapon skill on the cards: 22.00, below.
+1. **Batch 19**, weapon skill on the cards: done, except for the two entries in `known-issues.md`.
 2. **21.70**, a permanent print check (from Batch 18), so that Batch 17 and everything after it is checked with it.
 3. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
 4. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
@@ -63,12 +63,7 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 19 — weapon skill on the cards
 
-- [/] **22.00 Show each weapon's Ballistic or Weapon Skill** *(Standard tier; review, then QA; owner-approved 2026-12-23, before Batch 17)*
-  - Print gives a roll to hit for every 10th edition weapon and the data has it, but the 10th row in `src/components/WeaponRows.tsx` leaves it out, on the unit card and in the unit picker. The 11th row in the same file shows it (`getHitRoll`).
-  - Done when: every 10th weapon shows its skill in both places, a weapon with no roll to hit says so, and at 390 px nothing overflows and two profiles of one weapon can be told apart.
-  - Cut off today in the same row *(16.20 and 19.00 QA)*: the plasma pistol, plasma gun and grenade launcher pairs all read "Plasma pistol - ..." and the like, Cerastus Knight Atrapos' lascutter too, and a damage value such as D6+2 is too wide for its cell.
-  - Data checked on 2026-12-23: of 11,454 weapon entries in the 10th files, 776 have no skill, and all of those have Torrent, so no roll to hit is right for them. Four have a ballistic skill but the range `Melee`: the Deathstrike missile (A-09, in Batch 18) and the Greater plague probe [Legends], which BSData itself has that way. They will show BS; that is a data matter, not this task's.
-  - Its doc sync also checks both files in `designs/` against the code, by a read-only agent: the orchestrator shortened them on 2026-12-23 and nobody else has checked them.
+22.00 is done. The batch closes once the owner has decided on the two entries in [`known-issues.md`](known-issues.md); the recommendation is to do the first one here, as 22.10.
 
 ---
 
@@ -158,4 +153,4 @@ Context that shapes decisions but isn't a task. Keep it current.
 
 ## Completed work
 
-Everything numbered below 20.00 that isn't listed as open above, and 21.60, is done or was dropped: `TASKS_ARCHIVE.md` has the merge and QA record.
+Everything numbered below 20.00 that isn't listed as open above, and 21.60 and 22.00, is done or was dropped: `TASKS_ARCHIVE.md` has the merge and QA record.

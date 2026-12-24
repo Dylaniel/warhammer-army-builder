@@ -10,4 +10,5 @@ One entry each, in this form:
 
 ## Waiting
 
-Nothing. Batch 16's two entries became 22.00 and an item of 21.30 (owner, 2026-12-23). The audit 21.60 writes its findings in its own log, not here.
+- **A 10th edition weapon's keywords are shown nowhere** *(found in 22.00, 2026-12-23; there before)*: Torrent, Heavy, Blast, Twin-linked and the rest, so the card leaves out part of what the weapon does. 1,661 of 1,768 units, 8,182 of 11,454 weapon entries. Source: print lists them with every weapon, the data has them (`Weapon.abilities`; 21.60 compared them with print), and `WeaponRows.tsx` draws them for 11th weapons only. B-03 in the audit log said the card shows them; corrected there. Severity: medium. Recommended: a small task of its own, **22.10**, before 21.70: the row can already draw them, so it is a display change with review and QA. 21.80 then corrects the 15 misspelled ones, and 21.30 adds what the special ones do.
+- **One dice value is in lower case** *(found in 22.00's QA, 2026-12-23; there before)*: the superfrag profile of Hammerfall Bunker's missile launcher, the only one in the 34 files; print writes dice with a capital. Severity: cosmetic. Recommended: an item of **21.80**, which already corrects two other weapons of this unit.
