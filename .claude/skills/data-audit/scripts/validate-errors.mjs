@@ -8,6 +8,10 @@ import fs from 'node:fs';
 /** Shorter than this is a placeholder ("ok", "known"), not a reason. */
 export const MIN_REASON_LENGTH = 20;
 const TASK_ID = /^\d{1,2}\.\d{2}$/;
+/** The only keys an entry may have; anything else is a typo or a leftover. */
+const KNOWN_KEYS = ['faction', 'unit', 'message', 'print', 'task', 'wrong', 'accepted'];
+/** The three names that identify an error; they must not have spaces at either end. */
+const NAME_KEYS = ['faction', 'unit', 'message'];
 
 export const errorKey = (e) => `${e.faction} / ${e.unit}: ${e.message}`;
 
@@ -26,18 +30,28 @@ export function checkKnownList(list) {
     }
     const name = `entry ${i + 1} (${errorKey(e)})`;
     const bad = (why) => problems.push(`${name}: ${why}`);
-    const missing = ['faction', 'unit', 'message'].filter((k) => !isText(e[k]));
+    const unknown = Object.keys(e).filter((k) => !KNOWN_KEYS.includes(k));
+    unknown.forEach((k) => bad(`unknown key "${k}" (allowed keys: ${KNOWN_KEYS.join(', ')})`));
+    const missing = NAME_KEYS.filter((k) => !isText(e[k]));
     if (missing.length) bad(`needs ${missing.join(', ')}`);
     else if (seen.has(errorKey(e))) bad('listed twice');
     seen.add(errorKey(e));
+    NAME_KEYS.filter((k) => isText(e[k]) && e[k] !== e[k].trim()).forEach((k) =>
+      bad(`"${k}" has spaces at the start or end`)
+    );
     const hasTask = 'task' in e;
-    if (hasTask === 'accepted' in e) {
-      bad(`needs exactly one of "task" and "accepted", has ${hasTask ? 'both' : 'neither'}`);
+    const hasAccepted = 'accepted' in e;
+    if (hasTask === hasAccepted) {
+      // A misspelled key leaves neither; the unknown-key problem above already names it.
+      if (hasTask || unknown.length === 0) {
+        bad(`needs exactly one of "task" and "accepted", has ${hasTask ? 'both' : 'neither'}`);
+      }
     } else if (hasTask) {
       if (typeof e.task !== 'string' || !TASK_ID.test(e.task)) bad('"task" must be a task id such as 21.00');
       if (!isReason(e.wrong)) bad(`"wrong" must say what is wrong (${MIN_REASON_LENGTH} characters or more)`);
-    } else if (!isReason(e.accepted)) {
-      bad(`"accepted" must give the reason (${MIN_REASON_LENGTH} characters or more)`);
+    } else {
+      if (!isReason(e.accepted)) bad(`"accepted" must give the reason (${MIN_REASON_LENGTH} characters or more)`);
+      if ('wrong' in e) bad('"wrong" goes only with "task": an accepted error has no fault to describe');
     }
     if (!isReason(e.print)) {
       bad(`"print" must say what the datasheet shows and where (${MIN_REASON_LENGTH} characters or more)`);
