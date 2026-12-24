@@ -41,7 +41,7 @@ Follows from decisions already made in `tasks.md`; no new ruling needed.
 - The unit page, Battle Mode and the price show only what was picked: its abilities, weapons and changed statline.
 - A pick that isn't available (wrong god, chapter or mount) isn't offered. In a chapter's army only that chapter's picks show; in the four god armies the god is fixed.
 - A fourth [Crucible] unit can't be added (owner's ruling, 2026-12-24: rules are always followed).
-- Saved armies load with nothing lost. A saved unit without picks loads as unpicked. The weapon ids of the three Space Marines characters stay as they are.
+- Saved armies load. A saved unit without picks loads as unpicked. A saved pick the rules never allow that character is dropped at load: the app has no users yet, so old saves need no conversion (owner, 2026-12-24).
 
 - Three Space Marines characters have a required weapon choice with no default. The book names none, so it stays unpicked, with the warning.
 
