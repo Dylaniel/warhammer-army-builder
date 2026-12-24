@@ -28,6 +28,8 @@ import {
   applyKeywords,
   categoryNames,
   changesKeywords,
+  conditionIds,
+  idsOf,
   isHidden,
   readSheet,
   refuseHidingLimits,
@@ -62,8 +64,8 @@ const rowKey = (row: CrucibleRow, kind: string, name: string): string =>
   row.datasheet.name + ' | ' + kind + ' | ' + slug(name);
 
 /**
- * The row of a [Crucible] datasheet whose picks are built here; `undefined` for any other
- * datasheet and for one left to a later task. A [Crucible] datasheet with no row fails the run.
+ * The row of a [Crucible] datasheet; `undefined` for any other datasheet. A [Crucible] datasheet
+ * with no row fails the run.
  */
 export const crucibleRowOf = (
   datasheet: XmlNode,
@@ -77,8 +79,7 @@ export const crucibleRowOf = (
     throw new Error('[Crucible] datasheet with no row in crucibleTable.ts: ' + String(attr(datasheet, 'name')) + ' ' + id);
   }
   run.used.add(datasheetKey(id));
-  const found = section.datasheets[id];
-  return found.later === true ? undefined : { id, section, datasheet: found };
+  return { id, section, datasheet: section.datasheets[id] };
 };
 
 const nameKey = (id: string): string => 'name ' + id;
@@ -96,6 +97,11 @@ export const unusedCrucibleRows = (
     (section.companions ?? []).forEach((c) => {
       keys.push(sectionKey(section, 'companion', c.weapon), sectionKey(section, 'companion', c.with));
     });
+    (section.loose ?? []).forEach((weapon) => keys.push(sectionKey(section, 'loose', weapon.name)));
+    if (section.broughtChoice !== undefined) {
+      keys.push(sectionKey(section, 'brought', section.broughtChoice.subgroup));
+      keys.push(sectionKey(section, 'brought with', section.broughtChoice.with));
+    }
     (section.page ?? []).forEach((rule) => {
       if (rule.to === undefined) keys.push(sectionKey(section, 'page', rule.name));
       else rule.to.forEach((name) => keys.push(name + ' | page | ' + slug(rule.name)));
@@ -162,8 +168,19 @@ const judgeOf = (
   const givers = sheet.picks.filter(
     (pick) => !stateful(pick) && pick.sources.some((s) => changesKeywords(s.chain[s.chain.length - 1].part))
   );
+  // Picks another pick's condition counts, e.g. the arm that takes the other arm's place.
+  const asked = new Set(
+    sheet.picks.flatMap((p) => p.sources.flatMap((s) => s.chain.flatMap((step) => conditionIds(step.part))))
+  );
+  const counted = sheet.picks.filter(
+    (pick) => !stateful(pick) && !givers.includes(pick) && pick.sources.some((s) => s.ids.some((id) => asked.has(id)))
+  );
+  const chapterIds = sheet.chapters.flatMap(idsOf);
   const countable = new Set(
-    sheet.picks.filter((pick) => stateful(pick) || givers.includes(pick)).flatMap((p) => p.sources.flatMap((s) => s.ids))
+    sheet.picks
+      .filter((pick) => stateful(pick) || givers.includes(pick) || counted.includes(pick))
+      .flatMap((p) => p.sources.flatMap((s) => s.ids))
+      .concat(chapterIds)
   );
 
   const categoryId = (name: string): string => {
@@ -172,21 +189,27 @@ const judgeOf = (
     return found[0];
   };
 
-  const offered = new Set(sheet.picks.flatMap((p) => p.sources.flatMap((s) => s.ids)));
+  const offered = new Set(sheet.picks.flatMap((p) => p.sources.flatMap((s) => s.ids)).concat(chapterIds));
   const ruleOf = (pick: Pick): CruciblePagePick | undefined => pageRuleOf(row, pick.slot, pick.name);
 
+  const emptyState = (heldIds: string[][]): PickState => ({
+    index,
+    context,
+    catalogueId: input.catalogueId,
+    ownIds,
+    countable,
+    offered,
+    held: heldIds,
+    keywords: new Set(sheet.categories),
+  });
+  // The catalogue's own chapter is held from the start; none is in the base catalogue.
+  const chapter = sheet.chapters.filter((part) => !isHidden(part, emptyState([])));
+  if (chapter.length > 1) throw new Error(context + ': more than one chapter in one catalogue');
+
   const stateOf = (held: Pick[]): PickState => {
-    const state: PickState = {
-      index,
-      context,
-      catalogueId: input.catalogueId,
-      ownIds,
-      countable,
-      offered,
-      held: held.map((pick) => pick.sources.flatMap((s) => s.ids)),
-      keywords: new Set(sheet.categories),
-    };
+    const state = emptyState(chapter.map(idsOf).concat(held.map((pick) => pick.sources.flatMap((s) => s.ids))));
     sheet.nodes.forEach((node) => applyKeywords({ node }, state));
+    chapter.forEach((part) => applyKeywords(part, state));
     held.forEach((pick) => {
       pick.sources
         .filter((source) => ruleOf(pick)?.to !== undefined || visible(source, state))
@@ -207,9 +230,11 @@ const judgeOf = (
       // Every source is judged, so that a condition nobody reads can't hide behind a shown one.
       return false;
     }
-    const companion = rule?.with;
+    const companion = pick.with ?? rule?.with;
     if (companion !== undefined && !held.some((p) => slug(p.name) === slug(companion))) return false;
-    return (rule?.needs ?? []).every((name) => state.keywords.has(categoryId(name)));
+    const has = (name: string): boolean => state.keywords.has(categoryId(name));
+    if (rule?.needsAny !== undefined && !rule.needsAny.some(has)) return false;
+    return (rule?.needs ?? []).every(has);
   };
 
   const variables: Variable[] = [];
@@ -231,6 +256,13 @@ const judgeOf = (
     true
   );
   givers.forEach((giver) => addVariable([giver], true));
+  // The groups of a Dreadnought hold one pick each, so their picks are values of one variable.
+  Array.from(new Set(counted.map((p) => p.slot))).forEach((slot) =>
+    addVariable(
+      counted.filter((p) => p.slot === slot),
+      true
+    )
+  );
 
   const cache = new Map<string, Pick[]>();
   const held = (assignment: string[]): Pick[] => {
@@ -265,10 +297,29 @@ const GROUP_NAMES: Record<Slot, string> = {
   god: 'God',
   specialisms: 'Specialism',
   abilities: 'Ability',
+  'weapon-arm-1': 'Weapon Arm 1',
+  'weapon-arm-2': 'Weapon Arm 2',
+  'aux-weapons': 'Aux Weapons',
+  'icarus-rocket-pod': 'Icarus Rocket Pod',
   'ranged-weapons': 'Ranged weapons',
+  'psychic-weapon': 'Psychic weapon',
+  'ravenwing-weapons': 'Ravenwing Weapons',
   pistols: 'Pistols',
   'melee-weapons': 'Melee weapons',
 };
+
+/** The groups with the same bounds on every datasheet: one pick, required or not. */
+const FIXED_BOUNDS: Partial<Record<Slot, { min: number; max: number }>> = {
+  'weapon-arm-1': { min: 1, max: 1 },
+  'weapon-arm-2': { min: 1, max: 1 },
+  'aux-weapons': { min: 1, max: 1 },
+  'icarus-rocket-pod': { min: 0, max: 1 },
+  'psychic-weapon': { min: 0, max: 1 },
+  'ravenwing-weapons': { min: 1, max: 1 },
+};
+
+/** Groups that are shut, and ask for nothing, while none of their picks can be taken. */
+const CLOSABLE: readonly Slot[] = ['weapon-arm-2', 'icarus-rocket-pod', 'psychic-weapon', 'ravenwing-weapons'];
 
 /** What one model group of the character gets. */
 export interface CrucibleWargear {
@@ -297,8 +348,28 @@ const byName = (picks: Pick[]): Map<string, Pick[]> => {
 
 export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: string[]): CrucibleWargear[] => {
   const { index, row, run, context } = input;
-  const sheet = readSheet(index, datasheet, context, input.names ?? CRUCIBLE_NAMES);
+  const sheet = readSheet(index, datasheet, context, {
+    names: input.names ?? CRUCIBLE_NAMES,
+    loose: row.section.loose,
+  });
   sheet.renamed.forEach((id) => run.used.add(nameKey(id)));
+  (row.section.loose ?? []).forEach((weapon) => {
+    if (sheet.loose.includes(slug(weapon.name))) run.used.add(sectionKey(row.section, 'loose', weapon.name));
+  });
+  // What a specialism brings one of: a group of its own beside the list print offers it in.
+  const brought = row.section.broughtChoice;
+  if (brought !== undefined) {
+    if (sheet.picks.some((p) => p.slot === 'specialisms' && slug(p.name) === slug(brought.with))) {
+      run.used.add(sectionKey(row.section, 'brought with', brought.with));
+    }
+    sheet.picks
+      .filter((p) => p.sources.some((s) => s.subgroup === brought.subgroup))
+      .forEach((pick) => {
+        run.used.add(sectionKey(row.section, 'brought', brought.subgroup));
+        const id = brought.slot + '-' + slug(pick.name);
+        sheet.picks.push({ ...pick, slot: brought.slot, id, with: brought.with });
+      });
+  }
   (row.section.page ?? []).forEach((rule) => {
     const listed = sheet.picks.filter((p) => p.slot === rule.slot && slug(p.name) === slug(rule.name));
     if (rule.to === undefined) {
@@ -460,6 +531,20 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
       return { max: found[0], modifiers: lower };
     };
 
+    mine.forEach((pick) => {
+      const bounds = FIXED_BOUNDS[pick.slot];
+      if (bounds === undefined || groupLimit.has(pick.slot)) return;
+      let modifiers: LimitModifier[] = [];
+      if (CLOSABLE.includes(pick.slot)) {
+        const theirs = mineIn(pick.slot);
+        const shut = express(judge.variables, (values) => theirs.every((p) => !judge.available(p, values)));
+        if (shut !== false && shut !== true) {
+          modifiers = [set('max', 0, shut)].concat(bounds.min > 0 ? [set('min', 0, shut)] : []);
+        }
+      }
+      groupLimit.set(pick.slot, { ...bounds, modifiers });
+    });
+
     groupLimit.set('god', { min: 1, max: 1, modifiers: [] });
     groupLimit.set('specialisms', { min: 0, max: 1, modifiers: [] });
     groupLimit.set('pistols', { min: 0, ...stateMax(judge.variables, (v) => limitsOf(v).pistols) });
@@ -591,6 +676,12 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
       if (theirs.length > 0) {
         limit.modifiers = limit.modifiers.concat([{ field: 'min', op: 'add', value: 1, perCount: countOf(refs(theirs)) }]);
       }
+    });
+
+    // One of a weapon listed in two groups.
+    mine.filter((p) => once.has(p)).forEach((pick) => {
+      const twins = mine.filter((p) => p.slot !== pick.slot && once.has(p) && slug(p.name) === slug(pick.name));
+      if (twins.length > 0) push(pick, set('max', 0, held(refs(twins))));
     });
 
     // Each model of a split unit has a different ability.

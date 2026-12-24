@@ -8,6 +8,8 @@
  * (`print-sources/crucible-of-champions/`), and its character builder where the text is silent.
  */
 
+import type { LooseWeapon } from './crucibleRead';
+
 /** The most picks of each weapon group. A row names only what differs from `USUAL_LIMITS`. */
 export interface CrucibleLimits {
   ranged: number;
@@ -30,9 +32,18 @@ export interface CrucibleCompanion {
   with: string;
 }
 
+/** The choice of one weapon a specialism brings, listed by BSData as a sub-group of weapons. */
+export interface CrucibleBroughtChoice {
+  /** The group it becomes: exactly one while `with` is held, shut otherwise. */
+  slot: 'ravenwing-weapons';
+  /** BSData's sub-group. Its weapons stay in the list they are in as well. */
+  subgroup: string;
+  with: string;
+}
+
 /** A pick print offers, or bars, differently from BSData. */
 export interface CruciblePagePick {
-  slot: 'abilities' | 'specialisms' | 'ranged-weapons' | 'pistols' | 'melee-weapons';
+  slot: 'abilities' | 'specialisms' | 'ranged-weapons' | 'psychic-weapon' | 'pistols' | 'melee-weapons';
   name: string;
   /**
    * The datasheets print offers it to, whatever BSData hides or lists: every other one goes
@@ -44,6 +55,8 @@ export interface CruciblePagePick {
   with?: string;
   /** Keywords print asks for on top. */
   needs?: string[];
+  /** Keywords of which print asks for one on top. */
+  needsAny?: string[];
   /**
    * The BSData entry the pick is taken from, for one no datasheet entry of the character holds:
    * its weapon profiles join the unit's `weapons`. Only with `to`.
@@ -54,8 +67,6 @@ export interface CruciblePagePick {
 export interface CrucibleDatasheet {
   /** For messages and for the reader of this table; matching is by BSData id. */
   name: string;
-  /** Left to a later task: the datasheet keeps what the ordinary wargear code gives it. */
-  later?: boolean;
   limits?: Partial<CrucibleLimits>;
   /** A specialism that changes the limits while it is held. */
   specialismLimits?: Record<string, Partial<CrucibleLimits>>;
@@ -84,6 +95,9 @@ export interface CrucibleSection {
   once?: string[];
   joint?: CrucibleJoint[];
   companions?: CrucibleCompanion[];
+  /** Weapons BSData lists outside its weapon groups. */
+  loose?: LooseWeapon[];
+  broughtChoice?: CrucibleBroughtChoice;
   page?: CruciblePagePick[];
 }
 
@@ -99,6 +113,8 @@ export const CRUCIBLE_NAMES: Record<string, string> = {
   'ce87-bab3-f153-a4b2': 'Pseudoavian Form',
   '7535-5b09-8df8-05c7': "Skyrunner's Heavy Aspect Armour",
   'd643-7189-fe30-9d40': 'Terminator Armour',
+  '114a-3c12-f652-f0a6': 'Terminator Armour',
+  'd252-9434-2e7b-36e6': 'Fenrisian Terminator Armour',
   '2128-65e1-ff33-27c7': 'Rot Fly',
   '5d0b-4ab7-a50f-9885': 'Juggernaut of Khorne',
   '6214-e31b-a966-ba78': 'Forwards, for Blood!',
@@ -343,9 +359,24 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   {
     section: 'Space Marines',
     datasheets: {
-      '74ba-6762-ef01-32d6': { name: 'Champion of the Chapter', later: true },
-      '0385-0e03-0eac-d91c': { name: 'Librarius Adept', later: true },
-      '3fe2-9d72-8251-adb4': { name: 'Venerable Battle-Brother', later: true },
+      '74ba-6762-ef01-32d6': { name: 'Champion of the Chapter' },
+      '0385-0e03-0eac-d91c': { name: 'Librarius Adept' },
+      '3fe2-9d72-8251-adb4': { name: 'Venerable Battle-Brother' },
     },
+    once: ['Astartes Grenade Launcher', 'Black Sword'],
+    loose: [{ name: 'Twin bolt rifle', slot: 'ranged-weapons' }, { name: 'Teeth and claws' }],
+    broughtChoice: { slot: 'ravenwing-weapons', subgroup: 'Ravenwing Weapons', with: 'Ravenwing Bike' },
+    page: [
+      { slot: 'ranged-weapons', name: 'Twin bolt rifle', to: ['Champion of the Chapter', 'Librarius Adept'], needs: ['Mounted'] },
+      { slot: 'abilities', name: 'Armour of Faith', needsAny: ['Infantry', 'Mounted'] },
+      // The Venerable Librarian's additional weapon.
+      {
+        slot: 'psychic-weapon',
+        name: 'Smite',
+        to: ['Venerable Battle-Brother'],
+        with: 'Venerable Librarian',
+        from: '4aaa-f353-5fa5-fd92',
+      },
+    ],
   },
 ];

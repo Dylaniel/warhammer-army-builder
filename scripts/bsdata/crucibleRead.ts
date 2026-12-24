@@ -23,10 +23,38 @@ import {
 import type { SourceIndex, XmlNode } from './common';
 
 /** The pick groups of a [Crucible] character, in the order they are shown. */
-export const SLOTS = ['god', 'specialisms', 'abilities', 'ranged-weapons', 'pistols', 'melee-weapons'] as const;
+export const SLOTS = [
+  'god',
+  'specialisms',
+  'abilities',
+  'weapon-arm-1',
+  'weapon-arm-2',
+  'aux-weapons',
+  'icarus-rocket-pod',
+  'ranged-weapons',
+  'psychic-weapon',
+  'ravenwing-weapons',
+  'pistols',
+  'melee-weapons',
+] as const;
 export type Slot = (typeof SLOTS)[number];
 
-export const WEAPON_SLOTS: readonly Slot[] = ['ranged-weapons', 'pistols', 'melee-weapons'];
+export const WEAPON_SLOTS: readonly Slot[] = SLOTS.filter((s) => s !== 'god' && s !== 'specialisms' && s !== 'abilities');
+
+/** A Dreadnought's weapon groups, by BSData name. */
+const DREADNOUGHT_GROUPS: Record<string, Slot> = {
+  'weapon arm 1': 'weapon-arm-1',
+  'weapon arm 2': 'weapon-arm-2',
+  'aux weapons': 'aux-weapons',
+  'icarus rocket pod': 'icarus-rocket-pod',
+};
+
+/** A weapon BSData lists outside its weapon groups. */
+export interface LooseWeapon {
+  name: string;
+  /** Where it is offered, under the id of its name alone; absent: never offered. */
+  slot?: Slot;
+}
 
 /** An entry or group as it is reached: the node, and the link that leads to it. */
 export interface Part {
@@ -52,7 +80,7 @@ export interface Source {
 
 export interface Pick {
   slot: Slot;
-  /** Option id: `<slot>-<slug of the name>`, plus the god where one name has two profiles. */
+  /** Option id: `<slot>-<slug of the name>`, plus the god where one name has two profiles (a loose weapon and a group of one named like it: the slug alone). */
   id: string;
   name: string;
   sources: Source[];
@@ -60,6 +88,8 @@ export interface Pick {
   brought: string[];
   /** An entry from elsewhere whose weapon profiles the unit needs for this pick. */
   from?: XmlNode;
+  /** Offered only while this specialism is held. */
+  with?: string;
 }
 
 export interface CrucibleSheet {
@@ -72,6 +102,10 @@ export interface CrucibleSheet {
   nodes: XmlNode[];
   /** Ids of the entries a name of the names table was used for. */
   renamed: string[];
+  /** The entries of BSData's "Chapter" group, which is no pick of the player's. */
+  chapters: Part[];
+  /** Slugs of the loose weapons met. */
+  loose: string[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -105,7 +139,7 @@ const childrenOf = (index: SourceIndex, part: Part, context: string): Child[] =>
   return out;
 };
 
-const idsOf = (part: Part): string[] =>
+export const idsOf = (part: Part): string[] =>
   [attr(part.node, 'id'), part.link === undefined ? undefined : attr(part.link, 'id')].filter(
     (id): id is string => id !== undefined
   );
@@ -154,6 +188,8 @@ interface Raw {
   source: Source;
   profile: string;
   brought: string[];
+  /** Where the id is not made from the slot and the name. */
+  id?: string;
 }
 
 const slotOfGroup = (name: string): Slot | 'weapons' | undefined => {
@@ -166,16 +202,36 @@ const slotOfGroup = (name: string): Slot | 'weapons' | undefined => {
 
 /**
  * The picks, fixed weapons and keywords of a datasheet. `names` renames a specialism or ability
- * by the id of its entry.
+ * by the id of its entry; `loose` says what to do with the weapons outside the weapon groups.
  */
 export const readSheet = (
   index: SourceIndex,
   datasheet: XmlNode,
   context: string,
-  names: Record<string, string> = {}
+  words: { names?: Record<string, string>; loose?: LooseWeapon[] } = {}
 ): CrucibleSheet => {
+  const names = words.names ?? {};
   const raws: Raw[] = [];
   const renamed: string[] = [];
+  const chapters: Part[] = [];
+  const looseMet: string[] = [];
+  /** Takes the entry if it is a loose weapon of the table. */
+  const takenLoose = (child: Child): boolean => {
+    const found = (words.loose ?? []).find((weapon) => slug(weapon.name) === slug(child.name));
+    if (found === undefined) return false;
+    looseMet.push(slug(found.name));
+    if (found.slot !== undefined) {
+      raws.push({
+        slot: found.slot,
+        name: child.name,
+        id: slug(child.name),
+        source: { chain: [{ part: child.part }], ids: idsOf(child.part) },
+        profile: profileKey(index, child.part, context),
+        brought: [],
+      });
+    }
+    return true;
+  };
   const nameFor = (slot: Slot | 'weapons', child: Child): string => {
     if (slot !== 'specialisms' && slot !== 'abilities') return child.name;
     const id = idsOf(child.part).find((found) => names[found] !== undefined);
@@ -195,23 +251,29 @@ export const readSheet = (
         const step: ChainStep = { part: child.part };
         let inner: string | undefined = child.name;
         if (slot === 'weapons' || WEAPON_SLOTS.indexOf(slot) !== -1) {
-          const kind = /ranged/i.test(child.name)
-            ? 'ranged-weapons'
-            : /pistol/i.test(child.name)
-              ? 'pistols'
-              : /melee/i.test(child.name)
-                ? 'melee-weapons'
-                : undefined;
+          const kind: Slot | undefined =
+            DREADNOUGHT_GROUPS[child.name.toLowerCase()] ??
+            (/ranged/i.test(child.name)
+              ? 'ranged-weapons'
+              : /pistol/i.test(child.name)
+                ? 'pistols'
+                : /melee/i.test(child.name)
+                  ? 'melee-weapons'
+                  : undefined);
           if (kind !== undefined) {
             next = kind;
             inner = subgroup;
-            if (kind !== 'melee-weapons') step.weaponGroup = kind === 'pistols' ? 'pistols' : 'ranged';
+            if (kind === 'ranged-weapons') step.weaponGroup = 'ranged';
+            if (kind === 'pistols') step.weaponGroup = 'pistols';
           }
         }
         walk(child.part, next, chain.concat([step]), childIds, inner);
         return;
       }
-      if (slot === 'weapons') throw new Error(context + ': weapon in no ranged, pistol or melee group: ' + child.name);
+      if (slot === 'weapons') {
+        if (takenLoose(child)) return;
+        throw new Error(context + ': weapon in no ranged, pistol or melee group: ' + child.name);
+      }
       const source: Source = { chain: chain.concat([{ part: child.part }]), ids: childIds };
       if (subgroup !== undefined) source.subgroup = subgroup;
       raws.push({
@@ -228,6 +290,10 @@ export const readSheet = (
     childrenOf(index, part, context).forEach((child) => {
       if (LEFT_OUT.indexOf(child.name) !== -1) return;
       if (child.isGroup) {
+        if (child.name === 'Chapter') {
+          childrenOf(index, child.part, context).forEach((chapter) => chapters.push(chapter.part));
+          return;
+        }
         const slot = slotOfGroup(child.name);
         if (slot === undefined) throw new Error(context + ': pick group not read: ' + child.name);
         walk(child.part, slot, [{ part: child.part }], idsOf(child.part));
@@ -238,6 +304,7 @@ export const readSheet = (
         top(child.part);
         return;
       }
+      if (takenLoose(child)) return;
       const owners = child.part.link === undefined ? [child.part.node] : [child.part.node, child.part.link];
       const carried = owners
         .flatMap((owner) => listOf(owner, 'constraints', 'constraint'))
@@ -253,7 +320,7 @@ export const readSheet = (
   // One pick per name and group; one per profile where the profiles differ.
   const byName = new Map<string, Raw[]>();
   raws.forEach((raw) => {
-    const key = raw.slot + '-' + slug(raw.name);
+    const key = raw.id ?? (raw.slot === slug(raw.name) ? raw.slot : raw.slot + '-' + slug(raw.name));
     byName.set(key, (byName.get(key) ?? []).concat([raw]));
   });
   const picks: Pick[] = [];
@@ -282,7 +349,7 @@ export const readSheet = (
       .map((link) => attr(link, 'targetId'))
       .filter((id): id is string => id !== undefined)
   );
-  return { picks, fixed, categories, nodes, renamed };
+  return { picks, fixed, categories, nodes, renamed, chapters, loose: looseMet };
 };
 
 /* ------------------------------------------------------------------ */
@@ -311,6 +378,17 @@ export const categoryNames = (index: SourceIndex): Map<string, string> => {
 /* ------------------------------------------------------------------ */
 /* Modifiers and conditions                                            */
 /* ------------------------------------------------------------------ */
+
+/** Every id a condition on the entry counts or compares, at any depth of its modifiers. */
+export const conditionIds = (part: Part): string[] => {
+  const within = (holder: XmlNode): string[] =>
+    listOf(holder, 'conditions', 'condition')
+      .map((c) => attr(c, 'childId') ?? '')
+      .concat(listOf(holder, 'conditionGroups', 'conditionGroup').flatMap(within));
+  return (part.link === undefined ? [part.node] : [part.node, part.link]).flatMap((owner) =>
+    modifiersOf(owner).flatMap((modifier) => modifier.owners.flatMap(within))
+  );
+};
 
 interface Modifier {
   node: XmlNode;
@@ -372,9 +450,12 @@ const conditionHolds = (condition: XmlNode, state: PickState): boolean => {
     return type === 'instanceOf' ? is : !is;
   }
 
-  // An entry this datasheet doesn't list can't be held, and counts 0.
+  // An entry this datasheet doesn't list can't be held, and counts 0. So does a keyword of other
+  // units counted over the whole army: limits over the army are not read (task 20.20).
   const elsewhere = !state.offered.has(child) && resolve(state.index, child) !== undefined;
-  if (!here || !(state.countable.has(child) || elsewhere) || !Number.isFinite(value)) throw unread();
+  const otherUnits = scope === 'roster' && categoryNames(state.index).has(child) && !state.keywords.has(child);
+  if (!otherUnits && (!here || !(state.countable.has(child) || elsewhere))) throw unread();
+  if (!Number.isFinite(value)) throw unread();
   const count = state.held.filter((ids) => ids.indexOf(child) !== -1).length;
   switch (type) {
     case 'atLeast':
