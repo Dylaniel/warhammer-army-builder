@@ -58,6 +58,8 @@ export interface Pick {
   sources: Source[];
   /** Weapons a specialism brings with it. */
   brought: string[];
+  /** An entry from elsewhere whose weapon profiles the unit needs for this pick. */
+  from?: XmlNode;
 }
 
 export interface CrucibleSheet {
@@ -68,6 +70,8 @@ export interface CrucibleSheet {
   categories: string[];
   /** The datasheet and its model entry: what `instanceOf` and a `scope` can name. */
   nodes: XmlNode[];
+  /** Ids of the entries a name of the names table was used for. */
+  renamed: string[];
 }
 
 /* ------------------------------------------------------------------ */
@@ -160,9 +164,25 @@ const slotOfGroup = (name: string): Slot | 'weapons' | undefined => {
   return undefined;
 };
 
-/** The picks, fixed weapons and keywords of a datasheet. */
-export const readSheet = (index: SourceIndex, datasheet: XmlNode, context: string): CrucibleSheet => {
+/**
+ * The picks, fixed weapons and keywords of a datasheet. `names` renames a specialism or ability
+ * by the id of its entry.
+ */
+export const readSheet = (
+  index: SourceIndex,
+  datasheet: XmlNode,
+  context: string,
+  names: Record<string, string> = {}
+): CrucibleSheet => {
   const raws: Raw[] = [];
+  const renamed: string[] = [];
+  const nameFor = (slot: Slot | 'weapons', child: Child): string => {
+    if (slot !== 'specialisms' && slot !== 'abilities') return child.name;
+    const id = idsOf(child.part).find((found) => names[found] !== undefined);
+    if (id === undefined) return child.name;
+    renamed.push(id);
+    return names[id];
+  };
   const fixed: string[] = [];
   const nodes: XmlNode[] = [datasheet];
 
@@ -196,7 +216,7 @@ export const readSheet = (index: SourceIndex, datasheet: XmlNode, context: strin
       if (subgroup !== undefined) source.subgroup = subgroup;
       raws.push({
         slot,
-        name: child.name,
+        name: nameFor(slot, child),
         source,
         profile: WEAPON_SLOTS.indexOf(slot) !== -1 ? profileKey(index, child.part, context) : '',
         brought: slot === 'specialisms' ? broughtBy(index, child.part, context) : [],
@@ -262,7 +282,7 @@ export const readSheet = (index: SourceIndex, datasheet: XmlNode, context: strin
       .map((link) => attr(link, 'targetId'))
       .filter((id): id is string => id !== undefined)
   );
-  return { picks, fixed, categories, nodes };
+  return { picks, fixed, categories, nodes, renamed };
 };
 
 /* ------------------------------------------------------------------ */

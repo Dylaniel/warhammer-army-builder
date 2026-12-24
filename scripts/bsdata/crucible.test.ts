@@ -3,13 +3,19 @@ import { XMLParser } from 'fast-xml-parser';
 
 import type { ModelGroup } from '../../src/types/army';
 import { effectiveGroupBounds, effectiveOptionLimits } from '../../src/utils/wargearLimits';
-import { changeWargear, effectiveWargear, getWargearView } from '../../src/utils/wargearSelection';
+import {
+  changeWargear,
+  effectiveWargear,
+  getWargearView,
+  getWargearWarnings,
+} from '../../src/utils/wargearSelection';
 import type { WargearCounts, WargearSheet } from '../../src/utils/wargearSelection';
-import { attr, isNode } from './common';
+import { attr, isNode, newDiagnostics } from './common';
 import type { IndexedNode, SourceIndex, XmlNode } from './common';
 import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './crucible';
 import type { CrucibleRun } from './crucible';
 import type { CrucibleDatasheet, CrucibleSection } from './crucibleTable';
+import { collectWeapons } from './weapons';
 
 /* Made-up BSData fragments, parsed with the parser's own XML settings. */
 
@@ -135,18 +141,25 @@ interface Options {
   datasheet?: Partial<CrucibleDatasheet>;
   section?: Partial<CrucibleSection>;
   catalogueId?: string;
+  names?: Record<string, string>;
 }
 
 const tableOf = (options: Options): CrucibleSection[] => [
   { section: 'Test', datasheets: { ds: { name: 'Test Hero', ...options.datasheet } }, ...options.section },
 ];
 
-const build = (
-  datasheet: string,
-  options: Options = {},
-  models = 1
-): { unit: WargearSheet; composition: Record<string, number>; run: CrucibleRun; table: CrucibleSection[] } => {
-  const { index, sheet } = catalogue(datasheet);
+interface Built {
+  unit: WargearSheet;
+  composition: Record<string, number>;
+  added: XmlNode[];
+  index: SourceIndex;
+  sheet: XmlNode;
+  run: CrucibleRun;
+  table: CrucibleSection[];
+}
+
+const build = (datasheet: string, options: Options = {}, models = 1, shared = ''): Built => {
+  const { index, sheet } = catalogue(datasheet + shared);
   const run = newCrucibleRun();
   const table = tableOf(options);
   const row = crucibleRowOf(sheet, run, table);
@@ -164,19 +177,27 @@ const build = (
     typeName: 'Test Hero',
   };
   const built = applyCrucible(
-    { index, catalogueId: options.catalogueId ?? 'cat', row, run, context: 'Test / Test Hero' },
+    {
+      index,
+      catalogueId: options.catalogueId ?? 'cat',
+      row,
+      run,
+      context: 'Test / Test Hero',
+      names: options.names ?? {},
+    },
     sheet,
     { modelGroups: { [HERO]: base }, pointTiers: [{ composition: { [HERO]: models }, points: 7 }] }
   );
   return {
     unit: { modelGroups: built.modelGroups },
     composition: built.pointTiers[0].composition,
+    added: built.added,
+    index,
+    sheet,
     run,
     table,
   };
 };
-
-type Built = ReturnType<typeof build>;
 
 /** The option's most copies with these picks held. */
 const most = (built: Built, picks: WargearCounts | undefined, optionId: string, modelGroupId = HERO): number | null => {
@@ -288,7 +309,7 @@ describe('keywords the picks change', () => {
     });
     const mounted = pick(asked, ['specialisms-big-beast']);
     expect(most(asked, mounted, 'abilities-plain-trick')).toBe(0);
-    expect(unusedCrucibleRows(asked.run, asked.table)).toEqual([]);
+    expect(unusedCrucibleRows(asked.run, asked.table, {})).toEqual([]);
   });
 });
 
@@ -455,6 +476,57 @@ describe('weapon limits', () => {
     expect(groupMax(built, pick(built, ['ranged-weapons-gamma']), 'ranged-weapons')).toBe(1);
   });
 
+  it('takes the companion pair in either order, and warns only for the weapon left alone', () => {
+    const built = build(armory(), { section: { companions: [{ weapon: 'Alpha', with: 'Beta' }] } });
+    const warnings = (picks: WargearCounts | undefined): string[] =>
+      getWargearWarnings(built.unit, built.composition, picks).filter((w) => /ranged/i.test(w));
+    const pair = { 'ranged-weapons-alpha': 1, 'ranged-weapons-beta': 1 };
+    const carbine = pick(built, ['ranged-weapons-beta']);
+    expect(warnings(carbine)).toEqual([]);
+    expect(most(built, carbine, 'ranged-weapons-gamma')).toBe(0);
+    expect(pick(built, ['ranged-weapons-beta', 'ranged-weapons-alpha'])?.[HERO]).toEqual(pair);
+    expect(pick(built, ['ranged-weapons-alpha', 'ranged-weapons-beta'])?.[HERO]).toEqual(pair);
+    // Neither is taken twice, and nothing else joins them.
+    expect(pick(built, ['ranged-weapons-beta', 'ranged-weapons-beta'])?.[HERO]).toEqual({ 'ranged-weapons-beta': 1 });
+    expect(pick(built, ['ranged-weapons-beta', 'ranged-weapons-gamma'])?.[HERO]).toEqual({ 'ranged-weapons-beta': 1 });
+    expect(warnings(pick(built, ['ranged-weapons-alpha']))).toHaveLength(1);
+    // Another single weapon fills the group until it is removed.
+    expect(pick(built, ['ranged-weapons-gamma', 'ranged-weapons-beta'])?.[HERO]).toEqual({ 'ranged-weapons-gamma': 1 });
+  });
+
+  it('keeps one place for the companion under a specialism that raises the limit', () => {
+    const built = build(armory(entry('s-frame', 'Frame')), {
+      datasheet: { specialismLimits: { Frame: { ranged: 3 } } },
+      section: { companions: [{ weapon: 'Alpha', with: 'Beta' }] },
+    });
+    const frame = 'specialisms-frame';
+    const warnings = (picks: WargearCounts | undefined): string[] =>
+      getWargearWarnings(built.unit, built.composition, picks).filter((w) => /ranged/i.test(w));
+    const twice = pick(built, [frame, 'ranged-weapons-alpha', 'ranged-weapons-alpha', 'ranged-weapons-gamma']);
+    expect(count(twice, 'ranged-weapons-alpha')).toBe(2);
+    expect(count(twice, 'ranged-weapons-gamma')).toBe(0);
+    expect(warnings(twice)).toHaveLength(1);
+    const full = pick(built, [frame, 'ranged-weapons-alpha', 'ranged-weapons-gamma', 'ranged-weapons-beta']);
+    expect(warnings(full)).toEqual([]);
+    expect(groupMax(built, full, 'ranged-weapons')).toBe(3);
+    const carbines = pick(built, [frame, 'ranged-weapons-beta', 'ranged-weapons-beta', 'ranged-weapons-gamma']);
+    expect(carbines?.[HERO]).toMatchObject({ 'ranged-weapons-beta': 2, 'ranged-weapons-gamma': 1 });
+  });
+
+  it('asks for a required weapon when only another one is held', () => {
+    const built = build(armory(), {
+      datasheet: { only: ['Fist', 'Knife'], required: ['Fist'], once: ['Knife'] },
+    });
+    const warnings = (picks: WargearCounts | undefined): string[] =>
+      getWargearWarnings(built.unit, built.composition, picks);
+    expect(warnings(undefined)).toHaveLength(1);
+    const knife = pick(built, ['melee-weapons-knife']);
+    expect(warnings(knife)).toHaveLength(1);
+    expect(most(built, knife, 'melee-weapons-knife')).toBe(1);
+    expect(warnings(pick(built, ['melee-weapons-fist']))).toEqual([]);
+    expect(warnings(pick(built, ['melee-weapons-knife', 'melee-weapons-fist']))).toEqual([]);
+  });
+
   it('requires a required weapon and offers only the listed ones', () => {
     const built = build(armory(), { datasheet: { only: ['Fist'], required: ['Fist'] } });
     expect(ids(built)).toEqual(['melee-weapons-fist']);
@@ -473,7 +545,49 @@ describe('weapon limits', () => {
     });
     expect(most(built, undefined, 'ranged-weapons-delta')).toBe(0);
     expect(most(built, pick(built, ['specialisms-frame']), 'ranged-weapons-delta')).toBeNull();
-    expect(unusedCrucibleRows(built.run, built.table)).toEqual([]);
+    expect(unusedCrucibleRows(built.run, built.table, {})).toEqual([]);
+  });
+
+  it('adds a weapon from another entry, with its profile', () => {
+    const elsewhere = ranged('x-delta', 'Delta', { strength: '9' });
+    const built = build(
+      armory(),
+      { section: { page: [{ slot: 'ranged-weapons', name: 'Delta', to: ['Test Hero'], from: 'x-delta' }] } },
+      1,
+      elsewhere
+    );
+    expect(ids(built)).toContain('ranged-weapons-delta');
+    const weapons = collectWeapons(built.index, built.sheet, newDiagnostics(), undefined, built.added);
+    expect(weapons.find((w) => w.name === 'Delta')).toMatchObject({ id: 'delta', strength: 9 });
+    expect(collectWeapons(built.index, built.sheet, newDiagnostics()).map((w) => w.name)).not.toContain('Delta');
+  });
+
+  it('adds no profile for a weapon that can never be picked', () => {
+    const built = build(
+      armory(),
+      { section: { page: [{ slot: 'ranged-weapons', name: 'Delta', to: ['Test Hero'], with: 'Absent', from: 'x-delta' }] } },
+      1,
+      ranged('x-delta', 'Delta')
+    );
+    expect(ids(built)).not.toContain('ranged-weapons-delta');
+    expect(built.added).toEqual([]);
+  });
+});
+
+describe('the names table', () => {
+  const sheet = datasheetOf(group('g-spec', 'Specialisms', entry('s-odd', 'Unknown')) + stick);
+
+  it('names the option and its id as the page does', () => {
+    const built = build(sheet, { names: { 's-odd': 'Right Name' } });
+    const option = built.unit.modelGroups?.[HERO].availableOptions.find((o) => o.groupId === 'specialisms');
+    expect(option).toMatchObject({ id: 'specialisms-right-name', name: 'Right Name' });
+    expect(unusedCrucibleRows(built.run, built.table, { 's-odd': 'Right Name' })).toEqual([]);
+  });
+
+  it('reports a name that matches no specialism or ability', () => {
+    const built = build(sheet, { names: { 'w-stick': 'Staff' } });
+    expect(ids(built)).toContain('melee-weapons-stick');
+    expect(unusedCrucibleRows(built.run, built.table, { 'w-stick': 'Staff' })).toEqual(['name w-stick']);
   });
 });
 
@@ -558,7 +672,7 @@ describe('what is not read', () => {
       datasheet: { only: ['Fist', 'Nothing'] },
       section: { once: ['Missing'], joint: [{ max: 1, names: ['Absent'] }] },
     });
-    expect(unusedCrucibleRows(built.run, built.table).sort()).toEqual([
+    expect(unusedCrucibleRows(built.run, built.table, {}).sort()).toEqual([
       'Test Hero | only | nothing',
       'Test | joint | absent',
       'Test | once | missing',

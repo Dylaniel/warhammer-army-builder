@@ -340,9 +340,6 @@ const buildUnit = (
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
-  const weapons = collectWeapons(index, sheet, diagnostics, { run: corrections, unit: faction + ' / ' + name });
-  if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
-
   const abilities = collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name);
 
   // --- points -------------------------------------------------------
@@ -400,12 +397,16 @@ const buildUnit = (
 
   const built =
     crucible === undefined
-      ? { modelGroups, pointTiers }
+      ? { modelGroups, pointTiers, added: [] }
       : applyCrucible(
           { index, catalogueId, row: crucible, run: crucibleRun, context: faction + ' / ' + name },
           sheet,
           { modelGroups, pointTiers }
         );
+
+  const corrected = { run: corrections, unit: faction + ' / ' + name };
+  const weapons = collectWeapons(index, sheet, diagnostics, corrected, built.added);
+  if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
 
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];

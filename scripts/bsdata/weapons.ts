@@ -114,13 +114,15 @@ interface Halves {
  * profile under one name: both are kept, the second directly after the first with `-melee` or
  * `-ranged` on its id. Of two profiles of the same kind under one slug, the first wins.
  * `corrections` changes the numbers BSData has wrong (`corrections.ts`) before they are read; a row
- * counts as used only when the profile it changed is one of the weapons kept.
+ * counts as used only when the profile it changed is one of the weapons kept. `extra` are entries
+ * from outside the datasheet whose profiles belong to it, read after its own.
  */
 export const collectWeapons = (
   index: SourceIndex,
   datasheet: XmlNode,
   diagnostics: RunDiagnostics,
-  corrections?: { run: CorrectionRun; unit: string }
+  corrections?: { run: CorrectionRun; unit: string },
+  extra: XmlNode[] = []
 ): Weapon[] => {
   const bySlug = new Map<string, Halves>();
   const datasheetId = attr(datasheet, 'id');
@@ -153,12 +155,14 @@ export const collectWeapons = (
     else return;
     note(w.name, melee, corrected.applied);
   };
-  walkSubtree(index, datasheet, diagnostics, 8, (node) => {
-    const ranged = profilesOf(node, RANGED_PROFILE, index);
-    for (let i = 0; i < ranged.length; i += 1) add(ranged[i], false);
-    const melee = profilesOf(node, MELEE_PROFILE, index);
-    for (let i = 0; i < melee.length; i += 1) add(melee[i], true);
-  });
+  [datasheet, ...extra].forEach((root) =>
+    walkSubtree(index, root, diagnostics, 8, (node) => {
+      const ranged = profilesOf(node, RANGED_PROFILE, index);
+      for (let i = 0; i < ranged.length; i += 1) add(ranged[i], false);
+      const melee = profilesOf(node, MELEE_PROFILE, index);
+      for (let i = 0; i < melee.length; i += 1) add(melee[i], true);
+    })
+  );
 
   // Every first half's id is reserved before any suffix is chosen, so none of them can change.
   const used = new Set<string>(bySlug.keys());

@@ -44,6 +44,11 @@ export interface CruciblePagePick {
   with?: string;
   /** Keywords print asks for on top. */
   needs?: string[];
+  /**
+   * The BSData entry the pick is taken from, for one no datasheet entry of the character holds:
+   * its weapon profiles join the unit's `weapons`. Only with `to`.
+   */
+  from?: string;
 }
 
 export interface CrucibleDatasheet {
@@ -81,6 +86,23 @@ export interface CrucibleSection {
   companions?: CrucibleCompanion[];
   page?: CruciblePagePick[];
 }
+
+/**
+ * The page's name of a specialism or ability BSData names otherwise, by BSData entry id: the
+ * option's name and its id. Weapons keep BSData's names, which the unit's `weapons` share.
+ */
+export const CRUCIBLE_NAMES: Record<string, string> = {
+  'da0c-c8dc-5755-e0cc': 'Perfect Poise',
+  '7f8e-a5d8-c980-88e5': 'Obsessive Annunciation',
+  'f304-3b21-c5da-357f': 'Doom siren',
+  'dc0e-8c41-40ae-e0b8': 'Glutted with Infection',
+  'ce87-bab3-f153-a4b2': 'Pseudoavian Form',
+  '7535-5b09-8df8-05c7': "Skyrunner's Heavy Aspect Armour",
+  'd643-7189-fe30-9d40': 'Terminator Armour',
+  '2128-65e1-ff33-27c7': 'Rot Fly',
+  '5d0b-4ab7-a50f-9885': 'Juggernaut of Khorne',
+  '6214-e31b-a966-ba78': 'Forwards, for Blood!',
+};
 
 export const CRUCIBLE_TABLE: CrucibleSection[] = [
   {
@@ -176,6 +198,14 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
       '89d8-7e90-be47-59b6': { name: 'Plague Lord' },
       'fa2a-1b44-a513-318d': { name: 'Tri-lobe Vectors', splitModels: 3 },
     },
+    page: [
+      {
+        slot: 'melee-weapons',
+        name: 'Cursed plague bell',
+        to: ['Plague Sorcerer', 'Plague Lord', 'Tri-lobe Vectors'],
+        from: 'c5c6-f655-f2f-90b',
+      },
+    ],
   },
   {
     section: 'Drukhari',
@@ -191,6 +221,14 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
       'cc4d-41d6-dfea-414f': { name: 'Champion of Excess' },
       '2334-eccf-6ea5-562e': { name: 'Flawless Champion' },
     },
+    page: [
+      {
+        slot: 'ranged-weapons',
+        name: 'Meltagun',
+        to: ['Excruciator', 'Champion of Excess', 'Flawless Champion'],
+        from: 'b717-8754-263b-3a20',
+      },
+    ],
   },
   {
     section: 'Genestealer Cults',

@@ -290,7 +290,7 @@ describe.runIf(HAS_REAL_DATA)('every real unit', () => {
       });
     });
     expect(units).toHaveLength(1768);
-    expect(types).toBe(2229); // the parser's typeId rule and override table (tasks 8.02, 9.42, 16.20, 19.20)
+    expect(types).toBe(2231); // the parser's typeId rule and override table (tasks 8.02, 9.42, 16.20, 19.20)
     expect(multiMemberOneModel).toEqual([
       'sicarian-infiltrators/sicarian-infiltrator-princeps',
       'sicarian-ruststalkers/sicarian-ruststalker-princeps',

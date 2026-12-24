@@ -20,7 +20,7 @@ import type {
   WargearChoiceGroup,
   WargearOption,
 } from '../../src/types/army';
-import { attr, slug } from './common';
+import { attr, resolve, slug } from './common';
 import type { SourceIndex, XmlNode } from './common';
 import {
   SLOTS,
@@ -35,7 +35,7 @@ import {
 import type { CrucibleSheet, Pick, PickState, Slot, Source } from './crucibleRead';
 import { express } from './crucibleExpress';
 import type { OptionRef, Variable } from './crucibleExpress';
-import { CRUCIBLE_TABLE, USUAL_LIMITS } from './crucibleTable';
+import { CRUCIBLE_NAMES, CRUCIBLE_TABLE, USUAL_LIMITS } from './crucibleTable';
 import type { CrucibleDatasheet, CrucibleLimits, CruciblePagePick, CrucibleSection } from './crucibleTable';
 
 /* ------------------------------------------------------------------ */
@@ -81,9 +81,15 @@ export const crucibleRowOf = (
   return found.later === true ? undefined : { id, section, datasheet: found };
 };
 
-/** Every row and name of the table that nothing in the run matched. */
-export const unusedCrucibleRows = (run: CrucibleRun, table: CrucibleSection[] = CRUCIBLE_TABLE): string[] => {
-  const keys: string[] = [];
+const nameKey = (id: string): string => 'name ' + id;
+
+/** Every row and name of the tables that nothing in the run matched. */
+export const unusedCrucibleRows = (
+  run: CrucibleRun,
+  table: CrucibleSection[] = CRUCIBLE_TABLE,
+  names: Record<string, string> = CRUCIBLE_NAMES
+): string[] => {
+  const keys: string[] = Object.keys(names).map(nameKey);
   table.forEach((section) => {
     (section.once ?? []).forEach((name) => keys.push(sectionKey(section, 'once', name)));
     (section.joint ?? []).forEach((joint) => joint.names.forEach((name) => keys.push(sectionKey(section, 'joint', name))));
@@ -122,6 +128,8 @@ interface Input {
   row: CrucibleRow;
   run: CrucibleRun;
   context: string;
+  /** The names table; `CRUCIBLE_NAMES` where absent. */
+  names?: Record<string, string>;
 }
 
 interface Judge {
@@ -268,6 +276,8 @@ export interface CrucibleWargear {
   groups: WargearChoiceGroup[];
   equipped: string[];
   names: Record<string, string>;
+  /** Entries from elsewhere whose weapon profiles this model's picks need. */
+  added: XmlNode[];
 }
 
 const set = (field: 'min' | 'max', value: number, when?: LimitWhen): LimitModifier =>
@@ -287,7 +297,8 @@ const byName = (picks: Pick[]): Map<string, Pick[]> => {
 
 export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: string[]): CrucibleWargear[] => {
   const { index, row, run, context } = input;
-  const sheet = readSheet(index, datasheet, context);
+  const sheet = readSheet(index, datasheet, context, input.names ?? CRUCIBLE_NAMES);
+  sheet.renamed.forEach((id) => run.used.add(nameKey(id)));
   (row.section.page ?? []).forEach((rule) => {
     const listed = sheet.picks.filter((p) => p.slot === rule.slot && slug(p.name) === slug(rule.name));
     if (rule.to === undefined) {
@@ -296,9 +307,17 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
     }
     if (!rule.to.includes(row.datasheet.name)) return;
     run.used.add(rowKey(row, 'page', rule.name));
+    if (rule.from !== undefined && listed.length > 0) {
+      throw new Error(context + ': ' + rule.name + ' is listed by BSData and also taken from elsewhere');
+    }
     // Print offers a pick BSData doesn't list for this character.
     if (listed.length === 0) {
-      sheet.picks.push({ slot: rule.slot, id: rule.slot + '-' + slug(rule.name), name: rule.name, sources: [], brought: [] });
+      const pick: Pick = { slot: rule.slot, id: rule.slot + '-' + slug(rule.name), name: rule.name, sources: [], brought: [] };
+      if (rule.from !== undefined) {
+        pick.from = resolve(index, rule.from);
+        if (pick.from === undefined) throw new Error(context + ': no entry ' + rule.from + ' for ' + rule.name);
+      }
+      sheet.picks.push(pick);
     }
   });
   const split = modelGroupIds.length > 1;
@@ -496,8 +515,12 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
     } else if (companion !== undefined) {
       const weapon = companion.weapon as Pick;
       const other = companion.other as Pick;
-      const state = judge.variables.concat([flag(refs([weapon]))]);
-      /** The group's maximum: one more for the companion, unless a specialism set the limit. */
+      if ({ ...USUAL_LIMITS, ...row.datasheet.limits }.ranged !== 1) {
+        throw new Error(context + ': a companion weapon beside more than one ranged weapon is not read');
+      }
+      const pair = refs([weapon, other]);
+      const state = judge.variables.concat([flag(pair)]);
+      /** The group's maximum: two while either of the pair is held, unless a specialism set it. */
       const maxIn = (values: string[]): number => {
         const picks = values.slice(0, judge.variables.length);
         const extra = values[judge.variables.length] === 'held' && !specialismSets(picks, 'ranged') ? 1 : 0;
@@ -516,20 +539,39 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
           { field: 'min', op: 'add', value: 1, when: withWeapon, perCount: countOf(refs(rest)) },
         ],
       });
-      const room = (values: string[]): number => maxIn(values.concat(['held'])) - 1;
-      const rooms = Array.from(new Set(assignments.map(room))).sort((a, b) => b - a);
-      rest.forEach((pick) => {
+      ranged.forEach((pick) => {
         if (maxOf.has(pick)) throw new Error(context + ': a companion weapon limit beside another: ' + pick.name);
         maxOf.set(pick, limit.max);
-        rooms.forEach((value) => {
-          const when = express(judge.variables, (values) => room(values) === value);
-          push(pick, set('max', value, both(when === false ? true : when, withWeapon)));
-        });
-        const others = rest.filter((p) => p !== pick);
-        if (others.length > 0) {
-          push(pick, { field: 'max', op: 'add', value: -1, when: withWeapon, perCount: countOf(refs(others)) });
-        }
       });
+      // Under a specialism that sets the limit: copies as usual, one place kept for the companion.
+      const raised = express(judge.variables, (values) => specialismSets(values, 'ranged'));
+      if (raised !== false) {
+        const room = (values: string[]): number | undefined =>
+          specialismSets(values, 'ranged') ? limitsOf(values).ranged - 1 : undefined;
+        const rooms = Array.from(new Set(assignments.map(room)));
+        rest.forEach((pick) => {
+          rooms.forEach((value) => {
+            if (value === undefined) return;
+            const when = express(judge.variables, (values) => room(values) === value);
+            if (when !== false) push(pick, set('max', value, both(when, withWeapon)));
+          });
+          const theirs = rest.filter((p) => p !== pick);
+          if (theirs.length > 0) {
+            push(pick, { field: 'max', op: 'add', value: -1, when: both(raised, withWeapon), perCount: countOf(refs(theirs)) });
+          }
+        });
+      }
+      // Otherwise one of each of the pair, and nothing else beside either of them.
+      const usual = express(judge.variables, (values) => !specialismSets(values, 'ranged'));
+      if (usual !== false) {
+        [weapon, other].forEach((pick) => {
+          if (usual === true) maxOf.set(pick, 1);
+          else push(pick, set('max', 1, usual));
+        });
+        ranged
+          .filter((p) => p !== weapon && p !== other)
+          .forEach((pick) => push(pick, set('max', 0, both(usual, held(pair)))));
+      }
       push(other, set('min', 1, withWeapon));
     } else {
       groupLimit.set('ranged-weapons', { min: 0, ...stateMax(judge.variables, (v) => limitsOf(v).ranged) });
@@ -538,6 +580,17 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
     required.forEach((pick) => {
       maxOf.set(pick, 1);
       push(pick, set('min', 1));
+    });
+    // The app warns by group: each other pick in the group asks for one more, so it can't stand in.
+    SLOTS.forEach((slot) => {
+      const needed = mineIn(slot).filter((p) => required.has(p));
+      const limit = groupLimit.get(slot);
+      if (needed.length === 0 || limit === undefined) return;
+      const theirs = mineIn(slot).filter((p) => !required.has(p));
+      limit.min = Math.max(limit.min, needed.length);
+      if (theirs.length > 0) {
+        limit.modifiers = limit.modifiers.concat([{ field: 'min', op: 'add', value: 1, perCount: countOf(refs(theirs)) }]);
+      }
     });
 
     // Each model of a split unit has a different ability.
@@ -608,7 +661,8 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
         options.push(option);
       });
     });
-    return { options, groups, equipped, names };
+    const added = mine.flatMap((pick) => (pick.from === undefined ? [] : [pick.from]));
+    return { options, groups, equipped, names, added };
   });
 };
 
@@ -619,6 +673,11 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
 export interface CrucibleUnit {
   modelGroups: Record<string, ModelGroup>;
   pointTiers: UnitPointTier[];
+}
+
+export interface CrucibleBuild extends CrucibleUnit {
+  /** Entries from elsewhere whose weapon profiles belong on the unit, each once. */
+  added: XmlNode[];
 }
 
 /** The model group with its wargear, keys in the order the parser writes them. */
@@ -636,7 +695,7 @@ const dressed = (group: ModelGroup, wargear: CrucibleWargear): ModelGroup => {
  * The unit's model groups with the character's picks. A split unit (`splitModels`) gets one
  * group per model, and its point tiers name them all at the same price. `unit` is not changed.
  */
-export const applyCrucible = (input: Input, datasheet: XmlNode, unit: CrucibleUnit): CrucibleUnit => {
+export const applyCrucible = (input: Input, datasheet: XmlNode, unit: CrucibleUnit): CrucibleBuild => {
   const groups = Object.values(unit.modelGroups);
   const models = input.row.datasheet.splitModels;
   const fail = (what: string): never => {
@@ -662,5 +721,6 @@ export const applyCrucible = (input: Input, datasheet: XmlNode, unit: CrucibleUn
     datasheet,
     parts.map((g) => g.id)
   );
-  return { modelGroups: Object.fromEntries(parts.map((g, i) => [g.id, dressed(g, wargear[i])])), pointTiers };
+  const added = Array.from(new Set(wargear.flatMap((w) => w.added)));
+  return { modelGroups: Object.fromEntries(parts.map((g, i) => [g.id, dressed(g, wargear[i])])), pointTiers, added };
 };
