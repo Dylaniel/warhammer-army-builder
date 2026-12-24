@@ -93,6 +93,8 @@ import { isValidStats, validateUnit } from './bsdata/validate';
 import { attachSharedUnitCaps, MODEL_GROUP_LINKS, unusedModelGroupLinks } from './bsdata/modelGroupLinks';
 import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
 import { buildWargear } from './bsdata/wargear';
+import type { WargearBuild } from './bsdata/wargear';
+import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './bsdata/crucible';
 import { collectWeapons } from './bsdata/weapons';
 import { wrapperNameLookup } from './bsdata/wrapperNames';
 
@@ -109,6 +111,9 @@ const CORRECTIONS_FILE = path.join(REPO_ROOT, 'src', 'data', CORRECTIONS_FILE_NA
 
 /** The `MODEL_GROUP_LINKS` entries some model entry linked, over the whole run. */
 const usedModelGroupLinks = new Set<ModelGroupLink>();
+
+/** The `crucibleTable.ts` rows and names the run used. */
+const crucibleRun = newCrucibleRun();
 
 /**
  * BSData catalogue file -> canonical faction string from SUPPORTED_FACTIONS
@@ -258,6 +263,7 @@ const buildUnit = (
   index: SourceIndex,
   datasheet: XmlNode,
   faction: string,
+  catalogueId: string,
   usedUnitIds: Set<string>,
   abilityContext: AbilityContext,
   corrections: CorrectionRun,
@@ -288,6 +294,9 @@ const buildUnit = (
 
   const maxGroupSize = bareGroups.reduce((acc, g) => Math.max(acc, g.max), 0);
 
+  // A [Crucible] character's picks are built once its model groups and tiers exist (`applyCrucible`).
+  const crucible = crucibleRowOf(datasheet, crucibleRun);
+
   const modelGroups: Record<string, ModelGroup> = {};
   const orderedGroups: ModelGroup[] = [];
   const limitInputs: LimitModelInput[] = [];
@@ -298,7 +307,10 @@ const buildUnit = (
     // sitting alongside a larger group in the same unit. Otherwise 'follower'.
     const category: ModelGroup['category'] =
       bareGroups.length > 1 && max === 1 && maxGroupSize > 1 ? 'leader' : 'follower';
-    const wargear = buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'));
+    const wargear: WargearBuild =
+      crucible === undefined
+        ? buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'))
+        : { options: [], equipped: [], groups: [], names: {}, followed: [], baked: [], sources: { options: {}, groups: {} } };
     const group: ModelGroup = {
       id,
       name: groupName,
@@ -319,7 +331,7 @@ const buildUnit = (
     wargear.followed.forEach((followed) => usedModelGroupLinks.add(followed.entry));
     cappedModels.push({ group, build: wargear });
   }
-  attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
+  if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
   attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
 
   const stats =
@@ -386,6 +398,15 @@ const buildUnit = (
     });
   });
 
+  const built =
+    crucible === undefined
+      ? { modelGroups, pointTiers }
+      : applyCrucible(
+          { index, catalogueId, row: crucible, run: crucibleRun, context: faction + ' / ' + name },
+          sheet,
+          { modelGroups, pointTiers }
+        );
+
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];
   const usedOptionIds = new Set<string>();
@@ -418,8 +439,8 @@ const buildUnit = (
     options,
     weapons,
     abilities,
-    modelGroups,
-    pointTiers,
+    modelGroups: built.modelGroups,
+    pointTiers: built.pointTiers,
   };
 };
 
@@ -846,7 +867,16 @@ const run = (): void => {
     );
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
-      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, abilityContext, corrections, diagnostics);
+      const unit = buildUnit(
+        index,
+        datasheets[d],
+        mapping.faction,
+        attr(catalogue.root, 'id') ?? '',
+        usedUnitIds,
+        abilityContext,
+        corrections,
+        diagnostics
+      );
       if (unit !== undefined) {
         units.push(unit);
         if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
@@ -879,6 +909,13 @@ const run = (): void => {
   if (unusedGroupLinks.length > 0) {
     console.error('Model group link entries that no model entry links (nothing written):');
     unusedGroupLinks.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedRows = unusedCrucibleRows(crucibleRun);
+  if (unusedRows.length > 0) {
+    console.error('crucibleTable.ts rows that match nothing (nothing written):');
+    unusedRows.forEach((row) => console.error('  - ' + row));
     process.exitCode = 1;
     return;
   }

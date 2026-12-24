@@ -61,15 +61,22 @@ const equippedAndOffered = (): string[] => {
   return pairs;
 };
 
+/** A [Crucible] character whose picks `crucible.ts` builds: it asks for its required ones. */
+const hasCruciblePicks = (unit: Unit): boolean =>
+  Object.values(unit.modelGroups ?? {}).some((g) => (g.wargearGroups ?? []).some((w) => w.id === 'abilities'));
+
 describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
   let warned: { faction: string; unit: Unit; warnings: string[] }[] = [];
+  let crucibleWarnings: string[] = [];
   beforeAll(() => {
     ensureFactionsLoaded();
     warned = [];
+    crucibleWarnings = [];
     factions.forEach((units, faction) =>
       units.forEach((unit) => {
         const warnings = getUnitTypeWarnings(createArmyUnit(unit));
-        if (warnings.length > 0) warned.push({ faction, unit, warnings });
+        if (hasCruciblePicks(unit)) crucibleWarnings.push(...warnings);
+        else if (warnings.length > 0) warned.push({ faction, unit, warnings });
       })
     );
   });
@@ -94,6 +101,12 @@ describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
       'chaos-daemons/spined-chaos-beast-legends',
     ].sort());
     expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(16);
+  });
+
+  it('asks a fresh [Crucible] character only for its required picks (20.10)', () => {
+    const required = /^Choose (a )?(vector \d: )?(god|ability|melee weapons) for 1 /;
+    expect(crucibleWarnings.filter((w) => !required.test(w))).toEqual([]);
+    expect(crucibleWarnings.length).toBeGreaterThan(0);
   });
 
   it('gives a fresh Cadian Command Squad (and its Genestealer Cults copy) no warnings', () => {

@@ -449,18 +449,18 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     expect(problems).toEqual([]);
   });
 
-  it('counts 2,229 types from 3,010 groups', () => {
+  it('counts 2,231 types from 3,012 groups', () => {
     let groups = 0;
     let types = 0;
     units.forEach(({ unit }) => {
       groups += groupsOf(unit).length;
       types += typesIn(unit).size;
     });
-    expect(groups).toBe(3010);
-    expect(types).toBe(2229);
+    expect(groups).toBe(3012);
+    expect(types).toBe(2231);
   });
 
-  it('splits units into 1,363 one-group, 163 several-group without a merge, and 242 with a merge', () => {
+  it('splits units into 1,362 one-group, 164 several-group without a merge, and 242 with a merge', () => {
     const shape = { one: 0, noMerge: 0, merge: 0 };
     units.forEach(({ unit }) => {
       const groups = groupsOf(unit);
@@ -468,7 +468,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
       else if (typesIn(unit).size === groups.length) shape.noMerge += 1;
       else shape.merge += 1;
     });
-    expect(shape).toEqual({ one: 1363, noMerge: 163, merge: 242 });
+    expect(shape).toEqual({ one: 1362, noMerge: 164, merge: 242 });
   });
 
   it('counts units by number of types', () => {
@@ -477,7 +477,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
       const n = typesIn(unit).size;
       byCount[n] = (byCount[n] ?? 0) + 1;
     });
-    expect(byCount).toEqual({ 1: 1423, 2: 293, 3: 25, 4: 10, 5: 7, 6: 8, 11: 2 });
+    expect(byCount).toEqual({ 1: 1422, 2: 293, 3: 26, 4: 10, 5: 7, 6: 8, 11: 2 });
   });
 
   it('makes the one-type shapes the design names: a vehicle and a character are one type each', () => {
@@ -563,7 +563,8 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     // an empty name. A unit whose groups include a loadout-named entry (rule 3) needs the profile
     // name to be named, so it is skipped. Everything else must reproduce the committed partition,
     // except the three units whose types hang on a profile name that the stats do not show
-    // (design section 1.5: Custodian Guard's spear and shield variants, both Indomitor Kill Teams).
+    // (design section 1.5: Custodian Guard's spear and shield variants, both Indomitor Kill Teams),
+    // and Tri-lobe Vectors, whose three models are split apart so each has its own picks (20.10).
     const mismatches: string[] = [];
     units.forEach(({ file, unit }) => {
       const input: ModelTypeGroup[] = groupsOf(unit).map((g) => ({
@@ -585,6 +586,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     expect(mismatches).toEqual([
       'adeptus-custodes.json | Custodian Guard',
       'agents-of-the-imperium.json | Indomitor Kill Team [Legends]',
+      'death-guard.json | Tri-lobe Vectors [Crucible]',
       'deathwatch.json | Indomitor Kill Team',
     ]);
   });
