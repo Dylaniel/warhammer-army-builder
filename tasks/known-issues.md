@@ -12,6 +12,8 @@ One entry each, in this form:
 
 - **The bolt pistol of three Death Guard [Crucible] characters has the wrong range** *(found in 20.00, 2026-12-24; there before)*: Plague Lord, Plague Sorcerer, Tri-lobe Vectors; the five ordinary Death Guard units with one are right. Checked against the source in [`batch-17-crucible.md`](batch-17-crucible.md). Cause: BSData's own profile for these three. Severity: low. Recommended task: 20.20, which compares every weapon of these characters with print. The print check can't see it (these characters aren't in its export).
 
+- **The meltagun of the three Emperor's Children [Crucible] characters may be a mistake on the rules page** *(found in 20.10, 2026-12-24; new: BSData doesn't offer them the weapon at all)*: Champion of Excess, Excruciator, Flawless Champion. We follow the page (owner's rule: where it and BSData differ, the page wins). But it gives this meltagun the numbers of the plasma gun two rows below it, unlike every other faction's meltagun on the same page and unlike this faction's own printed one. The page is a transcription, so a copying mistake is likely; only the book can settle it. Severity: low. Recommended: keep the page's numbers until someone can look in the book, then change four rows per character in the data repo's `10th/stat-corrections.json`.
+
 The 21 faults of 21.70 went to the tasks of [Batch 18](batch-18-10th-print-faults.md) on 2026-12-24.
 
 A fault the print check lists has its title here as `waiting` in the data repo's `.claude/skills/data-checks/print-differences/`, so **don't change a title here alone**: when an entry gets a task, change its groups there to that task in the same turn.
