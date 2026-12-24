@@ -19,6 +19,10 @@ All from 21.70, 2026-12-23: faults the new print check found, there before, that
 - **Unsettled: a kill team may be built with fewer Veterans than print requires**: Proteus Kill Team [Legends]; the same with the plain models of Fortis and Indomitor Kill Team [Legends], which the check can't list. BSData and print count differently. Low. Recommended: look at it in 21.10.
 - **Deathwatch Veterans have no Watch Sergeant at the start**: a new squad has none and shows no warning; print always has one. BSData gives no minimum. Medium. Recommended: 21.24.
 
+### Which section a unit is in
+
+- **A unit stands in the wrong section of the army**: Chaplain Grimaldus and Kill Team Cassius [Legends] (Agents of the Imperium, Deathwatch) stand under Other Datasheets, so they can't be the Warlord; print has them under Characters. Masters of the Maelstrom and Wardens of Ultramar are the reverse: the app lets them be the Warlord, though they are Epic Heroes without being Characters (the 11th edition captures agree on both). Cause: `roleFor` in `scripts/parse-bsdata.ts` reads the unit's keywords only, where BSData has Character on one model, and takes Epic Hero for a Character. High. Recommended: 21.00.
+
 ### Options and starting gear
 
 - **A printed option that cannot be taken**: an extra or exchanged weapon isn't offered, or not to the leader: Deathshroud Terminators' champion, Chaos Rhino (three factions) and Grey Knights Rhino (second gun), Veteran Bike Squad [Legends], Decimator [Legends], Reiver Squad, Relic Terminator Squad [Legends], Wolf Scouts [Legends], Wolf Guard Battle Leader on Thunderwolf [Legends], Nobz' Boss Nob (loses the close combat weapon). Medium. Recommended: 21.21. The Inquisitor's psychic weapon, a choice inside a bundle: 21.23.
@@ -32,6 +36,8 @@ All from 21.70, 2026-12-23: faults the new print check found, there before, that
 - **Leadership slip in BSData (third source agrees with print)**: Corsair Voidscarred, Scourges with Shardcarbines. Low. Recommended: 21.00.
 - **Weapon numbers and keywords that print and nearly every other copy of the weapon have otherwise**: one weapon each on Corsair Skyreaver Band [Legends], Crusader Squad [Legends], Death Company Captain (both), Fellblade [Legends], Kratos [Legends], Techmarine on Bike [Legends] and Plague Marines (Chaos Space Marines); a misspelt keyword on Valkyrie Sky Talon [Legends] and Ancient in Terminator Armor. Cause: BSData. Low. Recommended: 21.80.
 - **Weapons and gear under a name that is not print's**: Daemonifuge, Fortis Kill Team, Proteus Kill Team [Legends], Goliath Truck, Knight Preceptor, Chronomancer, Kommandos, Krootox Rampagers, Chaos Thunderhawk [Legends]. On the last one and Proteus a number differs too. More units with D-08. Cause: BSData; some have the 11th edition's name. Low. Recommended: 21.80.
+
+- **A melee weapon's skill is shown as ballistic skill**: the plague probe of Greater Blight Drone [Legends] (Chaos Space Marines, Death Guard). The number is right, the label isn't. Cause: BSData lists it among the ranged weapons. Low. Recommended: 21.80, with A-09.
 
 ### Rules texts
 
