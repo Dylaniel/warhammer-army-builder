@@ -56,7 +56,7 @@ interface UnitOption {
 interface Weapon {
   id: string;
   name: string;
-  /** 10th data only: a weapon without it is read as 11th data (tags shown, profiles grouped). */
+  /** 10th data only: a weapon without it is read as 11th data (profiles grouped by `profileGroup`). */
   type?: 'Pistol' | 'Assault' | 'Rapid Fire' | 'Heavy' | 'Melee' | 'Grenade';
   /** 11th: the name shared by the profiles of one weapon, e.g. "Glaive" for "Glaive - Strike". */
   profileGroup?: string;
