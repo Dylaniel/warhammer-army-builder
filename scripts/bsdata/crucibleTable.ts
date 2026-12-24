@@ -80,8 +80,6 @@ export interface CrucibleSection {
   joint?: CrucibleJoint[];
   companions?: CrucibleCompanion[];
   page?: CruciblePagePick[];
-  /** Keywords print has a pick add or remove where BSData doesn't. */
-  keywords?: { pick: string; add?: string[]; remove?: string[] }[];
 }
 
 export const CRUCIBLE_TABLE: CrucibleSection[] = [

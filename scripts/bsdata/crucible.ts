@@ -90,7 +90,6 @@ export const unusedCrucibleRows = (run: CrucibleRun, table: CrucibleSection[] = 
     (section.companions ?? []).forEach((c) => {
       keys.push(sectionKey(section, 'companion', c.weapon), sectionKey(section, 'companion', c.with));
     });
-    (section.keywords ?? []).forEach((k) => keys.push(sectionKey(section, 'keywords', k.pick)));
     (section.page ?? []).forEach((rule) => {
       if (rule.to === undefined) keys.push(sectionKey(section, 'page', rule.name));
       else rule.to.forEach((name) => keys.push(name + ' | page | ' + slug(rule.name)));
@@ -184,13 +183,6 @@ const judgeOf = (
       pick.sources
         .filter((source) => ruleOf(pick)?.to !== undefined || visible(source, state))
         .forEach((source) => applyKeywords(source.chain[source.chain.length - 1].part, state));
-      (row.section.keywords ?? [])
-        .filter((k) => slug(k.pick) === slug(pick.name))
-        .forEach((k) => {
-          run.used.add(sectionKey(row.section, 'keywords', k.pick));
-          (k.add ?? []).forEach((name) => state.keywords.add(categoryId(name)));
-          (k.remove ?? []).forEach((name) => state.keywords.delete(categoryId(name)));
-        });
     });
     return state;
   };
