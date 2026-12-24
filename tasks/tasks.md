@@ -17,13 +17,13 @@
 
 ## Start here
 
-State on 2026-12-23: 22.00 (Batch 19) is merged and archived, and no task is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: 22.00 (Batch 19) is merged and archived, and 22.10 is in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**Next:** the owner's answer on the two entries in [`known-issues.md`](known-issues.md), which closes Batch 19; then **21.70**, in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**In progress: 22.10** (Batch 19), on branch `task-22.10-weapon-keywords` in `openforge-wt2`. Then 22.20, and **21.70** in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
-1. **Batch 19**, weapon skill on the cards: done, except for the two entries in `known-issues.md`.
+1. **Batch 19**, weapon cards: 22.10 and 22.20, below.
 2. **21.70**, a permanent print check (from Batch 18), so that Batch 17 and everything after it is checked with it.
 3. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
 4. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
@@ -63,7 +63,15 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 19 — weapon skill on the cards
 
-22.00 is done. The batch closes once the owner has decided on the two entries in [`known-issues.md`](known-issues.md); the recommendation is to do the first one here, as 22.10.
+22.00 is done. Owner's answers of 2026-12-23: 22.10 before 21.70, and a question before deleting an army.
+
+- [/] **22.10 Show weapon keywords on the 10th edition cards** *(Standard tier; review, then QA; owner-approved 2026-12-23)*
+  - Print lists keywords such as Torrent, Heavy and Blast with every weapon, and the data has them (`Weapon.abilities`: 8,182 of 11,454 entries, up to five each), but `WeaponRow` (`src/components/WeaponRows.tsx`) draws them for 11th weapons only.
+  - Done when: every 10th weapon shows its keywords under its values, on the unit card and in the unit picker; nothing overflows at phone width; 11th cards are unchanged. Display only: the spelling is 21.80's, and what a keyword does is 21.30's.
+- [ ] **22.20 Ask before a delete that loses work** *(Standard tier; review, then QA; armies: owner-approved 2026-12-23; units: waits for the owner's go)*
+  - "Delete Army" (`ArmyCard`) and "Delete" in a unit's ⋮ menu (`ArmyUnitRow`) act at the first tap and can't be undone. Clear All and deleting a backup already ask first; use the same pattern.
+  - Armies always ask. Units, the owner's idea: ask only when the unit was changed from how it is added (model counts, wargear, options, Warlord); an untouched one goes at once. This replaces the "Undo" that was proposed.
+  - Feasible as a small tested function in `src/utils/`: a unit carries its own datasheet, so its choices can be compared with those `createArmyUnit` gives. A unit whose datasheet is missing always asks.
 
 ---
 

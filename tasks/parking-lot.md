@@ -35,8 +35,6 @@ Printed rules for these are in the data repo, `docs/10th-open-questions-lookup.m
 - **Junk stored `wargear` passes through some clicks** *(from 8.03 QA, minor)*: a non-object or malformed `unit.wargear` survives a header or one-model click unchanged, and `null` throws in `ownEntry`, in the old and the new wargear views alike. Not reachable from the app, since load runs `sanitizeWargear`; a guard in the wrappers would close it.
 - **Phase wordings Battle Mode could misread** *(from 11.12 review, 2026-12-22, low; none is in the data)*: "is considered to have advanced this turn", "even though it advanced" and "for this battle round" aren't seen as lasting (`GRANTED` and `TURN` in `src/utils/rulePhases.ts`). Check again with the 11th data.
 
-- **Deleting asks nothing and can't be undone** *(from 22.00 QA, 2026-12-23; there before)*: "Delete" in a unit's ⋮ menu and "Delete Army" on the list act at the first tap, while Clear All and deleting a backup ask first. Recommended: ask before deleting an army, and offer "Undo" for a unit. The owner's choice.
-
 ## Code and tooling
 
 - **Unused per-group wargear code** *(from 8.04 review, 2026-12-17; decided 2026-12-23)*: kept through Batch 18, because tests check the current code against it. What it is and when to decide: "Code this batch makes obsolete" in [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md).
