@@ -71,7 +71,7 @@ Each `ModelGroup` carries its default loadout and its choices. The parser keys o
 
 ## Chapter rosters
 
-Each chapter catalogue (Black Templars, Blood Angels, Dark Angels, Deathwatch, Imperial Fists, Iron Hands, Raven Guard, Salamanders, Space Wolves, Ultramarines, White Scars) imports the whole Space Marines roster in BSData. The chapter files in `factions-v3/` hold only that chapter's own units; the base roster is composed in at load time rather than copied.
+Each chapter catalogue (Black Templars, Blood Angels, Dark Angels, Deathwatch, Imperial Fists, Iron Hands, Raven Guard, Salamanders, Space Wolves, Ultramarines, White Scars) imports the whole Space Marines roster in BSData. The base roster is composed in at load time, so the chapter files in `factions-v3/` hold only that chapter's own units and its copies of some [Crucible] characters (below).
 
 - `chapterOverlays.json` is `{ "<chapter>": { "baseFaction": "Space Marines", "excludedBaseUnitIds": [...] } }`. `excludedBaseUnitIds` are ids from `space-marines.json` that the base catalogue hides for that chapter (how: `scripts/bsdata/README.md`).
 - `rosterLoader.ts` calls `composeChapterRoster` (`src/utils/chapterRoster.ts`): base units minus the excluded ones, then the chapter's own units; every unit is copied with `faction` set to the chapter name, whatever its JSON says. A chapter unit replaces a base unit with the same id, so ids are unique in the result.
