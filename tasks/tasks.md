@@ -17,20 +17,19 @@
 
 ## Start here
 
-State on 2026-12-23: 22.00 and 22.10 (Batch 19) are merged and archived, and 22.20 is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: Batch 19 (22.00, 22.10, 22.20) is merged and archived. Nothing is in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**In progress: 22.20** (Batch 19), on branch `task-22.20-ask-before-delete` in `openforge-wt3`: the first version (the question inside the card and the menu) was replaced by the owner's new design, one pop-up in the centre of the screen, which is being built on the same branch. It needs a new review and QA. Then **21.70** in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**Next: 21.70**, in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
-1. **Batch 19**: 22.20, below.
-2. **21.70**, a permanent print check (from Batch 18), so that Batch 17 and everything after it is checked with it.
-3. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
-4. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
-5. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
-6. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **21.70**, a permanent print check (from Batch 18), so that Batch 17 and everything after it is checked with it.
+2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
+3. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
+4. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
+5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
-The order of 1 to 5 is the owner's (2026-12-22 and 23).
+The order of 1 to 4 is the owner's (2026-12-22 and 23).
 
 **Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
 
@@ -60,19 +59,6 @@ Nothing here blocks work.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
-
-## Batch 19 — weapon skill on the cards
-
-22.00 and 22.10 are done. Owner's answers of 2026-12-23: 22.10 before 21.70, and a question before deleting an army.
-
-- [/] **22.20 Ask before a delete that loses work** *(Standard tier; review, then QA; owner-approved 2026-12-23)*
-  - "Delete Army" (`ArmyCard`) and "Delete" in a unit's ⋮ menu (`ArmyUnitRow`) act at the first tap and can't be undone. The question is one shared pop-up in the centre of the screen (owner, 2026-12-23), also for Clear All and for deleting a backup, which already asked. A quick double tap never confirms.
-  - Armies always ask. Units ask only when the unit was changed from how it is added (model counts, wargear, options, Warlord); an untouched one goes at once.
-  - Feasible as a small tested function in `src/utils/`: a unit carries its own datasheet, so its choices can be compared with those `createArmyUnit` gives. A unit whose datasheet is missing always asks.
-
----
-
-**Batch 19 (end)**
 
 ## Batch 14 — reports and the fix pass
 
@@ -113,7 +99,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Importing always creates a new army**, even from the same file twice. Armies can be copied and pasted, or saved and loaded as JSON files. *(2026-12-13, 2026-12-14)*
 - **A save that would overflow browser storage is refused with a warning**, not after the fact. An early warning must rest on a careful estimate and say so, showing current use and the expected limit. *(2026-12-14)*
 - **Backups of unreadable saves** are listed on the Profile tab, to download or delete one by one. Never delete them automatically. *(2026-12-16)*
-- **Deleting asks first when it loses work.** An army always asks; a unit asks only when it was changed from how it is added, or when its datasheet is missing. The question always appears in the same spot, in the centre of the screen. *(2026-12-23)*
+- **Deleting asks first when it loses work.** An army always asks; a unit asks only when it was changed from how it is added, or when its datasheet is missing. The question always appears in the same spot, in the centre of the screen: it names what is deleted, everything is centred, and "DELETE" stands above a slightly larger "CANCEL". *(2026-12-23)*
 - **Notices stay until dismissed**, and each shows only on the app tab it concerns. *(2026-12-16)*
 - **Duplicate datasheets stay in the data**, so saved armies with either id still load; the picker lists identical ones once. *(2026-12-16)*
 - **Dark mode is the default**, also in screenshots, and the green create buttons use the darker fill and lighter outline of the points counter and delete buttons. *(2026-12-19)*

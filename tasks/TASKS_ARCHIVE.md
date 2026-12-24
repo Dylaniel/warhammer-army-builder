@@ -119,6 +119,7 @@
 | 21.60 Full audit of 10th edition against print | `c8adcfc` | Report only; end check of ten findings (nine held, one corrected) and five clean units. |
 | 22.00 Weapon skill on the 10th edition cards | `a3458a0` | APPROVE, no findings; QA PASS in pass 1; CI green on `4cd1efa`. |
 | 22.10 Weapon keywords on the 10th edition cards | `85c6f58` | APPROVE, two low notes that need no change; QA PASS in pass 1; CI green on `2973161`. |
+| 22.20 Ask before a delete that loses work | `79c54d5` | APPROVE three times (first version, pop-up, final look), low notes only; QA: the first version failed pass 1 and was replaced on the owner's design, whose behaviour passed, and the final look was measured in all four places; CI green on `97cd0e4`. |
 
 ---
 
@@ -902,6 +903,8 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Not compared: [Crucible] characters with their book, which units a leader may join, unit keywords, screens.
   - Docs: no change needed.
 
+## Batch 19 — weapon cards and delete questions (completed 2026-12-23)
+
 - [x] **22.00 Show each weapon's Ballistic or Weapon Skill** *(owner-approved 2026-12-23; merged 2026-12-23)*
   - 10th weapons now use the row 11th weapons already had (`WeaponRows.tsx`): the full name on its own line, then six labelled cells with BS or WS, on the unit card and in the unit picker. A weapon with no roll to hit reads `N/A` (`formatHitRoll`, `characteristics.ts`); an 11th one keeps its dash. The old column row and its headings are gone. No data or parser change.
   - Why: print gives every weapon a roll to hit and the card left it out. The old row also cut names off, so two profiles of one weapon looked the same, and dice values ran out of their cell. The price is a longer card.
@@ -915,6 +918,14 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: all 11,454 10th weapons against the data (8,182 with keywords, at most five each) and 6,210 11th weapons with identical HTML before and after, by the implementer and again by the reviewer. QA compared every unit of seven factions in the picker at 390 px (835 units, 6,216 tags) and two factions and two cards at 375 px: no overflow or overlap. Not measured: the other factions, and narrower screens.
   - Left open: the same keyword with different capitals and raw markup in ability text (`parking-lot.md`), misspelled keywords (21.80), what a keyword does (21.30).
   - Docs: no doc said 10th cards hide keywords; both READMEs read, still true. Caught by: implementer one code comment outside the component; reviewer none; sync none.
+
+- [x] **22.20 Ask before a delete that loses work** *(owner-approved and designed 2026-12-23; merged 2026-12-23)*
+  - "Delete Army" and a unit's "Delete" acted at the first tap and can't be undone. An army now always asks. A unit asks only when `isUnitChanged` (`src/utils/unitChanges.ts`) finds a choice that differs from what `createArmyUnit` gives, or when its datasheet is missing; an unchanged one still goes at once.
+  - Every delete question, Clear All and backups included, is `ConfirmDialog`: a native modal `<dialog>` in the centre of the screen that names what is deleted, "DELETE" above a slightly larger "CANCEL". It ignores clicks in its first 500 ms, so a double tap never confirms. The unit's ⋮ menu moved to `UnitMenu`.
+  - The first version asked inside the card and the menu. QA found its buttons out of sight for a unit low on the screen; the owner then chose the pop-up and its look.
+  - Checked: all 1,768 units count as unchanged when added and after a save and load, and about 27,000 simulated clicks held no missed change (reviewer). QA: only the tapped thing goes, twins included; other tabs, read-only, a refused save, Escape, Tab. The final look measured for all four questions at three sizes, across light and dark, and 12 real double taps (mouse and touch) exactly on "DELETE" or "CANCEL": nothing deleted. Not checked: a real phone.
+  - Accepted: in nine squads adding an item and taking it off leaves a model on another loadout entry, so an unchanged-looking unit asks. Three low leftovers are in `parking-lot.md`.
+  - Docs: `src/components/README.md`, `src/utils/README.md`. Caught by: implementers both; reviewers none; sync none.
 
 ---
 
