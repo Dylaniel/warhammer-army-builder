@@ -33,7 +33,7 @@ export default function UnitMenu({
       {asking ? (
         <div className="px-3 py-1 text-sm">
           {/* Tall enough that both buttons start below where "Delete" was, so a double tap hits text. */}
-          <div className="flex min-h-28 flex-col justify-center">
+          <div className="flex min-h-36 flex-col justify-center">
             <p className="break-words text-of-danger-ink dark:text-of-danger-ink-dark">
               Delete {unit.name}?{' '}
               {unit.missingDatasheet === true
