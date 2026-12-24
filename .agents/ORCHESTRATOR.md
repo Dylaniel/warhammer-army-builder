@@ -56,7 +56,7 @@ Ask about:
 - review BLOCKs you can't resolve within your scope (§7);
 - anything only the owner can do: installing tools, signing in, connecting services, licences.
 
-Everything else: act, then report. Record every owner decision in the same turn: product decisions in `tasks/tasks.md`, process decisions in `AGENTS.md` or this file.
+Everything else: act, then report. That includes saving a source the work needs into the private data repo, with its address, date and checksum (owner decision 2026-12-24). Record every owner decision in the same turn: product decisions in `tasks/tasks.md`, process decisions in `AGENTS.md` or this file.
 
 ### Where a finding goes
 

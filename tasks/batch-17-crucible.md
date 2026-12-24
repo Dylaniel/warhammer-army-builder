@@ -26,7 +26,7 @@ Six ordinary units lack options for the first cause below: Reavers and Ynnari Re
 
 ## Rules (checked 2026-12-22)
 
-Source: *The Maelstrom: Lair of the Tyrant*, January 2026, a 10th edition book, as transcribed on Wahapedia (`wh40k11ed/the-rules/crucible-of-champions`; no GW document was read). It lists every archetype, specialism, ability, weapon and price, so the result can be checked against print.
+Source: *The Maelstrom: Lair of the Tyrant*, January 2026, a 10th edition book, as transcribed on Wahapedia (`wh40k11ed/the-rules/crucible-of-champions`; no GW document was read; saved in the data repo, `10th/print-sources/crucible-of-champions/`). It lists every archetype, specialism, ability, weapon and price, so the result can be checked against print.
 
 - At most one specialism; exactly one ability; at least one melee weapon. The usual limits are one ranged weapon, two pistols and two melee weapons, but some archetypes and specialisms change them.
 - The first two weapons are free unless a price stands beside them; each further one adds a fixed amount, unless stated otherwise.
