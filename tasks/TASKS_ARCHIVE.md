@@ -120,6 +120,7 @@
 | 22.00 Weapon skill on the 10th edition cards | `a3458a0` | APPROVE, no findings; QA PASS in pass 1; CI green on `4cd1efa`. |
 | 22.10 Weapon keywords on the 10th edition cards | `85c6f58` | APPROVE, two low notes that need no change; QA PASS in pass 1; CI green on `2973161`. |
 | 22.20 Ask before a delete that loses work | `79c54d5` | APPROVE three times (first version, pop-up, final look), low notes only; QA: the first version failed pass 1 and was replaced on the owner's design, whose behaviour passed, and the final look was measured in all four places; CI green on `97cd0e4`. |
+| 22.30 More room in the army form; "source" becomes a note | `0148454` | APPROVE, two low notes that need no change; QA PASS in pass 1; CI green on `fe74616`. |
 
 ---
 
@@ -926,6 +927,15 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: all 1,768 units count as unchanged when added and after a save and load, and about 27,000 simulated clicks held no missed change (reviewer). QA: only the tapped thing goes, twins included; other tabs, read-only, a refused save, Escape, Tab. The final look measured for all four questions at three sizes, across light and dark, and 12 real double taps (mouse and touch) exactly on "DELETE" or "CANCEL": nothing deleted. Not checked: a real phone.
   - Accepted: in nine squads adding an item and taking it off leaves a model on another loadout entry, so an unchanged-looking unit asks. Three low leftovers are in `parking-lot.md`.
   - Docs: `src/components/README.md`, `src/utils/README.md`. Caught by: implementers both; reviewers none; sync none.
+
+## Batch 20 — army form fields (completed 2026-12-23)
+
+- [x] **22.30 More room in the army form, and "source" becomes a note** *(owner's list and decisions of 2026-12-23; merged 2026-12-23)*
+  - Create Army and Edit Army: "(optional)" sits under its label, so the label column went from 128 to 80 px and every field is 48 px wider (204 in Create, 236 in Edit at 390 px). The label and field look are in `formStyles.ts`. `FormSelect` draws the dropdowns like the text fields, with the app's own arrow, because a native one is 1 px lower and starts its text 4 px further in.
+  - "Create New Army" and the message in both export pop-ups are centred. The owner looked at the older pop-ups and finds them fine otherwise: a form with labelled fields is different from a question.
+  - `Army.source` is `note` in the code, saved armies and exported files. No conversion, and the format version stays 6, because the app has no users yet (owner). An army saved before keeps its old key unseen; a file with one is imported with a warning about an unknown field.
+  - Checked: tests changed only by the name (the reviewer also ran 14 kinds of note through save, load, export and import). QA: notes up to 5,000 characters, HTML, damaged files, keyboard use, two tabs, every faction and detachment name in the dropdowns. Not checked: a real phone, a screen reader.
+  - Docs: `src/components/README.md`, `.claude/rules/persistence.md`, `.claude/rules/army-import.md`. Caught by: implementer all three (named in the brief); reviewer none; sync none.
 
 ---
 
