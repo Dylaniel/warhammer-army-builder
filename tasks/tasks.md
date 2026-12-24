@@ -52,6 +52,7 @@ The order of 1 to 4 is the owner's (2026-12-22 and 23).
 Nothing here blocks work.
 
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
+- **Two small screen changes, offered on 2026-12-23 and not answered yet:** centre the "Edit Army" title, to match "Create New Army"; and show only the first two or three lines of a long note in the army list ([`parking-lot.md`](parking-lot.md)). Recommended: both. Don't build them without a yes.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
 ---
