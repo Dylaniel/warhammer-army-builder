@@ -58,7 +58,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 - **Pop-ups** (owner decision 2026-12-23) follow best practice without being asked, and `ConfirmDialog` is the model:
   - In the centre of the screen, always in the same spot, over a dimmed background.
   - Heading, text and buttons centred. Never push them to the left or the right: it looks odd, people notice, and it is harder to use for left-handed people. Only a form's labels and fields, or a long text to read, may start at the left.
-  - Buttons stacked, at least 44 px high, the safe one (Cancel) at the bottom, slightly larger and focused first.
+  - The size and order of the buttons are a choice for each pop-up, not a rule (owner, 2026-12-23).
   - The heading names the thing it is about.
   - A native `<dialog>` (keyboard focus, Escape, nothing behind it can be tapped). It fits a 320 px screen and both themes, and a long name never hides the buttons.
   - Older pop-ups that don't do this yet are in `tasks/parking-lot.md`: don't copy them.
@@ -68,7 +68,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 - **Inline errors:** `role="alert"` text under the form. A change refused by the points ceiling uses `CeilingAlert`, with `getCeilingGrowthError` (`armyLimits.ts`).
 - **Advisories** never block: `WarlordWarningBanner` (`role="status"`), the unit screen's warnings, and the amber badge on `ArmyUnitRow`, which lists the same `getUnitTypeWarnings`.
 - **⋮ menu** (`ArmyUnitRow`, content in `UnitMenu`): the button, the closing overlay and the menu box all call `e.stopPropagation()`, or the row opens. The open id lives in `ArmyDetailTab`, so only one menu is open. `UnitMenu` is mounted only while open, so its delete question resets on close; the question takes the menu's place, and Cancel closes the menu.
-- **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`), Clear All and a backup's Delete always. Every delete question uses `ConfirmDialog`, always in the centre of the screen (heading, line and buttons centred; "DELETE" stacked above a slightly larger "CANCEL"); mount it only while asking. It guards against a double tap itself (clicks in its first 500 ms are ignored), so no caller has to.
+- **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`), Clear All and a backup's Delete always. Every delete question uses `ConfirmDialog`, always in the centre of the screen (heading, line and buttons centred; "DELETE" stacked above a slightly larger "CANCEL"; the owner made "DELETE" smaller and kept it off the bottom on purpose, so it is harder to press by accident); mount it only while asking. It guards against a double tap itself (clicks in its first 500 ms are ignored), so no caller has to.
 - **Import:** `ImportFileControl` only fills the paste box, so the user can review it; it never imports. The panels await `importArmy` / `importAllArmies`, lock while running, and ignore a result that arrives after closing. The all-armies panel shows success only once the save held (`saveError === null`).
 
 ## Before you change the unit screen (task 8.04)
