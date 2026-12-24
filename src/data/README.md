@@ -47,7 +47,7 @@ Named models that share a statline are split into one type each by `MODEL_TYPE_O
 
 ### Wargear on a model group (task 6.9a)
 
-Each `ModelGroup` carries its default loadout and its choices. The parser keys on BSData selection entries, never on item names.
+Each `ModelGroup` carries its default loadout and its choices. The parser keys on BSData selection entries, never on item names (except the rows of `scripts/bsdata/crucibleTable.ts`).
 
 - `equippedWargear`: the default loadout as bare slugs (`storm-bolter`). `wargearNames` maps each id to its display name (`"storm-bolter": "Storm bolter"`). A weapon carried twice (Chimera hull and turret) appears once here; its slots are separate groups. `wargearNames` is omitted when nothing is equipped.
 - `wargearGroups`: one `WargearChoiceGroup` per BSData slot: `id` (unique within the model group), `name` (the BSData group name), `min` / `max` selections per model (`max: null` = no cap) and `defaultOptionIds`. Omitted when the model has no options.
@@ -67,6 +67,7 @@ Each `ModelGroup` carries its default loadout and its choices. The parser keys o
   - What the parser reads and what it leaves out: `scripts/bsdata/README.md`.
 - `unitMax` (on a `WargearOption`): a limit per unit rather than per model group, e.g. Tyranid Warriors' Venom cannon and Barbed strangler (1 per unit; a `limitModifiers` entry raises it to 2 at 6+ models). 92 options carry it as the base value. It is separate from `max`.
 - An option that is itself a bundle with inner choices (Captain with Jump Pack "Melee and Pistol") appears as one option; its inner choices are not in the data (25 options).
+- **[Crucible] characters** (task 20.10; not yet the three Space Marines ones): groups `god`, `specialisms`, `abilities`, `ranged-weapons`, `pistols` and `melee-weapons`, whichever apply. God, specialism and ability options are picks, not items; an option's `max` 0 modifier means "only with something else" or "not beside it". One weapon name with two profiles is two options. A god army's one god is a default. Tri-lobe Vectors are three one-model groups, each its own type, and the first carries the unit's specialism.
 
 ## Chapter rosters
 
