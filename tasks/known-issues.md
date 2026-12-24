@@ -10,6 +10,4 @@ One entry each, in this form:
 
 ## Waiting
 
-- **The same weapon keyword is written with different capitals** *(found while planning 22.10, 2026-12-23; there before, visible once 22.10 shows them)*: "Twin-linked" and "Twin-Linked", and Anti-Infantry, Anti-Vehicle and Anti-Fly each in two or three spellings. Source: print spells each one way. BSData's spelling, copied as it is. Severity: cosmetic. Recommended: with the misspelled keywords (A-05) in **21.80**.
-
-Batch 19's first two entries became 22.10 and an item of 21.80 (owner, 2026-12-23).
+Nothing. Batch 19's two entries became 22.10 and an item of 21.80 (owner, 2026-12-23).
