@@ -17,8 +17,8 @@ export interface Army {
   faction: string;
   subFaction?: string; // e.g. 'Blood Angels' under 'Space Marines'
   detachment: string;
-  /** Optional plain-text creator or event name (no accounts); omitted when blank. */
-  source?: string;
+  /** Optional plain-text note; omitted when blank. */
+  note?: string;
   points: number;
   characters: Unit[]; // HQ units
   battleline: Unit[]; // TROOPS units

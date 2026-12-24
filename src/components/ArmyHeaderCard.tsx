@@ -34,9 +34,9 @@ export default function ArmyHeaderCard({ army, onEdit }: ArmyHeaderCardProps) {
       <div className="mb-1 text-sm text-of-muted dark:text-of-muted-dark">
         Detachment: {army.detachment}
       </div>
-      {army.source && (
+      {army.note && (
         <div className="mb-1 break-words text-sm text-of-subtle dark:text-of-subtle-dark">
-          Source: {army.source}
+          Note: {army.note}
         </div>
       )}
     </SurfaceCard>

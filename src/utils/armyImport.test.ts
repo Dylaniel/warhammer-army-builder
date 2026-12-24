@@ -228,7 +228,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every
       'pyrecannon',
       'add'
     );
-    return { ...army, source: 'Heat 2', battleline: [...army.battleline, sternguard] };
+    return { ...army, note: 'Heat 2', battleline: [...army.battleline, sternguard] };
   };
 
   it.each([1, 2, 3, 4])('imports a version %i file', async (version) => {
@@ -241,9 +241,9 @@ describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every
         selectedOptions: unit.selectedOptions ?? [],
       }));
     }
-    // Each version holds only what existed then: wargear from 3, source from 4.
+    // Each version holds only what existed then: wargear from 3, note from 4.
     file.schemaVersion = version;
-    if (version < 4) delete file.source;
+    if (version < 4) delete file.note;
     if (version < 3) file.battleline.forEach((unit) => delete unit.wargear);
     if (version >= 3) expect(file.battleline.some((unit) => unit.wargear)).toBe(true);
     const result = await importArmy(JSON.stringify(file), load);
@@ -259,7 +259,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every
       });
       expect(saved[category]).toEqual(expected);
     }
-    expect(saved.source).toBe(file.source);
+    expect(saved.note).toBe(file.note);
     expect(unitsOf(imported).every((unit: Unit) => unit.roster === 'Blood Angels')).toBe(true);
     expect(warningOf(result)).toBeUndefined();
   });
@@ -1108,15 +1108,15 @@ describe.runIf(HAS_REAL_DATA)(
   }
 );
 
-describe.runIf(HAS_REAL_DATA)('importArmy: army source field (task 9.01)', () => {
-  it('preserves trimmed source through hydrated import and re-export', async () => {
+describe.runIf(HAS_REAL_DATA)('importArmy: army note field (task 9.01)', () => {
+  it('preserves trimmed note through hydrated import and re-export', async () => {
     const army: Army = {
       id: 'orig',
       armyName: 'Sourced',
       edition: '10th',
       faction: 'Orks',
       detachment: 'War Horde',
-      source: '  Player One — Heat 2  ',
+      note: '  Player One — Heat 2  ',
       points: 2000,
       characters: [],
       battleline: [
@@ -1132,7 +1132,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: army source field (task 9.01)', () =>
     const refResult = await importArmy(first, load);
     const refImported = expectOk(refResult);
     expect(warningOf(refResult)).toBeUndefined();
-    expect(refImported.source).toBe('Player One — Heat 2');
+    expect(refImported.note).toBe('Player One — Heat 2');
     expect(withoutId(serializeArmy(refImported))).toBe(withoutId(first));
   });
 });
@@ -1143,8 +1143,8 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
     return result.armies;
   };
 
-  it('round-trips multiple factions and chapters with wargear and source preserved and fresh ids', async () => {
-    const orks = { ...(await buildRealArmy('Orks', 'Orks')), source: 'Player One' };
+  it('round-trips multiple factions and chapters with wargear and note preserved and fresh ids', async () => {
+    const orks = { ...(await buildRealArmy('Orks', 'Orks')), note: 'Player One' };
     const bloodAngels = await buildRealArmy('Blood Angels', 'Space Marines', 'Blood Angels');
 
     const sternguardSheet = (await load('Space Marines', '10th')).find(
@@ -1160,7 +1160,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
       edition: '10th',
       faction: 'Space Marines',
       detachment: 'Gladius Task Force',
-      source: 'Heat 2',
+      note: 'Heat 2',
       points: 2000,
       characters: [],
       battleline: [sternguard],
@@ -1181,8 +1181,8 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
       expect(choicesOf(army)).toEqual(choicesOf(originals[i]));
       expect(getArmyTotalPoints(army)).toBe(getArmyTotalPoints(originals[i]));
     });
-    expect(imported[0].source).toBe('Player One');
-    expect(imported[2].source).toBe('Heat 2');
+    expect(imported[0].note).toBe('Player One');
+    expect(imported[2].note).toBe('Heat 2');
     expect(imported[2].battleline[0].wargear).toEqual(sternguard.wargear);
 
     // Repeating the import mints another distinct batch of fresh ids.
