@@ -17,9 +17,9 @@
 
 ## Start here
 
-State on 2026-12-23: Batch 16 is closed, and no task is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: Batch 16 is closed, and 22.00 is in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**Next: 22.00** (Batch 19), once the owner says to start. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**In progress: 22.00** (Batch 19), on branch `task-22.00-weapon-skill` in `openforge-wt2`. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
@@ -63,7 +63,7 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 19 — weapon skill on the cards
 
-- [ ] **22.00 Show each weapon's Ballistic or Weapon Skill** *(Standard tier; review, then QA; owner-approved 2026-12-23, before Batch 17)*
+- [/] **22.00 Show each weapon's Ballistic or Weapon Skill** *(Standard tier; review, then QA; owner-approved 2026-12-23, before Batch 17)*
   - Print gives a roll to hit for every 10th edition weapon and the data has it, but the 10th row in `src/components/WeaponRows.tsx` leaves it out, on the unit card and in the unit picker. The 11th row in the same file shows it (`getHitRoll`).
   - Done when: every 10th weapon shows its skill in both places, a weapon with no roll to hit says so, and at 390 px nothing overflows and two profiles of one weapon can be told apart.
   - Cut off today in the same row *(16.20 and 19.00 QA)*: the plasma pistol, plasma gun and grenade launcher pairs all read "Plasma pistol - ..." and the like, Cerastus Knight Atrapos' lascutter too, and a damage value such as D6+2 is too wide for its cell.
