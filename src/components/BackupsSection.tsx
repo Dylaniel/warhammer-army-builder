@@ -7,6 +7,7 @@ import { deleteBackup, listBackups, readBackup } from '../utils/storedArmies';
 import type { BackupInfo } from '../utils/storedArmies';
 import { READ_ONLY_REASON, listPermissions } from '../utils/readOnlyList';
 import ActionButton from './ActionButton';
+import ConfirmDialog from './ConfirmDialog';
 import SurfaceCard from './SurfaceCard';
 
 /** Saves `text` as a `.json` file with a Blob and a temporary link (as `DownloadArmyButton` does). */
@@ -28,6 +29,9 @@ const saveTextFile = (name: string, text: string): void => {
     }
   }
 };
+
+const backupDate = (backup: BackupInfo): string =>
+  backup.savedAt === null ? 'Unknown date' : new Date(backup.savedAt).toLocaleString();
 
 /**
  * Profile tab: the backups made when stored armies could not be fully read, each with its date
@@ -54,6 +58,10 @@ export default function BackupsSection({ refreshOn, readOnly }: BackupsSectionPr
   }, []);
 
   useEffect(refresh, [refresh, refreshOn]);
+
+  const asked = canDeleteStored ? backups.find((b) => b.key === confirmKey) : undefined;
+  // A question that read-only or a removed backup takes away must not come back by itself.
+  if (confirmKey !== null && asked === undefined) setConfirmKey(null);
 
   const handleDownload = (backup: BackupInfo) => {
     const storage = getBrowserStorage(window);
@@ -102,41 +110,34 @@ export default function BackupsSection({ refreshOn, readOnly }: BackupsSectionPr
               key={b.key}
               className="rounded-control border border-of-border bg-of-inset p-3 text-sm text-of-muted dark:border-of-border-dark dark:bg-of-inset-dark dark:text-of-muted-dark"
             >
-              <div className="font-semibold text-of-ink dark:text-of-ink-dark">
-                {b.savedAt === null ? 'Unknown date' : new Date(b.savedAt).toLocaleString()}
-              </div>
+              <div className="font-semibold text-of-ink dark:text-of-ink-dark">{backupDate(b)}</div>
               <div className="mb-2">{formatBackupSize(b.size)}</div>
-              {confirmKey === b.key && canDeleteStored ? (
-                <div className="rounded-control border border-of-danger-border bg-of-danger-bg p-3 dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark">
-                  <p className={`mb-2 ${errCls}`}>Delete this backup? This cannot be undone.</p>
-                  <div className="flex gap-2">
-                    <ActionButton size="sm" variant="danger" onClick={() => handleDelete(b.key)}>
-                      Yes, delete backup
-                    </ActionButton>
-                    <ActionButton size="sm" variant="secondary" onClick={() => setConfirmKey(null)}>
-                      Cancel
-                    </ActionButton>
-                  </div>
-                </div>
-              ) : (
-                <div className="flex gap-2">
-                  <ActionButton size="sm" variant="secondary" onClick={() => handleDownload(b)}>
-                    Download
-                  </ActionButton>
-                  <ActionButton
-                    size="sm"
-                    variant="danger"
-                    onClick={() => setConfirmKey(b.key)}
-                    disabled={!canDeleteStored}
-                    title={canDeleteStored ? undefined : READ_ONLY_REASON}
-                  >
-                    Delete
-                  </ActionButton>
-                </div>
-              )}
+              <div className="flex gap-2">
+                <ActionButton size="sm" variant="secondary" onClick={() => handleDownload(b)}>
+                  Download
+                </ActionButton>
+                <ActionButton
+                  size="sm"
+                  variant="danger"
+                  onClick={() => setConfirmKey(b.key)}
+                  disabled={!canDeleteStored}
+                  title={canDeleteStored ? undefined : READ_ONLY_REASON}
+                >
+                  Delete
+                </ActionButton>
+              </div>
             </li>
           ))}
         </ul>
+      )}
+      {asked && (
+        <ConfirmDialog
+          heading="Delete this backup?"
+          message={`${backupDate(asked)}. This cannot be undone.`}
+          confirmLabel="Yes, delete backup"
+          onConfirm={() => handleDelete(asked.key)}
+          onCancel={() => setConfirmKey(null)}
+        />
       )}
     </SurfaceCard>
   );

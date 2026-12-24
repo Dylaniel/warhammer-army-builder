@@ -10,6 +10,7 @@ Components render only. Business logic (points, validation, unit lookups, import
 OpenForgeApp              armies state, async load/save effects, active tab, both edition choices, all notice state
   Header, BottomNavigation   tabs: reference | openForge | profile
   PhoneShell                 the 390x844 frame around the three parts
+  ConfirmDialog              every delete question (ArmyCard, UnitMenu, ProfileTab, BackupsSection)
   ReferenceTab               the chosen edition's guide (`src/data/editions/`), under its own EditionToggle
     ReferenceSectionCard     one card: ReferenceEntries, or ReferenceSearchList (search box) with
                              ReferenceStratagems / ReferenceAbilities
@@ -34,7 +35,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
                              ReferenceStratagems), BattleModeNoPhaseRules
 ```
 
-- **Shared primitives, use these first:** `SurfaceCard`, `AccordionCard` (collapsible), `ActionButton` (`primary` / `create` / `secondary` / `warning` / `danger`), `StepperButton` (counters), `PointsBadge`.
+- **Shared primitives, use these first:** `SurfaceCard`, `AccordionCard` (collapsible), `ActionButton` (`primary` / `create` / `secondary` / `warning` / `danger`), `ConfirmDialog` (delete questions), `StepperButton` (counters), `PointsBadge`.
 - **Shared form parts:** `FactionSelects`, `ArmySourceField` (both army modals), `ImportFileControl` (both import panels).
 
 ## State flow
@@ -59,8 +60,8 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 
 - **Inline errors:** `role="alert"` text under the form. A change refused by the points ceiling uses `CeilingAlert`, with `getCeilingGrowthError` (`armyLimits.ts`).
 - **Advisories** never block: `WarlordWarningBanner` (`role="status"`), the unit screen's warnings, and the amber badge on `ArmyUnitRow`, which lists the same `getUnitTypeWarnings`.
-- **⋮ menu** (`ArmyUnitRow`, content in `UnitMenu`): the button, the closing overlay and the menu box all call `e.stopPropagation()`, or the row opens. The open id lives in `ArmyDetailTab`, so only one menu is open. `UnitMenu` is mounted only while open, so its delete question resets on close.
-- **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`). A double tap must never confirm: `ArmyCard` puts the confirming button away from the first one; `UnitMenu` scrolls its question into view, which can move a button under the finger, so its "Yes" ignores a click within 500 ms of the tap that asked.
+- **⋮ menu** (`ArmyUnitRow`, content in `UnitMenu`): the button, the closing overlay and the menu box all call `e.stopPropagation()`, or the row opens. The open id lives in `ArmyDetailTab`, so only one menu is open. `UnitMenu` is mounted only while open, so its delete question resets on close; the question takes the menu's place, and Cancel closes the menu.
+- **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`), Clear All and a backup's Delete always. Every delete question uses `ConfirmDialog`, always in the centre of the screen; mount it only while asking. It guards against a double tap itself (clicks in its first 500 ms are ignored), so no caller has to.
 - **Import:** `ImportFileControl` only fills the paste box, so the user can review it; it never imports. The panels await `importArmy` / `importAllArmies`, lock while running, and ignore a result that arrives after closing. The all-armies panel shows success only once the save held (`saveError === null`).
 
 ## Before you change the unit screen (task 8.04)

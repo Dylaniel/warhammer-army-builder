@@ -112,6 +112,7 @@ export default function ArmyUnitRow({
               onDuplicate={onDuplicate}
               onMakeWarlord={onMakeWarlord}
               onDelete={onDelete}
+              onCloseMenu={onCloseMenu}
             />
           </>
         )}
