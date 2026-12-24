@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Characteristic, Unit, UnitStats, Weapon } from '../types/army';
 import {
   formatCharacteristic,
+  formatHitRoll,
   getHitRoll,
   getProfileName,
   groupWeaponProfiles,
@@ -136,6 +137,29 @@ describe('getHitRoll', () => {
     expect(getHitRoll(weapon({ ballisticSkill: null }))).toEqual({ label: 'BS', value: null });
     expect(getHitRoll(weapon({}))).toEqual({ label: 'BS' });
     expect(getHitRoll(weapon({ range: 'Melee' }))).toEqual({ label: 'WS' });
+  });
+});
+
+describe('formatHitRoll', () => {
+  const tenth = (over: Partial<Weapon>): Weapon => weapon({ type: 'Assault', ...over });
+
+  it('shows a 10th weapon skill as a roll', () => {
+    expect(formatHitRoll(tenth({ ballisticSkill: 3 }))).toEqual({ label: 'BS', value: '3+' });
+    expect(formatHitRoll(tenth({ weaponSkill: 4 }))).toEqual({ label: 'WS', value: '4+' });
+  });
+
+  it('shows N/A for a 10th weapon with no skill', () => {
+    expect(formatHitRoll(tenth({}))).toEqual({ label: 'BS', value: 'N/A' });
+    expect(formatHitRoll(tenth({ type: 'Melee', range: 'Melee' }))).toEqual({
+      label: 'WS',
+      value: 'N/A',
+    });
+  });
+
+  it('shows an 11th number as a roll, unknown as ? and no skill as a dash', () => {
+    expect(formatHitRoll(weapon({ ballisticSkill: 2 }))).toEqual({ label: 'BS', value: '2+' });
+    expect(formatHitRoll(weapon({ weaponSkill: null }))).toEqual({ label: 'WS', value: '?' });
+    expect(formatHitRoll(weapon({}))).toEqual({ label: 'BS', value: '—' });
   });
 });
 

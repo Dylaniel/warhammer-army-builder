@@ -1,6 +1,6 @@
 import React from 'react';
 
-/** A small label over its value: one cell of a statline or of an 11th weapon's characteristics. */
+/** A small label over its value: one cell of a statline or of a weapon's characteristics. */
 export default function StatCell({ label, value }: { label: string; value: string }) {
   return (
     <div>
