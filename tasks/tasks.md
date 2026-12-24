@@ -17,9 +17,9 @@
 
 ## Start here
 
-State on 2026-12-23: 22.00 (Batch 19) is merged and archived, and 22.10 is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: 22.00 (Batch 19) is merged and archived, and 22.10 and 22.20 are in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**In progress: 22.10** (Batch 19), on branch `task-22.10-weapon-keywords` in `openforge-wt2`. Then 22.20, and **21.70** in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**In progress: 22.10** (Batch 19), on branch `task-22.10-weapon-keywords` in `openforge-wt2`, and **22.20**, on branch `task-22.20-ask-before-delete` in `openforge-wt3`. Then **21.70** in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
@@ -68,9 +68,9 @@ Tasks run in the order listed; numbering is in Process decisions.
 - [/] **22.10 Show weapon keywords on the 10th edition cards** *(Standard tier; review, then QA; owner-approved 2026-12-23)*
   - Print lists keywords such as Torrent, Heavy and Blast with every weapon, and the data has them (`Weapon.abilities`: 8,182 of 11,454 entries, up to five each), but `WeaponRow` (`src/components/WeaponRows.tsx`) draws them for 11th weapons only.
   - Done when: every 10th weapon shows its keywords under its values, on the unit card and in the unit picker; nothing overflows at phone width; 11th cards are unchanged. Display only: the spelling is 21.80's, and what a keyword does is 21.30's.
-- [ ] **22.20 Ask before a delete that loses work** *(Standard tier; review, then QA; armies: owner-approved 2026-12-23; units: waits for the owner's go)*
+- [/] **22.20 Ask before a delete that loses work** *(Standard tier; review, then QA; owner-approved 2026-12-23)*
   - "Delete Army" (`ArmyCard`) and "Delete" in a unit's ⋮ menu (`ArmyUnitRow`) act at the first tap and can't be undone. Clear All and deleting a backup already ask first; use the same pattern.
-  - Armies always ask. Units, the owner's idea: ask only when the unit was changed from how it is added (model counts, wargear, options, Warlord); an untouched one goes at once. This replaces the "Undo" that was proposed.
+  - Armies always ask. Units ask only when the unit was changed from how it is added (model counts, wargear, options, Warlord); an untouched one goes at once.
   - Feasible as a small tested function in `src/utils/`: a unit carries its own datasheet, so its choices can be compared with those `createArmyUnit` gives. A unit whose datasheet is missing always asks.
 
 ---
@@ -116,6 +116,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Importing always creates a new army**, even from the same file twice. Armies can be copied and pasted, or saved and loaded as JSON files. *(2026-12-13, 2026-12-14)*
 - **A save that would overflow browser storage is refused with a warning**, not after the fact. An early warning must rest on a careful estimate and say so, showing current use and the expected limit. *(2026-12-14)*
 - **Backups of unreadable saves** are listed on the Profile tab, to download or delete one by one. Never delete them automatically. *(2026-12-16)*
+- **Deleting asks first when it loses work.** An army always asks; a unit asks only when it was changed from how it is added, or when its datasheet is missing. *(2026-12-23)*
 - **Notices stay until dismissed**, and each shows only on the app tab it concerns. *(2026-12-16)*
 - **Duplicate datasheets stay in the data**, so saved armies with either id still load; the picker lists identical ones once. *(2026-12-16)*
 - **Dark mode is the default**, also in screenshots, and the green create buttons use the darker fill and lighter outline of the points counter and delete buttons. *(2026-12-19)*
