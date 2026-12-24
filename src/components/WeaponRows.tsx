@@ -10,13 +10,12 @@ import StatCell from './StatCell';
 
 /**
  * A weapon of either edition: its name on a full, wrapping line, then its six characteristics in
- * equal cells, then (11th) its ability tags. The narrow side padding keeps a dice value ("2D6+3")
- * inside its cell in the unit picker.
+ * equal cells, then its ability tags (`abilities`, as the data writes them). The narrow side
+ * padding keeps a dice value ("2D6+3") inside its cell in the unit picker.
  */
 function WeaponRow({ weapon: w, name }: { weapon: Weapon; name: string }) {
   const hit = formatHitRoll(w);
-  // A weapon with no `type` is 11th-edition data. 10th cards don't show ability tags.
-  const tags = w.type === undefined ? w.abilities : [];
+  const tags = w.abilities;
   return (
     <div className="space-y-1 rounded-control border border-of-border bg-of-inset px-1 py-2 text-xs dark:border-of-border-dark dark:bg-of-inset-dark">
       <div className="break-words px-1 font-medium text-of-ink dark:text-of-ink-dark">{name}</div>
