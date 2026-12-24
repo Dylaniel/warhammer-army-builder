@@ -19,11 +19,11 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Next: Batch 17, in a new session, starting with 20.40** (two small screen changes). The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is running.** 20.40 (two small screen changes) is merged; 20.00, the design for the [Crucible] characters, is next. **20.10 starts only after the owner has agreed to its screen.** The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
-1. **Batch 17**, first two small screen changes (20.40), then picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
+1. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). The owner sees the screen design after 20.00, before anything is built.
 2. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
 3. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 4. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
@@ -63,9 +63,6 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.10 to 20.30 until they start. **The owner agrees to the screen of 20.00 before 20.10 starts.**
 
-- [/] **20.40 Two small screen changes** *(Low tier: UI only; review, then a look at 390 px; owner-approved 2026-12-23, first in this batch)*. Nothing to do with [Crucible]; placed here so it isn't forgotten. Done when:
-  - the title "Edit Army" is centred, like "Create New Army" (`EditArmyModal.tsx`, `NewArmyModal.tsx`);
-  - an army's card in the list shows at most three lines of its note, ending in "…" when there is more (`ArmyCard.tsx`); a shorter note looks as it does now, the army's own screen still shows all of it, and nothing stored changes.
 - [/] **20.00 Design** *(High tier; design only, no code)*
   - The data shape for a pick that isn't a weapon, for its effects (abilities, statline, keywords), for the price step by number of weapons, and for picks tied to a chapter. One screen design at 390 px. How saves hold the picks: `StoredUnit` already stores choices as counts, so aim for no new save format.
   - Check it against 11th edition: 11.42 (enhancements) and 11.60 may need the same shape. The 10th edition enhancement picker (21.50, Batch 18) could use it too.
@@ -115,7 +112,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **A save that would overflow browser storage is refused with a warning**, not after the fact. An early warning must rest on a careful estimate and say so, showing current use and the expected limit. *(2026-12-14)*
 - **Backups of unreadable saves** are listed on the Profile tab, to download or delete one by one. Never delete them automatically. *(2026-12-16)*
 - **Deleting asks first when it loses work.** An army always asks; a unit asks only when it was changed from how it is added, or when its datasheet is missing. The question always appears in the same spot, in the centre of the screen: it names what is deleted, everything is centred, and "DELETE" stands above a slightly larger "CANCEL". *(2026-12-23)*
-- **The app has no users yet**, so a change to how armies are saved needs no conversion of old saves. An army has a `note`; the idea of a "source" is dropped. *(2026-12-23)*
+- **The app has no users yet**, so a change to how armies are saved needs no conversion of old saves. An army has a `note`; the idea of a "source" is dropped. Its card in the list shows at most three lines of the note, its own screen all of it. *(2026-12-23)*
 - **Notices stay until dismissed**, and each shows only on the app tab it concerns. *(2026-12-16)*
 - **Duplicate datasheets stay in the data**, so saved armies with either id still load; the picker lists identical ones once. *(2026-12-16)*
 - **Dark mode is the default**, also in screenshots, and the green create buttons use the darker fill and lighter outline of the points counter and delete buttons. *(2026-12-19)*

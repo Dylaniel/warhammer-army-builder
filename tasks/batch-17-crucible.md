@@ -47,7 +47,7 @@ Follows from decisions already made in `tasks.md`; no new ruling needed.
 
 ## Tasks, in this order
 
-- **20.40** and **20.00** have started: their entries are in [`tasks.md`](tasks.md).
+- **20.40** (two small screen changes) is done. **20.00** has started: its entry is in [`tasks.md`](tasks.md).
 - [ ] **20.10 Weapons** *(High tier: parser; review + data QA)*
   - Read linked groups that hold only groups, with the dependencies between picks. Fixes the weapon picks of the 77 and the six ordinary units. Enhancements, Crusade and Weapon Modifications must stay out.
   - Done when all 80 entries offer the weapons and limits print gives, the six units match their datasheets, and no other unit in the 34 files changes.
