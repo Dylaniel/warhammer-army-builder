@@ -17,7 +17,7 @@
 
 ## Start here
 
-State on 2026-12-23: Batches 19 (22.00, 22.10, 22.20) and 20 (22.30) are merged and archived. **21.70 is halted after QA and waits for the owner's word** (below). 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: Batches 19 (22.00, 22.10, 22.20) and 20 (22.30) are merged and archived. **21.70 is in one last repair round, on the owner's word** (below). 11.56 (11th edition) is half done and waits its turn.
 
 **Now: 21.70.** Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
@@ -65,9 +65,8 @@ Tasks run in the order listed; numbering is in Process decisions.
 The rest of Batch 18 is in [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md) and runs after Batch 17.
 
 - [/] **21.70 A permanent print check** *(Standard tier: data repo scripts and the validation list; review + data QA; owner-approved 2026-12-23, before Batch 17)*. Done when: one command compares all 34 files with the saved print export and lists only differences that are not already accepted or recorded, and no validation error is accepted without a reason checked against print.
-  - **HALTED 2026-12-24, waiting for the owner: QA loop 2 of 2 failed on one narrow point.** Nothing is merged. Both halves are pushed, clean and reviewed: data repo `task-21.70-print-check` (`94c6f94`, in `warhammerEditionData-wt10`), app repo the same branch name (`193ac27`, in `openforge-wt2`, CI green, passed QA). No third loop without the owner's word.
+  - **Owner, 2026-12-24: "Fix then merge".** QA loop 2 of 2 had failed on one narrow point, so the task was halted; the owner allowed one more fix and test for the three points below, then the merge. Nothing is merged yet. Both halves are pushed, clean and reviewed: data repo `task-21.70-print-check` (`94c6f94`, in `warhammerEditionData-wt10`), app repo the same branch name (`193ac27`, in `openforge-wt2`, CI green, passed QA).
   - **What is left:** (1) a unit with an empty `modelGroups` stops the run (exit 2) with an error that names the unit but not the file or field: `UNIT` in `print-lib.mjs` allows an empty map, and `print-walks.mjs:115` then fails. A narrow continuation of pass 1's D4, there before the fixes; no unit in the data is like that. (2) A melee weapon's `range` is not compared, and SKILL.md doesn't say so; all 3,917 say "Melee" today. (3) SKILL.md says a fault in a field only the app reads shows as "the app's code failed"; most show nothing. All else passed: exit 0 on the real data, 307 tests, every other fix confirmed.
-  - **Recommended:** merge as it is, correct the two sentences in SKILL.md, and fix (1) and (2) with the next task that changes the check.
   - **After the merge:** data `main` into `task-11.56-all-factions`; then the docs: `21.60-audit-log.md` (where the scripts are, B-06 and D-06 not complete, transport 33 shown and 137 not, the drones in A-11, P-01 done), `batch-18-10th-print-faults.md` (the exact command, the `docs/21.60-scripts/` row), the data repo's `docs/21.60-print-audit.md` (its line on the scripts, D-06); then archive.
 
 - **Keep the audit's comparison** (P-01): move the scripts worth keeping from `docs/21.60-scripts/` into the data repo's `data-checks` skill, with a list of today's differences, each marked as accepted (with its reason) or as belonging to a task. Run it after every parser change. Remove `docs/21.60-starters/`. [Crucible] characters aren't in the export, so it can't check Batch 17's result; that needs their book.
