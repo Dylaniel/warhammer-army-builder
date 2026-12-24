@@ -2,21 +2,20 @@
 
 import { FORM_FIELD_CLASS, FORM_LABEL_CLASS } from './formStyles';
 
-interface ArmySourceFieldProps {
+interface ArmyNoteFieldProps {
   value: string;
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
-// The user sees "Note". The data key, input name and id stay `source`, so saved and exported armies keep their text.
-export default function ArmySourceField({ value, onChange }: ArmySourceFieldProps) {
+export default function ArmyNoteField({ value, onChange }: ArmyNoteFieldProps) {
   return (
     <div className="flex items-center mb-2">
-      <label className={FORM_LABEL_CLASS} htmlFor="armySource">
+      <label className={FORM_LABEL_CLASS} htmlFor="armyNote">
         Note <span className="block text-xs font-normal">(optional)</span>
       </label>
       <input
-        id="armySource"
-        name="source"
+        id="armyNote"
+        name="note"
         type="text"
         value={value}
         onChange={onChange}

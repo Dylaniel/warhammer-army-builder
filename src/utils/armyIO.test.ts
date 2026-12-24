@@ -720,37 +720,37 @@ describe('wargear in export and import files (task 6.9b)', () => {
   });
 });
 
-describe('army source in export and import (task 9.01)', () => {
-  it('serializeArmy preserves trimmed source and omits blank or absent source', () => {
-    const withSource = JSON.parse(serializeArmy(makeArmy({ source: '  Event List  ' })));
-    expect(withSource.source).toBe('Event List');
+describe('army note in export and import (task 9.01)', () => {
+  it('serializeArmy preserves trimmed note and omits blank or absent note', () => {
+    const withNote = JSON.parse(serializeArmy(makeArmy({ note: '  Event List  ' })));
+    expect(withNote.note).toBe('Event List');
 
-    const blankSource = JSON.parse(serializeArmy(makeArmy({ source: '   ' })));
-    expect('source' in blankSource).toBe(false);
+    const blankNote = JSON.parse(serializeArmy(makeArmy({ note: '   ' })));
+    expect('note' in blankNote).toBe(false);
 
-    const noSource = JSON.parse(serializeArmy(makeArmy()));
-    expect('source' in noSource).toBe(false);
+    const noNote = JSON.parse(serializeArmy(makeArmy()));
+    expect('note' in noNote).toBe(false);
   });
 
-  it('reads valid, blank and invalid source in reference files without flagging source as unknown', () => {
-    const valid = parse(referenceFile({ schemaVersion: 4, source: '  Alice  ' }));
-    expect(expectOk(valid).source).toBe('Alice');
+  it('reads valid, blank and invalid note in reference files without flagging note as unknown', () => {
+    const valid = parse(referenceFile({ schemaVersion: 4, note: '  Alice  ' }));
+    expect(expectOk(valid).note).toBe('Alice');
     expect(warningOf(valid)).toBeUndefined();
 
-    const blank = parse(referenceFile({ schemaVersion: 4, source: '   ' }));
-    expect('source' in expectOk(blank)).toBe(false);
+    const blank = parse(referenceFile({ schemaVersion: 4, note: '   ' }));
+    expect('note' in expectOk(blank)).toBe(false);
     expect(warningOf(blank)).toBeUndefined();
 
     for (const bad of [null, 42, true, []]) {
-      const result = parse(referenceFile({ schemaVersion: 4, source: bad }));
-      expect('source' in expectOk(result)).toBe(false);
-      expect(warningOf(result)).toContain('invalid source dropped');
+      const result = parse(referenceFile({ schemaVersion: 4, note: bad }));
+      expect('note' in expectOk(result)).toBe(false);
+      expect(warningOf(result)).toContain('invalid note dropped');
       expect(warningOf(result)).not.toContain('unknown field');
     }
   });
 
-  it('round-trips export -> import -> export byte-identically apart from id when source is set', () => {
-    const first = serializeArmy(makeArmy({ source: 'Regional GT' }));
+  it('round-trips export -> import -> export byte-identically apart from id when note is set', () => {
+    const first = serializeArmy(makeArmy({ note: 'Regional GT' }));
     const parsed = expectOk(parseAndValidateArmyJson(first));
     const reExported = JSON.stringify(
       { format: 'openforge-army', schemaVersion: 6, ...parsed },
@@ -781,7 +781,7 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
     ...extra,
   });
 
-  it('serializeAllArmies writes openforge-armies header, schemaVersion 6, known fields, source and empty list', () => {
+  it('serializeAllArmies writes openforge-armies header, schemaVersion 6, known fields, note and empty list', () => {
     expect(JSON.parse(serializeAllArmies([]))).toEqual({
       format: ARMIES_FILE_FORMAT,
       schemaVersion: 6,
@@ -791,7 +791,7 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
     const first = makeArmy({
       id: 'a1',
       armyName: 'First',
-      source: '  GT Heat 1  ',
+      note: '  GT Heat 1  ',
       battleline: [
         squad('squad-1-1', {
           datasheetId: 'squad-1',
@@ -806,26 +806,26 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
       format: 'clobber-attempt',
       schemaVersion: 99,
     } as Army;
-    const second = makeArmy({ id: 'a2', armyName: 'Second', source: '   ' });
+    const second = makeArmy({ id: 'a2', armyName: 'Second', note: '   ' });
 
     const text = serializeAllArmies([dirty, second]);
     const parsed = JSON.parse(text);
     expect(parsed.format).toBe('openforge-armies');
     expect(parsed.schemaVersion).toBe(6);
     expect(parsed.armies).toHaveLength(2);
-    expect(parsed.armies[0].source).toBe('GT Heat 1');
+    expect(parsed.armies[0].note).toBe('GT Heat 1');
     expect(parsed.armies[0].battleline[0].wargear).toEqual({ boss: { 'weapon-fist': 1 } });
     expect('extraUnknownField' in parsed.armies[0]).toBe(false);
     expect('format' in parsed.armies[0]).toBe(false);
     expect('schemaVersion' in parsed.armies[0]).toBe(false);
-    expect('source' in parsed.armies[1]).toBe(false);
+    expect('note' in parsed.armies[1]).toBe(false);
   });
 
   it('round-trips serialized armies with fresh ids', () => {
     const a1 = makeArmy({
       id: 'orig-1',
       armyName: 'Orks One',
-      source: 'Bob',
+      note: 'Bob',
       battleline: [
         squad('s-1', {
           datasheetId: 'squad-1',
@@ -849,7 +849,7 @@ describe('all-armies export and parseAndValidateArmiesJson (task 9.02)', () => {
     expect(result.armies[0].id).not.toBe('orig-1');
     expect(result.armies[1].id).not.toBe('orig-2');
     expect(result.armies[0].id).not.toBe(result.armies[1].id);
-    expect(result.armies[0].source).toBe('Bob');
+    expect(result.armies[0].note).toBe('Bob');
     expect(result.armies[0].battleline[0].wargear).toEqual({ boss: { 'weapon-fist': 1 } });
     expect(result.armies[1].subFaction).toBe('Blood Angels');
   });

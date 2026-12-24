@@ -270,7 +270,7 @@ const chosenArmies = async (): Promise<Army[]> => {
   return [
     {
       ...emptyArmy('a1', 'Waaagh'),
-      source: 'Heat 2',
+      note: 'Heat 2',
       characters: [{ ...mek, isWarlord: true }],
       battleline: [boyz],
     },
@@ -286,13 +286,13 @@ const chosenArmies = async (): Promise<Army[]> => {
 describe.runIf(HAS_REAL_DATA)('schemaVersion 1 to 5 envelopes keep every choice', () => {
   it.each([1, 2, 3, 4, 5])('loads version %i and saves it back as version 6', async (version) => {
     const expected = (await chosenArmies()).map(toStoredArmy);
-    // Each version holds only what existed then: wargear from 3, source from 4.
+    // Each version holds only what existed then: wargear from 3, note from 4.
     for (const record of expected) {
-      if (version < 4) delete record.source;
+      if (version < 4) delete record.note;
       if (version < 3) record.battleline.forEach((u) => delete u.wargear);
     }
     if (version >= 3) expect(expected[1].battleline[0].wargear).toBeDefined();
-    if (version >= 4) expect(expected[0].source).toBe('Heat 2');
+    if (version >= 4) expect(expected[0].note).toBe('Heat 2');
     // Before version 6 no army named its edition. Before version 5 every unit also named its
     // roster and its selected options.
     const records = expected.map(({ edition, ...record }) => {
@@ -1181,15 +1181,15 @@ describe.runIf(HAS_REAL_DATA)('units edited by model type (task 8.03)', { timeou
   });
 });
 
-describe.runIf(HAS_REAL_DATA)('army source in storage (task 9.01)', () => {
-  const makeArmy = (id: string, source?: string): Army => ({
+describe.runIf(HAS_REAL_DATA)('army note in storage (task 9.01)', () => {
+  const makeArmy = (id: string, note?: string): Army => ({
     id,
     armyName: `Army ${id}`,
     edition: '10th',
     faction: 'Orks',
     detachment: 'War Horde',
     points: 2000,
-    ...(source === undefined ? {} : { source }),
+    ...(note === undefined ? {} : { note }),
     characters: [],
     battleline: [],
     dedicatedTransports: [],
@@ -1197,27 +1197,27 @@ describe.runIf(HAS_REAL_DATA)('army source in storage (task 9.01)', () => {
     alliedUnits: [],
   });
 
-  it('saves and loads trimmed source, and omits blank or absent source', async () => {
+  it('saves and loads trimmed note, and omits blank or absent note', async () => {
     const storage = newStorage();
-    const withSource = makeArmy('a1', '  Jane @ Worlds  ');
-    const blankSource = makeArmy('a2', '   ');
-    expect(saveArmiesToStorage(storage, [withSource, blankSource])).toBeNull();
+    const withNote = makeArmy('a1', '  Jane @ Worlds  ');
+    const blankNote = makeArmy('a2', '   ');
+    expect(saveArmiesToStorage(storage, [withNote, blankNote])).toBeNull();
 
     const saved = JSON.parse(storage.getItem(ARMIES_V2_KEY) as string);
-    expect(saved.armies[0].source).toBe('Jane @ Worlds');
-    expect('source' in saved.armies[1]).toBe(false);
+    expect(saved.armies[0].note).toBe('Jane @ Worlds');
+    expect('note' in saved.armies[1]).toBe(false);
 
     const outcome = await loadArmiesFromStorage(storage, load);
     expect(outcome.notice).toBeNull();
-    expect(outcome.armies[0].source).toBe('Jane @ Worlds');
-    expect('source' in outcome.armies[1]).toBe(false);
+    expect(outcome.armies[0].note).toBe('Jane @ Worlds');
+    expect('note' in outcome.armies[1]).toBe(false);
   });
 
-  it('drops an invalid stored source, with a backup', async () => {
-    const storage = storedAs([army({ id: 'a2', source: 123 })]);
+  it('drops an invalid stored note, with a backup', async () => {
+    const storage = storedAs([army({ id: 'a2', note: 123 })]);
     const outcome = await loadArmiesFromStorage(storage, load);
     expect(outcome.notice).not.toBeNull();
-    expect('source' in outcome.armies[0]).toBe(false);
+    expect('note' in outcome.armies[0]).toBe(false);
     expect(backupKeys(storage)).toHaveLength(1);
   });
 });

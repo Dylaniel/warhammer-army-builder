@@ -31,10 +31,10 @@ describe('buildNewArmy', () => {
     subFaction: undefined,
     detachment: 'War Horde',
     points: 1000,
-    source: '  ',
+    note: '  ',
   };
 
-  it('makes an empty army of the edition it is given, leaving a blank source out', () => {
+  it('makes an empty army of the edition it is given, leaving a blank note out', () => {
     for (const edition of ['10th', '11th'] as const) {
       const { id, ...empty } = baseArmy({ edition, armyName: 'New', points: 1000 });
       expect(id).toBe('army-1');
@@ -42,8 +42,8 @@ describe('buildNewArmy', () => {
     }
   });
 
-  it('keeps a trimmed source', () => {
-    expect(buildNewArmy({ ...values, source: ' Event ' }, '10th').source).toBe('Event');
+  it('keeps a trimmed note', () => {
+    expect(buildNewArmy({ ...values, note: ' Event ' }, '10th').note).toBe('Event');
   });
 });
 
@@ -130,20 +130,20 @@ describe('parsePointsText and getPointsTextError', () => {
 });
 
 describe('applyArmyEdit', () => {
-  it('sets and trims source, and edits it cleanly', () => {
-    const added = applyArmyEdit(baseArmy(), { source: '  Alice @ GT  ' });
-    expect(added.source).toBe('Alice @ GT');
+  it('sets and trims note, and edits it cleanly', () => {
+    const added = applyArmyEdit(baseArmy(), { note: '  Alice @ GT  ' });
+    expect(added.note).toBe('Alice @ GT');
 
-    const updated = applyArmyEdit(added, { source: '  Bob  ', armyName: 'Renamed' });
-    expect(updated.source).toBe('Bob');
+    const updated = applyArmyEdit(added, { note: '  Bob  ', armyName: 'Renamed' });
+    expect(updated.note).toBe('Bob');
     expect(updated.armyName).toBe('Renamed');
   });
 
-  it('removes the source property completely when cleared, blank, or undefined', () => {
-    const prev = baseArmy({ source: 'Alice' });
+  it('removes the note property completely when cleared, blank, or undefined', () => {
+    const prev = baseArmy({ note: 'Alice' });
     for (const cleared of ['', '   ', undefined]) {
-      const next = applyArmyEdit(prev, { source: cleared });
-      expect('source' in next).toBe(false);
+      const next = applyArmyEdit(prev, { note: cleared });
+      expect('note' in next).toBe(false);
     }
   });
 

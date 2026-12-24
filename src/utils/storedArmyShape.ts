@@ -99,24 +99,24 @@ export const KNOWN_ARMY_FIELDS: readonly string[] = [
   'faction',
   'subFaction',
   'detachment',
-  'source',
+  'note',
   'points',
   ...CATEGORIES,
 ];
 
 /**
- * Sanitizes an optional army `source` field. Blank or whitespace-only strings canonicalize
+ * Sanitizes an optional army `note` field. Blank or whitespace-only strings canonicalize
  * silently to absent (`undefined`); non-string values are flagged `invalid` and dropped.
  */
-export const sanitizeArmySource = (
+export const sanitizeArmyNote = (
   value: unknown
-): { source: string | undefined; invalid: boolean } => {
-  if (value === undefined) return { source: undefined, invalid: false };
+): { note: string | undefined; invalid: boolean } => {
+  if (value === undefined) return { note: undefined, invalid: false };
   if (typeof value === 'string') {
     const trimmed = value.trim();
-    return { source: trimmed === '' ? undefined : trimmed, invalid: false };
+    return { note: trimmed === '' ? undefined : trimmed, invalid: false };
   }
-  return { source: undefined, invalid: true };
+  return { note: undefined, invalid: true };
 };
 
 /**
@@ -312,9 +312,9 @@ export const sanitizeStoredArmy = (
   } else if (entry.subFaction !== undefined) {
     noteLoss(ctx, `${label}: invalid subFaction dropped.`);
   }
-  const { source, invalid: invalidSource } = sanitizeArmySource(entry.source);
-  if (source !== undefined) army.source = source;
-  if (invalidSource) noteLoss(ctx, `${label}: invalid source dropped.`);
+  const { note, invalid: invalidNote } = sanitizeArmyNote(entry.note);
+  if (note !== undefined) army.note = note;
+  if (invalidNote) noteLoss(ctx, `${label}: invalid note dropped.`);
   return army;
 };
 
@@ -377,7 +377,7 @@ export const readStoredEnvelope = (
 
 /**
  * Parses envelope text into a result. Never throws. There are no per-version steps for lower
- * versions: what 3 and 4 added (`wargear`, `source`) is optional, what 5 leaves out (`roster`,
+ * versions: what 3 and 4 added (`wargear`, `note`) is optional, what 5 leaves out (`roster`,
  * empty `selectedOptions`) is still read when an earlier version wrote it, and a missing `edition`
  * (added by 6) is read by `readArmyEdition`.
  */

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Army, ArmyEdition } from '../types/army';
-import ArmySourceField from './ArmySourceField';
+import ArmyNoteField from './ArmyNoteField';
 import FactionSelects from './FactionSelects';
 import ImportArmyPanel from './ImportArmyPanel';
 import { buildNewArmy, getArmyFormError, parsePointsText } from '../utils/armyForm';
@@ -35,7 +35,7 @@ export default function NewArmyModal({
     faction: '',
     subFaction: undefined as string | undefined,
     detachment: '',
-    source: '',
+    note: '',
   });
   // The raw text of the points field, checked on Create (see EditArmyModal).
   const [pointsText, setPointsText] = useState('2000');
@@ -51,7 +51,7 @@ export default function NewArmyModal({
     setFormError(problem);
     if (problem !== null) return;
     onSubmit(buildNewArmy({ ...formData, points }, edition));
-    setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '', source: '' });
+    setFormData({ armyName: '', faction: '', subFaction: undefined, detachment: '', note: '' });
     setPointsText('2000');
   };
 
@@ -119,7 +119,7 @@ export default function NewArmyModal({
             placeholder="2000"
           />
         </div>
-        <ArmySourceField value={formData.source} onChange={handleInputChange} />
+        <ArmyNoteField value={formData.note} onChange={handleInputChange} />
         {formError && (
           <div role="alert" className="text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
             {formError}
