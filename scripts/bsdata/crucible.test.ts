@@ -454,6 +454,55 @@ describe('what is not read', () => {
     expect(() => build(odd)).toThrow('Test / Test Hero: condition not read');
   });
 
+  /** A character whose one ability is hidden while `counted` is held, with `mount` to bring it. */
+  const counting = (counted: string, mount: string, extra = ''): string =>
+    datasheetOf(
+      group('g-spec', 'Specialisms', mount) +
+        group('g-abl', 'Abilities', entry('a-odd', 'Odd Trick', { modifiers: hiddenIf(condition('atLeast', counted, 'parent')) })) +
+        group('g-weapons', 'Weapons', group('g-melee', 'Melee weapons', melee('x-bite', 'Bite'))),
+      extra
+    );
+  const carried = '<constraints><constraint type="min" value="1"/></constraints>';
+
+  it('throws on a count of a weapon a pick brings, or of fixed equipment', () => {
+    const mount = entry('s-mount', 'Mount', { extra: wrap('selectionEntries', melee('m-jaw', 'Jaw')) });
+    expect(() => build(counting('m-jaw', mount))).toThrow('condition not read');
+    const horn = wrap('selectionEntries', melee('m-horn', 'Horn', { extra: carried }));
+    expect(() => build(counting('m-horn', mount, horn))).toThrow('condition not read');
+  });
+
+  it('throws on a count of an entry that is a pick and is also brought', () => {
+    const link = '<entryLink id="l-bite" name="Bite" type="selectionEntry" targetId="x-bite"/>';
+    const mount = entry('s-mount', 'Mount', { extra: wrap('entryLinks', link) });
+    expect(() => build(counting('x-bite', mount))).toThrow('condition not read');
+    // With nothing bringing it, the same condition counts the pick.
+    expect(() => build(counting('x-bite', entry('s-mount', 'Mount')))).not.toThrow();
+  });
+
+  const primary = '<modifier type="set-primary" value="c-psy" field="category"/>';
+
+  it('throws on a keyword change on a group, not only on a pick', () => {
+    [category('add', 'c-psy'), category('remove', 'c-inf'), primary].forEach((change) => {
+      const sheet = datasheetOf(group('g-spec', 'Specialisms', entry('s-one', 'One'), change) + stick);
+      expect(() => build(sheet)).toThrow('Test / Test Hero: keyword change not read: Specialisms');
+    });
+  });
+
+  it('throws on a keyword change on an entry inside a pick, unless the entry is left out', () => {
+    const holding = (name: string): string =>
+      datasheetOf(
+        group(
+          'g-spec',
+          'Specialisms',
+          entry('s-one', 'One', {
+            extra: wrap('selectionEntries', entry('e-in', name, { modifiers: category('add', 'c-psy') })),
+          })
+        ) + stick
+      );
+    expect(() => build(holding('Inner'))).toThrow('keyword change not read: Inner');
+    expect(() => build(holding('Warlord'))).not.toThrow();
+  });
+
   it('throws on a pick group it does not know', () => {
     expect(() => build(datasheetOf(group('g-x', 'Trinkets', entry('t', 'Trinket'))))).toThrow(
       'pick group not read: Trinkets'

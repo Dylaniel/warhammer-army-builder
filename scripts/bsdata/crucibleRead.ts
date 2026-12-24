@@ -103,6 +103,8 @@ export interface CrucibleSheet {
   categories: string[];
   /** The datasheet and its model entry: what `instanceOf` and a `scope` can name. */
   nodes: XmlNode[];
+  /** Ids of what the datasheet lists that is no pick: fixed equipment, what a pick brings. */
+  unpicked: Set<string>;
   /** Ids of the entries a name of the names table was used for. */
   renamed: string[];
   /** The entries of BSData's "Chapter" group, which is no pick of the player's. */
@@ -110,6 +112,12 @@ export interface CrucibleSheet {
   /** Slugs of the loose weapons met. */
   loose: string[];
 }
+
+/** Whether the entry or group has a modifier on its categories, of any kind. */
+const changesCategories = (part: Part): boolean =>
+  (part.link === undefined ? [part.node] : [part.node, part.link]).some((owner) =>
+    modifiersOf(owner).some((m) => attr(m.node, 'field') === 'category')
+  );
 
 /* ------------------------------------------------------------------ */
 /* Walking                                                             */
@@ -218,11 +226,34 @@ export const readSheet = (
   const renamed: string[] = [];
   const chapters: Part[] = [];
   const looseMet: string[] = [];
+  const unpicked = new Set<string>();
+  /**
+   * Keywords are read from a pick's own entry, the datasheet, its model and its chapter. A change
+   * anywhere else on the datasheet fails the run.
+   */
+  const refuseKeywords = (part: Part): void => {
+    if (changesCategories(part)) throw new Error(context + ': keyword change not read: ' + nameOf(part));
+  };
+  const notAPick = (part: Part): void => idsOf(part).forEach((id) => unpicked.add(id));
+  /** What an entry holds is no pick, although it can be carried with the entry. */
+  const within = (part: Part, seen: XmlNode[] = []): void => {
+    childrenOf(index, part, context).forEach((child) => {
+      if (LEFT_OUT.indexOf(child.name) !== -1 || seen.indexOf(child.part.node) !== -1) return;
+      refuseKeywords(child.part);
+      notAPick(child.part);
+      within(child.part, seen.concat([child.part.node]));
+    });
+  };
   /** Takes the entry if it is a loose weapon of the table. */
   const takenLoose = (child: Child): boolean => {
     const found = (words.loose ?? []).find((weapon) => slug(weapon.name) === slug(child.name));
     if (found === undefined) return false;
     looseMet.push(slug(found.name));
+    within(child.part);
+    if (found.slot === undefined) {
+      refuseKeywords(child.part);
+      notAPick(child.part);
+    }
     if (found.slot !== undefined) {
       raws.push({
         slot: found.slot,
@@ -250,6 +281,7 @@ export const readSheet = (
       if (LEFT_OUT.indexOf(child.name) !== -1) return;
       const childIds = ids.concat(idsOf(child.part));
       if (child.isGroup) {
+        refuseKeywords(child.part);
         let next = slot;
         const step: ChainStep = { part: child.part };
         let inner: string | undefined = child.name;
@@ -277,6 +309,7 @@ export const readSheet = (
         if (takenLoose(child)) return;
         throw new Error(context + ': weapon in no ranged, pistol or melee group: ' + child.name);
       }
+      within(child.part);
       const source: Source = { chain: chain.concat([{ part: child.part }]), ids: childIds };
       if (subgroup !== undefined) source.subgroup = subgroup;
       raws.push({
@@ -293,8 +326,12 @@ export const readSheet = (
     childrenOf(index, part, context).forEach((child) => {
       if (LEFT_OUT.indexOf(child.name) !== -1) return;
       if (child.isGroup) {
+        refuseKeywords(child.part);
         if (child.name === 'Chapter') {
-          childrenOf(index, child.part, context).forEach((chapter) => chapters.push(chapter.part));
+          childrenOf(index, child.part, context).forEach((chapter) => {
+            chapters.push(chapter.part);
+            within(chapter.part);
+          });
           return;
         }
         const slot = slotOfGroup(child.name);
@@ -304,6 +341,9 @@ export const readSheet = (
       }
       if (attr(child.part.node, 'type') === 'model') {
         nodes.push(child.part.node);
+        // The model's own keyword changes are applied, those of a link to it are not.
+        if (child.part.link !== undefined) refuseKeywords({ node: child.part.link });
+        notAPick(child.part);
         top(child.part);
         return;
       }
@@ -315,9 +355,13 @@ export const readSheet = (
       if (!carried || weaponProfiles(index, child.part, context).length === 0) {
         throw new Error(context + ': entry that is neither a pick group nor a carried weapon: ' + child.name);
       }
+      refuseKeywords(child.part);
+      notAPick(child.part);
+      within(child.part);
       fixed.push(child.name);
     });
   };
+  notAPick({ node: datasheet });
   top({ node: datasheet });
 
   // One pick per name and group; one per profile where the profiles differ.
@@ -352,7 +396,7 @@ export const readSheet = (
       .map((link) => attr(link, 'targetId'))
       .filter((id): id is string => id !== undefined)
   );
-  return { picks, fixed, categories, nodes, renamed, chapters, loose: looseMet };
+  return { picks, fixed, categories, nodes, unpicked, renamed, chapters, loose: looseMet };
 };
 
 /* ------------------------------------------------------------------ */
@@ -417,6 +461,8 @@ export interface PickState {
   countable: Set<string>;
   /** Ids of every pick of the datasheet, countable or not. */
   offered: Set<string>;
+  /** Ids of what the datasheet lists that is no pick. */
+  unpicked: Set<string>;
   /** The `ids` of each held pick's sources. */
   held: string[][];
   keywords: Set<string>;
@@ -453,10 +499,12 @@ const conditionHolds = (condition: XmlNode, state: PickState): boolean => {
     return type === 'instanceOf' ? is : !is;
   }
 
-  // An entry this datasheet doesn't list can't be held, and counts 0. So does a keyword of other
-  // units counted over the whole army: limits over the army are not read (task 20.20).
+  // An entry this datasheet doesn't list can't be held, and counts 0. One it lists that is no
+  // pick can be carried, so a count of it is not read. A keyword of other units counted over the
+  // whole army counts 0 too: limits over the army are not read (task 20.20).
   const elsewhere = !state.offered.has(child) && resolve(state.index, child) !== undefined;
   const otherUnits = scope === 'roster' && categoryNames(state.index).has(child) && !state.keywords.has(child);
+  if (state.unpicked.has(child)) throw unread();
   if (!otherUnits && (!here || !(state.countable.has(child) || elsewhere))) throw unread();
   if (!Number.isFinite(value)) throw unread();
   const count = state.held.filter((ids) => ids.indexOf(child) !== -1).length;

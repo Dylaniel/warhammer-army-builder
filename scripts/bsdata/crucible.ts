@@ -199,6 +199,7 @@ const judgeOf = (
     ownIds,
     countable,
     offered,
+    unpicked: sheet.unpicked,
     held: heldIds,
     keywords: new Set(sheet.categories),
   });
