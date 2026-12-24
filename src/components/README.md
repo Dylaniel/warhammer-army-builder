@@ -57,11 +57,11 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 - **Phone shell:** a fixed 390x844 frame; content scrolls inside `<main>`. Design for 390px width.
 - **Pop-ups** (owner decision 2026-12-23) follow best practice without being asked, and `ConfirmDialog` is the model:
   - In the centre of the screen, always in the same spot, over a dimmed background.
-  - Heading, text and buttons centred. Never push them to the left or the right: it looks odd, people notice, and it is harder to use for left-handed people. Only a form's labels and fields, or a long text to read, may start at the left.
+  - Heading, text and buttons centred. Never push them to the left or the right: it looks odd, people notice, and it is harder to use for left-handed people. Only a long text to read may start at the left.
+  - A form with labelled fields (Create Army, Edit Army) is different: labels and fields start at the left, and its buttons may stay at the right (owner, 2026-12-23).
   - The size and order of the buttons are a choice for each pop-up, not a rule (owner, 2026-12-23).
   - The heading names the thing it is about.
   - A native `<dialog>` (keyboard focus, Escape, nothing behind it can be tapped). It fits a 320 px screen and both themes, and a long name never hides the buttons.
-  - Older pop-ups that don't do this yet are in `tasks/parking-lot.md`: don't copy them.
 
 ## Patterns to reuse
 

@@ -17,9 +17,9 @@
 
 ## Start here
 
-State on 2026-12-23: Batch 19 (22.00, 22.10, 22.20) is merged and archived. Nothing is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: Batch 19 (22.00, 22.10, 22.20) is merged and archived. 22.30, a small screen fix, is in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**Next: 21.70**, in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**In progress: 22.30**, below, on branch `task-22.30-form-fields` in `openforge-wt3`. **Next: 21.70**, in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
@@ -59,6 +59,17 @@ Nothing here blocks work.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
+
+## Batch 20 — army form fields
+
+- [/] **22.30 More room for the army form's fields** *(Medium; review, and the orchestrator checks the screens; owner-approved 2026-12-23)*
+  - Owner's list, and nothing else: "(optional)" goes under "Source" as small text, so the label column gets narrower and the fields wider; the dropdowns match the text fields; "Create New Army" is centred; the "copy it manually" line in both export pop-ups is centred.
+  - Stays as it is: labels at the left, buttons at the right, the "Edit Army" title, the `Close` buttons.
+  - Measured on 2026-12-23 at 390 px: fields are 156 px wide in Create and 188 in Edit; a dropdown is 1 px lower than a text field and its text starts 4 px further in. "Select a Detachment..." is cut off today.
+
+---
+
+**Batch 20 (end)**
 
 ## Batch 14 — reports and the fix pass
 
