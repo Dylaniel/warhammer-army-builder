@@ -63,7 +63,7 @@ Tasks run in the order listed; numbering is in Process decisions.
 ## Batch 20 — army form fields
 
 - [/] **22.30 More room for the army form's fields** *(Medium; review, and the orchestrator checks the screens; owner-approved 2026-12-23)*
-  - Owner's list, and nothing else: "(optional)" goes under "Source" as small text, so the label column gets narrower and the fields wider; the dropdowns match the text fields; "Create New Army" is centred; the "copy it manually" line in both export pop-ups is centred.
+  - Owner's list, and nothing else: "(optional)" goes under "Source" as small text, so the label column gets narrower and the fields wider; the dropdowns match the text fields; "Create New Army" is centred; the "copy it manually" line in both export pop-ups is centred. Added the same day: the field is called "Note" on screen instead of "Source"; the data key stays `source`, so saved and exported armies keep their text.
   - Stays as it is: labels at the left, buttons at the right, the "Edit Army" title, the `Close` buttons.
   - Measured on 2026-12-23 at 390 px: fields are 156 px wide in Create and 188 in Edit; a dropdown is 1 px lower than a text field and its text starts 4 px further in. "Select a Detachment..." is cut off today.
 
