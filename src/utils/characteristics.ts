@@ -1,6 +1,7 @@
-// How statline and weapon characteristics are shown, and which parts of a datasheet need the
-// 11th-edition layout. 10th data holds its rolls as text with the '+' ("3+") and every weapon has a
-// `type`; 11th data holds rolls as plain numbers and has no weapon `type`.
+// How statline and weapon characteristics are shown, which units get the INV column, and how weapon
+// profiles are grouped. 10th data holds its statline rolls as text with the '+' ("3+") and its
+// weapon skills as plain numbers, and every weapon has a `type`; 11th data holds all rolls as plain
+// numbers and has no weapon `type`.
 import type { Characteristic, Unit, UnitStats, Weapon } from '../types/army';
 
 /** `distance` takes the inch mark, `roll` a trailing '+', `plain` neither. */
@@ -53,6 +54,16 @@ export function getHitRoll(weapon: Weapon): { label: 'BS' | 'WS'; value?: Charac
   if (weapon.ballisticSkill !== undefined) return { label: 'BS', value: weapon.ballisticSkill };
   if (weapon.weaponSkill !== undefined) return { label: 'WS', value: weapon.weaponSkill };
   return { label: weapon.range === 'Melee' ? 'WS' : 'BS' };
+}
+
+/**
+ * A weapon's skill cell. A 10th weapon with no roll to hit reads `N/A`, as its datasheet prints it;
+ * an 11th one reads as any missing value does.
+ */
+export function formatHitRoll(weapon: Weapon): { label: 'BS' | 'WS'; value: string } {
+  const { label, value } = getHitRoll(weapon);
+  if (value === undefined && weapon.type !== undefined) return { label, value: 'N/A' };
+  return { label, value: formatCharacteristic(value, 'roll') };
 }
 
 /** A profile's name under its group's heading: "Glaive - Strike" under "Glaive" is "Strike". */
