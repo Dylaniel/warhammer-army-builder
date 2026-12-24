@@ -57,7 +57,7 @@ You never modify files, commit, push or merge.
   - simulated thousands of saved-army loads to prove a load is idempotent;
   - round-tripped every unit through export and import.
 - To compare against `main`, use `git show main:<path>` or a `git worktree` of `main` in your scratchpad. Never change the branch of the checkout you were given.
-- For parser or generated-data changes, read `.claude/skills/data-audit/SKILL.md` (reproducibility, import round trip) and the data repo's `warhammerEditionData/.claude/skills/data-checks/SKILL.md` (integrity, per-unit diff, BSData lookup), and use their scripts.
+- For parser or generated-data changes, read `.claude/skills/data-audit/SKILL.md` (reproducibility, import round trip) and the data repo's `warhammerEditionData/.claude/skills/data-checks/SKILL.md` (comparison with print, integrity, per-unit diff, BSData lookup), and use their scripts.
 - Validate a measurement method before trusting its numbers:
   - `grep -cU` miscounts `\r` here; use `git cat-file -p <blob> | od -c`;
   - heuristic counts undercount.

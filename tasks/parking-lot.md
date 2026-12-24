@@ -13,7 +13,7 @@ The owner can change these any time; each is a small change in `ITEM_PRESENTATIO
 
 ## 10th edition parser
 
-**Setup for any 10th parser work.** `npm run link:data` alone links a worktree to the main data folder, which is on the 11.56 branch, and the parser writes through that link. So: add a data worktree on a task branch from the data repo's `main`; in the app worktree run `node scripts/link-data.mjs --source <data worktree>` in Git Bash (through npm, PowerShell loses the option) and check with `--status`; run `repro-check.mjs` before changing anything. Browser QA needs the main checkout linked to the data worktree, and linked back afterwards. Merge data `main` first, then the app, then data `main` into `task-11.56-all-factions`, because the app reads its data there.
+**Setup for any 10th parser work.** `npm run link:data` alone links a worktree to the main data folder, which is on the 11.56 branch, and the parser writes through that link. So: add a data worktree on a task branch from the data repo's `main`; in the app worktree run `node scripts/link-data.mjs --source <data worktree>` in Git Bash (through npm, PowerShell loses the option) and check with `--status`; run `repro-check.mjs` before changing anything, and the data repo's print check (`data-checks` skill) after every parser run. Browser QA needs the main checkout linked to the data worktree, and linked back afterwards. Merge data `main` first, then the app, then data `main` into `task-11.56-all-factions`, because the app reads its data there.
 
 Printed rules for these are in the data repo, `docs/10th-open-questions-lookup.md` (Wahapedia's 10th edition pages and BSData agree; no official datasheet was read).
 
