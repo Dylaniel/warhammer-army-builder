@@ -17,14 +17,14 @@
 
 ## Start here
 
-State on 2026-12-23: Batches 19 (22.00, 22.10, 22.20) and 20 (22.30) are merged and archived. Nothing is in progress. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-23: Batches 19 (22.00, 22.10, 22.20) and 20 (22.30) are merged and archived. **21.70 is in progress** (below). 11.56 (11th edition) is half done and waits its turn.
 
-**Next: 21.70**, in a new session. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
+**Now: 21.70.** Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
 1. **21.70**, a permanent print check (from Batch 18), so that Batch 17 and everything after it is checked with it.
-2. **Batch 17**, picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
+2. **Batch 17**, first two small screen changes (20.40), then picks and prices for the [Crucible] characters: 20.00, 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md). Start it in a new session. The owner sees the screen design after 20.00, before anything is built.
 3. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
 4. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
@@ -52,7 +52,6 @@ The order of 1 to 4 is the owner's (2026-12-22 and 23).
 Nothing here blocks work.
 
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
-- **Two small screen changes, offered on 2026-12-23 and not answered yet:** centre the "Edit Army" title, to match "Create New Army"; and show only the first two or three lines of a long note in the army list ([`parking-lot.md`](parking-lot.md)). Recommended: both. Don't build them without a yes.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
 ---
@@ -60,6 +59,20 @@ Nothing here blocks work.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
+
+## Batch 18, first task — a permanent print check
+
+The rest of Batch 18 is in [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md) and runs after Batch 17.
+
+- [/] **21.70 A permanent print check** *(Standard tier: data repo scripts and the validation list; review + data QA; owner-approved 2026-12-23, before Batch 17)*. Done when: one command compares all 34 files with the saved print export and lists only differences that are not already accepted or recorded, and no validation error is accepted without a reason checked against print.
+
+- **Keep the audit's comparison** (P-01): move the scripts worth keeping from `docs/21.60-scripts/` into the data repo's `data-checks` skill, with a list of today's differences, each marked as accepted (with its reason) or as belonging to a task. Run it after every parser change. Remove `docs/21.60-starters/`. [Crucible] characters aren't in the export, so it can't check Batch 17's result; that needs their book.
+- **Clear out the seven "known" validation errors** (`known-validate-errors.json`): three are real faults (A-01, fixed in 21.00), four are the helper datasheets (A-12).
+- **Cut on purpose (owner, 2026-12-23):** making the parser report everything it skips. 10th edition's source is final, so there is no new input to guard against, and the comparison with print shows more. The parser stays only to apply our own fixes: teach it where a fault repeats over many units, use `stat-corrections.json` for single slips, and retire it when 10th edition is done.
+
+---
+
+**Batch 18, first task (end)**
 
 ## Batch 14 — reports and the fix pass
 

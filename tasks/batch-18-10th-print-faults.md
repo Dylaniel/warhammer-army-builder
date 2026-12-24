@@ -26,14 +26,6 @@ From the dead-code scan of 2026-12-23 and the owner's decisions of that day. "Ob
 
 **At the end of the batch:** repeat the search for unused code, because its own changes may leave some behind, and put this table's open rows to the owner in the closing summary.
 
-## 21.70 A permanent print check (before Batch 17)
-
-- [ ] **21.70 A permanent print check** *(Standard tier: data repo scripts and the validation list; review + data QA; owner-approved 2026-12-23, before Batch 17)*. Done when: one command compares all 34 files with the saved print export and lists only differences that are not already accepted or recorded, and no validation error is accepted without a reason checked against print.
-
-- **Keep the audit's comparison** (P-01): move the scripts worth keeping from `docs/21.60-scripts/` into the data repo's `data-checks` skill, with a list of today's differences, each marked as accepted (with its reason) or as belonging to a task. Run it after every parser change. Remove `docs/21.60-starters/`. [Crucible] characters aren't in the export, so it can't check Batch 17's result; that needs their book.
-- **Clear out the seven "known" validation errors** (`known-validate-errors.json`): three are real faults (A-01, fixed in 21.00), four are the helper datasheets (A-12).
-- **Cut on purpose (owner, 2026-12-23):** making the parser report everything it skips. 10th edition's source is final, so there is no new input to guard against, and the comparison with print shows more. The parser stays only to apply our own fixes: teach it where a fault repeats over many units, use `stat-corrections.json` for single slips, and retire it when 10th edition is done.
-
 ## 21.00 Prices, unit sizes and statlines
 
 - [ ] **21.00 Prices, unit sizes and statlines** *(High tier: points maths and parser; review + data QA)*. Done when: Every price, legal size and statline matches print.
