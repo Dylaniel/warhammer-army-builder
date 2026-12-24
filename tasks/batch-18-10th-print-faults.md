@@ -1,10 +1,11 @@
 # Batch 18 — where 10th edition differs from print
 
 > Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. 21.70 runs before Batch 17; the rest, except 21.50, after it and before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
+> **When a task starts,** move its whole section (the task, its subtasks and the points below them) into `tasks.md`, under a batch header and footer; `of-git.mjs archive` reads tasks from there.
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
 
-**Grouped after the audit** (owner, 2026-12-23): each finding of 21.60 is in exactly one task below, by its id in [`21.60-audit-log.md`](21.60-audit-log.md), which has the full unit lists and causes; the values are in the data repo, `docs/21.60-print-audit.md`. Order: 21.70 (before Batch 17), then 21.00, 21.20, 21.10, 21.80, 21.30, 21.40. 21.50 waits for 11.42, which builds the enhancement picker. "Sources disagree" in the log is not a list of faults: leave those as they are unless a third source turns up.
+**Grouped after the audit** (owner, 2026-12-23): each finding of 21.60 is in exactly one task below, by its id in [`21.60-audit-log.md`](21.60-audit-log.md), which has the full unit lists and causes; the values are in the data repo, `docs/21.60-print-audit.md`, only on its `main` (`tasks.md`, "Where things are"). Order: 21.70 (before Batch 17), then 21.00, 21.20, 21.10, 21.80, 21.30, 21.40. 21.50 waits for 11.42, which builds the enhancement picker. "Sources disagree" in the log is not a list of faults: leave those as they are unless a third source turns up.
 
 **Every task after 21.70 also** runs its print check and shows that they are gone and nothing new appeared.
 

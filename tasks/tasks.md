@@ -19,7 +19,7 @@
 
 State on 2026-12-23: Batch 16 is closed, and no task is in progress. 11.56 (11th edition) is half done and waits its turn.
 
-**Next: 22.00** (Batch 19), once the owner says to start. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Next: 22.00** (Batch 19), once the owner says to start. Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`, only on its `main`, so read it in `warhammerEditionData-wt10`.
 
 **Order of work**
 
@@ -40,11 +40,13 @@ The order of 1 to 5 is the owner's (2026-12-22 and 23).
 | `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on, then link its data again (19.30 added a file) |
 | `openforge-wt2` | Free worktree, detached and clean, linked to `warhammerEditionData-wt10`: reuse it for the next 10th parser task |
 | `openforge-wt3` | Free worktree, detached; its data links point at the data repo below, so relink before 10th parser work (setup steps in `parking-lot.md`) |
-| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions` (data `main` merged in, pushed), not `main`: the 11th parser writes there, and the app reads its 10th data from there |
-| `warhammerEditionData-wt10` | Free data worktree on the data `main`, clean; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
+| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions` (pushed; data `main` merged in up to 19.30, so the 21.60 documents are still missing: merge it again after the next data merge), not `main`: the 11th parser writes there, and the app reads its 10th data from there |
+| `warhammerEditionData-wt10` | Free data worktree on the data `main`, clean, and the only folder with the 21.60 documents and scripts; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
 | `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
 
 **10th edition rules questions already looked up:** data repo `docs/10th-open-questions-lookup.md`, only on branch `task-11.56-all-factions`, so read it in the main data folder above.
+
+**`git stash list` shows two entries** from March 2026. They hold only old `.next` build files; ignore them.
 
 ## Waiting on the owner
 
