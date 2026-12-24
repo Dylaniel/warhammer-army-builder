@@ -14,6 +14,8 @@ A [Crucible] character is one the player builds: an archetype, then at most one 
 
 Six ordinary units lack options for the first cause below: Reavers and Ynnari Reavers, Broadside Battlesuits, XV9 Hazard Battlesuits [Legends], and the heavy weapon of both Deathwatch Terminator squads.
 
+**What the print check sees of this batch** (data repo, `data-checks` skill; run it after every parser run): not the [Crucible] characters, which aren't in the export, so compare those with the book's rules below. For the six ordinary units it lists 16 lines under task 20.10 (Broadside Battlesuits, both Deathwatch Terminator squads); the missing gear of both Reavers and the XV9 stands under 21.21 and 21.22. Lines that 20.10 clears show as gone: take them off with `--prune`.
+
 ## Causes
 
 1. **Weapons:** they sit in a linked "Weapons" group that holds only groups. `wargearGroupsOf` (`scripts/bsdata/wargear.ts`) follows a link on the model only when every direct entry of its target is a weapon.

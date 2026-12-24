@@ -1,6 +1,6 @@
 # Batch 18 — where 10th edition differs from print
 
-> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. 21.70 is done (2026-12-24, in the archive); the rest, except 21.50, runs after Batch 17 and before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
+> Faults checked against print, moved here from the parking lot on 2026-12-22 because a verified fault never stays there. 21.70 is done (2026-12-24, in the archive); the rest, except 21.50, runs after Batch 17 and before Batch 8; 21.50 after Batch 8 (owner, 2026-12-22). New ones wait in [`known-issues.md`](known-issues.md) until the end of the batch that found them; the 21 that 21.70 found are in the tasks below since 2026-12-24. "Print" means Wahapedia's 10th edition pages or export, and BSData where an entry says so; no GW document was read.
 > **When a task starts,** move its whole section (the task, its subtasks and the points below them) into `tasks.md`, under a batch header and footer; `of-git.mjs archive` reads tasks from there.
 
 Before planning a task, check each of its items against the current code: later tasks may have fixed or changed some. The parser setup is in `parking-lot.md`, "Setup for any 10th parser work". For every task: compare old and new data over all 34 files, explain every change, and check that saved armies load with nothing lost. A task with many items may be split into subtasks (21.01, 21.02).
@@ -42,6 +42,10 @@ From the dead-code scan of 2026-12-23 and the owner's decisions of that day. "Ob
 - **Units over their own group limits** *(from 16.00 QA, 2026-12-22; there before)*: a fresh Sanctifiers squad is over a limit when added (4 hand flamers, limit 2; see above), and Wolf Scouts [Legends] and Proteus Kill Team [Legends] can pass a group limit through the header buttons. Hand-edited storage only: load clamps each model group but not the unit's total.
 - **Allied prices** *(from 16.00)*: 15 Agents of the Imperium units have another price when another faction takes them as allies. The app doesn't model allies' prices.
 
+**From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
+- **A unit stands in the wrong section of the army**: Chaplain Grimaldus and Kill Team Cassius [Legends] (Agents of the Imperium, Deathwatch) stand under Other Datasheets, so they can't be the Warlord; print has them under Characters. Masters of the Maelstrom and Wardens of Ultramar are the reverse: the app lets them be the Warlord, though they are Epic Heroes without being Characters (the 11th edition captures agree on both). Cause: `roleFor` in `scripts/parse-bsdata.ts` reads the unit's keywords only, where BSData has Character on one model, and takes Epic Hero for a Character. High priority.
+- **Leadership slip in BSData (third source agrees with print)**: Corsair Voidscarred, Scourges with Shardcarbines. Low priority.
+
 ## 21.10 Wargear limits
 
 - [ ] **21.10 Wargear limits** *(High tier: parser and engine; review, then QA)*. Done when: A list print forbids shows its warning, and every list print allows can be built.
@@ -54,6 +58,11 @@ From the dead-code scan of 2026-12-23 and the owner's decisions of that day. "Ob
 - **Limits 6.9c leaves out** *(2026-12-16)*: counted in the parser's report: army-level conditions (80 modifiers, 177 units; these hardly matter in normal play), limits on loadout entries (58, 31 units) and unit-size pools (17, 18 units), which matter most, and identity checks (8, 18 units), which also cover current Crisis teams' drones. Details: `tasks/taskImplDesign/6.9c-wargear-limit-modifiers.md` §6 and §9.
 - **Unit-size wrapper-pool runtime bounds (`scripts/bsdata/limits.ts`)** (the print check doesn't look for too few models of a kind, so try that side by hand) *(from 9.42 QA, pre-existing scope documented in `scripts/README.md`)*: modifiers/bounds on wrapper `selectionEntryGroup` pools are not emitted as runtime `limitModifiers`, so clicks can push `Jakhals` `Dishonoured` up to 4 (both variants carry `maxQuantity: 2`) and `Crusader Squad` `Neophyte`/`Initiate` to `10`/`0`.
 - **Stacked limit modifiers in `getPotentialBounds`** *(from 8.03, 2026-12-17)*: two "+1 max" modifiers on one group take the larger, not the sum, so a group's potential maximum can be lower than its effective one (Sword Brethren: a second pair of twin lightning claws at 10 models is legal by the effective bounds, but load clamps it). `moveModel` refuses such moves; `applyModelGroupDelta` and `normalizeModelGroupComposition` still have the gap. Logic fix with tests, review then QA.
+
+**From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
+- **More than print allows, with no warning**: three causes. (1) A shared minimum or maximum on a group of models isn't carried: Sicarian Infiltrators, Sicarian Ruststalkers, Inquisitorial Agents (Gun Servitors), Fortis Kill Team (both versions), Indomitor Kill Team, Bike Squad [Legends], Corsair Reaver and Skyreaver Bands [Legends]. The same cause as the "wrapper-pool" point of 21.10. (2) A limit BSData keeps on a category isn't carried: Deathwatch Veterans (several Watch Sergeants), Indomitor Kill Team [Legends]. (3) Print's two squad compositions are merged, so a large squad can have one leader or one wolf too few: Cadian Shock Troops, Catachan Jungle Fighters, Death Korps of Krieg, Wolf Scouts. Also single weapons: Cadian Recon Squad (meltagun with plasma gun), Devastator Squad's sergeant (two of the same), Legionaries' champion (two plasma pistols), Wolf Guard Pack Leader [Legends] (two pairs of claws), Broadside Battlesuits (seeker missile, support system and twin plasma rifle together; the check can't list this one). High priority.
+- **Fewer models of a kind than print requires, with no warning**: Corsair Cloud Dancer Band [Legends], Shadow Spectres [Legends]: the leader can take the place of a model print requires. Same cause as (1) above. Low priority.
+- **Unsettled: a kill team may be built with fewer Veterans than print requires**: Proteus Kill Team [Legends]; the same with the plain models of Fortis and Indomitor Kill Team [Legends], which the check can't list. BSData and print count differently. Low priority. Settle first which count is right.
 
 ## 21.20 Missing options and wrong starting gear
 
@@ -78,6 +87,13 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 - **Furies [Legends] has no god to choose** *(from 18.00; checked 2026-12-22)*: print makes the player pick one of the four gods' keywords ("Daemonic Allegiance"), and BSData has the choice as a required group "Allegiance" on the unit. The parser reads choices per model, so it is lost, like the instruments and icons above. The pick is a keyword, not gear.
 - **"Warlord" is listed as gear** on 12 leaders who must be the Warlord *(from 18.00; there before except Be'lakor)*: Abaddon, Guilliman, Angron, Magnus and others.
 
+**From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
+- **A printed option that cannot be taken** → 21.21: an extra or exchanged weapon isn't offered, or not to the leader: Deathshroud Terminators' champion, Chaos Rhino (three factions) and Grey Knights Rhino (second gun), Veteran Bike Squad [Legends], Decimator [Legends], Reiver Squad, Relic Terminator Squad [Legends], Wolf Scouts [Legends], Wolf Guard Battle Leader on Thunderwolf [Legends], Nobz' Boss Nob (loses the close combat weapon). Medium priority. The Inquisitor's psychic weapon, a choice inside a bundle: 21.23.
+- **A weapon is in the name of a kind of model, not in its gear** → 21.21: Corsair Reaver Band [Legends] and Corsair Skyreaver Band [Legends] (spar-glaive; the Skyreavers also shardcarbine and shuriken catapult), both factions. The app takes the weapon from the model's name, so it can be picked and counted, but it is written in lower case, one of them as "sparglaive". Cause: BSData lists the weapon on the model without a minimum, and the parser skips such an entry (`addMandatoryWeapons` in `scripts/bsdata/wargear.ts` needs one; `addUnconstrainedWeaponLinks` takes only links). Low priority.
+- **Deathwatch Veterans have no Watch Sergeant at the start** → 21.24: a new squad has none and shows no warning; print always has one. BSData gives no minimum. Medium priority.
+- **T'au drones offered that print's option list does not have** → 21.24: Missile, Guardian or Shield Drones on Breacher, Strike and Pathfinder Teams, Cadre Fireblade, Ethereal, Stealth Battlesuits, Broadside Battlesuits, three Commanders; XV9 Hazard Battlesuits [Legends] have the drone's weapon. Cause: BSData's shared drone list. More units with the drone point of 21.24. Medium priority.
+- **Starting gear that differs from print** → 21.24: a model lacks a weapon print gives it, or starts with another: Seraphim, Scout Bike Squad [Legends], Proteus Kill Team [Legends], Sisters Novitiate Squad, Agathae Dolan, Crusader Squad [Legends], Wasp Assault Walker [Legends], Vindicator Laser Destroyer [Legends], Havocs, Troupe Master, Death Guard Helbrute, Deathwing Strikemaster [Legends], Hemlock Wraithfighter, Hornet [Legends]. The Ethereal's hover drone is there on purpose (`DATA-NOTES.md`): decide in the task whether to keep it. Medium priority.
+
 ## 21.80 Weapon numbers and keywords
 
 - [ ] **21.80 Weapon numbers and keywords** *(High tier: parser, data shape and corrections; review + data QA)*. Done when: Every weapon a printed datasheet lists is on the unit with print's numbers and keywords.
@@ -91,6 +107,11 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 - **Two versions of one weapon show as one** *(from 19.00, 2026-12-22; there before)*: where two profiles of the same kind share a name but not their numbers, the weapon table has only the first (46 units, most of them [Crucible] characters or Legends). Seen on Centurion Devastators (grav-cannon), the T'au Commanders (missile pod: suit and drone), Bike Squad [Legends], Deathwatch Terminator Squad [Legends]. Parser (`collectWeapons`).
 - **The Zzap gun shows Strength 0** *(from 19.30, 2026-12-22; there before; owner-approved for this task 2026-12-23)*: Battlewagon, Big Gunz [Legends] and Deff Rolla Battle Fortress [Legends] (Orks). Print gives a dice roll. The unit shape (`src/data/unit.schema.json`, `src/types/army.ts`) holds only a whole number for Strength, so the parser writes 0. Let it hold dice, as Attacks and Damage do, and make the parser stop on a characteristic it can't read.
 - **The Tesseract Vault has no C'tan powers** *(from 19.10 QA, 2026-12-22; there before)*: BSData gives these weapons a profile type of their own (`C'tan Powers`), which `collectWeapons` doesn't read.
+
+**From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
+- **Weapon numbers and keywords that print and nearly every other copy of the weapon have otherwise**: one weapon each on Corsair Skyreaver Band [Legends], Crusader Squad [Legends], Death Company Captain (both), Fellblade [Legends], Kratos [Legends], Techmarine on Bike [Legends] and Plague Marines (Chaos Space Marines); a misspelt keyword on Valkyrie Sky Talon [Legends] and Ancient in Terminator Armor. Cause: BSData. Low priority.
+- **Weapons and gear under a name that is not print's**: Daemonifuge, Fortis Kill Team, Proteus Kill Team [Legends], Goliath Truck, Knight Preceptor, Chronomancer, Kommandos, Krootox Rampagers, Chaos Thunderhawk [Legends]. On the last one and Proteus a number differs too. More units with D-08. Cause: BSData; some have the 11th edition's name. Low priority.
+- **A melee weapon's skill is shown as ballistic skill**: the plague probe of Greater Blight Drone [Legends] (Chaos Space Marines, Death Guard). The number is right, the label isn't. Cause: BSData lists it among the ranged weapons. Low priority.
 
 ## 21.30 Rules and datasheet parts not shown
 
@@ -106,12 +127,24 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 - **Canis Rex's pilot is shown nowhere** *(from 18.00 review)*: Sir Hekhtur's statline and weapons apply once the Knight is destroyed. He is left out as a model (`EXCLUDED_MODEL_ENTRIES`), or he would count as a second one. The comment there says he has his own datasheet: true in print, not in the app.
 - **Transport capacity and officers' Orders are shown nowhere** *(same)*: print has a box for each; BSData has them as profile types `Transport` (148 units) and `Orders` (28). The parser's run report counts them.
 
+**From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
+- **More units with B-06: the rule differs from print and the 11th edition has print's**: Ynnari Succubus, Inquisitor Eisenhorn [Legends], Inquisitorial Agents, Spectrus Kill Team [Legends], Kasrkin, High Marshal Helbrecht, Traitor Enforcer, Lord of Poxes, Magus, Brôkhyr Iron-master, Grimnyr, Hexmark Destroyer, Helbrute and Screamers (Thousand Sons), Tervigon, Chaos Terminators (World Eaters), Pink Horrors (Chaos Daemons). Cause: BSData. Medium priority.
+- **More units with B-07: a rule print does not give**: Parasite of Mortrex, Crisis Battlesuits [Legends], Chaos Spawn (Flesh Change). Low priority.
+- **Invulnerable save shown without its condition**: Proteus Kill Team [Legends], Wazbom Blastajet. Medium priority.
+- **A printed statline for models added during play is not on the unit**: Pink Horrors (the Blue and Brimstone Horrors they turn into). Low priority.
+- **A designer's note that adds a ruling is not shown**: Hellblaster Squad. Low priority.
+- **Unsettled: a rule differs from print and the 11th edition matches neither**: Terminator Squad, Ravenwing Dark Talon, Attack Bike Squad [Legends], Librarian with Jump Pack [Legends], Harpy. Low priority. Follow print.
+- **Unsettled: a once-per-turn limit is per model in one text and per army in the other**: Land Speeder Vengeance, Invictor Tactical Warsuit. Low priority. Follow print.
+
 ## 21.40 Missing units: Titans and Unaligned Forces
 
 - [ ] **21.40 Missing units: Titans and Unaligned Forces** *(Standard tier: parser; review + data QA)*. Done when: The four Titans and the Legends fortifications and creatures are in the factions that may take them.
 
 - **The audit's list is A-13:** what print has and no file of ours holds.
 - **Titans and Unaligned Forces are in no 10th file** *(2026-12-22)*: four Titan names from `Library - Titans`, and 23 entries of `Unaligned Forces` (mostly Legends fortifications). Many factions import both. 18.00 left them out: it gave Chaos Daemons and both Knights factions their own units only.
+
+**From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
+- **Unsettled: a unit offered to a faction print does not give it to**: Sorcerer on Disc of Tzeentch [Legends], in Thousand Sons. Low priority.
 
 ## 21.50 10th edition enhancements
 

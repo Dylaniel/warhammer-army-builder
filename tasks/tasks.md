@@ -19,7 +19,7 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Next: Batch 17, in a new session, starting with 20.40** (two small screen changes). The faults 21.70 found wait for the owner to place them, each with a recommended task: [`known-issues.md`](known-issues.md). Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Next: Batch 17, in a new session, starting with 20.40** (two small screen changes). The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). Five questions for the owner are at the end of [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md); none blocks work. That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
@@ -50,7 +50,6 @@ The order of 1 to 3 is the owner's (2026-12-22 and 23).
 
 Nothing here blocks work.
 
-- **Placing the 21 faults the print check found** (21.70): each has a recommended task in [`known-issues.md`](known-issues.md). On a yes, move each to its task in Batch 18 and change its groups in the data repo's `print-differences/` from `waiting` to that task in the same turn.
 - **One faction pack, when convenient:** Orks 1.2 (26 August 2026; perhaps only Legends units). The owner has the direct link; whether it still opens is unknown. Space Marines and Adeptus Custodes have no pack on the official site, only an 11th edition Codex, and nothing more is needed for them.
 - **Defaults they can change any time:** three display choices, in [`parking-lot.md`](parking-lot.md).
 
