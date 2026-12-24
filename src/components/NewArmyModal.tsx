@@ -9,10 +9,9 @@ import { buildNewArmy, getArmyFormError, parsePointsText } from '../utils/armyFo
 import { ARMY_LIMIT_MESSAGE, isArmyListFull } from '../utils/armyLimits';
 import ActionButton from './ActionButton';
 import SurfaceCard from './SurfaceCard';
+import { FORM_FIELD_CLASS, FORM_LABEL_CLASS } from './formStyles';
 
-const LABEL_CLASS = 'w-32 shrink-0 text-sm font-medium mr-2 text-of-muted dark:text-of-muted-dark';
-const INPUT_CLASS =
-  'min-w-0 flex-1 px-3 py-2 rounded-control border border-of-border dark:border-of-border-dark bg-of-inset dark:bg-of-inset-dark text-of-ink dark:text-of-ink-dark placeholder:text-of-subtle dark:placeholder:text-of-subtle-dark focus:outline-none focus:ring-2 focus:ring-of-primary dark:focus:ring-of-primary-dark';
+const INPUT_CLASS = `min-w-0 flex-1 text-ellipsis ${FORM_FIELD_CLASS}`;
 
 interface NewArmyModalProps {
   isOpen: boolean;
@@ -74,10 +73,12 @@ export default function NewArmyModal({
 
   return (
     <SurfaceCard className="w-full max-w-md mx-auto mb-4">
-      <h3 className="text-xl font-bold mb-4 text-of-ink dark:text-of-ink-dark">Create New Army</h3>
+      <h3 className="text-xl font-bold mb-4 text-center text-of-ink dark:text-of-ink-dark">
+        Create New Army
+      </h3>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-center mb-2">
-          <label className={LABEL_CLASS} htmlFor="armyName">
+          <label className={FORM_LABEL_CLASS} htmlFor="armyName">
             {'Army Name'}
           </label>
           <input
@@ -104,7 +105,7 @@ export default function NewArmyModal({
           }}
         />
         <div className="flex items-center mb-2">
-          <label className={LABEL_CLASS} htmlFor="points">
+          <label className={FORM_LABEL_CLASS} htmlFor="points">
             {'Points'}
           </label>
           <input

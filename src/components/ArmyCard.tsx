@@ -49,7 +49,7 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
         <div className="min-w-0 flex-1 break-words">
           <div className={metaCls}>Faction: {formatFactionLabel(army)}</div>
           <div className={metaCls}>Detachment: {army.detachment}</div>
-          {army.source && <div className={metaCls}>Source: {army.source}</div>}
+          {army.source && <div className={metaCls}>Note: {army.source}</div>}
         </div>
         {/* -mr-4 cancels the card's padding, so the bookmark sits flush with its right edge. */}
         <span className="relative -mr-4 shrink-0 rounded-l-control border border-r-0 border-of-border-strong bg-of-inset px-0.5 py-2 text-[10px] font-semibold text-of-muted [writing-mode:vertical-rl] dark:border-of-border-strong-dark dark:bg-of-inset-dark dark:text-of-muted-dark">
