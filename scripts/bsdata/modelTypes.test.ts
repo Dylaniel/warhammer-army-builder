@@ -418,9 +418,9 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     return out;
   };
 
-  it('reads all 1,768 units', () => {
+  it('reads all 1,778 units', () => {
     expect(files).toHaveLength(34);
-    expect(units).toHaveLength(1768);
+    expect(units).toHaveLength(1778);
   });
 
   it('gives every ModelGroup a typeId and a typeName', () => {
@@ -449,18 +449,18 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     expect(problems).toEqual([]);
   });
 
-  it('counts 2,231 types from 3,012 groups', () => {
+  it('counts 2,241 types from 3,022 groups', () => {
     let groups = 0;
     let types = 0;
     units.forEach(({ unit }) => {
       groups += groupsOf(unit).length;
       types += typesIn(unit).size;
     });
-    expect(groups).toBe(3012);
-    expect(types).toBe(2231);
+    expect(groups).toBe(3022);
+    expect(types).toBe(2241);
   });
 
-  it('splits units into 1,362 one-group, 164 several-group without a merge, and 242 with a merge', () => {
+  it('splits units into 1,372 one-group, 164 several-group without a merge, and 242 with a merge', () => {
     const shape = { one: 0, noMerge: 0, merge: 0 };
     units.forEach(({ unit }) => {
       const groups = groupsOf(unit);
@@ -468,7 +468,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
       else if (typesIn(unit).size === groups.length) shape.noMerge += 1;
       else shape.merge += 1;
     });
-    expect(shape).toEqual({ one: 1362, noMerge: 164, merge: 242 });
+    expect(shape).toEqual({ one: 1372, noMerge: 164, merge: 242 });
   });
 
   it('counts units by number of types', () => {
@@ -477,7 +477,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
       const n = typesIn(unit).size;
       byCount[n] = (byCount[n] ?? 0) + 1;
     });
-    expect(byCount).toEqual({ 1: 1422, 2: 293, 3: 26, 4: 10, 5: 7, 6: 8, 11: 2 });
+    expect(byCount).toEqual({ 1: 1432, 2: 293, 3: 26, 4: 10, 5: 7, 6: 8, 11: 2 });
   });
 
   it('makes the one-type shapes the design names: a vehicle and a character are one type each', () => {

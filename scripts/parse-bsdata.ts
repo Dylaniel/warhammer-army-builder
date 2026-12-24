@@ -95,6 +95,8 @@ import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
 import { buildWargear } from './bsdata/wargear';
 import type { WargearBuild } from './bsdata/wargear';
 import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './bsdata/crucible';
+import { chapterCopies } from './bsdata/crucibleChapters';
+import type { BaseCrucibleUnit } from './bsdata/crucibleChapters';
 import { collectWeapons } from './bsdata/weapons';
 import { wrapperNameLookup } from './bsdata/wrapperNames';
 
@@ -842,14 +844,15 @@ const run = (): void => {
   }
   WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
-  const reports: FactionReport[] = [];
   const missingCatalogues: string[] = [];
   const baseUnitIdByNodeId = new Map<string, string>();
   const baseUnitOrder: string[] = [];
   const baseCatalogueFile = 'Imperium - Space Marines.cat';
+  const baseCrucibleUnits: BaseCrucibleUnit[] = [];
+  const chapterBuilds = new Map<string, (datasheet: XmlNode) => Unit | undefined>();
 
   // Written only once every faction is built, so a failed run leaves the data as it was.
-  const outputs: { outFile: string; units: Unit[] }[] = [];
+  const outputs: { faction: string; outFile: string; units: Unit[] }[] = [];
 
   for (let i = 0; i < FACTION_CATALOGUES.length; i += 1) {
     const mapping = FACTION_CATALOGUES[i];
@@ -880,16 +883,41 @@ const run = (): void => {
       );
       if (unit !== undefined) {
         units.push(unit);
-        if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
+        if (mapping.file === baseCatalogueFile) {
+          baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
+          if (/\[Crucible\]/i.test(unit.name)) baseCrucibleUnits.push({ datasheet: datasheets[d], unit });
+        }
       }
     }
     units.sort((a, b) => a.name.localeCompare(b.name));
 
     if (mapping.file === baseCatalogueFile) units.forEach((u) => baseUnitOrder.push(u.id));
-    const outFile = factionFileName(mapping.faction);
-    outputs.push({ outFile, units });
-    reports.push(reportFor(mapping.faction, outFile, units));
+    outputs.push({ faction: mapping.faction, outFile: factionFileName(mapping.faction), units });
+    // A second build of a datasheet the base faction counted: its diagnostics are not counted again.
+    chapterBuilds.set(mapping.faction, (datasheet) =>
+      buildUnit(
+        index,
+        datasheet,
+        mapping.faction,
+        attr(catalogue.root, 'id') ?? '',
+        new Set<string>(),
+        abilityContext,
+        corrections,
+        newDiagnostics()
+      )
+    );
   }
+
+  const ambiguities: string[] = [];
+  const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
+  outputs.forEach((output) => {
+    const overlay = overlays[output.faction];
+    const build = chapterBuilds.get(output.faction);
+    if (overlay === undefined || build === undefined) return;
+    const copies = chapterCopies(baseCrucibleUnits, overlay.excludedBaseUnitIds, output.units, build);
+    output.units = output.units.concat(copies).sort((a, b) => a.name.localeCompare(b.name));
+  });
+  const reports = outputs.map((output) => reportFor(output.faction, output.outFile, output.units));
 
   const badCorrections = correctionProblems(corrections);
   if (badCorrections.length > 0) {
@@ -976,8 +1004,6 @@ const run = (): void => {
     });
   });
 
-  const ambiguities: string[] = [];
-  const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
   fs.writeFileSync(OVERLAY_FILE, JSON.stringify(overlays, null, 2) + '\n', { encoding: 'utf8' });
 
   // A listed library is read through its faction, so it is not reported as skipped.

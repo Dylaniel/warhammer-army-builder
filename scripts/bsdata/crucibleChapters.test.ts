@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Unit } from '../../src/types/army';
+import { composeChapterRoster } from '../../src/utils/chapterRoster';
 import { effectiveGroupBounds } from '../../src/utils/wargearLimits';
 import { effectiveWargear, getWargearWarnings } from '../../src/utils/wargearSelection';
 import type { WargearCounts } from '../../src/utils/wargearSelection';
+import type { XmlNode } from './common';
 import { unusedCrucibleRows } from './crucible';
+import { chapterCopies } from './crucibleChapters';
 import {
   HERO,
   build,
@@ -86,6 +90,46 @@ describe('a chapter', () => {
     );
     expect(most(built, undefined, 'abilities-red-trick')).toBe(0);
     expect(most(built, pick(built, ['specialisms-third-eye']), 'abilities-red-trick')).toBeNull();
+  });
+});
+
+describe("a chapter's copy", () => {
+  const sheets = {
+    hero: datasheetOf(
+      chapters +
+        group('g-abl', 'Abilities', entry('a-plain', 'Plain Trick') + entry('a-red', 'Red Trick', { modifiers: onlyRed })) +
+        stick
+    ),
+    plain: datasheetOf(chapters + stick),
+  };
+  const unitOf = (id: string, faction: string, built: Built): Unit =>
+    ({ id, name: id, faction, modelGroups: built.unit.modelGroups }) as Unit;
+  const base = (['hero', 'plain'] as const).map((id) => ({
+    datasheet: { id } as XmlNode,
+    unit: unitOf(id, 'Base', build(sheets[id])),
+  }));
+  /** The chapter catalogue gives a unit its own id suffix, as a second build would. */
+  const inRed = (datasheet: XmlNode): Unit => {
+    const id = datasheet['id'] as 'hero' | 'plain';
+    return unitOf(id + '-2', 'Red', build(sheets[id], { catalogueId: 'cat-red' }));
+  };
+
+  it('is written under the base id only where it differs, and takes the base place', () => {
+    const copies = chapterCopies(base, [], [], inRed);
+    expect(copies.map((unit) => unit.id)).toEqual(['hero']);
+    const roster = composeChapterRoster(base.map((b) => b.unit), copies, [], 'Red');
+    expect(roster.map((unit) => unit.id).sort()).toEqual(['hero', 'plain']);
+    const hero = roster.find((unit) => unit.id === 'hero');
+    expect(hero?.modelGroups?.[HERO].availableOptions.map((o) => o.name)).toContain('Red Trick');
+    expect(base[0].unit.modelGroups?.[HERO].availableOptions.map((o) => o.name)).not.toContain('Red Trick');
+  });
+
+  it('is left out for a unit the chapter cannot take', () => {
+    expect(chapterCopies(base, ['hero'], [], inRed)).toEqual([]);
+  });
+
+  it('never doubles a unit of the chapter file', () => {
+    expect(() => chapterCopies(base, [], [base[0].unit], inRed)).toThrow(/already has a unit hero/);
   });
 });
 
