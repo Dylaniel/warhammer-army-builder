@@ -118,6 +118,7 @@
 | 19.30 Two weapon numbers BSData has wrong | `b301e8d` | REQUEST_CHANGES (1 medium, 7 low), then APPROVE (2 low); QA PASS in pass 1; CI green on `cacca7f`. |
 | 21.60 Full audit of 10th edition against print | `c8adcfc` | Report only; end check of ten findings (nine held, one corrected) and five clean units. |
 | 22.00 Weapon skill on the 10th edition cards | `a3458a0` | APPROVE, no findings; QA PASS in pass 1; CI green on `4cd1efa`. |
+| 22.10 Weapon keywords on the 10th edition cards | `85c6f58` | APPROVE, two low notes that need no change; QA PASS in pass 1; CI green on `2973161`. |
 
 ---
 
@@ -907,6 +908,13 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - Checked: all 11,454 10th weapons against the data (6,761 BS, 3,917 WS, 776 `N/A`), and 1,299 11th units with identical HTML before and after, both by the implementer and again by the reviewer. QA measured 4,833 rows at 375 px, among them every unit of nine factions: no overflow, smallest gap between two values 9.7 px. Not measured: the other factions, and narrower screens.
   - Found on the way: 10th cards show no weapon keywords (`known-issues.md`; B-03 in the audit log said they did).
   - Docs: `src/components/README.md`, `src/utils/README.md`, both files in `designs/`, `21.60-audit-log.md` (B-03), `parking-lot.md`. Caught by: implementer both READMEs; reviewer none; sync both designs (11 statements, by a separate read-only agent), the audit log and the parking lot.
+
+- [x] **22.10 Show weapon keywords on the 10th edition cards** *(owner-approved 2026-12-23; merged 2026-12-23)*
+  - `WeaponRow` (`WeaponRows.tsx`) now draws `Weapon.abilities` as tags for every weapon; the condition that kept them to 11th weapons is gone. They show as the data writes them, on the unit card and in the unit picker. The 10th `type` stays hidden: it is a parser guess, not a printed keyword. No data or parser change, and no test (display only).
+  - Why: print lists keywords with every weapon and the data had them, but 10th cards left them out (found in 22.00).
+  - Checked: all 11,454 10th weapons against the data (8,182 with keywords, at most five each) and 6,210 11th weapons with identical HTML before and after, by the implementer and again by the reviewer. QA compared every unit of seven factions in the picker at 390 px (835 units, 6,216 tags) and two factions and two cards at 375 px: no overflow or overlap. Not measured: the other factions, and narrower screens.
+  - Left open: the same keyword with different capitals and raw markup in ability text (`parking-lot.md`), misspelled keywords (21.80), what a keyword does (21.30).
+  - Docs: no doc said 10th cards hide keywords; both READMEs read, still true. Caught by: implementer one code comment outside the component; reviewer none; sync none.
 
 ---
 
