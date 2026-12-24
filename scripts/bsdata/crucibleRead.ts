@@ -80,7 +80,10 @@ export interface Source {
 
 export interface Pick {
   slot: Slot;
-  /** Option id: `<slot>-<slug of the name>`, plus the god where one name has two profiles (a loose weapon and a group of one named like it: the slug alone). */
+  /**
+   * Option id: `<slot>-<slug of the name>`, plus the god where one name has two profiles. A loose
+   * weapon, and a group's one pick of its own name, have the slug alone.
+   */
   id: string;
   name: string;
   sources: Source[];

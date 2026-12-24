@@ -15,7 +15,9 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced (10
 | `bsdata/crucible.ts` | `applyCrucible`: a [Crucible] character's god, specialism, ability and weapon choice groups with their limits, and the split of Tri-lobe Vectors into one model group per model (task 20.10). Importable by tests. |
 | `bsdata/crucibleRead.ts` | For `crucible.ts`: reads a datasheet's picks and judges BSData's `hidden` and keyword conditions on them; an unread form throws. Pure; importable by tests. |
 | `bsdata/crucibleExpress.ts` | For `crucible.ts`: writes "holds in these states" as a `LimitWhen` over the held picks. Pure. |
-| `bsdata/crucibleTable.ts` | What print says about those picks that BSData doesn't: limits, shared limits, only-with rules and added picks, by BSData id and by name. An unused row fails the run. |
+| `bsdata/crucibleTable.ts` | What print says about those picks that BSData doesn't: limits, shared limits, only-with rules, added picks and names, by BSData id and by name. An unused row fails the run. |
+| `bsdata/crucibleChapters.ts` | `chapterCopies`: the chapter files' own copies of the Space Marines [Crucible] characters. Pure; importable by tests. |
+| `bsdata/crucibleFixture.ts` | The made-up character the [Crucible] tests build; only tests import it. |
 | `bsdata/wrapperNames.ts` | The wrapper group names each datasheet reaches, for `validate.ts`'s check that none became an option. Pure; importable by tests. |
 | `bsdata/modelEntries.ts` | Model entries, bounds, and point tiers (tasks 9.41, 9.42): `collectModelEntries` (scoped model constraints, wrapper-bounds path, unambiguous missing `Unit` profile fallback), `collectSquadLayout`, `bindSquadTree`, `isValidSquadTotal`, `modelGroupBounds`, hierarchical `computeSquadBounds` (with `[1..1]` upgrade composition wrappers and branch-conditioned bounds), `readCostModifiers`, `costAtTotal`, tree-aware `compositionFor`, and `buildPointTiers` (task 16.00). Pure; importable by tests. |
 | `bsdata/abilities.ts` | `collectAbilities`: a unit's `abilities`, its own and nothing else (task 19.10). Pure; importable by tests. |

@@ -65,9 +65,9 @@ Each `ModelGroup` carries its default loadout and its choices. The parser keys o
   - A modifier with no condition on a group is already baked into its `min` / `max`.
   - An option whose own `max` a modifier changes carries the base as `max`, which can be 0 (Cthonian Beserks' squad-weapon options).
   - What the parser reads and what it leaves out: `scripts/bsdata/README.md`.
-- `unitMax` (on a `WargearOption`): a limit per unit rather than per model group, e.g. Tyranid Warriors' Venom cannon and Barbed strangler (1 per unit; a `limitModifiers` entry raises it to 2 at 6+ models). 92 options carry it as the base value. It is separate from `max`.
+- `unitMax` (on a `WargearOption`): a limit per unit rather than per model group, e.g. Tyranid Warriors' Venom cannon and Barbed strangler (1 per unit; a `limitModifiers` entry raises it to 2 at 6+ models). 108 options carry it as the base value. It is separate from `max`.
 - An option that is itself a bundle with inner choices (Captain with Jump Pack "Melee and Pistol") appears as one option; its inner choices are not in the data (25 options).
-- **[Crucible] characters** (task 20.10; not yet the three Space Marines ones): groups `god`, `specialisms`, `abilities`, `ranged-weapons`, `pistols` and `melee-weapons`, whichever apply. God, specialism and ability options are picks, not items; an option's `max` 0 modifier means "only with something else" or "not beside it". One weapon name with two profiles is two options. A god army's one god is a default. Tri-lobe Vectors are three one-model groups, each its own type, and the first carries the unit's specialism.
+- **[Crucible] characters** (task 20.10): groups `god`, `specialisms`, `abilities`, `ranged-weapons`, `pistols` and `melee-weapons`, whichever apply; a Dreadnought has `weapon-arm-1`, `weapon-arm-2`, `aux-weapons` and `icarus-rocket-pod`, and `psychic-weapon` and `ravenwing-weapons` are a specialism's extra weapon. A group shut by another pick has `max` (and `min`) 0 modifiers. A required weapon, and the T'au launcher with its carbine, move the group's bounds, because the app warns by group. God, specialism and ability options are picks, not items; an option's `max` 0 modifier means "only with something else" or "not beside it". One weapon name with two profiles is two options. A god army's one god is a default. Tri-lobe Vectors are three one-model groups, each its own type, and the first carries the unit's specialism.
 
 ## Chapter rosters
 
@@ -75,6 +75,7 @@ Each chapter catalogue (Black Templars, Blood Angels, Dark Angels, Deathwatch, I
 
 - `chapterOverlays.json` is `{ "<chapter>": { "baseFaction": "Space Marines", "excludedBaseUnitIds": [...] } }`. `excludedBaseUnitIds` are ids from `space-marines.json` that the base catalogue hides for that chapter (how: `scripts/bsdata/README.md`).
 - `rosterLoader.ts` calls `composeChapterRoster` (`src/utils/chapterRoster.ts`): base units minus the excluded ones, then the chapter's own units; every unit is copied with `faction` set to the chapter name, whatever its JSON says. A chapter unit replaces a base unit with the same id, so ids are unique in the result.
+- The Space Marines [Crucible] characters are such replacements: a chapter with picks of its own (Black Templars, Blood Angels, Dark Angels, Space Wolves) holds a copy of those that differ, under the base id (task 20.10).
 - Chapters are sub-factions of Space Marines (task 6.11a): a chapter army is `faction: 'Space Marines'` plus `subFaction`, and the picker keeps units whose `faction` equals the sub-faction when one is set, otherwise the faction (`unitMatchesArmy` in `src/utils/subFactions.ts`).
 
 ## Gotchas
