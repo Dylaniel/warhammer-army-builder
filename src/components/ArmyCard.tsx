@@ -27,6 +27,9 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
   const [confirming, setConfirming] = useState(false);
   const metaCls = 'mb-1 text-sm text-of-muted dark:text-of-muted-dark';
 
+  // A question that read-only takes away must not come back by itself.
+  if (confirming && !canChange) setConfirming(false);
+
   return (
     <SurfaceCard className="mb-3">
       <div className="mb-1 flex items-start justify-between gap-2">
@@ -53,9 +56,12 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
           <span className="sr-only"> edition</span>
         </span>
       </div>
-      {confirming && canChange ? (
+      {confirming ? (
         // The question comes first, so the confirming button is below where "Delete Army" was.
-        <div className="mt-4 rounded-control border border-of-danger-border bg-of-danger-bg p-3 dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark">
+        <div
+          key="question"
+          className="mt-4 rounded-control border border-of-danger-border bg-of-danger-bg p-3 dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark"
+        >
           <p className="mb-2 text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
             Delete this army? This cannot be undone.
           </p>
@@ -69,7 +75,7 @@ export default function ArmyCard({ army, onDelete, onView, onEdit, readOnly }: A
           </div>
         </div>
       ) : (
-        <div className="mt-4 flex items-center justify-between">
+        <div key="actions" className="mt-4 flex items-center justify-between">
           <ActionButton
             variant="danger"
             size="sm"
