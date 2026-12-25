@@ -137,6 +137,18 @@ describe('git hooks (.githooks/commit-msg and .githooks/pre-commit)', { timeout:
     expect(okRes.status).toBe(0);
   });
 
+  it('rejects a non-merge commit subject over 72 characters even when starting with "Merge "', () => {
+    const r = setup();
+    fs.writeFileSync(path.join(r.dir, 'notes.md'), 'hello\n');
+    r.git(['add', 'notes.md']);
+
+    const fakeMerge = `Merge ${'a'.repeat(70)}`;
+    expect(fakeMerge.length).toBeGreaterThan(72);
+    const res = r.commit(`${fakeMerge}\n\n[Model: Gemini Flash]`);
+    expect(res.status).not.toBe(0);
+    expect(res.stderr).toContain(`${fakeMerge.length} characters (max 72)`);
+  });
+
   it('blocks direct non-.md commits on main (.ts, .json, etc.)', () => {
     const r = setup();
     fs.writeFileSync(path.join(r.dir, 'app.ts'), 'export const x = 1;\n');

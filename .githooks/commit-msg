@@ -46,9 +46,6 @@ MERGE_HEAD_PATH=$(git rev-parse --git-path MERGE_HEAD 2>/dev/null || true)
 if [ -n "$MERGE_HEAD_PATH" ] && [ -e "$MERGE_HEAD_PATH" ]; then
   IS_MERGE=1
 fi
-case "$SUBJECT" in
-  "Merge "*) IS_MERGE=1 ;;
-esac
 
 if [ "$IS_MERGE" -eq 0 ] && [ "${#SUBJECT}" -gt 72 ]; then
   echo "ERROR: Commit subject is ${#SUBJECT} characters (max 72):" >&2
