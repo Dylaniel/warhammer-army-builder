@@ -72,10 +72,26 @@ export interface LoadoutLine {
 // What stands for every model where a line names who has the items.
 const EVERY = /^(?:models?|unit)$/i;
 
+// The words that may lead a name, the longer of two that start alike first.
+const LEAD = /^(?:(?:every|each|both|all of the|all the|all|the|this|a|an|one|\d+) )?(?:other )?/i;
+
 /** A model name without the words a starting equipment line puts around it. */
 function whoName(who: string): string | null {
-  const led = who.trim().replace(/^(?:(?:every|each|the|this|a|an|one|\d+) )?(?:other )?/i, '');
+  const led = who.trim().replace(LEAD, '');
   return EVERY.test(led) ? null : led.replace(/ models?$/i, '');
+}
+
+/**
+ * The names a line speaks of: two joined by "and", or a list of three or more that are each a
+ * model; else what it says is one model's name.
+ */
+function whoNames(who: string, isModel: (name: string) => boolean): (string | null)[] {
+  const whole = whoName(who);
+  if (whole === null || isModel(whole)) return [whole];
+  const names = who.split(/, and | and |, /i).map(whoName);
+  if (names.length === 2 && / and /i.test(who)) return names;
+  const listed = names.length > 2 && names.every((name) => name !== null && isModel(name));
+  return listed ? names : [whole];
 }
 
 const counted = (part: string): LoadoutLine['items'][number] => {
@@ -90,7 +106,7 @@ const counted = (part: string): LoadoutLine['items'][number] => {
 function partItems(part: string, isItem: (name: string) => boolean): LoadoutLine['items'] {
   const whole = counted(part);
   if (isItem(whole.name)) return [whole];
-  const pieces = part.split(/, | and /).map(counted);
+  const pieces = part.split(/, and | and |, /i).map(counted);
   return pieces.every((piece) => isItem(piece.name)) ? pieces : [whole];
 }
 
@@ -121,13 +137,11 @@ export function readLoadout(
   const text = readable(line);
   const [before] = text.split(/equipped with:/i);
   const plain = before.replace(/\b(?:also|additionally)\b,? ?/gi, '');
-  const match = /^(.+?) (?:is|are) equipped with: (.+?)\.?$/i.exec(
+  const match = /^(.+?) (?:is|are)(?: (?:both|each|all))? equipped with: (.+?)\.?$/i.exec(
     plain + text.slice(before.length)
   );
   const items = match && loadoutItems(match[2], isItem);
   if (!match || !items) return null;
   const adds = plain !== before;
-  const whole = whoName(match[1]);
-  const names = whole === null || isModel(whole) ? [whole] : match[1].split(/ and /).map(whoName);
-  return names.map((model) => ({ model, items, ...(adds && { adds }) }));
+  return whoNames(match[1], isModel).map((model) => ({ model, items, ...(adds && { adds }) }));
 }

@@ -165,3 +165,59 @@ describe('readLoadout: "also" and "additionally"', () => {
     expect(read('The Keeper is equipped with: 1 Also-ran.')).toEqual([['Keeper', false]]);
   });
 });
+
+describe('readLoadout: "both", "each" and "all"', () => {
+  const who = (lead: string) => readLoadout(`${lead} equipped with: 1 Staff.`)?.map((l) => l.model);
+
+  it('drops them, and "all the" and "all of the", before a name', () => {
+    for (const lead of ['Both', 'All', 'All the', 'All of the', 'BOTH'])
+      expect(who(`${lead} Keepers are`), lead).toEqual(['Keepers']);
+    for (const lead of ['Both models are', 'All models are', 'All other models are'])
+      expect(who(lead), lead).toEqual([null]);
+  });
+
+  it('reads them before "equipped" as changing nothing', () => {
+    for (const word of ['both', 'each', 'all', 'ALL'])
+      expect(who(`Keepers are ${word}`), word).toEqual(['Keepers']);
+    expect(who('The Keeper and the Warden are both')).toEqual(['Keeper', 'Warden']);
+    expect(who('Keepers are both also')).toEqual(['Keepers']);
+    expect(who('Keepers are now')).toBeUndefined();
+  });
+});
+
+describe('readLoadout: a list of names', () => {
+  const MODELS = ['Keeper', 'Warden', 'Moth', 'Hook and Line'];
+  const who = (lead: string) =>
+    readLoadout(`${lead} equipped with: 1 Staff.`, (name) => MODELS.includes(name))?.map(
+      (l) => l.model
+    );
+
+  it('gives a line to each of three or more that are all models', () => {
+    for (const lead of [
+      'The Keeper, the Warden and the Moth are',
+      'The Keeper, the Warden, and the Moth are',
+      'The Keeper AND the Warden AND the Moth are',
+    ])
+      expect(who(lead), lead).toEqual(['Keeper', 'Warden', 'Moth']);
+    expect(who('The Keeper, and the Warden are')).toEqual(['Keeper', 'Warden']);
+  });
+
+  it('keeps the whole as one name when one of three is no model', () => {
+    expect(who('The Keeper, the Lamp and the Moth are')).toEqual(['Keeper, the Lamp and the Moth']);
+    expect(who('The Keeper, the unit and the Moth are')).toEqual(['Keeper, the unit and the Moth']);
+    expect(who('The Keeper, the Warden are')).toEqual(['Keeper, the Warden']);
+    expect(who('The Hook and Line is')).toEqual(['Hook and Line']);
+  });
+});
+
+describe('readLoadout: ", and " between items', () => {
+  it('splits there, with no empty piece', () => {
+    const items = ['Staff', 'Net', 'Hook'];
+    const line = 'This model is equipped with: 1 Staff, 2 Net, and 1 Hook.';
+    expect(readLoadout(line, undefined, (name) => items.includes(name))?.[0].items).toEqual([
+      { name: 'Staff', count: 1 },
+      { name: 'Net', count: 2 },
+      { name: 'Hook', count: 1 },
+    ]);
+  });
+});
