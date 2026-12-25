@@ -1,7 +1,7 @@
 import React from 'react';
 import { ModelGroup, Unit } from '../types/army';
 import { hasInvulnerableSave } from '../utils/characteristics';
-import { getModelTypes } from '../utils/modelTypes';
+import { getStatlines } from '../utils/resolveUnit';
 import StatGrid from './StatGrid';
 import SurfaceCard from './SurfaceCard';
 import WeaponRows from './WeaponRows';
@@ -14,9 +14,8 @@ interface UnitStatsCardProps {
 }
 
 export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitStatsCardProps) {
-  // One statline per model type (task 8.04): a type's members share their profile by
-  // construction, so the first member's statline stands for the type.
-  const types = modelGroups ? getModelTypes(unit) : [];
+  // One statline per model type (`getStatlines`).
+  const statlines = modelGroups ? getStatlines(unit, typeLabels) : [];
   const showInvulnerable = hasInvulnerableSave(unit);
   return (
     <SurfaceCard>
@@ -32,13 +31,8 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
 
         {modelGroups ? (
           <div className="space-y-2">
-            {types.map((type) => (
-              <StatGrid
-                key={type.id}
-                label={typeLabels[type.id] ?? type.name}
-                stats={type.members[0].stats}
-                showInvulnerable={showInvulnerable}
-              />
+            {statlines.map(({ key, label, stats }) => (
+              <StatGrid key={key} label={label} stats={stats} showInvulnerable={showInvulnerable} />
             ))}
           </div>
         ) : (

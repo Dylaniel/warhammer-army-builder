@@ -667,3 +667,13 @@ export const getWarlordStatus = (army: Army): WarlordStatus => {
   const hasWarlord = characters.some((unit) => unit.isWarlord === true);
   return hasWarlord ? { state: 'ok' } : { state: 'no-warlord-designated' };
 };
+
+/**
+ * A copy of an army unit for "Duplicate": the same choices and price under a new id. The copy is
+ * never the Warlord, so the army can't end up with two HQ-marked units.
+ */
+export const copyArmyUnit = (unit: Unit): Unit => ({
+  ...unit,
+  id: generateArmyUnitId(),
+  ...(unit.isWarlord ? { isWarlord: false } : {}),
+});
