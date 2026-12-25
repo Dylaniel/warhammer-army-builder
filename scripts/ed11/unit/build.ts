@@ -224,9 +224,9 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
   const added = (kdc ? kdcModels(kdc, 'added_models') : []).map((m) => ({
     id: slugify(modelName(String(m.name))),
     name: modelName(String(m.name)),
-    // 40kdc gives added models no bounds; they are then left out, not unknown.
-    ...(Number.isFinite(Number(m.min)) && { min: Number(m.min) }),
-    ...(Number.isFinite(Number(m.max)) && { max: Number(m.max) }),
+    // 40kdc gives added models no bounds, or `null`: they are then left out, not unknown.
+    ...(m.min !== null && Number.isFinite(Number(m.min)) && { min: Number(m.min) }),
+    ...(m.max !== null && Number.isFinite(Number(m.max)) && { max: Number(m.max) }),
     weaponIds: allWeapons
       .filter((w) =>
         w.itemIds.some((i) =>

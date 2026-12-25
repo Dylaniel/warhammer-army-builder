@@ -228,6 +228,25 @@ describe('buildUnit', () => {
     ]);
   });
 
+  it('leaves out a min or max of an added model that is null, and keeps a 0', () => {
+    const kdc = kdcUnit();
+    const added = (name: string, min: number | null, max: number | null) => ({
+      name,
+      min,
+      max,
+      default_weapon_ids: [],
+    });
+    const composition = {
+      ...kdc.compositions[0],
+      added_models: [added('Lantern Imp', null, null), added('Wick Imp', 0, 2)],
+    };
+    const { record } = build({ kdc: { ...kdc, compositions: [composition] } });
+    expect(record.addedModels).toEqual([
+      { id: 'lantern-imp', name: 'Lantern Imp', weaponIds: [] },
+      { id: 'wick-imp', name: 'Wick Imp', min: 0, max: 2, weaponIds: [] },
+    ]);
+  });
+
   it('lists a limit the printed text has and the structured data lacks', () => {
     // One text source, so that only it and the data are compared.
     const built = build({
