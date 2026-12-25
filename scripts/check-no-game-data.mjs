@@ -24,6 +24,15 @@ const FOLDER_EXEMPT = new Set([
   'src/data/fallback/factions-v3/space-marines.json',
 ]);
 const DATA_KEYS = /^(pointTiers|modelGroups)$/;
+// The data files without either of those, by keys that one object of theirs has together.
+const DATA_SHAPES = [
+  // 10th/factions, the first format
+  ['basePoints', 'stats', 'weapons'],
+  // stat-corrections.json
+  ['profileId', 'characteristic', 'bsdata', 'value'],
+  // 11th/factions
+  ['formatVersion', 'faction', 'units'],
+];
 // The 11th edition source and report files, by keys that one object of theirs has together.
 const SOURCE_SHAPES = [
   // game-datacards
@@ -43,28 +52,46 @@ const SOURCE_SCHEMA_ID = 'https://40kdc.dev/';
 // For .json that doesn't parse: the keys that are enough on their own.
 const DATA_KEYS_IN_TEXT = /"(pointTiers|modelGroups)"\s*:/;
 const SOURCE_KEYS_IN_TEXT = /"(compatibleDataVersion|game_version|battleScribeVersion)"\s*:/;
-// The fixture list, and the unit schema, which names the data keys as properties.
+// The fixture list, and the unit schema, which names data keys as properties.
 const KEY_CHECK_EXEMPT = new Set(['src/data/units.json', 'src/data/unit.schema.json']);
 const ZERO_SHA = /^0+$/;
 
+const hasShape = (value, shapes) =>
+  shapes.some((keys) => keys.every((key) => Object.hasOwn(value, key)));
+
 const isSourceObject = (value) =>
-  SOURCE_SHAPES.some((keys) => keys.every((key) => Object.hasOwn(value, key))) ||
+  hasShape(value, SOURCE_SHAPES) ||
   (typeof value.$id === 'string' && value.$id.startsWith(SOURCE_SCHEMA_ID));
 
-/** Which game data JSON text holds, at any depth. Throws when it doesn't parse. */
+// chapterOverlays.json lists the units a chapter lacks; the app's fallback copy lists none.
+const isDataObject = (value) =>
+  hasShape(value, DATA_SHAPES) ||
+  (Object.hasOwn(value, 'baseFaction') && value.excludedBaseUnitIds?.length > 0);
+
+/** Which game data JSON text, or JSON Lines, holds, at any depth. Throws when it is neither. */
 function inspect(text) {
   const found = { unit: false, source: false };
-  JSON.parse(text, (key, value) => {
+  const look = (key, value) => {
     if (DATA_KEYS.test(key)) found.unit = true;
-    if (value !== null && typeof value === 'object') found.source ||= isSourceObject(value);
+    if (value !== null && typeof value === 'object') {
+      found.unit ||= isDataObject(value);
+      found.source ||= isSourceObject(value);
+    }
     return value;
-  });
+  };
+  try {
+    JSON.parse(text, look);
+  } catch (error) {
+    const lines = text.split('\n').filter((line) => line.trim());
+    if (lines.length < 2 || !lines.every((line) => /^\s*[[{]/.test(line))) throw error;
+    for (const line of lines) JSON.parse(line, look);
+  }
   return found;
 }
 
 /**
- * The reason `content` is game data, or null. A file not named .json counts only when all of it is
- * one JSON document holding an 11th edition source or report: a copy under another name.
+ * The reason `content` is game data, or null. Whatever a file is called, it counts when all of it is
+ * JSON: a copy of the data under another name. A .json file that doesn't parse is searched as text.
  */
 function classifyContent(name, content) {
   const json = name.endsWith('.json');
@@ -79,8 +106,8 @@ function classifyContent(name, content) {
       source: SOURCE_KEYS_IN_TEXT.test(content),
     };
   }
-  if (found.unit && json && !KEY_CHECK_EXEMPT.has(name))
-    return 'has a "pointTiers" or "modelGroups" key';
+  if (found.unit && !KEY_CHECK_EXEMPT.has(name))
+    return 'has the keys of the 10th or 11th edition data';
   return found.source ? 'has the keys of an 11th edition source or report file' : null;
 }
 

@@ -149,7 +149,52 @@ describe('classify', () => {
     expect(blocked('src/data/fallback/factions-v3/space-marines.json', '[{"id":"x"}]')).toBe(false);
     expect(blocked('package.json', '{"name":"pointTiers"}')).toBe(false);
     expect(blocked('src/data/units.json', UNIT_JSON)).toBe(false);
-    expect(blocked('src/utils/x.test.ts', UNIT_JSON)).toBe(false);
+    // Code that only holds such a value is not a copy of the data.
+    expect(blocked('src/utils/x.test.ts', `const a = ${UNIT_JSON};`)).toBe(false);
+  });
+
+  // Made-up values: only the keys are those of the data files.
+  const DATA: [string, unknown][] = [
+    ['unit data', [{ id: 'a', pointTiers: [], modelGroups: [] }]],
+    ['first-format unit data', [{ id: 'a', basePoints: 1, stats: {}, weapons: [] }]],
+    [
+      'stat corrections',
+      [{ profileId: 'a', characteristic: 'S', bsdata: null, value: '1', source: 'b' }],
+    ],
+    [
+      'chapter overlays',
+      {
+        A: { baseFaction: 'B', excludedBaseUnitIds: [] },
+        C: { baseFaction: 'B', excludedBaseUnitIds: ['d'] },
+      },
+    ],
+    ['11th edition faction data', { formatVersion: 1, faction: 'a', name: 'A', units: {} }],
+  ];
+
+  it.each(DATA)('blocks %s by its keys, whatever it is called', (_name, value) => {
+    const text = JSON.stringify(value, null, 2);
+    for (const file of ['a.json', 'a.json.bak', 'a.backup.json', 'a.json.orig', 'a.txt', 'a'])
+      expect(blocked(`copies/${file}`, text)).toBe(true);
+    expect(blocked('src/data/stat-corrections.json.bak', text)).toBe(true);
+    expect(blocked('copies/a.md', `An example:\n${text}`)).toBe(false);
+  });
+
+  it('blocks a copy written as JSON Lines, a document to a line', () => {
+    const lines = '{"id":"a"}\n{"id":"b","pointTiers":[]}\n';
+    expect(blocked('copies/a.ndjson', lines)).toBe(true);
+    expect(blocked('copies/a.json', lines)).toBe(true);
+    expect(blocked('copies/a.ndjson', '{"id":"a"}\n{"id":"b"}\n')).toBe(false);
+    // One line that isn't a document makes it something else.
+    expect(blocked('copies/a.log', `${lines}done\n`)).toBe(false);
+  });
+
+  it.each<[string, unknown]>([
+    ['chapters that list no units', { A: { baseFaction: 'B', excludedBaseUnitIds: [] } }],
+    ['points and stats without weapons', [{ basePoints: 1, stats: {} }]],
+    ['a correction without its BSData value', [{ profileId: 'a', characteristic: 'S', value: 1 }]],
+    ['a versioned file without units', { formatVersion: 1, faction: 'a' }],
+  ])('allows %s', (_name, value) => {
+    expect(blocked('copies/a.json', JSON.stringify(value))).toBe(false);
   });
 
   it('lets the unit schema name the data keys, at its own path only', () => {
