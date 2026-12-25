@@ -25,7 +25,9 @@ export function cardSave(invul: unknown): Pick<SheetStatline, 'invulnerable'> {
 /** The loose names a condition limits the save to ("A and B models only"); null when none. */
 export function namedOnly(condition: string): string[] | null {
   const match = /^(.+?) models? only\.?$/i.exec(condition.trim());
-  return match && match[1].split(/,| and /).map((name) => looseKey(name.trim()));
+  if (!match) return null;
+  const names = match[1].split(/,(?: and )?| and /i).map((name) => name.trim());
+  return names.filter(Boolean).map(looseKey);
 }
 
 /**
@@ -93,15 +95,12 @@ export function voteSave(rows: Rows, path: string, out: SaveFields, findings: Fi
   const split = new Set(said).size > 1;
   if (split || reworded) {
     const differentCondition = reworded || new Set(conditions.map(wordingKey)).size > 1;
-    // A ruling settles the values only: it says nothing of two wordings for one value.
+    const wording = 'the condition wording differs';
+    // A ruling settles the value and not the wording: two wordings are still said.
     const settled =
-      ruling !== undefined && split
-        ? { result: value, detail: RULED }
-        : {
-            odd: result.odd,
-            result: value,
-            ...(differentCondition && { detail: 'the condition wording differs' }),
-          };
+      ruling === undefined
+        ? { odd: result.odd, result: value, ...(differentCondition && { detail: wording }) }
+        : { result: value, detail: differentCondition ? `${RULED}; ${wording}` : RULED };
     findings.differ('invulnerable-save', path, shown, settled);
   }
   if (value === null) {

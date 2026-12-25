@@ -116,6 +116,9 @@ describe('namedOnly', () => {
   it('reads "A and B models only", and no other wording', () => {
     expect(namedOnly('Warden model only.')).toEqual(['warden']);
     expect(namedOnly('Warden, Moth and Kite models only')).toEqual(['warden', 'moth', 'kite']);
+    expect(namedOnly('Warden, Moth, and Kite models only')).toEqual(['warden', 'moth', 'kite']);
+    expect(namedOnly('Warden AND Moth MODELS ONLY')).toEqual(['warden', 'moth']);
+    expect(namedOnly('Warden, Moth, models only')).toEqual(['warden', 'moth']);
     expect(namedOnly('Excluding the Moth.')).toBeNull();
     expect(namedOnly('Against ranged attacks only')).toBeNull();
   });
@@ -266,8 +269,18 @@ describe('a ruling for an invulnerable save', () => {
     const rows = { gdc: save('5', 'At night'), wahapedia: save('5', 'By day') };
     expect(vote(rows, '4').findings[0]).toMatchObject({
       result: '4',
-      detail: 'the condition wording differs',
+      detail: 'settled by a ruling; the condition wording differs',
     });
+  });
+
+  it('says both when it settles the value and the two conditions differ too', () => {
+    const rows = { gdc: save('5', 'At night'), wahapedia: save('6', 'By day') };
+    const [item] = vote(rows, '4').findings;
+    expect(item).toMatchObject({
+      result: '4',
+      detail: 'settled by a ruling; the condition wording differs',
+    });
+    expect(item.odd).toBeUndefined();
   });
 
   it('words the gap of an unsettled disagreement as the other gaps are', () => {
