@@ -117,6 +117,36 @@ describe('readComposition remarks', () => {
   });
 });
 
+describe('readComposition full stops in names', () => {
+  it('takes the stop inside a name, or closing "St", "Mk" or "Dr", for none', () => {
+    const lines = ['1 St. Keeper', '2 Mk.IV Wardens', '1 Mk. Moth', '1 Dr. Lamp', '1 ST. Kite'];
+    expect(read(...lines)).toEqual({
+      models: [
+        '1-1 St. Keeper',
+        '2-2 Mk.IV Wardens',
+        '1-1 Mk. Moth',
+        '1-1 Dr. Lamp',
+        '1-1 ST. Kite',
+      ],
+      unread: [],
+    });
+  });
+
+  it('keeps as a remark a line whose word only ends in those letters', () => {
+    const remarks = ['1 Durst. Only one', '1 Imk. See below', '1 St. Keeper. See below'];
+    expect(read(...remarks)).toEqual({ models: [], unread: remarks });
+  });
+
+  it('splits a list at ", and " too', () => {
+    expect(read('1 Warden, 2 Keepers, and 1 Moth').models).toEqual([
+      '1-1 Warden',
+      '2-2 Keepers',
+      '1-1 Moth',
+    ]);
+    expect(read('1 Warden, and 2 Keepers').models).toEqual(['1-1 Warden', '2-2 Keepers']);
+  });
+});
+
 describe('readComposition of a loadout', () => {
   it('does not read again a line the composition has, bulleted or not', () => {
     const out = readComposition(['1 Warden', '2 Keepers'], ['\u25a0 2 Keepers', '1 Moth']);
