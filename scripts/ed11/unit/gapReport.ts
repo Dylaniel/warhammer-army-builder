@@ -233,7 +233,9 @@ const unsettled = (kind: string): string =>
 function line(item: ReportItem): string {
   const wargear = isWargear(item);
   const [about, detail] = wargear ? wargearSubject(item) : [subject(item), item.detail];
-  const parts = [about, ...valueParts(item, wargear)];
+  // Items of no unit share a heading, so each says whose it is.
+  const led = !item.unit && item.faction ? `${item.faction}: ${about}` : about;
+  const parts = [led, ...valueParts(item, wargear)];
   if (item.odd?.length) parts.push(`outvoted: ${item.odd.map((s) => SOURCE_NAMES[s]).join(', ')}`);
   // An ability's wording line says whose text the file holds in its own words, above.
   const worded = item.kind === 'ability-wording';

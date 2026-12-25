@@ -47,6 +47,31 @@ const factions: Factions = {
   ],
 };
 
+describe('gapMarkdown items of no unit', () => {
+  const none = { unit: '', unitName: '', category: 'note' as const, path: '' };
+
+  it('stand under one heading of their own, led by the faction they have', () => {
+    const md = gapMarkdown({
+      ...factions,
+      items: [
+        item({ ...none, faction: '', kind: 'ruling-unused', detail: 'nothing used it' }),
+        item({ ...none, kind: 'no-update-page', detail: 'no official update page was read' }),
+        item({ kind: 'points', path: 'points', category: 'note' }),
+      ],
+    });
+    const lines = md.split('\n');
+    expect(lines.filter((l) => l.startsWith('- ') && l.includes('nothing used it'))).toEqual([
+      `- ${KINDS['ruling-unused']} | nothing used it`,
+    ]);
+    expect(lines).toContain(
+      `- lampers: ${KINDS['no-update-page']} | no official update page was read`
+    );
+    expect(lines).toContain('### Not about one unit');
+    // An item of a unit stands under its unit, with no faction before it.
+    expect(lines).toContain(`- ${KINDS.points} | \`points\``);
+  });
+});
+
 describe('gapJson', () => {
   it('counts exactly the items, by category and kind in a stable order', () => {
     const data = JSON.parse(gapJson(factions));
@@ -107,7 +132,7 @@ describe('gapMarkdown', () => {
     expect(text).toContain(
       '- Model "bearer": most allowed | game-datacards: a | "b" <c>; Wahapedia: d | left empty | `models[bearer].max`'
     );
-    expect(text).toContain('- invented-kind | first second');
+    expect(text).toContain('- lampers: invented-kind | first second');
   });
 });
 
