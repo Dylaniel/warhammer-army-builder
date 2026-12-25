@@ -688,6 +688,7 @@ const QUOTED: Row[] = [
   // Elsewhere a backtick it gets takes the next character as it is.
   ['link', 'powershell', '.', "Remove-Item -Recurse '`wt'"],
   ['link', 'powershell', '.', "Remove-Item -Recurse '`w*'"],
+  ['link', 'powershell', '.', "Remove-Item -Recurse '`wt\\*'"],
   ['link', 'powershell', '.', 'cmd /c \'del /q "wt\\node_modules\\*"\''],
   ['link', 'powershell', '.', 'cmd /c \'erase /q "link\\*"\''],
   ['link', 'bash', '.', 'cmd //c \'del //q "wt\\node_modules\\*"\''],

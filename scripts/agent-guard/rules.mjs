@@ -653,8 +653,8 @@ function conditionLength(words) {
   const next = words[i + 1]?.value ?? '';
   if (/^(exist|defined|errorlevel|cmdextversion)$/i.test(value)) return i + 2;
   if (/^(==|equ|neq|lss|leq|gtr|geq)$/i.test(next)) return i + 3;
-  // `a ==b`; a word that holds `==` itself, such as `"%x%"==""`, is the whole condition.
-  return !value.includes('==') && next.startsWith('==') ? i + 2 : i + 1;
+  // `a ==b`, else one word, such as `"%x%"==""`.
+  return next.startsWith('==') ? i + 2 : i + 1;
 }
 
 /**
