@@ -77,8 +77,10 @@ const AT = new RegExp(
 );
 /** An effect that ends later than the phase it starts in. */
 const OUTLASTS = new RegExp(
-  `\\b(?:until|unit(?= the start)) (?:the )?(?:(?:start|end|beginning) of )?(?:(?:the|your opponent's|your|its) )?(?:next )?(?:turn|battle|${NAME} phase)\\b`
+  `\\b(?:until|unit(?= the start)) (?:the )?(?:(?:start|end|beginning) of )?(?:(?:the|your opponent's|either player's|each player's|each of your|your|its|each|their) )?(?:next )?(?:turn|battle|round|${NAME} phases?)\\b|\\buntil\\b[^.!?]*\\bdestroyed\\b`
 );
+/** A charge restriction still matters in the Charge phase even without "this turn". */
+const CHARGE_BAN = /\b(?:cannot|can ?not|may not|not eligible to) declare (?:a )?charges?\b/;
 /** An objective that stays yours. */
 const HELD = /\b(?:remains? under your control|secured by your army)\b/;
 /** A turn or what is left of the game, named without "until". */
@@ -99,7 +101,7 @@ const OPENINGS: readonly RegExp[] = [
   /^(?:[■•-] ?)?(?:(?:once|twice) )?$/,
   /^(?:[■•-] ?)?(?:(?:once|twice|up to twice|in addition|additionally|also|then|instead)\b[^,]*, ?)+$/,
   /^(?:[■•-] ?)?(?:(?:once|twice|in addition)\b[^,]*, ?)*(?:while|if)\b[^,]*, $/,
-  /^(?:[■•-] ?)?(?:(?:once|twice|in addition|while|if)\b[^,]*, ?)*(?:each time|when|whenever|after|just after|before|the first time|if|you can use this ability)\b[^,]*$/,
+  /^(?:[■•-] ?)?(?:(?:once|twice|in addition|while|if)\b[^,]*, ?)*(?:each time|when|whenever|after|just after|before|the first time|if|you can use this ability)\b(?![^,]*\b(?:and|or)\b)[^,]*$/,
 ];
 /** A condition about what already happened names an earlier time, not the time of use. */
 const PAST =
@@ -117,13 +119,13 @@ const LIMITS: readonly RegExp[] = [
 
 const LIST_ITEM = /^(?:[■•]|- )/;
 const FOLLOWS_ON =
-  /^(?:if (?:you do|so|it does|successful|passed|failed|the (?:test|result|roll))|to do so|in either case|until |on an? |otherwise|it )|\b(?:those|selected (?:enemy |friendly )?(?:unit|model|objective)|doing so)\b/;
+  /^(?:if (?:you do|so|it does|successful|passed|failed|the (?:test|result|roll))|to do so|in either case|until the end of (?:the|this|that) phase\b|on an? |otherwise)|\b(?:those|selected (?:enemy |friendly )?(?:unit|model|objective)|doing so)\b/;
 const DEMONSTRATIVE =
   /\bthat (?:(?:enemy|friendly|same|selected) )?(unit|model|enemy|phase|weapon|objective|marker|roll|attack|test|move|turn|result|effect|target|ability)\b/g;
 
 /** The meaning of a state an earlier sentence gave: "While a unit is pinned, ...". */
 const STATE =
-  /^(?:while|each time) (?:(?:a|an enemy|this) (?:unit|model) is )?(?!destroyed)(\w+?)(?:ed|en)\b/;
+  /^(?:while|each time) (?:(?:a|an enemy|this) (?:unit|model) is )?(?!destroyed)(\w{3,}?)(?:ed|en)\b/;
 
 /** "That unit" points at an earlier sentence unless this one brought the unit in itself. */
 const refersBack = (sentence: string): boolean => {
@@ -153,6 +155,7 @@ const readSentence = (sentence: string): Sentence => {
     sentence.search(EVERY_PHASE) !== -1 ||
     sentence.search(OUTLASTS) !== -1 ||
     HELD.test(sentence) ||
+    CHARGE_BAN.test(sentence) ||
     lastsThroughTurn(sentence);
   let previous: { kind: Mention; end: number; lead: string } | null = null;
   for (const match of Array.from(sentence.matchAll(PHASE_MENTION))) {
@@ -188,7 +191,7 @@ export const readPhases = (text: string): PhaseReading => {
   let earlier = '';
   for (const sentence of toSentences(clean(text))) {
     const state = STATE.exec(sentence)?.[1];
-    const definesState = state !== undefined && earlier.includes(state);
+    const definesState = state !== undefined && new RegExp(`\\b${state}`).test(earlier);
     earlier += ` ${sentence}`;
     const read = readSentence(sentence);
     if (read.other) return NONE;
