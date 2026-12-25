@@ -60,4 +60,29 @@ describe('validateUnit', () => {
     expect(errors[0]).toBe(WHERE + 'schema /pointTiers/0/composition should be object');
     expect(errors[1]).toContain(WHERE + 'checks stopped: ');
   });
+
+  it('reports a pick or weapon step that names something the datasheet lacks', () => {
+    const unit = fixtureUnit();
+    const group = unit.modelGroups!.trooper;
+    group.availableOptions[0].effect = { weaponIds: ['no-gun'], removeAbilities: ['No rule'] };
+    group.weaponStep = { groupIds: ['gun', 'no-group'], free: 1, points: 5 };
+    expect(errorsOf(unit)).toEqual([
+      WHERE + 'option gun-big-gun names unknown weapon no-gun',
+      WHERE + 'option gun-big-gun removes unknown ability No rule',
+      WHERE + 'modelGroup trooper weaponStep names unknown group no-group',
+    ]);
+  });
+
+  it('lets a pick take away an ability another pick added', () => {
+    const unit = fixtureUnit();
+    unit.abilities = [];
+    expect(errorsOf(unit)).toEqual([
+      WHERE + 'option gun-big-gun removes unknown ability Test rule',
+    ]);
+    unit.modelGroups!.trooper.availableOptions[0].effect = {
+      abilities: [{ name: 'Added rule', description: 'Invented.' }],
+      removeAbilities: ['Added rule'],
+    };
+    expect(errorsOf(unit)).toEqual([]);
+  });
 });
