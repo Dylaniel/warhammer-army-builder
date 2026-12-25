@@ -7,16 +7,20 @@ export interface ChapterOverlay {
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === 'string');
 
+const isSafeKey = (key: string): boolean =>
+  key !== '__proto__' && key !== 'constructor' && key !== 'prototype';
+
 /** Narrows the raw overlay JSON at the import boundary, dropping malformed entries. */
 export const parseChapterOverlays = (raw: unknown): Record<string, ChapterOverlay> => {
-  const result: Record<string, ChapterOverlay> = {};
-  if (typeof raw !== 'object' || raw === null) return result;
+  const result = Object.create(null) as Record<string, ChapterOverlay>;
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return result;
   Object.entries(raw).forEach(([chapter, entry]: [string, unknown]) => {
-    if (typeof entry !== 'object' || entry === null) return;
-    const baseFaction: unknown = Reflect.get(entry, 'baseFaction');
-    const excluded: unknown = Reflect.get(entry, 'excludedBaseUnitIds');
+    if (!isSafeKey(chapter)) return;
+    if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) return;
+    const baseFaction: unknown = Object.getOwnPropertyDescriptor(entry, 'baseFaction')?.value;
+    const excluded: unknown = Object.getOwnPropertyDescriptor(entry, 'excludedBaseUnitIds')?.value;
     if (typeof baseFaction === 'string' && isStringArray(excluded)) {
-      result[chapter] = { baseFaction, excludedBaseUnitIds: excluded };
+      result[chapter] = { baseFaction, excludedBaseUnitIds: [...excluded] };
     }
   });
   return result;
