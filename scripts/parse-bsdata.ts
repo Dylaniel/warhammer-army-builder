@@ -554,30 +554,36 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
 
   for (let i = 0; i < units.length; i += 1) {
     const unit = units[i];
-    // Guarded so a malformed list, group or weapon reaches the report instead of crashing it.
-    const unitWeapons = Array.isArray(unit.weapons) ? unit.weapons : [];
-    if (isValidStats(unit.stats)) report.completeStats += 1;
-    else report.badStats += 1;
-    if (unitWeapons.length > 0) report.withWeapons += 1;
-    if (Array.isArray(unit.abilities) && unit.abilities.length > 0) report.withAbilities += 1;
-    if (Array.isArray(unit.pointTiers) && unit.pointTiers.length > 0) report.withPointTiers += 1;
-    const groups = isNode(unit.modelGroups) ? Object.values(unit.modelGroups) : [];
-    if (groups.length > 1) report.multiGroup += 1;
-    if (groups.some((group) => group?.category === 'leader')) report.leaderGroups += 1;
-    if (!Number.isFinite(unit.basePoints) || unit.basePoints <= 0) report.zeroPoints += 1;
-    for (let w = 0; w < unitWeapons.length; w += 1) {
-      const weapon = unitWeapons[w];
-      if (!Number.isFinite(weapon?.strength) || !Number.isFinite(weapon?.armourPenetration)) {
-        report.badWeapons += 1;
-        break;
+    const unitIsObject = isNode(unit);
+    if (unitIsObject) {
+      // Guarded so a malformed list, group or weapon reaches the report instead of crashing it.
+      const unitWeapons = Array.isArray(unit.weapons) ? unit.weapons : [];
+      if (isValidStats(unit.stats)) report.completeStats += 1;
+      else report.badStats += 1;
+      if (unitWeapons.length > 0) report.withWeapons += 1;
+      if (Array.isArray(unit.abilities) && unit.abilities.length > 0) report.withAbilities += 1;
+      if (Array.isArray(unit.pointTiers) && unit.pointTiers.length > 0) report.withPointTiers += 1;
+      const groups = isNode(unit.modelGroups) ? Object.values(unit.modelGroups) : [];
+      if (groups.length > 1) report.multiGroup += 1;
+      if (groups.some((group) => group?.category === 'leader')) report.leaderGroups += 1;
+      if (!Number.isFinite(unit.basePoints) || unit.basePoints <= 0) report.zeroPoints += 1;
+      for (let w = 0; w < unitWeapons.length; w += 1) {
+        const weapon = unitWeapons[w];
+        if (!Number.isFinite(weapon?.strength) || !Number.isFinite(weapon?.armourPenetration)) {
+          report.badWeapons += 1;
+          break;
+        }
       }
+    } else {
+      report.badStats += 1;
+      report.zeroPoints += 1;
     }
     const before = report.schemaErrors.length;
     const schemaCount = validateUnit(
       unit,
       report.schemaErrors,
       SCHEMA_CHECK,
-      WRAPPER_NAMES_OF?.(unit.faction, unit.name)
+      unitIsObject ? WRAPPER_NAMES_OF?.(unit.faction, unit.name) : undefined
     );
     for (let e = 0; e < schemaCount; e += 1) {
       report.ajvSchemaErrors.push(report.schemaErrors[before + e]);
@@ -689,7 +695,11 @@ const runValidateOnly = (): void => {
   const reports: FactionReport[] = [];
   for (let i = 0; i < files.length; i += 1) {
     const units = readJsonUnits(path.join(OUT_DIR, files[i]));
-    reports.push(reportFor(units.length > 0 ? units[0].faction : files[i], files[i], units));
+    const firstFaction =
+      units.length > 0 && isNode(units[0]) && typeof units[0].faction === 'string'
+        ? units[0].faction
+        : files[i];
+    reports.push(reportFor(firstFaction, files[i], units));
   }
   printReports(reports);
   if (reports.some((r) => r.ajvSchemaErrors.length > 0)) {

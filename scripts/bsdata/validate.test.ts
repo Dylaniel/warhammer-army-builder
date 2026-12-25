@@ -244,5 +244,10 @@ describe('parse-bsdata --validate exit codes', () => {
     const nonArrayRes = runValidateInScratch('{}');
     expect(nonArrayRes.status).not.toBe(0);
     expect(nonArrayRes.stderr).toContain('Expected JSON array');
+
+    const nullUnitRes = runValidateInScratch('[null]');
+    expect(nullUnitRes.status).not.toBe(0);
+    expect(nullUnitRes.stdout).toContain('unit is not an object');
+    expect(nullUnitRes.stderr).not.toContain('TypeError');
   }, 60_000);
 });
