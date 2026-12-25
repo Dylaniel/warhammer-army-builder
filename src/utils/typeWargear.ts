@@ -607,7 +607,12 @@ const typeViewOf = (
     // items, and the equipped copies of a paid item that a group offers too (they are charged,
     // and an untaken choice does not show them). Such a row counts equipped copies only.
     const equippedRow = single && item.itemClass !== 'fixed';
-    if (equippedRow && (price === undefined || item.equippedBy.length === 0)) return;
+    if (
+      equippedRow &&
+      (unit.crucible === true || price === undefined || item.equippedBy.length === 0)
+    ) {
+      return;
+    }
     const counted = equippedRow ? { ...item, options: [] } : item;
     const count = countItem(counted, state.composition, effective);
     if (

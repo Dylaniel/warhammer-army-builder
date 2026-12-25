@@ -100,8 +100,9 @@ describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
     expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(11);
   });
 
-  it('asks a fresh [Crucible] character only for its required picks (20.10)', () => {
-    const required = /^Choose (a )?(vector \d: )?(god|ability|melee weapons|weapon arm [12]|aux weapons) for 1 /;
+  it('asks a fresh [Crucible] character only for its required picks (20.30)', () => {
+    const required =
+      /^(Vector \d+: )?(Choose (a god|an ability|at least one melee weapon)|Choose: (Weapon Arm [12]|Aux Weapons))\.$/;
     expect(crucibleWarnings.filter((w) => !required.test(w))).toEqual([]);
     expect(crucibleWarnings.length).toBeGreaterThan(0);
   });

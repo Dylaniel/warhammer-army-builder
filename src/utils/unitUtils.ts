@@ -494,6 +494,15 @@ const weaponStepPoints = (
     return over > 0 && isValidPoints(step.points) ? total + over * step.points : total;
   }, 0);
 
+/** Extra weapon step points for a [Crucible] unit across all its model groups (0 if none). */
+export const getUnitWeaponStepPoints = (unit: Unit): number => {
+  if (!unit.modelGroups) return 0;
+  const hasStep = Object.values(unit.modelGroups).some((group) => group.weaponStep !== undefined);
+  if (!hasStep) return 0;
+  const composition = normalizeModelGroupComposition(unit, unit.composition);
+  return weaponStepPoints(unit, composition, effectiveWargear(unit, composition, unit.wargear));
+};
+
 /**
  * What the paid items of a unit with model groups cost: copies times the price of one
  * (`getItemPrice`), over everything it carries in its composition and stored picks. Every copy

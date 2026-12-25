@@ -146,11 +146,12 @@ describe.runIf(HAS_REAL_DATA)(
               if (found.missing !== old.missing) {
                 failures.push(`${where}: missing ${found.missing} vs ${old.missing}`);
               }
-              const typeLimits = typeW.filter((w) => !w.startsWith('Choose')).length;
+              const typeChoose = /^(?:Vector \d+: )?Choose/;
+              const typeLimits = typeW.filter((w) => !typeChoose.test(w)).length;
               if (typeLimits !== old.limits) {
                 failures.push(`${where}: limit sentences ${typeLimits} vs ${old.limits}`);
               }
-              if (typeW.some((w) => w.startsWith('Choose')) !== old.missing > 0) {
+              if (typeW.some((w) => typeChoose.test(w)) !== old.missing > 0) {
                 failures.push(`${where}: Choose presence differs`);
               }
             }
