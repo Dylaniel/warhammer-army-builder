@@ -7,21 +7,15 @@
 
 **Order:** 23.10 and 23.20 run side by side (different files, different worktrees). 23.31 takes the first worktree that comes free, then 23.32. 23.40 runs on the 11.56 worktrees and touches nothing the others touch.
 
-## Where it stands (2026-12-25, stopped at the usage limit)
+## Where it stands (2026-12-25)
 
-Nothing of 23.10–23.40 is merged. Every branch is pushed and no agent is running.
+Nothing of 23.10–23.40 is merged. Every branch is pushed.
 
-- **23.10** (`openforge-wt3`, `a2fb69a`, CI green): approved in its second review. **Next:** QA from the start (the first run was stopped before it reported), then merge. Known and left: the match loop for `git worktree remove` has no `isLate` check.
-- **23.20** (`openforge-wt2` `fb3fcbb`, CI green; `warhammerEditionData-wt10`): the review asked for changes. The fixer was stopped early; its last data commit is `wip:`, unfinished and untested. **Next:** a fresh fixer for these points, then the second and last review, then data QA and the merge in both repos.
-  1. `print-text.mjs`, `textDifference`: the fingerprint leaves out signs, so a flipped sign in a text with a listed difference goes unseen. Lines with equal signs keep theirs; judge and refile the others.
-  2. No test fails without: the number masking (`print-walks.mjs`), the `!reported.has(tier)` guard (`print-check-points.mjs`), the same-size condition in `cleanFrom`, the leader's role from the link's folder (`unit-find-json.mjs`).
-  3. Low: the Decimator [Legends] hellflamer line is partly the `max` fault filed under 21.21; a "together" total held only with a warning should be a difference; mask only the count the app writes, not digits in names, and correct that comment; an allied price line counts as print pricing that size.
-- **23.40, parser** (`openforge-wt`, `0ce7b02`, CI green): the review's five points are fixed and checked; the output is unchanged. **Next:** the second and last review.
-- **23.40, checker** (`warhammerEditionData-wt`, `5ccf9e5`): the review asked for changes, with no fault found on real data. **Next:** a fresh fixer who doesn't read the parser, then the second and last review.
-  1. No test fails without: the `Math.min(sizeOf(s), …)` in `check-11e-limits.mjs`; `runs()` ignoring bold in `check-11e-compare.mjs`; the Combat Patrol filter on records two ids share (`check-11e-sources.mjs`); `AND` in capitals between two names (`check-11e-sentences.mjs`); a surplus `no-update-page` in a `--faction` or `--unit` run (`check-11e.mjs`).
-  2. `SKILL.md` still says added models have no real case; two factions have some.
-- **`11th/FORMAT.md`, for the orchestrator, before that fixer starts:** the `D` of `2D3` is a capital; an unknown count is written `?`; whether marks after a full stop or bracket can be a bold pair; whether "when the whole is no model's name" holds for two names too; a chapter's own record goes before a shared one; any choice led by `and` or `or` leaves the sentence unread, not just the last; the `Not about one unit` heading may stand once per faction.
-- **Last step of 23.40:** rebuild the unit files on the data branch `task-11.56-all-factions`, merge the checker's branch, run the new checker: 0 differences. On the parser's current output it already finds 0.
+- **23.10** (`openforge-wt3`, `d54d79d`, CI green): approved in review; QA pass 1 failed on older gaps (loops, the hand-kept files, the rest of the data repo, folder tracking, copy and unpack tools). QA loop 1 of 2 fixed them. **Next:** the re-verify tester's verdict, then merge.
+- **23.20** (`openforge-wt2` `fb3fcbb`, CI green; `warhammerEditionData-wt10` `b99c5ed`): **blocked by its second review.** Orchestrator's assessment: the reviewer is right and read the task well. All seven earlier findings are settled and no fault gets past the check on the data; one changed rule, taking markup out before signs are read, has no test that fails without it. So the task is split: **23.21** adds that one test. Then a fresh reviewer judges the branch; if they don't approve, it goes to the owner. After an approval: data QA and the merge in both repos.
+- **23.40, parser** (`openforge-wt`, `3edbd6c`, CI green): approved in its second review. **Next:** the data QA's verdict.
+- **23.40, checker** (`warhammerEditionData-wt`): the first review's findings are fixed; a last round holds it to the points settled in `11th/FORMAT.md` since (keys that are always written, choices led by `and` or `or`, unknown sums). **Next:** the second and last review, then data QA.
+- **Last step of 23.40:** rebuild the unit files on the data branch `task-11.56-all-factions`, merge the checker's branch, run the new checker: 0 differences.
 - **23.31** takes the first worktree that comes free, then 23.32.
 
 ## 23.10 Harden `agent-guard` and `check-no-game-data`
