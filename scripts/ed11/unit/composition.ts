@@ -12,7 +12,7 @@ const BULLET = /^\s*[\u25a0\u25aa\u25e6\u25cf\u2022]\s*/;
 /** A line as it is read: straight hyphens and spaces, no leading bullet. */
 const bare = (line: string): string => readable(line).replace(BULLET, '');
 
-// Text that only starts like a model line: a sentence, or one with more after its full stop.
+// A verb marks a sentence that only starts like a model line.
 const VERB = /\b(?:is|are|can|must)\b/i;
 
 /** A model line's row, which gives both counts. */
