@@ -24,23 +24,24 @@ State on 2026-12-24: 21.70, the permanent print check, is merged and archived, s
 **Order of work**
 
 1. **Batch 17**, picks and prices for the [Crucible] characters: 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
-2. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
-3. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
-4. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+2. **Batch 21**, mechanical git/CI guards, guard and checker soundness, and verified audit fixes: 23.00–23.40 (`23.00` may start as soon as `20.20` merges).
+3. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
+4. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
+5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
-The order of 1 to 3 is the owner's (2026-12-22 and 23).
+The order of 1 to 4 is the owner's (2026-12-22, 23 and 24).
 
-**Where things are** (folders beside this checkout, in `C:/Users/xboxl/projects/warhammerProject/`)
+**Where things are** (live branches and free/dirty state: run `node .claude/skills/orchestrator-merge/scripts/of-git.mjs status` and, in the data repo, `git worktree list`; static link notes below, folders in `C:/Users/xboxl/projects/warhammerProject/`):
 
-| Folder | Holds |
+| Folder | Static role / link |
 |---|---|
-| `warhammer-army-builder` | This repo, on `main` |
-| `openforge-wt` | App branch `task-11.56-all-factions` (`69efa4c`, pushed, CI green); merge `main` into it before going on, then link its data again (19.30 added a file) |
-| `openforge-wt2` | Free worktree, detached and clean, linked to `warhammerEditionData-wt10`: reuse it for the next 10th parser task |
-| `openforge-wt3` | Free worktree, detached; its data links point at the data repo below, so relink before 10th parser work (setup steps in `parking-lot.md`) |
-| `warhammerEditionData/warhammerEditionData` | Private data repo, on branch `task-11.56-all-factions` (pushed; data `main` merged in up to `9e1ff37`, the saved Crucible page: merge it again after the next data merge), not `main`: the 11th parser writes there, and the app reads its 10th data from there |
-| `warhammerEditionData-wt10` | Free data worktree on the data `main`, clean; reuse it for the next 10th parser task. The agent guard blocks agents from deleting it |
-| `warhammerEditionData-wt` | Data branch `task-11.56-checker` (`31be7dc`): the separately built checker |
+| `warhammer-army-builder` | App main checkout |
+| `openforge-wt` | Paused 11th edition work until `23.40`; relink data after merging `main` |
+| `openforge-wt2` | Linked to `warhammerEditionData-wt10` (10th parser work) |
+| `openforge-wt3` | Data links point at main data repo below; relink before 10th parser work |
+| `warhammerEditionData/warhammerEditionData` | Private data repo; app reads 10th data from its branch `task-11.56-all-factions` (merge data `main` into it after every data merge) |
+| `warhammerEditionData-wt10` | Data worktree for 10th parser work (agent guard blocks deleting it) |
+| `warhammerEditionData-wt` | Paused 11th edition checker until `23.40` |
 
 **10th edition rules questions already looked up:** data repo `docs/10th-open-questions-lookup.md`, only on branch `task-11.56-all-factions`, so read it in the main data folder above.
 
@@ -70,8 +71,8 @@ Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which al
   - Done when every price, statline change, keyword and weapon profile is compared with the saved rules page.
   - **State (2026-12-24, evening):** built on `task-20.20-crucible-effects`, app `77bc674` and data `91a1766`, both pushed. Worktrees: `openforge-wt2` and `warhammerEditionData-wt10`. `openforge-wt3` holds `task-20.20-crucible-app` (`f8faf8b`, local only), which is contained in it.
   - **Checked on app `ce9ac3a`** (the tip only adds docs from `main`): `verify -- --data` 8 of 9, tests fail (next point); `crucible-check` 7 new lines, all wrong (below); `print-check` 0 new; `integrity` 0. By the implementer: the five worked examples come out right, 90 units changed and none outside [Crucible], no limit or option id changed, `repro-check` 35 of 35 with the 7 known errors.
-  - **Open: 5 tests run past their 5 seconds,** also with the suite alone: `scripts/check-no-game-data.test.ts` (2), `code-outline.test.ts`, `ed11/run.test.ts`, `fetch-data.test.ts`. The implementer had them pass alone and with a longer limit, and says the branch touches none of these files. Whether they fail on `main` too is not known: that run was stopped. CI on `77bc674` was still running.
-  - **Open: `crucible-check` is wrong in 7 lines.** It expects "Feel No Pain 3+" as an ability for Null Maiden and Collar of Khorne, but the page gives it only against some attacks, so it is text only (design, "Settled for 20.20"). Fix it in the data repo's `data-checks` skill, by an agent that reads only the page.
+  - **Open: 5-second test timeouts under load.** `npm test` alone passes on both `main` (107 files, 2,546 passed) and `77bc674` (112 files, 2,659 passed), and CI on `77bc674` is green; load-flakiness is fixed separately in `20.21`.
+  - **Open: pre-review Crucible & checker fixes.** 7 wrong `"Feel No Pain 3+"` lines in `crucible-check` (data repo, page-only agent); verified `20.10` bugs (`crucibleLimits.ts`, `crucibleRead.ts:isHidden`, `crucible.ts` givers & `once` weapons); `crucible-compare.mjs` `onlyLeftOver`/`warns` false passes.
   - **Then:** review, data QA, merge (data `main` first, then into `task-11.56-all-factions`, `npm run link:data`, then the app).
   - **For the reviewer:** `corrections.ts` marks an ability row as used through a getter, and Batch 18 reuses it; `typeWargear.property.test.ts` no longer checks "price changed" for these characters; no text correction was seen failing against the old code.
   - **For QA:** uneven BSData markup in some Leader lists (`^^**`), line breaks in corrected texts, values in ability names, the INV column, Leader of Skyrunner and Martial Agent.
@@ -80,6 +81,28 @@ Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which al
 ---
 
 **Batch 17 (end)**
+
+## Batch 21 — guards, checker soundness and audit fixes
+
+Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. Every fix ships a regression test that fails without the fix and passes with it.
+
+- [ ] **23.00 Mechanical git hooks, CI test visibility and validator fail-closed** *(High: scripts and hooks; review, then script QA)*
+  - Add `.githooks/commit-msg` and the `main` non-`.md` guard in `.githooks/pre-commit` (mirrored in data repo); update `scripts/install-hooks.mjs` and `of-git.mjs sync` (`[Model: ...]`).
+  - Fix `parse-bsdata.ts` (`--validate` exits non-zero on schema errors, aligned with `repro-check.mjs` for the 7 known non-schema errors; schema before writing; array guard), `validate.ts`, `repro-check.mjs` (capped output fails, `finally` cleanup unlinking `node_modules` first), and `schemaDrift.test.ts` (enum literals and types).
+  - Remove `HAS_REAL_DATA` from synthetic-only tests in `storedArmies.test.ts`, `armyImport.test.ts`, and `storedArmyHydration.test.ts`; report skipped test counts in `verify.mjs`.
+- [ ] **23.10 Harden `agent-guard` and `check-no-game-data`** *(High: safety scripts; review, then adversarial QA)*
+  - Close verified bypasses in `scripts/agent-guard/` (`rules.mjs`, `antigravity.mjs` shell flag, `paths.mjs` `11th/faction-packs/`) and `scripts/check-no-game-data.mjs` (blocked dirs at any depth, 11th source/report JSON shapes), with blocked + allowed test rows.
+- [ ] **23.20 Fix `print-check` false passes, `profilesOf` `<infoGroup>` loss and `unit-find` links** *(High: 10th parser and `data-checks`; review + data QA)*
+  - App: `scripts/bsdata/common.ts` `profilesOf()` traverses `<infoGroups>` / `<infoLink type="infoGroup">` and prunes `print-differences/weapons.json`.
+  - Data: `print-walks.mjs:judge()`, `print-text.mjs:sameText()`, `print-check-abilities.mjs`, `print-check-points.mjs`, and `unit-find-json.mjs` cross-folder `eligible_bodyguard_ids`.
+- [ ] **23.30 Fix verified app-core bugs** *(High: persistence, Battle Mode, Reference, wargear and UI; review + browser QA)*
+  - Roster predicate symmetry (`rosterLoader.ts`, `armyImport.ts`); `chapterOverlays.ts` array/prototype guards; `rulePhases.ts` 4 false-phase hiding bugs; `referenceData.ts` search (`timing`, `cpCost`, `Munitorum` typo); `typeWargear.ts`/`unitChanges.ts` ghost picks after drop-to-0; `useId()` and modal hygiene; `pointTiers.ts`/`unitUtils.ts` tier guards.
+- [ ] **23.40 Fix 11th-edition parser and checker bugs on `task-11.56` branches** *(High: 11e pipeline and checker; review + data QA)*
+  - Run on `openforge-wt` and `warhammerEditionData-wt` before `11.56` merges: `output.ts` protect `11th/faction-packs/`; `notation.ts` `titleCase`/`parseTag`; `check-11e` real producer shapes; `FORMAT.md` then 3 shared `kdcLimits.ts`/`composition.ts` bugs; `printedRules.ts`, `printedText.ts`, `invulnerable.ts`, `nulls.ts`, `build.ts`, `check-11e-sources.mjs`.
+
+---
+
+**Batch 21 (end)**
 
 ## Batch 14 — reports and the fix pass
 
@@ -140,6 +163,12 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **No Opus sub-agents** until the owner decides that a collected set of questions is worth it. High effort is fine for research. *(2026-12-22)*
 - **No more folders on the owner's machine:** no new worktrees or shared temp folder beside the repos. Reuse the free worktrees listed in Start here, and keep scratch files in the session's own scratchpad, without copies of `raw-data`. *(2026-12-23)*
 - **No autonomous restarts:** no scheduled resumes, cron jobs or wake-ups unless the owner asks. *(2026-12-22)*
+- **Zero "trivial edit" exemption** (Decision 1): any change to `.ts`, `.tsx`, `.js`, `.mjs` or `.json` (incl. comments, test helpers, `doc-check.mjs`, `known-validate-errors.json`, `print-differences/*.json`) requires a task branch and review gate unless the commit quotes an explicit owner waiver; enforced by `.githooks/pre-commit`. *(2026-12-24)*
+- **Mechanical commit-message enforcement** (Decision 2): `.githooks/commit-msg` rejects commits without `[Model: ...]` as the final non-empty line or non-merge subjects over 72 chars, in both repos. *(2026-12-24)*
+- **No opaque leftover/ignored counters in checkers** (Decision 3): `print-check`, `crucible-check` and `check-11e` must fail or break down every non-zero skipped/leftover count by unit and cause, with no silent forgiveness of self-violated limits or `min > max`. *(2026-12-24)*
+- **No fabricated producer shapes in checker tests** (Decision 4): tests for checkers consuming repo parser/builder output must invoke the real producer on minimal synthetic raw input. *(2026-12-24)*
+- **Import/reload predicate symmetry & prototype-safe JSON** (Decision 5): import guards (`isKnownRoster`, `sanitizeStoredUnit`) match storage reload (`loadRoster`, `toStoredUnit`); every JSON/Record parser in `src/` (incl. `src/editions/`) rejects arrays and `__proto__`/`constructor`/`prototype` keys. *(2026-12-24)*
+- **Public CI runs all synthetic persistence/import tests** (Decision 6): only real-data-only tests stay behind `HAS_REAL_DATA`; synthetic unit tests never skip on public CI. *(2026-12-24)*
 
 
 ### Intentional Out-of-Scope Decisions

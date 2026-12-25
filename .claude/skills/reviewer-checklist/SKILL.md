@@ -44,7 +44,12 @@ You never modify files, commit, push or merge.
      - duplicate ids;
      - very large counts.
    - **Data shape:** generated `src/data/factions-v3/` must match `src/data/README.md`, and the parser must stay reproducible.
+   - **Checkers, guards and regexes:**
+     - Audit every skip, allow or forgiveness branch (`continue`, leftover-click forgiveness, empty-taken fallbacks like `if (!taken.length)`, capped output like `total > shown`) and prove with a planted failure that it cannot swallow a real bug; every non-zero skipped or leftover count must either fail or be itemized by unit and cause.
+     - Require adversarial test cases for every new or changed regex or parser: alternation order, sign flips inside markup (`**+1**` vs `**-1**`), multi-dice (`2D3`), short stems, Oxford commas, uppercase, and `null`/`undefined`.
 5. **Tests** (AGENTS.md §6). Every function the change adds or alters that holds logic (in `src/utils/`, `src/hooks/`, `scripts/`, import, storage or points maths) has tests next to it, covering the changed behaviour and the edge cases the criteria name. A bug fix has a test that would fail without it. Check that the tests assert something real: a test that only runs the code, or one weakened to pass, doesn't count. **Logic without tests is a medium finding at least, so the verdict is REQUEST_CHANGES**, never APPROVE. UI-only and docs-only changes are exempt; logic moved out of a component is not UI-only.
+   - Reject checker tests that hand-fabricate intermediate producer JSON instead of running the real producer on minimal synthetic raw input (medium finding → `REQUEST_CHANGES`).
+   - Flag any `describe.runIf(HAS_REAL_DATA)` or conditional skip wrapping tests that do not read `factions-v3/` so synthetic tests run on public CI (medium finding → `REQUEST_CHANGES`).
 6. **Checks.** Run `npm run verify` (add `-- --data` for data or parser changes). Any warning or failing test is a finding. Never run `npm run build`: a dev server may be using `.next`.
 7. **CI.** Use the status your brief gives, or the `curl` in `.agents/RUNBOOK.md` (CI).
 
