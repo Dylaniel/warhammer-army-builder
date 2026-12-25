@@ -388,6 +388,31 @@ const leanDefaults = (
   return result;
 };
 
+/**
+ * `picks` with redundant stored default picks on filled choice groups stripped via `leanDefaults`,
+ * for ModelGroups that currently have models (`models > 0`). Unknown options and 0-model groups
+ * are left untouched.
+ */
+export const stripRedundantDefaults = (
+  unit: WargearSheet,
+  composition: Record<string, number>,
+  picks: WargearCounts | undefined
+): WargearCounts | undefined => {
+  if (picks === undefined) return undefined;
+  let result: WargearCounts | undefined = picks;
+  groupEntries(unit).forEach(([modelGroupId, modelGroup]) => {
+    const models = modelsOf(composition, modelGroupId);
+    if (models <= 0 || modelGroup.wargearGroups === undefined) return;
+    modelGroup.wargearGroups.forEach((group) => {
+      const options = optionsOf(modelGroup, group);
+      if (isFilledByDefaults(group, options)) {
+        result = leanDefaults(group, options, models, result, modelGroupId);
+      }
+    });
+  });
+  return result;
+};
+
 /** Whether two stored picks are the same counts. */
 export const sameWargear = (a: WargearCounts | undefined, b: WargearCounts | undefined): boolean =>
   JSON.stringify(a ?? {}) === JSON.stringify(b ?? {});
