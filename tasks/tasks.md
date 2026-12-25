@@ -82,6 +82,16 @@ Asked for by the owner on 2026-12-22, in this order, after Batch 8 and 21.50. Re
 
 **Batch 14 (end)**
 
+## Batch 22 — automatic fresh-session handover
+
+*Draft (2026-12-25) — awaiting owner approval and placement in Order of work.* Detail: [`batch-22-session-handover.md`](batch-22-session-handover.md).
+
+- [ ] **24.00 Automatic fresh-session handover for Antigravity and Claude Code** *(High: orchestrator workflow and scope-ceiling guards; review + script QA)*. Prevent stale orchestrator sessions on long batches by handing off to a fresh session after 2–3 completed tasks, supporting both Antigravity (`ConversationService/CreateConversation`) and Claude Code (shared handover file + ready-to-paste prompt + optional CLI chaining wrapper). **Hard scope ceiling:** a handover may carry forward **only** unfinished tasks explicitly provided by the user in the triggering prompt — when that batch or task list finishes (or only blocked tasks remain), the orchestrator must stop and report and **never** create a handover to start the next batch or any unasked task. Done when: a tested handover helper mechanically refuses empty `remainingTasks`, out-of-scope / next-batch IDs, zero-progress hops, exceeded hop caps, and dirty/unpushed trees; both tool paths are documented in `.agents/ORCHESTRATOR.md`, `.agents/ANTIGRAVITY.md`, and `.claude/skills/orchestrator-handover/`; and the 2026-12-22 restart rule is narrowed to intra-batch handovers only.
+
+---
+
+**Batch 22 (end)**
+
 ## Parking Lot
 
 Unscheduled findings, ideas and open questions are in [`parking-lot.md`](parking-lot.md). Read it when planning a batch, or when a change touches wargear limits, the parser or the modals.
