@@ -7,6 +7,17 @@
 
 **Order:** 23.10 and 23.20 run side by side (different files, different worktrees). 23.31 takes the first worktree that comes free, then 23.32. 23.40 runs on the 11.56 worktrees and touches nothing the others touch.
 
+## Where it stands (2026-12-25)
+
+Nothing of 23.10–23.40 is merged. Every branch is pushed.
+
+- **23.10** (`openforge-wt3`, `d54d79d`, CI green): approved in review; QA pass 1 failed on older gaps (loops, the hand-kept files, the rest of the data repo, folder tracking, copy and unpack tools). QA loop 1 of 2 fixed them. **Next:** the re-verify tester's verdict, then merge.
+- **23.20** (`openforge-wt2` `fb3fcbb`, CI green; `warhammerEditionData-wt10` `c105b38`): **blocked by its second review.** Orchestrator's assessment: the reviewer is right and read the task well. All seven earlier findings are settled and no fault gets past the check on the data; one changed rule, taking markup out before signs are read, has no test that fails without it. So the task is split: **23.21** adds that one test (done, `c105b38`). A fresh reviewer now judges the branch; if they don't approve, it goes to the owner. After an approval: data QA and the merge in both repos.
+- **23.40, parser** (`openforge-wt`, `3edbd6c`, CI green): approved in its second review. Data QA over all 1,299 units found no wrong value, but failed it on two older faults: `--out` accepts a network spelling of a refused folder, and an option may name an item that doesn't exist. **Next:** QA loop 1 of 2 fixes them, then a fresh tester. What the tester found beyond that is in 11.56's list.
+- **23.40, checker** (`warhammerEditionData-wt`): the first review's findings are fixed; a last round holds it to the points settled in `11th/FORMAT.md` since (keys that are always written, choices led by `and` or `or`, unknown sums). **Next:** the second and last review, then data QA.
+- **Last step of 23.40:** rebuild the unit files on the data branch `task-11.56-all-factions`, merge the checker's branch, run the new checker: 0 differences.
+- **23.31** takes the first worktree that comes free, then 23.32.
+
 ## 23.10 Harden `agent-guard` and `check-no-game-data`
 
 Worktree `openforge-wt3`. QA is adversarial: the main attack is a dangerous command or a data file that still gets through.
@@ -67,11 +78,7 @@ Split in two, because only the second half needs the browser.
 ### 23.32 Screens
 
 - **Form ids:** `OpenForgeTab`, `NewArmyModal`, `EditArmyModal`, `FactionSelects` and `ArmyNoteField` make their ids with `useId()`. Opening `EditArmyModal`, or an army, closes the inline `NewArmyModal`.
-- **An army can't move to a faction or chapter its units don't belong to** (from `known-issues.md`; owner, 2026-12-24: rules are followed without asking). Today a Blood Angels army changed to Space Wolves keeps its Blood Angels units, without a warning.
-  - `EditArmyModal` refuses the change while the army holds units the new roster doesn't have, and names them. Nothing is removed by the click. The other fields can still be saved.
-  - A unit belongs when the unit picker of the new faction or chapter would offer its datasheet. Stand-ins for a missing datasheet don't block: nothing is known about them.
-  - An army that already holds such units (saved or imported) loads whole, with a warning that names them (`armyCompositionWarnings.ts`).
-  - If the new roster can't be loaded, the change is refused with a message that says so, and can be tried again.
+- **On hold (owner, 2026-12-24), so not part of this task:** changing an army's faction or chapter while it holds units the new one can't take. It is in [`known-issues.md`](known-issues.md) as provisional, with the design thought out so far.
 
 ## 23.40 11th edition parser and checker
 
@@ -86,4 +93,10 @@ On `openforge-wt` and `warhammerEditionData-wt`, before 11.56 merges. First merg
   3. `composition.ts` and `check-11e-sources.mjs`: the full stop of an abbreviation ("St. Celestine", "Mk.IV") doesn't make a remark.
 - **Text and values:** `printedRules.ts` against `check-11e-sentences.mjs` (`**` as footnote or bold, bracketed remarks, capitals); `printedText.ts` ("Both models...", both and each, Oxford commas); `invulnerable.ts` (Oxford commas, the detail of a reworded rule); `nulls.ts` (`wargear.inexpressible[...].constraint`); `build.ts` (`Number(null)` on `added_models`); `check-11e-sources.mjs` (key `Abilities.csv` by faction and id, leave out Combat Patrol and virtual units, filter aliases by faction, enforce `sharedNames`).
 
-*Checked:* the lower-case tags in the files, the `parseTag` pattern, the missing protection in `output.ts` and the abbreviation pattern. The rest is still to be checked.
+*Checked (2026-12-24), before the briefs:*
+- **State:** `main` is merged into the app branch (`6ca8cbd`, CI green, parser output byte-identical before and after). The rules are settled in `FORMAT.md` (data repo, `task-11.56-checker`, `8beaa6a` and `e8e6324`), and that branch has the current unit files. On them the checker finds 0 differences; that is the baseline.
+- **Real, and visible in today's files:** the lower-case `Anti-` tags. The checker hides them by lower-casing.
+- **Real, but no source line triggers it today** (so only tests prove the fix): `2D3`, abbreviations in composition lines, capitals, `, and ` lists, a remark after a choice, "Both models" and "All models", a `null` inside a constraint (0 of 1,262) or in an added model (none of the 6 has bounds), `Abilities.csv` by id (16 ids repeat, always with the same text), the one `virtual` datasheet, aliases by faction (3 entries), and the save's detail. "Are both equipped with" stands in one real line.
+- **Bold in option sentences:** the parser is right (a pair of `**` is bold); the checker is the one that is wrong.
+- **The two notes:** `no-update-page` is accepted, but its made-up test shape is wrong. `wargear-name-unused` belongs to no faction, and the checker would report it as a fault.
+- **Last step:** rebuild the unit files with the new parser on `task-11.56-all-factions` in the data repo, merge the checker's branch, and run the new checker on them: 0 differences.
