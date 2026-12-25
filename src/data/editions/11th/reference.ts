@@ -306,7 +306,7 @@ const armyConstruction: ReferenceEntry[] = [
     'attached-units',
     'Leader and Support:',
     '19.01, 24.22, 25.04',
-    'Before battle, a Leader or Support joins only a unit listed for it (the Munitorium Field Manual overrides the datasheet). A bodyguard unit normally takes one of each. Leaders may stay alone; every Support must join.'
+    'Before battle, a Leader or Support joins only a unit listed for it (the Munitorum Field Manual overrides the datasheet). A bodyguard unit normally takes one of each. Leaders may stay alone; every Support must join.'
   ),
   entry(
     'reserves',
