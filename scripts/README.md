@@ -92,7 +92,7 @@ To remove only a link, in Git Bash, PowerShell or cmd: `node -e "require('fs').r
 
 ## `npm run verify`
 
-Runs at once: type-check, lint, tests, the three `doc-check.mjs` checks and the game-data check. It never builds or rewrites files. Without the linked data it says the real-data tests were skipped. `npm run verify -- --data` also runs `data-audit`'s `repro-check.mjs` and `import-roundtrip.ts`, and fails if the data isn't linked.
+Runs at once: type-check, lint, tests, the three `doc-check.mjs` checks and the game-data check. It never builds or rewrites files. It reports any skipped test count on the `tests` line, and without the linked data it says the real-data tests were skipped. `npm run verify -- --data` also runs `data-audit`'s `repro-check.mjs` and `import-roundtrip.ts`, and fails if the data isn't linked.
 
 ## Checking a run
 
