@@ -27,7 +27,7 @@ import {
 } from './unitUtils';
 import { applyWargearChange, getUnitWargearView } from './unitWargear';
 import { getUnitWarnings } from './unitWarnings';
-import { effectiveWargear } from './wargearSelection';
+import { dropImpossiblePicks, effectiveWargear } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
 import { HAS_REAL_DATA, REAL_DATA_DIR } from './testRealData';
 
@@ -664,7 +664,8 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
               if (JSON.stringify(afterTotals) !== JSON.stringify(beforeTotals)) {
                 fail(unit, step, `${click.kind} changed a type total`);
               }
-              if (unit.totalPoints !== before.totalPoints) fail(unit, step, 'price changed');
+              // A [Crucible] character's picks have prices of their own (task 20.20).
+              if (!sheet.crucible && unit.totalPoints !== before.totalPoints) fail(unit, step, 'price changed');
             } else {
               Object.keys(beforeTotals).forEach((id) => {
                 const d = afterTotals[id] - beforeTotals[id];
@@ -683,7 +684,9 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
                 click.optionId as string,
                 click.action as 'add' | 'remove' | 'select'
               );
-              if (JSON.stringify(old.wargear) !== JSON.stringify(unit.wargear)) {
+              // A click on the unit screen also takes off the picks it made impossible (task 20.20).
+              const kept = dropImpossiblePicks(old, unit.composition!, before.wargear, old.wargear).picks;
+              if (JSON.stringify(kept) !== JSON.stringify(unit.wargear)) {
                 fail(unit, step, `one-model ${click.what} differs from changeWargear`);
               }
             } else {
