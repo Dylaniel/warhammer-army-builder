@@ -5,7 +5,8 @@
 /**
  * @typedef {'bash' | 'powershell' | 'cmd'} Dialect
  * @typedef {{ text?: string, quoted?: boolean, variable?: string, unknown?: boolean }} Part
- * @typedef {{ parts: Part[], at: number }} Word `at` is where the word starts in the source.
+ * @typedef {{ parts: Part[], at: number, listed?: boolean }} Word `at` is where the word starts in
+ *   the source. `listed`: a PowerShell comma joins it to the word before, as one value.
  * @typedef {{ words: Word[], writes: Word[], chain?: '&&' | '||', nested?: undefined }
  *   | { nested: Node[], words?: undefined, writes?: undefined, chain?: undefined }} Node
  *   `writes` holds the targets of output redirects. `chain`: the command after this one runs only
@@ -155,9 +156,13 @@ export function parse(source, dialect) {
     const heredocs = [];
     let start = at;
     let closed = false;
+    let listed = false;
 
     const add = (part) => {
-      word ??= { parts: [], at: start };
+      if (!word) {
+        word = listed ? { parts: [], at: start, listed } : { parts: [], at: start };
+        listed = false;
+      }
       const last = word.parts[word.parts.length - 1];
       if (
         last &&
@@ -182,6 +187,7 @@ export function parse(source, dialect) {
         nodes.push(chain ? { words, writes, chain } : { words, writes });
       words = [];
       writes = [];
+      listed = false;
     };
     const sub = (close) => {
       nodes.push({ nested: list(close, depth + 1) });
@@ -208,6 +214,7 @@ export function parse(source, dialect) {
       } else if (c === ' ' || c === '\t' || c === '\r' || (ps && c === ',')) {
         at += 1;
         endWord();
+        listed ||= c === ',';
       } else if (c === '#' && !word && !cmd) {
         const end = source.indexOf('\n', at);
         at = end < 0 ? source.length : end;

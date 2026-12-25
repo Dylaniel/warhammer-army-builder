@@ -224,16 +224,28 @@ export const isSkipped = (file) => SKIP_DIRS.has(path.basename(file));
 
 export const hasGlob = (text) => /[*?[]/.test(text);
 
+/** A PowerShell pattern as the path it spells: a backtick takes the next character as it is. */
+export const unescapeGlob = (text) => text.replace(/`(.)/g, '$1');
+
+/** @param {boolean} [escapes] Whether a backtick escapes, as in PowerShell's patterns. */
+export const isPattern = (text, escapes = false) =>
+  hasGlob(escapes ? text.replace(/`./g, '') : text);
+
 /** A `[...]` at the start of the text: its `!` or `^`, and what is between. */
 const BRACKETS = /^\[([!^]?)(\]?(?:\[:[a-z]+:\]|[^\]])*)\]/;
 
-/** @param {boolean} negates Whether `[!...]` and `[^...]` mean "none of these", as in bash. */
-function segmentPattern(segment, negates) {
+/**
+ * @param {boolean} negates Whether `[!...]` and `[^...]` mean "none of these", as in bash.
+ * @param {boolean} escapes See `isPattern`.
+ */
+function segmentPattern(segment, negates, escapes) {
   let source = '';
   let stars = 0;
   for (let i = 0; i < segment.length; i += 1) {
+    const escaped = escapes && segment[i] === '`' && i + 1 < segment.length;
+    if (escaped) i += 1;
     const char = segment[i];
-    const set = char === '[' ? BRACKETS.exec(segment.slice(i)) : null;
+    const set = !escaped && char === '[' ? BRACKETS.exec(segment.slice(i)) : null;
     if (set) {
       const [whole, mark, body] = set;
       const not = negates && mark !== '';
@@ -243,12 +255,12 @@ function segmentPattern(segment, negates) {
       else if (members === '') source += '\\[\\]';
       else source += `[${not ? '^' : ''}${members.replace(/[\\[\]^]/g, '\\$&')}]`;
       i += whole.length - 1;
-    } else if (char === '*') {
+    } else if (char === '*' && !escaped) {
       if (segment[i - 1] === '*') continue;
       stars += 1;
       source += '.*';
-    } else if (char === '?') source += '.';
-    else source += char.replace(/[.+^${}()|[\]\\]/, '\\$&');
+    } else if (char === '?' && !escaped) source += '.';
+    else source += char.replace(/[.*?+^${}()|[\]\\]/, '\\$&');
   }
   if (stars > MAX_STARS) return null;
   try {
@@ -264,19 +276,22 @@ function segmentPattern(segment, negates) {
  * @param {string} file
  * @param {number} deadline
  * @param {boolean} [negates] See `segmentPattern`.
+ * @param {boolean} [escapes] See `isPattern`.
  */
-export function expand(file, deadline, negates = false) {
+export function expand(file, deadline, negates = false, escapes = false) {
   const parts = file.split(path.sep);
-  const first = parts.findIndex(hasGlob);
-  const base = parts.slice(0, first).join(path.sep) + path.sep;
+  const wild = (segment) => isPattern(segment, escapes);
+  const plain = (segment) => (escapes ? unescapeGlob(segment) : segment);
+  const first = parts.findIndex(wild);
+  const base = parts.slice(0, first).map(plain).join(path.sep) + path.sep;
   let matches = [path.resolve(base)];
   for (const segment of parts.slice(first)) {
-    const pattern = segmentPattern(segment, negates);
+    const pattern = segmentPattern(segment, negates, escapes);
     const next = [];
     for (const dir of matches) {
       if (Date.now() > deadline) return { base: path.resolve(base), matches: [] };
-      if (!hasGlob(segment)) {
-        if (lstat(path.join(dir, segment))) next.push(path.join(dir, segment));
+      if (!wild(segment)) {
+        if (lstat(path.join(dir, plain(segment)))) next.push(path.join(dir, plain(segment)));
         continue;
       }
       let names = [];

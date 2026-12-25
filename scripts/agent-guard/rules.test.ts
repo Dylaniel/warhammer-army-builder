@@ -664,6 +664,89 @@ const UNKNOWN: Row[] = [
   ['allow', 'unknown', '.', "echo 'C:\\x\\'; echo 'rm -rf wt'"],
 ];
 
+/** PowerShell's cmdlets and cmd's `del` expand a wildcard inside quotes; bash doesn't. */
+const QUOTED: Row[] = [
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Force "wt\\*"'],
+  ['link', 'powershell', '.', "Remove-Item -Recurse -Force 'wt\\*'"],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Force "{win}\\wt\\*"'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Path:"wt\\*"'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Path "plain","wt\\*"'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse "wt\\*" -Include *.js'],
+  ['link', 'powershell', '.', 'Remove-Item "wt\\node_modules\\*"'],
+  ['link', 'powershell', '.', '$d = "wt"; Remove-Item -Recurse "$d\\*"'],
+  ['link', 'powershell', '.', 'rm -r -fo "wt\\*"'],
+  ['link', 'powershell', '.', 'ri -r -fo "wt/*"'],
+  ['link', 'powershell', '.', 'del -Recurse "wt\\*"'],
+  ['link', 'powershell', '.', 'rd -Recurse "wt\\*"'],
+  ['link', 'powershell', '.', 'erase -Recurse "wt\\*"'],
+  ['data', 'powershell', 'main', 'Remove-Item -Recurse -Force "raw-dat*"'],
+  ['data', 'powershell', 'main', 'Remove-Item -Recurse -Force "src\\data\\*"'],
+  ['data', 'powershell', 'main', 'Remove-Item -Force "..\\data\\10th\\*"'],
+  // The parser takes a backtick off a bare or double-quoted word, so the cmdlet gets `wt*`.
+  ['link', 'powershell', '.', 'Remove-Item -Recurse wt`*'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse "wt`*"'],
+  // Elsewhere a backtick it gets takes the next character as it is.
+  ['link', 'powershell', '.', "Remove-Item -Recurse '`wt'"],
+  ['link', 'powershell', '.', "Remove-Item -Recurse '`w*'"],
+  ['link', 'powershell', '.', 'cmd /c \'del /q "wt\\node_modules\\*"\''],
+  ['link', 'powershell', '.', 'cmd /c \'erase /q "link\\*"\''],
+  ['link', 'bash', '.', 'cmd //c \'del //q "wt\\node_modules\\*"\''],
+  ['data', 'powershell', '.', 'cmd /c \'del /q "data\\10th\\*"\''],
+  ['link', 'powershell', '.', 'powershell -Command "Remove-Item -Recurse \'wt\\*\'"'],
+  ['link', 'bash', '.', 'powershell -NoProfile -Command "Remove-Item -Recurse \'wt\\*\'"'],
+  ['link', 'unknown', '.', 'rm -rf "wt/*"'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force "plain\\*"'],
+  ['allow', 'powershell', '.', 'cmd /c \'del /q "plain\\*"\''],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -LiteralPath "wt\\*"'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -LiteralPath:"wt\\*"'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -PSPath "wt\\*"'],
+  // A backtick the cmdlet still gets makes the wildcard an ordinary character.
+  ['allow', 'powershell', '.', "Remove-Item -Recurse 'wt`*'"],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse "wt``*"'],
+  // The rest of a comma list belongs to the parameter before it.
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse plain -Exclude a.txt, "wt\\*"'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse plain -Include:*.js, "wt\\*"'],
+  // bash leaves a quoted wildcard alone.
+  ['allow', 'bash', '.', 'rm -rf "wt/*"'],
+  ['allow', 'bash', '.', "rm -rf 'wt/*'"],
+  ['allow', 'powershell', '.', 'bash -c "rm -rf \'wt/*\'"'],
+];
+
+/** A write through a pattern, and every file of a comma list. */
+const QUOTED_WRITES: Row[] = [
+  ['data', 'powershell', 'main', 'Set-Content "src\\data\\chapterOverlays.js*" x'],
+  ['data', 'powershell', 'main', 'sc "src\\data\\chapterOverlays.js*" x'],
+  ['data', 'powershell', 'main', "Clear-Content 'src\\data\\chapter*.json'"],
+  ['data', 'powershell', 'main', 'clc -Path "src\\dat?\\chapterOverlays.json"'],
+  ['data', 'powershell', 'main', 'Add-Content -Path "raw-dat*\\new.txt" x'],
+  ['data', 'powershell', 'main', '\'x\' | Out-File "src\\data\\chapterOverlays.js*"'],
+  ['data', 'powershell', 'main', '\'x\' | Tee-Object -FilePath "src\\data\\chapterOverlays.js*"'],
+  ['data', 'powershell', 'main', '\'x\' | tee "src\\data\\chapterOverlays.js*"'],
+  ['data', 'powershell', 'main', '\'x\' > "src\\data\\chapterOverlays.js*"'],
+  ['data', 'powershell', 'main', 'Rename-Item "src\\data\\chapterOverlays.js*" old.json'],
+  ['data', 'powershell', 'main', 'New-Item -Force -Path "raw-dat*" -Name new.txt'],
+  ['data', 'powershell', 'main', 'cmd /c \'ren "src\\data\\chapterOverlays.*" *.bak\''],
+  ['data', 'powershell', 'main', 'Set-Content -Path "a.txt","src\\data\\chapterOverlays.js*" x'],
+  ['data', 'powershell', 'main', 'Set-Content -Path:a.txt,src\\data\\chapterOverlays.json x'],
+  ['data', 'powershell', 'main', 'Clear-Content a.txt, src\\data\\chapterOverlays.json'],
+  ['data', 'bash', 'main', 'echo x > src/data/chapterOverlays.js*'],
+  ['data', 'bash', 'main', 'echo x | tee src/data/chapterOverlays.js*'],
+  ['data', 'bash', 'main', 'sed -i s/a/b/ src/data/chapter*.json'],
+  ['data', 'bash', 'main', 'sed -l 80 -i s/a/b/ src/data/chapterOverlays.js*'],
+  ['data', 'bash', 'main', 'truncate -s 0 src/data/chapterOverlays.jso?'],
+  ['allow', 'powershell', '.', 'Set-Content "plain\\sub\\*.txt" x'],
+  ['allow', 'powershell', 'main', 'Set-Content -LiteralPath "src\\data\\chapterOverlays.js*" x'],
+  ['allow', 'powershell', 'main', "Set-Content 'src\\data\\chapterOverlays.js`*' x"],
+  ['allow', 'powershell', 'main', 'Set-Content a.txt "src\\data\\*"'],
+  ['allow', 'powershell', 'main', 'Add-Content -Value "a", "src\\data\\*" a.txt'],
+  ['allow', 'bash', 'main', 'echo x > "src/data/chapterOverlays.js*"'],
+  ['allow', 'bash', 'main', 'sed -i s/a/b/ "src/data/chapter*.json"'],
+  // bash expands a worktree's name before git gets it.
+  ['link', 'bash', '.', 'git worktree remove w?'],
+  ['allow', 'bash', '.', 'git worktree remove plai?'],
+  ['allow', 'bash', '.', "git worktree remove 'w?'"],
+];
+
 const BYPASSES: Row[] = [
   ...CMD_DEL,
   ...COLON,
@@ -676,6 +759,8 @@ const BYPASSES: Row[] = [
   ...PACKS,
   ...FAILED_CD,
   ...UNKNOWN,
+  ...QUOTED,
+  ...QUOTED_WRITES,
 ];
 
 const run = (shell: Shell, folder: string, command: string): string | null =>

@@ -15,6 +15,7 @@ import {
   forgetLayouts,
   hasGlob,
   isDirectory,
+  isPattern,
   isProjectHooks,
   isProtected,
   isSkipped,
@@ -22,6 +23,7 @@ import {
   lstat,
   protectedBelow,
   realOf,
+  unescapeGlob,
 } from './paths.mjs';
 import { expandBraces, parse } from './shell.mjs';
 
@@ -33,7 +35,8 @@ import { expandBraces, parse } from './shell.mjs';
  *   quoted: (word: import('./shell.mjs').Word) => boolean }} State
  *   `env`: the environment variables the command line sets, by upper-case name. `resume`: the
  *   folder to go back to where an `&&` chain ends, after a `cd` in it that fails.
- * @typedef {{ value: string, known: boolean, glob: boolean, at: number }} Arg
+ * @typedef {{ value: string, known: boolean, glob: boolean, at: number, listed?: boolean }} Arg
+ *   `glob`: it holds a wildcard outside quotes.
  */
 
 /** Past either limit the call is allowed: the hook itself is given up on after 10 seconds. */
@@ -116,6 +119,8 @@ const CMDLETS = new Set(
 /** `-Path`, `-LiteralPath` and `-PSPath`, shortened as far as PowerShell takes them. */
 const PATH_FLAG = /^-(p(a(t(h)?)?)?|psp(a(t(h)?)?)?|li(t(e(r(a(l(p(a(t(h)?)?)?)?)?)?)?)?)?|lp)$/i;
 const FILE_PATH_FLAG = /^-fi(l(e(p(a(t(h)?)?)?)?)?)?$/i;
+/** Of the path flags, those that take the path as written: `-LiteralPath` and `-PSPath`. */
+const LITERAL_FLAG = /^-(l|psp)/i;
 /** cmd's switches: `/s`, `/q /f`, `/S/Q`, `/a:h`; Git Bash writes them `//s`. */
 const CMD_SWITCHES = /^(\/\/?([sqfp]|a(:[a-z-]*|-[a-z])?))+$/i;
 const FETCH_SCRIPT = /^fetch-data(\.js)?$/;
@@ -146,7 +151,14 @@ function resolveWord(word, vars) {
       else value += found;
     }
   }
-  return { value, known, glob, at };
+  return word.listed ? { value, known, glob, at, listed: true } : { value, known, glob, at };
+}
+
+/** The words that a PowerShell comma joins to `args[i]`: the rest of one value. */
+function listedAfter(args, i) {
+  let end = i + 1;
+  while (args[end]?.listed) end += 1;
+  return args.slice(i + 1, end);
 }
 
 /**
@@ -187,14 +199,40 @@ function deletionOf(file, shown, options, state) {
   return data ? dataReason('recursive delete of', `${shown} (holds ${data})`) : null;
 }
 
+/**
+ * How a command takes the wildcards in a word. A shell expands only those outside quotes, but
+ * PowerShell's cmdlets expand them in whatever string they get, unless a backtick in it escapes
+ * them, and cmd's `del` and `ren` expand them inside quotes too.
+ * @param {Arg} target
+ * @param {State} state
+ * @param {{ cmdlet?: boolean, cmdBuiltin?: boolean, literal?: boolean }} command `cmdlet`: in
+ *   PowerShell it is one. `cmdBuiltin`: in cmd it is `del`, `erase` or `ren`. `literal`: it was
+ *   given `-LiteralPath`.
+ * @returns {{ value: string, wild: boolean, escapes: boolean }} `value`: the path, or the pattern.
+ */
+function readWildcards(target, state, { cmdlet, cmdBuiltin, literal }) {
+  const { value, glob } = target;
+  if (literal) return { value, wild: false, escapes: false };
+  if (cmdlet && state.dialect === 'powershell') {
+    const wild = isPattern(value, true);
+    return { value: wild ? value : unescapeGlob(value), wild, escapes: true };
+  }
+  const quoted = cmdBuiltin && state.dialect === 'cmd' && /[*?]/.test(value);
+  return { value, wild: glob || quoted, escapes: false };
+}
+
 /** @param {Arg} target @param {State} state */
 function checkDelete(target, options, state, cwd = state.cwd) {
   if (!target.known) return null;
-  const file = absolute(target.value, cwd);
+  // Every delete's name is an alias of Remove-Item in PowerShell; `into` marks cmd's `del`.
+  const how = { cmdlet: true, cmdBuiltin: options.into, literal: options.literal };
+  const { value, wild, escapes } = readWildcards(target, state, how);
+  const file = absolute(value, cwd);
   if (!file) return null;
-  const trailing = /[^\\/:][\\/]+$/.test(target.value);
-  if (target.glob && !options.literal) {
-    const { base, matches } = expand(file, state.deadline, state.dialect === 'bash');
+  const trailing = /[^\\/:][\\/]+$/.test(value);
+  if (wild) {
+    const negates = state.dialect === 'bash';
+    const { base, matches } = expand(file, state.deadline, negates, escapes);
     const enters = options.recursive || options.into;
     if (enters && lstat(base)?.isSymbolicLink() && isDirectory(base))
       return linkReason(target.value, `${base} (to ${realOf(base)})`);
@@ -218,11 +256,29 @@ function checkDelete(target, options, state, cwd = state.cwd) {
   return deletionOf(file, target.value, { ...options, trailing }, state);
 }
 
-/** @param {Arg | undefined} target @param {State} state */
-function checkTarget(target, state, action = 'write to') {
+/** The paths a write's pattern names. A last part without wildcards may be a new file. */
+function writtenBy(file, state, escapes) {
+  const negates = state.dialect === 'bash';
+  const name = path.basename(file);
+  if (isPattern(name, escapes)) return expand(file, state.deadline, negates, escapes).matches;
+  const last = escapes ? unescapeGlob(name) : name;
+  const folders = expand(path.dirname(file), state.deadline, negates, escapes).matches;
+  return folders.map((folder) => path.join(folder, last));
+}
+
+/**
+ * @param {Arg | undefined} target A file that is written.
+ * @param {State} state
+ * @param {Parameters<typeof readWildcards>[2]} [how]
+ */
+function checkTarget(target, state, how = {}) {
   if (!target?.known) return null;
-  const file = absolute(target.value, state.cwd);
-  return file && isProtected(file) ? dataReason(action, target.value) : null;
+  const { value, wild, escapes } = readWildcards(target, state, how);
+  const file = absolute(value, state.cwd);
+  if (!file) return null;
+  const written = wild ? [...writtenBy(file, state, escapes), file] : [file];
+  const found = written.some((name) => !isLate(state) && isProtected(name));
+  return found ? dataReason('write to', target.value) : null;
 }
 
 /** cmd's `del /s` looks for its pattern in the folder it names and in every folder below that. */
@@ -261,10 +317,12 @@ function deleteCommand(name, args, state) {
       ) {
         options.recursive = true;
       } else if (PATH_FLAG.test(flag)) {
-        if (/^-l/i.test(flag)) options.literal = true;
+        if (LITERAL_FLAG.test(flag)) options.literal = true;
         if (bound) targets.push(bound);
       } else if (/^-(exc|inc|fil|erroraction|ea$|errorv|wa|str|cred)/i.test(flag)) {
         if (!bound) i += 1;
+        // `-Exclude a, b`: the whole list is the flag's value, not targets.
+        i += listedAfter(args, i).length;
       }
     } else if (name !== 'rm' && CMD_SWITCHES.test(value)) {
       if (/(^|\/)s(\/|$)/i.test(value) && (eraser || name === 'rd' || name === 'rmdir')) {
@@ -374,7 +432,13 @@ function gitCommand(args, state, env) {
     const target = rest.slice(1).find((a) => !a.value.startsWith('-'));
     const folder = target?.known ? worktreeFolder(target.value, cwd) : null;
     if (!folder) return null;
-    return deletionOf(folder, target.value, { recursive: true, byGit: true }, state);
+    const negates = state.dialect === 'bash';
+    const named = target.glob ? expand(folder, state.deadline, negates).matches : [folder];
+    for (const match of named) {
+      const reason = deletionOf(match, target.value, { recursive: true, byGit: true }, state);
+      if (reason) return reason;
+    }
+    return null;
   }
   if (sub === 'config') return hooksConfig(rest);
   if (sub !== 'commit' && sub !== 'push' && sub !== 'merge') return null;
@@ -442,35 +506,59 @@ function copyCommand(name, args, state) {
 
 /** The PowerShell cmdlets (and `ren`) that write, empty or rename the file they name. */
 function contentCommand(name, args, state) {
-  let target;
+  /** @type {Arg[] | undefined} */
+  let targets;
   let leaf;
   let kind = '';
   let force = false;
+  let literal = false;
   const positional = [];
   for (let i = 0; i < args.length; i += 1) {
     const { value } = args[i];
     const { flag, bound } = splitColon(args[i], state);
-    const given = () => bound ?? args[(i += 1)];
-    if (PATH_FLAG.test(flag) || FILE_PATH_FLAG.test(flag)) target = given();
-    else if (/^-(itemtype|type$)/i.test(flag)) kind = given()?.value ?? '';
-    else if (/^-name$/i.test(flag)) leaf = given();
+    // The flag's value, with the rest of it where it is a comma list.
+    const given = () => {
+      const first = bound ?? args[(i += 1)];
+      const rest = listedAfter(args, i);
+      i += rest.length;
+      return first ? [first, ...rest] : [];
+    };
+    if (PATH_FLAG.test(flag) || FILE_PATH_FLAG.test(flag)) {
+      literal ||= LITERAL_FLAG.test(flag);
+      targets = given();
+    } else if (/^-(itemtype|type$)/i.test(flag)) kind = given()[0]?.value ?? '';
+    else if (/^-name$/i.test(flag)) [leaf] = given();
     else if (/^-(va|en|inp|wid|str|erroraction|ea$|filt|inc|exc|cred|new|ta)/i.test(flag)) given();
     else if (/^-fo/i.test(flag)) force = !/^\$?false$/i.test(bound?.value ?? '');
     else if (!value.startsWith('-')) positional.push(args[i]);
   }
-  target ??= positional[0];
+  const first = positional[0];
+  targets ??= first ? [first, ...listedAfter(args, args.indexOf(first))] : [];
   if (name === 'new-item' || name === 'ni') {
     // Only -Force overwrites a file; making a folder or a link leaves contents alone.
     if (!force || /^(dir|junction|symboliclink|hardlink)/i.test(kind)) return null;
-    if (leaf) target = { ...leaf, value: `${target?.value ?? '.'}/${leaf.value}` };
+    if (leaf) {
+      const folders = targets.length ? targets : [undefined];
+      targets = folders.map((t) => ({ ...leaf, value: `${t?.value ?? '.'}/${leaf.value}` }));
+    }
   }
-  return checkTarget(target, state);
+  const how = { cmdlet: true, cmdBuiltin: name === 'ren', literal };
+  for (const target of targets) {
+    if (isLate(state)) return null;
+    const reason = checkTarget(target, state, how);
+    if (reason) return reason;
+  }
+  return null;
 }
 
 /** tee, sed -i and truncate write to the files they name. */
 function filesCommand(name, args, state) {
   if (name === 'sed' && !args.some((a) => /^(-[a-zA-Z]*i|--in-place)/.test(a.value))) return null;
   const valued = { sed: /^-e$/, truncate: /^(-[sr]|--size|--reference)$/ }[name];
+  // `tee` in PowerShell is Tee-Object; sed and truncate get their names as the shell leaves them.
+  const cmdlet = name.startsWith('tee');
+  const literal = cmdlet && args.some((a) => LITERAL_FLAG.test(splitColon(a, state).flag));
+  const how = { cmdlet, literal };
   for (let i = 0; i < args.length; i += 1) {
     if (isLate(state)) return null;
     const { value } = args[i];
@@ -478,7 +566,8 @@ function filesCommand(name, args, state) {
     if (valued?.test(value)) i += 1;
     else {
       const named = bound && (PATH_FLAG.test(flag) || FILE_PATH_FLAG.test(flag)) ? bound : null;
-      const reason = checkTarget(named ?? (value.startsWith('-') ? undefined : args[i]), state);
+      const target = named ?? (value.startsWith('-') ? undefined : args[i]);
+      const reason = checkTarget(target, state, how);
       if (reason) return reason;
     }
   }
@@ -701,7 +790,7 @@ function checkSimple(node, state) {
   const code = (word) => !state.quoted(word);
   for (const word of node.writes.filter(code)) {
     if (isLate(state)) return null;
-    const reason = checkTarget(resolveWord(word, state.vars), state);
+    const reason = checkTarget(resolveWord(word, state.vars), state, { cmdlet: true });
     if (reason) return reason;
   }
   // A destructive cmdlet at a command position isn't text in bash's quotes: see `checkCommand`.
