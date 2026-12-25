@@ -100,7 +100,11 @@ function carriedAfter(items: ItemCount[], { option, choice }: Swap, keyOf: KeyOf
  * The model types the swap can be made on (the one it names, else every type) that start with all
  * it gives up, each with what one of its models carries afterwards.
  */
-function makers({ defaults }: StructuredWargear, swap: Swap, keyOf: KeyOf) {
+function makers(
+  { defaults }: StructuredWargear,
+  swap: Swap,
+  keyOf: KeyOf
+): { id: string; startsWithAll: boolean; after: string[] }[] {
   const { modelId } = swap.option;
   return defaults
     .filter((d) => modelId === null || d.modelId === modelId)
