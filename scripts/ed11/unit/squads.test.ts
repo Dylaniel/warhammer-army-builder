@@ -259,6 +259,26 @@ describe('40kdc\u2019s cap on a squad', () => {
   });
 });
 
+describe('a squad text listed with "AND"', () => {
+  const models = ['warden', 'keeper'].map((id) => model(id, 0, 9));
+  const printed = '1 WARDEN AND 4 KEEPERS';
+
+  it('names each of its models', () => {
+    expect(parseSquad(printed, models)).toEqual({ warden: 1, keeper: 4 });
+  });
+
+  it('has a total where no model list splits it', () => {
+    const card = gwCard({
+      costBlocks: [
+        { key: 'a', heading: 'ANY', lines: [{ squad: printed, points: 10 }] },
+      ] as GwUnit['costBlocks'],
+    });
+    const findings = new Findings();
+    squadSizes(card, [], findings, 4);
+    expect(findings.list.map((f) => f.kind)).toContain('squad-outside-composition');
+  });
+});
+
 describe('a squad text listed with ", and "', () => {
   it('has no empty part', () => {
     const models = ['warden', 'keeper', 'moth'].map((id) => model(id, 0, 9));

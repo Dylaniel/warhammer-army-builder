@@ -55,6 +55,13 @@ describe('ways of making a swap', () => {
   });
 });
 
+describe('squadsOf a text listed with "AND"', () => {
+  it('counts its models', () => {
+    const sizes = [{ printed: '1 WARDEN, AND 4 KEEPERS AND 1 MOTH', composition: null }];
+    expect(squadsOf(sizes)).toEqual([{ size: 6, composition: null }]);
+  });
+});
+
 describe('squadsOf a text listed with ", and "', () => {
   it('counts its models', () => {
     const sizes = [{ printed: '1 Warden, 4 Keepers, and 1 Moth', composition: null }];

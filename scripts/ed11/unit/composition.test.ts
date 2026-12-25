@@ -145,6 +145,11 @@ describe('readComposition full stops in names', () => {
     ]);
     expect(read('1 Warden, and 2 Keepers').models).toEqual(['1-1 Warden', '2-2 Keepers']);
   });
+
+  it('splits at "and" in capitals', () => {
+    for (const line of ['1 WARDEN AND 2 KEEPERS', '1 WARDEN, AND 2 KEEPERS'])
+      expect(read(line).models, line).toEqual(['1-1 WARDEN', '2-2 KEEPERS']);
+  });
 });
 
 describe('readComposition of a loadout', () => {
