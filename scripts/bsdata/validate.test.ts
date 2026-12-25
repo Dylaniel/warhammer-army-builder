@@ -74,7 +74,7 @@ describe('validateUnit', () => {
     ]);
   });
 
-  it('lets a pick take away an ability another pick added', () => {
+  it("refuses taking away an ability that isn't the datasheet's own", () => {
     const unit = fixtureUnit();
     unit.abilities = [];
     expect(errorsOf(unit)).toEqual([
@@ -84,7 +84,7 @@ describe('validateUnit', () => {
       abilities: [{ name: 'Added rule', description: 'Invented.' }],
       removeAbilities: ['Added rule'],
     };
-    expect(errorsOf(unit)).toEqual([]);
+    expect(errorsOf(unit)).toEqual([WHERE + 'option gun-big-gun removes unknown ability Added rule']);
   });
 
   it("keys an item as the app's price lookup does", () => {

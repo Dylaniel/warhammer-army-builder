@@ -54,12 +54,8 @@ const checkPickReferences = (unit: Unit, where: string, errors: string[]): void 
   const groups = Object.values(unit.modelGroups ?? {});
   const options = groups.flatMap((g) => g.availableOptions ?? []);
   const weaponIds = new Set((unit.weapons ?? []).map((w) => w.id));
-  // A pick may take away an ability of the datasheet or one another pick added.
-  const abilityNames = new Set(
-    [...(unit.abilities ?? []), ...options.flatMap((o) => o.effect?.abilities ?? [])].map((a) =>
-      typeof a === 'string' ? a : a.name
-    )
-  );
+  // The app takes away only the datasheet's own abilities, never one another pick added.
+  const abilityNames = new Set((unit.abilities ?? []).map((a) => (typeof a === 'string' ? a : a.name)));
   for (const option of options) {
     for (const id of option.effect?.weaponIds ?? []) {
       if (!weaponIds.has(id)) errors.push(where + 'option ' + option.id + ' names unknown weapon ' + id);
