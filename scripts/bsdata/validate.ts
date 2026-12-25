@@ -39,7 +39,36 @@ export const validateUnit = (
   }
 };
 
+/** A [Crucible] pick or weapon step that names something the datasheet lacks would do nothing. */
+const checkPickReferences = (unit: Unit, where: string, errors: string[]): void => {
+  const groups = Object.values(unit.modelGroups ?? {});
+  const options = groups.flatMap((g) => g.availableOptions ?? []);
+  const weaponIds = new Set((unit.weapons ?? []).map((w) => w.id));
+  // A pick may take away an ability of the datasheet or one another pick added.
+  const abilityNames = new Set(
+    [...(unit.abilities ?? []), ...options.flatMap((o) => o.effect?.abilities ?? [])].map((a) =>
+      typeof a === 'string' ? a : a.name
+    )
+  );
+  for (const option of options) {
+    for (const id of option.effect?.weaponIds ?? []) {
+      if (!weaponIds.has(id)) errors.push(where + 'option ' + option.id + ' names unknown weapon ' + id);
+    }
+    for (const name of option.effect?.removeAbilities ?? []) {
+      if (!abilityNames.has(name)) errors.push(where + 'option ' + option.id + ' removes unknown ability ' + name);
+    }
+  }
+  for (const group of groups) {
+    for (const id of group.weaponStep?.groupIds ?? []) {
+      if (!(group.wargearGroups ?? []).some((w) => w.id === id)) {
+        errors.push(where + 'modelGroup ' + group.id + ' weaponStep names unknown group ' + id);
+      }
+    }
+  }
+};
+
 const checkUnit = (unit: Unit, where: string, errors: string[], wrapperNames?: Set<string>): void => {
+  checkPickReferences(unit, where, errors);
   const groups = unit.modelGroups;
   if (groups === undefined || Object.keys(groups).length === 0) {
     errors.push(where + 'no modelGroups');

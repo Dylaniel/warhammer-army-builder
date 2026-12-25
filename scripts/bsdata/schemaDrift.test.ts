@@ -5,16 +5,19 @@
  * either side needs a record here. 'army' marks fields only a unit in an army has.
  * The schema describes the 10th-edition faction files: fields only 11th-edition data has are
  * omitted by name below, and `Weapon.type`, optional for 11th, stays required.
+ * (`wargearPoints` is in both: the 10th data's [Crucible] characters carry it.)
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import type {
+  Ability,
   DetachmentBonus,
   LimitCount,
   LimitModifier,
   LimitWhen,
   ModelGroup,
+  PickEffect,
   Unit,
   UnitOption,
   UnitPointTier,
@@ -22,6 +25,7 @@ import type {
   Weapon,
   WargearChoiceGroup,
   WargearOption,
+  WeaponStep,
 } from '../../src/types/army';
 import { SCHEMA_FILE } from './schema';
 
@@ -35,15 +39,11 @@ type Presence<T, K> = K extends keyof T
   : 'optional' | 'army';
 type Fields<T> = { [K in AllKeys<T>]: Presence<T, K> };
 
-type TenthUnit = Omit<
-  Unit,
-  'copyPointTiers' | 'wargearPoints' | 'leaderTargets' | 'supportTargets' | 'isLegends'
->;
+type TenthUnit = Omit<Unit, 'copyPointTiers' | 'leaderTargets' | 'supportTargets' | 'isLegends'>;
 type TenthStats = Omit<UnitStats, 'invulnerableSave' | 'invulnerableSaveCondition'>;
 type TenthWeapon = Omit<Weapon, 'profileGroup'> & Required<Pick<Weapon, 'type'>>;
 
-type Ability = Unit['abilities'][number];
-type AbilityObject = Extract<Ability, object>;
+type AbilityEntry = Unit['abilities'][number];
 type ModelsCount = Extract<LimitCount, { kind: 'models' }>;
 type OptionCount = Extract<LimitCount, { kind: 'option' }>;
 type GroupCount = Extract<LimitCount, { kind: 'group' }>;
@@ -53,7 +53,7 @@ type AnyWhen = Extract<LimitWhen, { any: unknown }>;
 
 /** Fails type-check when a union gains a member that none of the types above picks up. */
 const noUnlistedMember: [
-  Exclude<Ability, string | AbilityObject>,
+  Exclude<AbilityEntry, string | Ability>,
   Exclude<LimitCount, ModelsCount | OptionCount | GroupCount>,
   Exclude<LimitWhen, TestWhen | AllWhen | AnyWhen>,
 ] extends [never, never, never]
@@ -82,6 +82,8 @@ const unit: Fields<TenthUnit> = {
   missingDatasheet: 'army',
   modelGroups: 'optional',
   pointTiers: 'optional',
+  wargearPoints: 'optional',
+  crucible: 'optional',
 };
 const modelGroup: Fields<ModelGroup> = {
   id: 'required',
@@ -97,6 +99,7 @@ const modelGroup: Fields<ModelGroup> = {
   limitModifiers: 'optional',
   typeId: 'optional',
   typeName: 'optional',
+  weaponStep: 'optional',
 };
 const wargearOption: Fields<WargearOption> = {
   id: 'required',
@@ -107,6 +110,41 @@ const wargearOption: Fields<WargearOption> = {
   max: 'optional',
   unitMax: 'optional',
   limitModifiers: 'optional',
+  effect: 'optional',
+  armyMax: 'optional',
+};
+const pickEffect: Fields<PickEffect> = {
+  abilities: 'optional',
+  removeAbilities: 'optional',
+  set: 'optional',
+  add: 'optional',
+  weaponIds: 'optional',
+  keywords: 'optional',
+};
+/** A `set` may name the invulnerable save, which 10th statlines have no field for. */
+const statChange: Fields<NonNullable<PickEffect['set']>> = {
+  movement: 'optional',
+  toughness: 'optional',
+  save: 'optional',
+  wounds: 'optional',
+  leadership: 'optional',
+  objectiveControl: 'optional',
+  invulnerableSave: 'optional',
+  invulnerableSaveCondition: 'optional',
+};
+const statRaise: Fields<NonNullable<PickEffect['add']>> = {
+  movement: 'optional',
+  toughness: 'optional',
+  wounds: 'optional',
+};
+const keywordChange: Fields<NonNullable<PickEffect['keywords']>> = {
+  add: 'optional',
+  remove: 'optional',
+};
+const weaponStep: Fields<WeaponStep> = {
+  groupIds: 'required',
+  free: 'required',
+  points: 'required',
 };
 const choiceGroup: Fields<WargearChoiceGroup> = {
   id: 'required',
@@ -167,7 +205,7 @@ const detachmentBonus: Fields<DetachmentBonus> = {
   description: 'required',
   phase: 'required',
 };
-const ability: Fields<AbilityObject> = {
+const abilityObject: Fields<Ability> = {
   name: 'required',
   description: 'required',
   phase: 'optional',
@@ -204,6 +242,11 @@ const shapes: Record<string, Record<string, 'required' | 'optional' | 'army'>> =
   unit,
   modelGroup,
   wargearOption,
+  pickEffect,
+  statChange,
+  statRaise,
+  keywordChange,
+  weaponStep,
   choiceGroup,
   limitModifier,
   'condition/anyOf/1': allWhen,
@@ -216,7 +259,7 @@ const shapes: Record<string, Record<string, 'required' | 'optional' | 'army'>> =
   'limitCount/anyOf/2/properties/refs/items': groupRef,
   pointTier,
   weapon,
-  'ability/anyOf/1': ability,
+  abilityObject,
   stats,
   unitOption,
   detachmentBonus,
