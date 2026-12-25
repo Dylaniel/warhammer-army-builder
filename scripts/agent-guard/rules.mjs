@@ -14,6 +14,7 @@ import {
   findHazard,
   forgetLayouts,
   hasGlob,
+  isDataFolder,
   isDirectory,
   isPattern,
   isProjectHooks,
@@ -192,6 +193,9 @@ function deletionOf(file, shown, options, state) {
   }
   if (isProtected(file))
     return dataReason(options.recursive ? 'recursive delete of' : 'delete of', shown);
+  // cmd's `del` empties the folder it names without a flag.
+  if ((options.recursive || options.into) && stat?.isDirectory() && isDataFolder(file))
+    return dataReason('recursive delete of', shown);
   if (!options.recursive || !stat?.isDirectory()) return null;
   const hazard = isSkipped(file) ? null : findHazard(file, state.budget);
   if (hazard && 'link' in hazard) return linkReason(shown, hazard.link, options.byGit);
@@ -236,7 +240,9 @@ function checkDelete(target, options, state, cwd = state.cwd) {
     const enters = options.recursive || options.into;
     if (enters && lstat(base)?.isSymbolicLink() && isDirectory(base))
       return linkReason(target.value, `${base} (to ${realOf(base)})`);
-    if (isProtected(base)) return dataReason('delete in', target.value);
+    // `folder/*` takes everything a kept folder holds, its files too.
+    const empties = enters && file === path.join(base, '*') && isDataFolder(base);
+    if (isProtected(base) || empties) return dataReason('delete in', target.value);
     for (const match of matches) {
       if (isLate(state)) return null;
       if (trailing && !isDirectory(match)) continue;

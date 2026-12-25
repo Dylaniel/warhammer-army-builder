@@ -36,7 +36,12 @@ export function makeTree(): string {
   file('data/10th/DATA-NOTES.md');
   file('data/11th/sources/index.md');
   file('data/11th/faction-packs/pack.txt');
-  dir('data/.git');
+  file('data/11th/factions/orks.json');
+  file('data/11th/reports/matching.json');
+  file('data/10th/print-sources/pages/one.txt');
+  file('data/10th/print-sources/list.txt');
+  file('data/docs/notes.md');
+  dir('data/.git/objects');
 
   for (const app of ['main', 'wt']) {
     file(`${app}/scripts/parse-bsdata.ts`);

@@ -793,7 +793,30 @@ const BY_HAND: Row[] = [
   ['allow', 'powershell', 'data', 'Get-Content 11th\\aliases.json'],
 ];
 
+/** The parser's 11th edition output, and the folders of the data repo. */
+const DATA_FOLDERS: Row[] = [
+  ['data', 'bash', 'data', 'rm -rf 11th/factions'],
+  ['data', 'bash', 'data', 'rm 11th/reports/matching.json'],
+  ['data', 'bash', 'data', 'echo x > 11th/factions/orks.json'],
+  ['data', 'bash', 'data', 'rm -rf 10th/print-sources'],
+  ['data', 'powershell', 'data', 'Remove-Item -Recurse -Force 10th\\print-sources\\pages'],
+  ['data', 'bash', 'data', 'rm -rf 10th/print-sources/*'],
+  ['data', 'bash', 'data', 'rm -rf .git'],
+  ['data', 'bash', 'data', 'rm -rf .git/*'],
+  ['data', 'powershell', 'data', 'cmd /c "del /q 10th\\print-sources"'],
+  ['allow', 'bash', 'data', 'rm -rf docs'],
+  ['allow', 'bash', 'data', 'rm -f 10th/print-sources/list.txt'],
+  ['allow', 'bash', 'data', 'rm -f 10th/print-sources/*'],
+  ['allow', 'bash', 'data', 'rm -rf 10th/print-sources/list.txt'],
+  ['allow', 'bash', 'data', 'rm -rf 10th/print-sources/*.tmp'],
+  ['allow', 'bash', 'data', 'echo x > 10th/print-sources/new.txt'],
+  ['allow', 'bash', 'data', 'rm -f .git/index.lock'],
+  ['allow', 'bash', 'data', 'cat 11th/factions/orks.json'],
+  ['allow', 'bash', 'main', 'rm -rf .git'],
+];
+
 const BYPASSES: Row[] = [
+  ...DATA_FOLDERS,
   ...BY_HAND,
   ...CMD_DEL,
   ...COLON,
@@ -1022,6 +1045,8 @@ describe('checkWrite', () => {
     ['data', '11th/sources/new/page.md'],
     ['data', '10th/raw-data/game.gst'],
     ['data', '11th/faction-packs/new.txt'],
+    ['data', '11th/factions/orks.json'],
+    ['data', '11th/reports/new.md'],
     ['.', 'FileSystem::{win}\\data\\11th\\sources\\index.md'],
     ['wt', 'src/data/factions-v3/space-marines.json'],
     ['wt', 'src/data/chapterOverlays.json'],
@@ -1037,6 +1062,7 @@ describe('checkWrite', () => {
     ['data', '10th/DATA-NOTES.md'],
     ['data', '11th/README.md'],
     ['data', '11th/faction-packs-notes.md'],
+    ['data', '10th/print-sources/new.txt'],
     ['.', 'other/raw-data/notes.txt'],
     ['.', 'nogit/10th/factions-v3/a.json'],
     ['.', 'plain/chapterOverlays.json'],

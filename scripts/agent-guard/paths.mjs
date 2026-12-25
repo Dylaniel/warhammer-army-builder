@@ -14,7 +14,11 @@ const DATA_REPO = [
   '10th/raw-data',
   '11th/sources',
   '11th/faction-packs',
+  '11th/factions',
+  '11th/reports',
 ];
+/** Of the data repo: every folder in these is one no recursive delete takes, and so is `.git`. */
+const DATA_EDITIONS = ['10th', '11th'];
 /** A checkout of this app. chapterOverlays.json is a hard link, so it is matched by path. */
 const APP_REPO = ['src/data/factions-v3', 'src/data/chapterOverlays.json', 'raw-data'];
 /**
@@ -181,6 +185,21 @@ export function isProtected(file, { edit = false } = {}) {
         isInside(candidate, path.join(dir, name))
       );
     })
+  );
+}
+
+/**
+ * Whether no recursive delete may take the folder `file`: one in `10th/` or `11th/` of the data
+ * repo, or that repo's `.git`.
+ */
+export function isDataFolder(file) {
+  return [file, realOf(file)].some((candidate) =>
+    ancestors(path.dirname(candidate)).some(
+      (dir) =>
+        protectedIn(dir).written === DATA_REPO &&
+        (key(candidate) === key(path.join(dir, '.git')) ||
+          DATA_EDITIONS.some((name) => isInside(candidate, path.join(dir, name))))
+    )
   );
 }
 
