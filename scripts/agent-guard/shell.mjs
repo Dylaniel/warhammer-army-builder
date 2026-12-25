@@ -7,10 +7,15 @@
  * @typedef {{ text?: string, quoted?: boolean, variable?: string, unknown?: boolean }} Part
  * @typedef {{ parts: Part[], at: number, listed?: boolean }} Word `at` is where the word starts in
  *   the source. `listed`: a PowerShell comma joins it to the word before, as one value.
- * @typedef {{ words: Word[], writes: Word[], chain?: '&&' | '||', nested?: undefined }
- *   | { nested: Node[], words?: undefined, writes?: undefined, chain?: undefined }} Node
+ * @typedef {{ words: Word[], writes: Word[], chain?: '&&' | '||', pipe?: boolean,
+ *     nested?: undefined, block?: undefined }
+ *   | { nested: Node[], words?: undefined, writes?: undefined, chain?: undefined,
+ *       pipe?: undefined, block?: undefined }
+ *   | { block: Node[], words?: undefined, writes?: undefined, chain?: undefined,
+ *       pipe?: undefined, nested?: undefined }} Node
  *   `writes` holds the targets of output redirects. `chain`: the command after this one runs only
- *   if this one succeeded (`&&`) or failed (`||`).
+ *   if this one succeeded (`&&`) or failed (`||`). `pipe`: its output goes to the next command.
+ *   `block`: what PowerShell's braces hold, run where they stand.
  */
 
 const MAX_DEPTH = 30;
@@ -195,11 +200,13 @@ export function parse(source, dialect) {
       redirect = null;
       word = null;
     };
-    const endCommand = (chain) => {
+    const endCommand = (chain, pipe) => {
       endWord();
       redirect = null;
-      if (words.length || writes.length)
-        nodes.push(chain ? { words, writes, chain } : { words, writes });
+      if (words.length || writes.length) {
+        const node = chain ? { words, writes, chain } : { words, writes };
+        nodes.push(pipe ? { ...node, pipe } : node);
+      }
       words = [];
       writes = [];
       listed = false;
@@ -311,7 +318,12 @@ export function parse(source, dialect) {
         if (argument) add({ unknown: true });
       } else if (c === ')' || c === '|' || c === '&' || (c === ';' && !cmd)) {
         at += 1;
-        endCommand((c === '&' || c === '|') && next === c ? `${c}${c}` : undefined);
+        const doubled = (c === '&' || c === '|') && next === c;
+        endCommand(doubled ? `${c}${c}` : undefined, c === '|' && !doubled);
+      } else if (ps && c === '{' && depth < MAX_DEPTH) {
+        at += 1;
+        endCommand();
+        nodes.push({ block: list('}', depth + 1) });
       } else if (ps && (c === '{' || c === '}')) {
         at += 1;
         endCommand();
@@ -321,7 +333,8 @@ export function parse(source, dialect) {
       }
     }
     endCommand();
-    if (stop && !closed) broken = true;
+    // An open brace doesn't make this reading one the shell would refuse.
+    if (stop && stop !== '}' && !closed) broken = true;
     return nodes;
   };
 

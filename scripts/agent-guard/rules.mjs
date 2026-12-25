@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { TOOLS } from './commands.mjs';
+import { MAX_VALUES, loopAt } from './loops.mjs';
 import {
   MAX_ENTRIES,
   absolute,
@@ -34,7 +35,7 @@ import { MAX_LENGTH, resolveWord, resolveWords } from './words.mjs';
  * @typedef {{ value: string, known: boolean }} Variable
  * @typedef {{ cwd: string | null, vars: Map<string, string>, env: Map<string, Variable>,
  *   dialect: import('./shell.mjs').Dialect, source: string, budget: { left: number },
- *   braces: { left: number }, deadline: number, resume?: string | null, cmdletsStand: boolean,
+ *   braces: { left: number }, turns: { left: number }, deadline: number, resume?: string | null, cmdletsStand: boolean,
  *   quoted: (word: import('./shell.mjs').Word) => boolean, stack: (string | null)[],
  *   previous: string | null }} State
  *   `stack` and `previous`: the folders `popd` and `cd -` go back to.
@@ -47,6 +48,8 @@ import { MAX_LENGTH, resolveWord, resolveWords } from './words.mjs';
 /** Past this or `MAX_LENGTH` the call is allowed: the hook is given up on after 10 seconds. */
 const TIME_LIMIT_MS = 2000;
 const MAX_BRACE_STEPS = 2000;
+/** Of all the loops in a line, the turns read; past it each loop gets one. */
+const MAX_TURNS = 200;
 /** Of a folder copied by its contents, the names checked. */
 const MAX_ARRIVALS = 500;
 const isLate = (state) => Date.now() > state.deadline;
@@ -1048,25 +1051,54 @@ function forgetLoopVariable(header, vars) {
 }
 
 /** @param {State} state */
-function checkNodes(nodes, state) {
-  for (const node of nodes) {
+function checkNode(node, state) {
+  if (node.block) return checkNodes(node.block, state);
+  if (!node.nested) return checkSimple(node, state);
+  forgetLoopVariable(node.nested, state.vars);
+  // A subshell or substitution keeps its folder and variables to itself.
+  return checkNodes(node.nested, {
+    ...state,
+    vars: new Map(state.vars),
+    env: new Map(state.env),
+    stack: [...state.stack],
+  });
+}
+
+/**
+ * Reads a loop's body once for each value of its list.
+ * @param {import('./loops.mjs').Loop} loop
+ * @param {State} state
+ */
+function checkLoop(loop, state) {
+  const turns = Math.max(1, Math.min(MAX_VALUES, state.turns.left));
+  for (const value of loop.values.slice(0, turns)) {
     if (isLate(state)) return null;
-    if (node.nested) forgetLoopVariable(node.nested, state.vars);
-    // A subshell or substitution keeps its folder and variables to itself.
-    const reason = node.nested
-      ? checkNodes(node.nested, {
-          ...state,
-          vars: new Map(state.vars),
-          env: new Map(state.env),
-          stack: [...state.stack],
-        })
-      : checkSimple(node, state);
+    state.turns.left -= 1;
+    for (const name of loop.names) state.vars.set(name, value);
+    const reason = checkNodes(loop.body, state);
+    if (reason) return reason;
+  }
+  if (loop.piped) for (const name of loop.names) state.vars.delete(name);
+  return null;
+}
+
+/** @param {State} state */
+function checkNodes(nodes, state) {
+  let i = 0;
+  while (i < nodes.length) {
+    if (isLate(state)) return null;
+    const node = nodes[i];
+    const reason = checkNode(node, state);
     if (reason) return reason;
     // The end of an `&&` chain: what follows runs whether or not its `cd` worked.
     if (!node.nested && !node.chain && state.resume !== undefined) {
       state.cwd = state.resume;
       state.resume = undefined;
     }
+    const loop = loopAt(nodes, i, state, DELETES);
+    const inLoop = loop && checkLoop(loop, state);
+    if (inLoop) return inLoop;
+    i = loop ? loop.next : i + 1;
   }
   return null;
 }
@@ -1119,6 +1151,7 @@ export function checkCommand(command, { shell, cwd }) {
       previous: null,
       budget,
       braces,
+      turns: { left: MAX_TURNS },
       deadline,
       cmdletsStand,
       quoted,
