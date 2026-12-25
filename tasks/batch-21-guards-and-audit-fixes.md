@@ -67,11 +67,7 @@ Split in two, because only the second half needs the browser.
 ### 23.32 Screens
 
 - **Form ids:** `OpenForgeTab`, `NewArmyModal`, `EditArmyModal`, `FactionSelects` and `ArmyNoteField` make their ids with `useId()`. Opening `EditArmyModal`, or an army, closes the inline `NewArmyModal`.
-- **An army can't move to a faction or chapter its units don't belong to** (from `known-issues.md`; owner, 2026-12-24: rules are followed without asking). Today a Blood Angels army changed to Space Wolves keeps its Blood Angels units, without a warning.
-  - `EditArmyModal` refuses the change while the army holds units the new roster doesn't have, and names them. Nothing is removed by the click. The other fields can still be saved.
-  - A unit belongs when the unit picker of the new faction or chapter would offer its datasheet. Stand-ins for a missing datasheet don't block: nothing is known about them.
-  - An army that already holds such units (saved or imported) loads whole, with a warning that names them (`armyCompositionWarnings.ts`).
-  - If the new roster can't be loaded, the change is refused with a message that says so, and can be tried again.
+- **On hold (owner, 2026-12-24), so not part of this task:** changing an army's faction or chapter while it holds units the new one can't take. It is in [`known-issues.md`](known-issues.md) as provisional, with the design thought out so far.
 
 ## 23.40 11th edition parser and checker
 
