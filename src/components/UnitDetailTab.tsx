@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Unit } from '../types/army';
 import { calculateUnitPoints, getSafeUnitPoints } from '../utils/unitUtils';
 import UnitStatsCard from './UnitStatsCard';
@@ -14,9 +14,12 @@ import {
   applyTypeCountChange,
   applyTypeItemChange,
   applyTypeWargearChange,
+  describeRemovedPicks,
   getUnitTypeView,
   getUnitTypeWarnings,
 } from '../utils/unitTypeWargear';
+import type { OnPicksRemoved } from '../utils/unitTypeWargear';
+import { resolveUnit } from '../utils/resolveUnit';
 import type { WargearAction } from '../utils/wargearSelection';
 
 interface UnitDetailTabProps {
@@ -26,7 +29,8 @@ interface UnitDetailTabProps {
   // against the latest committed unit state (not a snapshot captured at
   // render time), so rapid successive calls all apply instead of racing
   // against a stale `unit` prop and silently dropping updates.
-  onUpdate: (update: (prevUnit: Unit) => Unit) => void;
+  // Returns false when the change was refused.
+  onUpdate: (update: (prevUnit: Unit) => Unit) => boolean;
 }
 
 export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabProps) {
@@ -37,6 +41,11 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   const typeLabels = useMemo(() => getTypeLabels(unit), [unit]);
   const typeWarnings = useMemo(() => getUnitTypeWarnings(unit), [unit]);
   const typeReasons = useMemo(() => getHeaderReasons(unit, typeViews), [unit, typeViews]);
+  // What is drawn of the sheet: a [Crucible] character's follows its picks. Never written back:
+  // the handlers below keep the stored `unit`.
+  const drawn = useMemo(() => resolveUnit(unit), [unit]);
+  // The picks the last click took off.
+  const [removedPicks, setRemovedPicks] = useState<string[]>([]);
 
   // A stand-in for a datasheet that is not available (task 6.19): there are no stats or
   // composition to show or edit. Its stored choices are kept; Back, delete and duplicate still work.
@@ -61,17 +70,23 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   }
 
   const modelGroups =
-    unit.modelGroups && Object.keys(unit.modelGroups).length > 0 ? unit.modelGroups : null;
+    drawn.modelGroups && Object.keys(drawn.modelGroups).length > 0 ? drawn.modelGroups : null;
 
   // Clicks go through the type wrappers, derived from the latest committed unit (prevUnit), never
   // this render's `unit`, so clicks that land before a re-render aren't dropped. The wrappers
   // set totalPoints: the header counter changes the tier, and any click can change paid wargear.
+  const change = (apply: (from: Unit, onRemoved?: OnPicksRemoved) => Unit) => {
+    // The names are read off this render's unit: the updater may run more than once.
+    let removed: string[] = [];
+    apply(unit, (names) => (removed = names));
+    setRemovedPicks(onUpdate((prevUnit) => apply(prevUnit)) ? removed : []);
+  };
   const handleItemChange = (typeId: string, itemKey: string, action: 'add' | 'remove') =>
-    onUpdate((prevUnit) => applyTypeItemChange(prevUnit, typeId, itemKey, action));
+    change((from, onRemoved) => applyTypeItemChange(from, typeId, itemKey, action, onRemoved));
   const handleCountChange = (typeId: string, delta: number) =>
-    onUpdate((prevUnit) => applyTypeCountChange(prevUnit, typeId, delta));
+    change((from, onRemoved) => applyTypeCountChange(from, typeId, delta, onRemoved));
   const handleGroupChange = (typeId: string, optionId: string, action: WargearAction) =>
-    onUpdate((prevUnit) => applyTypeWargearChange(prevUnit, typeId, optionId, action));
+    change((from, onRemoved) => applyTypeWargearChange(from, typeId, optionId, action, onRemoved));
 
   const handleQuantityChange = (delta: number) => {
     onUpdate((prevUnit) => {
@@ -94,7 +109,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
       </div>
 
       <div className="px-4 relative z-10 space-y-4">
-        <UnitStatsCard unit={unit} modelGroups={modelGroups} typeLabels={typeLabels} />
+        <UnitStatsCard unit={drawn} modelGroups={modelGroups} typeLabels={typeLabels} />
 
         {modelGroups ? (
           <UnitModelsSection
@@ -102,6 +117,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
             labels={typeLabels}
             reasons={typeReasons}
             warnings={typeWarnings}
+            notice={describeRemovedPicks(removedPicks)}
             totalPoints={getSafeUnitPoints(unit)}
             onItemChange={handleItemChange}
             onCountChange={handleCountChange}
@@ -112,8 +128,8 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
         )}
 
         {/* Abilities Accordion */}
-        {unit.abilities && unit.abilities.length > 0 && (
-          <UnitAbilitiesSection abilities={unit.abilities} />
+        {drawn.abilities && drawn.abilities.length > 0 && (
+          <UnitAbilitiesSection abilities={drawn.abilities} />
         )}
       </div>
     </div>

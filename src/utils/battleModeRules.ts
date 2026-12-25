@@ -9,6 +9,7 @@ import type { Army, DetachmentBonus, GamePhase, Unit } from '../types/army';
 import type { StratagemEntry } from '../types/reference';
 import { getArmyUnits } from './armyDefinitions';
 import { getReferenceGuide } from './referenceData';
+import { resolveUnit } from './resolveUnit';
 import { isGamePhase, readPhases } from './rulePhases';
 
 export type RuleSource = 'Ability' | 'Unit Detachment Bonus' | 'Weapon Detachment Bonus';
@@ -56,9 +57,11 @@ const bonusRules = (
       phases: resolvePhases(bonus.phase, bonus.description),
     }));
 
-const unitRules = (unit: Unit, keys: readonly string[]): BattleModeRule[] => {
+const unitRules = (stored: Unit, keys: readonly string[]): BattleModeRule[] => {
   // A stand-in for a datasheet that wasn't found has no rules to show.
-  if (unit.missingDatasheet) return [];
+  if (stored.missingDatasheet) return [];
+  // A [Crucible] character's abilities and weapons are the ones its picks give it.
+  const unit = resolveUnit(stored);
   const abilities: BattleModeRule[] = (unit.abilities ?? []).map((ability) => {
     const { name, description, phase } =
       typeof ability === 'string'

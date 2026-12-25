@@ -16,7 +16,7 @@ export const fixtureUnit = (): Unit => ({
   faction: 'Test Faction',
   role: 'TROOPS',
   basePoints: 100,
-  stats: stats(),
+  stats: { ...stats(), invulnerableSave: '5+', invulnerableSaveCondition: 'invented' },
   options: [{ id: 'banner', name: 'Banner', points: 5 }],
   weapons: [
     {
@@ -34,7 +34,7 @@ export const fixtureUnit = (): Unit => ({
   ],
   abilities: [{ name: 'Test rule', description: 'Invented text.' }],
   crucible: true,
-  wargearPoints: { 'Big gun': 5 },
+  wargearPoints: { 'test gun': 5 },
   modelGroups: {
     trooper: {
       id: 'trooper',

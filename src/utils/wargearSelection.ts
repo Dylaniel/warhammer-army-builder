@@ -480,6 +480,116 @@ export const changeWargear = (
 };
 
 // ---------------------------------------------------------------------------
+// Picks a click has made impossible ([Crucible], task 20.20)
+// ---------------------------------------------------------------------------
+
+export interface PickRemoval {
+  /** The stored picks without the impossible ones; `after` itself when none is. */
+  picks: WargearCounts | undefined;
+  /** The names of the options taken off, each once. */
+  removed: string[];
+}
+
+/** One limit on an option: the most allowed in a state (`null`: no cap) and what counts to it. */
+interface PickLimit {
+  cap: (ctx: LimitContext) => number | null;
+  total: (effective: WargearCounts) => number;
+}
+
+const limitsOn = (
+  unit: WargearSheet,
+  modelGroupId: string,
+  modelGroup: ModelGroup,
+  option: WargearOption
+): PickLimit[] => {
+  const limits: PickLimit[] = [
+    {
+      cap: (ctx) => optionCap(unit, modelGroupId, option, ctx),
+      total: (effective) => countAt(effective, modelGroupId, option.id),
+    },
+    {
+      cap: (ctx) => optionUnitMax(unit, modelGroupId, option, ctx),
+      total: (effective) => unitTotal(unit, effective, option.id),
+    },
+  ];
+  const group = modelGroup.wargearGroups?.find((g) => g.id === option.groupId);
+  if (group !== undefined) {
+    const options = optionsOf(modelGroup, group);
+    limits.push({
+      cap: (ctx) => groupCap(unit, modelGroupId, group, ctx),
+      total: (effective) => groupTotal(effective, modelGroupId, options),
+    });
+  }
+  return limits;
+};
+
+/**
+ * After a click on a [Crucible] character (`before` and `after`: the stored picks around it):
+ * takes off, one option at a time and until none is left, every pick a limit of which is now 0,
+ * then the copies over a limit the click has lowered, last in data order first. It never takes a
+ * pick the same click made, nor copies that were over a limit before the click (a saved army),
+ * unless that limit is now 0. Nothing is refilled. Other units are left alone.
+ */
+export const dropImpossiblePicks = (
+  unit: WargearSheet & Pick<Unit, 'crucible'>,
+  composition: Record<string, number>,
+  before: WargearCounts | undefined,
+  after: WargearCounts | undefined
+): PickRemoval => {
+  if (unit.crucible !== true) return { picks: after, removed: [] };
+  const effectiveBefore = effectiveWargear(unit, composition, before);
+  const ctxBefore = ctxOf(composition, effectiveBefore);
+  const lastFirst = groupEntries(unit)
+    .filter(([modelGroupId]) => modelsOf(composition, modelGroupId) > 0)
+    .flatMap(([modelGroupId, modelGroup]) =>
+      modelGroup.availableOptions.map((option) => ({ modelGroupId, modelGroup, option }))
+    )
+    .reverse();
+
+  /** The first option to take copies off in this state, and how many. */
+  const next = (
+    picks: WargearCounts | undefined,
+    onlyDead: boolean
+  ): { modelGroupId: string; option: WargearOption; count: number } | undefined => {
+    const effective = effectiveWargear(unit, composition, picks);
+    const ctx = ctxOf(composition, effective);
+    for (const { modelGroupId, modelGroup, option } of lastFirst) {
+      const made = Math.max(
+        0,
+        countAt(after, modelGroupId, option.id) - countAt(before, modelGroupId, option.id)
+      );
+      const removable = countAt(picks, modelGroupId, option.id) - made;
+      if (removable <= 0) continue;
+      for (const limit of limitsOn(unit, modelGroupId, modelGroup, option)) {
+        const cap = limit.cap(ctx);
+        if (cap === null) continue;
+        if (cap === 0) return { modelGroupId, option, count: removable };
+        if (onlyDead) continue;
+        const was = limit.cap(ctxBefore);
+        if (was !== null && cap >= was) continue;
+        const overBefore = was === null ? 0 : Math.max(0, limit.total(effectiveBefore) - was);
+        const over = limit.total(effective) - cap - overBefore;
+        if (over > 0) return { modelGroupId, option, count: Math.min(over, removable) };
+      }
+    }
+    return undefined;
+  };
+
+  let picks = after;
+  const removed = new Set<string>();
+  // Each turn lowers a stored count, so this ends.
+  for (;;) {
+    const found = next(picks, true) ?? next(picks, false);
+    if (found === undefined) break;
+    const { modelGroupId, option, count } = found;
+    const left = countAt(picks, modelGroupId, option.id) - count;
+    picks = withCount(picks, modelGroupId, option.id, left);
+    removed.add(optionName(option));
+  }
+  return { picks, removed: Array.from(removed) };
+};
+
+// ---------------------------------------------------------------------------
 // What the screen shows
 // ---------------------------------------------------------------------------
 

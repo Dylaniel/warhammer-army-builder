@@ -39,7 +39,17 @@ export const validateUnit = (
   }
 };
 
-/** A [Crucible] pick or weapon step that names something the datasheet lacks would do nothing. */
+/**
+ * The app's `itemKeyOf` (src/utils/itemPrice.ts), repeated because the parser's scratch copy
+ * (`data-audit`'s repro check) has no `src/utils`. A test holds the two together.
+ */
+export const itemKey = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/** A [Crucible] pick, price or weapon step that names something the datasheet lacks would do nothing. */
 const checkPickReferences = (unit: Unit, where: string, errors: string[]): void => {
   const groups = Object.values(unit.modelGroups ?? {});
   const options = groups.flatMap((g) => g.availableOptions ?? []);
@@ -57,6 +67,16 @@ const checkPickReferences = (unit: Unit, where: string, errors: string[]): void 
     for (const name of option.effect?.removeAbilities ?? []) {
       if (!abilityNames.has(name)) errors.push(where + 'option ' + option.id + ' removes unknown ability ' + name);
     }
+  }
+  // The app looks a price up by item key (`itemKeyOf`), so any other spelling is never charged.
+  const itemKeys = new Set(
+    [
+      ...options.map((o) => o.name ?? ''),
+      ...groups.flatMap((g) => Object.values(g.wargearNames ?? {})),
+    ].map(itemKey)
+  );
+  for (const key of Object.keys(unit.wargearPoints ?? {})) {
+    if (!itemKeys.has(key)) errors.push(where + 'wargearPoints key ' + key + ' is no item key of the unit');
   }
   for (const group of groups) {
     for (const id of group.weaponStep?.groupIds ?? []) {

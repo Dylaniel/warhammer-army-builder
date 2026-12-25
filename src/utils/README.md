@@ -13,7 +13,8 @@ Business logic lives here, not in components. Components render and call these f
 | File | Owns |
 |---|---|
 | `armyDefinitions.ts` | The unit categories (`CATEGORIES`, checked against `Army` and `StoredArmy`), `getArmyUnits` and `isValidPoints`. Imports types only, so any module may import it |
-| `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS` (re-exported from `data/factions.ts`), `createArmyUnit`, `describeUnitComposition` (the roster line: one entry per type name, so same-named types are added up). Imports the type layer (`typeItems.ts`, `modelTypes.ts`) to price paid wargear, so neither may import it, nor anything that does |
+| `unitUtils.ts` | Points, model counts, minimum size, unit ids, `SUPPORTED_FACTIONS` (re-exported from `data/factions.ts`), `createArmyUnit`, `copyArmyUnit` (Duplicate), `describeUnitComposition` (the roster line: one entry per type name, so same-named types are added up). Imports the type layer (`typeItems.ts`, `modelTypes.ts`) to price paid wargear, so neither may import it, nor anything that does |
+| `resolveUnit.ts` | A [Crucible] character as its picks make it: `resolveUnit` (statlines, abilities, weapons), `describePickChanges`, `getStatlines`. For drawing only |
 | `pointTiers.ts`, `itemPrice.ts` | Leaf modules both sides import: the usable point tiers; an item's key and the price of one copy (`Unit.wargearPoints`) |
 | `unitNormalize.ts` | `normalizeStoredUnit`: repairs one unit built from storage or a file; leaves a `missingDatasheet` stub alone |
 | `rosterLoader.ts` | `loadRoster(roster, edition)`: a faction's or chapter's units plus the generic ones, cached per edition; `isKnownRoster`; `rosterKey` and `formatRosterName` (a roster name means nothing without its edition); `loadPickerUnits` (generic units when a load fails) |
@@ -37,7 +38,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 | File | Owns |
 |---|---|
 | `wargearLimits.ts` | Effective limits from a datasheet's `limitModifiers` and the unit's state |
-| `wargearSelection.ts` | The per-group engine: stored picks, derived defaults, `changeWargear`, warnings |
+| `wargearSelection.ts` | The per-group engine: stored picks, derived defaults, `changeWargear`, warnings, and `dropImpossiblePicks` ([Crucible]: a click takes off the picks it made impossible) |
 | `modelTypes.ts` | Which model groups are one model type, its kind and its base member |
 | `typeItems.ts`, `typeFindings.ts` | Internals of the type layer: a type's items and their counts (`countUnitItems`, which pricing reads); what is over a limit |
 | `typeWargear.ts` | The type screen's view and clicks: `getTypeViews`, `changeTypeItem`, `changeTypeCount` |
@@ -69,7 +70,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 | `armyFileName.ts` | Safe download file names |
 | `hooks/useFactionUnits.ts`, `hooks/factionUnitsDecision.ts` | The unit picker's list, over `loadRoster`; which roster it wants, the load, and whether the loaded units are current |
 | `hooks/useArmyViewState.ts`, `hooks/armyViewDecision.ts` | Which army is open or being edited, by id; when a view must close |
-| `fakeStorage.ts`, `testRealData.ts`, `testEditions.ts`, `testPaidUnit.ts` | Tests only: an in-memory `Storage`; real-data loading that skips cleanly on public CI; made-up 11th edition data put into the registry for one test; a made-up unit with paid items |
+| `fakeStorage.ts`, `testRealData.ts`, `testEditions.ts`, `testPaidUnit.ts` | Tests only: an in-memory `Storage`; real-data loading that skips cleanly on public CI; made-up 11th edition data put into the registry for one test; a made-up unit with paid items; `testCrucibleUnit.ts`: a made-up [Crucible] character |
 
 ## Data flow
 
@@ -88,6 +89,7 @@ The rules files hold the storage, import and points invariants. Also:
 - A refused click in the type layer, and a refused change in `keepWithinCeiling`, returns the same object, so `===` means nothing changed.
 - Lookups by id from data or files use own properties only, so a key such as `__proto__` is harmless.
 - `useFactionUnits` returns no units while a changed faction or edition is loading.
+- A result of `resolveUnit` never goes into army state: draw with it, and click, price and store the unit as it is. The click functions of `unitTypeWargear.ts` refuse one.
 - Only the picker hides duplicate datasheets. Rosters and saved armies keep every id, so never use the hook's `units` to look up a datasheet by id.
 
 ## Before you change X, also check Y
@@ -96,6 +98,7 @@ The rules files hold the storage, import and points invariants. Also:
 - **`Army` shape:** `sanitizeStoredArmy` keeps unknown fields, but `parseAndValidateArmyJson` lists fields by hand. `EditArmyModal` must not send an `id`.
 - **Stored unit shape:** `sanitizeStoredUnit`, `toStoredUnit` and `hydrateUnit` must read and write the same fields. A new field bumps `ARMIES_SCHEMA_VERSION`.
 - **A new unit category:** add it to `CATEGORIES`, `Army` and `StoredArmy`. The type check then finds the objects that build an army field by field, but not the mappings from category names and unit roles: `armyCategories.ts`, and the add, delete and duplicate handlers and category list in `ArmyDetailTab`.
+- **A [Crucible] pick's `effect`** changes what is drawn, never a limit (`limitModifiers` do) or a price (`wargearPoints`, `weaponStep`). A new screen that shows a unit's stats, abilities or weapons calls `resolveUnit` first.
 - **Model types:** `typeId` / `typeName` are not saved (picks are keyed by group id), so changing them in the data leaves saved armies as they are. `moveModel` (`unitUtils.ts`) is the only way a model changes group inside a type. It refuses a move that load would clamp away (`getPotentialBounds`).
 - **What counts as a default or a limit** (`wargearSelection.ts`, `wargearLimits.ts`, `getModelGroupBounds`): changes warnings and counters on saved armies at the next load, and the price of a unit with paid items.
 - **Limit helpers** are repeated on purpose in `typeFindings.ts` and `wargearSelection.ts`; `typeFindings.parity.test.ts` checks they agree.

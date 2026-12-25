@@ -1,8 +1,9 @@
 import { Army, ModelGroup, Unit, UnitPointTier, UnitStats } from '../types/army';
 import { effectiveLimit, limitEnvOf } from './wargearLimits';
-import { effectiveWargear } from './wargearSelection';
+import { countAt, effectiveWargear, modelsOf } from './wargearSelection';
+import type { WargearCounts } from './wargearSelection';
 import { isValidPoints } from './armyDefinitions';
-import { getItemPrice } from './itemPrice';
+import { getItemPrice, itemKeyOf } from './itemPrice';
 import { getUsableTiers, isCountMap } from './pointTiers';
 import { countUnitItems } from './typeItems';
 
@@ -469,16 +470,44 @@ export const describeUnitComposition = (unit: Unit): string => {
 };
 
 /**
+ * The price of the weapons beyond the free ones (`ModelGroup.weaponStep`), per model group: the
+ * copies in the step's groups, leaving out items with a price of their own, beyond `free` per
+ * model, times `points`.
+ */
+const weaponStepPoints = (
+  unit: Unit,
+  composition: Record<string, number>,
+  effective: WargearCounts
+): number =>
+  Object.entries(unit.modelGroups ?? {}).reduce((total, [groupId, group]) => {
+    const step = group.weaponStep;
+    if (step === undefined) return total;
+    const copies = group.availableOptions
+      .filter(
+        (option) =>
+          option.groupId !== undefined &&
+          step.groupIds.includes(option.groupId) &&
+          getItemPrice(unit, itemKeyOf(option.name ?? option.description)) === undefined
+      )
+      .reduce((sum, option) => sum + countAt(effective, groupId, option.id), 0);
+    const over = copies - step.free * modelsOf(composition, groupId);
+    return over > 0 && isValidPoints(step.points) ? total + over * step.points : total;
+  }, 0);
+
+/**
  * What the paid items of a unit with model groups cost: copies times the price of one
  * (`getItemPrice`), over everything it carries in its composition and stored picks. Every copy
  * is charged, default ones included. The copies are counted as the unit screen counts them
- * (`countUnitItems`). 0 for a unit without `wargearPoints`.
+ * (`countUnitItems`). A weapon step adds its own (`weaponStepPoints`). 0 for a unit with
+ * neither.
  */
 export const calculateUnitWargearPoints = (unit: Unit): number => {
-  if (!unit.wargearPoints || !unit.modelGroups) return 0;
+  if (!unit.modelGroups) return 0;
+  const hasStep = Object.values(unit.modelGroups).some((group) => group.weaponStep !== undefined);
+  if (!unit.wargearPoints && !hasStep) return 0;
   const composition = normalizeModelGroupComposition(unit, unit.composition);
   const effective = effectiveWargear(unit, composition, unit.wargear);
-  let total = 0;
+  let total = weaponStepPoints(unit, composition, effective);
   countUnitItems(unit, composition, effective).forEach((count, key) => {
     total += count * (getItemPrice(unit, key) ?? 0);
   });
@@ -638,3 +667,13 @@ export const getWarlordStatus = (army: Army): WarlordStatus => {
   const hasWarlord = characters.some((unit) => unit.isWarlord === true);
   return hasWarlord ? { state: 'ok' } : { state: 'no-warlord-designated' };
 };
+
+/**
+ * A copy of an army unit for "Duplicate": the same choices and price under a new id. The copy is
+ * never the Warlord, so the army can't end up with two HQ-marked units.
+ */
+export const copyArmyUnit = (unit: Unit): Unit => ({
+  ...unit,
+  id: generateArmyUnitId(),
+  ...(unit.isWarlord ? { isWarlord: false } : {}),
+});

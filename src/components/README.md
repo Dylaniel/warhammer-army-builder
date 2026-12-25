@@ -24,7 +24,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
     ArmyDetailTab            one army; unit add, delete, duplicate, warlord; the 4,000-point ceiling
       ArmyTopBar, ArmyHeaderCard (ExportArmyControl, DownloadArmyButton), WarlordWarningBanner, CeilingAlert
       CategorySection        ArmyUnitRow (in the army; UnitMenu is its ⋮ menu), AvailableUnitRow (the picker)
-      UnitDetailTab          one unit
+      UnitDetailTab          one unit; draws `resolveUnit(unit)`, its clicks change the stored unit
         UnitStatsCard        StatGrid per model type, WeaponRows (both also used by AvailableUnitRow); StatCell is one labelled value of a statline or a weapon
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
           WargearTypeBlock   WargearItemRow per item; a one-model type adds a WargearGroupBlock per choice group; WargearEffectNote
@@ -73,6 +73,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 
 ## Before you change the unit screen (task 8.04)
 
+- **Drawn and stored unit.** Stats, weapons and abilities are drawn from `resolveUnit` (`utils/resolveUnit.ts`: a [Crucible] character's follow its picks), here, in the picker row and in Battle Mode. Never hand its result to a handler.
 - **One view per render.** `UnitDetailTab` builds `getUnitTypeView`, `getTypeLabels`, `getHeaderReasons` and `getUnitTypeWarnings` once (`useMemo` on the unit) and passes slices down. A view can take about 11 ms, so a block or row must never build its own.
 - **Clicks derive from `prevUnit`** inside `onUpdate((prevUnit) => ...)`, through `applyTypeCountChange`, `applyTypeItemChange` or `applyTypeWargearChange`. They set `totalPoints` themselves: a header click changes the tier, and any click can add or take a paid item.
 - **Paid items:** `WargearItemRow` and `WargearGroupBlock` show the view's `points` with `WargearPriceChip`, on items that can't be changed too. What a one-model type lists: `.claude/rules/points-and-unit-size.md`.
