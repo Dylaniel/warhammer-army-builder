@@ -12,6 +12,7 @@ import { buildUnit } from './build';
 import type { UnitRecord } from './build';
 import type { Finding } from './findings';
 import { idMaker } from './ids';
+import { unlistedItemIds } from './kdcWargear';
 import { cleanName, slugify } from './notation';
 import { uncovered } from './nulls';
 import type { Ruling } from './rulings';
@@ -108,6 +109,13 @@ export function buildFactions(input: FactionInput, built: string[] = FACTION_SLU
       if (missing.length)
         throw new Error(
           `${faction}/${record.id}: unknown values with no gap: ${missing.join(', ')}`
+        );
+      const { structured } = record.wargear;
+      const unlisted = structured ? unlistedItemIds(structured) : [];
+      if (unlisted.length)
+        throw new Error(
+          `${faction}/${record.id}: wargear.structured names item ids that are none of the ` +
+            `unit's items: ${unlisted.join(', ')}`
         );
       file.units.push(record);
       filed.set(unit.id, { faction, unit: record.id, unitName: record.name });

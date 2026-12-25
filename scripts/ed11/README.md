@@ -41,7 +41,7 @@ Pure; `unit/unitFixture.ts` is the tests' invented unit.
 | `unit/swapMatch.ts` | Which printed and 40kdc swaps are one, and which 40kdc options make its statement of it (one for each model type, when no sentence names a type; options a printed swap is the same as and the rest are joined apart). |
 | `unit/kdcLimits.ts`, `unit/swapLimits.ts` | How often a swap may be made: the limits 40kdc states, worked out per printed squad and per model type (and added up over the types of one statement), and how limits combine and are worded. |
 | `unit/rulings.ts`, `unit/rulingValues.ts`, `unit/updatePage.ts` | The hand-kept `warhammerEditionData/11th/rulings.json`, what each field of it can hold, and quotes from the official update pages. |
-| `unit/gapReport.ts`, `unit/nulls.ts`, `unit/ids.ts` | The report; the check that fails the run when a `null` has no gap; unique ids. |
+| `unit/gapReport.ts`, `unit/nulls.ts`, `unit/ids.ts` | The report; the check that fails the run when a `null` has no gap; unique ids. `unit/faction.ts` also fails it for an item id in the structured wargear that is none of the unit's items (the places are listed once, in `unit/kdcWargear.ts`). |
 
 ## Not read yet
 

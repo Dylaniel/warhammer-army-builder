@@ -4,6 +4,7 @@
 import { isObject, listOf, recordList, stringList } from '../json';
 import type { Discard, JsonObject } from '../json';
 import type { KdcUnit } from '../kdc';
+import { sorted } from '../text';
 import type { Findings } from './findings';
 import type { ModelType } from './models';
 import { cleanName, looseKey } from './notation';
@@ -93,6 +94,30 @@ export interface StructuredWargear {
 export interface Inexpressible {
   reason: string;
   rule: Option | Limit | VariantBudget | StructuredWargear['uniform'][number] | Option[];
+}
+
+/**
+ * The item ids in every place of the structured wargear that holds one (FORMAT.md, line 5). This
+ * is the only list of those places: a new one belongs here. `modelId`, the weapon ids of `items`
+ * and the variant names of a variant budget are not item ids.
+ */
+function itemIdsUsed(wargear: StructuredWargear): string[] {
+  const of = (counts: ItemCount[]): string[] => counts.map((c) => c.itemId);
+  return [
+    ...wargear.defaults.flatMap((d) => of(d.items)),
+    ...wargear.options.flatMap((o) => [...o.replaces, ...o.choices.flat()]),
+    ...[...wargear.slots, ...wargear.limits].flatMap((r) => of(r.choices.flat())),
+    ...wargear.uniform.flatMap((u) => u.choices.flatMap((c) => of(c.items))),
+    ...wargear.itemCaps.map((c) => c.itemId),
+    ...wargear.budgets.flatMap((b) => b.itemIds),
+    ...wargear.variants.flatMap((v) => of(v.items)),
+  ];
+}
+
+/** The item ids the structured wargear uses that are none of its `items`, each once. */
+export function unlistedItemIds(wargear: StructuredWargear): string[] {
+  const listed = new Set(wargear.items.map((i) => i.id));
+  return sorted(new Set(itemIdsUsed(wargear).filter((id) => !listed.has(id))));
 }
 
 const counted = (ids: string[]): ItemCount[] => {

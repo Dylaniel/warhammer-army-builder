@@ -3,6 +3,7 @@ import type { MatchResult } from '../match';
 import { buildUnit } from './build';
 import type { UnitInput } from './build';
 import { buildFactions, unitSlugs } from './faction';
+import type { FactionInput } from './faction';
 import { uncovered } from './nulls';
 import { parseRulings } from './rulings';
 import type { Ruling } from './rulings';
@@ -485,7 +486,7 @@ describe('buildFactions with rulings', () => {
     source: 's',
     reason: 'r',
   });
-  const run = (rulings: Ruling[]) => {
+  const run = (rulings: Ruling[], change: Partial<FactionInput> = {}) => {
     const official = officialUnit();
     const match = (ref: string) => ({ status: 'matched', refs: [ref] });
     const unit = {
@@ -501,6 +502,7 @@ describe('buildFactions with rulings', () => {
         waha: [wahaUnit()],
         updates: {},
         rulings,
+        ...change,
       },
       ['orks']
     ).items;
@@ -543,6 +545,14 @@ describe('buildFactions with rulings', () => {
         'no built unit used the ruling official-1 statlines[moth].save = "3"',
       ],
     ]);
+  });
+
+  it('stops on a structured option that gives an item the unit does not have', () => {
+    const { weapons } = kdcUnit();
+    const kdc = kdcUnit({ weapons: weapons.filter((w) => w.id !== 'wand') });
+    expect(() => run([], { kdc: [kdc] })).toThrow(
+      "orks/keeper-watch: wargear.structured names item ids that are none of the unit's items: wand"
+    );
   });
 
   it('notes a missing update page, also for a faction with no unit', () => {
