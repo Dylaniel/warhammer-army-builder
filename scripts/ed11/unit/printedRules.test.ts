@@ -376,7 +376,6 @@ describe('readSentence: Z', () => {
       'one of the following: \u25e6 1 Net \u25e6 1 Flag * One per unit.',
       'one of the following: \u25e6 1 Net* * One per unit',
       '1 Net. It glows',
-      '1 Net (see below)',
       'a Net',
       'one Net',
       '1 additional',
@@ -533,5 +532,125 @@ describe('readSentence: items none of the unit\u2019s', () => {
       'moth lamp': 'Moth\u2019s Lamp',
     });
     expect(read('This model can be equipped with 1 Net.')?.[0].spelled).toBeUndefined();
+  });
+});
+
+describe('readSentence: capitals', () => {
+  it('reads every form in upper case, joining words and possessive included', () => {
+    const owned: Unit = { ...unit, known: new Set([...ITEMS, 'ox']) };
+    for (const sentence of [
+      "THIS MODEL'S RAKE CAN BE REPLACED WITH 1 HOE.",
+      'ALL KEEPERS\u2019 RAKE CAN EACH BE REPLACED WITH 1 HOE.',
+      'THIS MODEL CAN REPLACE ITS RAKE WITH 1 HOE.',
+      'THIS MODEL CAN HAVE ITS RAKE REPLACED WITH 1 HOE.',
+      'FOR EVERY 5 MODELS IN THIS UNIT, UP TO TWO MOTHS CAN EACH BE EQUIPPED WITH 1 NET.',
+      'THIS MODEL CAN BE EQUIPPED WITH ONE OF THE FOLLOWING: 1 NET, 1 FLAG AND 1 HOE.',
+      "1 KEEPER THAT IS EQUIPPED WITH A BELL AND AN OX CAN BE EQUIPPED WITH 1 FLAG (THAT MODEL'S BELL AND OX CANNOT BE REPLACED).",
+      'IF THIS MODEL IS EQUIPPED WITH A BELL, IT CAN BE EQUIPPED WITH 1 FLAG.',
+    ])
+      expect(readSentence(sentence, owned), sentence).not.toBeNull();
+    expect(said("THIS MODEL'S RAKE AND BELL CAN BE REPLACED WITH 1 HOE AND 1 NET")).toEqual([
+      'any: bell+rake > hoe+net (free)',
+    ]);
+  });
+
+  it('gives up every copy also after "THIS MODEL\u2019S"', () => {
+    const owned: Unit = { ...unit, copies: new Map([['rake', 2]]) };
+    expect(
+      readSentence('THIS MODEL\u2019S RAKES CAN BE REPLACED WITH 1 HOE', owned)?.[0].replaces
+    ).toEqual(['rake', 'rake']);
+  });
+});
+
+describe('readSentence: a list with ", and "', () => {
+  it('is three items, with no empty piece', () => {
+    expect(said('This model can be equipped with 1 Bell, 1 Flag, and 1 Rake')).toEqual([
+      'any:  > bell+flag+rake (free)',
+    ]);
+    expect(said("This model's Bell, Flag, and Rake can be replaced with 1 Hoe.")).toEqual([
+      'any: bell+flag+rake > hoe (free)',
+    ]);
+  });
+});
+
+describe('readSentence: a remark after a choice or a single Z', () => {
+  const list = 'This model can be equipped with one of the following';
+  const swapsOf = (sentence: string) =>
+    read(sentence)?.map((r) => [r.gives.join('+'), r.limitUnread === true]);
+
+  it('leaves the swap read and its limit unread', () => {
+    for (const sentence of [
+      'This model can be equipped with 1 Net (once only).',
+      'This model can be equipped with 1 Net. (Once only.)',
+      'This model can be equipped with 1 Net (once only)*',
+      "This model's Rake can be replaced with 1 Net (once, per game).",
+      'This model can be equipped with: \u25e6 1 Net (once only)',
+      '1 Keeper equipped with a Bell can be equipped with 1 Net (once only).',
+    ])
+      expect(swapsOf(sentence), sentence).toEqual([['net', true]]);
+  });
+
+  it('concerns only its own choice', () => {
+    for (const choices of [
+      ': \u25e6 1 Net (once only) \u25e6 1 Flag',
+      ': 1 Net (once, per game), 1 Flag',
+    ])
+      expect(swapsOf(list + choices), choices).toEqual([
+        ['net', true],
+        ['flag', false],
+      ]);
+    expect(swapsOf(`${list}: \u25e6 1 Net \u25e6 1 Flag and 1 Hoe (once only)`)).toEqual([
+      ['net', false],
+      ['flag+hoe', true],
+    ]);
+  });
+
+  it('concerns every choice when it stands before the list', () => {
+    expect(swapsOf(`${list} (once only): \u25e6 1 Net \u25e6 1 Flag`)).toEqual([
+      ['net', true],
+      ['flag', true],
+    ]);
+  });
+
+  it('leaves the sentence unread when it holds words of a sentence', () => {
+    unread(
+      ...[
+        'once or twice',
+        'you can once',
+        'cannot be doubled',
+        'replaced once',
+        'once equipped',
+        'up to once',
+        'one of the following',
+      ].map((words) => `This model can be equipped with 1 Net (${words}).`),
+      `${list}: \u25e6 1 Net (cannot be doubled) \u25e6 1 Flag`
+    );
+  });
+
+  it('leaves the sentence unread when it names an item of the unit', () => {
+    unread(
+      'This model can be equipped with 1 Net (not with a Bell).',
+      'This model can be equipped with 1 Net (not with a Bell and a Flag).',
+      `${list}: \u25e6 1 Net (not beside Flags) \u25e6 1 Hoe`
+    );
+  });
+
+  it('is not one inside the list of one choice, or in no brackets', () => {
+    unread(
+      'This model can be equipped with 1 Net (once only) and 1 Flag.',
+      'This model can be equipped with (once only).'
+    );
+  });
+
+  it('is not a bracket that ends the name of one of the unit\u2019s items', () => {
+    const owned: Unit = { ...unit, known: new Set([...ITEMS, 'glow orb aura']) };
+    const rules = (z: string) =>
+      readSentence(`This model can be equipped with ${z}`, owned)?.map((r) => [
+        r.gives.join('+'),
+        r.limitUnread === true,
+      ]);
+    expect(rules('1 Glow Orb (Aura).')).toEqual([['glow orb aura', false]]);
+    expect(rules('1 Net and 1 Glow Orb (Aura)*.')).toEqual([['glow orb aura+net', true]]);
+    expect(rules('1 Glow Orb (Aura) (once only).')).toEqual([['glow orb aura', true]]);
   });
 });

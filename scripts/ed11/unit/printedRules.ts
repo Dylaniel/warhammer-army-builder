@@ -67,18 +67,20 @@ export interface Unit {
 
 const BULLET = /[\u25ab\u25e6\u25a0\u2022]/;
 
-// What an item's name does not hold: words of a sentence, the punctuation of one, a remark or a
-// footnote going on after a full stop or a "*", a second count (a list mark left out).
-const NOT_AN_ITEM =
-  /\b(?:of the following|or|can|cannot|replaced|equipped|up to)\b|[:;()[\]]|[.*]\s*[^\s.*]|\s\d+\s/i;
+// Words of a sentence: neither an item's name nor a remark that is left unread holds one.
+const SENTENCE_WORDS = /\b(?:of the following|or|can|cannot|replaced|equipped|up to)\b/i;
+
+// What else an item's name does not hold: the punctuation of a sentence, a remark or a footnote
+// going on after a full stop or a "*", a second count (a list mark left out).
+const NOT_AN_ITEM = /[:;()[\]]|[.*]\s*[^\s.*]|\s\d+\s/;
 
 // An item led by a word for a number would be read as one of another name.
 const COUNT_WORD = /^(?:a|an|one|two|three|four|additional)(?:\s|$)/i;
 
-/** Splits at ", " and " and ", leaving whole a name of the unit's that holds either. */
+/** Splits at ", ", " and " and ", and ", leaving whole a name of the unit's that holds one. */
 function nameParts(text: string, known: ReadonlySet<string>): string[] {
   // Names at even places, what stood between them at odd ones.
-  const parts = text.split(/(, | and )/);
+  const parts = text.split(/(, and | and |, )/i);
   const out: string[] = [];
   for (let at = 0; at < parts.length; at += 2) {
     const joinedTo = (last: number): string => parts.slice(at, last + 1).join('');
@@ -106,8 +108,8 @@ function itemList(phrase: string, known: ReadonlySet<string>): Item[] | null {
     const name = (counted ? counted[2] : part).trim();
     const key = looseKey(name);
     if (!key) return null;
-    if (!known.has(key) && (NOT_AN_ITEM.test(name) || COUNT_WORD.test(name) || BULLET.test(name)))
-      return null;
+    const refused = [SENTENCE_WORDS, NOT_AN_ITEM, COUNT_WORD, BULLET];
+    if (!known.has(key) && refused.some((form) => form.test(name))) return null;
     for (let n = counted ? Number(counted[1]) : 1; n > 0; n -= 1)
       out.push({ key, name, ...(!counted && { unnumbered: true as const }) });
   }
@@ -122,10 +124,41 @@ const namesItem = (remark: string, known: ReadonlySet<string>): boolean => {
 
 const marks = (text: string): number => text.split('*').length - 1;
 
+// A bracketed remark that ends a choice, and the marks and stops after it.
+const END_REMARK = /\s*\(([^()]*)\)([\s.;*]*)$/;
+
+/** Whether a choice ends in one of the unit's item names, brackets and all. */
+function endsInItem(choice: string, known: ReadonlySet<string>): boolean {
+  const parts = nameParts(choice.replace(/[\s.;*]+$/, ''), known);
+  return known.has(looseKey(parts[parts.length - 1].replace(/^\d+ (?:additional )?/i, '')));
+}
+
+/**
+ * A choice without the remarks it ends with, which restrict it; null when one holds words of a
+ * sentence or names an item, and so may say something that is not read. A bracket that ends the
+ * name of one of the unit's items is part of the name.
+ */
+function cutRemarks(
+  choice: string,
+  known: ReadonlySet<string>
+): { text: string; remarked: boolean } | null {
+  let text = choice;
+  let match = END_REMARK.exec(text);
+  while (match && !endsInItem(text, known)) {
+    const [, remark, after] = match;
+    if (SENTENCE_WORDS.test(remark) || namesItem(remark, known)) return null;
+    text = text.slice(0, match.index) + after;
+    match = END_REMARK.exec(text);
+  }
+  return { text, remarked: text !== choice };
+}
+
 interface Choice {
   items: Item[];
   /** The "*" within the choice: any restricts it, and those outside every choice restrict all. */
   marks: number;
+  /** Set when a remark after the choice restricts it. */
+  remarked: boolean;
 }
 
 interface Choices {
@@ -146,14 +179,15 @@ function choiceList(taken: string, known: ReadonlySet<string>): Choices | null {
       const [before, ...choices] = rest.split(BULLET);
       if (before.trim()) return null;
       parts = choices;
-    } else parts = rest.split(', ');
+    } else parts = rest.split(/, (?![^()]*\))/);
   } else {
     // A ":" followed by a single bulleted choice is that choice.
     parts = [text.replace(new RegExp(`^:\\s*${BULLET.source}`), '')];
   }
   const choices = parts.map((part) => {
-    const items = itemList(part.trim(), known);
-    return items && { items, marks: marks(part) };
+    const cut = cutRemarks(part.trim(), known);
+    const items = cut && itemList(cut.text, known);
+    return items && { items, marks: marks(part), remarked: cut.remarked };
   });
   return choices.every((choice): choice is Choice => choice !== null)
     ? { choices, limited: several?.[1] !== undefined }
@@ -264,7 +298,7 @@ function swaps(
   if (!replaces.every((key) => known.has(key))) return null;
   const inChoices = list.choices.reduce((sum, choice) => sum + choice.marks, 0);
   const everywhere = list.limited || marks(read.text) > inChoices;
-  return list.choices.map(({ items, marks: own }) => {
+  return list.choices.map(({ items, marks: own, remarked }) => {
     const spelled: Record<string, string> = {};
     const gives = items.map(({ key, name }) => {
       const as = rename(key);
@@ -273,7 +307,7 @@ function swaps(
     });
     return {
       ...netRule(who.model, replaces, gives, who.cap),
-      ...((everywhere || own > 0) && { limitUnread: true as const }),
+      ...((everywhere || own > 0 || remarked) && { limitUnread: true as const }),
       ...(Object.keys(spelled).length && { spelled }),
     };
   });
@@ -302,7 +336,7 @@ function conditionalAdd(
 
 /** "<who>'s Y", or "<who>' Y" after a plural: the longest <who> that is one. */
 function possessive(text: string, models: ModelType[], each: boolean): [Subject, string] | null {
-  const marks = Array.from(text.matchAll(/(?:'s|(?<=s)') /g));
+  const marks = Array.from(text.matchAll(/(?:'s|(?<=s)') /gi));
   for (const mark of marks.reverse()) {
     const who = subject(text.slice(0, mark.index), models, each);
     if (who) return [who, text.slice(mark.index! + mark[0].length)];
@@ -312,7 +346,7 @@ function possessive(text: string, models: ModelType[], each: boolean): [Subject,
 
 /** "Y with Z": Y ends at the first " with " that leaves only the unit's items before it. */
 function givenAndTaken(text: string, known: ReadonlySet<string>): [string, string] | null {
-  const splits = Array.from(text.matchAll(/ with(?=[\s:*])/g), (mark): [string, string] => [
+  const splits = Array.from(text.matchAll(/ with(?=[\s:*])/gi), (mark): [string, string] => [
     text.slice(0, mark.index),
     text.slice(mark.index! + mark[0].length).trim(),
   ]);
