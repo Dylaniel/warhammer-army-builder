@@ -903,7 +903,32 @@ const TOOL_ROWS: Row[] = [
   ['allow', 'bash', 'main', `perl -i -e 's/a/b/' ../plain/sub/file.txt`],
 ];
 
+/** bash's word splitting, two more wrappers, and PowerShell's dry run. */
+const SPLIT: Row[] = [
+  ['link', 'bash', '.', 'dirs="plain wt"; rm -rf $dirs'],
+  ['link', 'bash', '.', 'dirs="plain w?"; rm -rf ${dirs}'],
+  ['link', 'bash', '.', 'x="wt/*"; rm -rf $x'],
+  ['link', 'bash', '.', 'cmd="rm -rf"; $cmd wt'],
+  ['link', 'bash', '.', 'winpty rm -rf wt'],
+  ['link', 'bash', '.', 'stdbuf -oL rm -rf wt'],
+  ['link', 'bash', '.', 'stdbuf -o L rm -rf wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse wt -WhatIf:$false'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse wt -Force'],
+  ['data', 'bash', 'main', 'd="raw-data .next"; rm -rf $d'],
+  // In quotes, or where the shell doesn't split, it is one name.
+  ['allow', 'bash', '.', 'dirs="plain wt"; rm -rf "$dirs"'],
+  ['allow', 'powershell', '.', '$dirs = "plain wt"; Remove-Item -Recurse $dirs'],
+  ['allow', 'bash', '.', 'IFS=:; dirs="plain wt"; rm -rf $dirs'],
+  ['allow', 'bash', '.', 'x="wt/*"; y=$x; echo rm -rf $y'],
+  ['allow', 'bash', '.', 'winpty rm -rf plain'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force wt -WhatIf'],
+  ['allow', 'powershell', '.', 'rm -r wt -wi'],
+  ['allow', 'powershell', 'main', 'Set-Content src\\data\\chapterOverlays.json x -WhatIf'],
+  ['allow', 'unknown', '.', 'Remove-Item -Recurse -Force wt -WhatIf'],
+];
+
 const BYPASSES: Row[] = [
+  ...SPLIT,
   ...TOOL_ROWS,
   ...FOLDERS,
   ...DATA_FOLDERS,

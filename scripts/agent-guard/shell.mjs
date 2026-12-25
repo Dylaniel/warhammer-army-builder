@@ -133,7 +133,7 @@ export function parse(source, dialect) {
         if (next !== '\n') add({ text: next, quoted: true });
         at += 2;
       } else if (c === '$' && !cmd) {
-        code(() => dollar(add, sub));
+        code(() => dollar((part) => add({ ...part, quoted: true }), sub));
       } else if (c === '`' && bash) {
         const from = at + 1;
         code(() => {

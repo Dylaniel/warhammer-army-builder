@@ -28,7 +28,7 @@ import {
   unescapeGlob,
 } from './paths.mjs';
 import { expandBraces, parse } from './shell.mjs';
-import { MAX_LENGTH, resolveWord } from './words.mjs';
+import { MAX_LENGTH, resolveWord, resolveWords } from './words.mjs';
 
 /**
  * @typedef {{ value: string, known: boolean }} Variable
@@ -95,6 +95,8 @@ const PREFIXES = {
   '}': null,
   time: null,
   nohup: null,
+  winpty: null,
+  stdbuf: /^-[ioe]$/,
   command: null,
   builtin: null,
   call: null,
@@ -127,6 +129,8 @@ const CMDLETS = new Set(
   )
 );
 /** `-Path`, `-LiteralPath` and `-PSPath`, shortened as far as PowerShell takes them. */
+/** PowerShell's `-WhatIf`, shortened or not: the cmdlet only says what it would do. */
+const WHAT_IF = /^-(wi|wha(t(i(f)?)?)?)(:\$?true)?$/i;
 const PATH_FLAG = /^-(p(a(t(h)?)?)?|psp(a(t(h)?)?)?|li(t(e(r(a(l(p(a(t(h)?)?)?)?)?)?)?)?)?|lp)$/i;
 const FILE_PATH_FLAG = /^-fi(l(e(p(a(t(h)?)?)?)?)?)?$/i;
 /** Of the path flags, those that take the path as written: `-LiteralPath` and `-PSPath`. */
@@ -907,7 +911,10 @@ function checkSimple(node, state) {
     state.dialect === 'bash'
       ? kept.flatMap((w) => (isAssignment(w) ? [w] : expandBraces(w, state.braces)))
       : kept;
-  const resolved = made.map((w) => resolveWord(w, state));
+  // bash splits no assignment's value.
+  const resolved = made.flatMap((w) =>
+    isAssignment(w) ? [resolveWord(w, state)] : resolveWords(w, state)
+  );
   // PowerShell also takes an en or em dash before a parameter's name.
   if (state.dialect === 'powershell')
     for (const arg of resolved) arg.value = arg.value.replace(/^[\u2013-\u2015]/, '-');
@@ -1004,6 +1011,13 @@ function checkSimple(node, state) {
     return checkNodes(parse(inner.source, dialect).nodes, within);
   }
 
+  // In PowerShell the other names are aliases of cmdlets.
+  const cmdlet =
+    CMDLETS.has(name) ||
+    name === 'expand-archive' ||
+    (state.dialect === 'powershell' &&
+      (DELETES.has(name) || COPIES.has(name) || CONTENT_WRITERS.has(name)));
+  if (cmdlet && args.some((a) => WHAT_IF.test(a.value))) return null;
   if (DELETES.has(name)) return deleteCommand(name, args, state);
   if (name === 'git') return gitCommand(args, state, env);
   if (ENV_SETTERS.has(name) && state.dialect === 'powershell') setEnvItem(args, state);

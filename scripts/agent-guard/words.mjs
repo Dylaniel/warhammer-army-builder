@@ -46,3 +46,37 @@ export function resolveWord(word, state) {
   }
   return word.listed ? { value, known, glob, at, listed: true } : { value, known, glob, at };
 }
+
+/**
+ * The words bash makes of one by splitting an unquoted variable at its blanks: `$dirs` is each
+ * folder in it, and a wildcard in it is live. Other shells keep it one word, as does a line that
+ * sets `IFS`.
+ * @param {Word} word
+ * @param {State} state Each further word takes a step of its expansion budget.
+ * @returns {Arg[]}
+ */
+export function resolveWords(word, state) {
+  const splits = (part) => {
+    if (part.quoted || part.variable === undefined || part.variable.startsWith('(')) return null;
+    const value = lookup(part.variable, state);
+    const long = value === undefined || value.length > MAX_LENGTH;
+    return !long && /[\s*?[]/.test(value) ? value.split(/[ \t\r\n]+/) : null;
+  };
+  if (state.dialect !== 'bash' || state.vars.has('ifs')) return [resolveWord(word, state)];
+  const fields = [[]];
+  for (const part of word.parts) {
+    const pieces = splits(part);
+    if (!pieces || pieces.length > state.braces.left) {
+      fields[fields.length - 1].push(part);
+      continue;
+    }
+    state.braces.left -= pieces.length - 1;
+    pieces.forEach((piece, i) => {
+      if (i > 0) fields.push([]);
+      if (piece) fields[fields.length - 1].push({ text: piece });
+    });
+  }
+  return fields
+    .filter((parts) => parts.length > 0)
+    .map((parts) => resolveWord({ ...word, parts }, state));
+}
