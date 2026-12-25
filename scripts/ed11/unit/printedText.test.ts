@@ -157,6 +157,10 @@ describe('readLoadout: a full stop', () => {
     expect(items('1 St. Lamp; 1 Mk. Bell; 1 DR. Hoe')).toEqual(['St. Lamp', 'Mk. Bell', 'DR. Hoe']);
   });
 
+  it('belongs to a name directly before a letter or digit, after any word', () => {
+    expect(items('1 Ver.II Lamp; 1 Ver.2 Bell')).toEqual(['Ver.II Lamp', 'Ver.2 Bell']);
+  });
+
   it('else makes a remark of what goes on past it', () => {
     for (const text of ['1 Lamp. It is bright', '1 Durst. Only one', '1 St. Lamp. It glows'])
       expect(items(text), text).toBeUndefined();

@@ -132,6 +132,13 @@ describe('readComposition full stops in names', () => {
     });
   });
 
+  it('takes a stop directly before a letter or digit for none, after any word', () => {
+    expect(read('1 Ver.II Moth', '2 Ver.2 Wardens')).toEqual({
+      models: ['1-1 Ver.II Moth', '2-2 Ver.2 Wardens'],
+      unread: [],
+    });
+  });
+
   it('keeps as a remark a line whose word only ends in those letters', () => {
     const remarks = ['1 Durst. Only one', '1 Imk. See below', '1 St. Keeper. See below'];
     expect(read(...remarks)).toEqual({ models: [], unread: remarks });
