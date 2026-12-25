@@ -110,6 +110,9 @@ export function outputFolder(out: string, repoRoot: string, dataRoot: string): s
   const target = realPath(asked);
   // A mapped drive or a link can lead to one.
   if (isNetworkPath(target)) refuse(network);
+  // The roots are matched with the target by spelling, which says nothing across a network.
+  if ([repoRoot, dataRoot].some((root) => isNetworkPath(realPath(root))))
+    refuse('the repo or --data is on a network path, so no checkout of it can be recognised');
   const inside = (root: string): boolean => {
     const real = realPath(root);
     return target === real || within(real, target);

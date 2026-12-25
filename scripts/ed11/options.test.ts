@@ -132,6 +132,16 @@ describe('outputFolder', () => {
       expect(() => outputFolder(asked, tree, data), asked).toThrow('network path');
   });
 
+  it('refuses any --out when either repository is reached over a network', () => {
+    const { tree, data } = repos();
+    const out = path.join(tempDir(), 'new');
+    for (const root of [data, tree]) {
+      onAServer(root);
+      expect(() => outputFolder(out, tree, data), root).toThrow('the repo or --data is on a');
+      vi.restoreAllMocks();
+    }
+  });
+
   it.runIf(process.platform === 'win32')('refuses a network spelling given as --out', () => {
     const { tree, data } = repos();
     for (const out of [
