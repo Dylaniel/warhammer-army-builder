@@ -19,11 +19,11 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled, and **20.10 is in progress**: built on branch `task-20.10-crucible-choosing` in both repos (pushed), review approved, QA passed with one rule fault that is being fixed (loop 1); then the merge (data repo first, then the app, then data `main` into `task-11.56-all-factions`). 20.20 and 20.30 follow. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled. **20.10 (choosing) is merged** in both repos, and the app's data branch has it. **20.20 (effects and prices) is next**, then 20.30. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
-1. **Batch 17**, picks and prices for the [Crucible] characters: 20.10, 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
+1. **Batch 17**, picks and prices for the [Crucible] characters: 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
 2. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
 3. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 4. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
@@ -61,11 +61,13 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 17 — picks and prices for [Crucible] characters
 
-Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.20 and 20.30 until they start. Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). Three entries wait in [`known-issues.md`](known-issues.md).
+Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.30 until it starts. Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). Three entries wait in [`known-issues.md`](known-issues.md).
 
-- [/] **20.10 Choosing** *(High tier: parser; review + data QA)*
-  - Every pick (god, specialism, ability, weapons) as an option with its limits and dependencies, one copy per chapter or god army, Tri-lobe Vectors as three models, and the six ordinary units. Enhancements, Crusade and Weapon Modifications stay out. No effects or prices yet.
-  - Done when all 80 entries offer the picks and limits print gives, the six units match their datasheets, and no other unit in the 34 files changes.
+- [/] **20.20 Effects and prices** *(High tier: schema and points maths; review + data QA)*
+  - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and taking off picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
+  - Data and app merge together: with the data alone, the text of a picked ability would vanish. One branch in each repo, in steps: types and parser; the app's functions and screens; `crucible-check` extended to prices, statlines, keywords, weapon profiles and texts, by an agent that reads only the page.
+  - Also the points under "For 20.20" in the design's "Settled for 20.10", and the bolt pistol fault in `known-issues.md`.
+  - Done when every price, statline change, keyword and weapon profile is compared with the saved rules page.
 
 ---
 

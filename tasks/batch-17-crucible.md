@@ -14,7 +14,9 @@ A [Crucible] character is one the player builds: an archetype, then at most one 
 
 Six ordinary units lack options for the first cause below: Reavers and Ynnari Reavers, Broadside Battlesuits, XV9 Hazard Battlesuits [Legends], and the heavy weapon of both Deathwatch Terminator squads.
 
-**What the print check sees of this batch** (data repo, `data-checks` skill; run it after every parser run): not the [Crucible] characters, which aren't in the export, so compare those with the book's rules below. For the six ordinary units it lists 16 lines under task 20.10 (Broadside Battlesuits, both Deathwatch Terminator squads); the missing gear of both Reavers and the XV9 stands under 21.21 and 21.22. Lines that 20.10 clears show as gone: take them off with `--prune`.
+20.10 (merged 2026-12-24) solved causes 1, 2 and 4 below and the six ordinary units. Causes 3 and 5 are 20.20's.
+
+**Checks to run after every parser run** (data repo, `data-checks` skill): `print-check` for the ordinary units, and `crucible-check` for the [Crucible] characters, which the print export doesn't have. `crucible-check` compares what can be picked with the saved rules page; it doesn't look at prices, statlines, keywords, weapon profiles or texts yet.
 
 ## Causes
 
@@ -51,10 +53,8 @@ The design of 20.00 is [`taskImplDesign/20.00-crucible-characters.md`](taskImplD
 
 20.00 regrouped the tasks. Weapons can't go first alone: many need a god, a specialism or a mount. Each part merges by itself, data branch and app together.
 
-- **20.40** (two small screen changes) and **20.00** (the design) are done. **20.10 Choosing** is in progress: its entry is in [`tasks.md`](tasks.md).
-- [ ] **20.20 Effects and prices** *(High tier: schema and points maths; review + data QA)*
-  - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and taking off picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
-  - Done when every price, statline change and weapon profile is compared with print.
+- **20.40** (two small screen changes), **20.00** (the design) and **20.10** (choosing) are done.
+- **20.20 Effects and prices** is in progress: its entry is in [`tasks.md`](tasks.md).
 - [ ] **20.30 Screen and warnings** *(High tier: UI; review + browser QA)*
   - The sections, the changed statline, the row texts, the warnings on the unit, and the two army limits, which refuse. Depends on 20.20.
   - Done when the five characters of 20.00 can be built at 390 px with print's statline, abilities and price, and armies saved before the change load unchanged.

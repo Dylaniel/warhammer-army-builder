@@ -1,6 +1,6 @@
 {
   "asOf": "2026-12-23",
-  "note": "Every error `npm run parse:bsdata -- --validate` reports on main (1,768 units), compared by faction + unit + message. Each entry is either a fault that belongs to a task (`task`, `wrong`) or accepted (`accepted`), and says in `print` what the printed datasheet shows and where that was checked. repro-check.mjs refuses a list that breaks this. No prices, stats or rules text here: this repo is public.",
+  "note": "Every error `npm run parse:bsdata -- --validate` reports on main (1,778 units), compared by faction + unit + message. Each entry is either a fault that belongs to a task (`task`, `wrong`) or accepted (`accepted`), and says in `print` what the printed datasheet shows and where that was checked. repro-check.mjs refuses a list that breaks this. No prices, stats or rules text here: this repo is public.",
   "errors": [
     {
       "faction": "Adepta Sororitas",
