@@ -60,7 +60,7 @@ It guards against accidents and is not a security boundary: when it can't tell, 
 
 **Through a link:** a delete below a link that leads out of its git checkout, or from outside any checkout into one, is denied, recursive or not (`leadsAway`). In a worktree that covers everything inside `node_modules`, its caches too.
 
-**Wildcards** are read as the command would read them. Most only get what the shell expanded, which is nothing inside quotes. PowerShell's cmdlets and cmd's `del`, `erase` and `ren` expand a quoted one too. A cmdlet takes it literally after `-LiteralPath` or `-PSPath`, or behind a backtick that reaches it: `'a`*'` and `"a``*"`, not `` a`* `` or `"a`*"`.
+**Wildcards** are read as the command would read them. Most only get what the shell expanded, which is nothing inside quotes. PowerShell's cmdlets and cmd's `del`, `erase` and `ren` expand a quoted one too. A cmdlet takes it literally after `-LiteralPath` or `-PSPath`, or behind a backtick that reaches it: `'a`*'` and `"a``*"`, not `` a`* `` or `"a`*"`. `-Filter`, `-Include` and `-Exclude` narrow nothing here: a wildcard over protected data is denied with them too.
 
 **What followed a junction on this machine** (2026-12-21, Git for Windows 2.50.1, PowerShell 5.1; a junction to a scratch folder inside, or as, the deleted folder):
 
@@ -74,7 +74,7 @@ It guards against accidents and is not a security boundary: when it can't tell, 
 `git clean` therefore has no rule. `rm`, `Remove-Item`, `rd /s` and `del` stay blocked because other versions do follow links, and an agent has lost files this way; `cmd`'s `rd /s` and `del` were not probed.
 
 These get past the guard:
-- A delete whose targets come from a pipe, `find`, cmd's `for`, a variable not set in the same command (`$PWD` too), a PowerShell expression or array (`(Join-Path . x)`, `@('x')`) or a brace range (`{1..3}`).
+- A delete whose targets come from a pipe, `find`, cmd's `for`, a variable not set in the same command (`$PWD` too), a PowerShell expression or array (`(Join-Path . x)`, `@('x')`), a brace range (`{1..3}`), or a bash variable that holds the wildcard itself (`p="x/*"; rm -rf $p`).
 - A command handed on as text: `eval`, `iex`, `Start-Process`, `bash <<<`, `powershell -EncodedCommand`, or a script file.
 - Deletes made inside a program: `node -e`, .NET calls, `robocopy /MIR`. `worktree.mjs remove` takes off only the links it knows (`LINKS`).
 - `mv` of data *out* of a protected folder.
