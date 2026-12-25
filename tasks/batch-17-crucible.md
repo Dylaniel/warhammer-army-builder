@@ -16,7 +16,7 @@ Six ordinary units lack options for the first cause below: Reavers and Ynnari Re
 
 20.10 (merged 2026-12-24) solved causes 1, 2 and 4 below and the six ordinary units. Causes 3 and 5 are 20.20's.
 
-**Checks to run after every parser run** (data repo, `data-checks` skill): `print-check` for the ordinary units, and `crucible-check` for the [Crucible] characters, which the print export doesn't have. `crucible-check` compares what can be picked with the saved rules page; it doesn't look at prices, statlines, keywords, weapon profiles or texts yet.
+**Checks to run after every parser run** (data repo, `data-checks` skill): `print-check` for the ordinary units, and `crucible-check` for the [Crucible] characters, which the print export doesn't have. `crucible-check` compares what can be picked, and since 20.20 also what each pick does and costs, with the saved rules page.
 
 ## Causes
 
