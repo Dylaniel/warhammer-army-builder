@@ -11,7 +11,7 @@
 
 Nothing of 23.10–23.40 is merged. Every branch is pushed.
 
-- **23.10** (`openforge-wt3`, `d54d79d`, CI green): approved in review; QA pass 1 failed on older gaps (loops, the hand-kept files, the rest of the data repo, folder tracking, copy and unpack tools). QA loop 1 of 2 fixed them. **Next:** the re-verify tester's verdict, then merge.
+- **23.10**: **merged and archived** (`b60edcd`, 2026-12-25; QA loop 2 of 2 passed; `openforge-wt3` detached).
 - **23.20** (`openforge-wt2` `fb3fcbb`, CI green; `warhammerEditionData-wt10` `c105b38`): **blocked by its second review.** Orchestrator's assessment: the reviewer is right and read the task well. All seven earlier findings are settled and no fault gets past the check on the data; one changed rule, taking markup out before signs are read, has no test that fails without it. So the task is split: **23.21** adds that one test (done, `c105b38`). A fresh reviewer now judges the branch; if they don't approve, it goes to the owner. After an approval: data QA and the merge in both repos.
 - **23.40, parser** (`openforge-wt`, `3edbd6c`, CI green): approved in its second review. Data QA over all 1,299 units found no wrong value, but failed it on two older faults: `--out` accepts a network spelling of a refused folder, and an option may name an item that doesn't exist. **Next:** QA loop 1 of 2 fixes them, then a fresh tester. What the tester found beyond that is in 11.56's list.
 - **23.40, checker** (`warhammerEditionData-wt`): the first review's findings are fixed; a last round holds it to the points settled in `11th/FORMAT.md` since (keys that are always written, choices led by `and` or `or`, unknown sums). **Next:** the second and last review, then data QA.
