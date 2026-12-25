@@ -19,7 +19,7 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is done** (20.40, 20.00, 20.10, 20.20, 20.21, and **20.30** are merged and archived; three entries wait in [`known-issues.md`](known-issues.md) for the end-of-batch walkthrough with the owner). **23.00** (git hooks, CI synthetic tests and validators) is merging now (data repo already merged at `da6827e`). The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is done** (20.40, 20.00, 20.10, 20.20, 20.21, and **20.30** are merged and archived; three entries wait in [`known-issues.md`](known-issues.md) for the end-of-batch walkthrough with the owner). **23.00** (git hooks, CI synthetic tests and validators) is merged and archived in both repos (`20c314c` / `da6827e`, hooks live); `23.10`–`23.40` wait on the `known-issues.md` walkthrough. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
@@ -60,22 +60,10 @@ These block nothing.
 
 Tasks run in the order listed; numbering is in Process decisions.
 
-## Batch 17 — picks and prices for [Crucible] characters
-
-Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md). Design: [`../designs/20.00-crucible-characters.md`](../designs/20.00-crucible-characters.md). Three entries wait in [`known-issues.md`](known-issues.md) for the owner walkthrough before Batch 21 (`23.10`–`23.40`) starts.
-
----
-
-**Batch 17 (end)**
-
 ## Batch 21 — guards, checker soundness and audit fixes
 
-Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. Every fix ships a regression test that fails without the fix and passes with it.
+Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. `23.00` is merged and archived. Every fix ships a regression test that fails without the fix and passes with it.
 
-- [/] **23.00 Mechanical git hooks, CI test visibility and validator fail-closed** *(High: scripts and hooks; review, then script QA)*
-  - Add `.githooks/commit-msg` and the `main` non-`.md` guard in `.githooks/pre-commit` (mirrored in data repo); update `scripts/install-hooks.mjs` and `of-git.mjs sync` (`[Model: ...]`).
-  - Fix `parse-bsdata.ts` (`--validate` exits non-zero on schema errors, aligned with `repro-check.mjs` for the 7 known non-schema errors; schema before writing; array guard), `validate.ts`, `repro-check.mjs` (capped output fails, `finally` cleanup unlinking `node_modules` first), and `schemaDrift.test.ts` (enum literals and types).
-  - Remove `HAS_REAL_DATA` from synthetic-only tests in `storedArmies.test.ts`, `armyImport.test.ts`, and `storedArmyHydration.test.ts`; report skipped test counts in `verify.mjs`.
 - [ ] **23.10 Harden `agent-guard` and `check-no-game-data`** *(High: safety scripts; review, then adversarial QA)*
   - Close verified bypasses in `scripts/agent-guard/` (`rules.mjs`, `antigravity.mjs` shell flag, `paths.mjs` `11th/faction-packs/`) and `scripts/check-no-game-data.mjs` (blocked dirs at any depth, 11th source/report JSON shapes), with blocked + allowed test rows.
 - [ ] **23.20 Fix `print-check` false passes, `profilesOf` `<infoGroup>` loss and `unit-find` links** *(High: 10th parser and `data-checks`; review + data QA)*

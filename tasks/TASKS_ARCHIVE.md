@@ -128,6 +128,7 @@
 | 22.10 Weapon keywords on the 10th edition cards | `85c6f58` | APPROVE, two low notes that need no change; QA PASS in pass 1; CI green on `2973161`. |
 | 22.20 Ask before a delete that loses work | `79c54d5` | APPROVE three times (first version, pop-up, final look), low notes only; QA: the first version failed pass 1 and was replaced on the owner's design, whose behaviour passed, and the final look was measured in all four places; CI green on `97cd0e4`. |
 | 22.30 More room in the army form; "source" becomes a note | `0148454` | APPROVE, two low notes that need no change; QA PASS in pass 1; CI green on `fe74616`. |
+| 23.00 Mechanical git hooks, CI test visibility and validator fail-closed | `20c314c` (data `da6827e`) | REQUEST_CHANGES (2 medium, 2 low), fixed, re-review APPROVE (0 findings); Script QA Pass 1 FAIL (D1 rename bypass on `main`), Loop 1 fixed with `--no-renames`, PASS; CI green on `85b137c`. |
 
 ---
 
@@ -995,6 +996,14 @@ From the 2026-12-21 context audit. Its docs changes went straight to `main` (`58
   - `Army.source` is `note` in the code, saved armies and exported files. No conversion, and the format version stays 6, because the app has no users yet (owner). An army saved before keeps its old key unseen; a file with one is imported with a warning about an unknown field.
   - Checked: tests changed only by the name (the reviewer also ran 14 kinds of note through save, load, export and import). QA: notes up to 5,000 characters, HTML, damaged files, keyboard use, two tabs, every faction and detachment name in the dropdowns. Not checked: a real phone, a screen reader.
   - Docs: `src/components/README.md`, `.claude/rules/persistence.md`, `.claude/rules/army-import.md`. Caught by: implementer all three (named in the brief); reviewer none; sync none.
+
+## Batch 21 — guards, checker soundness and audit fixes (in progress)
+
+- [x] **23.00 Mechanical git hooks, CI test visibility and validator fail-closed** *(merged 2026-12-24, app `20c314c`, data `da6827e`)*
+  - Added executable `.githooks/commit-msg` (requires non-empty `[Model: ...]` final line and non-merge subject <= 72 chars; merge exemption relies strictly on `MERGE_HEAD`) and `main` non-`.md` direct-commit guard in `.githooks/pre-commit` (uses `--no-renames` to block non-`.md`-to-`.md` renames; allows `MERGE_HEAD` merges and `OPENFORGE_OWNER_WAIVER=1` with notice), mirrored in `warhammerEditionData/.githooks/` with `.githooks/README.md`. `scripts/install-hooks.mjs` sets `0o755`; `of-git.mjs sync` rejects missing/empty `[Model: ...]`. Both repos now have `core.hooksPath=.githooks` active.
+  - Hardened `scripts/parse-bsdata.ts` (`--validate` exits 1 on Ajv schema errors while staying aligned with `repro-check.mjs` on the 7 known non-schema errors; `run()` validates schema before writing; `readJsonUnits` rejects non-array JSON; `isNode` guards in `reportFor`/`runValidateOnly`), `scripts/bsdata/validate.ts` (non-object guard, `cg.min > cg.max`, negative `add` not treated as `raised`, tightened `isValidStats` — 0/1,778 real units failed), and `scripts/bsdata/schema.ts` (`undefined`-safe).
+  - Hardened `repro-check.mjs` (exits 1 on capped error output `total > shown`; always unlinks `node_modules` junction before removing scratch folder in `finally`), extended `schemaDrift.test.ts` to compare enum literals and value types with mutation tests, removed `HAS_REAL_DATA` from synthetic-only tests in `storedArmies.test.ts`, `armyImport.test.ts`, and `storedArmyHydration.test.ts` (161 passed / 85 skipped without real data linked), and added skipped-count reporting to `scripts/verify.mjs`.
+  - Docs: `scripts/README.md`, `.agents/RUNBOOK.md`, `.claude/skills/data-audit/SKILL.md`, `tasks/parking-lot.md` (resolved `commit-msg` hook note). Caught by: implementer `RUNBOOK.md` and `data-audit/SKILL.md`; sync `parking-lot.md`.
 
 ---
 
