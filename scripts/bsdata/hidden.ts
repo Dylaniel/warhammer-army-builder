@@ -39,7 +39,8 @@ export interface Forces {
 }
 
 export interface Scene {
-  catalogueId: string;
+  /** Left out when the node is judged for no datasheet in particular: the catalogue is then unknown. */
+  catalogueId?: string;
   /** The datasheet first; the entry that holds the node last. */
   path: PathStep[];
   forces: Forces;
@@ -94,7 +95,9 @@ const matches = (childId: string, step: PathStep): Tri => {
 
 const memberOf = (scope: string, childId: string | undefined, scene: Scene): Tri => {
   if (childId === undefined || childId === 'any') return undefined;
-  if (scope === 'primary-catalogue') return childId === scene.catalogueId;
+  if (scope === 'primary-catalogue') {
+    return scene.catalogueId === undefined ? undefined : childId === scene.catalogueId;
+  }
   if (scope === 'force') return scene.forces.ids.has(childId) ? childId === scene.forces.chosen : undefined;
   if (scope === 'roster') return undefined;
   const steps = stepsOf(scope, scene.path);
