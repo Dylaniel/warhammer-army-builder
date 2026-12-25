@@ -197,12 +197,17 @@ interface Choices {
   limited: boolean;
 }
 
+// "and" or "or" as a word of its own at the start of a choice.
+const LED_BY_JOINER = /^(?:and|or)(?![^\s/])/i;
+
 /** The choices after "with": one list, or one for each choice of "one of the following". */
 function choiceList(taken: string, unit: Unit): Choices | null {
   const { known } = unit;
   const text = taken.replace(/^[\s*]+/, '');
   const several = /^(?:one|1) of the following\b[\s*]*(\([^()]*\))?[\s*]*[:;]?[\s*]*/i.exec(text);
   let parts: string[];
+  // Whether the choices are split at ", ", where "and" or "or" may still lead one.
+  let atCommas = false;
   if (several) {
     if (several[1] && namesItem(several[1], known)) return null;
     const rest = text.slice(several[0].length);
@@ -210,7 +215,10 @@ function choiceList(taken: string, unit: Unit): Choices | null {
       const [before, ...choices] = rest.split(BULLET);
       if (before.trim()) return null;
       parts = choices;
-    } else parts = rest.split(/, (?![^()]*\))/);
+    } else {
+      parts = rest.split(/, (?![^()]*\))/);
+      atCommas = true;
+    }
   } else {
     // A ":" followed by a single bulleted choice is that choice.
     parts = [text.replace(new RegExp(`^:\\s*${BULLET.source}`), '')];
@@ -218,7 +226,10 @@ function choiceList(taken: string, unit: Unit): Choices | null {
   const choices = parts.map((part) => {
     const cut = cutRemarks(part.trim(), unit);
     const items = cut && itemList(cut.text, known);
-    return items && { items, marks: marks(part), remarked: cut.remarked };
+    // Such a word joins the choice to the list, unless it begins the name of one of the unit's.
+    const joiner =
+      atCommas && cut && LED_BY_JOINER.test(cut.text) && !known.has(items?.[0].key ?? '');
+    return items && !joiner ? { items, marks: marks(part), remarked: cut.remarked } : null;
   });
   return choices.every((choice): choice is Choice => choice !== null)
     ? { choices, limited: several?.[1] !== undefined }

@@ -344,6 +344,22 @@ describe('readSentence: Z', () => {
     expect(taken('1 of the following: 1 Net, 1 Flag and 1 Hoe')).toEqual(['net', 'flag+hoe']);
   });
 
+  it('reads no comma-split list with a choice led by "and" or "or"', () => {
+    for (const joiner of ['and', 'And', 'AND', 'or', 'Or', 'OR'])
+      expect(taken(`one of the following: 1 Net, 1 Flag, ${joiner} Hoe`), joiner).toBeNull();
+    expect(taken('one of the following: 1 Net, and Hoe (once only)')).toBeNull();
+    expect(taken('one of the following: and Hoe, 1 Net')).toBeNull();
+  });
+
+  it('reads a choice that is an item of the unit\u2019s led by those words, or by their letters', () => {
+    const owned: Unit = { ...unit, known: new Set([...ITEMS, 'and hoe', 'or bell']) };
+    const gives = readSentence(
+      'This model can be equipped with one of the following: And Hoe, Or Bell, Orb, 1 Net',
+      owned
+    )?.map((r) => r.gives.join('+'));
+    expect(gives).toEqual(['and hoe', 'or bell', 'orb', 'net']);
+  });
+
   it('allows a "*", a remark that names no item, ":" or ";" before the choices', () => {
     for (const head of [
       'one of the following',
