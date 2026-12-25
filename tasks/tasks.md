@@ -19,7 +19,7 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled. **20.10 (choosing) is merged** in both repos, and the app's data branch has it. **20.20 (effects and prices) is in progress** on branch `task-20.20-crucible-effects` in both repos (it contains `task-20.20-crucible-app`): app part, effects, prices and the extended checker are built; the corrections of texts, abilities and weapon profiles are being made. Then my own check, review, data QA and the merge. 20.30 follows. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled. **20.10 (choosing) is merged** in both repos, and the app's data branch has it. **20.20 (effects and prices) is in progress** on branch `task-20.20-crucible-effects` in both repos (it contains `task-20.20-crucible-app`): it is built and pushed, but not reviewed; what is left stands in its entry below. 20.30 follows. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
@@ -68,6 +68,14 @@ Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which al
   - Data and app merge together: with the data alone, the text of a picked ability would vanish. One branch in each repo, in steps: types and parser; the app's functions and screens; `crucible-check` extended to prices, statlines, keywords, weapon profiles and texts, by an agent that reads only the page.
   - Also the points under "For 20.20" in the design's "Settled for 20.10", and the bolt pistol fault in `known-issues.md`.
   - Done when every price, statline change, keyword and weapon profile is compared with the saved rules page.
+  - **State (2026-12-24, evening):** built on `task-20.20-crucible-effects`, app `77bc674` and data `91a1766`, both pushed. Worktrees: `openforge-wt2` and `warhammerEditionData-wt10`. `openforge-wt3` holds `task-20.20-crucible-app` (`f8faf8b`, local only), which is contained in it.
+  - **Checked on app `ce9ac3a`** (the tip only adds docs from `main`): `verify -- --data` 8 of 9, tests fail (next point); `crucible-check` 7 new lines, all wrong (below); `print-check` 0 new; `integrity` 0. By the implementer: the five worked examples come out right, 90 units changed and none outside [Crucible], no limit or option id changed, `repro-check` 35 of 35 with the 7 known errors.
+  - **Open: 5 tests run past their 5 seconds,** also with the suite alone: `scripts/check-no-game-data.test.ts` (2), `code-outline.test.ts`, `ed11/run.test.ts`, `fetch-data.test.ts`. The implementer had them pass alone and with a longer limit, and says the branch touches none of these files. Whether they fail on `main` too is not known: that run was stopped. CI on `77bc674` was still running.
+  - **Open: `crucible-check` is wrong in 7 lines.** It expects "Feel No Pain 3+" as an ability for Null Maiden and Collar of Khorne, but the page gives it only against some attacks, so it is text only (design, "Settled for 20.20"). Fix it in the data repo's `data-checks` skill, by an agent that reads only the page.
+  - **Then:** review, data QA, merge (data `main` first, then into `task-11.56-all-factions`, `npm run link:data`, then the app).
+  - **For the reviewer:** `corrections.ts` marks an ability row as used through a getter, and Batch 18 reuses it; `typeWargear.property.test.ts` no longer checks "price changed" for these characters; no text correction was seen failing against the old code.
+  - **For QA:** uneven BSData markup in some Leader lists (`^^**`), line breaks in corrected texts, values in ability names, the INV column, Leader of Skyrunner and Martial Agent.
+  - **At the doc sync:** `.claude/rules/points-and-unit-size.md` lacks the weapon step and says a count over a limit is kept, which no longer holds for copies a click pushes over on these characters; the bolt pistol entry leaves `known-issues.md`; `scripts/bsdata/README.md` is at 19,981 of 20,000 bytes.
 
 ---
 
