@@ -84,3 +84,43 @@ export function toNumber(value: unknown): number {
   if (typeof value === 'number') return value;
   return typeof value === 'string' && value.trim() ? Number(value) : NaN;
 }
+
+const isText = (value: unknown): boolean => typeof value === 'string';
+const isNumeric = (value: unknown): boolean => Number.isFinite(toNumber(value));
+
+/**
+ * What a field is taken as, and how a report says it. A `count` is turned into a number whatever
+ * it holds, so `null` is not one; a `numeric` field is one that may be left `null`.
+ */
+const KINDS = {
+  text: ['text', isText],
+  value: ['text or a number', (v: unknown) => isText(v) || Number.isFinite(v)],
+  number: ['a number', (v: unknown) => Number.isFinite(v)],
+  numeric: ['a number', isNumeric],
+  count: ['a number', isNumeric],
+  flag: ['true or false', (v: unknown) => typeof v === 'boolean'],
+  object: ['an object', isObject],
+} as const;
+
+export type FieldKinds = Partial<Record<keyof typeof KINDS, readonly string[]>>;
+
+/**
+ * Reports each of the named fields that holds something else than it is taken as, which would
+ * otherwise pass for a value not given. An absent field is not given, nor is a `null` one, except
+ * a `count`.
+ */
+export function checkTypes(
+  record: JsonObject,
+  fields: FieldKinds,
+  what: string,
+  discard: Discard
+): void {
+  for (const [kind, keys] of Object.entries(fields) as [keyof typeof KINDS, string[]][]) {
+    const [says, fits] = KINDS[kind];
+    for (const key of keys) {
+      const value = record[key];
+      if (value === undefined || (value === null && kind !== 'count')) continue;
+      if (!fits(value)) discard(`${what}: ${key} is not ${says}`);
+    }
+  }
+}

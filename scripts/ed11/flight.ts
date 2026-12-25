@@ -226,8 +226,10 @@ export function viewOf(stream: FlightStream, type: string): ViewElement {
       for (const item of value) out.push(...build(item, depth + 1));
       return out;
     }
-    const resolved = resolve(value[3]);
-    const props = isObject(resolved) ? resolved : {};
+    const props = resolve(value[3]);
+    // Anything else, a reference to a row that is not there included, would drop what it holds.
+    if (!isObject(props))
+      throw new Error(`${stream.file}: the props of a <${value[1]}> are not an object`);
     const className = resolve(props.className);
     return [
       {

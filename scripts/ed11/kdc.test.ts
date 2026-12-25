@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isCombatPatrol, readKdc } from './kdc';
 import type { KdcFolder } from './kdc';
+import { kdcUnit } from './unit/unitFixture';
 
 const folder: KdcFolder = {
   folder: 'testers',
@@ -273,5 +274,233 @@ describe('readKdc damaged input', () => {
     const data = readKdc([{ ...bare, units, compositions, weapons }], []);
     expect(data.units[0].weapons.map((w) => w.id)).toEqual(weapons.map((w) => w.id));
     expect(data.problems).toEqual([]);
+  });
+});
+
+describe('readKdc on a value of another type than it is taken as', () => {
+  const unit = { id: 'lamp', name: 'Lamp Wardens' };
+  const odd = { v: 7 };
+  const inUnit = (change: object): Partial<KdcFolder> => ({ units: [{ ...unit, ...change }] });
+  const built = (change: object): Partial<KdcFolder> => ({
+    compositions: [{ unit_id: 'lamp', ...change }],
+  });
+  const model = (change: object) => built({ models: [change] });
+  const loadout = (key: string, row: object) => built({ loadout: { [key]: [row] } });
+  const option = (change: object): Partial<KdcFolder> => ({
+    wargearOptions: [{ unit_id: 'lamp', id: 'o1', ...change }],
+  });
+  const armed = (change: object): Partial<KdcFolder> => ({ weapons: [{ id: 'wick', ...change }] });
+  const fired = (change: object) => armed({ profiles: [change] });
+  const tagged = (parameters: object) => fired({ keywords: [{ parameters }] });
+
+  const said = (file: string, message: string): string =>
+    `${file}.json: ${file.startsWith('weapon') ? 'wick' : 'lamp Lamp Wardens'}: ${message}`;
+  type Case = [Partial<KdcFolder>, string, string];
+  const inProfile = (key: string): Case => [
+    inUnit({ profiles: [{ [key]: odd }] }),
+    'units',
+    `profiles: ${key} is not text or a number`,
+  ];
+  const inStats = (key: string): Case => [
+    fired({ stats: { [key]: odd } }),
+    'weapons',
+    `stats: ${key} is not text or a number`,
+  ];
+  const inConstraint = (key: string, kind: string): Case => [
+    option({ model_constraint: { [key]: key === 'model_name' ? 7 : 'yes' } }),
+    'wargear-options',
+    `model_constraint: ${key} is not ${kind}`,
+  ];
+  const inComposition = (files: Partial<KdcFolder>, message: string): Case => [
+    files,
+    'unit-compositions',
+    message,
+  ];
+
+  it.each<Case>([
+    [inUnit({ max_model_count: '6' }), 'units', 'the unit: max_model_count is not a number'],
+    [inUnit({ profiles: [{ name: 7 }] }), 'units', 'profiles: name is not text'],
+    ...['M', 'T', 'Sv', 'W', 'Ld', 'OC', 'invuln_sv'].map(inProfile),
+    ...['count', 'per_models'].map(
+      (key): Case => [
+        inUnit({ wargear_budgets: [{ [key]: null }] }),
+        'units',
+        `wargear_budgets: ${key} is not a number`,
+      ]
+    ),
+    [
+      inUnit({ wargear_budgets: [{ duplicate_limit: true }] }),
+      'units',
+      'wargear_budgets: duplicate_limit is not a number',
+    ],
+    inComposition(model({ name: 7 }), 'models: name is not text'),
+    inComposition(model({ profile_name: 7 }), 'models: profile_name is not text'),
+    inComposition(model({ min: odd }), 'models: min is not a number'),
+    inComposition(model({ max: 'few' }), 'models: max is not a number'),
+    inComposition(built({ added_models: [{ name: 7 }] }), 'added_models: name is not text'),
+    inComposition(built({ added_models: [{ min: odd }] }), 'added_models: min is not a number'),
+    inComposition(model({ loadout_variants: [{ name: 7 }] }), 'loadout_variants: name is not text'),
+    inComposition(
+      model({ loadout_variants: [{ max_count: odd }] }),
+      'loadout_variants: max_count is not a number'
+    ),
+    inComposition(
+      model({ loadout_variant_budgets: odd }),
+      'loadout_variant_budgets is not a list and was left out'
+    ),
+    inComposition(
+      model({ loadout_variant_budgets: [{ count: null }] }),
+      'loadout_variant_budgets: count is not a number'
+    ),
+    inComposition(
+      model({ loadout_variant_budgets: [{ per_models: 'few' }] }),
+      'loadout_variant_budgets: per_models is not a number'
+    ),
+    inComposition(
+      model({ loadout_variant_budgets: [{ scope: 7 }] }),
+      'loadout_variant_budgets: scope is not text'
+    ),
+    inComposition(
+      model({ loadout_variant_budgets: [{ stepped: 'yes' }] }),
+      'loadout_variant_budgets: stepped is not true or false'
+    ),
+    inComposition(
+      model({ loadout_variant_budgets: [{ variant_names: [7] }] }),
+      'variant_names: 1 value(s) that are not text were left out'
+    ),
+    inComposition(loadout('stock', { model: 7 }), 'loadout.stock: model is not text'),
+    inComposition(loadout('stock', { models: null }), 'loadout.stock: models is not a number'),
+    inComposition(
+      loadout('stock', { individual: 'yes' }),
+      'loadout.stock: individual is not true or false'
+    ),
+    inComposition(
+      loadout('stock', { items: [{ id: 'wick', count: null }] }),
+      'loadout.stock items: count is not a number'
+    ),
+    inComposition(loadout('slots', { model: 7 }), 'loadout.slots: model is not text'),
+    inComposition(loadout('slots', { picks: null }), 'loadout.slots: picks is not a number'),
+    inComposition(
+      loadout('slots', { repeats: 'yes' }),
+      'loadout.slots: repeats is not true or false'
+    ),
+    inComposition(
+      loadout('slots', { alternate: 1 }),
+      'loadout.slots: alternate is not true or false'
+    ),
+    inComposition(
+      loadout('slots', { choices: [[{ id: 'wick', count: null }]] }),
+      'loadout.slots choices: count is not a number'
+    ),
+    inComposition(loadout('limits', { model: 7 }), 'loadout.limits: model is not text'),
+    inComposition(
+      loadout('limits', { breakpoints: odd }),
+      'breakpoints is not a list and was left out'
+    ),
+    inComposition(
+      loadout('limits', { breakpoints: [{ models: null }] }),
+      'breakpoints: models is not a number'
+    ),
+    inComposition(
+      loadout('limits', { breakpoints: [{ choices: 'few' }] }),
+      'breakpoints: choices is not a number'
+    ),
+    inComposition(
+      loadout('limits', { breakpoints: [{ per_choice: odd }] }),
+      'breakpoints: per_choice is not a number'
+    ),
+    inComposition(
+      loadout('limits', { choices: [[{ id: 'wick', count: 'few' }]] }),
+      'loadout.limits choices: count is not a number'
+    ),
+    inComposition(
+      loadout('options', { id: 'wick', model: 7 }),
+      'loadout.options: model is not text'
+    ),
+    inComposition(
+      loadout('options', { id: 'wick', input: 7 }),
+      'loadout.options: input is not text'
+    ),
+    inComposition(
+      loadout('options', { id: 'wick', default: null }),
+      'loadout.options: default is not a number'
+    ),
+    inComposition(loadout('uniform', { model: 7 }), 'loadout.uniform: model is not text'),
+    inComposition(
+      loadout('uniform', { choices: [{ substitute: 'yes' }] }),
+      'loadout.uniform choices: substitute is not true or false'
+    ),
+    inComposition(
+      loadout('uniform', { choices: [{ items: [{ id: 'wick', count: null }] }] }),
+      'loadout.uniform items: count is not a number'
+    ),
+    [option({ id: 7 }), 'wargear-options', 'the option: id is not text'],
+    [
+      option({ model_constraint: 'any' }),
+      'wargear-options',
+      'the option: model_constraint is not an object',
+    ],
+    inConstraint('model_name', 'text'),
+    inConstraint('any_number', 'true or false'),
+    inConstraint('per_n_models', 'a number'),
+    inConstraint('max_count', 'a number'),
+    [armed({ name: 7 }), 'weapons', 'the weapon: name is not text'],
+    [armed({ profiles: odd }), 'weapons', 'profiles is not a list and was left out'],
+    [fired({ name: 7 }), 'weapons', 'profiles: name is not text'],
+    [fired({ range: odd }), 'weapons', 'profiles: range is not text or a number'],
+    [fired({ stats: 'high' }), 'weapons', 'profiles: stats is not an object'],
+    ...['A', 'WS', 'BS', 'S', 'AP', 'D'].map(inStats),
+    [fired({ keywords: odd }), 'weapons', 'keywords is not a list and was left out'],
+    [fired({ keywords: [{ keyword_id: 7 }] }), 'weapons', 'keywords: keyword_id is not text'],
+    [
+      fired({ keywords: [{ parameters: 'high' }] }),
+      'weapons',
+      'keywords: parameters is not an object',
+    ],
+    [tagged({ value: odd }), 'weapons', 'parameters: value is not text or a number'],
+    [tagged({ threshold: odd }), 'weapons', 'parameters: threshold is not text or a number'],
+    [tagged({ target_keyword: 7 }), 'weapons', 'parameters: target_keyword is not text'],
+    [
+      tagged({ excluded_target_keywords: 'moth' }),
+      'weapons',
+      'excluded_target_keywords is not a list and was left out',
+    ],
+    [
+      tagged({ required_target_keywords_any: [7] }),
+      'weapons',
+      'required_target_keywords_any: 1 value(s) that are not text were left out',
+    ],
+  ])('reports %j', (files, file, message) => {
+    expect(messages({ units: [unit], ...files })).toEqual([said(file, message)]);
+  });
+
+  it('reports a name of wargear or of an ability that is not text', () => {
+    expect(messages({ wargear: [{ id: 'lantern', name: 7 }] })).toEqual([
+      'wargear.json: lantern: the wargear: name is not text',
+    ]);
+    const { problems } = readKdc([], [{ folder: 'testers', abilities: [{ ability_id: 'shine' }] }]);
+    expect(problems).toEqual([]);
+    const abilities = [{ ability_id: 'shine', name: 7 }];
+    expect(readKdc([], [{ folder: 'testers', abilities }]).problems.map((p) => p.message)).toEqual([
+      'shine: the ability: name is not text',
+    ]);
+  });
+
+  it('says nothing of a null that means "not given", or of a fixture unit', () => {
+    const nulls = {
+      ...inUnit({ profiles: [{ M: null, OC: null, invuln_sv: null }] }),
+      ...armed({ profiles: [{ stats: { BS: null } }] }),
+      ...model({ min: null, max: null }),
+    };
+    expect(messages({ units: [unit], ...nulls })).toEqual([]);
+    const fixture = kdcUnit();
+    expect(
+      messages({
+        units: [{ id: fixture.id, name: fixture.name, profiles: fixture.profiles }],
+        compositions: fixture.compositions,
+        wargearOptions: fixture.wargearOptions,
+        weapons: fixture.weapons,
+      })
+    ).toEqual([]);
   });
 });

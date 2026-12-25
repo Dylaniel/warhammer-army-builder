@@ -7,6 +7,7 @@
 
 import {
   checkKeys,
+  checkTypes,
   isObject,
   listOf,
   recordList,
@@ -15,6 +16,7 @@ import {
   toNumber,
 } from './json';
 import type { Discard, JsonObject } from './json';
+import { checkComposition, checkOption, checkUnit, checkWeapon } from './kdcShape';
 import type { Problem } from './types';
 
 export interface KdcExternalRef {
@@ -280,6 +282,10 @@ export function readKdc(folders: KdcFolder[], abilityFiles: KdcAbilities[]): Kdc
   const abilitiesByFolder = new Map(
     abilityFiles.map((f) => {
       const where = `40kdc-data/data/enrichment/${f.folder}/abilities.json`;
+      for (const ability of f.abilities) {
+        const lost = reporter(where, `${String(ability.ability_id)}: `);
+        checkTypes(ability, { text: ['name'] }, 'the ability', lost);
+      }
       return [f.folder, indexBy(f.abilities, 'ability_id', reporter(where))];
     })
   );
@@ -302,6 +308,12 @@ export function readKdc(folders: KdcFolder[], abilityFiles: KdcAbilities[]): Kdc
     const wargear = indexBy(files.wargear, 'id', reporter(path('wargear')));
     const abilities = abilitiesByFolder.get(folder);
     const seen = new Set<string>();
+    for (const weapon of files.weapons)
+      checkWeapon(weapon, reporter(path('weapons'), `${String(weapon.id)}: `));
+    for (const item of files.wargear) {
+      const lost = reporter(path('wargear'), `${String(item.id)}: `);
+      checkTypes(item, { text: ['name'] }, 'the wargear', lost);
+    }
 
     const unitIds = new Set(files.units.map((unit) => unit.id));
     const joined: [JsonObject[], string, string][] = [
@@ -348,6 +360,11 @@ export function readKdc(folders: KdcFolder[], abilityFiles: KdcAbilities[]): Kdc
         'leader_id'
       );
       const unresolved = new Set<string>();
+      checkUnit(record, discard);
+      for (const composition of compositions)
+        checkComposition(composition, reporter(path('unit-compositions'), about));
+      for (const option of wargearOptions)
+        checkOption(option, reporter(path('wargear-options'), about));
 
       const items = itemIds(record, compositions, wargearOptions, {
         unit: discard,

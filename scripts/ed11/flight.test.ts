@@ -78,3 +78,17 @@ describe('readStreams', () => {
     );
   });
 });
+
+describe('viewOf on props that are not an object', () => {
+  const view = (props: unknown) => {
+    const main = el('main', { children: [['$', 'div', null, props]] });
+    const [stream] = readStreams(htmlOf(row('1', main)), 'x.html');
+    return () => viewOf(stream, 'main');
+  };
+
+  it('fails instead of dropping what the element holds', () => {
+    for (const props of ['Seven moths', '$9', 7, null])
+      expect(view(props), String(props)).toThrow('x.html: the props of a <div> are not an object');
+    expect(view({ children: 'Seven moths' })).not.toThrow();
+  });
+});

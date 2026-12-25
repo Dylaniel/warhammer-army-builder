@@ -15,6 +15,7 @@ Modules have no side effects on import. Readers take strings and objects, so tes
 | `gwPage.ts` | One official page: unit cards (prices by copy range, paid wargear, Leader and Support lists, notices) and detachment names. |
 | `official.ts` | One entry per official id across pages, keeping every listing; checks a chapter page's shared section against the Space Marines page. |
 | `kdc.ts`, `gdc.ts`, `wahapedia.ts`, `csv.ts` | The other three sources. Each record keeps everything its source holds. |
+| `kdcShape.ts`, `gdcShape.ts` | The type of every value `unit/` takes from a record the two readers keep whole; a wrong one is reported. |
 | `factions.ts` | The 30 official factions and what each source calls them. |
 | `aliases.ts` | Reads `warhammerEditionData/11th/aliases.json` (data repo): hand-confirmed name differences, each with a reason (unit names between sources; wargear names between a printed sentence and the unit's data). |
 | `match.ts` | The matching rules (its header comment), including which unit a 40kdc record with two official ids is used for (`describedUnit`). |
@@ -61,5 +62,6 @@ Of each detachment card only the id and name are kept. Detachment points, enhanc
 ## Change X, check Y
 
 - A reader, matching or unit change: `npm run parse:11e`, read the diffs of `warhammerEditionData/11th/reports/` and `warhammerEditionData/11th/factions/` in the data repo, and commit them there. A second run must give identical files. To compare without touching the data repo, run with `--out <dir>` before and after and compare the two folders.
+- A field of a 40kdc record or a game-datacards card newly read in `unit/`: add its type to `kdcShape.ts` or `gdcShape.ts`. A value of another type is otherwise taken for none, without a word.
 - A change to a unit field or a value rule: update `warhammerEditionData/11th/FORMAT.md`; an independent checker is written from it.
 - A new official block or price format: the report names it. Add it to `gwPage.ts` with a test.

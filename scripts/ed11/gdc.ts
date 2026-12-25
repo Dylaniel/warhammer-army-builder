@@ -14,6 +14,7 @@ import {
   toNumber,
 } from './json';
 import type { Discard, JsonObject } from './json';
+import { checkCard } from './gdcShape';
 import type { Problem } from './types';
 
 export interface GdcPoints {
@@ -94,6 +95,7 @@ export function readGdc(files: GdcFile[]): GdcData {
       if (card.additionalCost !== undefined && !additional)
         discard('additionalCost is not an object and was left out');
       if (additional) checkKeys(additional, ['cost', 'afterSelections'], 'additionalCost', discard);
+      checkCard(card, discard);
       units.push({
         file,
         id,
