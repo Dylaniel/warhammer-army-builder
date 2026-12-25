@@ -5,7 +5,8 @@
  * either side needs a record here. 'army' marks fields only a unit in an army has.
  * The schema describes the 10th-edition faction files: fields only 11th-edition data has are
  * omitted by name below, and `Weapon.type`, optional for 11th, stays required.
- * (`wargearPoints` is in both: the 10th data's [Crucible] characters carry it.)
+ * (`wargearPoints` and the invulnerable save are in both: the 10th data's [Crucible] characters
+ * carry them.)
  */
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -40,7 +41,6 @@ type Presence<T, K> = K extends keyof T
 type Fields<T> = { [K in AllKeys<T>]: Presence<T, K> };
 
 type TenthUnit = Omit<Unit, 'copyPointTiers' | 'leaderTargets' | 'supportTargets' | 'isLegends'>;
-type TenthStats = Omit<UnitStats, 'invulnerableSave' | 'invulnerableSaveCondition'>;
 type TenthWeapon = Omit<Weapon, 'profileGroup'> & Required<Pick<Weapon, 'type'>>;
 
 type AbilityEntry = Unit['abilities'][number];
@@ -121,7 +121,6 @@ const pickEffect: Fields<PickEffect> = {
   weaponIds: 'optional',
   keywords: 'optional',
 };
-/** A `set` may name the invulnerable save, which 10th statlines have no field for. */
 const statChange: Fields<NonNullable<PickEffect['set']>> = {
   movement: 'optional',
   toughness: 'optional',
@@ -186,13 +185,15 @@ const weapon: Fields<TenthWeapon> = {
   abilities: 'required',
   detachmentBonuses: 'optional',
 };
-const stats: Fields<TenthStats> = {
+const stats: Fields<UnitStats> = {
   movement: 'required',
   toughness: 'required',
   save: 'required',
   wounds: 'required',
   leadership: 'required',
   objectiveControl: 'required',
+  invulnerableSave: 'optional',
+  invulnerableSaveCondition: 'optional',
 };
 const unitOption: Fields<UnitOption> = {
   id: 'required',

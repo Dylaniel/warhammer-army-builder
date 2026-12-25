@@ -338,7 +338,9 @@
         "save": { "$ref": "#/definitions/rollValue" },
         "wounds": { "type": "integer", "minimum": 1 },
         "leadership": { "$ref": "#/definitions/rollValue" },
-        "objectiveControl": { "$ref": "#/definitions/count" }
+        "objectiveControl": { "$ref": "#/definitions/count" },
+        "invulnerableSave": { "$ref": "#/definitions/rollValue" },
+        "invulnerableSaveCondition": { "$ref": "#/definitions/text" }
       }
     },
     "unitOption": {

@@ -16,7 +16,7 @@ export const fixtureUnit = (): Unit => ({
   faction: 'Test Faction',
   role: 'TROOPS',
   basePoints: 100,
-  stats: stats(),
+  stats: { ...stats(), invulnerableSave: '5+', invulnerableSaveCondition: 'invented' },
   options: [{ id: 'banner', name: 'Banner', points: 5 }],
   weapons: [
     {
