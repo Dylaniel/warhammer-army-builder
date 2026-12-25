@@ -231,7 +231,8 @@ export const readSheet = (
   const unpicked = new Set<string>();
   /**
    * Keywords are read from a pick's own entry, the datasheet, its model and its chapter. A change
-   * anywhere else on the datasheet fails the run.
+   * anywhere else on the datasheet fails the run, `set-primary` ones included. Two places are not
+   * looked at: the entries left out (`LEFT_OUT`) and the weapons borrowed from another datasheet.
    */
   const refuseKeywords = (part: Part): void => {
     if (changesCategories(part)) throw new Error(context + ': keyword change not read: ' + nameOf(part));

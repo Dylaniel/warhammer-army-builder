@@ -8,6 +8,7 @@ import type { SourceIndex, XmlNode } from './common';
 import {
   CORRECTIONS_FILE_NAME,
   correctCharacteristics,
+  correctStatlines,
   correctionProblems,
   loadCorrections,
   newCorrectionRun,
@@ -281,5 +282,28 @@ describe('corrections in collectWeapons', () => {
     const { run } = attacksOf([row({ profileId: 'p-2' })], [sheet('d-1', shared, profile('p-2', '7'))]);
     expect(run.applied.size).toBe(0);
     expect(correctionProblems(run)).toHaveLength(1);
+  });
+});
+
+describe('the statline rows of one datasheet', () => {
+  const profile = () => ({ characteristics: { characteristic: [{ '@_name': 'W', '#text': '4' }] } });
+  const row = { profileId: 'p', datasheetId: 'ds', characteristic: 'W', bsdata: '4', value: '5', source: 's' };
+
+  it('changes the profile while the datasheet is built, and only then', () => {
+    const node = profile();
+    const run = newCorrectionRun([row]);
+    const restore = correctStatlines(run, 'ds', new Map([['p', { node }]]));
+    expect(node.characteristics.characteristic[0]['#text']).toBe('5');
+    restore();
+    expect(node.characteristics.characteristic[0]['#text']).toBe('4');
+    expect(correctionProblems(run)).toEqual([]);
+  });
+
+  it('leaves another datasheet alone and reports a value BSData does not have', () => {
+    const node = profile();
+    const run = newCorrectionRun([row, { ...row, datasheetId: 'other', bsdata: '9' }]);
+    correctStatlines(run, 'other', new Map([['p', { node }]]));
+    expect(node.characteristics.characteristic[0]['#text']).toBe('4');
+    expect(correctionProblems(run)[0]).toContain('BSData does not have the value');
   });
 });

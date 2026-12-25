@@ -157,6 +157,9 @@ export interface Built {
   sheet: XmlNode;
   run: CrucibleRun;
   table: CrucibleSection[];
+  row: NonNullable<ReturnType<typeof crucibleRowOf>>;
+  /** All that was built, for `finishCrucible`. */
+  full: ReturnType<typeof applyCrucible>;
 }
 
 export const build = (datasheet: string, options: Options = {}, models = 1, shared = ''): Built => {
@@ -201,6 +204,8 @@ export const build = (datasheet: string, options: Options = {}, models = 1, shar
     sheet,
     run,
     table,
+    row,
+    full: built,
   };
 };
 
