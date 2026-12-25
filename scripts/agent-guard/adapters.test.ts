@@ -3,12 +3,16 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeTree, removeTree } from './fixture';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
+// Every test here that starts a process can take seconds on a busy machine. `spawnSync` blocks the
+// test's own timer, so each process has the limit too: a hang still fails.
+const LIMIT_MS = 30_000;
+vi.setConfig({ testTimeout: LIMIT_MS });
 let root = '';
 let broken = '';
 
@@ -28,7 +32,7 @@ beforeAll(() => {
 afterAll(() => removeTree(root));
 
 function runScript(script: string, input: string, cwd = root) {
-  return spawnSync(process.execPath, [script], { input, cwd, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script], { input, cwd, encoding: 'utf8', timeout: LIMIT_MS });
 }
 
 describe('claude-code.mjs', () => {
@@ -84,7 +88,8 @@ const read = (file: string) => JSON.parse(fs.readFileSync(path.join(repo, file),
 /** The command in .agents/hooks.json as it stands. `true` is `cmd /c` on Windows and sh elsewhere. */
 function hook(input: string, shell: boolean | string = true, cwd = path.join(repo, '.agents')) {
   const [entry] = read('.agents/hooks.json')['openforge-guard'].PreToolUse;
-  return spawnSync(entry.hooks[0].command, { input, cwd, shell, encoding: 'utf8' });
+  const options = { input, cwd, shell, encoding: 'utf8', timeout: LIMIT_MS } as const;
+  return spawnSync(entry.hooks[0].command, options);
 }
 
 /** A tool call as Antigravity sends it. */
@@ -187,6 +192,7 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
       input: toolCall('run_command', { CommandLine: command }),
       cwd: root,
       encoding: 'utf8',
+      timeout: LIMIT_MS,
     });
     return JSON.parse(result.stdout).decision ?? 'allow';
   };
