@@ -13,9 +13,21 @@ const DATA_REPO = [
   '10th/chapterOverlays.json',
   '10th/raw-data',
   '11th/sources',
+  '11th/faction-packs',
+  '11th/factions',
+  '11th/reports',
 ];
+/** Of the data repo: every folder in these is one no recursive delete takes, and so is `.git`. */
+const DATA_EDITIONS = ['10th', '11th'];
 /** A checkout of this app. chapterOverlays.json is a hard link, so it is matched by path. */
 const APP_REPO = ['src/data/factions-v3', 'src/data/chapterOverlays.json', 'raw-data'];
+/**
+ * Files kept by hand: a file-edit tool changes them, but no shell command overwrites or deletes
+ * them. stat-corrections.json is one file under a name in each repository, hard linked.
+ */
+const DATA_BY_HAND = ['10th/stat-corrections.json', '11th/rulings.json', '11th/aliases.json'];
+const APP_BY_HAND = ['src/data/stat-corrections.json'];
+const NEITHER = { written: [], byHand: [] };
 
 const SKIP_DIRS = new Set(['node_modules', '.git', '.next']);
 const MAX_DEPTH = 8;
@@ -57,13 +69,14 @@ export function isDirectory(file) {
 /**
  * The absolute path a command means, or null when it is relative and the folder isn't known, or it
  * is longer than MAX_PATH_LENGTH.
- * Takes either slash, Git Bash's `/c/...` and `/tmp`, `~`, and `file:` URLs.
+ * Takes either slash, Git Bash's `/c/...` and `/tmp`, `~`, `file:` URLs and PowerShell's
+ * `FileSystem::` prefix, with or without its module name.
  * @param {string} file
  * @param {string | null} cwd
  */
 export function absolute(file, cwd) {
   if (!file) return null;
-  let name = file;
+  let name = file.replace(/^(microsoft\.powershell\.core[\\/])?filesystem::/i, '');
   if (name.startsWith('file://')) name = fileURLToPath(name);
   if (name.length > MAX_PATH_LENGTH) return null;
   name = name.replace(/\\/g, '/').replace(/^\/\/\?\//, '');
@@ -105,13 +118,45 @@ function ancestors(file) {
   return all;
 }
 
+/** The nearest folder at or above `dir` that is a git checkout or worktree, or null. */
+export const checkoutOf = (dir) =>
+  ancestors(dir).find((folder) => fs.existsSync(path.join(folder, '.git'))) ?? null;
+
+/** `leadsAway` by folder, as the matches of a glob share their parents. */
+const crossings = new Map();
+
+/** Whether `dir` is a link out of the checkout it lies in, or from outside any checkout into one. */
+function leadsAway(dir) {
+  let found = crossings.get(dir);
+  if (found !== undefined) return found;
+  found = Boolean(lstat(dir)?.isSymbolicLink()) && isDirectory(dir);
+  if (found) {
+    const target = realOf(dir);
+    const home = checkoutOf(path.dirname(dir));
+    found = home ? !isInside(target, realOf(home)) : checkoutOf(target) !== null;
+  }
+  crossings.set(dir, found);
+  return found;
+}
+
+/**
+ * A link above `file` through which a delete of it would reach another place (`leadsAway`). So a
+ * worktree's `node_modules` counts, and a linked home or temp folder with no checkout around it
+ * doesn't.
+ * @param {string} file
+ */
+export const linkAbove = (file) => ancestors(path.dirname(file)).find(leadsAway) ?? null;
+
 /** `protectedIn` by folder, so that many targets don't ask about their shared parents again. */
 const layouts = new Map();
 
 /** Call before each check: the folders may have changed since the last one. */
-export const forgetLayouts = () => layouts.clear();
+export function forgetLayouts() {
+  layouts.clear();
+  crossings.clear();
+}
 
-/** The protected paths of the repository rooted at `dir`; empty if it is neither repository. */
+/** The protected paths of the repository rooted at `dir`; none if it is neither repository. */
 function protectedIn(dir) {
   let found = layouts.get(dir);
   if (!found) layouts.set(dir, (found = layoutOf(dir)));
@@ -120,16 +165,40 @@ function protectedIn(dir) {
 
 function layoutOf(dir) {
   const has = (name) => fs.existsSync(path.join(dir, name));
-  if (has('10th') && has('11th/sources') && has('.git')) return DATA_REPO;
-  if (has('scripts/parse-bsdata.ts') && has('src/data')) return APP_REPO;
-  return [];
+  if (has('10th') && has('11th/sources') && has('.git'))
+    return { written: DATA_REPO, byHand: DATA_BY_HAND };
+  if (has('scripts/parse-bsdata.ts') && has('src/data'))
+    return { written: APP_REPO, byHand: APP_BY_HAND };
+  return NEITHER;
 }
 
-/** Whether `file`, as written or with its links resolved, is protected data. */
-export function isProtected(file) {
+/**
+ * Whether `file`, as written or with its links resolved, is protected data.
+ * @param {string} file
+ * @param {{ edit?: boolean }} [by] `edit`: a file-edit tool writes it, which hand-kept files allow.
+ */
+export function isProtected(file, { edit = false } = {}) {
   return [file, realOf(file)].some((candidate) =>
-    ancestors(path.dirname(candidate)).some((dir) =>
-      protectedIn(dir).some((name) => isInside(candidate, path.join(dir, name)))
+    ancestors(path.dirname(candidate)).some((dir) => {
+      const { written, byHand } = protectedIn(dir);
+      return [...written, ...(edit ? [] : byHand)].some((name) =>
+        isInside(candidate, path.join(dir, name))
+      );
+    })
+  );
+}
+
+/**
+ * Whether no recursive delete may take the folder `file`: one in `10th/` or `11th/` of the data
+ * repo, or that repo's `.git`.
+ */
+export function isDataFolder(file) {
+  return [file, realOf(file)].some((candidate) =>
+    ancestors(path.dirname(candidate)).some(
+      (dir) =>
+        protectedIn(dir).written === DATA_REPO &&
+        (key(candidate) === key(path.join(dir, '.git')) ||
+          DATA_EDITIONS.some((name) => isInside(candidate, path.join(dir, name))))
     )
   );
 }
@@ -141,7 +210,8 @@ export function isProtected(file) {
 export function protectedBelow(dir) {
   for (const candidate of [dir, realOf(dir)]) {
     for (const root of ancestors(candidate)) {
-      for (const name of protectedIn(root)) {
+      const { written, byHand } = protectedIn(root);
+      for (const name of [...written, ...byHand]) {
         const file = path.join(root, name);
         const found = isInside(file, candidate) ? lstat(file) : null;
         if (found && !(found.isFile() && found.nlink > 1)) return file;
@@ -154,9 +224,10 @@ export function protectedBelow(dir) {
 /**
  * Looks, shallowest first, for what a recursive delete of `dir` must not reach: a link to a
  * directory outside `dir`, or a repository holding protected data. Does not follow links or enter
- * node_modules, .git or .next, and gives up (null) after MAX_ENTRIES entries.
+ * node_modules, .git or .next, and gives up (null) once the budget is spent or its time is up.
  * @param {string} dir A real directory.
- * @param {{ left: number }} budget Entries still to read, shared by the targets of one command.
+ * @param {{ left: number, until?: number }} budget Entries still to read, and the time to stop at,
+ *   shared by the targets of one command.
  * @returns {{ link: string } | { data: string } | null}
  */
 export function findHazard(dir, budget) {
@@ -164,6 +235,7 @@ export function findHazard(dir, budget) {
   const queue = [{ dir, depth: 0 }];
   let data = null;
   for (let i = 0; i < queue.length && budget.left > 0; i += 1) {
+    if (Date.now() > (budget.until ?? Infinity)) break;
     const { dir: current, depth } = queue[i];
     let entries;
     try {
@@ -190,13 +262,45 @@ export const isSkipped = (file) => SKIP_DIRS.has(path.basename(file));
 
 export const hasGlob = (text) => /[*?[]/.test(text);
 
-function segmentPattern(segment) {
-  const collapsed = segment.replace(/\*+/g, '*');
-  if (collapsed.split('*').length > MAX_STARS + 1) return null;
-  const source = collapsed
-    .replace(/[.+^${}()|\\]/g, '\\$&')
-    .replace(/\*/g, '.*')
-    .replace(/\?/g, '.');
+/** A PowerShell pattern as the path it spells: a backtick takes the next character as it is. */
+export const unescapeGlob = (text) => text.replace(/`(.)/g, '$1');
+
+/** @param {boolean} [escapes] Whether a backtick escapes, as in PowerShell's patterns. */
+export const isPattern = (text, escapes = false) =>
+  hasGlob(escapes ? text.replace(/`./g, '') : text);
+
+/** A `[...]` at the start of the text: its `!` or `^`, and what is between. */
+const BRACKETS = /^\[([!^]?)(\]?(?:\[:[a-z]+:\]|[^\]])*)\]/;
+
+/**
+ * @param {boolean} negates Whether `[!...]` and `[^...]` mean "none of these", as in bash.
+ * @param {boolean} escapes See `isPattern`.
+ */
+function segmentPattern(segment, negates, escapes) {
+  let source = '';
+  let stars = 0;
+  for (let i = 0; i < segment.length; i += 1) {
+    const escaped = escapes && segment[i] === '`' && i + 1 < segment.length;
+    if (escaped) i += 1;
+    const char = segment[i];
+    const set = !escaped && char === '[' ? BRACKETS.exec(segment.slice(i)) : null;
+    if (set) {
+      const [whole, mark, body] = set;
+      const not = negates && mark !== '';
+      const members = `${not ? '' : mark}${body}`;
+      // A named class such as `[[:alpha:]]` is read as any character.
+      if (body.includes('[:')) source += '.';
+      else if (members === '') source += '\\[\\]';
+      else source += `[${not ? '^' : ''}${members.replace(/[\\[\]^]/g, '\\$&')}]`;
+      i += whole.length - 1;
+    } else if (char === '*' && !escaped) {
+      if (segment[i - 1] === '*') continue;
+      stars += 1;
+      source += '.*';
+    } else if (char === '?' && !escaped) source += '.';
+    else source += char.replace(/[.*?+^${}()|[\]\\]/, '\\$&');
+  }
+  if (stars > MAX_STARS) return null;
   try {
     return new RegExp(`^${source}$`, WINDOWS ? 'i' : '');
   } catch {
@@ -209,19 +313,23 @@ function segmentPattern(segment) {
  * existing paths it matches (at most MAX_MATCHES; none once the deadline passes).
  * @param {string} file
  * @param {number} deadline
+ * @param {boolean} [negates] See `segmentPattern`.
+ * @param {boolean} [escapes] See `isPattern`.
  */
-export function expand(file, deadline) {
+export function expand(file, deadline, negates = false, escapes = false) {
   const parts = file.split(path.sep);
-  const first = parts.findIndex(hasGlob);
-  const base = parts.slice(0, first).join(path.sep) + path.sep;
+  const wild = (segment) => isPattern(segment, escapes);
+  const plain = (segment) => (escapes ? unescapeGlob(segment) : segment);
+  const first = parts.findIndex(wild);
+  const base = parts.slice(0, first).map(plain).join(path.sep) + path.sep;
   let matches = [path.resolve(base)];
   for (const segment of parts.slice(first)) {
-    const pattern = segmentPattern(segment);
+    const pattern = segmentPattern(segment, negates, escapes);
     const next = [];
     for (const dir of matches) {
       if (Date.now() > deadline) return { base: path.resolve(base), matches: [] };
-      if (!hasGlob(segment)) {
-        if (lstat(path.join(dir, segment))) next.push(path.join(dir, segment));
+      if (!wild(segment)) {
+        if (lstat(path.join(dir, plain(segment)))) next.push(path.join(dir, plain(segment)));
         continue;
       }
       let names = [];

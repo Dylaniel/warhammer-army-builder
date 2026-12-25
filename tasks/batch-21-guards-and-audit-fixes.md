@@ -7,6 +7,16 @@
 
 **Order:** 23.10 and 23.20 run side by side (different files, different worktrees). 23.31 takes the first worktree that comes free, then 23.32. 23.40 runs on the 11.56 worktrees and touches nothing the others touch.
 
+## Where it stands (2026-12-25)
+
+`23.00`, `23.10`, `23.20`, `23.21`, and `23.40` are done and archived. **Only `23.31` and `23.32` (under `23.30`) remain open in Batch 21.**
+
+- **23.00**: **merged and archived** (2026-12-24, app `20c314c`, data `da6827e`).
+- **23.10**: **merged and archived** (`b60edcd`, 2026-12-25; QA loop 2 of 2 passed; `openforge-wt3` detached).
+- **23.20 + 23.21**: **merged and archived** (2026-12-25, app `b56f374`, data `6fe0e46`; data `main` synced into data `task-11.56-all-factions` at `edd1ad6`; combined review APPROVE 0 findings; Data QA PASS 0 defects; `openforge-wt2` and `warhammerEditionData-wt10` detached).
+- **23.40**: **completed and archived** (2026-12-25; stays on `task-11.56-all-factions` — app `a8b9d73`, rebuilt data `da7cea8`, merged checker `d3beb7e`, **0 differences** across all 30 factions / 1,299 units, `check-11e.test.mjs` 566/566 with `OPENFORGE_APP`; 11.56 faction-pack work continues in Batch 8).
+- **Next session:** **23.31** (app bugs: logic), then **23.32** (app bugs: screens). Free detached app worktrees: `openforge-wt2`, `openforge-wt3`.
+
 ## 23.10 Harden `agent-guard` and `check-no-game-data`
 
 Worktree `openforge-wt3`. QA is adversarial: the main attack is a dangerous command or a data file that still gets through.
@@ -67,11 +77,7 @@ Split in two, because only the second half needs the browser.
 ### 23.32 Screens
 
 - **Form ids:** `OpenForgeTab`, `NewArmyModal`, `EditArmyModal`, `FactionSelects` and `ArmyNoteField` make their ids with `useId()`. Opening `EditArmyModal`, or an army, closes the inline `NewArmyModal`.
-- **An army can't move to a faction or chapter its units don't belong to** (from `known-issues.md`; owner, 2026-12-24: rules are followed without asking). Today a Blood Angels army changed to Space Wolves keeps its Blood Angels units, without a warning.
-  - `EditArmyModal` refuses the change while the army holds units the new roster doesn't have, and names them. Nothing is removed by the click. The other fields can still be saved.
-  - A unit belongs when the unit picker of the new faction or chapter would offer its datasheet. Stand-ins for a missing datasheet don't block: nothing is known about them.
-  - An army that already holds such units (saved or imported) loads whole, with a warning that names them (`armyCompositionWarnings.ts`).
-  - If the new roster can't be loaded, the change is refused with a message that says so, and can be tried again.
+- **On hold (owner, 2026-12-24), so not part of this task:** changing an army's faction or chapter while it holds units the new one can't take. It is in [`known-issues.md`](known-issues.md) as provisional, with the design thought out so far.
 
 ## 23.40 11th edition parser and checker
 
@@ -86,4 +92,10 @@ On `openforge-wt` and `warhammerEditionData-wt`, before 11.56 merges. First merg
   3. `composition.ts` and `check-11e-sources.mjs`: the full stop of an abbreviation ("St. Celestine", "Mk.IV") doesn't make a remark.
 - **Text and values:** `printedRules.ts` against `check-11e-sentences.mjs` (`**` as footnote or bold, bracketed remarks, capitals); `printedText.ts` ("Both models...", both and each, Oxford commas); `invulnerable.ts` (Oxford commas, the detail of a reworded rule); `nulls.ts` (`wargear.inexpressible[...].constraint`); `build.ts` (`Number(null)` on `added_models`); `check-11e-sources.mjs` (key `Abilities.csv` by faction and id, leave out Combat Patrol and virtual units, filter aliases by faction, enforce `sharedNames`).
 
-*Checked:* the lower-case tags in the files, the `parseTag` pattern, the missing protection in `output.ts` and the abbreviation pattern. The rest is still to be checked.
+*Checked (2026-12-24), before the briefs:*
+- **State:** `main` is merged into the app branch (`6ca8cbd`, CI green, parser output byte-identical before and after). The rules are settled in `FORMAT.md` (data repo, `task-11.56-checker`, `8beaa6a` and `e8e6324`), and that branch has the current unit files. On them the checker finds 0 differences; that is the baseline.
+- **Real, and visible in today's files:** the lower-case `Anti-` tags. The checker hides them by lower-casing.
+- **Real, but no source line triggers it today** (so only tests prove the fix): `2D3`, abbreviations in composition lines, capitals, `, and ` lists, a remark after a choice, "Both models" and "All models", a `null` inside a constraint (0 of 1,262) or in an added model (none of the 6 has bounds), `Abilities.csv` by id (16 ids repeat, always with the same text), the one `virtual` datasheet, aliases by faction (3 entries), and the save's detail. "Are both equipped with" stands in one real line.
+- **Bold in option sentences:** the parser is right (a pair of `**` is bold); the checker is the one that is wrong.
+- **The two notes:** `no-update-page` is accepted, but its made-up test shape is wrong. `wargear-name-unused` belongs to no faction, and the checker would report it as a fault.
+- **Last step:** rebuild the unit files with the new parser on `task-11.56-all-factions` in the data repo, merge the checker's branch, and run the new checker on them: 0 differences.

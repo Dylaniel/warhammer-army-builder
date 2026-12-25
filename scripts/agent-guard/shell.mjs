@@ -5,13 +5,27 @@
 /**
  * @typedef {'bash' | 'powershell' | 'cmd'} Dialect
  * @typedef {{ text?: string, quoted?: boolean, variable?: string, unknown?: boolean }} Part
- * @typedef {{ parts: Part[], at: number }} Word `at` is where the word starts in the source.
- * @typedef {{ words: Word[], writes: Word[], nested?: undefined }
- *   | { nested: Node[], words?: undefined, writes?: undefined }} Node
- *   `writes` holds the targets of output redirects.
+ * @typedef {{ parts: Part[], at: number, listed?: boolean }} Word `at` is where the word starts in
+ *   the source. `listed`: a PowerShell comma joins it to the word before, as one value.
+ * @typedef {{ words: Word[], writes: Word[], chain?: '&&' | '||', pipe?: boolean,
+ *     nested?: undefined, block?: undefined }
+ *   | { nested: Node[], words?: undefined, writes?: undefined, chain?: undefined,
+ *       pipe?: undefined, block?: undefined }
+ *   | { block: Node[], words?: undefined, writes?: undefined, chain?: undefined,
+ *       pipe?: undefined, nested?: undefined }} Node
+ *   `writes` holds the targets of output redirects. `chain`: the command after this one runs only
+ *   if this one succeeded (`&&`) or failed (`||`). `pipe`: its output goes to the next command.
+ *   `block`: what PowerShell's braces hold, run where they stand.
  */
 
 const MAX_DEPTH = 30;
+/** Braces nested past this stay flat, which leaves the brackets inside them room to nest. */
+const MAX_BLOCK_DEPTH = 15;
+
+/** The names of the variables that stand for what `$(pwd)` and git's checkout root print. */
+export const PWD = '(pwd)';
+export const TOPLEVEL = '(toplevel)';
+const TOPLEVEL_COMMAND = /^\s*git rev-parse --show-toplevel(\s+2>\s*[^\s;|&]+)?\s*$/;
 
 /**
  * @param {string} source
@@ -29,6 +43,14 @@ export function parse(source, dialect) {
   let broken = false;
   // A mask, not a list of ranges: a long command asks about thousands of words.
   const text = new Uint8Array(source.length);
+
+  const pwdCommand = ps ? /^\s*(pwd|gl|get-location)\s*$/i : /^\s*pwd(\s+-[LP])?\s*$/;
+
+  /** What a substitution of this command gives its word: the folder it prints, if it prints one. */
+  const substituted = (command) => {
+    if (pwdCommand.test(command)) return { variable: PWD };
+    return TOPLEVEL_COMMAND.test(command) ? { variable: TOPLEVEL } : { unknown: true };
+  };
 
   const rest = (pattern) => {
     pattern.lastIndex = at;
@@ -70,8 +92,9 @@ export function parse(source, dialect) {
   const dollar = (add, sub) => {
     if (source[at + 1] === '(') {
       at += 2;
+      const from = at;
       sub(')');
-      add({ unknown: true });
+      add(substituted(source.slice(from, at - 1)));
       return;
     }
     const named = rest(/\$(?:\{((?:env:)?[A-Za-z_]\w*)\}|((?:env:)?[A-Za-z_]\w*))/iy);
@@ -117,13 +140,14 @@ export function parse(source, dialect) {
         if (next !== '\n') add({ text: next, quoted: true });
         at += 2;
       } else if (c === '$' && !cmd) {
-        code(() => dollar(add, sub));
+        code(() => dollar((part) => add({ ...part, quoted: true }), sub));
       } else if (c === '`' && bash) {
+        const from = at + 1;
         code(() => {
           at += 1;
           sub('`');
         });
-        add({ unknown: true });
+        add({ ...substituted(source.slice(from, at - 1)), quoted: true });
       } else {
         const variable = cmd ? rest(/%(\w+)%/y) : null;
         if (variable) add({ variable: variable[1] });
@@ -154,9 +178,13 @@ export function parse(source, dialect) {
     const heredocs = [];
     let start = at;
     let closed = false;
+    let listed = false;
 
     const add = (part) => {
-      word ??= { parts: [], at: start };
+      if (!word) {
+        word = listed ? { parts: [], at: start, listed } : { parts: [], at: start };
+        listed = false;
+      }
       const last = word.parts[word.parts.length - 1];
       if (
         last &&
@@ -174,12 +202,16 @@ export function parse(source, dialect) {
       redirect = null;
       word = null;
     };
-    const endCommand = () => {
+    const endCommand = (chain, pipe) => {
       endWord();
       redirect = null;
-      if (words.length || writes.length) nodes.push({ words, writes });
+      if (words.length || writes.length) {
+        const node = chain ? { words, writes, chain } : { words, writes };
+        nodes.push(pipe ? { ...node, pipe } : node);
+      }
       words = [];
       writes = [];
+      listed = false;
     };
     const sub = (close) => {
       nodes.push({ nested: list(close, depth + 1) });
@@ -206,6 +238,7 @@ export function parse(source, dialect) {
       } else if (c === ' ' || c === '\t' || c === '\r' || (ps && c === ',')) {
         at += 1;
         endWord();
+        listed ||= c === ',';
       } else if (c === '#' && !word && !cmd) {
         const end = source.indexOf('\n', at);
         at = end < 0 ? source.length : end;
@@ -245,8 +278,9 @@ export function parse(source, dialect) {
         at += named[0].length;
       } else if (c === '`' && bash) {
         at += 1;
+        const from = at;
         sub('`');
-        add({ unknown: true });
+        add(substituted(source.slice(from, at - 1)));
       } else if (c === '<' && next === '<' && !cmd) {
         endWord();
         const here = rest(/<<(-?)(?!<)[ \t]*(?:(['"])([^'"\n]+)\2|\\?([^\s;|&<>()'"]+))/y);
@@ -286,7 +320,12 @@ export function parse(source, dialect) {
         if (argument) add({ unknown: true });
       } else if (c === ')' || c === '|' || c === '&' || (c === ';' && !cmd)) {
         at += 1;
+        const doubled = (c === '&' || c === '|') && next === c;
+        endCommand(doubled ? `${c}${c}` : undefined, c === '|' && !doubled);
+      } else if (ps && c === '{' && depth < MAX_BLOCK_DEPTH) {
+        at += 1;
         endCommand();
+        nodes.push({ block: list('}', depth + 1) });
       } else if (ps && (c === '{' || c === '}')) {
         at += 1;
         endCommand();
@@ -296,11 +335,85 @@ export function parse(source, dialect) {
       }
     }
     endCommand();
-    if (stop && !closed) broken = true;
+    // An open brace doesn't make this reading one the shell would refuse.
+    if (stop && stop !== '}' && !closed) broken = true;
     return nodes;
   };
 
   const nodes = list('', 0);
   const isText = (offset) => text[offset] === 1;
   return { nodes, broken, isText };
+}
+
+/** Longer than any path in use, so a longer word isn't expanded. */
+const MAX_BRACE_LENGTH = 4096;
+
+/** The first `{...}` that holds a comma of its own, as bash needs to expand it. One pass. */
+function braceGroup(items) {
+  const open = [];
+  let first = null;
+  for (let i = 0; i < items.length; i += 1) {
+    const { char } = items[i];
+    if (char === '{') open.push({ start: i, commas: [] });
+    else if (char === ',') open[open.length - 1]?.commas.push(i);
+    else if (char === '}') {
+      const group = open.pop();
+      if (group?.commas.length && (!first || group.start < first.start))
+        first = { ...group, end: i };
+    }
+  }
+  return first;
+}
+
+function toWord(items, at) {
+  const parts = [];
+  for (const { char, part } of items) {
+    const last = parts[parts.length - 1];
+    if (char === undefined) parts.push(part);
+    else if (last && last.text !== undefined && !last.quoted) last.text += char;
+    else parts.push({ text: char });
+  }
+  return { parts, at };
+}
+
+/**
+ * The words bash makes of one by brace expansion (`a{b,c}` is `ab ac`): only unquoted braces and
+ * commas count, and `{1..3}` is left as written. When the budget runs out the words made so far are
+ * returned, or the word as written if there are none.
+ * @param {Word} word
+ * @param {{ left: number }} budget Expansion steps left, shared by the words of one check.
+ * @returns {Word[]}
+ */
+export function expandBraces(word, budget) {
+  const brace = (part) => part.text !== undefined && !part.quoted && part.text.includes('{');
+  if (!word.parts.some(brace)) return [word];
+  const length = word.parts.reduce((sum, part) => sum + (part.text?.length ?? 1), 0);
+  if (length > MAX_BRACE_LENGTH) return [word];
+  const items = word.parts.flatMap((part) =>
+    part.text !== undefined && !part.quoted ? [...part.text].map((char) => ({ char })) : [{ part }]
+  );
+  const queue = [items];
+  const words = [];
+  let cut = false;
+  while (queue.length > 0 && budget.left > 0) {
+    budget.left -= 1;
+    const next = queue.pop();
+    const group = braceGroup(next);
+    if (!group) {
+      // An unquoted word that comes out empty is no argument at all.
+      if (next.length > 0) words.push(toWord(next, word.at));
+      continue;
+    }
+    const { start, commas, end } = group;
+    const edges = [start, ...commas, end];
+    // No more are queued than there are steps left to take them.
+    const count = Math.max(0, Math.min(edges.length - 1, budget.left - queue.length));
+    cut ||= count < edges.length - 1;
+    // Last first, so that they come off the stack in the order bash writes them.
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const middle = next.slice(edges[i] + 1, edges[i + 1]);
+      queue.push([...next.slice(0, start), ...middle, ...next.slice(end + 1)]);
+    }
+  }
+  return words.length === 0 && (cut || queue.length > 0) ? [word] : words;
 }

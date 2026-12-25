@@ -10,53 +10,126 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const BLOCKED_DIRS = [
-  'src/data/factions',
-  'src/data/factions-v2',
-  'src/data/factions-v3',
-  'raw-data',
-  '10th',
-  '11th',
-];
+const BLOCKED_DIRS = ['src/data/factions', 'src/data/factions-v2', 'src/data/factions-v3'];
 // Any later or renamed copy of the unit data too: factions-v4/, factions-old/.
 const FACTIONS_DIR = /^src\/data\/factions[^/]*\//;
+// Folders of the data repo, and raw-data, wherever a copy of one lies. A link is committed as a
+// file, so the exact names count without a `/` after them; `factions-v*` alone would take in files.
+const BLOCKED_FOLDER =
+  /(?:^|\/)(raw-data|10th|11th|faction-packs|factions-v\d+|factions-v[^/]*(?=\/))(?=\/|$)/;
+// The app's own files in folders with those names, by exact path. Their contents are still checked.
+const FOLDER_EXEMPT = new Set([
+  'src/data/editions/10th/reference.ts',
+  'src/data/editions/11th/reference.ts',
+  'src/data/fallback/factions-v3/space-marines.json',
+]);
 const DATA_KEYS = /^(pointTiers|modelGroups)$/;
+// The data files without either of those, by keys that one object of theirs has together.
+const DATA_SHAPES = [
+  // 10th/factions, the first format
+  ['basePoints', 'stats', 'weapons'],
+  // stat-corrections.json
+  ['profileId', 'characteristic', 'bsdata', 'value'],
+  // 11th/factions
+  ['formatVersion', 'faction', 'units'],
+];
+// The 11th edition source and report files, by keys that one object of theirs has together.
+const SOURCE_SHAPES = [
+  // game-datacards
+  ['compatibleDataVersion'],
+  // 40kdc-data: records, BattleScribe catalogues as JSON, audit files, the game version list
+  ['game_version'],
+  ['battleScribeVersion'],
+  ['entity_types', 'fan_out'],
+  ['data_version', 'categories', 'modes'],
+  ['kinds', 'tombstones'],
+  ['dataslate', 'effective_date'],
+  // reports/gaps-and-conflicts.json
+  ['unitName', 'category', 'kind', 'path'],
+];
+// 40kdc-data's schemas name themselves by address.
+const SOURCE_SCHEMA_ID = 'https://40kdc.dev/';
+// For .json that doesn't parse: the keys that are enough on their own.
 const DATA_KEYS_IN_TEXT = /"(pointTiers|modelGroups)"\s*:/;
-// The fixture list, and the unit schema, which names the data keys as properties.
+const SOURCE_KEYS_IN_TEXT = /"(compatibleDataVersion|game_version|battleScribeVersion)"\s*:/;
+// The fixture list, and the unit schema, which names data keys as properties.
 const KEY_CHECK_EXEMPT = new Set(['src/data/units.json', 'src/data/unit.schema.json']);
 const ZERO_SHA = /^0+$/;
 
-/** Whether JSON text has a unit-data key at any depth. Text that doesn't parse is searched. */
-function hasDataKey(text) {
-  let found = false;
+const hasShape = (value, shapes) =>
+  shapes.some((keys) => keys.every((key) => Object.hasOwn(value, key)));
+
+const isSourceObject = (value) =>
+  hasShape(value, SOURCE_SHAPES) ||
+  (typeof value.$id === 'string' && value.$id.startsWith(SOURCE_SCHEMA_ID));
+
+// chapterOverlays.json lists the units a chapter lacks; the app's fallback copy lists none.
+const isDataObject = (value) =>
+  hasShape(value, DATA_SHAPES) ||
+  (Object.hasOwn(value, 'baseFaction') && value.excludedBaseUnitIds?.length > 0);
+
+/** Which game data JSON text, or JSON Lines, holds, at any depth. Throws when it is neither. */
+function inspect(text) {
+  const found = { unit: false, source: false };
+  const look = (key, value) => {
+    if (DATA_KEYS.test(key)) found.unit = true;
+    if (value !== null && typeof value === 'object') {
+      found.unit ||= isDataObject(value);
+      found.source ||= isSourceObject(value);
+    }
+    return value;
+  };
   try {
-    JSON.parse(text, (key, value) => {
-      if (DATA_KEYS.test(key)) found = true;
-      return value;
-    });
-  } catch {
-    return DATA_KEYS_IN_TEXT.test(text);
+    JSON.parse(text, look);
+  } catch (error) {
+    const lines = text.split('\n').filter((line) => line.trim());
+    if (lines.length < 2 || !lines.every((line) => /^\s*[[{]/.test(line))) throw error;
+    for (const line of lines) JSON.parse(line, look);
   }
   return found;
 }
 
 /**
+ * The reason `content` is game data, or null. Whatever a file is called, it counts when all of it is
+ * JSON: a copy of the data under another name. A .json file that doesn't parse is searched as text.
+ */
+function classifyContent(name, content) {
+  const json = name.endsWith('.json');
+  if (!json && !/^\s*[[{]/.test(content)) return null;
+  let found;
+  try {
+    found = inspect(content);
+  } catch {
+    if (!json) return null;
+    found = {
+      unit: DATA_KEYS_IN_TEXT.test(content),
+      source: SOURCE_KEYS_IN_TEXT.test(content),
+    };
+  }
+  if (found.unit && !KEY_CHECK_EXEMPT.has(name))
+    return 'has the keys of the 10th or 11th edition data';
+  return found.source ? 'has the keys of an 11th edition source or report file' : null;
+}
+
+/**
  * Why a file is game data, or null if it isn't.
  * @param {string} filePath Repo-relative, with either kind of separator.
- * @param {() => string} readContent Only called for a .json file that its path doesn't decide.
+ * @param {() => string} readContent Only called for a file that its path doesn't decide.
  * @returns {string | null}
  */
 export function classify(filePath, readContent) {
-  const name = filePath.replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
+  const written = filePath.replace(/\\/g, '/').replace(/^\.\//, '');
+  const name = written.toLowerCase();
   const dir = BLOCKED_DIRS.find((d) => name === d || name.startsWith(`${d}/`));
   if (dir) return `is under ${dir}/`;
   const factions = FACTIONS_DIR.exec(name);
   if (factions) return `is under ${factions[0]}`;
+  const folder = FOLDER_EXEMPT.has(written) ? null : BLOCKED_FOLDER.exec(name);
+  if (folder) return `is under ${folder[1]}/`;
   if (name === 'src/data/chapteroverlays.json') return 'is the generated chapter overlay data';
   if (name === 'src/data/stat-corrections.json') return 'is the hand-written stat corrections';
   if (name.endsWith('.cat') || name.endsWith('.gst')) return 'is a BattleScribe catalogue';
-  if (!name.endsWith('.json') || KEY_CHECK_EXEMPT.has(name)) return null;
-  return hasDataKey(readContent()) ? 'has a "pointTiers" or "modelGroups" key' : null;
+  return classifyContent(name, readContent());
 }
 
 function git(repo, args, input) {
@@ -96,20 +169,29 @@ function readBlobs(repo, shas) {
   return blobs;
 }
 
+/** Blobs read by one git process, so that a long history isn't all held in memory at once. */
+const BATCH = 200;
+
 /** Classifies [{ path, sha }] entries and returns [{ path, reason }] for the blocked ones. */
 function findBlocked(repo, entries) {
-  const needed = new Set();
-  for (const { path: file, sha } of entries) {
-    classify(file, () => {
-      needed.add(sha);
+  const blocked = new Map();
+  const unread = [];
+  for (const entry of entries) {
+    let wanted = false;
+    const reason = classify(entry.path, () => {
+      wanted = true;
       return '';
     });
+    if (wanted) unread.push(entry);
+    else if (reason) blocked.set(entry.path, reason);
   }
-  const blobs = readBlobs(repo, [...needed]);
-  const blocked = new Map();
-  for (const { path: file, sha } of entries) {
-    const reason = classify(file, () => blobs.get(sha) ?? '');
-    if (reason) blocked.set(file, reason);
+  for (let i = 0; i < unread.length; i += BATCH) {
+    const batch = unread.slice(i, i + BATCH);
+    const blobs = readBlobs(repo, [...new Set(batch.map((e) => e.sha))]);
+    for (const { path: file, sha } of batch) {
+      const reason = classify(file, () => blobs.get(sha) ?? '');
+      if (reason) blocked.set(file, reason);
+    }
   }
   return [...blocked].map(([file, reason]) => ({ path: file, reason }));
 }
