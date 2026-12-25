@@ -8,7 +8,7 @@ import path from 'node:path';
  * root/main  an app checkout with a real node_modules and the data linked in
  * root/wt    a worktree of it, whose node_modules is a junction into main
  * root/data  the private data repo
- * root/unlinked  a worktree with its junctions removed and chapterOverlays.json still hard linked
+ * root/unlinked  a worktree with its junctions removed and its hard links still there
  * root/parsed    a worktree holding a real raw-data folder
  * root/...   folders with and without links
  */
@@ -29,6 +29,9 @@ export function makeTree(): string {
 
   file('data/10th/factions-v3/space-marines.json');
   file('data/10th/chapterOverlays.json');
+  file('data/10th/stat-corrections.json');
+  file('data/11th/rulings.json');
+  file('data/11th/aliases.json');
   file('data/10th/raw-data/game.gst');
   file('data/10th/DATA-NOTES.md');
   file('data/11th/sources/index.md');
@@ -40,6 +43,7 @@ export function makeTree(): string {
     file(`${app}/src/data/units.json`);
     file(`${app}/README.md`);
     fs.linkSync(at('data/10th/chapterOverlays.json'), at(`${app}/src/data/chapterOverlays.json`));
+    fs.linkSync(at('data/10th/stat-corrections.json'), at(`${app}/src/data/stat-corrections.json`));
     link('data/10th/factions-v3', `${app}/src/data/factions-v3`);
     link('data/10th/raw-data', `${app}/raw-data`);
   }
@@ -64,6 +68,7 @@ export function makeTree(): string {
     file(`${app}/src/data/units.json`);
     file(`${app}/.git`);
     fs.linkSync(at('data/10th/chapterOverlays.json'), at(`${app}/src/data/chapterOverlays.json`));
+    fs.linkSync(at('data/10th/stat-corrections.json'), at(`${app}/src/data/stat-corrections.json`));
   }
   file('parsed/raw-data/game.gst');
 

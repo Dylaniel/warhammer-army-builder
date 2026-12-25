@@ -1034,7 +1034,7 @@ export function checkCommand(command, { shell, cwd }) {
 export function checkWrite(file, { cwd }) {
   forgetLayouts();
   const target = absolute(file, cwd);
-  return target && isProtected(target) ? dataReason('write to', file) : null;
+  return target && isProtected(target, { edit: true }) ? dataReason('write to', file) : null;
 }
 
 /**

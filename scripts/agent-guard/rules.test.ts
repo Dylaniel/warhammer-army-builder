@@ -776,7 +776,25 @@ const CMD_IF: Row[] = [
   ['allow', 'powershell', '.', 'cmd /c "if %X% == rd echo wt"'],
 ];
 
+/** The hand-kept files: no shell command overwrites or deletes them. */
+const BY_HAND: Row[] = [
+  ['data', 'bash', 'main', 'echo "{}" > src/data/stat-corrections.json'],
+  ['data', 'bash', 'data', 'echo x >> 10th/stat-corrections.json'],
+  ['data', 'bash', 'data', 'cp ../plain/sub/file.txt 11th/rulings.json'],
+  ['data', 'bash', 'data', 'sed -i s/a/b/ 11th/aliases.json'],
+  ['data', 'bash', 'data', 'rm -f 11th/rulings.json'],
+  ['data', 'bash', 'main', 'rm src/data/stat-corrections.json'],
+  ['data', 'powershell', 'wt', "Set-Content src/data/stat-corrections.json '{}'"],
+  ['data', 'powershell', 'data', "'x' | Out-File 11th\\aliases.json"],
+  ['data', 'powershell', 'data', 'Clear-Content 10th\\stat-corrections.json'],
+  ['allow', 'bash', 'main', 'cat src/data/stat-corrections.json | head -20'],
+  ['allow', 'bash', 'data', 'cp 11th/rulings.json ../plain/rulings.json'],
+  ['allow', 'bash', 'plain', 'echo x > stat-corrections.json'],
+  ['allow', 'powershell', 'data', 'Get-Content 11th\\aliases.json'],
+];
+
 const BYPASSES: Row[] = [
+  ...BY_HAND,
   ...CMD_DEL,
   ...COLON,
   ...HOOK_CONFIG,
@@ -1022,6 +1040,11 @@ describe('checkWrite', () => {
     ['.', 'other/raw-data/notes.txt'],
     ['.', 'nogit/10th/factions-v3/a.json'],
     ['.', 'plain/chapterOverlays.json'],
+    // Kept by hand, with an edit tool.
+    ['wt', 'src/data/stat-corrections.json'],
+    ['data', '10th/stat-corrections.json'],
+    ['data', '11th/rulings.json'],
+    ['data', '11th/aliases.json'],
   ])('allows a write in %s to %s', (folder, file) => {
     expect(write(folder, file)).toBe('allow');
   });

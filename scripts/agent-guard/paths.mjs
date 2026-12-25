@@ -17,6 +17,13 @@ const DATA_REPO = [
 ];
 /** A checkout of this app. chapterOverlays.json is a hard link, so it is matched by path. */
 const APP_REPO = ['src/data/factions-v3', 'src/data/chapterOverlays.json', 'raw-data'];
+/**
+ * Files kept by hand: a file-edit tool changes them, but no shell command overwrites or deletes
+ * them. stat-corrections.json is one file under a name in each repository, hard linked.
+ */
+const DATA_BY_HAND = ['10th/stat-corrections.json', '11th/rulings.json', '11th/aliases.json'];
+const APP_BY_HAND = ['src/data/stat-corrections.json'];
+const NEITHER = { written: [], byHand: [] };
 
 const SKIP_DIRS = new Set(['node_modules', '.git', '.next']);
 const MAX_DEPTH = 8;
@@ -145,7 +152,7 @@ export function forgetLayouts() {
   crossings.clear();
 }
 
-/** The protected paths of the repository rooted at `dir`; empty if it is neither repository. */
+/** The protected paths of the repository rooted at `dir`; none if it is neither repository. */
 function protectedIn(dir) {
   let found = layouts.get(dir);
   if (!found) layouts.set(dir, (found = layoutOf(dir)));
@@ -154,17 +161,26 @@ function protectedIn(dir) {
 
 function layoutOf(dir) {
   const has = (name) => fs.existsSync(path.join(dir, name));
-  if (has('10th') && has('11th/sources') && has('.git')) return DATA_REPO;
-  if (has('scripts/parse-bsdata.ts') && has('src/data')) return APP_REPO;
-  return [];
+  if (has('10th') && has('11th/sources') && has('.git'))
+    return { written: DATA_REPO, byHand: DATA_BY_HAND };
+  if (has('scripts/parse-bsdata.ts') && has('src/data'))
+    return { written: APP_REPO, byHand: APP_BY_HAND };
+  return NEITHER;
 }
 
-/** Whether `file`, as written or with its links resolved, is protected data. */
-export function isProtected(file) {
+/**
+ * Whether `file`, as written or with its links resolved, is protected data.
+ * @param {string} file
+ * @param {{ edit?: boolean }} [by] `edit`: a file-edit tool writes it, which hand-kept files allow.
+ */
+export function isProtected(file, { edit = false } = {}) {
   return [file, realOf(file)].some((candidate) =>
-    ancestors(path.dirname(candidate)).some((dir) =>
-      protectedIn(dir).some((name) => isInside(candidate, path.join(dir, name)))
-    )
+    ancestors(path.dirname(candidate)).some((dir) => {
+      const { written, byHand } = protectedIn(dir);
+      return [...written, ...(edit ? [] : byHand)].some((name) =>
+        isInside(candidate, path.join(dir, name))
+      );
+    })
   );
 }
 
@@ -175,7 +191,8 @@ export function isProtected(file) {
 export function protectedBelow(dir) {
   for (const candidate of [dir, realOf(dir)]) {
     for (const root of ancestors(candidate)) {
-      for (const name of protectedIn(root)) {
+      const { written, byHand } = protectedIn(root);
+      for (const name of [...written, ...byHand]) {
         const file = path.join(root, name);
         const found = isInside(file, candidate) ? lstat(file) : null;
         if (found && !(found.isFile() && found.nlink > 1)) return file;
