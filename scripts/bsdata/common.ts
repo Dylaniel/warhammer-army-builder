@@ -4,6 +4,8 @@
  * (`walkSubtree`), the run diagnostics and selection bounds. No side effects, so tests can import it.
  */
 
+import { hiddenState } from './hidden';
+import type { Scene } from './hidden';
 import type { StartingLoadout } from './startingLoadouts';
 
 /* ------------------------------------------------------------------ */
@@ -274,21 +276,53 @@ export const newDiagnostics = (): RunDiagnostics => ({
 });
 
 /**
- * Profiles of a given type declared inline on `node`, plus any referenced through
- * `<infoLink type="profile">`. BSData routinely shares one statline across several
- * model entries via infoLink (e.g. every Adepta Sororitas "Battle Sister"), so
- * ignoring infoLinks loses whole squads.
+ * No catalogue, no entries above and nothing chosen: what `hiddenState` calls hidden here is hidden
+ * for every datasheet, and a condition that depends on the datasheet or a pick stays unknown.
+ */
+const ANY_DATASHEET: Scene = { path: [], forces: { ids: new Set<string>() } };
+
+/** Unknown keeps it, as everywhere `hidden` is read. */
+const isHidden = (node: XmlNode): boolean => hiddenState(node, ANY_DATASHEET).state === true;
+
+/**
+ * Profiles of a given type declared inline on `node`, plus, with an index, any referenced through
+ * `<infoLink type="profile">` or held in an infoGroup (inline or linked, at any depth). BSData
+ * routinely shares one statline across several model entries via infoLink (e.g. every Adepta
+ * Sororitas "Battle Sister"), and writes some weapons' profiles only in an infoGroup, so ignoring
+ * either loses whole squads or weapons. A hidden group, and a hidden link to or inside one, adds
+ * nothing. The entry's own profiles come first.
  */
 export const profilesOf = (node: XmlNode, typeName: string, index?: SourceIndex): XmlNode[] => {
   const out = listOf(node, 'profiles', 'profile').filter((p) => attr(p, 'typeName') === typeName);
   if (index === undefined) return out;
-  const infoLinks = listOf(node, 'infoLinks', 'infoLink');
-  for (let i = 0; i < infoLinks.length; i += 1) {
-    if (attr(infoLinks[i], 'type') !== 'profile') continue;
-    const target = resolve(index, attr(infoLinks[i], 'targetId'));
-    if (target === undefined || attr(target, 'typeName') !== typeName) continue;
-    out.push(target);
-  }
+  /** The groups being read, so that one that links itself ends. */
+  const open = new Set<XmlNode>();
+
+  const read = (holder: XmlNode, inGroup: boolean): void => {
+    const groups: XmlNode[] = [];
+    listOf(holder, 'infoLinks', 'infoLink').forEach((link) => {
+      const type = attr(link, 'type');
+      if (type !== 'profile' && type !== 'infoGroup') return;
+      const target = resolve(index, attr(link, 'targetId'));
+      if (target === undefined) return;
+      // The holder's own profile links are read as they are, hidden or not.
+      if ((inGroup || type === 'infoGroup') && isHidden(link)) return;
+      if (type === 'infoGroup') groups.push(target);
+      else if (attr(target, 'typeName') === typeName) out.push(target);
+    });
+    listOf(holder, 'infoGroups', 'infoGroup').forEach((group) => groups.push(group));
+    groups.forEach((group) => {
+      if (open.has(group) || isHidden(group)) return;
+      open.add(group);
+      listOf(group, 'profiles', 'profile')
+        .filter((p) => attr(p, 'typeName') === typeName)
+        .forEach((p) => out.push(p));
+      read(group, true);
+      open.delete(group);
+    });
+  };
+
+  read(node, false);
   return out;
 };
 
