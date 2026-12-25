@@ -53,11 +53,7 @@ The design of 20.00 is [`taskImplDesign/20.00-crucible-characters.md`](taskImplD
 
 20.00 regrouped the tasks. Weapons can't go first alone: many need a god, a specialism or a mount. Each part merges by itself, data branch and app together.
 
-- **20.40** (two small screen changes), **20.00** (the design) and **20.10** (choosing) are done.
-- **20.20 Effects and prices** is in progress: its entry is in [`tasks.md`](tasks.md).
-- [ ] **20.30 Screen and warnings** *(High tier: UI; review + browser QA)*
-  - The sections, the changed statline, the row texts, the warnings on the unit, and the two army limits, which refuse. Depends on 20.20.
-  - Found while building 20.20: the line "Removed, no longer possible: ..." stands at the top of "Models and Wargear", so on a phone it can be off screen after a click further down, and a screen reader may miss it (its element appears together with its text). `describePickChanges` (`src/utils/resolveUnit.ts`) is ready but no screen uses it yet. `armyMax` is in the data (Black Sword) and is not enforced yet.
-  - Done when the five characters of 20.00 can be built at 390 px with print's statline, abilities and price, and armies saved before the change load unchanged.
+- **20.40** (two small screen changes), **20.00** (the design), **20.10** (choosing) and **20.20** (effects and prices) are done.
+- **20.30 Screen and warnings** is in progress: its entry is in [`tasks.md`](tasks.md).
 
 After 20.10 users can choose, but price and statline follow only with 20.20.

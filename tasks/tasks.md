@@ -19,12 +19,12 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled. **20.10 (choosing) is merged** in both repos, and the app's data branch has it. **20.20 (effects and prices) is in progress** on branch `task-20.20-crucible-effects` in both repos (it contains `task-20.20-crucible-app`): it is built and pushed, but not reviewed; what is left stands in its entry below. 20.30 follows. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is running.** 20.40, 20.00, 20.10, **20.20 (effects and prices)**, and 20.21 (slow-test timeouts) are merged in both repos and archived. **20.30 (screen and warnings)** and **23.00 (git hooks, CI test visibility and validator fail-closed)** are in progress in parallel (disjoint files). The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
 1. **Batch 17**, picks and prices for the [Crucible] characters: 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
-2. **Batch 21**, mechanical git/CI guards, guard and checker soundness, and verified audit fixes: 23.00–23.40 (`23.00` may start as soon as `20.20` merges).
+2. **Batch 21**, mechanical git/CI guards, guard and checker soundness, and verified audit fixes: 23.00–23.40 (`23.00` runs in parallel with `20.30`).
 3. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
 4. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
@@ -62,21 +62,12 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 17 — picks and prices for [Crucible] characters
 
-Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.30 until it starts. Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). Four entries wait in [`known-issues.md`](known-issues.md).
+Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md). Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). Three entries wait in [`known-issues.md`](known-issues.md).
 
-- [/] **20.20 Effects and prices** *(High tier: schema and points maths; review + data QA)*
-  - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and taking off picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
-  - Data and app merge together: with the data alone, the text of a picked ability would vanish. One branch in each repo, in steps: types and parser; the app's functions and screens; `crucible-check` extended to prices, statlines, keywords, weapon profiles and texts, by an agent that reads only the page.
-  - Also the points under "For 20.20" in the design's "Settled for 20.10", and the bolt pistol fault in `known-issues.md`.
-  - Done when every price, statline change, keyword and weapon profile is compared with the saved rules page.
-  - **State (2026-12-24, evening):** built on `task-20.20-crucible-effects`, app `77bc674` and data `91a1766`, both pushed. Worktrees: `openforge-wt2` and `warhammerEditionData-wt10`. `openforge-wt3` holds `task-20.20-crucible-app` (`f8faf8b`, local only), which is contained in it.
-  - **Checked on app `ce9ac3a`** (the tip only adds docs from `main`): `verify -- --data` 8 of 9, tests fail (next point); `crucible-check` 7 new lines, all wrong (below); `print-check` 0 new; `integrity` 0. By the implementer: the five worked examples come out right, 90 units changed and none outside [Crucible], no limit or option id changed, `repro-check` 35 of 35 with the 7 known errors.
-  - **Open: 5-second test timeouts under load.** `npm test` alone passes on both `main` (107 files, 2,546 passed) and `77bc674` (112 files, 2,659 passed), and CI on `77bc674` is green; load-flakiness is fixed separately in `20.21`.
-  - **Open: pre-review Crucible & checker fixes.** 7 wrong `"Feel No Pain 3+"` lines in `crucible-check` (data repo, page-only agent); verified `20.10` bugs (`crucibleLimits.ts`, `crucibleRead.ts:isHidden`, `crucible.ts` givers & `once` weapons); `crucible-compare.mjs` `onlyLeftOver`/`warns` false passes.
-  - **Then:** review, data QA, merge (data `main` first, then into `task-11.56-all-factions`, `npm run link:data`, then the app).
-  - **For the reviewer:** `corrections.ts` marks an ability row as used through a getter, and Batch 18 reuses it; `typeWargear.property.test.ts` no longer checks "price changed" for these characters; no text correction was seen failing against the old code.
-  - **For QA:** uneven BSData markup in some Leader lists (`^^**`), line breaks in corrected texts, values in ability names, the INV column, Leader of Skyrunner and Martial Agent.
-  - **At the doc sync:** `.claude/rules/points-and-unit-size.md` lacks the weapon step and says a count over a limit is kept, which no longer holds for copies a click pushes over on these characters; the bolt pistol entry leaves `known-issues.md`; `scripts/bsdata/README.md` is at 19,981 of 20,000 bytes.
+- [/] **20.30 Screen and warnings** *(High tier: UI; review + browser QA)*
+  - The 390 px screen per `20.00-crucible-characters.md` ("The screen (390 px)"): `AccordionCard` sections (all closed on open, header status/counts, Tri-lobe titles), changed statline marks and keyword lines via `describePickChanges`, pick change/ability lines, weapon profile lines, step footer, empty-section text, and visible/live-region `"Removed, no longer possible: ..."` notice.
+  - Plain warnings (`typeWarnings.ts`): fix `"Choose a ability"` and duplicate group+option lines, Tri-lobe `"Vector N: "` prefix, pulse-carbine ranged-limit explanation. Enforce the two army limits (max 3 `[Crucible]` units; `armyMax` across all units via `countUnitItems`), refusing clicks and warning on loaded armies that already exceed them.
+  - Done when the five worked examples build at 390 px (light & dark) with print's statline, abilities and price, and pre-change saved armies load unchanged.
 
 ---
 
@@ -86,7 +77,7 @@ Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which al
 
 Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. Every fix ships a regression test that fails without the fix and passes with it.
 
-- [ ] **23.00 Mechanical git hooks, CI test visibility and validator fail-closed** *(High: scripts and hooks; review, then script QA)*
+- [/] **23.00 Mechanical git hooks, CI test visibility and validator fail-closed** *(High: scripts and hooks; review, then script QA)*
   - Add `.githooks/commit-msg` and the `main` non-`.md` guard in `.githooks/pre-commit` (mirrored in data repo); update `scripts/install-hooks.mjs` and `of-git.mjs sync` (`[Model: ...]`).
   - Fix `parse-bsdata.ts` (`--validate` exits non-zero on schema errors, aligned with `repro-check.mjs` for the 7 known non-schema errors; schema before writing; array guard), `validate.ts`, `repro-check.mjs` (capped output fails, `finally` cleanup unlinking `node_modules` first), and `schemaDrift.test.ts` (enum literals and types).
   - Remove `HAS_REAL_DATA` from synthetic-only tests in `storedArmies.test.ts`, `armyImport.test.ts`, and `storedArmyHydration.test.ts`; report skipped test counts in `verify.mjs`.
