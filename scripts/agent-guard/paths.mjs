@@ -224,9 +224,10 @@ export function protectedBelow(dir) {
 /**
  * Looks, shallowest first, for what a recursive delete of `dir` must not reach: a link to a
  * directory outside `dir`, or a repository holding protected data. Does not follow links or enter
- * node_modules, .git or .next, and gives up (null) after MAX_ENTRIES entries.
+ * node_modules, .git or .next, and gives up (null) once the budget is spent or its time is up.
  * @param {string} dir A real directory.
- * @param {{ left: number }} budget Entries still to read, shared by the targets of one command.
+ * @param {{ left: number, until?: number }} budget Entries still to read, and the time to stop at,
+ *   shared by the targets of one command.
  * @returns {{ link: string } | { data: string } | null}
  */
 export function findHazard(dir, budget) {
@@ -234,6 +235,7 @@ export function findHazard(dir, budget) {
   const queue = [{ dir, depth: 0 }];
   let data = null;
   for (let i = 0; i < queue.length && budget.left > 0; i += 1) {
+    if (Date.now() > (budget.until ?? Infinity)) break;
     const { dir: current, depth } = queue[i];
     let entries;
     try {

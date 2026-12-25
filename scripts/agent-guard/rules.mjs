@@ -34,11 +34,12 @@ import { MAX_LENGTH, resolveWord, resolveWords } from './words.mjs';
 /**
  * @typedef {{ value: string, known: boolean }} Variable
  * @typedef {{ cwd: string | null, vars: Map<string, string>, env: Map<string, Variable>,
- *   dialect: import('./shell.mjs').Dialect, source: string, budget: { left: number },
+ *   dialect: import('./shell.mjs').Dialect, source: string, deep: boolean,
+ *   budget: { left: number, until: number },
  *   braces: { left: number }, turns: { left: number }, deadline: number, resume?: string | null, cmdletsStand: boolean,
  *   quoted: (word: import('./shell.mjs').Word) => boolean, stack: (string | null)[],
  *   previous: string | null }} State
- *   `stack` and `previous`: the folders `popd` and `cd -` go back to.
+ *   `deep`: folders are looked through for links. `stack` and `previous`: the folders `popd` and `cd -` go back to.
  *   `env`: the environment variables the command line sets, by upper-case name. `resume`: the
  *   folder to go back to where an `&&` chain ends, after a `cd` in it that fails.
  * @typedef {{ value: string, known: boolean, glob: boolean, at: number, listed?: boolean }} Arg
@@ -47,12 +48,19 @@ import { MAX_LENGTH, resolveWord, resolveWords } from './words.mjs';
 
 /** Past this or `MAX_LENGTH` the call is allowed: the hook is given up on after 10 seconds. */
 const TIME_LIMIT_MS = 2000;
+/** Of that, what one command may spend looking through folders, so that the next gets a turn. */
+const WALK_MS = 1200;
 const MAX_BRACE_STEPS = 2000;
 /** Of all the loops in a line, the turns read; past it each loop gets one. */
 const MAX_TURNS = 200;
 /** Of a folder copied by its contents, the names checked. */
 const MAX_ARRIVALS = 500;
 const isLate = (state) => Date.now() > state.deadline;
+/** What one command may read of the folders it deletes. */
+const walkBudget = (deadline) => ({
+  left: MAX_ENTRIES,
+  until: Math.min(deadline, Date.now() + WALK_MS),
+});
 
 // The same in Git Bash, PowerShell and cmd, and it fails on a real folder that holds anything.
 const REMOVE_LINK =
@@ -193,9 +201,13 @@ function deletionOf(file, shown, options, state) {
   if ((options.recursive || options.into) && stat?.isDirectory() && isDataFolder(file))
     return dataReason('recursive delete of', shown);
   if (!options.recursive || !stat?.isDirectory()) return null;
-  const hazard = isSkipped(file) ? null : findHazard(file, state.budget);
+  const held = protectedBelow(file);
+  // Looking through folders is the slow part, which the first reading of a line leaves out unless
+  // it denies here anyway.
+  const walks = !isSkipped(file) && (state.deep || held);
+  const hazard = walks ? findHazard(file, state.budget) : null;
   if (hazard && 'link' in hazard) return linkReason(shown, hazard.link, options.byGit);
-  const data = protectedBelow(file) ?? hazard?.data;
+  const data = held ?? hazard?.data;
   return data ? dataReason('recursive delete of', `${shown} (holds ${data})`) : null;
 }
 
@@ -899,6 +911,7 @@ const isAssignment = (word) =>
 
 /** @param {State} state */
 function checkSimple(node, state) {
+  state.budget = walkBudget(state.deadline);
   const code = (word) => !state.quoted(word);
   for (const word of node.writes.filter(code)) {
     if (isLate(state)) return null;
@@ -1133,13 +1146,17 @@ export function checkCommand(command, { shell, cwd }) {
   const sound = readings.filter((reading) => !reading.broken);
   const forBash = BASH_MARKS.test(command);
   const mayHide = { bash: !POWERSHELL_MARKS.test(command), powershell: !forBash };
-  for (const reading of sound.length ? sound : readings) {
+  // The line is read twice, first without looking through folders: what it names outright is then
+  // denied however long an earlier target takes.
+  const passes = [false, true].flatMap((deep) =>
+    (sound.length ? sound : readings).map((reading) => ({ deep, reading }))
+  );
+  for (const { deep, reading } of passes) {
     const others = sound.filter((other) => other !== reading && mayHide[other.dialect]);
     const quoted = (word) => others.some((other) => other.isText(word.at));
     const cmdletsStand = shell === 'unknown' && reading.dialect === 'powershell' && !forBash;
     // PowerShell's constants, so that `-Recurse:$false` reads as written.
     const vars = new Map(['true', 'false'].map((name) => [name, `$${name}`]));
-    const budget = { left: MAX_ENTRIES };
     const braces = { left: MAX_BRACE_STEPS };
     const state = {
       cwd,
@@ -1149,7 +1166,8 @@ export function checkCommand(command, { shell, cwd }) {
       env: new Map(),
       stack: [],
       previous: null,
-      budget,
+      deep,
+      budget: walkBudget(deadline),
       braces,
       turns: { left: MAX_TURNS },
       deadline,
@@ -1180,7 +1198,8 @@ export function checkWrite(file, { cwd }) {
  */
 export function checkRemove(folder, { cwd }) {
   forgetLayouts();
-  const state = { budget: { left: MAX_ENTRIES }, deadline: Date.now() + TIME_LIMIT_MS };
+  const deadline = Date.now() + TIME_LIMIT_MS;
+  const state = { deep: true, budget: { left: MAX_ENTRIES, until: deadline }, deadline };
   const target = { value: folder, known: true, glob: false };
   return checkDelete(target, { recursive: true }, state, cwd);
 }

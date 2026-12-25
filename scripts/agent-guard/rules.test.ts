@@ -1166,6 +1166,50 @@ describe('limits on large input', () => {
   );
 });
 
+describe('a target that takes long to look through', () => {
+  beforeAll(() => {
+    for (const name of ['a', 'b', 'c'])
+      fs.mkdirSync(path.join(root, 'slow', name), { recursive: true });
+  });
+
+  /** Looking into a folder under `slow` takes `ms`, or finds `files` files there. */
+  const checkSlow = (command: string, { ms = 0, files = 0 }): Expected => {
+    let now = 0;
+    const read = fs.readdirSync;
+    const file = { name: 'f', isSymbolicLink: () => false, isDirectory: () => false };
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => now);
+    const spy = vi.spyOn(fs, 'readdirSync').mockImplementation(((
+      folder: string,
+      options: object
+    ) => {
+      if (!folder.startsWith(path.join(root, 'slow'))) return read(folder, options);
+      now += ms;
+      return files ? Array.from({ length: files }, () => file) : read(folder, options);
+    }) as typeof fs.readdirSync);
+    const reason = run('bash', '.', command);
+    spy.mockRestore();
+    clock.mockRestore();
+    return categorise(reason);
+  };
+
+  it.each<[Expected, string]>([
+    ['data', 'rm -rf slow; rm -rf data'],
+    ['data', 'rm -rf slow data/10th/factions-v3'],
+    ['hooks', 'rm -rf slow && git commit -m x --no-verify'],
+    // A link below the next command's folder, which only looking through it finds.
+    ['link', 'rm -rf slow; rm -rf deep'],
+    ['allow', 'rm -rf slow; rm -rf plain'],
+    ['allow', 'rm -rf slow && git commit -m x'],
+  ])('%s: %s', (expected, command) => {
+    expect(checkSlow(command, { ms: 1500 })).toBe(expected);
+  });
+
+  it('gives each command its own count of entries to read', () => {
+    expect(checkSlow('rm -rf slow; rm -rf deep', { files: 30_000 })).toBe('link');
+    expect(checkSlow('rm -rf slow; rm -rf plain', { files: 30_000 })).toBe('allow');
+  });
+});
+
 describe('a worktree named by the end of its path', () => {
   const git = (...args: string[]): void => {
     const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid'];
@@ -1263,6 +1307,12 @@ describe('findHazard', () => {
 
   it('gives up, allowing, when the entry budget is spent', () => {
     expect(findHazard(path.join(root, 'deep'), { left: 1 })).toBeNull();
+  });
+
+  it('gives up, allowing, when its time is up', () => {
+    const folder = path.join(root, 'deep');
+    expect(findHazard(folder, { left: 100, until: 0 })).toBeNull();
+    expect(findHazard(folder, { left: 100, until: Date.now() + 60_000 })).not.toBeNull();
   });
 
   it('does not look below the depth limit or inside node_modules', () => {
