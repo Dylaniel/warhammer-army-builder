@@ -747,6 +747,34 @@ const QUOTED_WRITES: Row[] = [
   ['allow', 'bash', '.', "git worktree remove 'w?'"],
 ];
 
+/** cmd's `if` takes a condition before the command. */
+const CMD_IF: Row[] = [
+  ['link', 'powershell', '.', 'cmd /c "if exist wt rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "IF NOT EXIST nowhere DEL /S /Q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if /i not exist nowhere del/s/q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "@if exist wt rd /s /q wt"'],
+  ['link', 'bash', '.', 'cmd //c "if exist wt rd //s //q wt"'],
+  ['data', 'powershell', 'main', 'cmd /c "if exist raw-data rd /s /q raw-data"'],
+  ['data', 'powershell', 'main', 'cmd /c "if exist raw-data del /s /q raw-data"'],
+  ['link', 'powershell', '.', 'cmd /c "if exist wt (rd /s /q wt)"'],
+  ['link', 'powershell', '.', 'cmd /c "if exist nowhere (echo no) else rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if exist a (echo a) else if exist wt rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if exist nowhere (echo no) else (rd /s /q wt)"'],
+  ['link', 'powershell', '.', 'cmd /c "if defined X rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if not errorlevel 1 rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if a==a rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if %X% == 1 rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if %X% ==1 rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "if /i %X% equ 1 rd /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c \'if "%X%"=="" rd /s /q wt\''],
+  ['link', 'powershell', '.', 'cmd /c \'if "x"=="" rd /s /q wt\''],
+  ['allow', 'powershell', '.', 'cmd /c "if exist wt rd /s /q plain"'],
+  ['allow', 'powershell', '.', 'cmd /c "if exist wt echo rd /s /q wt"'],
+  ['allow', 'powershell', '.', 'cmd /c "if not exist wt (echo rd /s /q wt) else echo gone"'],
+  ['allow', 'powershell', '.', 'cmd /c "if exist rd echo wt"'],
+  ['allow', 'powershell', '.', 'cmd /c "if %X% == rd echo wt"'],
+];
+
 const BYPASSES: Row[] = [
   ...CMD_DEL,
   ...COLON,
@@ -761,6 +789,7 @@ const BYPASSES: Row[] = [
   ...UNKNOWN,
   ...QUOTED,
   ...QUOTED_WRITES,
+  ...CMD_IF,
 ];
 
 const run = (shell: Shell, folder: string, command: string): string | null =>

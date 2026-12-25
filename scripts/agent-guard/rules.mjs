@@ -642,15 +642,44 @@ function takeAssignments(words, args, state) {
 }
 
 /**
+ * How many words cmd's `if` and its condition are; the command follows. The forms are `exist x`,
+ * `defined x`, `errorlevel n`, `a==b` and `a equ b`, each after any of `/i` and `not`.
+ * @param {Arg[]} words
+ */
+function conditionLength(words) {
+  let i = 1;
+  while (/^(\/\/?i|not)$/i.test(words[i]?.value ?? '')) i += 1;
+  const value = words[i]?.value ?? '';
+  const next = words[i + 1]?.value ?? '';
+  if (/^(exist|defined|errorlevel|cmdextversion)$/i.test(value)) return i + 2;
+  if (/^(==|equ|neq|lss|leq|gtr|geq)$/i.test(next)) return i + 3;
+  // `a ==b`; a word that holds `==` itself, such as `"%x%"==""`, is the whole condition.
+  return !value.includes('==') && next.startsWith('==') ? i + 2 : i + 1;
+}
+
+/**
  * Drops keywords and wrappers so that the first word is the command that runs. `assigned` holds the
  * `X=value` words they were given, which are the command's environment.
  * @param {Arg[]} args
+ * @param {boolean} cmd Whether cmd reads the line: its `if` takes a condition.
  */
-function commandPosition(args) {
+function commandPosition(args, cmd) {
   let words = args;
   const assigned = [];
-  while (words.length > 0 && words[0].known) {
-    const name = commandName(words[0].value);
+  while (words.length > 0) {
+    // cmd's `else` follows the bracket of the first branch, which is checked as a command of its own
+    // and stands here as an unknown word.
+    if (cmd && !words[0].known && /^else$/i.test(words[1]?.value ?? '')) {
+      words = words.slice(2);
+      continue;
+    }
+    if (!words[0].known) break;
+    const written = commandName(words[0].value);
+    const name = cmd ? written.replace(/^@/, '') : written;
+    if (cmd && name === 'if') {
+      words = words.slice(conditionLength(words));
+      continue;
+    }
     if (!Object.hasOwn(PREFIXES, name)) break;
     if (name === 'command' && /^-[vV]$/.test(words[1]?.value ?? '')) return { words: [], assigned };
     const valued = PREFIXES[name];
@@ -807,7 +836,7 @@ function checkSimple(node, state) {
   if (state.dialect === 'powershell')
     for (const arg of resolved) arg.value = arg.value.replace(/^[\u2013-\u2015]/, '-');
   const after = takeAssignments(made, resolved, state);
-  const { words, assigned } = commandPosition(after);
+  const { words, assigned } = commandPosition(after, state.dialect === 'cmd');
   if (words.length === 0 || !words[0].known) return null;
   // What stands before the command, or is given to `env`, is in its environment only.
   const env = new Map(state.env);
