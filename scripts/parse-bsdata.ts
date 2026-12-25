@@ -68,7 +68,7 @@ import type { AbilityContext } from './bsdata/abilities';
 import {
   CORRECTIONS_FILE_NAME,
   correctionProblems,
-  correctStatlines,
+  correctProfiles,
   editHint,
   loadCorrections,
   newCorrectionRun,
@@ -486,14 +486,16 @@ const buildUnit = (
   return unit;
 };
 
-/** `buildUnit` with the datasheet's statline rows applied while it is built. */
+/** `buildUnit` with the datasheet's statline and ability rows applied while it is built. */
 const buildCorrectedUnit = (...args: Parameters<typeof buildUnit>): Unit | undefined => {
   const [index, datasheet, , , , , corrections] = args;
-  const restore = correctStatlines(corrections, attr(datasheet, 'id'), index.byId);
+  const corrected = correctProfiles(corrections, attr(datasheet, 'id'), index);
   try {
-    return buildUnit(...args);
+    const unit = buildUnit(...args);
+    if (unit !== undefined) corrected.settle(unit);
+    return unit;
   } finally {
-    restore();
+    corrected.restore();
   }
 };
 
