@@ -90,7 +90,13 @@ import { loadSchemaCheck } from './bsdata/schema';
 import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoadouts';
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, validateUnit } from './bsdata/validate';
+import { attachSharedUnitCaps, MODEL_GROUP_LINKS, unusedModelGroupLinks } from './bsdata/modelGroupLinks';
+import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
 import { buildWargear } from './bsdata/wargear';
+import type { WargearBuild } from './bsdata/wargear';
+import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './bsdata/crucible';
+import { chapterCopies } from './bsdata/crucibleChapters';
+import type { BaseCrucibleUnit } from './bsdata/crucibleChapters';
 import { collectWeapons } from './bsdata/weapons';
 import { wrapperNameLookup } from './bsdata/wrapperNames';
 
@@ -104,6 +110,12 @@ const RAW_DIR = path.join(REPO_ROOT, 'raw-data');
 const OUT_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v3');
 const V2_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v2');
 const CORRECTIONS_FILE = path.join(REPO_ROOT, 'src', 'data', CORRECTIONS_FILE_NAME);
+
+/** The `MODEL_GROUP_LINKS` entries some model entry linked, over the whole run. */
+const usedModelGroupLinks = new Set<ModelGroupLink>();
+
+/** The `crucibleTable.ts` rows and names the run used. */
+const crucibleRun = newCrucibleRun();
 
 /**
  * BSData catalogue file -> canonical faction string from SUPPORTED_FACTIONS
@@ -253,6 +265,7 @@ const buildUnit = (
   index: SourceIndex,
   datasheet: XmlNode,
   faction: string,
+  catalogueId: string,
   usedUnitIds: Set<string>,
   abilityContext: AbilityContext,
   corrections: CorrectionRun,
@@ -283,16 +296,23 @@ const buildUnit = (
 
   const maxGroupSize = bareGroups.reduce((acc, g) => Math.max(acc, g.max), 0);
 
+  // A [Crucible] character's picks are built once its model groups and tiers exist (`applyCrucible`).
+  const crucible = crucibleRowOf(datasheet, crucibleRun);
+
   const modelGroups: Record<string, ModelGroup> = {};
   const orderedGroups: ModelGroup[] = [];
   const limitInputs: LimitModelInput[] = [];
+  const cappedModels: CappedModel[] = [];
   for (let i = 0; i < bareGroups.length; i += 1) {
     const { entry, id, name: groupName, min, max } = bareGroups[i];
     // 'leader' only where the source structurally supports it: a max-1 group
     // sitting alongside a larger group in the same unit. Otherwise 'follower'.
     const category: ModelGroup['category'] =
       bareGroups.length > 1 && max === 1 && maxGroupSize > 1 ? 'leader' : 'follower';
-    const wargear = buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'));
+    const wargear: WargearBuild =
+      crucible === undefined
+        ? buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'))
+        : { options: [], equipped: [], groups: [], names: {}, followed: [], baked: [], sources: { options: {}, groups: {} } };
     const group: ModelGroup = {
       id,
       name: groupName,
@@ -310,17 +330,17 @@ const buildUnit = (
     const limitInput: LimitModelInput = { group, node: entry.node, wrapperId: entry.wrapperId, wrapperPath: entry.wrapperPath, build: wargear };
     if (entry.linkNode !== undefined) limitInput.linkNode = entry.linkNode;
     limitInputs.push(limitInput);
+    wargear.followed.forEach((followed) => usedModelGroupLinks.add(followed.entry));
+    cappedModels.push({ group, build: wargear });
   }
-  attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
+  if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
+  attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
 
   const stats =
     orderedGroups.length > 0
       ? orderedGroups[0].stats
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
-
-  const weapons = collectWeapons(index, sheet, diagnostics, { run: corrections, unit: faction + ' / ' + name });
-  if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
 
   const abilities = collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name);
 
@@ -377,6 +397,19 @@ const buildUnit = (
     });
   });
 
+  const built =
+    crucible === undefined
+      ? { modelGroups, pointTiers, added: [] }
+      : applyCrucible(
+          { index, catalogueId, row: crucible, run: crucibleRun, context: faction + ' / ' + name },
+          sheet,
+          { modelGroups, pointTiers }
+        );
+
+  const corrected = { run: corrections, unit: faction + ' / ' + name };
+  const weapons = collectWeapons(index, sheet, diagnostics, corrected, built.added);
+  if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
+
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];
   const usedOptionIds = new Set<string>();
@@ -409,8 +442,8 @@ const buildUnit = (
     options,
     weapons,
     abilities,
-    modelGroups,
-    pointTiers,
+    modelGroups: built.modelGroups,
+    pointTiers: built.pointTiers,
   };
 };
 
@@ -811,14 +844,15 @@ const run = (): void => {
   }
   WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
-  const reports: FactionReport[] = [];
   const missingCatalogues: string[] = [];
   const baseUnitIdByNodeId = new Map<string, string>();
   const baseUnitOrder: string[] = [];
   const baseCatalogueFile = 'Imperium - Space Marines.cat';
+  const baseCrucibleUnits: BaseCrucibleUnit[] = [];
+  const chapterBuilds = new Map<string, (datasheet: XmlNode) => Unit | undefined>();
 
   // Written only once every faction is built, so a failed run leaves the data as it was.
-  const outputs: { outFile: string; units: Unit[] }[] = [];
+  const outputs: { faction: string; outFile: string; units: Unit[] }[] = [];
 
   for (let i = 0; i < FACTION_CATALOGUES.length; i += 1) {
     const mapping = FACTION_CATALOGUES[i];
@@ -837,19 +871,53 @@ const run = (): void => {
     );
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
-      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, abilityContext, corrections, diagnostics);
+      const unit = buildUnit(
+        index,
+        datasheets[d],
+        mapping.faction,
+        attr(catalogue.root, 'id') ?? '',
+        usedUnitIds,
+        abilityContext,
+        corrections,
+        diagnostics
+      );
       if (unit !== undefined) {
         units.push(unit);
-        if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
+        if (mapping.file === baseCatalogueFile) {
+          baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
+          if (/\[Crucible\]/i.test(unit.name)) baseCrucibleUnits.push({ datasheet: datasheets[d], unit });
+        }
       }
     }
     units.sort((a, b) => a.name.localeCompare(b.name));
 
     if (mapping.file === baseCatalogueFile) units.forEach((u) => baseUnitOrder.push(u.id));
-    const outFile = factionFileName(mapping.faction);
-    outputs.push({ outFile, units });
-    reports.push(reportFor(mapping.faction, outFile, units));
+    outputs.push({ faction: mapping.faction, outFile: factionFileName(mapping.faction), units });
+    // A second build of a datasheet the base faction counted: its diagnostics are not counted again.
+    chapterBuilds.set(mapping.faction, (datasheet) =>
+      buildUnit(
+        index,
+        datasheet,
+        mapping.faction,
+        attr(catalogue.root, 'id') ?? '',
+        new Set<string>(),
+        abilityContext,
+        corrections,
+        newDiagnostics()
+      )
+    );
   }
+
+  const ambiguities: string[] = [];
+  const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
+  outputs.forEach((output) => {
+    const overlay = overlays[output.faction];
+    const build = chapterBuilds.get(output.faction);
+    if (overlay === undefined || build === undefined) return;
+    const copies = chapterCopies(baseCrucibleUnits, overlay.excludedBaseUnitIds, output.units, build);
+    output.units = output.units.concat(copies).sort((a, b) => a.name.localeCompare(b.name));
+  });
+  const reports = outputs.map((output) => reportFor(output.faction, output.outFile, output.units));
 
   const badCorrections = correctionProblems(corrections);
   if (badCorrections.length > 0) {
@@ -863,6 +931,20 @@ const run = (): void => {
   if (unusedUpgrades.length > 0) {
     console.error('Upgrade datasheets that no catalogue reaches as an `upgrade` entry (nothing written):');
     unusedUpgrades.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedGroupLinks = unusedModelGroupLinks(MODEL_GROUP_LINKS, usedModelGroupLinks);
+  if (unusedGroupLinks.length > 0) {
+    console.error('Model group link entries that no model entry links (nothing written):');
+    unusedGroupLinks.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedRows = unusedCrucibleRows(crucibleRun);
+  if (unusedRows.length > 0) {
+    console.error('crucibleTable.ts rows that match nothing (nothing written):');
+    unusedRows.forEach((row) => console.error('  - ' + row));
     process.exitCode = 1;
     return;
   }
@@ -922,8 +1004,6 @@ const run = (): void => {
     });
   });
 
-  const ambiguities: string[] = [];
-  const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
   fs.writeFileSync(OVERLAY_FILE, JSON.stringify(overlays, null, 2) + '\n', { encoding: 'utf8' });
 
   // A listed library is read through its faction, so it is not reported as skipped.

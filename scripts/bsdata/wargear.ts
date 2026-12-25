@@ -22,6 +22,8 @@ import {
   uniqueId,
 } from './common';
 import type { Bounds, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { MODEL_GROUP_LINKS, withoutLeftOut } from './modelGroupLinks';
+import type { FollowedLink, ModelGroupLink } from './modelGroupLinks';
 import { STARTING_LOADOUTS, choicesNamed, findStartingLoadout } from './startingLoadouts';
 import type { StartingLoadout } from './startingLoadouts';
 
@@ -39,6 +41,8 @@ interface WargearGroupRef {
   bounds: Bounds;
   /** The entryLink that reached the group, when it was not found in place. */
   via?: XmlNode;
+  /** The table entry that had the group followed from the model's own link. */
+  listed?: ModelGroupLink;
 }
 
 /**
@@ -47,10 +51,11 @@ interface WargearGroupRef {
  * groups in a single container group called "Wargear" (Dreadnought, Big Mek,
  * Catacomb Command Barge), so reading only the direct children misses them.
  * A group-type entryLink directly on the model is followed only when every
- * entry of its target is a weapon (the shared "Replace Pistol" group); other
- * shared groups are libraries (Enhancements, Crusade) that are not wargear.
+ * entry of its target is a weapon (the shared "Replace Pistol" group) or the
+ * target is listed in `MODEL_GROUP_LINKS`; other shared groups are libraries
+ * (Enhancements, Crusade) that are not wargear.
  */
-const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRef[] => {
+const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode, listedLinks: readonly ModelGroupLink[]): WargearGroupRef[] => {
   const out: WargearGroupRef[] = [];
   const seenIds = new Set<string>();
   const push = (group: XmlNode, bounds: Bounds, via?: XmlNode): boolean => {
@@ -90,8 +95,8 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
   visit(modelNode, undefined);
   // A model may also link straight to a shared selection group (Death Company
   // Marine w/ Eviscerator links "Replace Pistol"). Only links on the model itself
-  // whose entries are weapons count: the other shared groups are libraries
-  // (Enhancements, Warlord Traits, Crusade) that are not wargear.
+  // whose entries are weapons, or whose target is listed, count: the other
+  // shared groups are libraries (Enhancements, Warlord Traits, Crusade).
   const links = listOf(modelNode, 'entryLinks', 'entryLink');
   for (let i = 0; i < links.length; i += 1) {
     if (attr(links[i], 'type') !== 'selectionEntryGroup') continue;
@@ -105,9 +110,14 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
       const entryTarget = resolve(index, attr(entries[e], 'targetId')) || entries[e];
       if (hasWeaponProfile(index, entryTarget)) weapons += 1;
     }
-    if (entries.length === 0 || weapons !== entries.length) continue;
+    const listed = listedLinks.find((l) => l.groupId === attr(target, 'id'));
+    if (listed === undefined && (entries.length === 0 || weapons !== entries.length)) continue;
+    const followed = listed === undefined ? target : withoutLeftOut(target, listed);
     const merged = mergeBounds(selectionBounds(links[i]), selectionBounds(target));
-    if (push(target, merged, links[i])) visit(target, merged);
+    if (push(followed, merged, links[i])) {
+      if (listed !== undefined) out[out.length - 1].listed = listed;
+      visit(followed, merged);
+    }
   }
   return out;
 };
@@ -371,6 +381,8 @@ export interface WargearBuild {
   sources: { options: Record<string, WargearSource>; groups: Record<string, WargearSource> };
   /** Unconditional modifiers already applied to group bounds (`bakeStaticBounds`); the limits step skips them. */
   baked: XmlNode[];
+  /** The listed groups followed from this model's own links (`modelGroupLinks.ts`). */
+  followed: FollowedLink[];
 }
 
 const defaultEntryName = (index: SourceIndex, group: XmlNode): string | undefined => {
@@ -395,7 +407,8 @@ export const buildWargear = (
   diagnostics: RunDiagnostics,
   context: string,
   unitId: string | undefined,
-  loadouts: readonly StartingLoadout[] = STARTING_LOADOUTS
+  loadouts: readonly StartingLoadout[] = STARTING_LOADOUTS,
+  listedLinks: readonly ModelGroupLink[] = MODEL_GROUP_LINKS
 ): WargearBuild => {
   const options: WargearOption[] = [];
   const groups: WargearChoiceGroup[] = [];
@@ -413,7 +426,7 @@ export const buildWargear = (
     }
     return ids;
   };
-  const refs = wargearGroupsOf(index, modelNode);
+  const refs = wargearGroupsOf(index, modelNode, listedLinks);
   /** The choice group each ref became, by index into `refs` (an entry inside one may be carried by its default, see addMandatoryLinks). */
   const emittedRefs = new Map<number, WargearChoiceGroup>();
   /** Names of options that defaultAmount selects by default, per ref: they join the loadout. */
@@ -961,5 +974,12 @@ export const buildWargear = (
     }
   }
 
-  return { options, groups, equipped, names, sources, baked };
+  const followed: FollowedLink[] = [];
+  refs.forEach((ref, g) => {
+    if (ref.listed === undefined || ref.via === undefined) return;
+    const emitted = emittedRefs.get(g);
+    followed.push({ entry: ref.listed, link: ref.via, ...(emitted === undefined ? {} : { groupId: emitted.id }) });
+  });
+
+  return { options, groups, equipped, names, sources, baked, followed };
 };
