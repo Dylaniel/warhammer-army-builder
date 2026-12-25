@@ -815,7 +815,37 @@ const DATA_FOLDERS: Row[] = [
   ['allow', 'bash', 'main', 'rm -rf .git'],
 ];
 
+/** The folder after `popd` and `cd -`, and where a path names it. */
+const FOLDERS: Row[] = [
+  ['link', 'bash', '.', 'pushd plain >/dev/null && popd >/dev/null && rm -rf wt'],
+  ['link', 'bash', '.', 'cd plain && cd - >/dev/null && rm -rf wt'],
+  [
+    'link',
+    'powershell',
+    '.',
+    'Push-Location plain; npm test; Pop-Location; Remove-Item -Recurse wt',
+  ],
+  ['link', 'powershell', '.', 'Push-Location; cd plain; Pop-Location; Remove-Item -Recurse wt'],
+  ['link', 'bash', '.', 'pushd inner; pushd ../plain; popd; popd; rm -rf wt'],
+  ['link', 'bash', 'main/src', 'cd "$(git rev-parse --show-toplevel)" && rm -rf ../wt'],
+  ['link', 'bash', 'main/src', 'rm -rf "$(git rev-parse --show-toplevel 2>/dev/null)/../wt"'],
+  ['link', 'bash', '.', 'rm -rf "$(pwd)/wt/"*'],
+  ['link', 'bash', '.', 'rm -rf `pwd`/wt'],
+  ['link', 'bash', '.', 'rm -rf "$PWD/wt"'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse "$(Get-Location)\\wt"'],
+  ['allow', 'bash', '.', 'cd plain && rm -rf wt'],
+  ['allow', 'bash', '.', 'pushd plain >/dev/null && rm -rf wt'],
+  ['allow', 'bash', '.', 'popd && rm -rf wt'],
+  ['allow', 'bash', '.', 'cd - && rm -rf wt'],
+  ['allow', 'bash', '.', 'pushd plain; pushd ../inner; popd; rm -rf wt'],
+  ['allow', 'bash', '.', '(pushd plain); popd; rm -rf wt'],
+  ['allow', 'bash', 'plain', 'rm -rf "$(pwd)/wt"'],
+  ['allow', 'bash', '.', 'rm -rf "$(mktemp -d)/wt"'],
+  ['allow', 'bash', '.', 'cd "$(git -C plain rev-parse --show-toplevel)" && rm -rf wt'],
+];
+
 const BYPASSES: Row[] = [
+  ...FOLDERS,
   ...DATA_FOLDERS,
   ...BY_HAND,
   ...CMD_DEL,

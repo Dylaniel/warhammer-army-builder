@@ -27,21 +27,23 @@ import {
   unescapeGlob,
 } from './paths.mjs';
 import { expandBraces, parse } from './shell.mjs';
+import { MAX_LENGTH, resolveWord } from './words.mjs';
 
 /**
  * @typedef {{ value: string, known: boolean }} Variable
  * @typedef {{ cwd: string | null, vars: Map<string, string>, env: Map<string, Variable>,
  *   dialect: import('./shell.mjs').Dialect, source: string, budget: { left: number },
  *   braces: { left: number }, deadline: number, resume?: string | null, cmdletsStand: boolean,
- *   quoted: (word: import('./shell.mjs').Word) => boolean }} State
+ *   quoted: (word: import('./shell.mjs').Word) => boolean, stack: (string | null)[],
+ *   previous: string | null }} State
+ *   `stack` and `previous`: the folders `popd` and `cd -` go back to.
  *   `env`: the environment variables the command line sets, by upper-case name. `resume`: the
  *   folder to go back to where an `&&` chain ends, after a `cd` in it that fails.
  * @typedef {{ value: string, known: boolean, glob: boolean, at: number, listed?: boolean }} Arg
  *   `glob`: it holds a wildcard outside quotes.
  */
 
-/** Past either limit the call is allowed: the hook itself is given up on after 10 seconds. */
-const MAX_LENGTH = 100_000;
+/** Past this or `MAX_LENGTH` the call is allowed: the hook is given up on after 10 seconds. */
 const TIME_LIMIT_MS = 2000;
 const MAX_BRACE_STEPS = 2000;
 const isLate = (state) => Date.now() > state.deadline;
@@ -134,26 +136,6 @@ const commandName = (value) =>
     .pop()
     .toLowerCase()
     .replace(/\.(exe|cmd|bat)$/, '');
-
-/** @returns {Arg} */
-function resolveWord(word, vars) {
-  let value = '';
-  let known = true;
-  let glob = false;
-  const { at } = word;
-  for (const part of word.parts) {
-    if (part.text !== undefined) {
-      value += part.text;
-      if (!part.quoted && hasGlob(part.text)) glob = true;
-    } else {
-      const found = part.variable === undefined ? undefined : vars.get(part.variable.toLowerCase());
-      // Variables that repeat each other can grow past any real argument.
-      if (found === undefined || value.length + found.length > MAX_LENGTH) known = false;
-      else value += found;
-    }
-  }
-  return word.listed ? { value, known, glob, at, listed: true } : { value, known, glob, at };
-}
 
 /** The words that a PowerShell comma joins to `args[i]`: the rest of one value. */
 function listedAfter(args, i) {
@@ -613,7 +595,7 @@ function takeAssignments(words, args, state) {
   const first = words[0]?.parts[0];
   if (first?.variable !== undefined) {
     // `$x=v`, `$x= v`, `$x =v` and `$x = v`.
-    const glued = resolveWord({ parts: words[0].parts.slice(1) }, state.vars);
+    const glued = resolveWord({ parts: words[0].parts.slice(1) }, state);
     const [head, after] = glued.value.startsWith('=') ? [glued, 1] : [args[1], 2];
     if (head?.value.startsWith('=')) {
       const value = head.value.slice(1);
@@ -798,9 +780,38 @@ function changeFolder(target, at, chain, state) {
     !state.source.slice(0, at).toLowerCase().includes(last) &&
     // Git Bash has folders such as /usr that can't be resolved here.
     !(state.dialect === 'bash' && /^\/(?!([a-z]|tmp)(\/|$))/i.test(target));
-  if (fails && !chain) return;
+  if (fails && !chain) return false;
   if (fails && chain === '&&') state.resume ??= state.cwd;
   state.cwd = folder;
+  return true;
+}
+
+/**
+ * `cd`, `pushd` and their PowerShell names: where the line is afterwards, and the way back.
+ * @param {string} name
+ * @param {Arg | undefined} target
+ * @param {number} at Where the command starts in the source.
+ * @param {'&&' | '||' | undefined} chain
+ * @param {State} state
+ */
+function goTo(name, target, at, chain, state) {
+  const from = state.cwd;
+  const pushes = name === 'pushd' || name === 'push-location';
+  if (!target) {
+    // PowerShell's push without a folder stays; bash's swaps with the last one pushed.
+    if (name === 'push-location' || (pushes && state.dialect === 'powershell'))
+      state.stack.push(from);
+    else if (name === 'pushd' && state.stack.length) {
+      state.cwd = state.stack.pop() ?? null;
+      state.stack.push(from);
+    } else state.cwd = name === 'cd' ? os.homedir() : null;
+  } else {
+    if (target.value === '-') state.cwd = state.previous;
+    else if (!target.known || /^[+-]\d+$/.test(target.value)) state.cwd = null;
+    else if (!changeFolder(target.value, at, chain, state)) return;
+    if (pushes) state.stack.push(from);
+  }
+  if (state.cwd !== from) state.previous = from;
 }
 
 /** `Set-Item env:NAME value` and the like set an environment variable as `$env:NAME =` does. */
@@ -825,7 +836,7 @@ function checkSimple(node, state) {
   const code = (word) => !state.quoted(word);
   for (const word of node.writes.filter(code)) {
     if (isLate(state)) return null;
-    const reason = checkTarget(resolveWord(word, state.vars), state, { cmdlet: true });
+    const reason = checkTarget(resolveWord(word, state), state, { cmdlet: true });
     if (reason) return reason;
   }
   // A destructive cmdlet at a command position isn't text in bash's quotes: see `checkCommand`.
@@ -837,7 +848,7 @@ function checkSimple(node, state) {
     state.dialect === 'bash'
       ? kept.flatMap((w) => (isAssignment(w) ? [w] : expandBraces(w, state.braces)))
       : kept;
-  const resolved = made.map((w) => resolveWord(w, state.vars));
+  const resolved = made.map((w) => resolveWord(w, state));
   // PowerShell also takes an en or em dash before a parameter's name.
   if (state.dialect === 'powershell')
     for (const arg of resolved) arg.value = arg.value.replace(/^[\u2013-\u2015]/, '-');
@@ -907,13 +918,14 @@ function checkSimple(node, state) {
       return PATH_FLAG.test(flag) ? [bound] : [];
     });
     const target = named.find((a) => !/^(--|-[LP]|-path|-literalpath|\/d)$/i.test(a.value));
-    if (!target) state.cwd = name === 'cd' ? os.homedir() : null;
-    else if (!target.known || target.value === '-') state.cwd = null;
-    else changeFolder(target.value, words[0].at, node.chain, state);
+    goTo(name, target, words[0].at, node.chain, state);
     return null;
   }
   if (name === 'popd' || name === 'pop-location') {
-    state.cwd = null;
+    // `popd +1` drops another folder than the one it is in.
+    const counted = args.some((a) => /^[+-]\d/.test(a.value));
+    state.previous = state.cwd;
+    state.cwd = (!counted && state.stack.pop()) || null;
     return null;
   }
   const inner = innerCommand(name, args);
@@ -924,6 +936,8 @@ function checkSimple(node, state) {
       dialect,
       source: inner.source,
       env: new Map(env),
+      stack: [],
+      previous: null,
       resume: undefined,
       cmdletsStand: false,
       quoted: () => false,
@@ -964,7 +978,12 @@ function checkNodes(nodes, state) {
     if (node.nested) forgetLoopVariable(node.nested, state.vars);
     // A subshell or substitution keeps its folder and variables to itself.
     const reason = node.nested
-      ? checkNodes(node.nested, { ...state, vars: new Map(state.vars), env: new Map(state.env) })
+      ? checkNodes(node.nested, {
+          ...state,
+          vars: new Map(state.vars),
+          env: new Map(state.env),
+          stack: [...state.stack],
+        })
       : checkSimple(node, state);
     if (reason) return reason;
     // The end of an `&&` chain: what follows runs whether or not its `cd` worked.
@@ -1020,6 +1039,8 @@ export function checkCommand(command, { shell, cwd }) {
       source: command,
       vars,
       env: new Map(),
+      stack: [],
+      previous: null,
       budget,
       braces,
       deadline,

@@ -119,7 +119,7 @@ function ancestors(file) {
 }
 
 /** The nearest folder at or above `dir` that is a git checkout or worktree, or null. */
-const checkoutOf = (dir) =>
+export const checkoutOf = (dir) =>
   ancestors(dir).find((folder) => fs.existsSync(path.join(folder, '.git'))) ?? null;
 
 /** `leadsAway` by folder, as the matches of a glob share their parents. */

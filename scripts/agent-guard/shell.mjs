@@ -15,6 +15,11 @@
 
 const MAX_DEPTH = 30;
 
+/** The names of the variables that stand for what `$(pwd)` and git's checkout root print. */
+export const PWD = '(pwd)';
+export const TOPLEVEL = '(toplevel)';
+const TOPLEVEL_COMMAND = /^\s*git rev-parse --show-toplevel(\s+2>\s*[^\s;|&]+)?\s*$/;
+
 /**
  * @param {string} source
  * @param {Dialect} dialect
@@ -31,6 +36,14 @@ export function parse(source, dialect) {
   let broken = false;
   // A mask, not a list of ranges: a long command asks about thousands of words.
   const text = new Uint8Array(source.length);
+
+  const pwdCommand = ps ? /^\s*(pwd|gl|get-location)\s*$/i : /^\s*pwd(\s+-[LP])?\s*$/;
+
+  /** What a substitution of this command gives its word: the folder it prints, if it prints one. */
+  const substituted = (command) => {
+    if (pwdCommand.test(command)) return { variable: PWD };
+    return TOPLEVEL_COMMAND.test(command) ? { variable: TOPLEVEL } : { unknown: true };
+  };
 
   const rest = (pattern) => {
     pattern.lastIndex = at;
@@ -72,8 +85,9 @@ export function parse(source, dialect) {
   const dollar = (add, sub) => {
     if (source[at + 1] === '(') {
       at += 2;
+      const from = at;
       sub(')');
-      add({ unknown: true });
+      add(substituted(source.slice(from, at - 1)));
       return;
     }
     const named = rest(/\$(?:\{((?:env:)?[A-Za-z_]\w*)\}|((?:env:)?[A-Za-z_]\w*))/iy);
@@ -121,11 +135,12 @@ export function parse(source, dialect) {
       } else if (c === '$' && !cmd) {
         code(() => dollar(add, sub));
       } else if (c === '`' && bash) {
+        const from = at + 1;
         code(() => {
           at += 1;
           sub('`');
         });
-        add({ unknown: true });
+        add({ ...substituted(source.slice(from, at - 1)), quoted: true });
       } else {
         const variable = cmd ? rest(/%(\w+)%/y) : null;
         if (variable) add({ variable: variable[1] });
@@ -254,8 +269,9 @@ export function parse(source, dialect) {
         at += named[0].length;
       } else if (c === '`' && bash) {
         at += 1;
+        const from = at;
         sub('`');
-        add({ unknown: true });
+        add(substituted(source.slice(from, at - 1)));
       } else if (c === '<' && next === '<' && !cmd) {
         endWord();
         const here = rest(/<<(-?)(?!<)[ \t]*(?:(['"])([^'"\n]+)\2|\\?([^\s;|&<>()'"]+))/y);
