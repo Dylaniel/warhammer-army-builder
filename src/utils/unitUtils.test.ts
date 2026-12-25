@@ -4,6 +4,7 @@ import {
   applyModelGroupDelta,
   calculateArmyPoints,
   calculateUnitPoints,
+  calculateUnitWargearPoints,
   createArmyUnit,
   describeUnitComposition,
   generateArmyUnitId,
@@ -17,6 +18,12 @@ import {
   normalizeModelGroupComposition,
   resolveModelGroupPoints,
 } from './unitUtils';
+import { HERO, heroWith } from './testCrucibleUnit';
+import { getItemPrice } from './itemPrice';
+import { getModelTypes } from './modelTypes';
+import { buildItems, countItem, countUnitItems } from './typeItems';
+import { effectiveWargear } from './wargearSelection';
+import { CHIEF, HOOK, paidUnit, SHIELD, WALKER } from './testPaidUnit';
 import unitsJson from '../data/units.json';
 import { composeChapterRoster } from './chapterRoster';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
@@ -770,6 +777,27 @@ describe('describeUnitComposition (task 8.04: counted by model type)', () => {
     ).toBe('1x boss, 5x Grunt, 1x Loner');
   });
 
+  it('adds up two types that show the same name, at the place of the first', () => {
+    const unit = makeUnit({
+      modelGroups: {
+        a: { ...group('a', 0, 9), typeId: 'hero', typeName: 'Hero' },
+        boss: group('boss', 1, 1),
+        b: { ...group('b', 0, 9), typeId: 'hero-2', typeName: 'Hero' },
+      },
+    });
+    expect(describeUnitComposition({ ...unit, composition: { a: 1, boss: 1, b: 2 } })).toBe(
+      '3x Hero, 1x boss'
+    );
+    expect(describeUnitComposition({ ...unit, composition: { a: 0, boss: 1, b: 2 } })).toBe(
+      '2x Hero, 1x boss'
+    );
+  });
+
+  it.runIf(HAS_REAL_DATA)("reads Hell's Last as one entry for its four same-named heroes", () => {
+    const sheet = real(loadRealFactionSync('astra-militarum'), 'hells-last-legends');
+    expect(describeUnitComposition(createArmyUnit(sheet))).toBe("1x Minka Lesk, 4x Lesk's Hero");
+  });
+
   it('does not merge a typeId with a group id of the same text', () => {
     const unit = makeUnit({
       modelGroups: {
@@ -857,5 +885,126 @@ describe('generateArmyUnitId (task 15.10)', () => {
   it('needs no secure context: it works with no crypto at all', () => {
     vi.stubGlobal('crypto', undefined);
     expect(generateArmyUnitId()).toMatch(/^[a-z0-9]{8}$/);
+  });
+});
+
+describe('paid wargear (made-up unit)', () => {
+  // The default unit: 3 walkers and the chief at 100, 4 Glow Lamps at 2, 3 Prism Guns at 5.
+  const DEFAULT_TOTAL = 123;
+
+  it('charges every default copy, on the unit, the added unit and the picker', () => {
+    const unit = createArmyUnit(paidUnit());
+    expect(calculateUnitWargearPoints(unit)).toBe(4 * 2 + 3 * 5);
+    expect(calculateUnitPoints(unit)).toBe(DEFAULT_TOTAL);
+    expect(unit.totalPoints).toBe(DEFAULT_TOTAL);
+    expect(getUnitPickerPrice(paidUnit())).toBe(DEFAULT_TOTAL);
+  });
+
+  it('counts an item as the type screen does, over model groups and model types', () => {
+    const unit: Unit = {
+      ...paidUnit(),
+      composition: { [WALKER]: 2, [HOOK]: 2, [SHIELD]: 1, [CHIEF]: 1 },
+      wargear: {
+        [WALKER]: { 'flat-gun': 1 },
+        [CHIEF]: { 'star-blade': 1, 'bone-charm': 2, 'salt-charm': 1 },
+      },
+    };
+    const composition = unit.composition as Record<string, number>;
+    const effective = effectiveWargear(unit, composition, unit.wargear);
+    const expected: Record<string, number> = {};
+    getModelTypes(unit).forEach((type) => {
+      buildItems(unit, type).forEach((item) => {
+        const n = countItem(item, composition, effective);
+        if (n > 0) expected[item.key] = (expected[item.key] ?? 0) + n;
+      });
+    });
+    expect(expected).toEqual({
+      'glow lamp': 6,
+      'prism gun': 4,
+      'flat gun': 1,
+      'ember hook': 2,
+      'dawn shield': 1,
+      'star blade': 1,
+      'bone charm': 2,
+      'salt charm': 1,
+    });
+    expect(Object.fromEntries(countUnitItems(unit, composition, effective))).toEqual(expected);
+    expect(calculateUnitWargearPoints(unit)).toBe(
+      6 * 2 + 4 * 5 + 2 * 10 + 1 * 7 + 1 * 15 + 2 * 1 + 1 * 3
+    );
+  });
+
+  it('prices the normalised composition, not the stored one', () => {
+    // One walker stored: load raises it to the unit's minimum of 3 walkers and the chief.
+    const short: Unit = { ...paidUnit(), composition: { [WALKER]: 1 } };
+    expect(calculateUnitWargearPoints(short)).toBe(4 * 2 + 3 * 5);
+  });
+
+  it('is 0 without `wargearPoints`, and for a unit without model groups', () => {
+    const free = createArmyUnit({ ...paidUnit(), wargearPoints: undefined });
+    expect(calculateUnitWargearPoints(free)).toBe(0);
+    expect(free.totalPoints).toBe(100);
+    const flat = makeUnit({ wargearPoints: { 'glow lamp': 2 } });
+    expect(calculateUnitWargearPoints(flat)).toBe(0);
+    expect(calculateUnitPoints(flat)).toBe(50);
+  });
+
+  it('counts a price that is not a finite number of 0 or more as 0', () => {
+    [Number.NaN, -5, Number.POSITIVE_INFINITY, '5', null, undefined, {}].forEach((bad) => {
+      const prices = { 'glow lamp': bad, 'prism gun': 5 } as unknown as Record<string, number>;
+      expect(createArmyUnit(paidUnit(prices)).totalPoints).toBe(100 + 3 * 5);
+    });
+    expect(createArmyUnit(paidUnit({ 'glow lamp': 0 })).totalPoints).toBe(100);
+  });
+
+  it('never reads a price from an object’s own prototype', () => {
+    const unit = paidUnit({});
+    expect(getItemPrice(unit, 'constructor')).toBeUndefined();
+    expect(getItemPrice(unit, 'to string')).toBeUndefined();
+  });
+});
+
+describe('the weapon step of a [Crucible] character', () => {
+  // The made-up hero: tier 50, one free weapon, then 7 each; the cannon has its own price of 20.
+  const points = (...ids: string[]): number => calculateUnitPoints(heroWith(...ids));
+
+  it('charges nothing up to the free weapons and the step for each one beyond', () => {
+    expect(points()).toBe(50);
+    expect(points('knife')).toBe(50);
+    expect(points('knife', 'spear')).toBe(57);
+    expect(points('knife', 'spear', 'great-blade')).toBe(64);
+  });
+
+  it('counts copies, not items', () => {
+    const unit = heroWith();
+    unit.wargear = { [HERO]: { knife: 3 } };
+    expect(calculateUnitPoints(unit)).toBe(64);
+  });
+
+  it('gives a priced weapon its own price and no free place', () => {
+    expect(points('cannon')).toBe(70);
+    expect(points('cannon', 'knife')).toBe(70);
+    expect(points('cannon', 'knife', 'spear')).toBe(77);
+  });
+
+  it('counts only the groups of the step', () => {
+    expect(points('sky', 'drake', 'knife')).toBe(80);
+  });
+
+  it('charges a unit that has a step and no item prices', () => {
+    const unit = { ...heroWith('knife', 'cannon'), wargearPoints: undefined };
+    expect(calculateUnitPoints(unit)).toBe(57);
+    expect(calculateUnitWargearPoints(unit)).toBe(7);
+  });
+
+  it('gives each model of a group its own free weapons', () => {
+    const unit = heroWith();
+    unit.modelGroups![HERO].maxQuantity = 2;
+    unit.pointTiers = [{ composition: { [HERO]: 2 }, points: 90 }];
+    unit.composition = { [HERO]: 2 };
+    unit.wargear = { [HERO]: { knife: 2 } };
+    expect(calculateUnitWargearPoints(unit)).toBe(0);
+    unit.wargear = { [HERO]: { knife: 3 } };
+    expect(calculateUnitWargearPoints(unit)).toBe(7);
   });
 });

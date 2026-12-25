@@ -204,29 +204,32 @@ const SQUAD_V1: FixtureSpec = {
 // toStored*
 // ---------------------------------------------------------------------------
 
-describe.runIf(HAS_REAL_DATA)('toStoredUnit and toStoredArmy', () => {
-  it('stores the references and choices of a unit as created, and nothing derived', async () => {
-    const roster: Unit[] = await real.loadRoster('Orks', '10th');
-    const sheet: Unit = roster.find((u: Unit) => u.options.length > 0)!;
-    const unit: Unit = createArmyUnit(sheet, [sheet.options[0].id]);
-    const stored: StoredUnit = toStoredUnit(unit);
-    expect(stored).toEqual({
-      instanceId: unit.id,
-      datasheetId: sheet.id,
-      // No army given, so the roster is written.
-      roster: 'Orks',
-      name: sheet.name,
-      composition: unit.composition,
-      selectedOptions: [sheet.options[0].id],
-    });
-    // quantity 1 and a missing warlord flag are not stored
-    expect('quantity' in stored).toBe(false);
-    expect('isWarlord' in stored).toBe(false);
-    const text: string = JSON.stringify(stored);
-    expect(text).not.toContain('totalPoints');
-    expect(text).not.toContain('modelGroups');
-    expect(text).not.toContain('weapons');
-  });
+describe('toStoredUnit and toStoredArmy', () => {
+  it.runIf(HAS_REAL_DATA)(
+    'stores the references and choices of a unit as created, and nothing derived',
+    async () => {
+      const roster: Unit[] = await real.loadRoster('Orks', '10th');
+      const sheet: Unit = roster.find((u: Unit) => u.options.length > 0)!;
+      const unit: Unit = createArmyUnit(sheet, [sheet.options[0].id]);
+      const stored: StoredUnit = toStoredUnit(unit);
+      expect(stored).toEqual({
+        instanceId: unit.id,
+        datasheetId: sheet.id,
+        // No army given, so the roster is written.
+        roster: 'Orks',
+        name: sheet.name,
+        composition: unit.composition,
+        selectedOptions: [sheet.options[0].id],
+      });
+      // quantity 1 and a missing warlord flag are not stored
+      expect('quantity' in stored).toBe(false);
+      expect('isWarlord' in stored).toBe(false);
+      const text: string = JSON.stringify(stored);
+      expect(text).not.toContain('totalPoints');
+      expect(text).not.toContain('modelGroups');
+      expect(text).not.toContain('weapons');
+    }
+  );
 
   it('stores quantity only when it is not 1 and isWarlord only when true', () => {
     const base: Unit = createArmyUnit(fixtureUnit(SQUAD_V1));
@@ -245,21 +248,24 @@ describe.runIf(HAS_REAL_DATA)('toStoredUnit and toStoredArmy', () => {
     expect('quantity' in undef).toBe(false);
   });
 
-  it('keeps the chapter roster of a base datasheet in a Blood Angels army', async () => {
-    const army: Army = await realArmy('ba', 'Space Marines', 'Blood Angels');
-    const stored: StoredArmy = toStoredArmy(army);
-    expect(stored.subFaction).toBe('Blood Angels');
-    // All from the army's own roster, so none names it.
-    expect(allStored(stored).filter((u: StoredUnit) => 'roster' in u)).toEqual([]);
-    const hydrated: Army = (await hydrateArmy(stored, real.loadRoster)).army;
-    expect(new Set(allUnits(hydrated).map((u: Unit) => u.roster))).toEqual(
-      new Set(['Blood Angels'])
-    );
-    // a base Space Marines datasheet, stamped with the chapter name
-    const base: Unit[] = await real.loadRoster('Space Marines', '10th');
-    const baseIds: Set<string> = new Set(base.map((u: Unit) => u.id));
-    expect(allStored(stored).some((u: StoredUnit) => baseIds.has(u.datasheetId))).toBe(true);
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'keeps the chapter roster of a base datasheet in a Blood Angels army',
+    async () => {
+      const army: Army = await realArmy('ba', 'Space Marines', 'Blood Angels');
+      const stored: StoredArmy = toStoredArmy(army);
+      expect(stored.subFaction).toBe('Blood Angels');
+      // All from the army's own roster, so none names it.
+      expect(allStored(stored).filter((u: StoredUnit) => 'roster' in u)).toEqual([]);
+      const hydrated: Army = (await hydrateArmy(stored, real.loadRoster)).army;
+      expect(new Set(allUnits(hydrated).map((u: Unit) => u.roster))).toEqual(
+        new Set(['Blood Angels'])
+      );
+      // a base Space Marines datasheet, stamped with the chapter name
+      const base: Unit[] = await real.loadRoster('Space Marines', '10th');
+      const baseIds: Set<string> = new Set(base.map((u: Unit) => u.id));
+      expect(allStored(stored).some((u: StoredUnit) => baseIds.has(u.datasheetId))).toBe(true);
+    }
+  );
 
   it('falls back for a unit without datasheetId or roster, and keeps unknown army fields', () => {
     const unit: Unit = {
@@ -408,7 +414,7 @@ describe.runIf(HAS_REAL_DATA)('toStoredArmy -> hydrateArmy -> toStoredArmy', () 
 // Missing datasheets, re-link, failed rosters
 // ---------------------------------------------------------------------------
 
-describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
+describe('a datasheet that is not found', () => {
   const ghost: StoredUnit = storedUnit({
     instanceId: 'ghost-17',
     datasheetId: 'no-such-unit',
@@ -419,7 +425,7 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
     isWarlord: true,
   });
 
-  it('becomes a stub at 0 points that keeps the stored choices', async () => {
+  it.runIf(HAS_REAL_DATA)('becomes a stub at 0 points that keeps the stored choices', async () => {
     const result: HydrationResult = await hydrateArmies(
       [storedArmy({ characters: [ghost] })],
       real.loadRoster
@@ -457,34 +463,42 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
     expect(result.failedRosters).toEqual([]);
   });
 
-  it('dehydrates to exactly the stored record, in every category', async () => {
-    const records: StoredUnit[] = [
-      ghost,
-      storedUnit({ instanceId: 'g2', datasheetId: 'gone-2', name: 'Gone Two' }),
-      storedUnit({ instanceId: 'g3', datasheetId: 'gone-3', name: 'Gone Three', composition: {} }),
-    ];
-    const stored: StoredArmy = storedArmy({
-      characters: [records[0]],
-      dedicatedTransports: [records[1]],
-      alliedUnits: [records[2]],
-    });
-    const { army } = await hydrateArmy(stored, real.loadRoster);
-    expect(army.characters[0].role).toBe('HQ');
-    expect(army.dedicatedTransports[0].role).toBe('DEDICATED_TRANSPORT');
-    expect(army.alliedUnits[0].role).toBe('ELITES');
-    const written: StoredArmy = {
-      ...stored,
-      characters: [own(records[0])],
-      dedicatedTransports: [own(records[1])],
-      alliedUnits: [own(records[2])],
-    };
-    expect(toStoredArmy(army)).toEqual(written);
-    // And that record is stable: it loads and saves byte for byte.
-    const again = await hydrateArmy(written, real.loadRoster);
-    expect(JSON.stringify(toStoredArmy(again.army))).toBe(JSON.stringify(written));
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'dehydrates to exactly the stored record, in every category',
+    async () => {
+      const records: StoredUnit[] = [
+        ghost,
+        storedUnit({ instanceId: 'g2', datasheetId: 'gone-2', name: 'Gone Two' }),
+        storedUnit({
+          instanceId: 'g3',
+          datasheetId: 'gone-3',
+          name: 'Gone Three',
+          composition: {},
+        }),
+      ];
+      const stored: StoredArmy = storedArmy({
+        characters: [records[0]],
+        dedicatedTransports: [records[1]],
+        alliedUnits: [records[2]],
+      });
+      const { army } = await hydrateArmy(stored, real.loadRoster);
+      expect(army.characters[0].role).toBe('HQ');
+      expect(army.dedicatedTransports[0].role).toBe('DEDICATED_TRANSPORT');
+      expect(army.alliedUnits[0].role).toBe('ELITES');
+      const written: StoredArmy = {
+        ...stored,
+        characters: [own(records[0])],
+        dedicatedTransports: [own(records[1])],
+        alliedUnits: [own(records[2])],
+      };
+      expect(toStoredArmy(army)).toEqual(written);
+      // And that record is stable: it loads and saves byte for byte.
+      const again = await hydrateArmy(written, real.loadRoster);
+      expect(JSON.stringify(toStoredArmy(again.army))).toBe(JSON.stringify(written));
+    }
+  );
 
-  it('does not count towards the army total', async () => {
+  it.runIf(HAS_REAL_DATA)('does not count towards the army total', async () => {
     const roster: Unit[] = await real.loadRoster('Orks', '10th');
     const boss: Unit = roster.find((u: Unit) => u.role === 'HQ')!;
     const { army } = await hydrateArmy(
@@ -498,52 +512,61 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
   });
 
   describe('name re-link', () => {
-    it('finds a unit again by its name when the name matches exactly one unit', async () => {
-      const result = await hydrateArmy(
-        storedArmy({
-          battleline: [
-            storedUnit({ instanceId: 'b1', datasheetId: 'orks-boyz-old', name: 'Boyz' }),
-          ],
-        }),
-        real.loadRoster
-      );
-      const unit: Unit = result.army.battleline[0];
-      expect(unit.missingDatasheet).toBeUndefined();
-      expect(unit.datasheetId).toBe('boyz');
-      expect(unit.id).toBe('b1');
-      expect(unit.totalPoints).toBe(80);
-      expect(result.relinked).toHaveLength(1);
-      expect(result.relinked[0]).toMatchObject({ datasheetId: 'orks-boyz-old', unitName: 'Boyz' });
-      expect(result.missing).toEqual([]);
-      // the new id is what gets saved
-      expect(toStoredUnit(unit).datasheetId).toBe('boyz');
-    });
+    it.runIf(HAS_REAL_DATA)(
+      'finds a unit again by its name when the name matches exactly one unit',
+      async () => {
+        const result = await hydrateArmy(
+          storedArmy({
+            battleline: [
+              storedUnit({ instanceId: 'b1', datasheetId: 'orks-boyz-old', name: 'Boyz' }),
+            ],
+          }),
+          real.loadRoster
+        );
+        const unit: Unit = result.army.battleline[0];
+        expect(unit.missingDatasheet).toBeUndefined();
+        expect(unit.datasheetId).toBe('boyz');
+        expect(unit.id).toBe('b1');
+        expect(unit.totalPoints).toBe(80);
+        expect(result.relinked).toHaveLength(1);
+        expect(result.relinked[0]).toMatchObject({
+          datasheetId: 'orks-boyz-old',
+          unitName: 'Boyz',
+        });
+        expect(result.missing).toEqual([]);
+        // the new id is what gets saved
+        expect(toStoredUnit(unit).datasheetId).toBe('boyz');
+      }
+    );
 
-    it('does not re-link when the name matches two units (Space Wolves Wolf Guard Headtakers)', async () => {
-      const roster: Unit[] = await real.loadRoster('Space Wolves', '10th');
-      const same: Unit[] = roster.filter((u: Unit) => u.name === 'Wolf Guard Headtakers');
-      expect(same).toHaveLength(2);
-      const result = await hydrateArmy(
-        storedArmy({
-          faction: 'Space Marines',
-          subFaction: 'Space Wolves',
-          otherDatasheets: [
-            storedUnit({
-              instanceId: 'h1',
-              datasheetId: 'old-headtakers',
-              roster: 'Space Wolves',
-              name: 'Wolf Guard Headtakers',
-            }),
-          ],
-        }),
-        real.loadRoster
-      );
-      expect(result.army.otherDatasheets[0].missingDatasheet).toBe(true);
-      expect(result.missing).toHaveLength(1);
-      expect(result.relinked).toEqual([]);
-    });
+    it.runIf(HAS_REAL_DATA)(
+      'does not re-link when the name matches two units (Space Wolves Wolf Guard Headtakers)',
+      async () => {
+        const roster: Unit[] = await real.loadRoster('Space Wolves', '10th');
+        const same: Unit[] = roster.filter((u: Unit) => u.name === 'Wolf Guard Headtakers');
+        expect(same).toHaveLength(2);
+        const result = await hydrateArmy(
+          storedArmy({
+            faction: 'Space Marines',
+            subFaction: 'Space Wolves',
+            otherDatasheets: [
+              storedUnit({
+                instanceId: 'h1',
+                datasheetId: 'old-headtakers',
+                roster: 'Space Wolves',
+                name: 'Wolf Guard Headtakers',
+              }),
+            ],
+          }),
+          real.loadRoster
+        );
+        expect(result.army.otherDatasheets[0].missingDatasheet).toBe(true);
+        expect(result.missing).toHaveLength(1);
+        expect(result.relinked).toEqual([]);
+      }
+    );
 
-    it('finds each Headtakers by its own id, never by name', async () => {
+    it.runIf(HAS_REAL_DATA)('finds each Headtakers by its own id, never by name', async () => {
       const result = await hydrateArmy(
         storedArmy({
           otherDatasheets: ['wolf-guard-headtakers', 'wolf-guard-headtakers-2'].map((id, i) =>
@@ -586,63 +609,69 @@ describe.runIf(HAS_REAL_DATA)('a datasheet that is not found', () => {
   });
 
   describe('a roster that fails to load', () => {
-    it('makes its units stubs and reports the roster as failed, not missing', async () => {
-      const orks: Unit[] = await real.loadRoster('Orks', '10th');
-      const load = async (roster: string): Promise<Unit[]> => {
-        if (roster === 'Necrons') throw new Error('network down');
-        return real.loadRoster(roster, '10th');
-      };
-      const necron = storedUnit({
-        instanceId: 'n1',
-        datasheetId: 'warriors',
-        roster: 'Necrons',
-        name: 'Necron Warriors',
-        composition: { a: 10 },
-      });
-      const stored: StoredArmy = storedArmy({
-        battleline: [
-          storedUnit({ instanceId: 'o1', datasheetId: orks[0].id, name: orks[0].name }),
-          necron,
-        ],
-      });
-      const result = await hydrateArmies([stored], load);
-      expect(result.failedRosters).toEqual([{ edition: '10th', roster: 'Necrons' }]);
-      expect(result.missing).toEqual([]);
-      expect(result.armies[0].battleline[0].missingDatasheet).toBeUndefined();
-      expect(result.armies[0].battleline[1].missingDatasheet).toBe(true);
-      expect(result.armies[0].battleline[1].totalPoints).toBe(0);
-      // saving after a transient failure loses nothing
-      expect(toStoredArmy(result.armies[0]).battleline[1]).toEqual(necron);
-      // Necrons is not this army's roster, so it stays written.
-      expect(toStoredArmy(result.armies[0]).battleline[1].roster).toBe('Necrons');
-    });
+    it.runIf(HAS_REAL_DATA)(
+      'makes its units stubs and reports the roster as failed, not missing',
+      async () => {
+        const orks: Unit[] = await real.loadRoster('Orks', '10th');
+        const load = async (roster: string): Promise<Unit[]> => {
+          if (roster === 'Necrons') throw new Error('network down');
+          return real.loadRoster(roster, '10th');
+        };
+        const necron = storedUnit({
+          instanceId: 'n1',
+          datasheetId: 'warriors',
+          roster: 'Necrons',
+          name: 'Necron Warriors',
+          composition: { a: 10 },
+        });
+        const stored: StoredArmy = storedArmy({
+          battleline: [
+            storedUnit({ instanceId: 'o1', datasheetId: orks[0].id, name: orks[0].name }),
+            necron,
+          ],
+        });
+        const result = await hydrateArmies([stored], load);
+        expect(result.failedRosters).toEqual([{ edition: '10th', roster: 'Necrons' }]);
+        expect(result.missing).toEqual([]);
+        expect(result.armies[0].battleline[0].missingDatasheet).toBeUndefined();
+        expect(result.armies[0].battleline[1].missingDatasheet).toBe(true);
+        expect(result.armies[0].battleline[1].totalPoints).toBe(0);
+        // saving after a transient failure loses nothing
+        expect(toStoredArmy(result.armies[0]).battleline[1]).toEqual(necron);
+        // Necrons is not this army's roster, so it stays written.
+        expect(toStoredArmy(result.armies[0]).battleline[1].roster).toBe('Necrons');
+      }
+    );
 
     it('does not re-link or look anywhere when the roster failed', () => {
       expect(hydrateUnit(storedUnit(), null, 'battleline').status).toBe('rosterFailed');
     });
 
-    it('loads each distinct roster once and one failure leaves the others alone', async () => {
-      const calls: string[] = [];
-      const load = async (roster: string): Promise<Unit[]> => {
-        calls.push(roster);
-        if (roster === 'Orks') throw new Error('boom');
-        return real.loadRoster(roster, '10th');
-      };
-      const result = await hydrateArmies(
-        [
-          storedArmy({ id: 'a', battleline: [storedUnit(), storedUnit({ instanceId: 'u2' })] }),
-          storedArmy({
-            id: 'b',
-            battleline: [storedUnit({ roster: 'Necrons', datasheetId: 'x', name: 'X' })],
-          }),
-        ],
-        load
-      );
-      expect(calls.sort()).toEqual(['Necrons', 'Orks']);
-      expect(result.failedRosters).toEqual([{ edition: '10th', roster: 'Orks' }]);
-      expect(result.missing.map((m) => m.roster)).toEqual(['Necrons']);
-      expect(result.armies).toHaveLength(2);
-    });
+    it.runIf(HAS_REAL_DATA)(
+      'loads each distinct roster once and one failure leaves the others alone',
+      async () => {
+        const calls: string[] = [];
+        const load = async (roster: string): Promise<Unit[]> => {
+          calls.push(roster);
+          if (roster === 'Orks') throw new Error('boom');
+          return real.loadRoster(roster, '10th');
+        };
+        const result = await hydrateArmies(
+          [
+            storedArmy({ id: 'a', battleline: [storedUnit(), storedUnit({ instanceId: 'u2' })] }),
+            storedArmy({
+              id: 'b',
+              battleline: [storedUnit({ roster: 'Necrons', datasheetId: 'x', name: 'X' })],
+            }),
+          ],
+          load
+        );
+        expect(calls.sort()).toEqual(['Necrons', 'Orks']);
+        expect(result.failedRosters).toEqual([{ edition: '10th', roster: 'Orks' }]);
+        expect(result.missing.map((m) => m.roster)).toEqual(['Necrons']);
+        expect(result.armies).toHaveLength(2);
+      }
+    );
 
     it('handles an army with no units and an empty list', async () => {
       expect(await hydrateArmies([], real.loadRoster)).toEqual({
@@ -779,7 +808,7 @@ describe('armies follow the data', () => {
 // Did every choice carry over?
 // ---------------------------------------------------------------------------
 
-describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
+describe('compareArmyChoices', () => {
   const V1: Unit = fixtureUnit(SQUAD_V1);
 
   const chosenArmy = (overrides: Partial<Unit> = {}): Army => ({
@@ -799,16 +828,19 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
     return compareArmyChoices(chosen, result.armies[0], result.failedRosters);
   };
 
-  it('is empty when every choice carried over (real data, several factions)', async () => {
-    for (const [faction, subFaction] of [
-      ['Orks', undefined],
-      ['Astra Militarum', undefined],
-      ['Space Marines', 'Blood Angels'],
-    ] as [string, string | undefined][]) {
-      const army: Army = await realArmy('army-0', faction, subFaction, 4);
-      expect(await compare(army, real.loadRoster), faction).toEqual([]);
+  it.runIf(HAS_REAL_DATA)(
+    'is empty when every choice carried over (real data, several factions)',
+    async () => {
+      for (const [faction, subFaction] of [
+        ['Orks', undefined],
+        ['Astra Militarum', undefined],
+        ['Space Marines', 'Blood Angels'],
+      ] as [string, string | undefined][]) {
+        const army: Army = await realArmy('army-0', faction, subFaction, 4);
+        expect(await compare(army, real.loadRoster), faction).toEqual([]);
+      }
     }
-  });
+  );
 
   it('does not treat a changed price as a lost choice', async () => {
     const repriced: Unit = fixtureUnit({
@@ -922,7 +954,7 @@ describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
 // ---------------------------------------------------------------------------
 // Wargear (task 6.9b)
 // ---------------------------------------------------------------------------
-describe.runIf(HAS_REAL_DATA)('wargear', () => {
+describe('wargear', () => {
   /** The fixture squad with a choice group on its boss: `fist` or `hammer`. */
   const withChoices = (spec: FixtureSpec = SQUAD_V1): Unit => {
     const sheet: Unit = fixtureUnit(spec);
@@ -979,21 +1011,24 @@ describe.runIf(HAS_REAL_DATA)('wargear', () => {
     expect(toStoredArmy(result.army)).toEqual(stored);
   });
 
-  it('round-trips a real unit’s wargear (Sternguard sergeant, combi-weapon)', async () => {
-    const roster: Unit[] = await real.loadRoster('Space Marines', '10th');
-    const sheet: Unit = roster.find((u) => u.id === 'sternguard-veteran-squad') as Unit;
-    const unit: Unit = {
-      ...createArmyUnit(sheet),
-      wargear: { 'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 } },
-    };
-    const stored: StoredArmy = toStoredArmy({
-      ...emptyArmy('a', 'Space Marines'),
-      battleline: [unit],
-    });
-    const back = await hydrateArmy(stored, real.loadRoster);
-    expect(back.army.battleline[0].wargear).toEqual(unit.wargear);
-    expect(JSON.stringify(toStoredArmy(back.army))).toBe(JSON.stringify(stored));
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'round-trips a real unit’s wargear (Sternguard sergeant, combi-weapon)',
+    async () => {
+      const roster: Unit[] = await real.loadRoster('Space Marines', '10th');
+      const sheet: Unit = roster.find((u) => u.id === 'sternguard-veteran-squad') as Unit;
+      const unit: Unit = {
+        ...createArmyUnit(sheet),
+        wargear: { 'sternguard-veteran-sergeant': { 'weapon-option-combi-weapon': 1 } },
+      };
+      const stored: StoredArmy = toStoredArmy({
+        ...emptyArmy('a', 'Space Marines'),
+        battleline: [unit],
+      });
+      const back = await hydrateArmy(stored, real.loadRoster);
+      expect(back.army.battleline[0].wargear).toEqual(unit.wargear);
+      expect(JSON.stringify(toStoredArmy(back.army))).toBe(JSON.stringify(stored));
+    }
+  );
 
   it('drops a pick for an option or a model group the datasheet no longer has, and keeps the rest', async () => {
     const stored: StoredArmy = savedWith({
@@ -1041,27 +1076,30 @@ describe.runIf(HAS_REAL_DATA)('wargear', () => {
     expect(unit.wargear).toEqual({ boss: { 'weapon-fist': 1 } });
   });
 
-  it('a stub saves back its stored wargear exactly, byte for byte', async () => {
-    const wargear = { b: { z: 2, a: 1 }, a: { q: 3 } };
-    const ghostRecord: StoredUnit = storedUnit({
-      instanceId: 'ghost-1',
-      datasheetId: 'no-such-unit',
-      name: 'Nonexistent Squad',
-      wargear,
-    });
-    const stored: StoredArmy = storedArmy({ characters: [own(ghostRecord)] });
-    const { army } = await hydrateArmy(stored, real.loadRoster);
-    expect(army.characters[0].missingDatasheet).toBe(true);
-    expect(army.characters[0].wargear).toEqual(wargear);
-    expect(JSON.stringify(toStoredArmy(army))).toBe(JSON.stringify(stored));
-    // A failed roster gives the same stub.
-    const failed = await hydrateArmy(stored, fixtureLoad({}));
-    expect(JSON.stringify(toStoredArmy(failed.army))).toBe(JSON.stringify(stored));
-    // The stub holds its own copy: editing it cannot change the stored record.
-    expect(army.characters[0].wargear).not.toBe(ghostRecord.wargear);
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'a stub saves back its stored wargear exactly, byte for byte',
+    async () => {
+      const wargear = { b: { z: 2, a: 1 }, a: { q: 3 } };
+      const ghostRecord: StoredUnit = storedUnit({
+        instanceId: 'ghost-1',
+        datasheetId: 'no-such-unit',
+        name: 'Nonexistent Squad',
+        wargear,
+      });
+      const stored: StoredArmy = storedArmy({ characters: [own(ghostRecord)] });
+      const { army } = await hydrateArmy(stored, real.loadRoster);
+      expect(army.characters[0].missingDatasheet).toBe(true);
+      expect(army.characters[0].wargear).toEqual(wargear);
+      expect(JSON.stringify(toStoredArmy(army))).toBe(JSON.stringify(stored));
+      // A failed roster gives the same stub.
+      const failed = await hydrateArmy(stored, fixtureLoad({}));
+      expect(JSON.stringify(toStoredArmy(failed.army))).toBe(JSON.stringify(stored));
+      // The stub holds its own copy: editing it cannot change the stored record.
+      expect(army.characters[0].wargear).not.toBe(ghostRecord.wargear);
+    }
+  );
 
-  describe.runIf(HAS_REAL_DATA)('compareArmyChoices', () => {
+  describe('compareArmyChoices', () => {
     it('reports picks the data no longer has, once per pick, and nothing when all carried over', async () => {
       const stored: StoredArmy = savedWith({
         boss: { 'weapon-fist': 1, 'weapon-gone': 2 },

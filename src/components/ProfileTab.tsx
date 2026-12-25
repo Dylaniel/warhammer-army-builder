@@ -6,6 +6,7 @@ import ExportAllArmiesControl from './ExportAllArmiesControl';
 import ImportAllArmiesPanel from './ImportAllArmiesPanel';
 import { clearAllDisabledReason, listPermissions, profileLockNotice } from '../utils/readOnlyList';
 import ActionButton from './ActionButton';
+import ConfirmDialog from './ConfirmDialog';
 import SurfaceCard from './SurfaceCard';
 
 interface ProfileTabProps {
@@ -28,6 +29,9 @@ export default function ProfileTab(props: ProfileTabProps) {
   const lockNotice = profileLockNotice(readOnly, saveBlocked);
   const { theme, toggleTheme } = useTheme();
   const [showConfirm, setShowConfirm] = useState(false);
+
+  // A question that the lock takes away must not come back by itself.
+  if (showConfirm && !canClearAll) setShowConfirm(false);
 
   const handleClearArmies = () => {
     if (!canClearAll) return;
@@ -89,29 +93,21 @@ export default function ProfileTab(props: ProfileTabProps) {
           saveError={props.saveError}
         />
 
-        {showConfirm && canClearAll ? (
-          <div className="rounded-control border border-of-danger-border bg-of-danger-bg p-3 dark:border-of-danger-border-dark dark:bg-of-danger-bg-dark">
-            <p className="mb-3 text-sm text-of-danger-ink dark:text-of-danger-ink-dark">
-              Are you sure you want to delete all armies? This action cannot be undone.
-            </p>
-            <div className="flex gap-3">
-              <ActionButton variant="danger" onClick={handleClearArmies}>
-                Yes, Delete All
-              </ActionButton>
-              <ActionButton variant="secondary" onClick={() => setShowConfirm(false)}>
-                Cancel
-              </ActionButton>
-            </div>
-          </div>
-        ) : (
-          <ActionButton
-            variant="danger"
-            onClick={() => setShowConfirm(true)}
-            disabled={nothingToClear}
-            title={clearAllDisabledReason(readOnly, saveBlocked)}
-          >
-            Clear All Armies
-          </ActionButton>
+        <ActionButton
+          variant="danger"
+          onClick={() => setShowConfirm(true)}
+          disabled={nothingToClear}
+          title={clearAllDisabledReason(readOnly, saveBlocked)}
+        >
+          Clear All Armies
+        </ActionButton>
+        {showConfirm && canClearAll && (
+          <ConfirmDialog
+            heading="Delete all armies?"
+            message="This cannot be undone."
+            onConfirm={handleClearArmies}
+            onCancel={() => setShowConfirm(false)}
+          />
         )}
       </SurfaceCard>
 

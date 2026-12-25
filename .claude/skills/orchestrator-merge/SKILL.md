@@ -65,7 +65,7 @@ If this merge completes a full task (a primary task with no subtasks, or the las
 All of this is docs, so commit it directly to `main`.
 
 1. **Extract first.** From the task's `tasks.md` block and its gate and QA reports, pull out:
-   - follow-ups and leftover minor findings: route each into the relevant open task, adding to an existing bullet where one fits;
+   - follow-ups and leftover minor findings: route each into the relevant open task (a verified difference from the rules goes in `tasks/known-issues.md` instead: `ORCHESTRATOR.md`, "Where a finding goes"), adding to an existing bullet where one fits;
    - owner decisions: put these in the Decisions section of `tasks.md` if they aren't there yet.
 2. **Index row** in `tasks/TASKS_ARCHIVE.md`, at its numeric position:
    `| <id> <title> | \`<merge sha>\` | <review history>; <QA record>; CI green on \`<tip>\`. |`

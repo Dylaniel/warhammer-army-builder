@@ -1,21 +1,22 @@
 import type { ArmyEdition } from './army';
 
 /**
- * The stored form of an army (task 6.19, design `tasks/designs/6.19-stored-army-references.md`):
+ * The stored form of an army (task 6.19, design `designs/6.19-stored-army-references.md`):
  * the army's own choices, with each unit a reference to a datasheet. The datasheet itself
  * (stats, weapons, tiers, options) and every price are looked up from current data when the
  * army is loaded, so none of it is stored. Used by storage (6.19d) and by import and export (6.19e).
  */
 
 /**
- * Version of the `armies-v2` envelope. A higher number on disk is a newer build's data. History: 1 and 2
- * had no wargear; 3 (task 6.9b) adds a unit's `wargear`; 4 (task 9.01) adds an army's optional
- * `source`; 5 (task 15.10) trims what repeats: a unit's `roster` is left out when it is the army's
- * own, `selectedOptions` when empty, and new unit ids are short. Versions 1–4 read as they are
- * (there is no conversion step: every field 5 leaves out is optional on read); the next
- * save/export writes 5, so an older build refuses it instead of dropping units with no `roster`;
- * 6 (task 11.02) adds an army's `edition`. An army with none is 10th edition, so versions 1–5 read
- * as they are too, and an older build refuses 6 instead of reading an 11th army as 10th.
+ * Version of the `armies-v2` envelope. A higher number on disk is a newer build's data. History: 1
+ * and 2 had no wargear; 3 (task 6.9b) adds a unit's `wargear`; 4 (task 9.01) adds an army's
+ * optional `note` (called `source` until 22.30); 5 (task 15.10) trims what repeats: a unit's
+ * `roster` is left out when it is the army's own, `selectedOptions` when empty, and new unit ids
+ * are short. Versions 1–4 read as they are (there is no conversion step: every field 5 leaves out
+ * is optional on read); the next save/export writes 5, so an older build refuses it instead of
+ * dropping units with no `roster`; 6 (task 11.02) adds an army's `edition`. An army with none is
+ * 10th edition, so versions 1–5 read as they are too, and an older build refuses 6 instead of
+ * reading an 11th army as 10th.
  */
 export const ARMIES_SCHEMA_VERSION = 6;
 
@@ -66,8 +67,8 @@ export interface StoredArmy {
   faction: string;
   subFaction?: string;
   detachment: string;
-  /** Optional plain-text creator or event name; omitted when blank. */
-  source?: string;
+  /** Optional plain-text note; omitted when blank. */
+  note?: string;
   points: number;
   characters: StoredUnit[];
   battleline: StoredUnit[];

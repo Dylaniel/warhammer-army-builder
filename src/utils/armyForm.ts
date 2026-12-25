@@ -1,6 +1,6 @@
 import type { Army, ArmyEdition } from '../types/army';
 import { getPointsLimitError } from './armyLimits';
-import { sanitizeArmySource } from './storedArmyShape';
+import { sanitizeArmyNote } from './storedArmyShape';
 
 export interface ArmyFormValues {
   armyName: string;
@@ -12,17 +12,17 @@ export interface ArmyFormValues {
 /** What the New Army form holds once checked: `points` is the parsed number. */
 export interface NewArmyValues extends ArmyFormValues {
   subFaction: string | undefined;
-  source: string;
+  note: string;
 }
 
-/** A new, empty army of `edition` (the toggle's) from the checked form; a blank source is left out. */
+/** A new, empty army of `edition` (the toggle's) from the checked form; a blank note is left out. */
 export const buildNewArmy = (values: NewArmyValues, edition: ArmyEdition): Omit<Army, 'id'> => {
-  const { source, points, ...rest } = values;
-  const trimmedSource = source.trim();
+  const { note, points, ...rest } = values;
+  const trimmedNote = note.trim();
   return {
     ...rest,
     edition,
-    ...(trimmedSource === '' ? {} : { source: trimmedSource }),
+    ...(trimmedNote === '' ? {} : { note: trimmedNote }),
     points,
     characters: [],
     battleline: [],
@@ -34,17 +34,17 @@ export const buildNewArmy = (values: NewArmyValues, edition: ArmyEdition): Omit<
 
 /**
  * Merges edited form fields onto `prevArmy`, keeping `prevArmy.id` and `prevArmy.edition` (the
- * units are that edition's, whatever the form data carries), normalizing `source` via
- * `sanitizeArmySource`, and removing `source` / `subFaction` properties completely when absent.
+ * units are that edition's, whatever the form data carries), normalizing `note` via
+ * `sanitizeArmyNote`, and removing `note` / `subFaction` properties completely when absent.
  */
 export const applyArmyEdit = (prevArmy: Army, updatedData: Partial<Army>): Army => {
   const merged = { ...prevArmy, ...updatedData, id: prevArmy.id, edition: prevArmy.edition };
-  const { source: rawSource, subFaction, ...rest } = merged;
-  const { source } = sanitizeArmySource(rawSource);
+  const { note: rawNote, subFaction, ...rest } = merged;
+  const { note } = sanitizeArmyNote(rawNote);
   return {
     ...rest,
     ...(subFaction === undefined ? {} : { subFaction }),
-    ...(source === undefined ? {} : { source }),
+    ...(note === undefined ? {} : { note }),
   };
 };
 

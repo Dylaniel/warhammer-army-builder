@@ -1,7 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import type { ModelGroup, Unit, WargearChoiceGroup, WargearOption } from '@/types/army';
+import type { Army, ModelGroup, Unit, WargearChoiceGroup, WargearOption } from '@/types/army';
+import { getArmyTotalPoints, getCeilingGrowthError, keepWithinCeiling } from './armyLimits';
+import { buildRosterIndex, hydrateUnit, toStoredArmy, toStoredUnit } from './storedArmyHydration';
+import { CHIEF, HOOK, paidUnit, WALKER } from './testPaidUnit';
+import { normalizeStoredUnit } from './unitNormalize';
+import type { WargearOptionView } from './wargearSelection';
+import { itemKeyOf } from './itemPrice';
 import { getModelTypes } from './modelTypes';
+import { countUnitItems } from './typeItems';
+import { effectiveWargear } from './wargearSelection';
 import { changeTypeCount, changeTypeItem, getTypeViews } from './typeWargear';
 import type { TypeItemView, TypeView } from './typeWargear';
 import {
@@ -12,7 +20,7 @@ import {
   getUnitTypeWarnings,
 } from './unitTypeWargear';
 import { applyWargearChange } from './unitWargear';
-import { calculateUnitPoints, createArmyUnit } from './unitUtils';
+import { calculateUnitPoints, createArmyUnit, normalizeModelGroupComposition } from './unitUtils';
 import { getUnitWarnings } from './unitWarnings';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
@@ -422,26 +430,120 @@ describe.runIf(HAS_REAL_DATA)('Infernus Squad by type', { timeout: 30_000 }, () 
 });
 
 describe.runIf(HAS_REAL_DATA)('Cadian Command Squad by type', { timeout: 30_000 }, () => {
+  const STANDARD = 'cadian-veteran-guardsman-w-regimental-standard';
+  const PLAIN = 'cadian-veteran-guardsman';
+  const VOX = 'cadian-veteran-guardsman-w-master-vox';
+  const MEDI = 'cadian-veteran-guardsman-w-medi-pack';
   let unit: Unit;
   beforeAll(() => {
     unit = createArmyUnit(realUnit(astraMilitarum, 'cadian-command-squad'));
   });
+  const choices = (typeId: string): string[][] =>
+    (typeOf(unit, typeId).groups ?? []).map((g) => g.options.map((o) => o.id).sort());
 
-  it('is a fixed type of 4 whose named veterans are items that cannot change', () => {
-    const view = typeOf(unit, 'cadian-veteran-guardsman');
-    expect(view.kind).toBe('fixed');
-    expect(view.models).toBe(4);
+  it('draws each veteran as a one-model type that the header cannot change', () => {
+    [STANDARD, PLAIN, VOX, MEDI].forEach((typeId) => {
+      const view = typeOf(unit, typeId);
+      expect([view.kind, view.models, view.canIncrease, view.canDecrease]).toEqual([
+        'oneModel',
+        1,
+        false,
+        false,
+      ]);
+    });
+  });
+
+  it('offers each veteran only the choices of that model', () => {
+    expect(choices(PLAIN)).toEqual([
+      [
+        'chainsword-chainsword',
+        'chainsword-flamer-and-close-combat-weapon',
+        'chainsword-grenade-launcher-and-close-combat-weapon',
+        'chainsword-meltagun-and-close-combat-weapon',
+        'chainsword-plasma-gun-and-close-combat-weapon',
+        'chainsword-power-fist',
+        'chainsword-power-weapon',
+      ],
+      ['laspistol-bolt-pistol', 'laspistol-laspistol', 'laspistol-plasma-pistol'],
+    ]);
+    expect(choices(STANDARD)).toEqual([
+      [
+        'wargear-options-flamer',
+        'wargear-options-grenade-launcher',
+        'wargear-options-meltagun',
+        'wargear-options-plasma-gun',
+        'wargear-options-regimental-standard-and-lasgun',
+      ],
+    ]);
+    expect(choices(VOX)).toEqual([]);
+    expect(choices(MEDI)).toEqual([]);
+    expect(itemOf(unit, VOX, 'master vox').itemClass).toBe('fixed');
+    expect(itemOf(unit, MEDI, 'medi pack').itemClass).toBe('fixed');
+  });
+
+  it('keeps a swap on the veteran that made it', () => {
+    const taken = applyTypeWargearChange(unit, STANDARD, 'wargear-options-flamer', 'select');
+    expect(taken.wargear).toEqual({ [STANDARD]: { 'wargear-options-flamer': 1 } });
+    expect(taken.composition).toEqual(unit.composition);
+    expect(applyTypeWargearChange(taken, VOX, 'wargear-options-flamer', 'select')).toBe(taken);
+  });
+});
+
+// A made-up fixed type of four single-model groups, each carrying its own item (the shape the real
+// Cadian veterans had before they became four types): the items are listed but cannot change.
+describe('a fixed type of single-model groups', () => {
+  const stats = {
+    movement: 6,
+    toughness: 4,
+    save: '3+',
+    wounds: 1,
+    leadership: '7+',
+    objectiveControl: 1,
+  };
+  const member = (n: number, item: string): ModelGroup => ({
+    id: `aide-${n}`,
+    name: `Aide w/ ${item}`,
+    category: 'follower',
+    stats,
+    minQuantity: 1,
+    maxQuantity: 1,
+    equippedWargear: [item],
+    availableOptions: [],
+    typeId: 'aide',
+    typeName: 'Aide',
+  });
+  const groups = [member(1, 'gong'), member(2, 'horn'), member(3, 'drum'), member(4, 'flute')];
+  const sheet: Unit = {
+    id: 'aides',
+    name: 'Aides',
+    faction: 'Test',
+    role: 'ELITES',
+    basePoints: 50,
+    stats,
+    options: [],
+    weapons: [],
+    abilities: [],
+    modelGroups: Object.fromEntries(groups.map((g) => [g.id, g])),
+    pointTiers: [
+      { composition: { 'aide-1': 1, 'aide-2': 1, 'aide-3': 1, 'aide-4': 1 }, points: 50 },
+    ],
+  };
+
+  it('counts each item once and refuses every click', () => {
+    const unit = createArmyUnit(sheet);
+    const view = typeOf(unit, 'aide');
+    expect([view.kind, view.models]).toEqual(['fixed', 4]);
     expect([view.canIncrease, view.canDecrease]).toEqual([false, false]);
-    const master = itemOf(unit, 'cadian-veteran-guardsman', 'master vox');
-    expect([master.count, master.itemClass, master.canAdd, master.canRemove]).toEqual([
+    const horn = itemOf(unit, 'aide', 'horn');
+    expect([horn.count, horn.itemClass, horn.canAdd, horn.canRemove]).toEqual([
       1,
       'option',
       false,
       false,
     ]);
-    expect(itemOf(unit, 'cadian-veteran-guardsman', 'medi pack').count).toBe(1);
-    expect(add(unit, 'cadian-veteran-guardsman', 'master vox')).toBe(unit);
-    expect(remove(unit, 'cadian-veteran-guardsman', 'master vox')).toBe(unit);
+    expect(itemOf(unit, 'aide', 'drum').count).toBe(1);
+    expect(add(unit, 'aide', 'horn')).toBe(unit);
+    expect(remove(unit, 'aide', 'horn')).toBe(unit);
   });
 });
 
@@ -1005,3 +1107,204 @@ describe.runIf(HAS_REAL_DATA)(
     });
   }
 );
+
+const emptyArmy = (): Army => ({
+  id: 'a',
+  armyName: 'Test',
+  faction: 'Test',
+  detachment: 'Test',
+  points: 2000,
+  edition: '10th',
+  characters: [],
+  battleline: [],
+  dedicatedTransports: [],
+  otherDatasheets: [],
+  alliedUnits: [],
+});
+
+// ---------------------------------------------------------------------------
+// Paid items (made-up unit)
+// ---------------------------------------------------------------------------
+
+describe('paid items by type', () => {
+  const TYPE = 'walker';
+  const fresh = (): Unit => createArmyUnit(paidUnit());
+  const total = (unit: Unit): number => unit.totalPoints as number;
+  /** A one-model type's option, as its choice groups list it. */
+  const optionView = (unit: Unit, optionId: string): WargearOptionView => {
+    const found = typeOf(unit, CHIEF)
+      .groups?.flatMap((g) => g.options)
+      .find((o) => o.id === optionId);
+    if (found === undefined) throw new Error(`no option ${optionId}`);
+    return found;
+  };
+
+  it('gives a price to paid items only, the ones that cannot be changed included', () => {
+    const unit = fresh();
+    const prices = Object.fromEntries(typeOf(unit, TYPE).items.map((i) => [i.key, i.points]));
+    expect(prices).toEqual({
+      'glow lamp': 2,
+      'prism gun': 5,
+      'flat gun': undefined,
+      'ember hook': 10,
+      'dawn shield': 7,
+    });
+    expect('points' in itemOf(unit, TYPE, 'flat gun')).toBe(false);
+    expect(itemOf(unit, TYPE, 'glow lamp').itemClass).toBe('fixed');
+    expect(itemOf(unit, TYPE, 'prism gun').itemClass).toBe('default');
+    expect(itemOf(unit, CHIEF, 'glow lamp').points).toBe(2);
+    expect(optionView(unit, 'star-blade').points).toBe(15);
+    expect(optionView(unit, 'bone-charm').points).toBe(1);
+    expect('points' in optionView(unit, 'plain-blade')).toBe(false);
+  });
+
+  it('gives no price on an item without `wargearPoints`', () => {
+    const unit = createArmyUnit({ ...paidUnit(), wargearPoints: undefined });
+    getUnitTypeView(unit).forEach((view) => {
+      view.items.forEach((item) => expect('points' in item).toBe(false));
+      view.groups?.forEach((g) => g.options.forEach((o) => expect('points' in o).toBe(false)));
+    });
+  });
+
+  /** Copies on screen by item key: the rows plus the choice groups, over every type. */
+  const shownCopies = (unit: Unit): Record<string, number> => {
+    const shown: Record<string, number> = {};
+    const put = (key: string, n: number): void => {
+      if (n > 0) shown[key] = (shown[key] ?? 0) + n;
+    };
+    getUnitTypeView(unit).forEach((view) => {
+      view.items.forEach((item) => put(item.key, item.count));
+      view.groups?.forEach((g) => g.options.forEach((o) => put(itemKeyOf(o.name), o.count)));
+    });
+    return shown;
+  };
+  const chargedCopies = (unit: Unit): Record<string, number> => {
+    const composition = normalizeModelGroupComposition(unit, unit.composition);
+    const effective = effectiveWargear(unit, composition, unit.wargear);
+    return Object.fromEntries(countUnitItems(unit, composition, effective));
+  };
+
+  it('shows every charged copy once, however it arrives', () => {
+    const start = fresh();
+    const starred = applyTypeWargearChange(start, CHIEF, 'star-blade', 'select');
+    const charmed = applyTypeWargearChange(starred, CHIEF, 'bone-charm', 'add');
+    [
+      start,
+      add(start, TYPE, 'ember hook'),
+      add(start, TYPE, 'dawn shield'),
+      add(start, TYPE, 'flat gun'),
+      applyTypeCountChange(start, TYPE, 1),
+      starred,
+      charmed,
+      applyTypeWargearChange(charmed, CHIEF, 'salt-charm', 'add'),
+    ].forEach((unit, i) => {
+      if (i > 0) expect(unit).not.toBe(start);
+      expect(shownCopies(unit)).toEqual(chargedCopies(unit));
+    });
+  });
+
+  it('lists a one-model type’s equipped copy of a paid item its groups offer too', () => {
+    const sheet = paidUnit();
+    const chief = (sheet.modelGroups as Record<string, ModelGroup>)[CHIEF];
+    chief.wargearGroups?.push({ id: 'spare', name: 'spare', min: 0, max: 1, defaultOptionIds: [] });
+    chief.availableOptions.push(
+      { id: 'spare-lamp', name: 'Glow Lamp', groupId: 'spare', description: 'Glow Lamp' },
+      { id: 'spare-rope', name: 'Rope', groupId: 'spare', description: 'Rope' }
+    );
+    const before = createArmyUnit(sheet);
+    const lamps = (unit: Unit): number | undefined => chargedCopies(unit)['glow lamp'];
+    expect(itemOf(before, CHIEF, 'glow lamp')).toMatchObject({
+      count: 1,
+      points: 2,
+      itemClass: 'fixed',
+      canAdd: false,
+      canRemove: false,
+    });
+    expect(optionView(before, 'spare-lamp').count).toBe(0);
+    expect(shownCopies(before)).toEqual(chargedCopies(before));
+
+    const after = applyTypeWargearChange(before, CHIEF, 'spare-lamp', 'select');
+    expect(itemOf(after, CHIEF, 'glow lamp').count).toBe(1);
+    expect(optionView(after, 'spare-lamp').count).toBe(1);
+    expect(lamps(after)).toBe((lamps(before) as number) + 1);
+    expect(total(after)).toBe(total(before) + 2);
+    expect(shownCopies(after)).toEqual(chargedCopies(after));
+
+    // Without a price the type keeps its groups only, as before.
+    const free = createArmyUnit({ ...sheet, wargearPoints: undefined });
+    expect(typeOf(free, CHIEF).items.map((i) => i.key)).not.toContain('glow lamp');
+  });
+
+  it('reprices a swap by moving a model, for equipment and for a loadout name', () => {
+    const unit = fresh();
+    // A walker becomes a hook walker: the same Glow Lamps and Prism Guns, one Ember Hook more.
+    const hooked = add(unit, TYPE, 'ember hook');
+    expect(hooked.composition).toMatchObject({ [WALKER]: 2, [HOOK]: 1 });
+    expect(total(hooked)).toBe(total(unit) + 10);
+    expect(total(remove(hooked, TYPE, 'ember hook'))).toBe(total(unit));
+    const shielded = add(unit, TYPE, 'dawn shield');
+    expect(total(shielded)).toBe(total(unit) + 7);
+    expect(total(remove(shielded, TYPE, 'dawn shield'))).toBe(total(unit));
+  });
+
+  it('reprices a paid default swapped away and back by item clicks', () => {
+    const unit = fresh();
+    const swapped = add(unit, TYPE, 'flat gun');
+    expect(total(swapped)).toBe(total(unit) - 5);
+    expect(total(remove(swapped, TYPE, 'flat gun'))).toBe(total(unit));
+  });
+
+  it('charges a paid default for each model the header adds, and stops when it goes', () => {
+    const unit = fresh();
+    const four = applyTypeCountChange(unit, TYPE, 1);
+    // 4 walkers cost the 6-walker tier, plus one more Glow Lamp and Prism Gun.
+    expect(total(four)).toBe(180 + 5 * 2 + 4 * 5);
+    expect(total(applyTypeCountChange(four, TYPE, -1))).toBe(total(unit));
+  });
+
+  it('reprices picks on a one-model type', () => {
+    const unit = fresh();
+    const starred = applyTypeWargearChange(unit, CHIEF, 'star-blade', 'select');
+    expect(total(starred)).toBe(total(unit) + 15);
+    const back = applyTypeWargearChange(starred, CHIEF, 'star-blade', 'remove');
+    expect(total(back)).toBe(total(unit));
+  });
+
+  it('loads with repaired picks priced on what remains, and never stores the prices', () => {
+    const sheet = paidUnit();
+    const picked = applyTypeWargearChange(fresh(), CHIEF, 'star-blade', 'select');
+    const stored = toStoredUnit(picked);
+    expect(JSON.stringify(stored)).not.toContain('wargearPoints');
+    const army = { ...emptyArmy(), otherDatasheets: [picked] };
+    expect(JSON.stringify(toStoredArmy(army))).not.toContain('wargearPoints');
+    const loaded = hydrateUnit(
+      {
+        ...stored,
+        roster: 'Test',
+        wargear: { [CHIEF]: { 'star-blade': 1, 'gone-option': 2 }, 'gone-group': { x: 1 } },
+      },
+      buildRosterIndex([sheet]),
+      'otherDatasheets'
+    ).unit;
+    expect(loaded.wargear).toEqual({ [CHIEF]: { 'star-blade': 1 } });
+    expect(loaded.totalPoints).toBe(123 + 15);
+    // A stale stored price does not survive either.
+    expect(normalizeStoredUnit({ ...loaded, totalPoints: 1 }).totalPoints).toBe(123 + 15);
+  });
+
+  it('is refused above the army ceiling, and a cheaper pick is allowed there', () => {
+    const armyOf = (units: Unit[]): Army => ({ ...emptyArmy(), otherDatasheets: units });
+    const unit = fresh();
+    const filler: Unit = { ...unit, id: 'filler', totalPoints: 4000 - total(unit) };
+    const atCeiling = armyOf([filler, unit]);
+    const dearer = applyTypeWargearChange(unit, CHIEF, 'star-blade', 'select');
+    expect(keepWithinCeiling(atCeiling, armyOf([filler, dearer]))).toBe(atCeiling);
+    expect(getCeilingGrowthError(4000, getArmyTotalPoints(armyOf([filler, dearer])))).toContain(
+      '4,015'
+    );
+    const over = armyOf([{ ...filler, totalPoints: 4100 }, unit]);
+    const cheaper = armyOf([{ ...filler, totalPoints: 4100 }, add(unit, TYPE, 'flat gun')]);
+    expect(keepWithinCeiling(over, cheaper)).toBe(cheaper);
+    expect(getCeilingGrowthError(getArmyTotalPoints(over), getArmyTotalPoints(cheaper))).toBeNull();
+  });
+});

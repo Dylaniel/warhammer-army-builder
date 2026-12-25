@@ -228,7 +228,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every
       'pyrecannon',
       'add'
     );
-    return { ...army, source: 'Heat 2', battleline: [...army.battleline, sternguard] };
+    return { ...army, note: 'Heat 2', battleline: [...army.battleline, sternguard] };
   };
 
   it.each([1, 2, 3, 4])('imports a version %i file', async (version) => {
@@ -241,9 +241,9 @@ describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every
         selectedOptions: unit.selectedOptions ?? [],
       }));
     }
-    // Each version holds only what existed then: wargear from 3, source from 4.
+    // Each version holds only what existed then: wargear from 3, note from 4.
     file.schemaVersion = version;
-    if (version < 4) delete file.source;
+    if (version < 4) delete file.note;
     if (version < 3) file.battleline.forEach((unit) => delete unit.wargear);
     if (version >= 3) expect(file.battleline.some((unit) => unit.wargear)).toBe(true);
     const result = await importArmy(JSON.stringify(file), load);
@@ -259,7 +259,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: schemaVersion 1 to 4 files keep every
       });
       expect(saved[category]).toEqual(expected);
     }
-    expect(saved.source).toBe(file.source);
+    expect(saved.note).toBe(file.note);
     expect(unitsOf(imported).every((unit: Unit) => unit.roster === 'Blood Angels')).toBe(true);
     expect(warningOf(result)).toBeUndefined();
   });
@@ -354,51 +354,51 @@ const refUnit = (index: number, extra: Record<string, unknown> = {}): Record<str
   ...extra,
 });
 
-describe.runIf(HAS_REAL_DATA)(
-  'importArmy: the 4,000-point ceiling on current prices (task 6.21)',
-  () => {
-    // Each full squad is 160 points, so 25 of them are exactly 4,000.
-    const refUnits = (count: number): Record<string, unknown>[] =>
-      Array.from({ length: count }, (_, i: number) => refUnit(i));
-    it('imports units that total exactly 4,000 points', async () => {
-      const result = await importArmy(referenceFile(refUnits(25), { points: 4000 }), fake);
-      expect(getArmyTotalPoints(expectOk(result))).toBe(4000);
-    });
+describe('importArmy: the 4,000-point ceiling on current prices (task 6.21)', () => {
+  // Each full squad is 160 points, so 25 of them are exactly 4,000.
+  const refUnits = (count: number): Record<string, unknown>[] =>
+    Array.from({ length: count }, (_, i: number) => refUnit(i));
+  it('imports units that total exactly 4,000 points', async () => {
+    const result = await importArmy(referenceFile(refUnits(25), { points: 4000 }), fake);
+    expect(getArmyTotalPoints(expectOk(result))).toBe(4000);
+  });
 
-    it('refuses units that total more than 4,000 points, naming the total', async () => {
-      const result = await importArmy(referenceFile(refUnits(26)), fake);
-      expect(result.ok).toBe(false);
-      if (!result.ok) {
-        expect(result.error).toContain('total 4,160 points');
-        expect(result.error).toContain('4,000-point limit');
-      }
-    });
+  it('refuses units that total more than 4,000 points, naming the total', async () => {
+    const result = await importArmy(referenceFile(refUnits(26)), fake);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain('total 4,160 points');
+      expect(result.error).toContain('4,000-point limit');
+    }
+  });
 
-    it('measures the total at current prices, not from the file', async () => {
-      // A file that claims 1 point per unit is priced from the datasheet: 160 each.
-      const stale = refUnits(26).map((unit) => ({ ...unit, totalPoints: 1, basePoints: 1 }));
-      expect((await importArmy(referenceFile(stale), fake)).ok).toBe(false);
-      // The other way: it claims 9,999 each, the datasheet prices a minimum squad at 80.
-      const cheap = refUnits(26).map((unit) => ({
-        ...unit,
-        composition: { boss: 1, grunt: 4 },
-        totalPoints: 9999,
-      }));
-      expect((await importArmy(referenceFile(cheap), fake)).ok).toBe(true);
-    });
+  it('measures the total at current prices, not from the file', async () => {
+    // A file that claims 1 point per unit is priced from the datasheet: 160 each.
+    const stale = refUnits(26).map((unit) => ({ ...unit, totalPoints: 1, basePoints: 1 }));
+    expect((await importArmy(referenceFile(stale), fake)).ok).toBe(false);
+    // The other way: it claims 9,999 each, the datasheet prices a minimum squad at 80.
+    const cheap = refUnits(26).map((unit) => ({
+      ...unit,
+      composition: { boss: 1, grunt: 4 },
+      totalPoints: 9999,
+    }));
+    expect((await importArmy(referenceFile(cheap), fake)).ok).toBe(true);
+  });
 
-    it('counts units across every category', async () => {
-      const batch = (from: number): Record<string, unknown>[] =>
-        Array.from({ length: 9 }, (_, i: number) => refUnit(from + i));
-      const result = await importArmy(
-        referenceFile([], { characters: batch(0), battleline: batch(9), alliedUnits: batch(18) }),
-        fake
-      );
-      expect(result.ok).toBe(false);
-      if (!result.ok) expect(result.error).toContain('total 4,320 points');
-    });
+  it('counts units across every category', async () => {
+    const batch = (from: number): Record<string, unknown>[] =>
+      Array.from({ length: 9 }, (_, i: number) => refUnit(from + i));
+    const result = await importArmy(
+      referenceFile([], { characters: batch(0), battleline: batch(9), alliedUnits: batch(18) }),
+      fake
+    );
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error).toContain('total 4,320 points');
+  });
 
-    it('refuses real units that reprice above 4,000 (two Max Point Testers)', async () => {
+  it.runIf(HAS_REAL_DATA)(
+    'refuses real units that reprice above 4,000 (two Max Point Testers)',
+    async () => {
       const tester = { datasheetId: 'max-point-tester', roster: 'Orks', name: 'Max Point Tester' };
       const two = [
         { ...tester, instanceId: 'm-1' },
@@ -410,19 +410,19 @@ describe.runIf(HAS_REAL_DATA)(
 
       const one = expectOk(await importArmy(referenceFile([two[0]]), load));
       expect(getArmyTotalPoints(one)).toBe(2500);
-    });
+    }
+  );
 
-    it('refuses a points limit above 4,000 before loading anything', async () => {
-      const asked: string[] = [];
-      const result = await importArmy(
-        referenceFile([refUnit(0)], { points: 4001 }),
-        recordingLoader(SQUADS, asked)
-      );
-      expect(result.ok).toBe(false);
-      expect(asked).toEqual([]);
-    });
-  }
-);
+  it('refuses a points limit above 4,000 before loading anything', async () => {
+    const asked: string[] = [];
+    const result = await importArmy(
+      referenceFile([refUnit(0)], { points: 4001 }),
+      recordingLoader(SQUADS, asked)
+    );
+    expect(result.ok).toBe(false);
+    expect(asked).toEqual([]);
+  });
+});
 
 describe('importArmy: refusals never reach the loader', () => {
   const refusals: [string, string, string][] = [
@@ -549,7 +549,7 @@ describe('importArmy: untrusted roster names (task 6.19e)', () => {
   });
 });
 
-describe.runIf(HAS_REAL_DATA)('importArmy: losses are warnings, not errors', () => {
+describe('importArmy: losses are warnings, not errors', () => {
   it('turns a missing datasheet into a placeholder, named in the warning, counting 0 points', async () => {
     const text = referenceFile([
       refUnit(0),
@@ -646,24 +646,27 @@ describe.runIf(HAS_REAL_DATA)('importArmy: losses are warnings, not errors', () 
     }
   });
 
-  it('refuses 100 Terminator Squads (17,000 points) when their roster fails to load', async () => {
-    const terminators = Array.from({ length: 100 }, (_, i: number) => ({
-      instanceId: `t-${i}`,
-      datasheetId: 'terminator-squad',
-      roster: 'Space Marines',
-      name: 'Terminator Squad',
-    }));
-    const text = referenceFile(terminators);
-    const failing: RosterLoad = () => Promise.reject(new Error('chunk load error'));
-    const refused = await importArmy(text, failing);
-    expect(refused.ok).toBe(false);
-    if (!refused.ok)
-      expect(refused.error).toContain('Space Marines faction data could not be loaded');
-    // With the roster loading it is refused for its real total instead.
-    const loaded = await importArmy(text, load);
-    expect(loaded.ok).toBe(false);
-    if (!loaded.ok) expect(loaded.error).toContain('4,000-point limit');
-  });
+  it.runIf(HAS_REAL_DATA)(
+    'refuses 100 Terminator Squads (17,000 points) when their roster fails to load',
+    async () => {
+      const terminators = Array.from({ length: 100 }, (_, i: number) => ({
+        instanceId: `t-${i}`,
+        datasheetId: 'terminator-squad',
+        roster: 'Space Marines',
+        name: 'Terminator Squad',
+      }));
+      const text = referenceFile(terminators);
+      const failing: RosterLoad = () => Promise.reject(new Error('chunk load error'));
+      const refused = await importArmy(text, failing);
+      expect(refused.ok).toBe(false);
+      if (!refused.ok)
+        expect(refused.error).toContain('Space Marines faction data could not be loaded');
+      // With the roster loading it is refused for its real total instead.
+      const loaded = await importArmy(text, load);
+      expect(loaded.ok).toBe(false);
+      if (!loaded.ok) expect(loaded.error).toContain('4,000-point limit');
+    }
+  );
 
   it('refuses a loader that throws before returning a promise, and one that throws a non-error', async () => {
     const throwing: RosterLoad = () => {
@@ -1108,15 +1111,15 @@ describe.runIf(HAS_REAL_DATA)(
   }
 );
 
-describe.runIf(HAS_REAL_DATA)('importArmy: army source field (task 9.01)', () => {
-  it('preserves trimmed source through hydrated import and re-export', async () => {
+describe.runIf(HAS_REAL_DATA)('importArmy: army note field (task 9.01)', () => {
+  it('preserves trimmed note through hydrated import and re-export', async () => {
     const army: Army = {
       id: 'orig',
       armyName: 'Sourced',
       edition: '10th',
       faction: 'Orks',
       detachment: 'War Horde',
-      source: '  Player One — Heat 2  ',
+      note: '  Player One — Heat 2  ',
       points: 2000,
       characters: [],
       battleline: [
@@ -1132,7 +1135,7 @@ describe.runIf(HAS_REAL_DATA)('importArmy: army source field (task 9.01)', () =>
     const refResult = await importArmy(first, load);
     const refImported = expectOk(refResult);
     expect(warningOf(refResult)).toBeUndefined();
-    expect(refImported.source).toBe('Player One — Heat 2');
+    expect(refImported.note).toBe('Player One — Heat 2');
     expect(withoutId(serializeArmy(refImported))).toBe(withoutId(first));
   });
 });
@@ -1143,8 +1146,8 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
     return result.armies;
   };
 
-  it('round-trips multiple factions and chapters with wargear and source preserved and fresh ids', async () => {
-    const orks = { ...(await buildRealArmy('Orks', 'Orks')), source: 'Player One' };
+  it('round-trips multiple factions and chapters with wargear and note preserved and fresh ids', async () => {
+    const orks = { ...(await buildRealArmy('Orks', 'Orks')), note: 'Player One' };
     const bloodAngels = await buildRealArmy('Blood Angels', 'Space Marines', 'Blood Angels');
 
     const sternguardSheet = (await load('Space Marines', '10th')).find(
@@ -1160,7 +1163,7 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
       edition: '10th',
       faction: 'Space Marines',
       detachment: 'Gladius Task Force',
-      source: 'Heat 2',
+      note: 'Heat 2',
       points: 2000,
       characters: [],
       battleline: [sternguard],
@@ -1181,8 +1184,8 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
       expect(choicesOf(army)).toEqual(choicesOf(originals[i]));
       expect(getArmyTotalPoints(army)).toBe(getArmyTotalPoints(originals[i]));
     });
-    expect(imported[0].source).toBe('Player One');
-    expect(imported[2].source).toBe('Heat 2');
+    expect(imported[0].note).toBe('Player One');
+    expect(imported[2].note).toBe('Heat 2');
     expect(imported[2].battleline[0].wargear).toEqual(sternguard.wargear);
 
     // Repeating the import mints another distinct batch of fresh ids.
@@ -1358,6 +1361,143 @@ describe.runIf(HAS_REAL_DATA)('importAllArmies (task 9.02)', { timeout: 30_000 }
       expect(warning).toMatch(/^Army #1: /);
       expect(warning).not.toContain('Army #1 (');
     }
+  });
+});
+
+describe('importAllArmies: synthetic checks (task 9.02)', () => {
+  const expectAllOk = (result: ArmiesImportResult): Army[] => {
+    if (!result.ok) throw new Error(`expected ok, got error: ${result.error}`);
+    return result.armies;
+  };
+
+  const makeArmy = (id: string, armyName: string, units: Unit[], note?: string): Army => ({
+    id,
+    armyName,
+    edition: '10th',
+    faction: 'Orks',
+    detachment: 'War Horde',
+    ...(note === undefined ? {} : { note }),
+    points: 2000,
+    characters: [],
+    battleline: units,
+    dedicatedTransports: [],
+    otherDatasheets: [],
+    alliedUnits: [],
+  });
+
+  it('round-trips multiple armies with notes and options and mints fresh ids', async () => {
+    const a1 = makeArmy(
+      'orig-1',
+      'List One',
+      [createArmyUnit(SQUADS[0], ['banner'])],
+      'Player One'
+    );
+    const a2 = makeArmy('orig-2', 'List Two', [createArmyUnit(SQUADS[1])], 'Heat 2');
+    const exported = serializeAllArmies([a1, a2]);
+    const res = await importAllArmies(exported, fake);
+    const imported = expectAllOk(res);
+    expect(res.ok && res.warning).toBeUndefined();
+    expect(imported).toHaveLength(2);
+    expect(imported[0].id).not.toBe('orig-1');
+    expect(imported[1].id).not.toBe('orig-2');
+    expect(imported[0].note).toBe('Player One');
+    expect(imported[1].note).toBe('Heat 2');
+    expect(choicesOf(imported[0])).toEqual(choicesOf(a1));
+
+    const repeat = expectAllOk(await importAllArmies(exported, fake));
+    const firstIds = new Set(imported.map((a) => a.id));
+    repeat.forEach((a) => expect(firstIds.has(a.id)).toBe(false));
+  });
+
+  it('refuses when any hydrated army exceeds the 4,000-point ceiling on current prices', async () => {
+    const okArmy = makeArmy('ok-1', 'Legal', [createArmyUnit(SQUADS[0])]);
+    const tooMany = Array.from({ length: 60 }, (_, i) => ({
+      ...createArmyUnit(SQUADS[i % SQUADS.length]),
+      id: `heavy-${i}`,
+    }));
+    const bloated = makeArmy('too-big', 'Too Big', tooMany);
+    const result = await importAllArmies(serializeAllArmies([okArmy, bloated]), fake);
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toContain('Army #2 ("Too Big")');
+      expect(result.error).toContain('4,000-point limit');
+    }
+  });
+
+  it('refuses when any known roster fails to load or loader throws synchronously', async () => {
+    const okArmy = makeArmy('ok-1', 'Ork List', [createArmyUnit(SQUADS[0])]);
+    const necronArmy: Army = {
+      ...makeArmy('ok-2', 'Necron List', []),
+      faction: 'Necrons',
+      battleline: [{ ...createArmyUnit(SQUADS[0]), faction: 'Necrons', roster: 'Necrons' }],
+    };
+    const flaky: RosterLoad = async (roster: string) => {
+      if (roster === 'Necrons') throw new Error('network down');
+      return SQUADS;
+    };
+    const failed = await importAllArmies(serializeAllArmies([okArmy, necronArmy]), flaky);
+    expect(failed.ok).toBe(false);
+    if (!failed.ok) expect(failed.error).toContain('Necrons');
+
+    const throwing: RosterLoad = () => {
+      throw new Error('boom');
+    };
+    const safe = await importAllArmies(serializeAllArmies([okArmy]), throwing);
+    expect(safe.ok).toBe(false);
+  });
+
+  it('warns per army for unknown rosters, missing datasheets, and choice losses, and omits quotes for blank names', async () => {
+    const envelope = JSON.stringify({
+      format: ARMIES_FILE_FORMAT,
+      schemaVersion: 4,
+      armies: [
+        {
+          armyName: 'Unknown Faction Army',
+          faction: 'Space Pirates',
+          detachment: '',
+          points: 1000,
+          characters: [],
+          battleline: [
+            { instanceId: 'u-1', datasheetId: 'ghost', roster: 'Space Pirates', name: 'Corsair' },
+          ],
+          dedicatedTransports: [],
+          otherDatasheets: [],
+          alliedUnits: [],
+        },
+        {
+          armyName: '   ',
+          faction: 'Orks',
+          detachment: 'War Horde',
+          points: 2000,
+          characters: [
+            { instanceId: 'u-2', datasheetId: 'retired', roster: 'Orks', name: 'Retired Boss' },
+          ],
+          battleline: [
+            {
+              instanceId: 'u-3',
+              datasheetId: 'squad-0',
+              roster: 'Orks',
+              name: 'Squad squad-0',
+              selectedOptions: ['no-such-opt'],
+            },
+          ],
+          dedicatedTransports: [],
+          otherDatasheets: [],
+          alliedUnits: [],
+        },
+      ],
+    });
+    const res = await importAllArmies(envelope, fake);
+    const imported = expectAllOk(res);
+    expect(imported[0].battleline[0].missingDatasheet).toBe(true);
+    expect(imported[1].characters[0].missingDatasheet).toBe(true);
+    const warning = res.ok ? (res.warning ?? '') : '';
+    expect(warning).toContain('Army #1 ("Unknown Faction Army")');
+    expect(warning).toContain('Space Pirates');
+    expect(warning).toContain('Army #2: ');
+    expect(warning).not.toContain('Army #2 (');
+    expect(warning).toContain('Retired Boss');
+    expect(warning).toContain('no-such-opt');
   });
 });
 

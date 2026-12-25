@@ -19,10 +19,10 @@
  *    The one place `catalogueLink` is read is the chapter overlay step (task 6.12):
  *    chapter catalogues that import the base Space Marines roster get an entry in
  *    `src/data/chapterOverlays.json` listing base units hidden for that chapter.
- *  - `modifier` elements are only interpreted for point costs, and only the simple
- *    `set` / `increment` / `decrement` forms driven by an `atLeast` / `greaterThan`
- *    `selections` condition. Conditional-on-anything-else and `repeats`-driven cost
- *    modifiers are counted and reported as UNSUPPORTED rather than guessed at.
+ *  - Point cost `modifier` elements are read when their conditions count the unit's own
+ *    models. Conditions on anything else, and `repeats`-driven costs, are counted and
+ *    reported as UNSUPPORTED rather than guessed at. (Wargear limit modifiers:
+ *    `bsdata/limits.ts`.)
  *  - Nothing is invented. Ability text is copied verbatim. Where a schema field has
  *    no source (e.g. the 9th-edition-era `Weapon.type`), the fallback used is stated
  *    in the report.
@@ -32,44 +32,80 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup, Unit, UnitOption, UnitPointTier, UnitRole, UnitStats, Weapon } from '../src/types/army';
+import type { ModelGroup, Unit, UnitOption, UnitRole } from '../src/types/army';
 import {
-  RANGED_PROFILE,
-  MELEE_PROFILE,
-  META_SUBTREES,
-  asArray,
   attr,
   isNode,
   listOf,
   newDiagnostics,
-  profilesOf,
-  resolve,
   slug,
   toNumber,
   uniqueId,
+  walkSubtree,
 } from './bsdata/common';
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
+import {
+  DATASHEET_LIBRARIES,
+  datasheetLibraryProblems,
+  discoverDatasheets,
+  importsRootEntries,
+  unusedUpgradeDatasheets,
+} from './bsdata/datasheets';
+import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
+import {
+  LEFT_OUT_CAUSES,
+  abilityContextFor,
+  collectAbilities,
+  recordAbilities,
+  unreadProfiles,
+  unusedAbilityProfiles,
+  unusedExplainingLinks,
+  judgedInProblems,
+  unusedJudgedRules,
+  unusedListedProfiles,
+} from './bsdata/abilities';
+import type { AbilityContext } from './bsdata/abilities';
+import {
+  CORRECTIONS_FILE_NAME,
+  correctionProblems,
+  correctProfiles,
+  editHint,
+  loadCorrections,
+  newCorrectionRun,
+} from './bsdata/corrections';
+import type { CorrectionRun } from './bsdata/corrections';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
-  UNIT_PROFILE,
   bindSquadTree,
   characteristics,
   collectSquadLayout,
-  compositionFor,
-  computeSquadBounds,
-  costAtTotal,
-  isValidSquadTotal,
+  buildPointTiers,
+  costModelOf,
   modelGroupBounds,
   ptsCostOf,
   readCostModifiers,
 } from './bsdata/modelEntries';
-import { assignModelTypes } from './bsdata/modelTypes';
+import { assignModelTypes, MODEL_TYPE_OVERRIDES, unusedModelTypeOverrides } from './bsdata/modelTypes';
 import type { ModelProfile } from './bsdata/modelTypes';
 import { loadSchemaCheck } from './bsdata/schema';
+import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoadouts';
 import type { SchemaCheck } from './bsdata/schema';
-import { isValidStats, validateUnit } from './bsdata/validate';
+import { isValidStats, parseUnitsJson, validateUnit } from './bsdata/validate';
+import { attachSharedUnitCaps, MODEL_GROUP_LINKS, unusedModelGroupLinks } from './bsdata/modelGroupLinks';
+import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
 import { buildWargear } from './bsdata/wargear';
+import type { WargearBuild } from './bsdata/wargear';
+import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './bsdata/crucible';
+import { chapterCopies } from './bsdata/crucibleChapters';
+import type { BaseCrucibleUnit } from './bsdata/crucibleChapters';
+import { collectWeapons } from './bsdata/weapons';
+import type { CrucibleWeapons } from './bsdata/weapons';
+import { partsOf } from './bsdata/crucibleEffects';
+import { finishCrucible } from './bsdata/crucibleUnit';
+import type { FinishedUnit } from './bsdata/crucibleUnit';
+import { crucibleProfileReader } from './bsdata/crucibleProfiles';
+import { wrapperNameLookup } from './bsdata/wrapperNames';
 
 /* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
@@ -80,8 +116,13 @@ const REPO_ROOT = path.resolve(__dirname, '..');
 const RAW_DIR = path.join(REPO_ROOT, 'raw-data');
 const OUT_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v3');
 const V2_DIR = path.join(REPO_ROOT, 'src', 'data', 'factions-v2');
+const CORRECTIONS_FILE = path.join(REPO_ROOT, 'src', 'data', CORRECTIONS_FILE_NAME);
 
-const ABILITY_PROFILE = 'Abilities';
+/** The `MODEL_GROUP_LINKS` entries some model entry linked, over the whole run. */
+const usedModelGroupLinks = new Set<ModelGroupLink>();
+
+/** The `crucibleTable.ts` rows and names the run used. */
+const crucibleRun = newCrucibleRun();
 
 /**
  * BSData catalogue file -> canonical faction string from SUPPORTED_FACTIONS
@@ -127,13 +168,6 @@ const FACTION_CATALOGUES: { file: string; faction: string }[] = [
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
-
-/** Numeric when possible, otherwise the verbatim source string (e.g. "D6", "2D3"). */
-const numberOrText = (raw: string | undefined): number | string => {
-  const num = toNumber(raw);
-  if (num !== undefined) return num;
-  return raw === undefined ? 0 : raw.trim();
-};
 
 /** Faction JSON filename, matching the existing factions-v2 convention exactly. */
 const factionFileName = (faction: string): string =>
@@ -199,213 +233,6 @@ const loadSources = (): SourceIndex => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Statistics / diagnostics collected during a run                     */
-/* ------------------------------------------------------------------ */
-
-/* ------------------------------------------------------------------ */
-/* Subtree traversal (entryLink-resolving, cycle-safe)                 */
-/* ------------------------------------------------------------------ */
-
-/**
- * Yields every selectionEntry / selectionEntryGroup reachable beneath `root`,
- * following `entryLink`s through the global index. Stops at META_SUBTREES and at
- * `maxDepth` so Crusade bookkeeping and weapon-modification hooks stay out.
- */
-const walkSubtree = (
-  index: SourceIndex,
-  root: XmlNode,
-  diagnostics: RunDiagnostics,
-  maxDepth: number,
-  visit: (node: XmlNode, depth: number) => void
-): void => {
-  const seen = new Set<string>();
-
-  const step = (node: XmlNode, depth: number): void => {
-    if (depth > maxDepth) return;
-    const name = attr(node, 'name');
-    if (name !== undefined && META_SUBTREES.indexOf(name) !== -1) return;
-    const id = attr(node, 'id');
-    if (id !== undefined) {
-      if (seen.has(id)) return;
-      seen.add(id);
-    }
-    visit(node, depth);
-
-    const children = listOf(node, 'selectionEntries', 'selectionEntry')
-      .concat(listOf(node, 'selectionEntryGroups', 'selectionEntryGroup'))
-      .concat(listOf(node, 'sharedSelectionEntries', 'selectionEntry'));
-    for (let i = 0; i < children.length; i += 1) step(children[i], depth + 1);
-
-    const links = listOf(node, 'entryLinks', 'entryLink');
-    for (let i = 0; i < links.length; i += 1) {
-      const linkName = attr(links[i], 'name');
-      if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
-      const target = resolve(index, attr(links[i], 'targetId'));
-      if (target === undefined) {
-        diagnostics.unresolvedEntryLinks += 1;
-        continue;
-      }
-      step(target, depth + 1);
-    }
-  };
-
-  step(root, 0);
-};
-
-/* ------------------------------------------------------------------ */
-/* Weapons                                                             */
-/* ------------------------------------------------------------------ */
-
-const WEAPON_TYPE_KEYWORDS: { keyword: string; type: Weapon['type'] }[] = [
-  { keyword: 'pistol', type: 'Pistol' },
-  { keyword: 'grenade', type: 'Grenade' },
-  { keyword: 'rapid fire', type: 'Rapid Fire' },
-  { keyword: 'assault', type: 'Assault' },
-  { keyword: 'heavy', type: 'Heavy' },
-];
-
-const weaponFromProfile = (
-  profile: XmlNode,
-  melee: boolean,
-  diagnostics: RunDiagnostics
-): Weapon | undefined => {
-  const name = attr(profile, 'name');
-  if (name === undefined) return undefined;
-  diagnostics.totalWeaponProfiles += 1;
-  const c = characteristics(profile);
-
-  const rawKeywords = c.get('Keywords');
-  const abilities =
-    rawKeywords === undefined || rawKeywords === '-' || rawKeywords === ''
-      ? []
-      : rawKeywords
-          .split(',')
-          .map((k) => k.trim())
-          .filter((k) => k !== '' && k !== '-');
-
-  let type: Weapon['type'];
-  if (melee) {
-    type = 'Melee';
-  } else {
-    const lower = abilities.join(', ').toLowerCase();
-    let matched: Weapon['type'] | undefined;
-    for (let i = 0; i < WEAPON_TYPE_KEYWORDS.length && matched === undefined; i += 1) {
-      if (lower.indexOf(WEAPON_TYPE_KEYWORDS[i].keyword) !== -1) matched = WEAPON_TYPE_KEYWORDS[i].type;
-    }
-    if (matched === undefined) {
-      // 10th edition has no weapon "type"; the schema field is a 9th-edition
-      // holdover. When the source carries no type-like keyword we fall back to
-      // 'Assault' and count it rather than inventing a classification.
-      diagnostics.weaponTypeFallbacks += 1;
-      type = 'Assault';
-    } else {
-      type = matched;
-    }
-  }
-
-  const strength = toNumber(c.get('S'));
-  if (strength === undefined) diagnostics.nonNumericStrength += 1;
-  const ap = toNumber(c.get('AP'));
-  if (ap === undefined) diagnostics.nonNumericAp += 1;
-
-  const rangeRaw = c.get('Range');
-  const rangeNum = toNumber(rangeRaw);
-  const range: number | 'Melee' = melee || rangeNum === undefined ? 'Melee' : rangeNum;
-
-  const weapon: Weapon = {
-    id: slug(name),
-    name,
-    type,
-    range,
-    attacks: numberOrText(c.get('A')),
-    strength: strength === undefined ? 0 : strength,
-    armourPenetration: ap === undefined ? 0 : ap,
-    damage: numberOrText(c.get('D')),
-    abilities,
-  };
-
-  const skill = toNumber(c.get(melee ? 'WS' : 'BS'));
-  if (skill !== undefined) {
-    if (melee) weapon.weaponSkill = skill;
-    else weapon.ballisticSkill = skill;
-  }
-  return weapon;
-};
-
-const collectWeapons = (
-  index: SourceIndex,
-  datasheet: XmlNode,
-  diagnostics: RunDiagnostics
-): Weapon[] => {
-  const byId = new Map<string, Weapon>();
-  walkSubtree(index, datasheet, diagnostics, 8, (node) => {
-    const ranged = profilesOf(node, RANGED_PROFILE, index);
-    for (let i = 0; i < ranged.length; i += 1) {
-      const w = weaponFromProfile(ranged[i], false, diagnostics);
-      if (w !== undefined && !byId.has(w.id)) byId.set(w.id, w);
-    }
-    const melee = profilesOf(node, MELEE_PROFILE, index);
-    for (let i = 0; i < melee.length; i += 1) {
-      const w = weaponFromProfile(melee[i], true, diagnostics);
-      if (w !== undefined && !byId.has(w.id)) byId.set(w.id, w);
-    }
-  });
-  return Array.from(byId.values());
-};
-
-/* ------------------------------------------------------------------ */
-/* Abilities (verbatim)                                                */
-/* ------------------------------------------------------------------ */
-
-interface NamedAbility {
-  name: string;
-  description: string;
-}
-
-const collectAbilities = (
-  index: SourceIndex,
-  datasheet: XmlNode,
-  diagnostics: RunDiagnostics
-): NamedAbility[] => {
-  const out = new Map<string, NamedAbility>();
-
-  const addProfile = (profile: XmlNode): void => {
-    const name = attr(profile, 'name');
-    if (name === undefined || out.has(name)) return;
-    const description = characteristics(profile).get('Description');
-    if (description === undefined || description.trim() === '') return;
-    out.set(name, { name, description: description.trim() });
-  };
-
-  // Abilities declared on the datasheet itself and on its model entries.
-  walkSubtree(index, datasheet, diagnostics, 3, (node) => {
-    const profiles = profilesOf(node, ABILITY_PROFILE, index);
-    for (let i = 0; i < profiles.length; i += 1) addProfile(profiles[i]);
-  });
-
-  // Core / faction rules referenced by infoLink; `rule` nodes carry <description>.
-  const infoLinks = listOf(datasheet, 'infoLinks', 'infoLink');
-  for (let i = 0; i < infoLinks.length; i += 1) {
-    const link = infoLinks[i];
-    const target = resolve(index, attr(link, 'targetId'));
-    if (target === undefined) {
-      diagnostics.unresolvedInfoLinks += 1;
-      continue;
-    }
-    const name = attr(target, 'name') || attr(link, 'name');
-    if (name === undefined || out.has(name)) continue;
-    const rawDescription = target.description;
-    if (typeof rawDescription === 'string' && rawDescription.trim() !== '') {
-      out.set(name, { name, description: rawDescription.trim() });
-      continue;
-    }
-    if (attr(target, 'typeName') === ABILITY_PROFILE) addProfile(target);
-  }
-
-  return Array.from(out.values());
-};
-
-/* ------------------------------------------------------------------ */
 /* Role                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -445,7 +272,10 @@ const buildUnit = (
   index: SourceIndex,
   datasheet: XmlNode,
   faction: string,
+  catalogueId: string,
   usedUnitIds: Set<string>,
+  abilityContext: AbilityContext,
+  corrections: CorrectionRun,
   diagnostics: RunDiagnostics
 ): Unit | undefined => {
   const name = attr(datasheet, 'name');
@@ -455,7 +285,10 @@ const buildUnit = (
     .map((c) => attr(c, 'name'))
     .filter((c): c is string => c !== undefined);
 
-  const squadLayout = collectSquadLayout(index, datasheet, diagnostics);
+  // What the unit's models, gear and points are read from. Abilities are read from the whole
+  // datasheet: an entry left out as a model can still hold one of the unit's abilities.
+  const sheet = withoutExcludedModels(datasheet, diagnostics.excludedModels);
+  const squadLayout = collectSquadLayout(index, sheet, diagnostics);
   const modelEntries = squadLayout.entries;
   const usedGroupIds = new Set<string>();
   const bareGroups = modelEntries.map((entry) => {
@@ -470,16 +303,23 @@ const buildUnit = (
 
   const maxGroupSize = bareGroups.reduce((acc, g) => Math.max(acc, g.max), 0);
 
+  // A [Crucible] character's picks are built once its model groups and tiers exist (`applyCrucible`).
+  const crucible = crucibleRowOf(datasheet, crucibleRun);
+
   const modelGroups: Record<string, ModelGroup> = {};
   const orderedGroups: ModelGroup[] = [];
   const limitInputs: LimitModelInput[] = [];
+  const cappedModels: CappedModel[] = [];
   for (let i = 0; i < bareGroups.length; i += 1) {
     const { entry, id, name: groupName, min, max } = bareGroups[i];
     // 'leader' only where the source structurally supports it: a max-1 group
     // sitting alongside a larger group in the same unit. Otherwise 'follower'.
     const category: ModelGroup['category'] =
       bareGroups.length > 1 && max === 1 && maxGroupSize > 1 ? 'leader' : 'follower';
-    const wargear = buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'));
+    const wargear: WargearBuild =
+      crucible === undefined
+        ? buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'))
+        : { options: [], equipped: [], groups: [], names: {}, followed: [], baked: [], sources: { options: {}, groups: {} } };
     const group: ModelGroup = {
       id,
       name: groupName,
@@ -497,8 +337,11 @@ const buildUnit = (
     const limitInput: LimitModelInput = { group, node: entry.node, wrapperId: entry.wrapperId, wrapperPath: entry.wrapperPath, build: wargear };
     if (entry.linkNode !== undefined) limitInput.linkNode = entry.linkNode;
     limitInputs.push(limitInput);
+    wargear.followed.forEach((followed) => usedModelGroupLinks.add(followed.entry));
+    cappedModels.push({ group, build: wargear });
   }
-  attachLimits(index, datasheet, { name, faction }, limitInputs, diagnostics);
+  if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
+  attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
 
   const stats =
     orderedGroups.length > 0
@@ -506,19 +349,18 @@ const buildUnit = (
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
-  const weapons = collectWeapons(index, datasheet, diagnostics);
-  if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
-
-  const abilities = collectAbilities(index, datasheet, diagnostics);
+  // A [Crucible] character's are read once its picks are known.
+  let abilities =
+    crucible === undefined
+      ? collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name)
+      : [];
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
-  const costModifiers = readCostModifiers(
-    datasheet,
-    index.ptsTypeId,
-    diagnostics,
-    squadLayout.branchUpgradeMins
-  );
+  const costModifiers = readCostModifiers(index, sheet, diagnostics, {
+    models: bareGroups.map((b) => costModelOf(b.entry, b.id)),
+    branchUpgradeMins: squadLayout.branchUpgradeMins,
+  });
 
   const squadTree = bindSquadTree(
     squadLayout.draftTree,
@@ -526,8 +368,11 @@ const buildUnit = (
     modelGroups
   );
 
-  const { totalMin, totalMax } = computeSquadBounds(
-    bareGroups.map((b) => ({
+  const groupCosts: Record<string, number> = {};
+  for (let i = 0; i < bareGroups.length; i += 1) groupCosts[bareGroups[i].id] = bareGroups[i].entry.ownCost;
+  const { pointTiers, usePerModelCost, unsupported } = buildPointTiers({
+    groups: orderedGroups,
+    boundInputs: bareGroups.map((b) => ({
       id: b.id,
       minQuantity: modelGroups[b.id].minQuantity,
       maxQuantity: modelGroups[b.id].maxQuantity,
@@ -536,63 +381,21 @@ const buildUnit = (
       wrapperPath: b.entry.wrapperPath,
       wrapperBoundsPath: b.entry.wrapperBoundsPath,
     })),
-    squadTree
-  );
-
-  // Some datasheets (mostly 1-3 identical walkers/bikes) price per model in the
-  // source: unit cost 0, each model entry carries its own `pts`. That is the
-  // source's own pricing, not a per-model formula we invented, so it is evaluated
-  // per composition — and every such unit is listed in the diagnostics.
-  const groupCosts: Record<string, number> = {};
-  let hasPerModelCost = false;
-  for (let i = 0; i < bareGroups.length; i += 1) {
-    groupCosts[bareGroups[i].id] = bareGroups[i].entry.ownCost;
-    if (bareGroups[i].entry.ownCost > 0) hasPerModelCost = true;
-  }
-  const usePerModelCost = basePoints === 0 && hasPerModelCost;
+    tree: squadTree,
+    basePoints,
+    costModifiers,
+    groupCosts,
+    extraTotals: squadLayout.branchCandidateTotals,
+  });
   if (usePerModelCost) diagnostics.perModelCostedUnits.push(faction + ' / ' + name);
-
-  // Candidate totals: the declared bounds plus each cost threshold and the model
-  // count immediately below it, plus any [1..1] branch totals. Nothing between
-  // thresholds is interpolated — except for per-model-costed units, where every
-  // legal size has its own cost.
-  const candidates: number[] = [totalMin, totalMax, ...squadLayout.branchCandidateTotals];
-  for (let i = 0; i < costModifiers.length; i += 1) {
-    candidates.push(costModifiers[i].threshold - 1, costModifiers[i].threshold);
-  }
-  if (usePerModelCost) {
-    for (let t = totalMin; t <= Math.min(totalMax, 60); t += 1) candidates.push(t);
-  }
-  const totals = Array.from(
-    new Set(candidates.filter((t) => t >= totalMin && t <= totalMax && isValidSquadTotal(t, squadTree)))
-  ).sort((a, b) => a - b);
-
-  const pointsForTotal = (total: number, composition: Record<string, number>): number => {
-    let points = costAtTotal(basePoints, costModifiers, total);
-    if (!usePerModelCost) return points;
-    const ids = Object.keys(composition);
-    for (let i = 0; i < ids.length; i += 1) {
-      points += composition[ids[i]] * (groupCosts[ids[i]] === undefined ? 0 : groupCosts[ids[i]]);
-    }
-    return points;
-  };
-
-  // Collapse to one tier per distinct cost, keeping the largest legal model count
-  // for that cost — that is the real 10th-edition tier breakpoint.
-  const byCost = new Map<number, Record<string, number>>();
-  for (let i = 0; i < totals.length; i += 1) {
-    const composition = compositionFor(orderedGroups, totals[i], squadTree);
-    byCost.set(pointsForTotal(totals[i], composition), composition);
-  }
-  const pointTiers: UnitPointTier[] = Array.from(byCost.entries())
-    .map(([points, composition]) => ({ composition, points }))
-    .sort((a, b) => a.points - b.points);
+  diagnostics.unsupportedCostModifiers += unsupported;
 
   // --- model types (task 8.02) ----------------------------------------
   // Which loadout groups are one model type on the printed datasheet; needs the tiers (rule R2).
   // `typeId` / `typeName` are the ModelGroup fields; not BSData's profile attribute `typeName`.
   const datasheetId = attr(datasheet, 'id');
   if (datasheetId === undefined) throw new Error('datasheet without id: ' + faction + ' / ' + name);
+  diagnostics.datasheetIds.add(datasheetId);
   const modelTypes = assignModelTypes(
     datasheetId,
     orderedGroups.map((group, i) => Object.assign({}, group, { profile: modelProfileOf(bareGroups[i].entry.profile) })),
@@ -605,10 +408,51 @@ const buildUnit = (
     });
   });
 
+  const character =
+    crucible === undefined
+      ? undefined
+      : applyCrucible(
+          { index, catalogueId, row: crucible, run: crucibleRun, context: faction + ' / ' + name },
+          sheet,
+          { modelGroups, pointTiers }
+        );
+  const built = character ?? { modelGroups, pointTiers, added: [] };
+
+  const corrected = { run: corrections, unit: faction + ' / ' + name };
+  const reading: CrucibleWeapons =
+    crucible === undefined ? {} : { datasheetId, read: crucibleProfileReader(index, sheet, faction + ' / ' + name) };
+  let weapons = collectWeapons(index, sheet, diagnostics, corrected, built.added, reading);
+  if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
+
+  let finished: FinishedUnit | undefined;
+  if (crucible !== undefined && character !== undefined) {
+    const skip = new Set(character.sheet.picks.flatMap((pick) => partsOf(pick).map((part) => part.node)));
+    // Each chapter has its own copy of a character, so none of them lends the base copy a rule.
+    const own: AbilityContext = { ...abilityContext, catalogueIds: abilityContext.ownCatalogueIds };
+    const survey = recordAbilities(index, datasheet, own, diagnostics, faction + ' / ' + name, skip);
+    finished = finishCrucible({
+      index,
+      catalogueId,
+      context: faction + ' / ' + name,
+      datasheet: sheet,
+      row: crucible,
+      run: crucibleRun,
+      built: character,
+      survey,
+      weapons,
+      ruleCatalogueIds: abilityContext.ruleCatalogueIds,
+      weaponsOf: (part) =>
+        collectWeapons(index, part.node, newDiagnostics(), corrected, part.link ? [part.link] : [], reading),
+    });
+    abilities = finished.abilities;
+    weapons = finished.weapons;
+  }
+
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];
   const usedOptionIds = new Set<string>();
-  walkSubtree(index, datasheet, diagnostics, 4, (node) => {
+  // A [Crucible] character's priced picks are wargear (`wargearPoints`), not options.
+  walkSubtree(index, sheet, diagnostics, crucible === undefined ? 4 : 0, (node) => {
     if (attr(node, 'type') !== 'upgrade') return;
     const optionName = attr(node, 'name');
     if (optionName === undefined) return;
@@ -627,51 +471,35 @@ const buildUnit = (
     basePoints > 0 ? basePoints : pointTiers.length > 0 ? pointTiers[0].points : 0;
   if (effectiveBasePoints <= 0) diagnostics.datasheetsWithoutPoints.push(faction + ' / ' + name);
 
-  return {
+  const unit: Unit = {
     id: uniqueId(slug(name), usedUnitIds),
     name,
     faction,
     role: roleFor(categoryNames),
     basePoints: effectiveBasePoints,
-    stats,
+    stats: finished?.stats ?? stats,
     options,
     weapons,
     abilities,
-    modelGroups,
-    pointTiers,
+    modelGroups: finished?.modelGroups ?? built.modelGroups,
+    pointTiers: built.pointTiers,
   };
+  if (finished?.wargearPoints !== undefined) unit.wargearPoints = finished.wargearPoints;
+  if (crucible !== undefined) unit.crucible = true;
+  return unit;
 };
 
-/* ------------------------------------------------------------------ */
-/* Datasheet discovery                                                 */
-/* ------------------------------------------------------------------ */
-
-const discoverDatasheets = (index: SourceIndex, catalogue: Catalogue, diagnostics: RunDiagnostics): XmlNode[] => {
-  const out: XmlNode[] = [];
-  const seen = new Set<string>();
-
-  const consider = (node: XmlNode): void => {
-    const type = attr(node, 'type');
-    if (type !== 'unit' && type !== 'model') return;
-    const id = attr(node, 'id');
-    if (id === undefined || seen.has(id)) return;
-    seen.add(id);
-    out.push(node);
-  };
-
-  const links = listOf(catalogue.root, 'entryLinks', 'entryLink');
-  for (let i = 0; i < links.length; i += 1) {
-    const target = resolve(index, attr(links[i], 'targetId'));
-    if (target === undefined) {
-      diagnostics.unresolvedEntryLinks += 1;
-      continue;
-    }
-    consider(target);
+/** `buildUnit` with the datasheet's statline and ability rows applied while it is built. */
+const buildCorrectedUnit = (...args: Parameters<typeof buildUnit>): Unit | undefined => {
+  const [index, datasheet, , , , , corrections] = args;
+  const corrected = correctProfiles(corrections, attr(datasheet, 'id'), index);
+  try {
+    const unit = buildUnit(...args);
+    if (unit !== undefined) corrected.settle(unit);
+    return unit;
+  } finally {
+    corrected.restore();
   }
-  const inline = listOf(catalogue.root, 'selectionEntries', 'selectionEntry');
-  for (let i = 0; i < inline.length; i += 1) consider(inline[i]);
-
-  return out;
 };
 
 /* ------------------------------------------------------------------ */
@@ -692,41 +520,16 @@ interface FactionReport {
   badStats: number;
   badWeapons: number;
   schemaErrors: string[];
+  ajvSchemaErrors: string[];
 }
 
 /**
- * Names of selectionEntryGroups that nest other groups ("Wargear Options", "Wargear"):
- * wrappers of slots, never items. No emitted option may carry one of these names (the
- * fake "Wargear Options" option of the first 6.9a cut). Groups are not checked: real
- * slots share names such as "Weapon 2" with wrappers elsewhere. Set before validating,
- * from the BSData sources; undefined skips the check.
+ * The wrapper group names a unit's options may not carry (`bsdata/wrapperNames.ts`): a wrapper
+ * is a slot holder, never an item (the fake "Wargear Options" option of the first 6.9a cut).
+ * Groups are not checked: real slots share names such as "Weapon 2" with wrappers elsewhere.
+ * Set before validating, from the BSData sources; undefined skips the check.
  */
-let WRAPPER_GROUP_NAMES: Set<string> | undefined;
-
-const collectWrapperNames = (index: SourceIndex): Set<string> => {
-  const names = new Set<string>();
-  const walk = (node: unknown): void => {
-    if (Array.isArray(node)) {
-      node.forEach(walk);
-      return;
-    }
-    if (!isNode(node)) return;
-    const keys = Object.keys(node);
-    for (let i = 0; i < keys.length; i += 1) {
-      if (keys[i].indexOf('@_') === 0) continue;
-      if (keys[i] === 'selectionEntryGroup') {
-        const groups = asArray(node[keys[i]]);
-        for (let g = 0; g < groups.length; g += 1) {
-          const name = attr(groups[g], 'name');
-          if (name !== undefined && listOf(groups[g], 'selectionEntryGroups', 'selectionEntryGroup').length > 0) names.add(name);
-        }
-      }
-      walk(node[keys[i]]);
-    }
-  };
-  index.catalogues.forEach((c) => walk(c.root));
-  return names;
-};
+let WRAPPER_NAMES_OF: ((faction: string, unitName: string) => Set<string>) | undefined;
 
 /** Set by `main()` before anything is read or written. */
 let SCHEMA_CHECK: SchemaCheck;
@@ -746,38 +549,51 @@ const reportFor = (faction: string, file: string, units: Unit[]): FactionReport 
     badStats: 0,
     badWeapons: 0,
     schemaErrors: [],
+    ajvSchemaErrors: [],
   };
 
   for (let i = 0; i < units.length; i += 1) {
     const unit = units[i];
-    // Guarded so a malformed list, group or weapon reaches the report instead of crashing it.
-    const unitWeapons = Array.isArray(unit.weapons) ? unit.weapons : [];
-    if (isValidStats(unit.stats)) report.completeStats += 1;
-    else report.badStats += 1;
-    if (unitWeapons.length > 0) report.withWeapons += 1;
-    if (Array.isArray(unit.abilities) && unit.abilities.length > 0) report.withAbilities += 1;
-    if (Array.isArray(unit.pointTiers) && unit.pointTiers.length > 0) report.withPointTiers += 1;
-    const groups = isNode(unit.modelGroups) ? Object.values(unit.modelGroups) : [];
-    if (groups.length > 1) report.multiGroup += 1;
-    if (groups.some((group) => group?.category === 'leader')) report.leaderGroups += 1;
-    if (!Number.isFinite(unit.basePoints) || unit.basePoints <= 0) report.zeroPoints += 1;
-    for (let w = 0; w < unitWeapons.length; w += 1) {
-      const weapon = unitWeapons[w];
-      if (!Number.isFinite(weapon?.strength) || !Number.isFinite(weapon?.armourPenetration)) {
-        report.badWeapons += 1;
-        break;
+    const unitIsObject = isNode(unit);
+    if (unitIsObject) {
+      // Guarded so a malformed list, group or weapon reaches the report instead of crashing it.
+      const unitWeapons = Array.isArray(unit.weapons) ? unit.weapons : [];
+      if (isValidStats(unit.stats)) report.completeStats += 1;
+      else report.badStats += 1;
+      if (unitWeapons.length > 0) report.withWeapons += 1;
+      if (Array.isArray(unit.abilities) && unit.abilities.length > 0) report.withAbilities += 1;
+      if (Array.isArray(unit.pointTiers) && unit.pointTiers.length > 0) report.withPointTiers += 1;
+      const groups = isNode(unit.modelGroups) ? Object.values(unit.modelGroups) : [];
+      if (groups.length > 1) report.multiGroup += 1;
+      if (groups.some((group) => group?.category === 'leader')) report.leaderGroups += 1;
+      if (!Number.isFinite(unit.basePoints) || unit.basePoints <= 0) report.zeroPoints += 1;
+      for (let w = 0; w < unitWeapons.length; w += 1) {
+        const weapon = unitWeapons[w];
+        if (!Number.isFinite(weapon?.strength) || !Number.isFinite(weapon?.armourPenetration)) {
+          report.badWeapons += 1;
+          break;
+        }
       }
+    } else {
+      report.badStats += 1;
+      report.zeroPoints += 1;
     }
-    validateUnit(unit, report.schemaErrors, SCHEMA_CHECK, WRAPPER_GROUP_NAMES);
+    const before = report.schemaErrors.length;
+    const schemaCount = validateUnit(
+      unit,
+      report.schemaErrors,
+      SCHEMA_CHECK,
+      unitIsObject ? WRAPPER_NAMES_OF?.(unit.faction, unit.name) : undefined
+    );
+    for (let e = 0; e < schemaCount; e += 1) {
+      report.ajvSchemaErrors.push(report.schemaErrors[before + e]);
+    }
   }
   return report;
 };
 
-const readJsonUnits = (file: string): Unit[] => {
-  const raw = fs.readFileSync(file, 'utf8').replace(/^﻿/, '');
-  const parsed: unknown = JSON.parse(raw);
-  return Array.isArray(parsed) ? (parsed as Unit[]) : [];
-};
+const readJsonUnits = (file: string): Unit[] =>
+  parseUnitsJson(fs.readFileSync(file, 'utf8'), file);
 
 const v2Counts = (): Map<string, number> => {
   const counts = new Map<string, number>();
@@ -871,7 +687,7 @@ const runValidateOnly = (): void => {
   }
   if (fs.existsSync(RAW_DIR)) {
     console.log('Reading BSData for the wrapper-name check...');
-    WRAPPER_GROUP_NAMES = collectWrapperNames(loadSources());
+    WRAPPER_NAMES_OF = wrapperNameLookup(loadSources(), FACTION_CATALOGUES);
   } else {
     console.log('raw-data/ not found: wrapper-name check skipped.');
   }
@@ -879,9 +695,16 @@ const runValidateOnly = (): void => {
   const reports: FactionReport[] = [];
   for (let i = 0; i < files.length; i += 1) {
     const units = readJsonUnits(path.join(OUT_DIR, files[i]));
-    reports.push(reportFor(units.length > 0 ? units[0].faction : files[i], files[i], units));
+    const firstFaction =
+      units.length > 0 && isNode(units[0]) && typeof units[0].faction === 'string'
+        ? units[0].faction
+        : files[i];
+    reports.push(reportFor(firstFaction, files[i], units));
   }
   printReports(reports);
+  if (reports.some((r) => r.ajvSchemaErrors.length > 0)) {
+    process.exitCode = 1;
+  }
 };
 
 /* ------------------------------------------------------------------ */
@@ -1008,11 +831,7 @@ const buildChapterOverlays = (
     if (mapping.file === baseCatalogueFile) continue;
     const chapter = index.catalogues.get(mapping.file);
     if (chapter === undefined) continue;
-    const links = listOf(chapter.root, 'catalogueLinks', 'catalogueLink');
-    const importsBase = links.some(
-      (l) => attr(l, 'targetId') === baseId && attr(l, 'importRootEntries') === 'true'
-    );
-    if (!importsBase) continue;
+    if (baseId === undefined || !importsRootEntries(chapter, baseId)) continue;
     const chapterId = attr(chapter.root, 'id');
     if (chapterId === undefined) continue;
 
@@ -1038,9 +857,38 @@ const buildChapterOverlays = (
   return out;
 };
 
+/** What `collectAbilities` left out, per cause, and what it could not decide. */
+const printAbilityStats = (diagnostics: RunDiagnostics): void => {
+  console.log('  abilities left out, per cause (unit and ability name pairs):');
+  LEFT_OUT_CAUSES.forEach((cause) => {
+    console.log('    ' + cause + ' = ' + String(diagnostics.abilitiesLeftOut.get(cause)?.size ?? 0));
+  });
+  const unread = unreadProfiles(diagnostics.profileTypes);
+  console.log('  profile types on datasheets that are not read, with units: ' + String(unread.length));
+  unread.forEach(([type, units]) => console.log('    - ' + type + ' = ' + String(units)));
+  console.log('  wargear entries with only a rule link (not listed): ' + String(diagnostics.wargearRuleLinks.size));
+  Array.from(diagnostics.wargearRuleLinks).sort().forEach((entry) => console.log('    - ' + entry));
+  const unknown = diagnostics.abilityUnknownConditions;
+  console.log('  ability conditions that could not be evaluated (node kept), distinct: ' + String(unknown.size));
+  Array.from(unknown.keys())
+    .sort()
+    .forEach((condition) => console.log('    - ' + condition + ' = ' + String(unknown.get(condition))));
+};
+
 const run = (): void => {
   if (!fs.existsSync(RAW_DIR)) {
     console.error('raw-data/ not found. Clone the BSData wh40k-10e catalogues there first.');
+    process.exitCode = 1;
+    return;
+  }
+
+  // Read before anything else: without the corrections the run would quietly undo them.
+  let corrections: CorrectionRun;
+  try {
+    corrections = newCorrectionRun(loadCorrections(CORRECTIONS_FILE, OUT_DIR, REPO_ROOT));
+  } catch (error) {
+    console.error('Stat corrections cannot be read (nothing written):');
+    console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;
     return;
   }
@@ -1056,15 +904,31 @@ const run = (): void => {
       index.ptsTypeId
   );
 
-  WRAPPER_GROUP_NAMES = collectWrapperNames(index);
+  const libraryProblems = datasheetLibraryProblems(index);
+  if (libraryProblems.length > 0) {
+    console.error('Datasheet libraries that cannot be read (nothing written):');
+    libraryProblems.forEach((problem) => console.error('  - ' + problem));
+    process.exitCode = 1;
+    return;
+  }
+  const judgedProblems = judgedInProblems(index);
+  if (judgedProblems.length > 0) {
+    console.error('Catalogues that datasheets are also judged in, not found (nothing written):');
+    judgedProblems.forEach((problem) => console.error('  - ' + problem));
+    process.exitCode = 1;
+    return;
+  }
+  WRAPPER_NAMES_OF = wrapperNameLookup(index, FACTION_CATALOGUES);
   const diagnostics = newDiagnostics();
-  const reports: FactionReport[] = [];
   const missingCatalogues: string[] = [];
   const baseUnitIdByNodeId = new Map<string, string>();
   const baseUnitOrder: string[] = [];
   const baseCatalogueFile = 'Imperium - Space Marines.cat';
+  const baseCrucibleUnits: BaseCrucibleUnit[] = [];
+  const chapterBuilds = new Map<string, (datasheet: XmlNode) => Unit | undefined>();
 
-  if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
+  // Written only once every faction is built, so a failed run leaves the data as it was.
+  const outputs: { faction: string; outFile: string; units: Unit[] }[] = [];
 
   for (let i = 0; i < FACTION_CATALOGUES.length; i += 1) {
     const mapping = FACTION_CATALOGUES[i];
@@ -1075,29 +939,159 @@ const run = (): void => {
     }
     const datasheets = discoverDatasheets(index, catalogue, diagnostics);
     const usedUnitIds = new Set<string>();
+    const abilityContext = abilityContextFor(
+      index,
+      mapping.file,
+      baseCatalogueFile,
+      FACTION_CATALOGUES.map((m) => m.file)
+    );
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
-      const unit = buildUnit(index, datasheets[d], mapping.faction, usedUnitIds, diagnostics);
+      const unit = buildCorrectedUnit(
+        index,
+        datasheets[d],
+        mapping.faction,
+        attr(catalogue.root, 'id') ?? '',
+        usedUnitIds,
+        abilityContext,
+        corrections,
+        diagnostics
+      );
       if (unit !== undefined) {
         units.push(unit);
-        if (mapping.file === baseCatalogueFile) baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
+        if (mapping.file === baseCatalogueFile) {
+          baseUnitIdByNodeId.set(attr(datasheets[d], 'id') || '', unit.id);
+          if (/\[Crucible\]/i.test(unit.name)) baseCrucibleUnits.push({ datasheet: datasheets[d], unit });
+        }
       }
     }
     units.sort((a, b) => a.name.localeCompare(b.name));
 
     if (mapping.file === baseCatalogueFile) units.forEach((u) => baseUnitOrder.push(u.id));
-    const outFile = factionFileName(mapping.faction);
-    fs.writeFileSync(path.join(OUT_DIR, outFile), JSON.stringify(units, null, 2) + '\n', {
-      encoding: 'utf8',
-    });
-    reports.push(reportFor(mapping.faction, outFile, units));
+    outputs.push({ faction: mapping.faction, outFile: factionFileName(mapping.faction), units });
+    // A second build of a datasheet the base faction counted: its diagnostics are not counted again.
+    chapterBuilds.set(mapping.faction, (datasheet) =>
+      buildCorrectedUnit(
+        index,
+        datasheet,
+        mapping.faction,
+        attr(catalogue.root, 'id') ?? '',
+        new Set<string>(),
+        abilityContext,
+        corrections,
+        newDiagnostics()
+      )
+    );
   }
 
   const ambiguities: string[] = [];
   const overlays = buildChapterOverlays(index, baseCatalogueFile, baseUnitIdByNodeId, baseUnitOrder, ambiguities);
+  outputs.forEach((output) => {
+    const overlay = overlays[output.faction];
+    const build = chapterBuilds.get(output.faction);
+    if (overlay === undefined || build === undefined) return;
+    const copies = chapterCopies(baseCrucibleUnits, overlay.excludedBaseUnitIds, output.units, build);
+    output.units = output.units.concat(copies).sort((a, b) => a.name.localeCompare(b.name));
+  });
+  const reports = outputs.map((output) => reportFor(output.faction, output.outFile, output.units));
+
+  const badCorrections = correctionProblems(corrections);
+  if (badCorrections.length > 0) {
+    console.error('Stat corrections that cannot be applied (nothing written):');
+    badCorrections.forEach((problem) => console.error('  - ' + problem));
+    console.error(editHint(OUT_DIR, REPO_ROOT));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedUpgrades = unusedUpgradeDatasheets(diagnostics.upgradeDatasheets);
+  if (unusedUpgrades.length > 0) {
+    console.error('Upgrade datasheets that no catalogue reaches as an `upgrade` entry (nothing written):');
+    unusedUpgrades.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedGroupLinks = unusedModelGroupLinks(MODEL_GROUP_LINKS, usedModelGroupLinks);
+  if (unusedGroupLinks.length > 0) {
+    console.error('Model group link entries that no model entry links (nothing written):');
+    unusedGroupLinks.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedRows = unusedCrucibleRows(crucibleRun);
+  if (unusedRows.length > 0) {
+    console.error('crucibleTable.ts rows that match nothing (nothing written):');
+    unusedRows.forEach((row) => console.error('  - ' + row));
+    process.exitCode = 1;
+    return;
+  }
+  const unused = unusedStartingLoadouts(STARTING_LOADOUTS, diagnostics.startingLoadouts);
+  if (unused.length > 0) {
+    console.error('Starting loadout entries that match no wargear group (nothing written):');
+    unused.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedOverrides = unusedModelTypeOverrides(MODEL_TYPE_OVERRIDES, diagnostics.datasheetIds);
+  if (unusedOverrides.length > 0) {
+    console.error('Model type overrides that match no datasheet (nothing written):');
+    unusedOverrides.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedModels = unusedExcludedModels(diagnostics.excludedModels);
+  if (unusedModels.length > 0) {
+    console.error('Excluded model entries that match nothing (nothing written):');
+    unusedModels.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedProfiles = unusedListedProfiles(diagnostics.listedHiddenProfiles);
+  if (unusedProfiles.length > 0) {
+    console.error('Listed hidden profiles that match nothing (nothing written):');
+    unusedProfiles.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedRules = unusedJudgedRules(diagnostics.judgedRulesMet);
+  if (unusedRules.length > 0) {
+    console.error('Rules judged in further catalogues that match nothing (nothing written):');
+    unusedRules.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedTypes = unusedAbilityProfiles(diagnostics.profileTypes);
+  if (unusedTypes.length > 0) {
+    console.error('Ability profile types that no datasheet holds (nothing written):');
+    unusedTypes.forEach((type) => console.error('  - ' + type));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedLinks = unusedExplainingLinks(diagnostics.explainingLinksMet);
+  if (unusedLinks.length > 0) {
+    console.error('Explaining rule links that match nothing (nothing written):');
+    unusedLinks.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const ajvErrors = reports.flatMap((r) => r.ajvSchemaErrors);
+  if (ajvErrors.length > 0) {
+    console.error('Unit schema errors (nothing written):');
+    ajvErrors.slice(0, 40).forEach((e) => console.error('  - ' + e));
+    if (ajvErrors.length > 40) console.error('  ... and ' + String(ajvErrors.length - 40) + ' more');
+    process.exitCode = 1;
+    return;
+  }
+  if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
+  outputs.forEach(({ outFile, units }) => {
+    fs.writeFileSync(path.join(OUT_DIR, outFile), JSON.stringify(units, null, 2) + '\n', {
+      encoding: 'utf8',
+    });
+  });
+
   fs.writeFileSync(OVERLAY_FILE, JSON.stringify(overlays, null, 2) + '\n', { encoding: 'utf8' });
 
-  const mapped = FACTION_CATALOGUES.map((m) => m.file);
+  // A listed library is read through its faction, so it is not reported as skipped.
+  const mapped = FACTION_CATALOGUES.map((m) => m.file).concat(DATASHEET_LIBRARIES.map((l) => l.library));
   const unmapped = Array.from(index.catalogues.keys()).filter(
     (f) => mapped.indexOf(f) === -1 && f.endsWith('.cat')
   );
@@ -1119,6 +1113,8 @@ const run = (): void => {
   console.log('  per-model-costed units     : ' + String(diagnostics.perModelCostedUnits.length));
   console.log('  non-numeric weapon S       : ' + String(diagnostics.nonNumericStrength));
   console.log('  non-numeric weapon AP      : ' + String(diagnostics.nonNumericAp));
+  console.log('  stat corrections applied   : ' + String(corrections.applied.size));
+  Array.from(corrections.applied.values()).sort().forEach((line) => console.log('    - ' + line));
   console.log('  datasheets with no stats   : ' + String(diagnostics.datasheetsWithoutStats.length));
   console.log('  datasheets with no weapons : ' + String(diagnostics.datasheetsWithoutWeapons.length));
   console.log('  datasheets with 0 points   : ' + String(diagnostics.datasheetsWithoutPoints.length));
@@ -1129,6 +1125,10 @@ const run = (): void => {
   console.log('  defaults from the group name: ' + String(diagnostics.defaultsMatchedByGroupName));
   console.log('  group links not carried     : ' + String(diagnostics.groupLinksNotCarried.length));
   for (let i = 0; i < diagnostics.groupLinksNotCarried.length; i += 1) console.log('    - ' + diagnostics.groupLinksNotCarried[i]);
+  console.log('  starting loadout entries    : ' + String(diagnostics.startingLoadouts.size));
+  STARTING_LOADOUTS.forEach((entry) => {
+    console.log('    - ' + entry.groupId + ': ' + (diagnostics.startingLoadouts.get(entry) || []).join('; '));
+  });
   console.log('  carried items made defaults : ' + String(diagnostics.carriedItemDefaults.length));
   for (let i = 0; i < diagnostics.carriedItemDefaults.length; i += 1) console.log('    - ' + diagnostics.carriedItemDefaults[i]);
   console.log('  defaultAmount options      : ' + String(diagnostics.defaultAmountOptions.total) + ' (above 1: ' + String(diagnostics.defaultAmountOptions.above1.length) + ')');
@@ -1161,6 +1161,8 @@ const run = (): void => {
   printLimitStats('limit modifiers not carried (counted, by kind)', diagnostics.limits.notCarried);
   console.log('  groups with unusable default: ' + String(diagnostics.unusableDefaults.length));
   for (let i = 0; i < diagnostics.unusableDefaults.length; i += 1) console.log('    - ' + diagnostics.unusableDefaults[i]);
+
+  printAbilityStats(diagnostics);
 
   if (missingCatalogues.length > 0) {
     console.log('');

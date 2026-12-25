@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import type { Army, Unit, UnitRole } from '../types/army';
 import { getArmyCompositionWarnings } from './armyCompositionWarnings';
+import { CRUCIBLE_LIMIT_MESSAGE } from './armyLimits';
+import { HERO, heroWith } from './testCrucibleUnit';
 
 const makeUnit = (
   id: string,
@@ -483,5 +485,76 @@ describe('getArmyCompositionWarnings', () => {
     const warnings = getArmyCompositionWarnings(army);
     expect(warnings).toHaveLength(1);
     expect(army).toEqual(snapshot);
+  });
+
+  it('warns when a loaded or imported army has more than three [Crucible] units', () => {
+    const crucibleChar = (id: string): Unit => ({
+      ...makeWarlord(id),
+      name: `Crucible Hero ${id}`,
+      crucible: true,
+    });
+    const army = makeArmy({
+      characters: [
+        crucibleChar('c1'),
+        { ...crucibleChar('c2'), isWarlord: false },
+        { ...crucibleChar('c3'), isWarlord: false },
+        { ...crucibleChar('c4'), isWarlord: false },
+      ],
+      battleline: [makeBattleline()],
+    });
+    expect(getArmyCompositionWarnings(army)).toEqual([
+      {
+        kind: 'crucible-limit',
+        count: 4,
+        limit: 3,
+        message: CRUCIBLE_LIMIT_MESSAGE,
+      },
+    ]);
+  });
+
+  it('warns when a loaded or imported army exceeds an item armyMax, counting fixed copies', () => {
+    const crucibleCarrier: Unit = {
+      ...heroWith('knife'),
+      id: 'crucible-1',
+      name: 'Relic Holder [Crucible]',
+      isWarlord: true,
+      modelGroups: {
+        [HERO]: {
+          ...heroWith('knife').modelGroups![HERO],
+          availableOptions: heroWith('knife').modelGroups![HERO].availableOptions.map((o) =>
+            o.id === 'knife' ? { ...o, armyMax: 1 } : o
+          ),
+        },
+      },
+    };
+    const fixedCarrier = makeUnit('fixed-1', 'Fixed Hero', 'HQ', {
+      modelGroups: {
+        champ: {
+          id: 'champ',
+          name: 'Fixed Hero',
+          category: 'leader',
+          stats: makeUnit('x', 'x').stats,
+          minQuantity: 1,
+          maxQuantity: 1,
+          equippedWargear: ['knife'],
+          wargearNames: { knife: 'Test Knife' },
+          availableOptions: [],
+        },
+      },
+      pointTiers: [{ composition: { champ: 1 }, points: 90 }],
+    });
+    const army = makeArmy({
+      characters: [crucibleCarrier, fixedCarrier],
+      battleline: [makeBattleline()],
+    });
+    expect(getArmyCompositionWarnings(army)).toEqual([
+      {
+        kind: 'army-item-limit',
+        datasheetName: 'Test Knife',
+        count: 2,
+        limit: 1,
+        message: 'Test Knife: 2 copies in army (limit is 1).',
+      },
+    ]);
   });
 });

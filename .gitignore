@@ -73,4 +73,5 @@ src/styles/output.css
 /src/data/factions/
 /src/data/factions-v2/
 /src/data/factions-v3/
-/src/data/chapterOverlays.json
+/src/data/chapterOverlays.json
+/src/data/stat-corrections.json

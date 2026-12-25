@@ -16,7 +16,7 @@ export const fixtureUnit = (): Unit => ({
   faction: 'Test Faction',
   role: 'TROOPS',
   basePoints: 100,
-  stats: stats(),
+  stats: { ...stats(), invulnerableSave: '5+', invulnerableSaveCondition: 'invented' },
   options: [{ id: 'banner', name: 'Banner', points: 5 }],
   weapons: [
     {
@@ -33,6 +33,8 @@ export const fixtureUnit = (): Unit => ({
     },
   ],
   abilities: [{ name: 'Test rule', description: 'Invented text.' }],
+  crucible: true,
+  wargearPoints: { 'test gun': 5 },
   modelGroups: {
     trooper: {
       id: 'trooper',
@@ -49,6 +51,15 @@ export const fixtureUnit = (): Unit => ({
           name: 'Big gun',
           description: 'Take a big gun',
           groupId: 'gun',
+          armyMax: 1,
+          effect: {
+            abilities: [{ name: 'Picked rule', description: 'Invented text.' }],
+            removeAbilities: ['Test rule'],
+            set: { save: '2+', invulnerableSave: '5+' },
+            add: { wounds: 1 },
+            weaponIds: ['test-gun'],
+            keywords: { add: ['Invented'], remove: ['Made up'] },
+          },
           limitModifiers: [
             {
               field: 'unitMax',
@@ -60,6 +71,7 @@ export const fixtureUnit = (): Unit => ({
         },
       ],
       wargearGroups: [{ id: 'gun', name: 'Gun', min: 0, max: 1, defaultOptionIds: [] }],
+      weaponStep: { groupIds: ['gun'], free: 2, points: 5 },
     },
   },
   pointTiers: [{ composition: { trooper: 5 }, points: 100 }],

@@ -93,7 +93,7 @@ export default function ExportAllArmiesControl({ armies }: { armies: Army[] }) {
         <div className={c.overlay} onClick={close}>
           <div className="w-full max-w-xs" onClick={(e) => e.stopPropagation()}>
             <SurfaceCard>
-              <p className="mb-2 text-xs text-of-muted dark:text-of-muted-dark">
+              <p className="mb-2 text-center text-xs text-of-muted dark:text-of-muted-dark">
                 Automatic clipboard copy isn&apos;t available here. Select the text below and copy
                 it manually.
               </p>

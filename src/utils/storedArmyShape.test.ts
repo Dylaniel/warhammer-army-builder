@@ -7,7 +7,7 @@ import {
   newShapeContext,
   parseStoredEnvelope,
   readStoredEnvelope,
-  sanitizeArmySource,
+  sanitizeArmyNote,
   sanitizeStoredArmies,
   sanitizeStoredArmy,
   sanitizeStoredUnit,
@@ -592,55 +592,55 @@ describe('stored wargear (task 6.9b)', () => {
   });
 });
 
-describe('army source (task 9.01)', () => {
-  it('sanitizeArmySource trims strings, silently omits blank, and flags non-strings invalid', () => {
-    expect(sanitizeArmySource(undefined)).toEqual({ source: undefined, invalid: false });
-    expect(sanitizeArmySource('')).toEqual({ source: undefined, invalid: false });
-    expect(sanitizeArmySource('   \t ')).toEqual({ source: undefined, invalid: false });
-    expect(sanitizeArmySource('  Alice @ LVO  ')).toEqual({
-      source: 'Alice @ LVO',
+describe('army note (task 9.01)', () => {
+  it('sanitizeArmyNote trims strings, silently omits blank, and flags non-strings invalid', () => {
+    expect(sanitizeArmyNote(undefined)).toEqual({ note: undefined, invalid: false });
+    expect(sanitizeArmyNote('')).toEqual({ note: undefined, invalid: false });
+    expect(sanitizeArmyNote('   \t ')).toEqual({ note: undefined, invalid: false });
+    expect(sanitizeArmyNote('  Alice @ LVO  ')).toEqual({
+      note: 'Alice @ LVO',
       invalid: false,
     });
     for (const bad of [null, 42, true, [], {}]) {
-      expect(sanitizeArmySource(bad)).toEqual({ source: undefined, invalid: true });
+      expect(sanitizeArmyNote(bad)).toEqual({ note: undefined, invalid: true });
     }
   });
 
-  it('sanitizeStoredArmy trims source, omits blank silently, and drops non-string as lossy', () => {
+  it('sanitizeStoredArmy trims note, omits blank silently, and drops non-string as lossy', () => {
     const keptCtx = newShapeContext();
-    const kept = sanitizeStoredArmy(army({ source: '  Alice  ' }), 0, keptCtx);
-    expect(kept?.source).toBe('Alice');
+    const kept = sanitizeStoredArmy(army({ note: '  Alice  ' }), 0, keptCtx);
+    expect(kept?.note).toBe('Alice');
     expect(keptCtx.lossy).toBe(0);
 
     for (const blank of [undefined, '', '   ']) {
       const ctx = newShapeContext();
-      const out = sanitizeStoredArmy(army({ source: blank }), 0, ctx);
-      expect(out !== null && 'source' in out).toBe(false);
+      const out = sanitizeStoredArmy(army({ note: blank }), 0, ctx);
+      expect(out !== null && 'note' in out).toBe(false);
       expect(ctx.lossy).toBe(0);
     }
 
     for (const bad of [null, 123, false, [], {}]) {
       const ctx = newShapeContext();
-      const out = sanitizeStoredArmy(army({ source: bad }), 0, ctx);
-      expect(out !== null && 'source' in out).toBe(false);
+      const out = sanitizeStoredArmy(army({ note: bad }), 0, ctx);
+      expect(out !== null && 'note' in out).toBe(false);
       expect(ctx.lossy).toBe(1);
-      expect(ctx.warnings[0]).toContain('invalid source dropped');
+      expect(ctx.warnings[0]).toContain('invalid note dropped');
     }
   });
 
-  it('reads a v3 envelope losslessly, a v4 envelope with source, and refuses v7 as newer', () => {
+  it('reads a v3 envelope losslessly, a v4 envelope with note, and refuses v7 as newer', () => {
     const v3 = parseStoredEnvelope(envelope([army()], 3));
     expect(v3.status).toBe('ok');
     if (v3.status === 'ok') {
       expect(v3.lossy).toBe(0);
-      expect('source' in v3.armies[0]).toBe(false);
+      expect('note' in v3.armies[0]).toBe(false);
     }
 
-    const v4 = parseStoredEnvelope(envelope([army({ source: 'Grand Tournament' })], 4));
+    const v4 = parseStoredEnvelope(envelope([army({ note: 'Grand Tournament' })], 4));
     expect(v4.status).toBe('ok');
     if (v4.status === 'ok') {
       expect(v4.lossy).toBe(0);
-      expect(v4.armies[0].source).toBe('Grand Tournament');
+      expect(v4.armies[0].note).toBe('Grand Tournament');
     }
 
     expect(parseStoredEnvelope(envelope([army()], 7))).toEqual({
@@ -649,22 +649,22 @@ describe('army source (task 9.01)', () => {
     });
   });
 
-  it('round-trips through toStoredArmy cleanly with and without source', () => {
+  it('round-trips through toStoredArmy cleanly with and without note', () => {
     const base = {
       ...army(),
       edition: '10th',
       characters: [],
       battleline: [],
     } as unknown as Army;
-    const withSource = toStoredArmy({ ...base, source: '  Bob  ' });
-    expect(withSource.source).toBe('Bob');
-    const blankSource = toStoredArmy({ ...base, source: '   ' });
-    expect('source' in blankSource).toBe(false);
+    const withNote = toStoredArmy({ ...base, note: '  Bob  ' });
+    expect(withNote.note).toBe('Bob');
+    const blankNote = toStoredArmy({ ...base, note: '   ' });
+    expect('note' in blankNote).toBe(false);
 
     const parsed = parseStoredEnvelope(
-      JSON.stringify({ schemaVersion: ARMIES_SCHEMA_VERSION, armies: [withSource, blankSource] })
+      JSON.stringify({ schemaVersion: ARMIES_SCHEMA_VERSION, armies: [withNote, blankNote] })
     );
-    expect(okArmies(parsed)).toEqual([withSource, blankSource]);
+    expect(okArmies(parsed)).toEqual([withNote, blankNote]);
     if (parsed.status === 'ok') expect(parsed.lossy).toBe(0);
   });
 });

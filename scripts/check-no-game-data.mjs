@@ -53,6 +53,7 @@ export function classify(filePath, readContent) {
   const factions = FACTIONS_DIR.exec(name);
   if (factions) return `is under ${factions[0]}`;
   if (name === 'src/data/chapteroverlays.json') return 'is the generated chapter overlay data';
+  if (name === 'src/data/stat-corrections.json') return 'is the hand-written stat corrections';
   if (name.endsWith('.cat') || name.endsWith('.gst')) return 'is a BattleScribe catalogue';
   if (!name.endsWith('.json') || KEY_CHECK_EXEMPT.has(name)) return null;
   return hasDataKey(readContent()) ? 'has a "pointTiers" or "modelGroups" key' : null;

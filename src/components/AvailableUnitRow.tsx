@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Unit } from '../types/army';
 import { hasInvulnerableSave } from '../utils/characteristics';
+import { resolveUnit } from '../utils/resolveUnit';
 import { getDisplayStats, getUnitPickerPrice } from '../utils/unitUtils';
 import ActionButton from './ActionButton';
 import PointsBadge from './PointsBadge';
@@ -16,7 +17,9 @@ export default function AvailableUnitRow({ unit, onAdd }: AvailableUnitRowProps)
   const [expanded, setExpanded] = useState(false);
   // Task 6.4 schema: prefer the unit's modelGroups for the preview
   // statline; a unit with no model groups shows its flat stats.
-  const displayStats = getDisplayStats(unit);
+  // A [Crucible] character shows no weapon it has to pick first. `onAdd` adds the datasheet itself.
+  const drawn = resolveUnit(unit);
+  const displayStats = getDisplayStats(drawn);
   const price = getUnitPickerPrice(unit);
 
   return (
@@ -49,15 +52,15 @@ export default function AvailableUnitRow({ unit, onAdd }: AvailableUnitRowProps)
             <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
               Stats
             </h4>
-            <StatGrid stats={displayStats} showInvulnerable={hasInvulnerableSave(unit)} />
+            <StatGrid stats={displayStats} showInvulnerable={hasInvulnerableSave(drawn)} />
           </div>
 
-          {unit.weapons && unit.weapons.length > 0 && (
+          {drawn.weapons && drawn.weapons.length > 0 && (
             <div>
               <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
                 Weapons
               </h4>
-              <WeaponRows weapons={unit.weapons} />
+              <WeaponRows weapons={drawn.weapons} />
             </div>
           )}
         </div>

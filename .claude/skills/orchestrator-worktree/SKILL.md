@@ -34,7 +34,7 @@ The rules are in `.agents/ORCHESTRATOR.md` §2 and §5: one branch per task, the
   ```
   npm run link:data
   ```
-  It links `src/data/factions-v3`, `src/data/chapterOverlays.json` and `raw-data` from the private data repo.
+  It links `src/data/factions-v3`, `src/data/chapterOverlays.json`, `src/data/stat-corrections.json` and `raw-data` from the private data repo. The 10th parser refuses to run without the third (19.30), so link a checkout again if it was linked before that.
 - **Check.** Run `git -C ../openforge-wt<N> status --short`. It must be empty: the junctions must not show as untracked.
 - **Brief.** Give the agent the worktree's absolute path, and tell it never to touch the main checkout.
 

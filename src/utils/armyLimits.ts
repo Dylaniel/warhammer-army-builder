@@ -1,5 +1,15 @@
 import { Army } from '../types/army';
 import { EDITIONS, getEdition } from '../editions/registry';
+import { getArmyUnits } from './armyDefinitions';
+import {
+  CRUCIBLE_LIMIT_MESSAGE,
+  MAX_CRUCIBLE_UNITS,
+  collectArmyItemLimits,
+  countArmyItems,
+  countCrucibleUnits,
+} from './armyCompositionWarnings';
+
+export { CRUCIBLE_LIMIT_MESSAGE, MAX_CRUCIBLE_UNITS, countArmyItems, countCrucibleUnits };
 
 /**
  * The most points any army may hold (owner decision 2026-12-14, task 6.21).
@@ -98,3 +108,46 @@ export const keepWithinCeiling = (prevArmy: Army, nextArmy: Army): Army =>
   wouldExceedCeiling(getArmyTotalPoints(prevArmy), getArmyTotalPoints(nextArmy))
     ? prevArmy
     : nextArmy;
+
+/** Error message if `nextArmy` increases [Crucible] units above 3, else `null`. */
+export const getCrucibleLimitError = (currentArmy: Army, nextArmy: Army): string | null => {
+  const currentCount = countCrucibleUnits(currentArmy);
+  const nextCount = countCrucibleUnits(nextArmy);
+  return nextCount > MAX_CRUCIBLE_UNITS && nextCount > currentCount ? CRUCIBLE_LIMIT_MESSAGE : null;
+};
+
+/** Error message if `nextArmy` pushes any `armyMax` item above its limit, else `null`. */
+export const getArmyItemLimitError = (currentArmy: Army, nextArmy: Army): string | null => {
+  const currentUnits = getArmyUnits(currentArmy);
+  const nextUnits = getArmyUnits(nextArmy);
+  const limits = collectArmyItemLimits([...currentUnits, ...nextUnits]);
+  if (limits.size === 0) return null;
+  const currentCounts = countArmyItems(currentUnits);
+  const nextCounts = countArmyItems(nextUnits);
+  let error: string | null = null;
+  limits.forEach(({ max, displayName }, key) => {
+    if (error !== null) return;
+    const prev = currentCounts.get(key) ?? 0;
+    const next = nextCounts.get(key) ?? 0;
+    if (next > max && next > prev) {
+      error =
+        max === 1
+          ? `An army can have only one ${displayName}.`
+          : `An army can have no more than ${max} copies of ${displayName}.`;
+    }
+  });
+  return error;
+};
+
+/** Reason adding, duplicating or editing a unit in `nextArmy` is refused, or `null`. */
+export const getArmyChangeError = (currentArmy: Army, nextArmy: Army): string | null =>
+  getCrucibleLimitError(currentArmy, nextArmy) ??
+  getArmyItemLimitError(currentArmy, nextArmy) ??
+  getCeilingGrowthError(getArmyTotalPoints(currentArmy), getArmyTotalPoints(nextArmy));
+
+/** `nextArmy`, unless it breaks the [Crucible] limit, an `armyMax` limit or the points ceiling. */
+export const keepWithinArmyLimits = (prevArmy: Army, nextArmy: Army): Army => {
+  if (getCrucibleLimitError(prevArmy, nextArmy) !== null) return prevArmy;
+  if (getArmyItemLimitError(prevArmy, nextArmy) !== null) return prevArmy;
+  return keepWithinCeiling(prevArmy, nextArmy);
+};

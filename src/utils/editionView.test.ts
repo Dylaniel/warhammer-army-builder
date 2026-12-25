@@ -5,6 +5,7 @@ import {
   INITIAL_EDITION_VIEW,
   armiesOfEdition,
   chooseEdition,
+  chooseReferenceEdition,
   dismissImportNotice,
   editionToggleOptions,
   findArmyInEdition,
@@ -53,12 +54,16 @@ describe('armiesOfEdition and findArmyInEdition', () => {
 
 describe('the toggle and an added army', () => {
   it('starts on 10th with no notice', () => {
-    expect(INITIAL_EDITION_VIEW).toEqual({ edition: '10th', importNotice: null });
+    expect(INITIAL_EDITION_VIEW).toEqual({
+      edition: '10th',
+      referenceEdition: '10th',
+      importNotice: null,
+    });
   });
 
   it('changes nothing for an army of the shown edition', () => {
     for (const edition of ['10th', '11th'] as ArmyEdition[]) {
-      const view = { edition, importNotice: null };
+      const view = { edition, referenceEdition: edition, importNotice: null };
       expect(showAddedArmy(view, { edition })).toBe(view);
     }
   });
@@ -66,10 +71,13 @@ describe('the toggle and an added army', () => {
   it('follows an imported army of the other edition and says so', () => {
     expect(showAddedArmy(INITIAL_EDITION_VIEW, { edition: '11th' })).toEqual({
       edition: '11th',
+      referenceEdition: '10th',
       importNotice: 'The imported army is 11th Ed, so the list switched to 11th Ed.',
     });
-    expect(showAddedArmy({ edition: '11th', importNotice: null }, { edition: '10th' })).toEqual({
+    const onEleventh = chooseEdition(INITIAL_EDITION_VIEW, '11th');
+    expect(showAddedArmy(onEleventh, { edition: '10th' })).toEqual({
       edition: '10th',
+      referenceEdition: '10th',
       importNotice: 'The imported army is 10th Ed, so the list switched to 10th Ed.',
     });
   });
@@ -77,22 +85,50 @@ describe('the toggle and an added army', () => {
   it('keeps the notice through a choice and a same-edition import, until dismissed', () => {
     const switched = showAddedArmy(INITIAL_EDITION_VIEW, { edition: '11th' });
     const back = chooseEdition(switched, '10th');
-    expect(back).toEqual({ edition: '10th', importNotice: switched.importNotice });
+    expect(back).toEqual({
+      edition: '10th',
+      referenceEdition: '10th',
+      importNotice: switched.importNotice,
+    });
     expect(showAddedArmy(back, { edition: '10th' })).toBe(back);
-    expect(dismissImportNotice(back)).toEqual({ edition: '10th', importNotice: null });
+    expect(dismissImportNotice(back)).toEqual(INITIAL_EDITION_VIEW);
+  });
+});
+
+describe('the Reference tab’s own choice', () => {
+  it('leaves the Armies toggle and its notice alone', () => {
+    const switched = showAddedArmy(INITIAL_EDITION_VIEW, { edition: '11th' });
+    expect(chooseReferenceEdition(switched, '11th')).toEqual({
+      ...switched,
+      referenceEdition: '11th',
+    });
+    expect(chooseReferenceEdition(switched, '10th').edition).toBe('11th');
+  });
+
+  it('survives an Armies choice and an import that moves the toggle', () => {
+    const reading = chooseReferenceEdition(INITIAL_EDITION_VIEW, '11th');
+    expect(chooseEdition(reading, '10th').referenceEdition).toBe('11th');
+    const moved = showAddedArmy(chooseEdition(reading, '11th'), { edition: '10th' });
+    expect(moved.referenceEdition).toBe('11th');
   });
 });
 
 describe('headerPillLabel', () => {
-  it('follows the toggle on Armies', () => {
-    expect(headerPillLabel('openForge', '10th')).toBe('10th Ed');
-    expect(headerPillLabel('openForge', '11th')).toBe('11th Ed');
+  const view = (edition: ArmyEdition, referenceEdition: ArmyEdition) => ({
+    edition,
+    referenceEdition,
   });
 
-  it('is 10th on Reference whatever the toggle says, and nothing on Profile', () => {
-    expect(headerPillLabel('reference', '11th')).toBe('10th Ed');
-    expect(headerPillLabel('profile', '10th')).toBeNull();
-    expect(headerPillLabel('profile', '11th')).toBeNull();
+  it('follows the toggle on Armies', () => {
+    expect(headerPillLabel('openForge', view('10th', '11th'))).toBe('10th Ed');
+    expect(headerPillLabel('openForge', view('11th', '10th'))).toBe('11th Ed');
+  });
+
+  it('follows the Reference tab’s own choice there, and is absent on Profile', () => {
+    expect(headerPillLabel('reference', view('10th', '11th'))).toBe('11th Ed');
+    expect(headerPillLabel('reference', view('11th', '10th'))).toBe('10th Ed');
+    expect(headerPillLabel('profile', view('10th', '10th'))).toBeNull();
+    expect(headerPillLabel('profile', view('11th', '11th'))).toBeNull();
   });
 });
 

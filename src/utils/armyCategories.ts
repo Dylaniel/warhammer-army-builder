@@ -35,3 +35,21 @@ export const getUnitsForCategory = (army: Army, category: string): Unit[] => {
       return [];
   }
 };
+
+/** Returns a shallow copy of `army` with `unit` appended to `category` (or unchanged if unknown). */
+export const appendUnitToCategory = (army: Army, category: string, unit: Unit): Army => {
+  switch (category) {
+    case 'Characters':
+      return { ...army, characters: [...(army.characters || []), unit] };
+    case 'Battleline':
+      return { ...army, battleline: [...(army.battleline || []), unit] };
+    case 'Dedicated Transports':
+      return { ...army, dedicatedTransports: [...(army.dedicatedTransports || []), unit] };
+    case 'Other Datasheets':
+      return { ...army, otherDatasheets: [...(army.otherDatasheets || []), unit] };
+    case 'Allied Units':
+      return { ...army, alliedUnits: [...(army.alliedUnits || []), unit] };
+    default:
+      return army;
+  }
+};

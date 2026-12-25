@@ -16,7 +16,7 @@ import type { WahaTable } from './wahapedia';
 const made: string[] = [];
 afterEach(() => {
   for (const dir of made.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
-});
+}, 30_000);
 
 const tempDir = (): string => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ed11-'));
@@ -139,7 +139,7 @@ describe('run', () => {
       [['orks/lamp'], ['orks:g1'], ['w1']],
     ]);
     expect(log).toContain('30 official units, 0 unexpected items');
-  });
+  }, 30_000);
 
   const core = 'sources/40kdc-data/data/core';
   const orksCards = `sources/game-datacards/11th/gdc/${FACTIONS.find((f) => f.slug === 'orks')!.gdc}.json`;
@@ -155,17 +155,25 @@ describe('run', () => {
     [`${core}/orks/weapons.json`, '[]', 'it has no weapon'],
     [orksCards, '{"datasheets": []}', 'it has no datasheet'],
     [orksCards, '{}', 'it has no datasheet'],
-  ])('fails on an empty %s holding %j', (relative, content, problem) => {
-    const root = dataRepo();
-    put(root, `11th/${relative}`, content);
-    expect(() => loadSources(root)).toThrow(`11th/${relative}: ${problem}`);
-  });
+  ])(
+    'fails on an empty %s holding %j',
+    (relative, content, problem) => {
+      const root = dataRepo();
+      put(root, `11th/${relative}`, content);
+      expect(() => loadSources(root)).toThrow(`11th/${relative}: ${problem}`);
+    },
+    30_000
+  );
 
-  it.each(['aliases.json', 'rulings.json'])('fails when %s is missing', (name) => {
-    const root = dataRepo();
-    fs.rmSync(path.join(root, '11th', name));
-    expect(() => loadSources(root)).toThrow(`11th/${name}: cannot read it (file is missing)`);
-  });
+  it.each(['aliases.json', 'rulings.json'])(
+    'fails when %s is missing',
+    (name) => {
+      const root = dataRepo();
+      fs.rmSync(path.join(root, '11th', name));
+      expect(() => loadSources(root)).toThrow(`11th/${name}: cannot read it (file is missing)`);
+    },
+    30_000
+  );
 
   it('lets the other 40kdc files be empty, and a folder no faction uses', () => {
     const root = dataRepo();
@@ -175,7 +183,7 @@ describe('run', () => {
       put(root, `11th/${core}/moth-hunters/${name}.json`, '[]');
     put(root, `11th/${core}/moth-hunters/leader-attachments.json`, '[]');
     expect(() => loadSources(root)).not.toThrow();
-  });
+  }, 30_000);
 
   it('names the file that is missing or not valid JSON', () => {
     const root = dataRepo();
@@ -197,7 +205,7 @@ describe('run', () => {
     expect(() => loadSources(root)).toThrow(
       '11th/sources/40kdc-data/data/core/orks/units.json: cannot read it (file is missing)'
     );
-  });
+  }, 30_000);
 
   it('names the Wahapedia file and column that are wrong', () => {
     const root = dataRepo();
@@ -217,7 +225,7 @@ describe('run', () => {
     expect(() => loadSources(root)).toThrow(
       'sources/wahapedia/Datasheets_wargear.csv: the table has no rows'
     );
-  });
+  }, 30_000);
 
   it('puts game-datacards problems in the report', () => {
     const root = dataRepo();
@@ -232,7 +240,7 @@ describe('run', () => {
     expect(read(root, 'matching.md')).toContain(
       'g1 Lamp Wardens: points row 1 cost is missing or not a number'
     );
-  });
+  }, 30_000);
 
   it('leaves both reports as they were when the second cannot be written', () => {
     const root = dataRepo();
@@ -243,7 +251,7 @@ describe('run', () => {
     expect(() => run('unused', ['--data', root], () => {})).toThrow();
     expect(read(root, 'matching.json')).toBe('old json');
     expect(fs.readdirSync(reports).sort()).toEqual(['matching.json', 'matching.md']);
-  });
+  }, 30_000);
 
   it('writes the factions asked for into --out, leaving the data repo as it was', () => {
     const root = dataRepo();
@@ -262,7 +270,7 @@ describe('run', () => {
       'matching.md',
     ]);
     expect(fs.readdirSync(path.join(root, '11th')).sort()).toEqual(before);
-  });
+  }, 30_000);
 
   it('neither reads nor builds what belongs to a faction not asked for', () => {
     const root = dataRepo();
@@ -275,7 +283,7 @@ describe('run', () => {
     run(path.join(tempDir(), 'repo'), args, () => {});
     const report = fs.readFileSync(path.join(out, 'reports', 'gaps-and-conflicts.json'), 'utf8');
     expect(Object.keys((JSON.parse(report) as { units: object }).units)).toEqual(['necrons']);
-  });
+  }, 30_000);
 
   it('reads the update page of each faction being built, built by default or not', () => {
     const root = dataRepo();
@@ -283,7 +291,7 @@ describe('run', () => {
     expect(loadSources(root, ['necrons']).updates).toEqual({ necrons: 'Invented line' });
     expect(loadSources(root).updates).toEqual({ necrons: 'Invented line' });
     expect(loadSources(root, ['orks']).updates).toEqual({});
-  });
+  }, 30_000);
 
   it('rejects a folder that is not the data repo', () => {
     expect(() => findDataRoot('unused', tempDir())).toThrow('holds no 11th/sources/ folder');

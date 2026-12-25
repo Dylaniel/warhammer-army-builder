@@ -36,7 +36,7 @@ interface RawModifier {
 }
 
 /** Every modifier of a node, direct ones first, then those inside (nested) modifierGroups. */
-const rawModifiersOf = (node: XmlNode): RawModifier[] => {
+export const rawModifiersOf = (node: XmlNode): RawModifier[] => {
   const out: RawModifier[] = [];
   const direct = listOf(node, 'modifiers', 'modifier');
   for (let i = 0; i < direct.length; i += 1) {
@@ -57,7 +57,7 @@ const rawModifiersOf = (node: XmlNode): RawModifier[] => {
   return out;
 };
 
-type CondTree = { test: XmlNode } | { all: CondTree[] } | { any: CondTree[] };
+export type CondTree = { test: XmlNode } | { all: CondTree[] } | { any: CondTree[] };
 
 /** The conditions and conditionGroups of a holder, combined by `mode`. */
 const treeOf = (holder: XmlNode, mode: 'all' | 'any'): CondTree | undefined => {
@@ -74,7 +74,7 @@ const treeOf = (holder: XmlNode, mode: 'all' | 'any'): CondTree | undefined => {
 };
 
 /** All conditions of a modifier: those of its modifierGroups and its own, ANDed. */
-const conditionOf = (mod: RawModifier): CondTree | undefined => {
+export const conditionOf = (mod: RawModifier): CondTree | undefined => {
   const parts: CondTree[] = [];
   for (let i = 0; i < mod.groups.length; i += 1) {
     const sub = treeOf(mod.groups[i], attr(mod.groups[i], 'type') === 'or' ? 'any' : 'all');

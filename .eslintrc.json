@@ -38,7 +38,6 @@
     { "files": "src/components/ArmyDetailTab.tsx", "rules": { "max-lines": ["error", 345] } },
     { "files": "src/components/OpenForgeApp.tsx", "rules": { "max-lines": ["error", 273] } },
     { "files": "src/components/OpenForgeTab.tsx", "rules": { "max-lines": ["error", 263] } },
-    { "files": "src/components/BattleModeTab.tsx", "rules": { "max-lines": ["error", 216] } },
     { "files": "src/components/WargearTypeBlock.tsx", "rules": { "max-lines": ["error", 197] } }
   ]
 }

@@ -7,7 +7,7 @@
  * Veteran (Special Weapon): 2 models, over its limit of 1").
  */
 
-import type { ModelGroup, Unit } from '@/types/army';
+import type { ModelGroup, Unit, WargearChoiceGroup } from '@/types/army';
 import { getModelTypes } from './modelTypes';
 import type { ModelType } from './modelTypes';
 import { loadoutTail } from './typeItems';
@@ -23,12 +23,24 @@ const chooseLabel = (groupName: string): string => {
 const plural = (name: string, n: number): string =>
   n === 1 || /s$/i.test(name) ? name : `${name}s`;
 
+/** Plain missing-pick wording for [Crucible] characters (`20.00-crucible-characters.md`). */
+const crucibleChooseWarning = (group: WargearChoiceGroup): string => {
+  const vectorMatch = group.name.trim().match(/^(Vector\s+\d+:\s*)(.+)$/i);
+  const prefix = vectorMatch ? vectorMatch[1] : '';
+  const bareName = vectorMatch ? vectorMatch[2].trim() : group.name.trim();
+  if (group.id === 'god') return `${prefix}Choose a god.`;
+  if (group.id === 'abilities') return `${prefix}Choose an ability.`;
+  if (group.id === 'melee-weapons') return `${prefix}Choose at least one melee weapon.`;
+  return `${prefix}Choose: ${bareName}.`;
+};
+
 export const getTypeWarnings = (
   unit: Unit,
   composition: Record<string, number>,
   picks: WargearCounts | undefined
 ): string[] => {
   const types = getModelTypes(unit);
+  const isCrucible = unit.crucible === true;
   const typeOf = (groupId: string): { type: ModelType; member: ModelGroup } | undefined => {
     for (let i = 0; i < types.length; i += 1) {
       const member = types[i].members.find((m) => m.id === groupId);
@@ -47,6 +59,7 @@ export const getTypeWarnings = (
   const lines: Line[] = [];
   // Several loadout groups of one type missing the same choice make one sentence.
   const chooseAt = new Map<string, { missing: number; label: string; typeName: string }>();
+  const seenCrucibleChoose = new Set<string>();
   collectFindings(unit, composition, picks).forEach((f) => {
     switch (f.kind) {
       case 'modelsOver':
@@ -59,6 +72,15 @@ export const getTypeWarnings = (
         const found = typeOf(f.groupId);
         const group = found?.member.wargearGroups?.find((g) => g.id === f.choiceGroupId);
         if (found === undefined || group === undefined) break;
+        if (isCrucible) {
+          const text = crucibleChooseWarning(group);
+          const key = `${found.type.id}|${group.id}`;
+          if (!seenCrucibleChoose.has(key)) {
+            seenCrucibleChoose.add(key);
+            lines.push(text);
+          }
+          break;
+        }
         const label = chooseLabel(group.name);
         const key = `${found.type.id}|${label}`;
         const line = chooseAt.get(key) ?? {

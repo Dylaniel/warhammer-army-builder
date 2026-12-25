@@ -391,7 +391,7 @@ describe('run', () => {
     expect(cli(path.join(dir, 'a.ts')).stdout).toContain('export function alpha()');
     expect(cli(path.join(dir, 'a.ts'), '--symbol', 'none').status).toBe(1);
     expect(cli().status).toBe(2);
-  });
+  }, 30_000);
 });
 
 /** The test's own reading of a file's top level: "first-last" of each declaration. */

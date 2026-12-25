@@ -1,7 +1,8 @@
 import React from 'react';
-import { ModelGroup, Unit } from '../types/army';
+import { ModelGroup, PickChanges, Unit } from '../types/army';
 import { hasInvulnerableSave } from '../utils/characteristics';
-import { getModelTypes } from '../utils/modelTypes';
+import { formatStatsCardKeywords } from '../utils/crucibleView';
+import { getStatlines } from '../utils/resolveUnit';
 import StatGrid from './StatGrid';
 import SurfaceCard from './SurfaceCard';
 import WeaponRows from './WeaponRows';
@@ -11,13 +12,28 @@ interface UnitStatsCardProps {
   modelGroups: Record<string, ModelGroup> | null;
   /** The shown name per type id (`getTypeLabels`, built once by `UnitDetailTab`). */
   typeLabels: Record<string, string>;
+  /** Held-pick changes for [Crucible] units (`describePickChanges` on the raw unit). */
+  changes?: PickChanges;
 }
 
-export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitStatsCardProps) {
-  // One statline per model type (task 8.04): a type's members share their profile by
-  // construction, so the first member's statline stands for the type.
-  const types = modelGroups ? getModelTypes(unit) : [];
+export default function UnitStatsCard({
+  unit,
+  modelGroups,
+  typeLabels,
+  changes,
+}: UnitStatsCardProps) {
+  // One statline per model type (`getStatlines`).
+  const statlines = modelGroups ? getStatlines(unit, typeLabels) : [];
   const showInvulnerable = hasInvulnerableSave(unit);
+  const changedChars = changes?.characteristics;
+  const hasStatChanges =
+    changes !== undefined && changes.characteristics.length > 0 && changes.changedBy.length > 0;
+  const keywordLine = changes
+    ? formatStatsCardKeywords(changes.keywordsGained, changes.keywordsLost)
+    : null;
+  const isCrucible = unit.crucible === true && unit.missingDatasheet !== true;
+  const hasWeapons = Boolean(unit.weapons && unit.weapons.length > 0);
+
   return (
     <SurfaceCard>
       <h2 className="mb-3 text-xl font-bold uppercase text-of-ink dark:text-of-ink-dark">
@@ -32,37 +48,41 @@ export default function UnitStatsCard({ unit, modelGroups, typeLabels }: UnitSta
 
         {modelGroups ? (
           <div className="space-y-2">
-            {types.map((type) => (
+            {statlines.map(({ key, label, stats }) => (
               <StatGrid
-                key={type.id}
-                label={typeLabels[type.id] ?? type.name}
-                stats={type.members[0].stats}
+                key={key}
+                label={label}
+                stats={stats}
                 showInvulnerable={showInvulnerable}
+                changed={changedChars}
               />
             ))}
           </div>
         ) : (
-          <StatGrid stats={unit.stats} showInvulnerable={showInvulnerable} />
+          <StatGrid stats={unit.stats} showInvulnerable={showInvulnerable} changed={changedChars} />
+        )}
+
+        {hasStatChanges && (
+          <p className="mt-2 text-xs text-of-primary dark:text-of-primary-dark">
+            * Changed by {changes.changedBy.join(', ')}.
+          </p>
+        )}
+        {keywordLine !== null && (
+          <p className="mt-1 text-xs text-of-ink dark:text-of-ink-dark">{keywordLine}</p>
         )}
       </div>
 
       {/* Weapons */}
-      {unit.weapons && unit.weapons.length > 0 && (
+      {(hasWeapons || isCrucible) && (
         <div>
           <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-of-muted dark:text-of-muted-dark">
             Weapons
           </h4>
-          {/* The columns of 10th rows; an 11th row labels its own cells. */}
-          {unit.weapons.some((w) => w.type !== undefined) && (
-            <div className="mb-1 grid grid-cols-12 gap-1 px-2 text-[10px] font-semibold uppercase tracking-wider text-of-subtle dark:text-of-subtle-dark">
-              <div className="col-span-5">Weapon</div>
-              <div className="col-span-2 text-center">Range</div>
-              <div className="col-span-1 text-center">A</div>
-              <div className="col-span-3 text-center">S / AP</div>
-              <div className="col-span-1 text-center">D</div>
-            </div>
+          {hasWeapons ? (
+            <WeaponRows weapons={unit.weapons} />
+          ) : (
+            <p className="text-sm text-of-muted dark:text-of-muted-dark">No weapons chosen yet.</p>
           )}
-          <WeaponRows weapons={unit.weapons} />
         </div>
       )}
     </SurfaceCard>

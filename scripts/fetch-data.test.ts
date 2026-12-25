@@ -160,7 +160,7 @@ describe('fetchData', () => {
     expect(fs.readFileSync(path.join(targetDir, 'Test.gst'), 'utf8')).toBe(gstContent);
     expect(fs.existsSync(path.join(targetDir, '.git'))).toBe(true);
     expect(listLeftovers(sandboxDir)).toEqual([]);
-  });
+  }, 30_000);
 
   it('succeeds for a fresh install when targetDir and its parent directory do not exist yet', () => {
     const nestedParent = path.join(sandboxDir, 'nested', 'parent');

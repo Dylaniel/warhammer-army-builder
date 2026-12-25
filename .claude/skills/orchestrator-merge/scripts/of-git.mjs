@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
+import { fileURLToPath } from 'node:url';
 
 const USAGE = `Usage: node of-git.mjs <subcommand> [options]   (every subcommand takes --repo <path>, default: cwd)
 
@@ -95,13 +96,18 @@ const dirtyLines = (dir) => git(dir, ['status', '--porcelain']).stdout.split('\n
 const refExists = (repo, ref) => git(repo, ['rev-parse', '--verify', '--quiet', ref], { allowFail: true }).status === 0;
 const tail = (s, n = 15) => s.split(/\r?\n/).filter((l) => l.trim()).slice(-n).join('\n');
 
-function readModelLine(file) {
+export function readModelLine(file) {
   if (!file) fail('--message-file is required');
   if (!fs.existsSync(file)) fail(`Message file not found: ${file}`);
   const text = fs.readFileSync(file, 'utf8');
   const lines = text.split(/\r?\n/).filter((l) => l.trim() !== '');
   const last = lines[lines.length - 1];
-  if (!last || !/^\[Model: .+\]$/.test(last.trim())) fail(`Refusing: the last non-empty line of ${file} must be exactly "[Model: <name>]" (found: ${last ? JSON.stringify(last) : 'an empty file'}).`);
+  const match = last ? /^\[Model: ([^\]]*)\]$/.exec(last.trim()) : null;
+  if (!match || match[1].trim() === '') {
+    fail(
+      `Refusing: the last non-empty line of ${file} must be "[Model: <name>]" with a non-empty model name (found: ${last ? JSON.stringify(last) : 'an empty file'}).`
+    );
+  }
   return last.trim();
 }
 
@@ -571,7 +577,9 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  process.stderr.write(`ERROR: ${e instanceof Fail ? e.message : e.stack || e}\n`);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    process.stderr.write(`ERROR: ${e instanceof Fail ? e.message : e.stack || e}\n`);
+    process.exit(1);
+  });
+}

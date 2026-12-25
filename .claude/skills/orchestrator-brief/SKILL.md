@@ -1,6 +1,6 @@
 ---
 name: orchestrator-brief
-description: Orchestrator only. Use before spawning any OpenForge sub-agent (implementer, fixer, reviewer, QA tester, planner) and when its report comes back - choosing the agent type and model tier, writing the brief, and checking the result instead of trusting the summary. Templates in templates.md.
+description: Orchestrator only. Use before spawning any OpenForge sub-agent (implementer, fixer, reviewer, QA tester, design agent) and when its report comes back - choosing the agent type and model tier, writing the brief, and checking the result instead of trusting the summary. Templates in templates.md.
 user-invocable: false
 ---
 
@@ -15,7 +15,8 @@ The rules (role, caps, Opus escalation, standing authorization) are in `.agents/
 | Code, data, script or config change; fix passes for review or QA | `openforge-implementer` | One branch per task (`task-<id>-<slug>`). Fix passes are always a **fresh** implementer, never the author. It has no browser (owner decision 2026-12-21): QA or you check the running app. |
 | Static review of a change | `openforge-reviewer` | Preloads `reviewer-checklist`. Fresh per review. See `orchestrator-review-gate`. |
 | Adversarial runtime or data QA | `openforge-qa` | Preloads `qa-browser-harness`. Fresh per pass and per loop. See `orchestrator-qa-loop`. |
-| Read-only design or investigation | `Plan` (or `Explore` for wide searches) | Tell it where to write its output; it changes nothing in the repo. |
+| Design of a task, before anyone builds it | `Plan` | Which tasks need one, and who does what: `tasks/taskImplDesign/README.md`. You don't write designs yourself. It writes `tasks/taskImplDesign/<id>-<title>.md` and nothing else (or returns the text, and you save it as it is). Check it against the code, bring the owner the product choices, then commit it. The implementer is always a different agent, and its brief names the design. |
+| Read-only investigation | `Explore`, or `Plan` when it needs judgment | Tell it where in the scratchpad to write its output; it changes nothing in the repo. |
 
 ## 2. Pick the model and effort (ORCHESTRATOR.md §0, §1, §1b)
 
@@ -38,6 +39,11 @@ Every brief has these parts, in this order (templates in [templates.md](template
 7. **Report format:** what changed, evidence per criterion, check output verbatim, and what it could **not** verify. Ask for honesty over a clean result.
 8. **Budget:** a number of tool calls, then report what was covered and what wasn't. About 40 for QA Pass 1, 20 for a narrow re-verification or a review, and proportionate for implementation. Batch checks into one command where possible.
 
+**A brief for something the user sees says how it looks**: place, alignment, order and size of the buttons, by the UI rules in `src/components/README.md`. "Like the existing one" is not enough: 22.20's brief said that, and the delete pop-up copied an old one, with its text at the left and its buttons at the right (owner, 2026-12-23). Look at a screenshot yourself, against those rules, before you show it or start QA.
+
+- **Search and filter criteria** must test searching against every *rendered* field of an item.
+- **Dirty and change-detection criteria** must test add → edit sub-state → remove back to initial state across every model-type kind (`optionalOne`, `pool`, `oneModel`, and multi-model types).
+
 Before sending, verify every factual claim in your own brief against the repo (file, function and line names). A brief once put `toFinitePoints` in `armyIO.ts` when it lives in `unitUtils.ts`.
 
 Reviewers and testers on a fix loop get only the four-artifact hand-off (`orchestrator-qa-loop`), never anything from the author's transcript.
@@ -55,6 +61,7 @@ Don't take a summary on trust.
 - Read the diff, and compare `git diff --stat main...<branch>` with the declared scope.
 - Scan for `any` and unchecked casts at trust boundaries.
 - Check that changed logic came with tests (AGENTS.md §6). If it didn't, send it back before review.
+- Check the docs list: every doc that `doc-check.mjs map` gives for the changed files has an answer, or it goes back. Fix the ones the implementer may not edit (`.claude/`, `.agents/`, `designs/`) yourself, on the task branch, before merging.
 - Re-run the checks yourself (`npm run verify`; add `-- --data` for data or parser work) and **read the output before pushing anything**: a chained build-and-push once put a broken `main` on the remote.
 - For data changes, validate with a script over all the data, not a sample (`data-audit`, and `data-checks` in the data repo).
 - Validate a measurement method before trusting its numbers. Known false trails: counting `\r` with `grep -cU` in Git Bash (use `git cat-file -p <blob> | od -c`), and heuristic counts that undercount (one reported 120 where the true figure was 177).

@@ -3,7 +3,14 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { buildChecks, hasRealData, runChecks, SKIPPED_NOTICE, tail } from './verify.mjs';
+import {
+  buildChecks,
+  hasRealData,
+  parseSkippedTests,
+  runChecks,
+  SKIPPED_NOTICE,
+  tail,
+} from './verify.mjs';
 
 const run = async (args: string[]): Promise<{ ok: boolean; output: string }> => ({
   ok: args[0] !== 'bad',
@@ -42,6 +49,37 @@ describe('runChecks', () => {
 
     expect(code).toBe(0);
     expect(text).toContain(SKIPPED_NOTICE);
+  });
+
+  it('reports skipped test count on the tests check line when tests are skipped', async () => {
+    const lines: string[] = [];
+    const code = await runChecks([{ name: 'tests', args: ['vitest'] }], {
+      linked: false,
+      log: (l: string) => lines.push(l),
+      run: async () => ({
+        ok: true,
+        output: ' Test Files  2 passed (2)\n      Tests  12 passed | 5 skipped (17)\n',
+      }),
+    });
+    expect(code).toBe(0);
+    expect(lines[0]).toMatch(/^PASS {2}tests\s+\d+\.\ds \(5 skipped\)$/);
+
+    const noSkipLines: string[] = [];
+    await runChecks([{ name: 'tests', args: ['vitest'] }], {
+      linked: true,
+      log: (l: string) => noSkipLines.push(l),
+      run: async () => ({
+        ok: true,
+        output: ' Test Files  2 passed (2)\n      Tests  17 passed (17)\n',
+      }),
+    });
+    expect(noSkipLines[0]).toMatch(/^PASS {2}tests\s+\d+\.\ds$/);
+  });
+
+  it('parseSkippedTests extracts skipped count from Vitest output', () => {
+    expect(parseSkippedTests('Tests  60 passed | 6 skipped (66)')).toBe(6);
+    expect(parseSkippedTests('Tests  1 failed | 60 passed | 12 skipped (73)')).toBe(12);
+    expect(parseSkippedTests('Tests  66 passed (66)')).toBe(0);
   });
 });
 

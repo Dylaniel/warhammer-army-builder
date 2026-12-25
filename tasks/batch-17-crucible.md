@@ -1,0 +1,58 @@
+# Batch 17 — picks and prices for [Crucible] characters
+
+> Planned 2026-12-22 at the owner's request (split off from 19.30). It runs after 22.00 and 21.70, in a new session (owner, 2026-12-22 and 23). Work the parser tasks as `parking-lot.md`'s "Setup for any 10th parser work" says.
+> **When a task starts,** move its block into `tasks.md`, under a batch header and footer; `of-git.mjs archive` reads tasks from there.
+
+## What is wrong
+
+A [Crucible] character is one the player builds: an archetype, then at most one specialism, exactly one ability, and weapons. The data has 62 of them, 80 entries in 21 faction files. None works in the app:
+
+- **77 of the 80 offer nothing to pick.** The other three (Space Marines) offer weapons only.
+- **Every pick is shown at once:** all weapons, all specialisms and all abilities of the archetype.
+- **The price is always the archetype's own.** Picks with a price, and the extra cost from the third weapon on, are never added. The extra cost applies to nearly all of them, not only to the three Daemons that 18.00 added.
+- **The statline never changes,** although armour, mounts and jump packs change it for good.
+
+Six ordinary units lack options for the first cause below: Reavers and Ynnari Reavers, Broadside Battlesuits, XV9 Hazard Battlesuits [Legends], and the heavy weapon of both Deathwatch Terminator squads.
+
+20.10 (merged 2026-12-24) solved causes 1, 2 and 4 below and the six ordinary units. Causes 3 and 5 are 20.20's.
+
+**Checks to run after every parser run** (data repo, `data-checks` skill): `print-check` for the ordinary units, and `crucible-check` for the [Crucible] characters, which the print export doesn't have. `crucible-check` compares what can be picked, and since 20.20 also what each pick does and costs, with the saved rules page.
+
+## Causes
+
+1. **Weapons:** they sit in a linked "Weapons" group that holds only groups. `wargearGroupsOf` (`scripts/bsdata/wargear.ts`) follows a link on the model only when every direct entry of its target is a weapon.
+2. **Specialisms, abilities, Mark of Chaos, patron god:** linked groups of picks without a weapon profile, which the parser never reads as choices. `collectAbilities` therefore lists them all as the unit's own.
+3. **Prices:** costs on picks aren't read. `wargearPoints` (built for 11th in 11.20 to 11.22) can hold a price per item, but not "from the third weapon on".
+4. **Dependencies:** many picks exist only with another pick (a god's weapons, a mount's weapons), for one archetype, or for one chapter. BSData writes this as `hidden` conditions. `LimitModifier` can express "only with another pick"; the parser doesn't read `hidden` for options.
+5. **Statlines and keywords:** picks change them through modifiers the parser doesn't read (Move in 46 characters, Toughness 42, Save 38, Wounds 36, keywords 60).
+
+## Rules (checked 2026-12-22)
+
+Source: *The Maelstrom: Lair of the Tyrant*, January 2026, a 10th edition book, as transcribed on Wahapedia (`wh40k11ed/the-rules/crucible-of-champions`; no GW document was read; saved in the data repo, `10th/print-sources/crucible-of-champions/`). It lists every archetype, specialism, ability, weapon and price, so the result can be checked against print.
+
+- At most one specialism; exactly one ability; at least one melee weapon. The usual limits are one ranged weapon, two pistols and two melee weapons, but some archetypes and specialisms change them.
+- The first two weapons are free unless a price stands beside them; each further one adds a fixed amount, unless stated otherwise.
+- A specialism's changes are part of the datasheet, not modifiers in play. It can also change the units the character may lead.
+- An army may include up to three [Crucible] units, and they can't take Enhancements. All players must agree to their use.
+
+## How the app should behave
+
+Follows from decisions already made in `tasks.md`; no new ruling needed.
+
+- Picks use the same rows as wargear, with their price. A required pick with no default stays unpicked, with a warning that never blocks.
+- The unit page, Battle Mode and the price show only what was picked: its abilities, weapons and changed statline.
+- A pick that isn't available (wrong god, chapter or mount) isn't offered. In a chapter's army only that chapter's picks show; in the four god armies the god is fixed.
+- A fourth [Crucible] unit can't be added (owner's ruling, 2026-12-24: rules are always followed).
+- Saved armies load. A saved unit without picks loads as unpicked. A saved pick the rules never allow that character is dropped at load: the app has no users yet, so old saves need no conversion (owner, 2026-12-24).
+
+- Three Space Marines characters have a required weapon choice with no default. The book names none, so it stays unpicked, with the warning.
+
+## Tasks, in this order
+
+The design of 20.00 is now [`../designs/20.00-crucible-characters.md`](../designs/20.00-crucible-characters.md) (the original pre-build version is in git at commit `37b12b3`, path `tasks/taskImplDesign/20.00-crucible-characters.md`). Its five characters are worked through with values in the data repo, `docs/20.00-crucible-worked-examples.md`, with the screen beside it.
+
+20.00 regrouped the tasks. Weapons can't go first alone: many need a god, a specialism or a mount. Each part merges by itself, data branch and app together.
+
+- **20.40** (two small screen changes), **20.00** (the design), **20.10** (choosing), **20.20** (effects and prices), and **20.30** (screen and warnings) are all done and archived. Batch 17 is complete.
+
+After 20.10 users can choose, but price and statline follow only with 20.20.

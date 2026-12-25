@@ -22,6 +22,10 @@ import {
   uniqueId,
 } from './common';
 import type { Bounds, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { MODEL_GROUP_LINKS, withoutLeftOut } from './modelGroupLinks';
+import type { FollowedLink, ModelGroupLink } from './modelGroupLinks';
+import { STARTING_LOADOUTS, choicesNamed, findStartingLoadout } from './startingLoadouts';
+import type { StartingLoadout } from './startingLoadouts';
 
 const hasWeaponProfile = (index: SourceIndex, node: XmlNode): boolean =>
   profilesOf(node, RANGED_PROFILE, index).length > 0 || profilesOf(node, MELEE_PROFILE, index).length > 0;
@@ -37,6 +41,8 @@ interface WargearGroupRef {
   bounds: Bounds;
   /** The entryLink that reached the group, when it was not found in place. */
   via?: XmlNode;
+  /** The table entry that had the group followed from the model's own link. */
+  listed?: ModelGroupLink;
 }
 
 /**
@@ -45,10 +51,11 @@ interface WargearGroupRef {
  * groups in a single container group called "Wargear" (Dreadnought, Big Mek,
  * Catacomb Command Barge), so reading only the direct children misses them.
  * A group-type entryLink directly on the model is followed only when every
- * entry of its target is a weapon (the shared "Replace Pistol" group); other
- * shared groups are libraries (Enhancements, Crusade) that are not wargear.
+ * entry of its target is a weapon (the shared "Replace Pistol" group) or the
+ * target is listed in `MODEL_GROUP_LINKS`; other shared groups are libraries
+ * (Enhancements, Crusade) that are not wargear.
  */
-const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRef[] => {
+const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode, listedLinks: readonly ModelGroupLink[]): WargearGroupRef[] => {
   const out: WargearGroupRef[] = [];
   const seenIds = new Set<string>();
   const push = (group: XmlNode, bounds: Bounds, via?: XmlNode): boolean => {
@@ -88,8 +95,8 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
   visit(modelNode, undefined);
   // A model may also link straight to a shared selection group (Death Company
   // Marine w/ Eviscerator links "Replace Pistol"). Only links on the model itself
-  // whose entries are weapons count: the other shared groups are libraries
-  // (Enhancements, Warlord Traits, Crusade) that are not wargear.
+  // whose entries are weapons, or whose target is listed, count: the other
+  // shared groups are libraries (Enhancements, Warlord Traits, Crusade).
   const links = listOf(modelNode, 'entryLinks', 'entryLink');
   for (let i = 0; i < links.length; i += 1) {
     if (attr(links[i], 'type') !== 'selectionEntryGroup') continue;
@@ -103,9 +110,14 @@ const wargearGroupsOf = (index: SourceIndex, modelNode: XmlNode): WargearGroupRe
       const entryTarget = resolve(index, attr(entries[e], 'targetId')) || entries[e];
       if (hasWeaponProfile(index, entryTarget)) weapons += 1;
     }
-    if (entries.length === 0 || weapons !== entries.length) continue;
+    const listed = listedLinks.find((l) => l.groupId === attr(target, 'id'));
+    if (listed === undefined && (entries.length === 0 || weapons !== entries.length)) continue;
+    const followed = listed === undefined ? target : withoutLeftOut(target, listed);
     const merged = mergeBounds(selectionBounds(links[i]), selectionBounds(target));
-    if (push(target, merged, links[i])) visit(target, merged);
+    if (push(followed, merged, links[i])) {
+      if (listed !== undefined) out[out.length - 1].listed = listed;
+      visit(followed, merged);
+    }
   }
   return out;
 };
@@ -369,6 +381,8 @@ export interface WargearBuild {
   sources: { options: Record<string, WargearSource>; groups: Record<string, WargearSource> };
   /** Unconditional modifiers already applied to group bounds (`bakeStaticBounds`); the limits step skips them. */
   baked: XmlNode[];
+  /** The listed groups followed from this model's own links (`modelGroupLinks.ts`). */
+  followed: FollowedLink[];
 }
 
 const defaultEntryName = (index: SourceIndex, group: XmlNode): string | undefined => {
@@ -392,7 +406,9 @@ export const buildWargear = (
   modelNode: XmlNode,
   diagnostics: RunDiagnostics,
   context: string,
-  unitId: string | undefined
+  unitId: string | undefined,
+  loadouts: readonly StartingLoadout[] = STARTING_LOADOUTS,
+  listedLinks: readonly ModelGroupLink[] = MODEL_GROUP_LINKS
 ): WargearBuild => {
   const options: WargearOption[] = [];
   const groups: WargearChoiceGroup[] = [];
@@ -410,7 +426,7 @@ export const buildWargear = (
     }
     return ids;
   };
-  const refs = wargearGroupsOf(index, modelNode);
+  const refs = wargearGroupsOf(index, modelNode, listedLinks);
   /** The choice group each ref became, by index into `refs` (an entry inside one may be carried by its default, see addMandatoryLinks). */
   const emittedRefs = new Map<number, WargearChoiceGroup>();
   /** Names of options that defaultAmount selects by default, per ref: they join the loadout. */
@@ -422,6 +438,10 @@ export const buildWargear = (
   /** Per ref: the choice change A made the group's default by its name; it joins the loadout like any default. */
   const nameDefaults = new Map<number, string>();
   const amountDefaults = new Map<number, string[]>();
+  /** Per ref with a starting loadout entry: the names it makes the model carry. */
+  const tableNames = new Map<number, string[]>();
+  /** Refs whose defaults come from a starting loadout: BSData's default is neither used nor carried. */
+  const tableStarts = new Set<number>();
   const noteAmountDefault = (g: number, name: string): void => {
     const list = amountDefaults.get(g) || [];
     list.push(name);
@@ -584,17 +604,31 @@ export const buildWargear = (
       }
     };
     collectChoices(group);
+    const loadout = findStartingLoadout(
+      loadouts,
+      [refs[g].via, group].map((node) => (node === undefined ? undefined : attr(node, 'id'))).filter((id): id is string => id !== undefined),
+      unitId,
+      attr(modelNode, 'id')
+    );
+    const fixedNames: string[] = [];
+    if (loadout !== undefined) {
+      const fixed = choicesNamed(loadout, loadout.fixedIds || [], choices.map((c) => c.refIds));
+      fixed.sort((a, b) => b - a).forEach((i) => fixedNames.push(...choices.splice(i, 1).map((c) => c.name)));
+      tableNames.set(g, fixedNames.slice());
+    }
     unitMaxOf(index, group, diagnostics, 'group', unitId);
     const groupNodesForBounds = refs[g].via === undefined ? [group] : [refs[g].via as XmlNode, group];
     const bakedBounds = bakeStaticBounds(groupNodesForBounds, refs[g].bounds, diagnostics, context + ' / ' + groupName);
     baked.push(...bakedBounds.baked);
     const groupMin = bakedBounds.bounds.min;
     const min = groupMin !== undefined && groupMin > 0 ? groupMin : 0;
-    const groupMax = bakedBounds.bounds.max;
-    const max: number = groupMax === undefined ? 1 : groupMax;
+    let max: number = bakedBounds.bounds.max === undefined ? 1 : bakedBounds.bounds.max;
+    // With fixed gear taken out, the group holds no more than what is left to pick.
+    if (fixedNames.length > 0) max = Math.min(max, choices.reduce((sum, c) => sum + (c.bounds.max === undefined ? max : c.bounds.max), 0));
     // One alternative is no choice, unless the slot takes several of it (Dakkajet's
     // 'Twin Supa-shootas (2-3)' is one weapon, two to three times): that is a counter.
-    if (choices.length < 2 && !(choices.length === 1 && max > 1)) continue;
+    // One left after fixed gear was taken out is still an optional addition.
+    if (choices.length < 2 && !(choices.length === 1 && (max > 1 || fixedNames.length > 0))) continue;
     const choiceGroup: WargearChoiceGroup = {
       id: uniqueId(slug(groupName), usedGroupIds),
       name: groupName,
@@ -603,7 +637,9 @@ export const buildWargear = (
       defaultOptionIds: [],
     };
     const ids = choices.map((c) => uniqueId(slug(groupName + '-' + c.name), usedOptionIds));
-    const defaultId = attr(group, 'defaultSelectionEntryId');
+    // A starting loadout replaces whatever BSData says about this group's default.
+    const startIds = loadout === undefined ? undefined : loadout.optionIds;
+    const defaultId = startIds === undefined ? attr(group, 'defaultSelectionEntryId') : undefined;
     for (let i = 0; i < ids.length; i += 1) {
       const option: WargearOption = {
         id: ids[i],
@@ -629,7 +665,7 @@ export const buildWargear = (
     let amountTotal = 0;
     for (let i = 0; i < choices.length; i += 1) {
       const amount = choices[i].defaultAmount;
-      if (amount === undefined || amount < 1) continue;
+      if (startIds !== undefined || amount === undefined || amount < 1) continue;
       amountNames.push(choices[i].name);
       counts[ids[i]] = amount;
       amountTotal += amount;
@@ -686,7 +722,7 @@ export const buildWargear = (
     // default and such a choice agree. Two choices with the group's name, or none, gives no
     // default; "none" is BSData saying nothing is selected by default, so it is left alone.
     let nameDefault: string | undefined;
-    if (min >= 1 && choiceGroup.defaultOptionIds.length === 0 && defaultId !== 'none') {
+    if (startIds === undefined && min >= 1 && choiceGroup.defaultOptionIds.length === 0 && defaultId !== 'none') {
       const wantedName = slug(groupName);
       const named: number[] = [];
       for (let i = 0; i < choices.length; i += 1) if (slug(choices[i].name) === wantedName) named.push(i);
@@ -698,9 +734,28 @@ export const buildWargear = (
         if (unusableAt !== -1) diagnostics.unusableDefaults[unusableAt] += ' -> default by group name: ' + nameDefault;
       }
     }
+    if (loadout !== undefined && startIds !== undefined) {
+      const started = choicesNamed(loadout, startIds, choices.map((c) => c.refIds));
+      started.forEach((i) => {
+        const copies = started.filter((other) => other === i).length;
+        const ownMax = choices[i].bounds.max;
+        if (ownMax !== undefined && copies > ownMax) {
+          throw new Error('starting loadouts: ' + String(copies) + ' copies of an option capped at ' + String(ownMax) + ' in wargear group ' + loadout.groupId);
+        }
+      });
+      // No start at all is allowed: the group then begins unpicked.
+      if ((started.length > 0 && started.length < min) || started.length > max) {
+        throw new Error('starting loadouts: ' + String(started.length) + ' copies in wargear group ' + loadout.groupId + ', which holds ' + String(min) + ' to ' + String(max));
+      }
+      choiceGroup.defaultOptionIds = started.map((i) => ids[i]);
+      tableStarts.add(g);
+      const startNames = started.map((i) => choices[i].name).filter((name, at, all) => all.indexOf(name) === at);
+      if (startNames.length > 0) choiceGroup.replaces = startNames.map(slug);
+      tableNames.set(g, fixedNames.concat(startNames));
+    }
     // The equipped items this group's default stands in for, also in a group with a single
     // choice (Dakkajet's counter): the id default's resolved name, plus defaultAmount choices.
-    if (choiceGroup.defaultOptionIds.length > 0) {
+    if (choiceGroup.defaultOptionIds.length > 0 && startIds === undefined) {
       const replaced: string[] = [];
       if (defaultId !== undefined) {
         const defaultName = defaultEntryName(index, group);
@@ -717,6 +772,11 @@ export const buildWargear = (
     const groupNodes = refs[g].via === undefined ? [group] : [refs[g].via as XmlNode, group];
     sources.groups[choiceGroup.id] = { nodes: groupNodes, refIds: idsOf(groupNodes), addition: false };
     for (let i = 0; i < choices.length; i += 1) if (choices[i].nested !== '') diagnostics.nestedChoiceOptions.push(choices[i].nested);
+    if (loadout !== undefined) {
+      const uses = diagnostics.startingLoadouts.get(loadout) || [];
+      uses.push(context + ' / ' + groupName);
+      diagnostics.startingLoadouts.set(loadout, uses);
+    }
   }
 
   // --- default loadout ---------------------------------------------------
@@ -805,8 +865,9 @@ export const buildWargear = (
       // required outright count as loadout.
       addMandatoryLinks(refs[g].node, g);
     }
-    const defaultName = defaultEntryName(index, refs[g].node);
+    const defaultName = tableStarts.has(g) ? undefined : defaultEntryName(index, refs[g].node);
     if (defaultName !== undefined) add(defaultName);
+    (tableNames.get(g) || []).forEach(add);
     const byName = nameDefaults.get(g);
     if (byName !== undefined) add(byName);
     const byAmount = amountDefaults.get(g);
@@ -913,5 +974,12 @@ export const buildWargear = (
     }
   }
 
-  return { options, groups, equipped, names, sources, baked };
+  const followed: FollowedLink[] = [];
+  refs.forEach((ref, g) => {
+    if (ref.listed === undefined || ref.via === undefined) return;
+    const emitted = emittedRefs.get(g);
+    followed.push({ entry: ref.listed, link: ref.via, ...(emitted === undefined ? {} : { groupId: emitted.id }) });
+  });
+
+  return { options, groups, equipped, names, sources, baked, followed };
 };

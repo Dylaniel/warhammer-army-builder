@@ -1,5 +1,5 @@
 /**
- * Model types (task 8.03; design `tasks/designs/8.00-wargear-by-model-type.md`): the ModelGroups
+ * Model types (task 8.03; design `designs/8.00-wargear-by-model-type.md`): the ModelGroups
  * of a unit that are one kind of model on the printed datasheet ("Sternguard Veteran w/ Bolt
  * Rifle", "... w/ Special Weapon" and "... w/ Combi-weapon" are one type). The parser writes
  * `typeId` / `typeName` on every ModelGroup (task 8.02); a group without `typeId` (a fixture, old
@@ -10,7 +10,7 @@
  */
 
 import type { ModelGroup, Unit } from '@/types/army';
-import { getUsableTiers } from './unitUtils';
+import { getUsableTiers } from './pointTiers';
 import { ownEntry } from './wargearLimits';
 
 export interface ModelType {
@@ -24,7 +24,7 @@ export interface ModelType {
 /**
  * - `oneModel`: min = max = 1 over the priced tiers (a sergeant, a character, a vehicle).
  * - `optionalOne`: min 0, max 1 (Corsair Voidscarred's Shade Runner).
- * - `fixed`: min = max above 1 (Cadian Command veterans, any type of a one-tier unit).
+ * - `fixed`: min = max above 1 (the Battle Sisters type, any type of a one-tier unit).
  * - `pool`: anything else; its total can change.
  */
 export type ModelTypeKind = 'oneModel' | 'optionalOne' | 'fixed' | 'pool';
@@ -67,13 +67,6 @@ export const findModelType = (
   unit: Pick<Unit, 'modelGroups'>,
   typeId: string
 ): ModelType | undefined => getModelTypes(unit).find((type) => type.id === typeId);
-
-/** The type that holds this ModelGroup id. */
-export const typeOfGroup = (
-  unit: Pick<Unit, 'modelGroups'>,
-  modelGroupId: string
-): ModelType | undefined =>
-  getModelTypes(unit).find((type) => type.members.some((member) => member.id === modelGroupId));
 
 /**
  * The type's fewest and most models over the unit's priced tiers (the sum of its members' tier

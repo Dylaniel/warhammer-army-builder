@@ -25,7 +25,9 @@ export function loadSchemaCheck(file: string = SCHEMA_FILE): SchemaCheck {
 
   return (unit) => {
     // Checked as it would be stored: absent keys for undefined, null for NaN.
-    if (validate(JSON.parse(JSON.stringify(unit)))) return [];
+    const serialized = JSON.stringify(unit);
+    if (serialized === undefined) return ['/ should be object'];
+    if (validate(JSON.parse(serialized))) return [];
     const messages = new Set<string>();
     for (const error of validate.errors ?? []) {
       const extra =

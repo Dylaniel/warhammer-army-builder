@@ -77,7 +77,7 @@ const unitForm = (unit: unknown): string | null =>
     : canonicalForm(unit, [], 0, 'id');
 
 /**
- * The unit picker's list (task 8.20, design `tasks/designs/6.11c-duplicate-datasheets.md`):
+ * The unit picker's list (task 8.20):
  * a unit that is identical to an earlier one apart from its `id` is left out, so BSData's twin
  * datasheets (Space Wolves' Wolf Guard Headtakers and its Crusade variant) show once. The first
  * stays, in roster order. Identical means every other field deep-equal, key order ignored.

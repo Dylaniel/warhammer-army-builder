@@ -1,7 +1,13 @@
-import { Army, ModelGroup, Unit, UnitOption, UnitPointTier, UnitStats } from '../types/army';
+import { Army, ModelGroup, Unit, UnitPointTier, UnitStats } from '../types/army';
 import { effectiveLimit, limitEnvOf } from './wargearLimits';
-import { effectiveWargear } from './wargearSelection';
+import { countAt, effectiveWargear, modelsOf } from './wargearSelection';
+import type { WargearCounts } from './wargearSelection';
 import { isValidPoints } from './armyDefinitions';
+import { getItemPrice, itemKeyOf } from './itemPrice';
+import { getUsableTiers, isCountMap } from './pointTiers';
+import { countUnitItems } from './typeItems';
+
+export { getUsableTiers };
 
 export { SUPPORTED_FACTIONS } from '../data/factions';
 
@@ -40,24 +46,6 @@ export const compositionsMatch = (
 
 const sumCounts = (counts: Record<string, number>): number =>
   Object.values(counts).reduce((sum, count) => sum + count, 0);
-
-/** True for a map of finite, non-negative counts (a usable tier composition). */
-const isCountMap = (value: unknown): value is Record<string, number> =>
-  typeof value === 'object' &&
-  value !== null &&
-  !Array.isArray(value) &&
-  Object.values(value).every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
-
-/**
- * The unit's tiers that have a usable composition, in data order. A tier
- * whose composition is null, not an object or holds a bad count is skipped,
- * as `getSmallestTier` skips it: load keeps such units, so hand-edited
- * storage must not crash pricing.
- */
-export const getUsableTiers = (unit: Unit): UnitPointTier[] =>
-  (Array.isArray(unit.pointTiers) ? unit.pointTiers : []).filter(
-    (tier) => !!tier && isCountMap(tier.composition)
-  );
 
 /**
  * The tier with the fewest total models (ties: the cheapest). Tiers with a
@@ -331,12 +319,13 @@ export const applyModelGroupDelta = (
 
 /**
  * The composition after moving one model from one ModelGroup to another of the same model type
- * (task 8.03; the swap behind a type's item "+" / "-", design 8.00 section 3.5). The total never
- * changes, so neither does the price. Both groups must have the same `typeId` (a group without
- * one is its own type, so it never moves). Legal only when `from` has a model and the after-state
- * respects both groups' effective bounds by the rule `applyModelGroupDelta` uses: the new count
- * of `from` is at least the lower of its minimum before and after the move, the new count of
- * `to` is at most the higher of its maximum before and after. The bounds read the picks stored on
+ * (task 8.03; the swap behind a type's item "+" / "-", design 8.00 section 3.5). The model count
+ * never changes, so neither does the tier price (paid items can change). Both groups must have the
+ * same `typeId` (a group without one is its own type, so it never moves). Legal only when `from`
+ * has a model and the after-state respects both groups' effective bounds by the rule
+ * `applyModelGroupDelta` uses: the new count of `from` is at least the lower of its minimum before
+ * and after the move, the new count of `to` is at most the higher of its maximum before and after.
+ * The bounds read the picks stored on
  * `unit.wargear` (pass a unit that carries the picks you mean). A move that would leave either
  * count outside the range a group can ever take (`getPotentialBounds`, which load clamps to) is
  * refused too. Otherwise `composition` itself comes back, unchanged. Never throws.
@@ -421,8 +410,17 @@ export const getDisplayStats = (unit: Unit): UnitStats => {
  * defined tier when tiers exist. 0 is a legitimate price (e.g. Spore
  * Mines, Ripper Swarms, Mucolid Spores are genuinely free units) and must
  * never be treated as "missing".
+ *
+ * A unit with paid items is priced as `createArmyUnit` adds it (`calculateUnitPoints` over its
+ * default composition), so the copies it carries by default are in the picker's price too.
  */
 export const getUnitPickerPrice = (unit: Unit): number => {
+  if (unit.wargearPoints && unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
+    return calculateUnitPoints({
+      ...unit,
+      composition: normalizeModelGroupComposition(unit, undefined),
+    });
+  }
   if (unit.pointTiers && unit.pointTiers.length > 0) {
     return Math.min(...unit.pointTiers.map((tier) => tier.points));
   }
@@ -435,10 +433,10 @@ export const getUnitPickerPrice = (unit: Unit): number => {
  * resolving each key against `modelGroups`. A unit with no `modelGroups` is described by its
  * `quantity` and name.
  *
- * Types are grouped here by `typeId` / `typeName` directly, not through `getModelTypes`:
- * `modelTypes.ts` imports this file, and an import back would be a cycle. A group without
- * `typeId` (a fixture, old data) is its own type under its own name, as `getModelTypes` has it.
- * Types are listed in the order their first group appears in the data.
+ * Types are grouped here by the name the line shows: `typeName`, so two types of one unit with
+ * the same name (the four "Lesk's Hero" of Hell's Last) are one entry with their counts added.
+ * A group without `typeId` (a fixture, old data) shows its own name, as `getModelTypes` has it.
+ * Entries are listed in the order their first group appears in the data.
  *
  * A `composition` map is keyed by ModelGroup *id* (kebab-case, e.g.
  * "warrior-w-gauss-reaper"), never shown raw. This matters especially for the
@@ -449,7 +447,7 @@ export const getUnitPickerPrice = (unit: Unit): number => {
 export const describeUnitComposition = (unit: Unit): string => {
   if (unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
     const composition = normalizeModelGroupComposition(unit, unit.composition);
-    const byType = new Map<string, { name: string; count: number }>();
+    const byName = new Map<string, number>();
     for (const [groupId, count] of Object.entries(composition)) {
       const group = unit.modelGroups[groupId];
       const typeId = typeof group?.typeId === 'string' && group.typeId !== '' ? group.typeId : '';
@@ -457,26 +455,77 @@ export const describeUnitComposition = (unit: Unit): string => {
         typeId !== '' && typeof group?.typeName === 'string' && group.typeName !== ''
           ? group.typeName
           : undefined;
-      // The prefixes keep a real type id from meeting a group id of the same text.
-      const key = typeId !== '' ? `type:${typeId}` : `group:${groupId}`;
-      const found = byType.get(key);
-      if (found) found.count += count;
-      else byType.set(key, { name: typeName ?? group?.name ?? groupId, count });
+      const name = typeName ?? group?.name ?? groupId;
+      byName.set(name, (byName.get(name) ?? 0) + count);
     }
-    const parts = Array.from(byType.values())
-      .filter((type) => type.count > 0)
-      .map((type) => `${type.count}x ${type.name}`);
+    const parts = Array.from(byName)
+      .filter(([, count]) => count > 0)
+      .map(([name, count]) => `${count}x ${name}`);
     if (parts.length > 0) return parts.join(', ');
 
-    const typeNames = Array.from(byType.values()).map((type) => type.name);
-    return `No models selected (choose from: ${typeNames.join(', ')})`;
+    return `No models selected (choose from: ${Array.from(byName.keys()).join(', ')})`;
   }
 
   return `${unit.quantity || 1}x ${unit.name} Models`;
 };
 
 /**
- * Calculate total points for a unit with selected options
+ * The price of the weapons beyond the free ones (`ModelGroup.weaponStep`), per model group: the
+ * copies in the step's groups, leaving out items with a price of their own, beyond `free` per
+ * model, times `points`.
+ */
+const weaponStepPoints = (
+  unit: Unit,
+  composition: Record<string, number>,
+  effective: WargearCounts
+): number =>
+  Object.entries(unit.modelGroups ?? {}).reduce((total, [groupId, group]) => {
+    const step = group.weaponStep;
+    if (step === undefined) return total;
+    const copies = group.availableOptions
+      .filter(
+        (option) =>
+          option.groupId !== undefined &&
+          step.groupIds.includes(option.groupId) &&
+          getItemPrice(unit, itemKeyOf(option.name ?? option.description)) === undefined
+      )
+      .reduce((sum, option) => sum + countAt(effective, groupId, option.id), 0);
+    const over = copies - step.free * modelsOf(composition, groupId);
+    return over > 0 && isValidPoints(step.points) ? total + over * step.points : total;
+  }, 0);
+
+/** Extra weapon step points for a [Crucible] unit across all its model groups (0 if none). */
+export const getUnitWeaponStepPoints = (unit: Unit): number => {
+  if (!unit.modelGroups) return 0;
+  const hasStep = Object.values(unit.modelGroups).some((group) => group.weaponStep !== undefined);
+  if (!hasStep) return 0;
+  const composition = normalizeModelGroupComposition(unit, unit.composition);
+  return weaponStepPoints(unit, composition, effectiveWargear(unit, composition, unit.wargear));
+};
+
+/**
+ * What the paid items of a unit with model groups cost: copies times the price of one
+ * (`getItemPrice`), over everything it carries in its composition and stored picks. Every copy
+ * is charged, default ones included. The copies are counted as the unit screen counts them
+ * (`countUnitItems`). A weapon step adds its own (`weaponStepPoints`). 0 for a unit with
+ * neither.
+ */
+export const calculateUnitWargearPoints = (unit: Unit): number => {
+  if (!unit.modelGroups) return 0;
+  const hasStep = Object.values(unit.modelGroups).some((group) => group.weaponStep !== undefined);
+  if (!unit.wargearPoints && !hasStep) return 0;
+  const composition = normalizeModelGroupComposition(unit, unit.composition);
+  const effective = effectiveWargear(unit, composition, unit.wargear);
+  let total = weaponStepPoints(unit, composition, effective);
+  countUnitItems(unit, composition, effective).forEach((count, key) => {
+    total += count * (getItemPrice(unit, key) ?? 0);
+  });
+  return total;
+};
+
+/**
+ * Calculate total points for a unit: its tier price (or `basePoints`), its paid wargear and its
+ * selected options.
  */
 export const calculateUnitPoints = (unit: Unit, selectedOptionIds: string[] = []): number => {
   const optionPoints = selectedOptionIds.reduce((total, optionId) => {
@@ -489,17 +538,10 @@ export const calculateUnitPoints = (unit: Unit, selectedOptionIds: string[] = []
   if (unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
     // Task 6.4 schema: resolve points from the per-model-group composition.
     const composition = normalizeModelGroupComposition(unit, unit.composition);
-    baseCost = resolveModelGroupPoints(unit, composition);
+    baseCost = resolveModelGroupPoints(unit, composition) + calculateUnitWargearPoints(unit);
   }
 
   return baseCost + optionPoints;
-};
-
-/**
- * Get selected options for a unit
- */
-export const getSelectedOptions = (unit: Unit, selectedOptionIds: string[]): UnitOption[] => {
-  return unit.options.filter((option) => selectedOptionIds.includes(option.id));
 };
 
 /** Length of a new unit id. */
@@ -569,15 +611,6 @@ export const createArmyUnit = (
 };
 
 /**
- * Validate if selected options are valid for a unit
- */
-export const validateUnitOptions = (unit: Unit, selectedOptionIds: string[]): boolean => {
-  return selectedOptionIds.every((optionId) =>
-    unit.options.some((option) => option.id === optionId)
-  );
-};
-
-/**
  * Coerce a value that is supposed to be a point total into a finite,
  * non-negative number, returning `undefined` for anything else (a
  * non-numeric string smuggled in via corrupt localStorage, `NaN`,
@@ -643,3 +676,13 @@ export const getWarlordStatus = (army: Army): WarlordStatus => {
   const hasWarlord = characters.some((unit) => unit.isWarlord === true);
   return hasWarlord ? { state: 'ok' } : { state: 'no-warlord-designated' };
 };
+
+/**
+ * A copy of an army unit for "Duplicate": the same choices and price under a new id. The copy is
+ * never the Warlord, so the army can't end up with two HQ-marked units.
+ */
+export const copyArmyUnit = (unit: Unit): Unit => ({
+  ...unit,
+  id: generateArmyUnitId(),
+  ...(unit.isWarlord ? { isWarlord: false } : {}),
+});

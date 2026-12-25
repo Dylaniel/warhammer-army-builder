@@ -1,8 +1,10 @@
 /**
  * Helpers shared by `scripts/parse-bsdata.ts` and the modules split out of it
- * (`wargear.ts`): XML plumbing, id slugs, the id index types, the run diagnostics
- * and selection bounds. No side effects, so tests can import it.
+ * (`wargear.ts`): XML plumbing, id slugs, the id index types, the subtree walk
+ * (`walkSubtree`), the run diagnostics and selection bounds. No side effects, so tests can import it.
  */
+
+import type { StartingLoadout } from './startingLoadouts';
 
 /* ------------------------------------------------------------------ */
 /* Raw XML plumbing                                                    */
@@ -106,6 +108,56 @@ export const resolve = (index: SourceIndex, targetId: string | undefined): XmlNo
 };
 
 /* ------------------------------------------------------------------ */
+/* Subtree traversal (entryLink-resolving, cycle-safe)                 */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Yields every selectionEntry / selectionEntryGroup reachable beneath `root`,
+ * following `entryLink`s through the global index. Stops at META_SUBTREES and at
+ * `maxDepth` so Crusade bookkeeping and weapon-modification hooks stay out.
+ */
+export const walkSubtree = (
+  index: SourceIndex,
+  root: XmlNode,
+  diagnostics: RunDiagnostics,
+  maxDepth: number,
+  visit: (node: XmlNode, depth: number) => void
+): void => {
+  const seen = new Set<string>();
+
+  const step = (node: XmlNode, depth: number): void => {
+    if (depth > maxDepth) return;
+    const name = attr(node, 'name');
+    if (name !== undefined && META_SUBTREES.indexOf(name) !== -1) return;
+    const id = attr(node, 'id');
+    if (id !== undefined) {
+      if (seen.has(id)) return;
+      seen.add(id);
+    }
+    visit(node, depth);
+
+    const children = listOf(node, 'selectionEntries', 'selectionEntry')
+      .concat(listOf(node, 'selectionEntryGroups', 'selectionEntryGroup'))
+      .concat(listOf(node, 'sharedSelectionEntries', 'selectionEntry'));
+    for (let i = 0; i < children.length; i += 1) step(children[i], depth + 1);
+
+    const links = listOf(node, 'entryLinks', 'entryLink');
+    for (let i = 0; i < links.length; i += 1) {
+      const linkName = attr(links[i], 'name');
+      if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
+      const target = resolve(index, attr(links[i], 'targetId'));
+      if (target === undefined) {
+        diagnostics.unresolvedEntryLinks += 1;
+        continue;
+      }
+      step(target, depth + 1);
+    }
+  };
+
+  step(root, 0);
+};
+
+/* ------------------------------------------------------------------ */
 /* Statistics / diagnostics collected during a run                     */
 /* ------------------------------------------------------------------ */
 
@@ -135,6 +187,14 @@ export interface RunDiagnostics {
   groupLinksNotCarried: string[];
   /** Optional additions or options that stand in for a carried item of the same name and became its default (task 8.12, change D). */
   carriedItemDefaults: string[];
+  /** Per starting loadout entry applied (`startingLoadouts.ts`): the groups it was applied to. */
+  startingLoadouts: Map<StartingLoadout, string[]>;
+  /** Ids of the datasheets parsed into a unit, to catch a model type override that matches none. */
+  datasheetIds: Set<string>;
+  /** Ids of the listed model entries a datasheet held and was built without (`excludedModels.ts`). */
+  excludedModels: Set<string>;
+  /** Ids of the listed `upgrade` datasheets a catalogue reached (`datasheets.ts`). */
+  upgradeDatasheets: Set<string>;
   /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
   defaultAmountOptions: { total: number; above1: string[]; list: string[] };
   /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
@@ -145,6 +205,20 @@ export interface RunDiagnostics {
   scopedConstraints: Map<string, number>;
   /** Options that received a unitMax. */
   unitMaxOptions: number;
+  /** Abilities left out of a unit, per cause (`abilities.ts`), as "faction / unit | ability". */
+  abilitiesLeftOut: Map<string, Set<string>>;
+  /** Conditions `collectAbilities` could not decide, in words, with the number of units each was met on. */
+  abilityUnknownConditions: Map<string, number>;
+  /** Ids of the listed hidden profiles a datasheet held, to catch a listed id that matches none. */
+  listedHiddenProfiles: Set<string>;
+  /** Ids of the rules judged in further catalogues that a datasheet held, likewise. */
+  judgedRulesMet: Set<string>;
+  /** Ids of the listed explaining rule links a datasheet held, likewise. */
+  explainingLinksMet: Set<string>;
+  /** Every profile type met on a datasheet, with the units ("faction / unit") that hold it. */
+  profileTypes: Map<string, Set<string>>;
+  /** Wargear entries whose only ability text would be a rule link, as "entry | rule". */
+  wargearRuleLinks: Set<string>;
   /** Options that carry choice groups of their own (not emitted), with the count of such groups. */
   nestedChoiceOptions: string[];
   /** Limit modifiers (task 6.9c): what was carried or baked, and what was counted and left out, by kind. */
@@ -172,6 +246,13 @@ export const newDiagnostics = (): RunDiagnostics => ({
   datasheetsWithoutStats: [],
   datasheetsWithoutWeapons: [],
   datasheetsWithoutPoints: [],
+  abilitiesLeftOut: new Map<string, Set<string>>(),
+  abilityUnknownConditions: new Map<string, number>(),
+  listedHiddenProfiles: new Set<string>(),
+  judgedRulesMet: new Set<string>(),
+  explainingLinksMet: new Set<string>(),
+  profileTypes: new Map<string, Set<string>>(),
+  wargearRuleLinks: new Set<string>(),
   perModelsGroups: 0,
   perModelsSkipped: [],
   unusableDefaults: [],
@@ -179,6 +260,10 @@ export const newDiagnostics = (): RunDiagnostics => ({
   defaultsMatchedByGroupName: 0,
   groupLinksNotCarried: [],
   carriedItemDefaults: [],
+  startingLoadouts: new Map<StartingLoadout, string[]>(),
+  datasheetIds: new Set<string>(),
+  excludedModels: new Set<string>(),
+  upgradeDatasheets: new Set<string>(),
   defaultAmountOptions: { total: 0, above1: [], list: [] },
   defaultConflicts: [],
   defaultsOverMax: [],

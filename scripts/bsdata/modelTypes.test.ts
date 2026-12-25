@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 
 import type { ModelGroup, Unit, WargearOption } from '../../src/types/army';
-import { assignModelTypes, isLoadoutNamed, MODEL_TYPE_OVERRIDES, stemOf } from './modelTypes';
+import { assignModelTypes, isLoadoutNamed, MODEL_TYPE_OVERRIDES, stemOf, unusedModelTypeOverrides } from './modelTypes';
 import type { ModelProfile, ModelType, ModelTypeGroup, ModelTypeOverride } from './modelTypes';
 
 /* ------------------------------------------------------------------ */
@@ -315,8 +315,19 @@ describe('assignModelTypes: override table', () => {
   const run = (override: ModelTypeOverride | undefined): ModelType[] =>
     assignModelTypes('ds-1', groups(), [tierOf(groups())], override === undefined ? {} : { 'ds-1': override });
 
-  it('ships empty', () => {
-    expect(Object.keys(MODEL_TYPE_OVERRIDES)).toEqual([]);
+  it('holds the ten named-model datasheets, each splitting one list of groups apart', () => {
+    expect(Object.keys(MODEL_TYPE_OVERRIDES)).toHaveLength(10);
+    Object.values(MODEL_TYPE_OVERRIDES).forEach((entry) => {
+      expect(entry.together).toBeUndefined();
+      expect(entry.apart).toHaveLength(1);
+    });
+  });
+
+  it('lists the ids no parsed datasheet has, so that a stale entry fails the run', () => {
+    const table: Record<string, ModelTypeOverride> = { 'sheet-1': {}, 'sheet-2': {}, 'sheet-3': {} };
+    expect(unusedModelTypeOverrides(table, new Set(['sheet-2', 'other']))).toEqual(['sheet-1', 'sheet-3']);
+    expect(unusedModelTypeOverrides(table, new Set(['sheet-1', 'sheet-2', 'sheet-3']))).toEqual([]);
+    expect(unusedModelTypeOverrides({}, new Set())).toEqual([]);
   });
 
   it('is a no-op for a datasheet it does not list', () => {
@@ -356,6 +367,22 @@ describe('assignModelTypes: override table', () => {
 /* The generated data                                                  */
 /* ------------------------------------------------------------------ */
 
+/** The units the override table splits, with the datasheet id the parser passes (Cults copies share one). */
+const OVERRIDDEN: [string, string, string][] = [
+  ['adepta-sororitas.json', 'Sanctifiers', 'eade-6ec7-7236-bfdb'],
+  ['agents-of-the-imperium.json', 'Sanctifiers', '4e74-3710-7a66-9d6c'],
+  ['adeptus-mechanicus.json', 'Servitor Battleclade', 'a523-606f-b05c-851e'],
+  ['agents-of-the-imperium.json', 'Aquila Kill Team', 'b040-ce24-7e1a-c903'],
+  ['deathwatch.json', 'Decimus Kill Team', 'b169-ff89-b05e-3884'],
+  ['astra-militarum.json', 'Cadian Command Squad', '4d28-f2a7-67c1-eb2e'],
+  ['genestealer-cults.json', 'Cadian Command Squad', '4d28-f2a7-67c1-eb2e'],
+  ['astra-militarum.json', 'Krieg Command Squad', 'fbcd-274b-0196-b4f6'],
+  ['genestealer-cults.json', 'Krieg Command Squad', 'fbcd-274b-0196-b4f6'],
+  ['astra-militarum.json', 'Gaunt’s Ghosts', '653d-80-d715-7d55'],
+  ['astra-militarum.json', "Hell's Last [Legends]", '2408-cf76-fe11-c6da'],
+  ['space-marines.json', 'Company Heroes', '2f2e-d99b-b235-163a'],
+];
+
 describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
   const dir = REAL_DATA_DIR;
   let files: string[] = [];
@@ -391,9 +418,9 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     return out;
   };
 
-  it('reads all 1,653 units', () => {
+  it('reads all 1,778 units', () => {
     expect(files).toHaveLength(34);
-    expect(units).toHaveLength(1653);
+    expect(units).toHaveLength(1778);
   });
 
   it('gives every ModelGroup a typeId and a typeName', () => {
@@ -422,18 +449,18 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     expect(problems).toEqual([]);
   });
 
-  it('counts 2,074 types from 2,879 groups', () => {
+  it('counts 2,241 types from 3,022 groups', () => {
     let groups = 0;
     let types = 0;
     units.forEach(({ unit }) => {
       groups += groupsOf(unit).length;
       types += typesIn(unit).size;
     });
-    expect(groups).toBe(2879);
-    expect(types).toBe(2074);
+    expect(groups).toBe(3022);
+    expect(types).toBe(2241);
   });
 
-  it('splits units into 1,257 one-group, 146 several-group without a merge, and 250 with a merge', () => {
+  it('splits units into 1,372 one-group, 164 several-group without a merge, and 242 with a merge', () => {
     const shape = { one: 0, noMerge: 0, merge: 0 };
     units.forEach(({ unit }) => {
       const groups = groupsOf(unit);
@@ -441,7 +468,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
       else if (typesIn(unit).size === groups.length) shape.noMerge += 1;
       else shape.merge += 1;
     });
-    expect(shape).toEqual({ one: 1257, noMerge: 146, merge: 250 });
+    expect(shape).toEqual({ one: 1372, noMerge: 164, merge: 242 });
   });
 
   it('counts units by number of types', () => {
@@ -450,7 +477,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
       const n = typesIn(unit).size;
       byCount[n] = (byCount[n] ?? 0) + 1;
     });
-    expect(byCount).toEqual({ 1: 1317, 2: 290, 3: 29, 4: 8, 5: 6, 6: 1, 11: 2 });
+    expect(byCount).toEqual({ 1: 1432, 2: 293, 3: 26, 4: 10, 5: 7, 6: 8, 11: 2 });
   });
 
   it('makes the one-type shapes the design names: a vehicle and a character are one type each', () => {
@@ -493,20 +520,42 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     expect(types['Terminator Champion']).toEqual(['terminator-champion']);
   });
 
-  it('Cadian Command Squad has the Commander and one Cadian Veteran Guardsman type of four groups', () => {
-    const types = describeTypes(find('astra-militarum.json', 'Cadian Command Squad'));
-    expect(Object.keys(types)).toEqual(['Cadian Commander', 'Cadian Veteran Guardsman']);
-    expect(types['Cadian Veteran Guardsman'].slice().sort()).toEqual([
-      'cadian-veteran-guardsman',
-      'cadian-veteran-guardsman-w-master-vox',
-      'cadian-veteran-guardsman-w-medi-pack',
-      'cadian-veteran-guardsman-w-regimental-standard',
-    ]);
+  it('covers every datasheet of the override table', () => {
+    expect(new Set(OVERRIDDEN.map(([, , id]) => id))).toEqual(new Set(Object.keys(MODEL_TYPE_OVERRIDES)));
   });
 
-  it('merges R2 types (Sisters Novitiate Squad) and keeps an override-free table', () => {
+  it.each(OVERRIDDEN)('%s %s: every group the table lists is a type of its own, named after it', (file, name, datasheetId) => {
+    const unit = find(file, name);
+    const listed = (MODEL_TYPE_OVERRIDES[datasheetId].apart as string[][])[0];
+    const all = groupsOf(unit);
+    listed.forEach((id) => {
+      const own = all.find((g) => g.id === id) as ModelGroup;
+      expect(own).toBeDefined();
+      expect(all.filter((g) => g.typeId === own.typeId)).toEqual([own]);
+      expect(own.typeName).toBe(own.name);
+    });
+  });
+
+  it('Cadian Command Squad has the Commander and four single veterans', () => {
+    ['astra-militarum.json', 'genestealer-cults.json'].forEach((file) => {
+      expect(describeTypes(find(file, 'Cadian Command Squad'))).toEqual({
+        'Cadian Commander': ['cadian-commander'],
+        'Cadian Veteran Guardsman w/ Regimental standard': ['cadian-veteran-guardsman-w-regimental-standard'],
+        'Cadian Veteran Guardsman': ['cadian-veteran-guardsman'],
+        'Cadian Veteran Guardsman w/ Master vox': ['cadian-veteran-guardsman-w-master-vox'],
+        'Cadian Veteran Guardsman w/ Medi-pack': ['cadian-veteran-guardsman-w-medi-pack'],
+      });
+    });
+  });
+
+  it('Canoptek Tomb Crawlers stay one type: either model may take the swap', () => {
+    expect(describeTypes(find('necrons.json', 'Canoptek Tomb Crawlers'))).toEqual({
+      'Tomb Crawler': ['tomb-crawler-w-twin-gauss-reaper', 'tomb-crawler-w-twin-gauss-reaper-2'],
+    });
+  });
+
+  it('merges R2 types (Sisters Novitiate Squad)', () => {
     expect(describeTypes(find('adepta-sororitas.json', 'Sisters Novitiate Squad'))['Sister Novitiate']).toHaveLength(5);
-    expect(Object.keys(MODEL_TYPE_OVERRIDES)).toEqual([]);
   });
 
   it('is what the rule gives when re-run on the committed groups (the profile name is not in the data)', () => {
@@ -514,7 +563,8 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     // an empty name. A unit whose groups include a loadout-named entry (rule 3) needs the profile
     // name to be named, so it is skipped. Everything else must reproduce the committed partition,
     // except the three units whose types hang on a profile name that the stats do not show
-    // (design section 1.5: Custodian Guard's spear and shield variants, both Indomitor Kill Teams).
+    // (design section 1.5: Custodian Guard's spear and shield variants, both Indomitor Kill Teams),
+    // and Tri-lobe Vectors, whose three models are split apart so each has its own picks (20.10).
     const mismatches: string[] = [];
     units.forEach(({ file, unit }) => {
       const input: ModelTypeGroup[] = groupsOf(unit).map((g) => ({
@@ -527,7 +577,8 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
         profile: { name: '', M: String(g.stats.movement), T: String(g.stats.toughness), SV: String(g.stats.save), W: String(g.stats.wounds), LD: String(g.stats.leadership), OC: String(g.stats.objectiveControl) },
       }));
       if (input.some((g) => isLoadoutNamed(g))) return;
-      const rerun = assignModelTypes('none', input, (unit.pointTiers ?? []).map((t) => t.composition));
+      const datasheetId = OVERRIDDEN.find(([f, n]) => f === file && n === unit.name)?.[2] ?? 'none';
+      const rerun = assignModelTypes(datasheetId, input, (unit.pointTiers ?? []).map((t) => t.composition));
       const key = (parts: string[][]): string => parts.map((p) => p.join(',')).sort().join('|');
       const committed = Array.from(typesIn(unit).values()).map((members) => members.map((m) => m.id));
       if (key(rerun.map((t) => t.groupIds)) !== key(committed)) mismatches.push(file + ' | ' + unit.name);
@@ -535,6 +586,7 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     expect(mismatches).toEqual([
       'adeptus-custodes.json | Custodian Guard',
       'agents-of-the-imperium.json | Indomitor Kill Team [Legends]',
+      'death-guard.json | Tri-lobe Vectors [Crucible]',
       'deathwatch.json | Indomitor Kill Team',
     ]);
   });

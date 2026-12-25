@@ -34,7 +34,7 @@ Size limits are in bytes, listed in `AGENTS.md` §4 and enforced by `doc-check.m
    - each `.claude/rules/*.md` whose `paths:` lists it: `grep -l "<path>" .claude/rules/*.md`;
    - every other doc that names it or one of its exported functions: `git grep -l -e "<file name>" -e "<exportedName>" -- '*.md' ':!tasks/' ':!docs/archive/'`;
    - skills whose scripts changed, and their `SKILL.md`.
-3. **Check each doc against the code.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs refs` (exits 0 when clean, 1 if broken refs are found; checks backticked paths and symbols in active docs, excluding `tasks/`, `docs/archive/`, `docs/handovers/`, `.agents/skills/`, and `ALLOW_REFS` historical/example names). Then for every file path, function name, count, size and status in the covering docs:
+3. **Check each doc against the code.** Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs refs` (exits 0 when clean, 1 if broken refs are found; checks backticked paths and symbols in active docs, excluding `tasks/`, `docs/archive/`, `.agents/skills/`, and `ALLOW_REFS` historical/example names). Then for every file path, function name, count, size and status in the covering docs:
    - Does the path exist (`git ls-files <path>`)?
    - Does the name exist (`git grep -w <name> -- src scripts .claude`)?
    - Does the number match (`wc -l`, a count over the data)?
@@ -49,12 +49,14 @@ Size limits are in bytes, listed in `AGENTS.md` §4 and enforced by `doc-check.m
    - a new coupling ("change X, also change Y").
 
    Write each one where AGENTS.md §4 puts it, naming the enforcing function. The task history itself goes only in the archive.
-6. **Size and duplicates.**
+6. **Designs.** For each design in `tasks/taskImplDesign/` that this task used and no open task still needs: follow "When the work is finished" in the README there. You decide whether it belongs in `designs/` and write that yourself, reading the code in the codebase as you go, never from memory; a read-only agent then checks it against the code, however few docs there are, and only after that do you delete the original (owner decision 2026-12-23). Also correct anything in `designs/` that the task made untrue.
+7. **Plans and lists in `tasks/`** (not the archive). No script checks these. Search them for the task's id and for the files and functions it changed, and read the parking lot's titles. Remove what the task finished or another task now covers, and correct what it made untrue: a size, a count, a pointer, a "waiting for".
+8. **Size and duplicates.**
    - Run `node ${CLAUDE_SKILL_DIR}/scripts/doc-check.mjs sizes` (reports line counts against targets as informational, checks byte sizes against `SIZE_LIMITS`, and checks `.claude/skills/<name>/SKILL.md` vs `.agents/skills/<name>/SKILL.md` stub parity; exits 0 when every doc is within its byte limit and parity passes, 1 otherwise). A doc over its byte limit gets split, or loses history that belongs in the archive.
    - If the same fact now sits in two docs, keep it in the one closest to the code and point to it from the other.
-7. **Commit and record.**
+9. **Commit and record.**
    - Commit with `docs: sync docs after <id>`, then push.
-   - In the archive entry, add a `Docs:` line listing the docs changed, or "no change needed".
+   - In the archive entry, add a `Docs:` line listing the docs changed, or "no change needed", and where each finished design went. Say who caught each outdated doc, for report 17.20: `Caught by: implementer <docs>; reviewer <docs>; sync <docs>`.
    - Code comments found wrong go into the entry's follow-ups.
 
 Most tasks touch one or two docs. A task that changed nothing documented takes a minute: say so in the `Docs:` line.
@@ -76,7 +78,7 @@ Brief the agent to return a findings list covering:
    - Each folder `CLAUDE.md` imports a README that exists.
    - Each rule's `paths:` patterns each match at least one file (`git ls-files ':(glob)<pattern>'`).
    - Files a rule's text names are in its `paths:`.
-4. **Truth.** Step 3 of the doc sync, run over every doc except `tasks/`, `docs/archive/` and the archive.
+4. **Truth.** Step 3 of the doc sync, run over every doc except `docs/archive/` and the archive; for `tasks/`, step 7.
 5. **Placement.**
    - AGENTS.md content that concerns only one folder should move there.
    - Folder-doc content that applies everywhere should move to AGENTS.md.

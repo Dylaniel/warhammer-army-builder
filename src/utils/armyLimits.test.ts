@@ -3,18 +3,28 @@ import type { Army, Unit } from '../types/army';
 import {
   ARMY_LIMIT_MESSAGE,
   ARMY_POINTS_CEILING,
+  CRUCIBLE_LIMIT_MESSAGE,
   MAX_ARMIES,
+  MAX_CRUCIBLE_UNITS,
   appendImportedArmies,
+  countArmyItems,
+  countCrucibleUnits,
   describeFullList,
   getArmiesImportLimitError,
+  getArmyChangeError,
+  getArmyItemLimitError,
+  getCrucibleLimitError,
   isArmyListFull,
   getArmyTotalPoints,
   getCeilingGrowthError,
   getPointsLimitError,
+  keepWithinArmyLimits,
   keepWithinCeiling,
   wouldExceedCeiling,
 } from './armyLimits';
+import { appendUnitToCategory } from './armyCategories';
 import { getEdition } from '../editions/registry';
+import { HERO, crucibleUnit, heroWith } from './testCrucibleUnit';
 
 const unit = (id: string, totalPoints: number): Unit => ({
   id,
@@ -237,5 +247,85 @@ describe('describeFullList', () => {
 
   it('still counts a list above the limit', () => {
     expect(describeFullList(armies(12, 0))).toBe('Your 12 armies: 12 in 10th Ed, 0 in 11th Ed.');
+  });
+});
+
+describe('[Crucible] and armyMax army limits', () => {
+  const crucible = (id: string): Unit => ({ ...crucibleUnit(), id });
+  const withRelicLimit = (unit: Unit, limit: number): Unit => ({
+    ...unit,
+    modelGroups: {
+      [HERO]: {
+        ...unit.modelGroups![HERO],
+        availableOptions: unit.modelGroups![HERO].availableOptions.map((o) =>
+          o.id === 'knife' ? { ...o, armyMax: limit } : o
+        ),
+      },
+    },
+  });
+  const fixedCarrier = (id: string): Unit => ({
+    ...unit(id, 80),
+    modelGroups: {
+      champ: {
+        id: 'champ',
+        name: 'Fixed Champ',
+        category: 'leader',
+        stats: unit(id, 80).stats,
+        minQuantity: 1,
+        maxQuantity: 1,
+        equippedWargear: ['knife'],
+        wargearNames: { knife: 'Test Knife' },
+        availableOptions: [],
+      },
+    },
+    pointTiers: [{ composition: { champ: 1 }, points: 80 }],
+  });
+
+  it('allows up to three [Crucible] units and refuses a fourth', () => {
+    expect(MAX_CRUCIBLE_UNITS).toBe(3);
+    const three: Army = {
+      ...army(),
+      characters: [crucible('c1'), crucible('c2')],
+      otherDatasheets: [crucible('c3')],
+    };
+    expect(countCrucibleUnits(three)).toBe(3);
+    const four = appendUnitToCategory(three, 'Characters', crucible('c4'));
+    expect(getCrucibleLimitError(three, four)).toBe(CRUCIBLE_LIMIT_MESSAGE);
+    expect(getArmyChangeError(three, four)).toBe(CRUCIBLE_LIMIT_MESSAGE);
+    expect(keepWithinArmyLimits(three, four)).toBe(three);
+
+    // Non-[Crucible] units are unaffected.
+    const plusOrdinary = appendUnitToCategory(three, 'Characters', unit('plain', 50));
+    expect(getCrucibleLimitError(three, plusOrdinary)).toBeNull();
+    expect(keepWithinArmyLimits(three, plusOrdinary)).toBe(plusOrdinary);
+  });
+
+  it('counts fixed and picked copies across all units and refuses adding/duplicating past armyMax', () => {
+    const relicHero = withRelicLimit(heroWith('knife'), 1);
+    const unpickedRelicHero = withRelicLimit(heroWith(), 1);
+    const baseArmy: Army = {
+      ...army(),
+      characters: [fixedCarrier('fixed-1')],
+    };
+    expect(countArmyItems(baseArmy.characters).get('test knife')).toBe(1);
+
+    // Adding an unpicked unit that defines armyMax: 1 is allowed (doesn't add a copy).
+    const withUnpicked = appendUnitToCategory(baseArmy, 'Characters', unpickedRelicHero);
+    expect(getArmyItemLimitError(baseArmy, withUnpicked)).toBeNull();
+
+    // Adding/duplicating a unit carrying a second copy of Test Knife is refused.
+    const withSecond = appendUnitToCategory(baseArmy, 'Characters', relicHero);
+    expect(getArmyItemLimitError(baseArmy, withSecond)).toBe(
+      'An army can have only one Test Knife.'
+    );
+    expect(keepWithinArmyLimits(baseArmy, withSecond)).toBe(baseArmy);
+
+    // Also works in reverse: adding fixedCarrier when relicHero is already in the army.
+    const heroFirst: Army = { ...army(), characters: [relicHero] };
+    const plusFixed = appendUnitToCategory(heroFirst, 'Characters', fixedCarrier('fixed-2'));
+    expect(getArmyItemLimitError(heroFirst, plusFixed)).toBe(
+      'An army can have only one Test Knife.'
+    );
+    expect(keepWithinArmyLimits(heroFirst, plusFixed)).toBe(heroFirst);
   });
 });

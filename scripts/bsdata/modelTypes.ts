@@ -1,5 +1,5 @@
 /**
- * Model types (task 8.02; design: tasks/designs/8.00-wargear-by-model-type.md, section 1).
+ * Model types (task 8.02; design: designs/8.00-wargear-by-model-type.md, section 1).
  *
  * BSData builds one model entry per *loadout* ("Sternguard Veteran w/ Bolt Rifle", "Sternguard
  * Veteran w/ Special Weapon"), and the parser emits one ModelGroup for each. A *model type* is
@@ -74,10 +74,90 @@ export interface ModelTypeOverride {
 
 /**
  * Overrides keyed by the BSData datasheet id (the `id` attribute of the unit's entry, which is
- * what `parse-bsdata.ts` passes). Empty on purpose: add an entry only where the rule is plainly
- * wrong, and say why next to it (the diff of this table is what a reviewer reads).
+ * what `parse-bsdata.ts` passes). Add an entry only where the rule is plainly wrong, and say why
+ * next to it (the diff of this table is what a reviewer reads). For named models that share a
+ * statline: check the printed datasheet first, use `apart` when each model has its own loadout,
+ * and leave one block when any of them may take the option. An id that matches no parsed
+ * datasheet fails the run (`unusedModelTypeOverrides`).
+ *
+ * Checked and left as one block: Canoptek Tomb Crawlers, where either model may take the swap.
+ * Don't add them.
  */
-export const MODEL_TYPE_OVERRIDES: Readonly<Record<string, ModelTypeOverride>> = {};
+export const MODEL_TYPE_OVERRIDES: Readonly<Record<string, ModelTypeOverride>> = {
+  // Sanctifiers (Adepta Sororitas): the two Missionaries are armed differently and only one has swaps.
+  'eade-6ec7-7236-bfdb': { apart: [['missionary-w-plasma-gun', 'missionary-w-flamer']] },
+  // Sanctifiers (Agents of the Imperium): the same two Missionaries on its own datasheet.
+  '4e74-3710-7a66-9d6c': { apart: [['missionary-w-plasma-gun', 'missionary-w-flamer']] },
+  // Servitor Battleclade: each of the two Gun Servitors carries its own gun.
+  'a523-606f-b05c-851e': { apart: [['gun-servitor-w-heavy-arc-rifle', 'gun-servitor-w-heavy-bolter']] },
+  // Aquila Kill Team: each Veteran loadout has its own swap.
+  'b040-ce24-7e1a-c903': {
+    apart: [
+      [
+        'deathwatch-veteran-w-stalker-bolt-rifle',
+        'deathwatch-veteran-w-heavy-thunder-hammer',
+        'deathwatch-veteran-w-carbine',
+        'deathwatch-veteran-w-xenophase-blade',
+      ],
+    ],
+  },
+  // Decimus Kill Team: the same four Veteran loadouts as the Aquila team.
+  'b169-ff89-b05e-3884': {
+    apart: [
+      [
+        'deathwatch-veteran-w-stalker-bolt-rifle',
+        'deathwatch-veteran-w-heavy-thunder-hammer',
+        'deathwatch-veteran-w-carbine',
+        'deathwatch-veteran-w-xenophase-blade',
+      ],
+    ],
+  },
+  // Cadian Command Squad (also Genestealer Cults): each of the four veterans has its own kit and options.
+  '4d28-f2a7-67c1-eb2e': {
+    apart: [
+      [
+        'cadian-veteran-guardsman',
+        'cadian-veteran-guardsman-w-master-vox',
+        'cadian-veteran-guardsman-w-medi-pack',
+        'cadian-veteran-guardsman-w-regimental-standard',
+      ],
+    ],
+  },
+  // Krieg Command Squad (also Genestealer Cults): each of the five veterans has its own kit and options.
+  'fbcd-274b-0196-b4f6': {
+    apart: [
+      [
+        'veteran-guardsman-w-alchemyk-counteragents',
+        'veteran-guardsman-w-boltgun',
+        'veteran-guardsman-w-chainsword',
+        'veteran-guardsman-w-master-vox',
+        'veteran-guardsman-w-regimental-standard',
+      ],
+    ],
+  },
+  // Gaunt's Ghosts: five different fixed loadouts.
+  '653d-80-d715-7d55': {
+    apart: [
+      [
+        'tanith-ghost-w-corbecs-hot-shot-lascarbine',
+        'tanith-ghost-w-larkins-long-las',
+        'tanith-ghost-w-mkolls-straight-silver-knife',
+        'tanith-ghost-w-rawnes-lascarbine',
+        'tanith-ghost-w-braggs-autocannon',
+      ],
+    ],
+  },
+  // Hell's Last: four different fixed loadouts under one model name.
+  '2408-cf76-fe11-c6da': { apart: [['lesks-hero', 'lesks-hero-2', 'lesks-hero-3', 'lesks-hero-4']] },
+  // Company Heroes: each of the two Company Veterans carries its own gun.
+  '2f2e-d99b-b235-163a': { apart: [['company-veteran-w-bolt-rifle', 'company-veteran-w-heavy-bolter']] },
+};
+
+/** The datasheet ids of `table` that no parsed unit had. */
+export const unusedModelTypeOverrides = (
+  table: Readonly<Record<string, ModelTypeOverride>>,
+  parsedDatasheetIds: ReadonlySet<string>
+): string[] => Object.keys(table).filter((id) => !parsedDatasheetIds.has(id));
 
 /* ------------------------------------------------------------------ */
 /* Names                                                               */

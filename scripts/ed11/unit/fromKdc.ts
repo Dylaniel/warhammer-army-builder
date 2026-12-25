@@ -3,7 +3,7 @@
 import { isObject, recordList, stringList } from '../json';
 import type { Discard, JsonObject } from '../json';
 import type { KdcUnit } from '../kdc';
-import { cleanName, looseKey, modelName, parseTag, statValue } from './notation';
+import { cleanName, looseKey, modelName, statValue } from './notation';
 import type { Tag } from './notation';
 import type { Sheet, SheetModel, SheetStatline, SheetWeapon } from './sheet';
 

@@ -29,6 +29,11 @@ export function installHooks(root, env = process.env) {
     const top = git(['rev-parse', '--show-toplevel']).trim();
     if (fs.realpathSync.native(top) !== fs.realpathSync.native(root)) return false;
     git(['config', 'core.hooksPath', '.githooks']);
+    const hooksDir = path.join(root, '.githooks');
+    for (const name of ['pre-commit', 'commit-msg', 'pre-push']) {
+      const hookPath = path.join(hooksDir, name);
+      if (fs.existsSync(hookPath)) fs.chmodSync(hookPath, 0o755);
+    }
     return true;
   } catch {
     return false;

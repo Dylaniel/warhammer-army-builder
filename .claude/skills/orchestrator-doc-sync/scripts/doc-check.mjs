@@ -53,6 +53,8 @@ export const ALLOW_REFS = new Set([
   'src/data/factions-v3/',
   'chapterOverlays.json',
   'src/data/chapterOverlays.json',
+  'stat-corrections.json',
+  'src/data/stat-corrections.json',
   'space-marines.json',
   'factions-v3/space-marines.json',
   't-au-empire.json',

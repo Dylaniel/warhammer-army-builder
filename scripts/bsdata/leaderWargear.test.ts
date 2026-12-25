@@ -10,7 +10,8 @@ import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 /*
  * Task 8.12 on the generated data (`src/data/factions-v3/`): the defaults, carried items and
  * warnings that changes A (a default from the group name), C (a cancelled or in-group min 1 is not
- * carried gear) and D (an option that repeats a carried item is its default) produce. The parser
+ * carried gear) and D (an option that repeats a carried item is its default) produce, and task
+ * 16.10 (`startingLoadouts.ts`: starts confirmed against the printed datasheets). The parser
  * itself is not run here; `wargear.test.ts` covers the rules on small fixtures.
  */
 
@@ -60,23 +61,50 @@ const equippedAndOffered = (): string[] => {
   return pairs;
 };
 
+/** A [Crucible] character whose picks `crucible.ts` builds: it asks for its required ones. */
+const hasCruciblePicks = (unit: Unit): boolean =>
+  Object.values(unit.modelGroups ?? {}).some((g) => (g.wargearGroups ?? []).some((w) => w.id === 'abilities'));
+
 describe.runIf(HAS_REAL_DATA)('fresh units with warnings', () => {
   let warned: { faction: string; unit: Unit; warnings: string[] }[] = [];
+  let crucibleWarnings: string[] = [];
   beforeAll(() => {
     ensureFactionsLoaded();
     warned = [];
+    crucibleWarnings = [];
     factions.forEach((units, faction) =>
       units.forEach((unit) => {
         const warnings = getUnitTypeWarnings(createArmyUnit(unit));
-        if (warnings.length > 0) warned.push({ faction, unit, warnings });
+        if (hasCruciblePicks(unit)) crucibleWarnings.push(...warnings);
+        else if (warnings.length > 0) warned.push({ faction, unit, warnings });
       })
     );
   });
 
-  it('left 62 units with 68 warnings (61/67 after 9.41; +1 Devastator Squad after 9.42 default-entry priority)', () => {
-    expect(warned).toHaveLength(62);
-    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(68);
-    expect(new Set(warned.map((w) => w.unit.name)).size).toBe(50);
+  it('left 6 units with 7 warnings (62/68 before task 16.10, 9 and 12 before 20.10), and 4 Daemons with an unpicked god (18.00)', () => {
+    expect(warned.map((w) => w.faction + '/' + w.unit.id).sort()).toEqual([
+      // The printed start is not one of the options, or there is no printed datasheet.
+      'blood-angels/death-company-dreadnought',
+      'space-marines/devastator-squad',
+      // A default would be wrong or would change a saved army (task 16.10).
+      'space-marines/command-squad-legends',
+      't-au-empire/commander-in-crisis-battlesuit-legends',
+      't-au-empire/commander-in-enforcer-battlesuit',
+      't-au-empire/crisis-battlesuits-legends',
+      // The player must pick an Allegiance: a required choice with no default (owner decision, 18.00).
+      'chaos-daemons/daemon-prince-of-chaos',
+      'chaos-daemons/daemon-prince-of-chaos-with-wings',
+      'chaos-daemons/giant-chaos-spawn-legends',
+      'chaos-daemons/spined-chaos-beast-legends',
+    ].sort());
+    expect(warned.reduce((total, w) => total + w.warnings.length, 0)).toBe(11);
+  });
+
+  it('asks a fresh [Crucible] character only for its required picks (20.30)', () => {
+    const required =
+      /^(Vector \d+: )?(Choose (a god|an ability|at least one melee weapon)|Choose: (Weapon Arm [12]|Aux Weapons))\.$/;
+    expect(crucibleWarnings.filter((w) => !required.test(w))).toEqual([]);
+    expect(crucibleWarnings.length).toBeGreaterThan(0);
   });
 
   it('gives a fresh Cadian Command Squad (and its Genestealer Cults copy) no warnings', () => {
@@ -129,13 +157,15 @@ describe.runIf(HAS_REAL_DATA)('equipped and offered pairs', () => {
     ].forEach((pair) => expect(pairs).not.toContain(pair));
   });
 
-  it('keeps the two in-group min 1 items that no default carries, until change B (an option min as a default)', () => {
-    expect(pairs).toContain('black-templars/gladiator-valiant/gladiator-valiant/multi-melta');
-    expect(pairs).toContain('orks/tankbustas/boss-nob/rokkit-pistol');
+  it('no longer has the two in-group min 1 items that task 16.10 settled', () => {
+    expect(pairs).not.toContain('black-templars/gladiator-valiant/gladiator-valiant/multi-melta');
+    expect(pairs).not.toContain('orks/tankbustas/boss-nob/rokkit-pistol');
   });
 
-  it('is 10 pairs now, from 26: the 4 Sister Superior bolt pistols, the 2 kept above and 4 slot-crossing items', () => {
-    expect(pairs).toHaveLength(10);
+  it('is 9 pairs now, from 26: the 4 Sister Superior bolt pistols and 5 slot-crossing items', () => {
+    expect(pairs).toHaveLength(9);
+    // 18.00: the Knight carries one heavy stubber and may swap another weapon for a second.
+    expect(pairs).toContain('imperial-knights/knight-paladin/knight-paladin/questoris-heavy-stubber');
   });
 });
 

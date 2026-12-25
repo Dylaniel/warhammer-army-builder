@@ -1,7 +1,7 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 type ActionVariant = 'primary' | 'create' | 'secondary' | 'warning' | 'danger';
-type ActionSize = 'sm' | 'md';
+type ActionSize = 'sm' | 'md' | 'lg';
 
 interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ActionVariant;
@@ -25,6 +25,7 @@ const VARIANT_CLASSES: Record<ActionVariant, string> = {
 const SIZE_CLASSES: Record<ActionSize, string> = {
   sm: 'px-2.5 py-1.5 text-xs',
   md: 'px-3.5 py-2 text-sm',
+  lg: 'px-4 py-3 text-base',
 };
 
 const DISABLED_CLASSES =

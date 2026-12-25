@@ -6,6 +6,7 @@ import ReferenceTab from './ReferenceTab';
 import OpenForgeTab from './OpenForgeTab';
 import ProfileTab from './ProfileTab';
 import BottomNavigation from './BottomNavigation';
+import PhoneShell from './PhoneShell';
 import { Army } from '../types/army';
 import ArmiesNotices from './ArmiesNotices';
 import {
@@ -20,7 +21,12 @@ import { withNewArmyId } from '../utils/armyId';
 import { appendImportedArmies } from '../utils/armyLimits';
 import { createLatestRequest, createPendingTracker } from '../utils/latestRequest';
 import { STORAGE_UNAVAILABLE_NOTICE, getBrowserStorage } from '../utils/browserStorage';
-import { INITIAL_EDITION_VIEW, dismissImportNotice, headerPillLabel } from '../utils/editionView';
+import {
+  INITIAL_EDITION_VIEW,
+  chooseReferenceEdition,
+  dismissImportNotice,
+  headerPillLabel,
+} from '../utils/editionView';
 import type { AppTab } from '../utils/editionView';
 
 export default function OpenForgeApp() {
@@ -206,7 +212,12 @@ export default function OpenForgeApp() {
     }
     switch (activeTab) {
       case 'reference':
-        return <ReferenceTab />;
+        return (
+          <ReferenceTab
+            edition={editionView.referenceEdition}
+            onChooseEdition={(next) => setEditionView((prev) => chooseReferenceEdition(prev, next))}
+          />
+        );
       case 'openForge':
         return armiesTab;
       case 'profile':
@@ -226,47 +237,11 @@ export default function OpenForgeApp() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-zinc-300 dark:bg-black">
-      <div
-        className={
-          'font-sans w-[390px] h-[844px] shadow-lg grid overflow-hidden bg-of-canvas text-of-ink dark:bg-of-canvas-dark dark:text-of-ink-dark'
-        }
-        style={{
-          borderRadius: '1.5rem',
-          boxShadow: '0 0 0 1px #222',
-          display: 'grid',
-          gridTemplateRows: '20px 40px 1fr 64px',
-          gridTemplateAreas: `
-            "banner"
-            "header"
-            "content"
-            "navigation"
-          `,
-        }}
-      >
-        {/* Spacer Banner - Row 1: Fixed height */}
-        <div
-          className="bg-of-banner dark:bg-of-banner-dark flex items-center justify-center"
-          style={{ gridArea: 'banner' }}
-        ></div>
-
-        {/* App Bar - Row 2: Fixed height */}
-        <div style={{ gridArea: 'header', height: '40px' }}>
-          <Header editionLabel={headerPillLabel(activeTab, editionView.edition)} />
-        </div>
-
-        {/* Main Content Area - Row 3: Fixed height, scrollable */}
-        <div style={{ gridArea: 'content', position: 'relative', minHeight: 0, zIndex: 1 }}>
-          <main className="no-scrollbar overflow-y-auto absolute inset-0 h-full w-full z-[1]">
-            {renderActiveTab()}
-          </main>
-        </div>
-
-        {/* Bottom Navigation - Row 4: Fixed height, anchored to bottom */}
-        <div style={{ gridArea: 'navigation', height: '64px', zIndex: 2 }}>
-          <BottomNavigation activeTab={activeTab} onTabChange={setActiveTab} />
-        </div>
-      </div>
-    </div>
+    <PhoneShell
+      header={<Header editionLabel={headerPillLabel(activeTab, editionView)} />}
+      navigation={<BottomNavigation activeTab={activeTab} onTabChange={setActiveTab} />}
+    >
+      {renderActiveTab()}
+    </PhoneShell>
   );
 }

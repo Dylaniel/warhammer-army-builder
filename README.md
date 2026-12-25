@@ -38,7 +38,8 @@ Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3.
 | `src/editions/` | What differs between 10th and 11th edition: factions, faction files, totals, warnings. See its README |
 | `src/data/` | Faction unit data and detachments; read its README first |
 | `scripts/` | Data pipeline scripts |
-| `tasks/` | `tasks.md` (open work and decisions) and `TASKS_ARCHIVE.md` (completed work) |
+| `designs/` | Why the app is built the way it is, for parts that exist today (saved armies, wargear by model type) |
+| `tasks/` | `tasks.md` (open work and decisions), a plan per large batch, `taskImplDesign/` (designs for work not built yet) and `TASKS_ARCHIVE.md` (completed work) |
 | `.agents/` | `AGENTS.md` (engineering rules for every agent), `ORCHESTRATOR.md` (the orchestrator's role and policy), `RUNBOOK.md` (running and testing the app), `TABLETOP_RULES.md` (10th edition domain rules) |
 | `.claude/` | Agent roles (`agents/`), procedures as skills (`skills/`), and rules for the files listed in each one's `paths:` (`rules/`). Claude Code reads these natively; `.agents/skills/` holds discovery stubs for Codex and Antigravity |
 | `docs/archive/` | Superseded planning documents, kept for history |

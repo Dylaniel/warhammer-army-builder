@@ -202,3 +202,98 @@ describe(
     });
   }
 );
+
+describe('getTypeWarnings for [Crucible] units', () => {
+  const stats = {
+    movement: 6,
+    toughness: 4,
+    save: '3+',
+    wounds: 4,
+    leadership: '6+',
+    objectiveControl: 1,
+  };
+  const mkGroup = (id: string, name: string, min: number, max: number): WargearChoiceGroup => ({
+    id,
+    name,
+    min,
+    max,
+    defaultOptionIds: [],
+  });
+  const mkCrucible = (groups: WargearChoiceGroup[]): Unit => ({
+    id: 'crucible-fixture',
+    name: 'Fixture [Crucible]',
+    faction: 'Test',
+    role: 'HQ',
+    basePoints: 60,
+    crucible: true,
+    stats,
+    options: [],
+    weapons: [],
+    abilities: [],
+    modelGroups: {
+      hero: {
+        id: 'hero',
+        name: 'Fixture [Crucible]',
+        category: 'leader',
+        stats,
+        minQuantity: 1,
+        maxQuantity: 1,
+        availableOptions: groups.map((g) => ({
+          id: `${g.id}-opt`,
+          groupId: g.id,
+          name: `${g.name} Opt`,
+          description: `${g.name} Opt`,
+        })),
+        equippedWargear: [],
+        wargearGroups: groups,
+        typeId: 'hero',
+        typeName: 'Fixture [Crucible]',
+      },
+    },
+  });
+
+  it('uses plain wording for god, ability, melee weapons, and other required groups', () => {
+    const unit = mkCrucible([
+      mkGroup('god', 'God', 1, 1),
+      mkGroup('specialisms', 'Specialism', 0, 1),
+      mkGroup('abilities', 'Ability', 1, 1),
+      mkGroup('weapon-arm-1', 'Weapon Arm 1', 1, 1),
+      mkGroup('melee-weapons', 'Melee weapons', 1, 2),
+    ]);
+    expect(getTypeWarnings(unit, { hero: 1 }, undefined)).toEqual([
+      'Choose a god.',
+      'Choose an ability.',
+      'Choose: Weapon Arm 1.',
+      'Choose at least one melee weapon.',
+    ]);
+  });
+
+  it('prefixes Vector N: on multi-model [Crucible] units without duplicating lines', () => {
+    const base = mkCrucible([
+      mkGroup('abilities', 'Vector 1: Ability', 1, 1),
+      mkGroup('melee-weapons', 'Vector 1: Melee weapons', 1, 2),
+    ]);
+    const trio: Unit = {
+      ...base,
+      modelGroups: {
+        v1: { ...base.modelGroups!.hero, id: 'v1', typeId: 'v1', typeName: 'Vector 1' },
+        v2: {
+          ...base.modelGroups!.hero,
+          id: 'v2',
+          typeId: 'v2',
+          typeName: 'Vector 2',
+          wargearGroups: [
+            mkGroup('abilities', 'Vector 2: Ability', 1, 1),
+            mkGroup('melee-weapons', 'Vector 2: Melee weapons', 1, 2),
+          ],
+        },
+      },
+    };
+    expect(getTypeWarnings(trio, { v1: 1, v2: 1 }, undefined)).toEqual([
+      'Vector 1: Choose an ability.',
+      'Vector 1: Choose at least one melee weapon.',
+      'Vector 2: Choose an ability.',
+      'Vector 2: Choose at least one melee weapon.',
+    ]);
+  });
+});

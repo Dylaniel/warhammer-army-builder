@@ -27,7 +27,7 @@ import {
 } from './unitUtils';
 import { applyWargearChange, getUnitWargearView } from './unitWargear';
 import { getUnitWarnings } from './unitWarnings';
-import { effectiveWargear } from './wargearSelection';
+import { dropImpossiblePicks, effectiveWargear } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
 import { HAS_REAL_DATA, REAL_DATA_DIR } from './testRealData';
 
@@ -664,7 +664,9 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
               if (JSON.stringify(afterTotals) !== JSON.stringify(beforeTotals)) {
                 fail(unit, step, `${click.kind} changed a type total`);
               }
-              if (unit.totalPoints !== before.totalPoints) fail(unit, step, 'price changed');
+              // A [Crucible] character's picks have prices of their own (task 20.20).
+              if (!sheet.crucible && unit.totalPoints !== before.totalPoints)
+                fail(unit, step, 'price changed');
             } else {
               Object.keys(beforeTotals).forEach((id) => {
                 const d = afterTotals[id] - beforeTotals[id];
@@ -683,7 +685,14 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
                 click.optionId as string,
                 click.action as 'add' | 'remove' | 'select'
               );
-              if (JSON.stringify(old.wargear) !== JSON.stringify(unit.wargear)) {
+              // A click on the unit screen also takes off the picks it made impossible (task 20.20).
+              const kept = dropImpossiblePicks(
+                old,
+                unit.composition!,
+                before.wargear,
+                old.wargear
+              ).picks;
+              if (JSON.stringify(kept) !== JSON.stringify(unit.wargear)) {
                 fail(unit, step, `one-model ${click.what} differs from changeWargear`);
               }
             } else {
@@ -717,14 +726,15 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
 
             // The type warnings are the same rules in other words.
             const afterNew = getUnitTypeWarnings(unit);
+            const typeChoose = /^(?:Vector \d+: )?Choose/;
             const limitsOld = afterWarnings.filter((w) => !w.startsWith('Choose')).length;
-            const limitsNew = afterNew.filter((w) => !w.startsWith('Choose')).length;
+            const limitsNew = afterNew.filter((w) => !typeChoose.test(w)).length;
             if (limitsOld !== limitsNew) {
               fail(unit, step, 'type warnings differ from unit warnings');
             }
             if (
               afterWarnings.some((w) => w.startsWith('Choose')) !==
-              afterNew.some((w) => w.startsWith('Choose'))
+              afterNew.some((w) => typeChoose.test(w))
             ) {
               fail(unit, step, 'choose warnings differ');
             }
@@ -736,7 +746,7 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
     // eslint-disable-next-line no-console
     console.log(`type walk coverage: ${JSON.stringify(coverage)}`);
     expect(failures).toEqual([]);
-    expect(coverage.units).toBe(1653);
+    expect(coverage.units).toBe(1778);
     expect(coverage.skipped).toEqual([]);
     expect(coverage.accepted).toBeGreaterThan(15000);
     // The walks must reach the deep states, not only the easy ones.
@@ -751,6 +761,6 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
     });
     expect(coverage.cleanClicks).toBeGreaterThan(coverage.bundledClicks);
   }, 300_000);
-  // The 5 s default would be far too tight on a loaded machine: 1,653 units x 18 to 40 steps, each with
+  // The 5 s default would be far too tight on a loaded machine: 1,778 units x 18 to 40 steps, each with
   // a type view built before the click, plus the brute-force search on refused item "+".
 });

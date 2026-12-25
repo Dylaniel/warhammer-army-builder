@@ -17,8 +17,8 @@ export interface Army {
   faction: string;
   subFaction?: string; // e.g. 'Blood Angels' under 'Space Marines'
   detachment: string;
-  /** Optional plain-text creator or event name (no accounts); omitted when blank. */
-  source?: string;
+  /** Optional plain-text note; omitted when blank. */
+  note?: string;
   points: number;
   characters: Unit[]; // HQ units
   battleline: Unit[]; // TROOPS units
@@ -33,6 +33,13 @@ export interface Army {
  * numbers without the '+'. Shown with `formatCharacteristic` (src/utils/characteristics.ts).
  */
 export type Characteristic = number | string | null;
+
+/** A rule of a unit with its text. */
+export interface Ability {
+  name: string;
+  description: string;
+  phase?: GamePhase[];
+}
 
 interface UnitStats {
   movement: Characteristic;
@@ -56,7 +63,7 @@ interface UnitOption {
 interface Weapon {
   id: string;
   name: string;
-  /** 10th data only: a weapon without it is read as 11th data (roll to hit and tags are shown). */
+  /** 10th data only: a weapon without it is read as 11th data (profiles grouped by `profileGroup`). */
   type?: 'Pistol' | 'Assault' | 'Rapid Fire' | 'Heavy' | 'Melee' | 'Grenade';
   /** 11th: the name shared by the profiles of one weapon, e.g. "Glaive" for "Glaive - Strike". */
   profileGroup?: string;
@@ -125,6 +132,51 @@ export interface LimitModifier {
 }
 
 /**
+ * What a pick of a [Crucible] character does to its datasheet (task 20.20). Read only by
+ * `resolveUnit` and `describePickChanges` (src/utils/resolveUnit.ts); it never decides what can
+ * be picked (`limitModifiers` do that).
+ */
+export interface PickEffect {
+  /** Added to the unit's abilities; one with the same name replaces it (the sheet's "Leader"). */
+  abilities?: Ability[];
+  /** Names of the unit's abilities the pick takes away, before `abilities` are added. */
+  removeAbilities?: string[];
+  /** Characteristics the pick replaces (invulnerable save included), applied first. */
+  set?: Partial<UnitStats>;
+  /** Characteristics the pick raises, applied after every `set`. */
+  add?: Partial<Record<'movement' | 'toughness' | 'wounds', number>>;
+  /** Weapon profiles (`Unit.weapons` ids) the pick puts on the sheet. */
+  weaponIds?: string[];
+  /** Shown only. */
+  keywords?: { add?: string[]; remove?: string[] };
+}
+
+/** A price for every copy of a weapon beyond the free ones (task 20.20). */
+export interface WeaponStep {
+  /** Choice groups of the ModelGroup whose copies count. Priced items in them are not counted. */
+  groupIds: string[];
+  free: number;
+  points: number; // each copy beyond `free`, per model
+}
+
+/** What the held picks of a [Crucible] character changed, for the stats card (`describePickChanges`). */
+export interface PickChanges {
+  /** Characteristics that differ from the datasheet's on some statline. */
+  characteristics: (keyof UnitStats)[];
+  /** Names of the held picks that change one of them, in data order, each once. */
+  changedBy: string[];
+  keywordsGained: string[];
+  keywordsLost: string[];
+}
+
+/** One statline of the stats card; no `label` when it stands for the whole unit. */
+export interface Statline {
+  key: string;
+  label?: string;
+  stats: UnitStats;
+}
+
+/**
  * A single wargear swap/addition available to a specific ModelGroup.
  */
 export interface WargearOption {
@@ -136,7 +188,8 @@ export interface WargearOption {
   max?: number; // Cap on this one option when tighter than its group's (only set inside pick-N groups), and whenever a BSData modifier changes the option's own max (then it is that constraint's base value, so `limitModifiers` can add to it)
   unitMax?: number; // BSData's plain `max` with scope="unit" (or the unit's own id): most copies of this option across the whole unit, whatever the per-model group max. This is the base value: `limitModifiers` may raise or lower it with the model count or other choices (evaluate with `effectiveLimit`). Absent when BSData sets none. Roster-, model- and other-entry-scoped caps are not expressed (see src/data/README.md)
   limitModifiers?: LimitModifier[]; // Modifiers of this option's `min` / `max` / `unitMax`; omitted when none
-  points?: number; // 11th: price of each copy of a paid item; absent when free
+  effect?: PickEffect; // [Crucible] picks only: what holding it does to the datasheet
+  armyMax?: number; // Most copies of this item, by name, in one army
 }
 
 /**
@@ -150,7 +203,7 @@ export interface WargearChoiceGroup {
   name: string; // BSData group name, or the item's name for a one-option group
   min: number; // selections required per model (0 if none)
   max: number | null; // selections allowed per model; null = no cap; 0 = not selectable unless a BSData modifier enables it (see `limitModifiers`)
-  defaultOptionIds: string[]; // options selected by default, one copy each: BSData's default entry and any entry with `defaultAmount` >= 1; [] when BSData names no valid default (a dangling or foreign id, or "none")
+  defaultOptionIds: string[]; // options selected by default, one copy per listing (an id listed twice is two copies): BSData's default entry, any entry with `defaultAmount` >= 1, or the printed start (`scripts/bsdata/startingLoadouts.ts`); [] when none is known (BSData names no valid default: a dangling or foreign id, or "none")
   replaces?: string[]; // equippedWargear ids this group's default option(s) stand in for; set whenever the group has a known default, including a group with one option (a counter)
   perModels?: number; // when set, `max` applies once per this many models in the unit
   limitModifiers?: LimitModifier[]; // Modifiers of this group's `min` / `max`; omitted when none
@@ -183,6 +236,7 @@ export interface ModelGroup {
   typeId?: string;
   /** Display name of the model type, the same for every member ("Sternguard Veteran"). See `typeId`. */
   typeName?: string;
+  weaponStep?: WeaponStep; // [Crucible] only: the price of weapons beyond the free ones
 }
 
 /**
@@ -222,10 +276,10 @@ interface Unit {
   stats: UnitStats;
   options: UnitOption[];
   weapons: Weapon[];
-  abilities: (string | { name: string; description: string; phase?: GamePhase[] })[];
+  abilities: (string | Ability)[];
   detachmentBonuses?: DetachmentBonus[];
   selectedOptions?: string[]; // Array of selected option IDs (for army units)
-  totalPoints?: number; // Base points + selected options (for army units)
+  totalPoints?: number; // Tier or base points + paid wargear + selected options (for army units)
   quantity?: number; // The single counter of a unit with no `modelGroups`
   composition?: Record<string, number>; // Army units: model count per ModelGroup id
   isWarlord?: boolean; // Indicates if this unit is the army's Warlord (for army units)
@@ -253,6 +307,11 @@ interface Unit {
    * price (0 points) and keeps the stored choices, so saving it gives back the stored record.
    */
   missingDatasheet?: true;
+  /**
+   * Datasheet only, never stored or exported: a [Crucible] character, whose statline, abilities
+   * and weapons follow its picks (`resolveUnit`, task 20.20).
+   */
+  crucible?: boolean;
 
   // --- Task 6.4 schema: per-model-group composition ---
   modelGroups?: Record<string, ModelGroup>; // Distinct model types making up this unit, keyed by ModelGroup id
@@ -260,7 +319,7 @@ interface Unit {
 
   // --- 11th edition datasheet fields (from the data, never stored) ---
   copyPointTiers?: CopyPointBracket[]; // Prices that depend on which copy the unit is
-  wargearPoints?: Record<string, number>; // Price per copy of a paid item, by item key
+  wargearPoints?: Record<string, number>; // Price per copy of a paid item, by item key; every copy carried is charged
   leaderTargets?: AttachTarget[]; // Units this one can join as their Leader
   supportTargets?: AttachTarget[]; // Units this one can join as their Support
   isLegends?: boolean; // A Legends datasheet

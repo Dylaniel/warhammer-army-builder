@@ -18,8 +18,9 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 - Work only on the branch named in your brief. Commit atomically there (§5); never merge, and never push to `main`.
 - Stay inside the scope your brief declares. If the task needs files outside it, stop and report rather than expanding.
-- Don't edit `tasks/`, `.agents/`, `CLAUDE.md` or `.claude/` unless your brief says to, and don't spawn other agents.
-- **Keep the area docs true.** If your change makes something in the `README.md` of a folder you changed untrue (a file map, an invariant, a coupling), fix that README in the same branch. If a rule in `.claude/rules/` or this file is now wrong, don't edit it: name it and say what changed in your report.
+- Don't edit `tasks/`, `designs/`, `.agents/`, `CLAUDE.md` or `.claude/` unless your brief says to, and don't spawn other agents.
+- **Design documents** (owner decision 2026-12-23). The agent that designs a task never builds it. If your brief names a design in `tasks/taskImplDesign/`, build from it but don't edit it: where it is wrong or can't work, stop and say so in your report. Write one only if your brief asks for a design. Never delete, move or rename a design, and never write in `designs/`: the orchestrator does that. Rules: `tasks/taskImplDesign/README.md`.
+- **Answer for the docs** (owner decision 2026-12-23). When your change is done, run `node .claude/skills/orchestrator-doc-sync/scripts/doc-check.mjs map <changed files>` and read each doc it lists against your change. Your report gives every one a line: "changed", "read, still true", or "now wrong: <what>". Fix a folder `README.md` in the same branch (a file map, an invariant, a coupling). Don't edit `.claude/`, `.agents/` or `designs/`: report what is wrong there. If you changed a count, a size or a name, also search the docs for the old one with `git grep`, because `map` can't find those.
 - If you believe the task needs a heavier model (the Heavy tier: a provider's flagship, such as Opus), stop and say why; the orchestrator decides (ORCHESTRATOR.md §1a).
 - **Never delete through a junction.** Worktrees link the main checkout's `node_modules` and `raw-data` as junctions. Never run `git worktree add` or `remove` yourself (the orchestrator manages worktrees), and never `rm -rf`, `git worktree remove --force` or otherwise recursively delete a folder that holds one: the delete follows the link into the main checkout (a 6.9c reviewer wiped half of its `node_modules` that way, 2026-12-16). For a scratch parser run use `data-audit`'s `repro-check.mjs`, which manages its own temp folder.
 - Report honestly: what you changed, the evidence, check results verbatim, and what you could not verify. Never claim a result you didn't observe.
@@ -36,7 +37,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 ### Type evolution
 
 - When a new field is needed across **3 or more units**, promote it to the `Unit` interface in `army.ts` (use `?:` if backward-compatible, required if non-nullable for all units).
-- Never widen an existing field type (e.g. `number` → `any`). Introduce a proper union instead, following the existing pattern: `number | string` for dice-notation fields like `attacks` and `damage`.
+- Never widen an existing field type (e.g. `number` → `any`). Introduce a proper union instead, following the existing pattern: `Characteristic` (`number | string | null`, `null` for unknown) for statline and weapon values.
 - A change to the `Unit` or `Army` shape also changes what saved armies and imported files must be read into: see the coupling notes in `src/utils/README.md`.
 
 ---
@@ -45,7 +46,7 @@ This file holds only the rules that apply everywhere. Knowledge about one part o
 
 - **`src/data/factions-v3/` is the live unit data;** it is linked in from the owner's private data repo (`warhammerEditionData`) and never committed here: git hooks and CI block it, and you never bypass them. Read `src/data/README.md` before any data work: it covers the unit shape, chapter rosters and the data's known issues.
 - The game rules behind the shapes are in `.agents/TABLETOP_RULES.md`. Points are tier-based by total model count, never per model, and a unit never has fewer models than its minimum.
-- Ability and rules text is copied verbatim from the source. Nothing is invented.
+- Datasheet ability and rules text is copied verbatim from the source. Nothing is invented. The Reference tab is the exception: its 11th edition guide is our own short summaries with section citations, never copied wording.
 
 ---
 
@@ -69,6 +70,8 @@ Put each kind of knowledge in one place, as close to the code it describes as it
 | 10th edition game rules | `.agents/TABLETOP_RULES.md` | |
 | Facts about the game data itself, data research, and checks that read only data | the private data repo, starting at `warhammerEditionData/AGENTS.md`: `warhammerEditionData/10th/DATA-NOTES.md`, `warhammerEditionData/docs/`, `warhammerEditionData/.claude/skills/data-checks/` | |
 | Running and testing the app | `.agents/RUNBOOK.md` | |
+| Why a part of the app is built the way it is, when that is too long for a README or a comment | `designs/`, written only by the orchestrator, after the work is finished | |
+| The design of a task that isn't finished | `tasks/taskImplDesign/` | |
 | Why something was done, task history, accepted leftovers | `tasks/TASKS_ARCHIVE.md`, never the area docs | |
 | How one function works | a comment on that function | |
 

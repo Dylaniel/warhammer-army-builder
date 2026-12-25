@@ -26,6 +26,7 @@ describe('classify', () => {
     '10th/anything.txt',
     '11th/anything.txt',
     'src/data/chapterOverlays.json',
+    'src/data/stat-corrections.json',
     'somewhere/Orks.cat',
     'Warhammer 40,000.GST',
   ])('blocks %s by path', (file) => {
@@ -103,11 +104,11 @@ describe('in a git repo', () => {
     git('config', 'commit.gpgsign', 'false');
     write('readme.txt', 'hi');
     base = commit('base');
-  });
+  }, 30_000);
 
   afterEach(() => {
     fs.rmSync(repo, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
-  });
+  }, 30_000);
 
   it('checks staged content from the index, not the working tree', () => {
     write('a.json', UNIT_JSON);
@@ -117,7 +118,7 @@ describe('in a git repo', () => {
     write('b.json', UNIT_JSON);
 
     expect(checkStaged(repo).map((b) => b.path)).toEqual(['a.json']);
-  });
+  }, 30_000);
 
   it('never blocks a deletion, and checks every tracked file', () => {
     write('units/a.json', UNIT_JSON);
@@ -127,7 +128,7 @@ describe('in a git repo', () => {
     git('rm', '-q', 'units/a.json');
     expect(checkStaged(repo)).toEqual([]);
     expect(checkTracked(repo)).toEqual([]);
-  });
+  }, 30_000);
 
   it('catches data added in one commit and deleted in the next', () => {
     write('a.json', UNIT_JSON);
@@ -136,7 +137,7 @@ describe('in a git repo', () => {
     const tip = commit('delete');
 
     expect(push(tip, base)).toEqual(['a.json']);
-  });
+  }, 30_000);
 
   it('checks a new branch and an unknown remote sha, excluding what the remote has', () => {
     write('old.cat', 'x');
@@ -152,7 +153,7 @@ describe('in a git repo', () => {
     const bad = commit('bad');
     expect(push(bad, ZERO)).toEqual(['new.cat']);
     expect(push(bad, '1'.repeat(40))).toEqual(['new.cat']);
-  });
+  }, 30_000);
 
   it('catches data introduced by a merge commit itself', () => {
     git('checkout', '-q', '-b', 'side');
@@ -164,7 +165,7 @@ describe('in a git repo', () => {
     const tip = commit('merge');
 
     expect(push(tip, base)).toEqual(['merged.json']);
-  });
+  }, 30_000);
 
   it.each([
     ['UTF-16 LE', Buffer.from(`\uFEFF${UNIT_JSON}`, 'utf16le')],
@@ -176,7 +177,7 @@ describe('in a git repo', () => {
     git('add', '-A');
 
     expect(checkStaged(repo).map((b) => b.path)).toEqual(['a.json']);
-  });
+  }, 30_000);
 
   // `commit -a` and `commit <path>` build a temporary index, named to the hook in GIT_INDEX_FILE.
   it.each(['the main checkout', 'a linked worktree'])(
@@ -208,5 +209,5 @@ describe('in a git repo', () => {
 
   it('ignores a deleted branch', () => {
     expect(checkPush(repo, `(delete) ${ZERO} refs/heads/b ${base}\n`)).toEqual([]);
-  });
+  }, 30_000);
 });

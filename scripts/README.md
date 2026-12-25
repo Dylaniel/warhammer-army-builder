@@ -6,17 +6,38 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced (10
 
 | File | What it does |
 |---|---|
-| `parse-bsdata.ts` | The parser (task 6.6, extended by 6.8, 6.9a, 6.12) and its entry point: it calls `main()` on load, so tests can't import it. Reads `raw-data/`, writes the live data. |
-| `bsdata/common.ts` | Helpers shared by the parser and its modules, with no side effects: XML plumbing (`attr`, `listOf`), `slug`, `uniqueId`, the index types and `resolve`, `RunDiagnostics`, `selectionBounds`. |
-| `bsdata/modelEntries.ts` | Model entries, bounds, and point tiers (tasks 9.41, 9.42): `collectModelEntries` (scoped model constraints, wrapper-bounds path, unambiguous missing `Unit` profile fallback), `collectSquadLayout`, `bindSquadTree`, `isValidSquadTotal`, `modelGroupBounds`, hierarchical `computeSquadBounds` (with `[1..1]` upgrade composition wrappers and branch-conditioned bounds), `readCostModifiers`, `costAtTotal`, and tree-aware `compositionFor`. Pure; importable by tests. |
+| `parse-bsdata.ts` | The parser (task 6.6, extended by 6.8, 6.9a, 6.12) and its entry point: it calls `main()` on load, so tests can't import it. Reads `raw-data/` and `src/data/stat-corrections.json`, writes the live data. |
+| `bsdata/common.ts` | Helpers shared by the parser and its modules, with no side effects: XML plumbing (`attr`, `listOf`), `slug`, `uniqueId`, the index types and `resolve`, `walkSubtree`, `RunDiagnostics`, `selectionBounds`. |
+| `bsdata/datasheets.ts` | Which entries are datasheets (`discoverDatasheets`), `DATASHEET_LIBRARIES`: the library catalogues that hold a faction's own datasheets, and `UPGRADE_DATASHEETS`: the datasheets BSData types `upgrade`. Pure; importable by tests. |
+| `bsdata/corrections.ts` | Corrections of what BSData has wrong: weapon numbers, keywords and names, statlines, ability names and texts, and texts it lacks (tasks 19.30, 20.20): reads and checks `src/data/stat-corrections.json` (the values stay in the private data repo) and applies its rows in `collectWeapons` and, for statlines and abilities, to the profile or entry while a datasheet is built. Importable by tests. |
+| `bsdata/excludedModels.ts` | `EXCLUDED_MODEL_ENTRIES`: model entries BSData puts in a datasheet that are no model of the unit in print. Pure; importable by tests. |
+| `bsdata/modelGroupLinks.ts` | `MODEL_GROUP_LINKS`: the shared wargear groups a model links itself that are followed although not every entry is a weapon (task 20.10), and `attachSharedUnitCaps`, a cap over all options of such a group. Pure; importable by tests. |
+| `bsdata/crucible.ts` | `applyCrucible`: a [Crucible] character's god, specialism, ability and weapon choice groups with their limits, and the split of Tri-lobe Vectors into one model group per model (task 20.10). Importable by tests. |
+| `bsdata/crucibleUnit.ts` | `finishCrucible`: effects, prices, weapon step, army limit, the unit's own abilities and weapons, the save in the statline (task 20.20). Pure; importable by tests. |
+| `bsdata/crucibleEffects.ts` | What one pick changes: characteristics, abilities, keywords; an unread form throws. Pure. |
+| `bsdata/crucibleState.ts` | BSData's conditions judged with given picks held. Pure. |
+| `bsdata/cruciblePrices.ts` | A pick's price, `wargearPoints` under item keys, and the price of further weapons. Pure. |
+| `bsdata/crucibleProfiles.ts` | A weapon profile as it reads with no pick held. Pure. |
+| `bsdata/crucibleRead.ts` | For `crucible.ts`: reads a datasheet's picks and judges BSData's `hidden` and keyword conditions on them; an unread form throws. Pure; importable by tests. |
+| `bsdata/crucibleLimits.ts` | For `crucible.ts`: one model's group bounds, copies and `limitModifiers`. Pure. |
+| `bsdata/crucibleExpress.ts` | For `crucible.ts`: writes "holds in these states" as a `LimitWhen` over the held picks. Pure. |
+| `bsdata/crucibleTable.ts` | What print says about those picks that BSData doesn't: limits, shared limits, only-with rules, added picks and names, and what print's card has of abilities and keywords, by BSData id and by name. An unused row fails the run. |
+| `bsdata/crucibleChapters.ts` | `chapterCopies`: the chapter files' own copies of the Space Marines [Crucible] characters. Pure; importable by tests. |
+| `bsdata/crucibleFixture.ts` | The made-up character the [Crucible] tests build; only tests import it. |
+| `bsdata/wrapperNames.ts` | The wrapper group names each datasheet reaches, for `validate.ts`'s check that none became an option. Pure; importable by tests. |
+| `bsdata/modelEntries.ts` | Model entries, bounds, and point tiers (tasks 9.41, 9.42): `collectModelEntries` (scoped model constraints, wrapper-bounds path, unambiguous missing `Unit` profile fallback), `collectSquadLayout`, `bindSquadTree`, `isValidSquadTotal`, `modelGroupBounds`, hierarchical `computeSquadBounds` (with `[1..1]` upgrade composition wrappers and branch-conditioned bounds), `readCostModifiers`, `costAtTotal`, tree-aware `compositionFor`, and `buildPointTiers` (task 16.00). Pure; importable by tests. |
+| `bsdata/abilities.ts` | `collectAbilities`: a unit's `abilities`, its own and nothing else (task 19.10). Pure; importable by tests. |
+| `bsdata/hidden.ts` | Whether a BSData node can be visible for a datasheet with no detachment chosen (`hidden` modifiers, three-valued). Pure; importable by tests. |
+| `bsdata/weapons.ts` | `collectWeapons`: a unit's `weapons`, from the ranged and melee profiles anywhere beneath the datasheet (and an entry a [Crucible] pick is taken from), both when one name has each. Pure; importable by tests. |
 | `bsdata/wargear.ts` | `buildWargear` and what it needs (`wargearGroupsOf`, `classifyContainerEntry`, defaults, per-N limits). Also returns the BSData source nodes of every group and option it emits (`sources`). Importable by tests. |
+| `bsdata/startingLoadouts.ts` | What a model starts with where BSData names no usable default (task 16.10): the `STARTING_LOADOUTS` table of BSData ids, and its matching. Pure; importable by tests. |
 | `bsdata/limits.ts` | Limit modifiers (task 6.9c): `bakeStaticBounds` (called while a group is built) and `attachLimits` (called once per unit, after every model group exists). Importable by tests. |
-| `bsdata/modelTypes.ts` | Model types (task 8.02): `assignModelTypes` decides which of a unit's loadout ModelGroups are one model type (same Unit profile and same model name once the loadout tail is removed; loadout-named entries; R2), and the `MODEL_TYPE_OVERRIDES` table (empty) forces groups together or apart by datasheet id. Pure; importable by tests. |
-| `bsdata/validate.ts` | `validateUnit`: the per-unit checks behind the run report and `--validate`: the unit schema, then what a schema can't express (ids matching keys, min not above max, points). Pure; importable by tests. |
+| `bsdata/modelTypes.ts` | Model types (task 8.02): `assignModelTypes` decides which of a unit's loadout ModelGroups are one model type (same Unit profile and same model name once the loadout tail is removed; loadout-named entries; R2), and the `MODEL_TYPE_OVERRIDES` table (named models with their own loadouts) forces groups together or apart by datasheet id. Pure; importable by tests. |
+| `bsdata/validate.ts` | `validateUnit`: the per-unit checks behind the run report and `--validate`: the unit schema, then what a schema can't express (ids matching keys, min not above max, points, what a [Crucible] pick, price or step names). Pure; importable by tests. |
 | `bsdata/schema.ts` | `loadSchemaCheck`: compiles `src/data/unit.schema.json` with `ajv` (scripts and tests only, never the app) and returns one unit's errors, capped at `MAX_SCHEMA_ERRORS`. If the file is absent the run fails before reading or writing data. `schemaFixture.ts` is the tests' small valid unit; `schemaDrift.test.ts` holds the schema to `src/types/army.ts`: a change to the unit shape updates all three. |
 | `parse-11e.ts` | Entry point of the 11th-edition parser (tasks 11.54, 11.55): a thin CLI over `ed11/run.ts`. |
 | `ed11/` | The 11th-edition parser: reads the four captured sources, matches their units and writes faction unit files. Modules and rules in `scripts/ed11/README.md`. |
-| `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
+| `link-data.mjs` | Links/unlinks local 10th-edition data (`src/data/factions-v3`, `src/data/chapterOverlays.json`, `src/data/stat-corrections.json`, `raw-data`) from the private sibling `warhammerEditionData/10th/` repo (`npm run link:data`, `--status`, `--unlink`, `--source <dir>`). Refuses to overwrite non-link directories and never deletes through junctions. |
 | `fetch-data.js` | Shallow-clones BSData `wh40k-10e` into a sibling temp directory, validates `.cat`/`.gst` files before swapping into `raw-data/`, and refuses to touch `raw-data/` on failure or when `raw-data/` is a symlink/junction. Refuses to run without `--force-live-fetch`: upstream was removed by a DMCA notice (November 2026). `raw-data/` is gitignored. |
 | `check-no-game-data.mjs` | Blocks game data from this public repo: staged files (`--staged`), commits being pushed (`--push <remote>`), tracked files (`--all`). The rules are `classify`; `src/data/unit.schema.json` alone may name the data keys. Run by `.githooks/` and CI. |
 | `agent-guard/` | Stops an agent's dangerous tool call before it runs (task 13.10): a recursive delete or `git worktree remove` through a link or of protected data, a write to the data by hand, `git commit`/`push`/`merge` skipping hooks (`--no-verify`, `core.hooksPath`), and a live BSData fetch. `rules.mjs` (`checkCommand`, `checkWrite`, `checkRemove`; no tool-specific shapes) with `shell.mjs` and `paths.mjs`; one adapter per tool, `claude-code.mjs` (`.claude/settings.json`) and `antigravity.mjs` (`.agents/hooks.json`). A new tool such as Codex needs only an adapter: read its hook's input, call one of the checks, answer in its format, and allow on any internal error. |
@@ -24,7 +45,6 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced (10
 | `install-hooks.mjs` | The `prepare` script: sets `core.hooksPath` to `.githooks` on `npm install`, except in CI or outside this project's own git checkout. |
 | `verify.mjs` | `npm run verify`: see below. |
 | `code-outline.mjs` | Read-only map of source files for agents, in place of printing them whole: `node scripts/code-outline.mjs <file>...` lists declarations with line ranges; `--symbol <name>` prints one. See `--help`. |
-| `migrate-units-to-profiles.js` | History: produced `factions-v2/` (task 6.4). Not run any more. |
 
 A push to a remote with no tracking refs, or by URL, has its whole history checked, so old data files in that history block it. That is intended, because the push really would publish them: ask the owner, don't skip the hook.
 
@@ -62,7 +82,7 @@ To remove only a link, in Git Bash, PowerShell or cmd: `node -e "require('fs').r
 
 ## Running it
 
-- `npm run parse:bsdata` parses every mapped catalogue, writes the files and prints a run report. It needs `raw-data/` and runs with an 8 GB heap.
+- `npm run parse:bsdata` parses every mapped catalogue, writes the files and prints a run report. It needs `raw-data/` and `src/data/stat-corrections.json` and runs with an 8 GB heap.
 - `npm run parse:11e` reads `warhammerEditionData/11th/sources/` in the private data repo and writes `warhammerEditionData/11th/reports/` and `warhammerEditionData/11th/factions/` there; `-- --data <data repo>` points at another copy. It needs no link (`scripts/ed11/README.md`).
 - `npm run parse:bsdata -- --validate` only validates the files already in `factions-v3/` (`runValidateOnly`).
 - `LIMIT_EXAMPLES=1 npm run parse:bsdata` also prints up to three example modifiers under each limit-modifier count in the run report.
@@ -72,13 +92,13 @@ To remove only a link, in Git Bash, PowerShell or cmd: `node -e "require('fs').r
 
 ## `npm run verify`
 
-Runs at once: type-check, lint, tests, the three `doc-check.mjs` checks and the game-data check. It never builds or rewrites files. Without the linked data it says the real-data tests were skipped. `npm run verify -- --data` also runs `data-audit`'s `repro-check.mjs` and `import-roundtrip.ts`, and fails if the data isn't linked.
+Runs at once: type-check, lint, tests, the three `doc-check.mjs` checks and the game-data check. It never builds or rewrites files. It reports any skipped test count on the `tests` line, and without the linked data it says the real-data tests were skipped. `npm run verify -- --data` also runs `data-audit`'s `repro-check.mjs` and `import-roundtrip.ts`, and fails if the data isn't linked.
 
 ## Checking a run
 
 Use the existing checks rather than writing new ones:
 - **In this repo** (`.claude/skills/data-audit/`): `repro-check.mjs`, does the parser reproduce the data; `import-roundtrip.ts`, every unit through export and import.
-- **In the private data repo** (`warhammerEditionData/.claude/skills/data-checks/`): the structure of every faction file, per-unit changes against a git ref, looking up a BSData entry by id or name, and printing one unit from any source.
+- **In the private data repo** (`warhammerEditionData/.claude/skills/data-checks/`): the comparison of every faction file with print (the print check, after every parser run), the structure of every file, per-unit changes against a git ref, looking up a BSData entry by id or name, and printing one unit from any source.
 
 A parser change alters files in the data repo, so it is committed there; the parser itself is committed here.
 

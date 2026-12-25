@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { XMLParser } from 'fast-xml-parser';
 
+import type { ModelGroup } from '../../src/types/army';
+import { effectiveOptionLimits } from '../../src/utils/wargearLimits';
 import { attr, isNode, newDiagnostics } from './common';
 import type { IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { attachSharedUnitCaps, unusedModelGroupLinks } from './modelGroupLinks';
+import type { ModelGroupLink } from './modelGroupLinks';
 import { buildWargear } from './wargear';
 import type { WargearBuild } from './wargear';
+import { unusedStartingLoadouts } from './startingLoadouts';
+import type { StartingLoadout } from './startingLoadouts';
 
 /* Small hand-written BSData fragments, parsed with the parser's own XML settings. */
 
@@ -633,5 +639,231 @@ describe('buildWargear: absorbing a defaulted optional addition into a [0..1] mu
     expect(groupOf(result, 'pintle-weapon').defaultOptionIds).toEqual([]);
     expect(groupOf(result, 'pintle-weapon').replaces).toBeUndefined();
     expect(diagnostics.carriedItemDefaults).toEqual([]);
+  });
+});
+
+describe('buildWargear: a starting loadout entry', () => {
+  // A walker's two arms: exactly two of three weapons, BSData naming 'saw' as the default.
+  const model =
+    '<selectionEntry type="model" id="m" name="Walker">' +
+    '<selectionEntryGroups><selectionEntryGroup id="arms" name="Arms" defaultSelectionEntryId="saw">' +
+    '<selectionEntries>' +
+    upgrade('gun', 'Gun') +
+    upgrade('claw', 'Claw') +
+    upgrade('saw', 'Saw', 1) +
+    '</selectionEntries>' +
+    limits(2, 2) +
+    '</selectionEntryGroup></selectionEntryGroups></selectionEntry>';
+
+  const withTable = (table: StartingLoadout[], unitId?: string) => {
+    const index = indexOf(model);
+    const diagnostics = newDiagnostics();
+    const node = index.byId.get('m')?.node as XmlNode;
+    const result = buildWargear(index, node, diagnostics, 'Test unit', unitId, table);
+    return { result, diagnostics };
+  };
+
+  it('makes the named options the defaults, carried and replaced, instead of BSData\'s', () => {
+    const entry: StartingLoadout = { groupId: 'arms', optionIds: ['gun', 'claw'] };
+    const { result, diagnostics } = withTable([entry]);
+    expect(result.groups[0].defaultOptionIds).toEqual(['arms-gun', 'arms-claw']);
+    expect(result.groups[0].replaces).toEqual(['gun', 'claw']);
+    expect(result.equipped).toEqual(['gun', 'claw']);
+    expect(diagnostics.startingLoadouts.get(entry)).toEqual(['Test unit / Arms']);
+  });
+
+  it('takes away BSData\'s default for an empty list, in a group that requires a pick too', () => {
+    // Without the entry 'saw' is the default and is carried.
+    expect(withTable([]).result.groups[0].defaultOptionIds).toEqual(['arms-saw']);
+    expect(withTable([]).result.equipped).toEqual(['saw']);
+
+    const entry: StartingLoadout = { groupId: 'arms', optionIds: [] };
+    const { result, diagnostics } = withTable([entry]);
+    expect(result.groups[0].min).toBe(2);
+    expect(result.groups[0].defaultOptionIds).toEqual([]);
+    expect(result.groups[0]).not.toHaveProperty('replaces');
+    expect(result.equipped).toEqual([]);
+    expect(result.options.map((o) => o.name)).toEqual(['Gun', 'Claw', 'Saw']);
+    expect(diagnostics.startingLoadouts.get(entry)).toEqual(['Test unit / Arms']);
+  });
+
+  it('lists an option twice for two copies, and carries its name once', () => {
+    const { result } = withTable([{ groupId: 'arms', optionIds: ['claw', 'claw'] }]);
+    expect(result.groups[0].defaultOptionIds).toEqual(['arms-claw', 'arms-claw']);
+    expect(result.groups[0].replaces).toEqual(['claw']);
+    expect(result.equipped).toEqual(['claw']);
+  });
+
+  it('fails on an option the group does not offer', () => {
+    expect(() => withTable([{ groupId: 'arms', optionIds: ['lance'] }])).toThrow('matches 0 options');
+  });
+
+  it('fails on more copies than the option or the group holds', () => {
+    expect(() => withTable([{ groupId: 'arms', optionIds: ['saw', 'saw'] }])).toThrow('capped at 1');
+    expect(() => withTable([{ groupId: 'arms', optionIds: ['gun'] }])).toThrow('holds 2 to 2');
+  });
+
+  it('leaves an entry for another group or datasheet unused, for the run to fail on', () => {
+    const other: StartingLoadout = { groupId: 'legs', optionIds: ['gun', 'claw'] };
+    const scoped: StartingLoadout = { groupId: 'arms', datasheetId: 'sheet-1', optionIds: ['gun', 'claw'] };
+    const { result, diagnostics } = withTable([other, scoped], 'sheet-2');
+    expect(result.groups[0].defaultOptionIds).not.toContain('arms-gun');
+    expect(unusedStartingLoadouts([other, scoped], diagnostics.startingLoadouts)).toEqual([other, scoped]);
+    expect(withTable([scoped], 'sheet-1').result.groups[0].defaultOptionIds).toEqual(['arms-gun', 'arms-claw']);
+  });
+
+  it('turns a fixed option into carried gear and takes it off the choices', () => {
+    const { result } = withTable([{ groupId: 'arms', fixedIds: ['saw'] }]);
+    expect(result.options.map((o) => o.name)).toEqual(['Gun', 'Claw']);
+    expect(result.equipped).toContain('saw');
+    expect(result.groups[0].max).toBe(2);
+  });
+});
+
+describe('buildWargear: a listed group linked on the model (task 20.10)', () => {
+  // All names and ids are made up.
+  const gadgets =
+    '<sharedSelectionEntryGroups>' +
+    '<selectionEntryGroup id="gear" name="Gadgets">' +
+    limits(undefined, 3) +
+    '<selectionEntries>' +
+    upgrade('lantern', 'Lantern', 1) +
+    upgrade('whistle', 'Whistle', 1) +
+    '</selectionEntries></selectionEntryGroup>' +
+    '<selectionEntryGroup id="library" name="Specialisms"><selectionEntries>' +
+    upgrade('cook', 'Cook', 1) +
+    upgrade('scribe', 'Scribe', 1) +
+    '</selectionEntries></selectionEntryGroup>' +
+    '<selectionEntryGroup id="wrapper" name="Kit"><selectionEntryGroups>' +
+    '<selectionEntryGroup id="inner" name="Hat">' +
+    limits(1, 1) +
+    '<selectionEntries>' +
+    upgrade('cap', 'Cap') +
+    upgrade('hood', 'Hood') +
+    '</selectionEntries></selectionEntryGroup>' +
+    '</selectionEntryGroups></selectionEntryGroup>' +
+    '</sharedSelectionEntryGroups>';
+  const groupLink = (id: string, targetId: string, inner = ''): string =>
+    '<entryLink id="' + id + '" name="Link ' + id + '" type="selectionEntryGroup" targetId="' + targetId + '">' + inner + '</entryLink>';
+  const modelWith = (links: string): string => '<selectionEntry type="model" id="m" name="M"><entryLinks>' + links + '</entryLinks></selectionEntry>';
+  const buildListed = (body: string, table: readonly ModelGroupLink[], unitId?: string): WargearBuild => {
+    const index = indexOf(body);
+    const model = index.byId.get('m');
+    if (model === undefined) throw new Error('fixture has no model');
+    return buildWargear(index, model.node as XmlNode, newDiagnostics(), 'Test unit', unitId, [], table);
+  };
+  const names = (result: WargearBuild): (string | undefined)[] => result.options.map((o) => o.name);
+
+  it('follows a listed group whose entries are not weapons', () => {
+    const result = buildListed(gadgets + modelWith(groupLink('l', 'gear')), [{ groupId: 'gear' }]);
+    expect(names(result)).toEqual(['Lantern', 'Whistle']);
+    expect(result.groups[0]).toMatchObject({ id: 'gadgets', min: 0, max: 3 });
+    expect(result.followed.map((f) => f.groupId)).toEqual(['gadgets']);
+  });
+
+  it('does not follow a group that is not listed, such as a library', () => {
+    const table: ModelGroupLink[] = [{ groupId: 'gear' }];
+    const result = buildListed(gadgets + modelWith(groupLink('l', 'gear') + groupLink('k', 'library')), table);
+    expect(names(result)).toEqual(['Lantern', 'Whistle']);
+  });
+
+  it('follows a listed wrapper that holds only groups', () => {
+    const result = buildListed(gadgets + modelWith(groupLink('l', 'wrapper')), [{ groupId: 'wrapper' }]);
+    expect(names(result)).toEqual(['Cap', 'Hood']);
+    expect(result.groups.map((g) => g.name)).toEqual(['Hat']);
+  });
+
+  it("lets the link's limits win over the target's", () => {
+    const result = buildListed(gadgets + modelWith(groupLink('l', 'gear', limits(1, 2))), [{ groupId: 'gear' }]);
+    expect(result.groups[0]).toMatchObject({ min: 1, max: 2 });
+  });
+
+  it('still follows a group of weapons only with an empty table', () => {
+    const body =
+      '<sharedSelectionEntryGroups><selectionEntryGroup id="arms" name="Arms">' +
+      limits(1, 1) +
+      '<entryLinks><entryLink id="a" name="Stick" type="selectionEntry" targetId="stick"/>' +
+      '<entryLink id="b" name="Sling" type="selectionEntry" targetId="sling"/></entryLinks>' +
+      '</selectionEntryGroup></sharedSelectionEntryGroups><sharedSelectionEntries>' +
+      ['stick', 'sling']
+        .map((id) => '<selectionEntry type="upgrade" id="' + id + '" name="' + id + '"><profiles><profile typeName="Melee Weapons" name="' + id + '"/></profiles></selectionEntry>')
+        .join('') +
+      '</sharedSelectionEntries>';
+    expect(names(buildListed(body + modelWith(groupLink('l', 'arms')), []))).toEqual(['Stick', 'Sling']);
+    // The same link to a group with no weapon is left alone.
+    expect(names(buildListed(gadgets + modelWith(groupLink('l', 'gear')), []))).toEqual([]);
+  });
+
+  it('leaves out the listed entries', () => {
+    const result = buildListed(gadgets + modelWith(groupLink('l', 'gear')), [{ groupId: 'gear', leftOut: ['whistle'] }]);
+    expect(names(result)).toEqual(['Lantern']);
+  });
+
+  it('fails on a left-out id the group does not hold', () => {
+    expect(() => buildListed(gadgets + modelWith(groupLink('l', 'gear')), [{ groupId: 'gear', leftOut: ['nothing'] }])).toThrow(/holds no entry nothing/);
+  });
+
+  it('names the table entries no model linked', () => {
+    const table: ModelGroupLink[] = [{ groupId: 'gear' }, { groupId: 'no-such-group' }];
+    const result = buildListed(gadgets + modelWith(groupLink('l', 'gear')), table);
+    const used = new Set(result.followed.map((f) => f.entry));
+    expect(unusedModelGroupLinks(table, used).map((e) => e.groupId)).toEqual(['no-such-group']);
+  });
+
+  describe('a cap over the whole unit', () => {
+    // One pick in the unit, two at exactly 6 models.
+    const unitCap = (modifierType: string): string =>
+      '<constraints><constraint type="max" value="1" field="selections" scope="sheet" id="per-unit"/></constraints>' +
+      '<modifiers><modifier type="' + modifierType + '" value="1" field="per-unit"><conditions>' +
+      '<condition type="equalTo" value="6" field="selections" scope="sheet" childId="model"/>' +
+      '</conditions></modifier></modifiers>';
+    const onePick =
+      '<sharedSelectionEntryGroups><selectionEntryGroup id="gear" name="Gadgets">' +
+      limits(undefined, 1) +
+      '<selectionEntries>' +
+      upgrade('lantern', 'Lantern', 1) +
+      upgrade('whistle', 'Whistle', 1) +
+      '</selectionEntries></selectionEntryGroup></sharedSelectionEntryGroups>';
+    const table: ModelGroupLink[] = [{ groupId: 'gear', sharedUnitCap: true }];
+    const capped = (link: string): Record<string, ModelGroup> => {
+      const build = buildListed(onePick + modelWith(link), table, 'sheet');
+      const groupOfModels = (id: string): ModelGroup => ({
+        id,
+        name: id,
+        category: 'follower',
+        stats: { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 },
+        minQuantity: 0,
+        maxQuantity: 6,
+        availableOptions: build.options.map((o) => ({ ...o })),
+        equippedWargear: [],
+        wargearGroups: build.groups,
+      });
+      const groups = { a: groupOfModels('a'), b: groupOfModels('b') };
+      attachSharedUnitCaps([{ group: groups.a, build }, { group: groups.b, build }], 'sheet');
+      return groups;
+    };
+    const unitMax = (modelGroups: Record<string, ModelGroup>, optionId: string, a: number, wargear: Record<string, Record<string, number>>): number | null | undefined =>
+      effectiveOptionLimits({ modelGroups }, 'a', optionId, { composition: { a, b: 1 }, wargear })?.unitMax;
+
+    it('gives each option the cap less the picks of the other, in any model group', () => {
+      const groups = capped(groupLink('l', 'gear', unitCap('increment')));
+      expect(unitMax(groups, 'gadgets-lantern', 2, {})).toBe(1);
+      expect(unitMax(groups, 'gadgets-lantern', 2, { b: { 'gadgets-whistle': 1 } })).toBe(0);
+      expect(unitMax(groups, 'gadgets-whistle', 2, { a: { 'gadgets-lantern': 1 } })).toBe(0);
+      // Copies of the option itself are counted against its own cap by the app, not taken off it.
+      expect(unitMax(groups, 'gadgets-lantern', 2, { b: { 'gadgets-lantern': 1 } })).toBe(1);
+    });
+
+    it('carries the change at a model count', () => {
+      const groups = capped(groupLink('l', 'gear', unitCap('increment')));
+      expect(unitMax(groups, 'gadgets-lantern', 5, {})).toBe(2);
+      expect(unitMax(groups, 'gadgets-lantern', 5, { b: { 'gadgets-whistle': 1 } })).toBe(1);
+      expect(unitMax(groups, 'gadgets-lantern', 4, {})).toBe(1);
+    });
+
+    it('fails on a link with no cap across the unit, or a modifier it cannot read', () => {
+      expect(() => capped(groupLink('l', 'gear'))).toThrow(/no single cap/);
+      expect(() => capped(groupLink('l', 'gear', unitCap('set')))).toThrow(/not a plain change/);
+    });
   });
 });

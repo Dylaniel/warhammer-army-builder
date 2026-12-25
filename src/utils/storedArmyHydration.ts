@@ -8,7 +8,7 @@ import type { RosterRef } from './rosterLoader';
 import {
   KNOWN_ARMY_FIELDS,
   isValidQuantity,
-  sanitizeArmySource,
+  sanitizeArmyNote,
   sanitizeWargear,
 } from './storedArmyShape';
 import { getStoredRosterName } from './subFactions';
@@ -126,8 +126,8 @@ export const toStoredArmy = (army: Army): StoredArmy => {
     alliedUnits: army.alliedUnits.map(toStored),
   };
   if (army.subFaction !== undefined) stored.subFaction = army.subFaction;
-  const { source } = sanitizeArmySource(army.source);
-  if (source !== undefined) stored.source = source;
+  const { note } = sanitizeArmyNote(army.note);
+  if (note !== undefined) stored.note = note;
   return stored;
 };
 
@@ -369,7 +369,7 @@ export const hydrateArmyWithRosters = (
     alliedUnits: hydrateCategory('alliedUnits'),
   };
   if (stored.subFaction !== undefined) army.subFaction = stored.subFaction;
-  if (stored.source !== undefined) army.source = stored.source;
+  if (stored.note !== undefined) army.note = stored.note;
   // Stored instance ids are unique; this repairs a hand-edited duplicate (silent, like load).
   return { army: ensureUniqueUnitIds(army), missing, relinked };
 };
