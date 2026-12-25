@@ -13,8 +13,10 @@ import { fileURLToPath } from 'node:url';
 const BLOCKED_DIRS = ['src/data/factions', 'src/data/factions-v2', 'src/data/factions-v3'];
 // Any later or renamed copy of the unit data too: factions-v4/, factions-old/.
 const FACTIONS_DIR = /^src\/data\/factions[^/]*\//;
-// Folders of the data repo, and raw-data, wherever a copy of one lies.
-const BLOCKED_FOLDER = /(?:^|\/)(raw-data|10th|11th|faction-packs|factions-v[^/]*)(?=\/|$)/;
+// Folders of the data repo, and raw-data, wherever a copy of one lies. A link is committed as a
+// file, so the exact names count without a `/` after them; `factions-v*` alone would take in files.
+const BLOCKED_FOLDER =
+  /(?:^|\/)(raw-data|10th|11th|faction-packs|factions-v\d+|factions-v[^/]*(?=\/))(?=\/|$)/;
 // The app's own files in folders with those names, by exact path. Their contents are still checked.
 const FOLDER_EXEMPT = new Set([
   'src/data/editions/10th/reference.ts',

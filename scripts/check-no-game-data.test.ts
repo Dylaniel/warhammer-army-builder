@@ -41,6 +41,9 @@ describe('classify', () => {
     'a\\b\\11th\\c.txt',
     'old/factions-v3/a.json',
     'x/Factions-V4/a.json',
+    'x/factions-v-old/a.json',
+    // A link is committed as a file.
+    'old/factions-v3',
     'x/Faction-Packs/a.pdf',
     'x/Raw-Data',
     // Beside the three exempt files, and copies of them elsewhere.
@@ -67,6 +70,15 @@ describe('classify', () => {
     'src/data/editions/10th.ts',
     'docs/11th-edition.md',
     'x/faction-packs.md',
+    // Files whose names start like a blocked folder's.
+    'src/components/factions-view.tsx',
+    'scripts/factions-version.mjs',
+    'src/utils/factions-values.ts',
+    'src/utils/factions-validation.test.ts',
+    'docs/factions-v3.md',
+    'docs/10th.md',
+    'docs/11th-notes.md',
+    'docs/raw-data.md',
     'src/data/detachments.ts',
     'src/data/factions.ts',
   ])('allows %s', (file) => {
