@@ -487,6 +487,15 @@ describe('readSentence: a limit in words that is not read', () => {
     expect(limited('**This model** can be equipped with 1 Net.')).toEqual([false]);
   });
 
+  it('is two marks, not bold, where each follows a word', () => {
+    for (const choices of [': 1 Net**, 1 Flag**', ': \u25e6 1 Net** \u25e6 1 Flag**'])
+      expect(limited(list + choices)?.[0], choices).toBe(true);
+    expect(limited(`${list}: 1 Net**, 1 Flag**`)).toEqual([true, true]);
+    // Bold: no letter or digit before the opening pair, or after the closing one.
+    expect(limited(`${list}: **1 Net**, 1 Flag`)).toEqual([false, false]);
+    expect(limited(`${list}: 1 Net, 1 **Fla**g`)).toBeUndefined();
+  });
+
   it('concerns only its own choice when it stands in one', () => {
     expect(limited(`${list}: \u25e6 1 Net* \u25e6 1 Flag`)).toEqual([true, false]);
     expect(limited(`${list}: 1 Net, 1 Flag**`)).toEqual([false, true]);

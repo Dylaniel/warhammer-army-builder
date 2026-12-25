@@ -67,6 +67,14 @@ export interface Unit {
 
 const BULLET = /[\u25ab\u25e6\u25a0\u2022]/;
 
+// A pair of "**" around words, which is bold: no letter or digit stands directly before the opening
+// one or after the closing one. Built from text: "\p" needs the "u" flag, which the TypeScript
+// target refuses in a literal.
+const BOLD = new RegExp(
+  String.raw`(?<![\p{L}\p{N}])\*\*(?=[^\s*])([^*]*[^\s*])\*\*(?![\p{L}\p{N}])`,
+  'gu'
+);
+
 // Words of a sentence: neither an item's name nor a remark that is left unread holds one.
 const SENTENCE_WORDS = /\b(?:of the following|or|can|cannot|replaced|equipped|up to)\b/i;
 
@@ -384,10 +392,10 @@ function unlocked(text: string): { text: string; locked?: string; asIfForm: bool
 
 export function readSentence(sentence: string, unit: Unit): Rule[] | null {
   const source = sentence.replace(/<[^<>]*>/g, '').trim();
-  // A pair of "**" around words is bold; any other run of "*" marks a footnote.
+  // Any run of "*" that is not bold marks a footnote.
   const text = readable(source)
     .replace(/[\u2018\u2019]/g, "'")
-    .replace(/\*\*(?=[^\s*])([^*]*[^\s*])\*\*/g, '$1')
+    .replace(BOLD, '$1')
     .replace(/\.$/, '');
   const { models, known } = unit;
   const printed = (name: string): string => asPrinted(name, source).replace(/\*/g, '').trim();
