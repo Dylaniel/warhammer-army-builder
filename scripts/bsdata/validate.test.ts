@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Unit } from '../../src/types/army';
+import { itemKeyOf } from '../../src/utils/itemPrice';
 import { loadSchemaCheck } from './schema';
 import { fixtureUnit } from './schemaFixture';
-import { validateUnit } from './validate';
+import { itemKey, validateUnit } from './validate';
 
 const errorsOf = (unit: Unit): string[] => {
   const errors: string[] = [];
@@ -84,6 +85,12 @@ describe('validateUnit', () => {
       removeAbilities: ['Added rule'],
     };
     expect(errorsOf(unit)).toEqual([]);
+  });
+
+  it("keys an item as the app's price lookup does", () => {
+    for (const name of ['Big gun', '  Twin-linked  Gun (x2) ', "Smith's maul", 'Ünit 9', '']) {
+      expect(itemKey(name)).toBe(itemKeyOf(name));
+    }
   });
 
   it('reports a price under anything but an item key', () => {

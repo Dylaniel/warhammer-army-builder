@@ -3,7 +3,6 @@
  * what a JSON Schema can't express (ids matching keys, min not above max, points). No side effects.
  */
 import type { Unit, UnitStats } from '../../src/types/army';
-import { itemKeyOf } from '../../src/utils/itemPrice';
 import { isNode } from './common';
 import type { SchemaCheck } from './schema';
 
@@ -40,6 +39,16 @@ export const validateUnit = (
   }
 };
 
+/**
+ * The app's `itemKeyOf` (src/utils/itemPrice.ts), repeated because the parser's scratch copy
+ * (`data-audit`'s repro check) has no `src/utils`. A test holds the two together.
+ */
+export const itemKey = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
 /** A [Crucible] pick, price or weapon step that names something the datasheet lacks would do nothing. */
 const checkPickReferences = (unit: Unit, where: string, errors: string[]): void => {
   const groups = Object.values(unit.modelGroups ?? {});
@@ -64,7 +73,7 @@ const checkPickReferences = (unit: Unit, where: string, errors: string[]): void 
     [
       ...options.map((o) => o.name ?? ''),
       ...groups.flatMap((g) => Object.values(g.wargearNames ?? {})),
-    ].map(itemKeyOf)
+    ].map(itemKey)
   );
   for (const key of Object.keys(unit.wargearPoints ?? {})) {
     if (!itemKeys.has(key)) errors.push(where + 'wargearPoints key ' + key + ' is no item key of the unit');
