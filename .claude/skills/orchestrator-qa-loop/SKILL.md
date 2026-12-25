@@ -14,6 +14,7 @@ The rules (QA after review for High tier, at most two fix loops per user prompt,
    - Browser QA needs the dev server, which serves the **main checkout** at `http://localhost:3000`. Check the task branch out there for the duration: detach it from its worktree first (`orchestrator-worktree`), and keep the main checkout clean.
    - Only one browser-driving tester at a time. Data-only or static QA can run in a worktree, in parallel with anything.
 2. **Changelog and test criteria.** Write a short bulleted list: exactly what UI elements, state changes or data mutations were built, plus the edge cases you most want attacked.
+   - **Checkers, validators and guards:** the primary attack is constructing a real defect or dangerous command that still exits `0` or returns ALLOW (false negative), and verifying every non-zero ignored, skipped or leftover bucket is itemized by unit and cause.
 3. **Spawn** a fresh `openforge-qa`.
    - `sonnet` for adversarial QA of High-tier work. `haiku` only for re-verifying a narrow, already-specified fix.
    - It preloads `qa-browser-harness`. For data QA, also name `.claude/skills/data-audit/SKILL.md`.

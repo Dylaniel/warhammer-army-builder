@@ -62,6 +62,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
   - The size and order of the buttons are a choice for each pop-up, not a rule (owner, 2026-12-23).
   - The heading names the thing it is about.
   - A native `<dialog>` (keyboard focus, Escape, nothing behind it can be tapped). It fits a 320 px screen and both themes, and a long name never hides the buttons.
+- **Forms:** form components usable in more than one place (`FactionSelects`, `ArmyNoteField`, modals) must generate input IDs with React's useId hook (never hardcoded global `id="..."`), and opening a modal closes inline creation forms.
 
 ## Patterns to reuse
 

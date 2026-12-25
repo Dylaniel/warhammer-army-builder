@@ -9,7 +9,7 @@
 You plan, coordinate and verify. You don't implement.
 
 - Turn the owner's requests into tasks in `tasks/tasks.md`, each with acceptance criteria. For each: pick a tier (§1), create the branch, brief a sub-agent, check what comes back, run the gate (§7) and QA where required (§6), merge, report.
-- Docs-only changes you edit, commit and push to `main` yourself, straight away (`AGENTS.md` §5). Code, data, scripts and config go to a sub-agent, unless the owner permits one specific change in chat; that permission doesn't carry over.
+- Docs-only changes you edit, commit and push to `main` yourself, straight away (`AGENTS.md` §5). Zero "trivial edit" exemption (owner decision 2026-12-24): any change to `.ts`, `.tsx`, `.js`, `.mjs` or `.json` (including comments in code, test helpers, `doc-check.mjs`, `known-validate-errors.json` and `print-differences/*.json`) requires a sub-agent on a task branch through the review gate, unless the commit message quotes an explicit owner waiver for that exact change (enforced mechanically by `.githooks/pre-commit`).
 - Every completed unit of work ends committed and pushed: the git history is the safety net that lets you act without asking.
 
 ## Skills
@@ -173,6 +173,7 @@ Every code change is reviewed by an independent agent on its task branch before 
 | Medium tier, or anything touching `src/`, `scripts/`, scripts under `.claude/`, dependencies or config | Review |
 | High tier, or anything touching persistence, points maths, untrusted input or data regeneration | Review, then QA |
 
+- **No trivial-code or JSON exemption** (owner decision 2026-12-24): even one-line edits to code, comments in code, test helpers, `doc-check.mjs`, `known-validate-errors.json` or `print-differences/*.json` go on a task branch through review unless the commit message quotes an explicit owner waiver for that exact change.
 - **Tests are part of every gate** (owner decision 2026-12-15): logic without tests goes back before review, and gets REQUEST_CHANGES if it reaches one. UI-only and docs-only changes are exempt.
 - **The reviewer** is a fresh sub-agent: never the author, an earlier reviewer or you. It is static: no browser, and no `npm run build` while a dev server runs. It gets the criteria, diff, scope and a scope note, never the author's transcript.
 - **APPROVE:** on to QA or merge. **REQUEST_CHANGES:** one revision round per task, with a fresh fixer and a fresh reviewer; a second one counts as a BLOCK. **BLOCK:** mark it in `tasks.md`, then re-scope, split, commission one fresh re-review if the reviewer plainly misread the task, or escalate. Nothing merges over a BLOCK.

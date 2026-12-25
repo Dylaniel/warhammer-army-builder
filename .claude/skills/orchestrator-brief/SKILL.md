@@ -41,6 +41,9 @@ Every brief has these parts, in this order (templates in [templates.md](template
 
 **A brief for something the user sees says how it looks**: place, alignment, order and size of the buttons, by the UI rules in `src/components/README.md`. "Like the existing one" is not enough: 22.20's brief said that, and the delete pop-up copied an old one, with its text at the left and its buttons at the right (owner, 2026-12-23). Look at a screenshot yourself, against those rules, before you show it or start QA.
 
+- **Search and filter criteria** must test searching against every *rendered* field of an item.
+- **Dirty and change-detection criteria** must test add → edit sub-state → remove back to initial state across every model-type kind (`optionalOne`, `pool`, `oneModel`, and multi-model types).
+
 Before sending, verify every factual claim in your own brief against the repo (file, function and line names). A brief once put `toFinitePoints` in `armyIO.ts` when it lives in `unitUtils.ts`.
 
 Reviewers and testers on a fix loop get only the four-artifact hand-off (`orchestrator-qa-loop`), never anything from the author's transcript.
