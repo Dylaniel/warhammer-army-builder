@@ -47,10 +47,14 @@ import { MAX_LENGTH, resolveWord, resolveWords } from './words.mjs';
  *   `glob`: it holds a wildcard outside quotes.
  */
 
-/** Past this or `MAX_LENGTH` the call is allowed: the hook is given up on after 10 seconds. */
-const TIME_LIMIT_MS = 2000;
-/** Of that, what one command may spend looking through folders, so that the next gets a turn. */
-const WALK_MS = 1200;
+/**
+ * Past this or `MAX_LENGTH` the call is allowed. The hooks give up after 10 s
+ * (`.claude/settings.json`, `.agents/hooks.json`): this is that, less 3 s for node to start on a
+ * busy machine and 1.5 s for a folder read under way, which can't be cut short.
+ */
+const TIME_LIMIT_MS = 5500;
+/** Of that, what one command may spend looking through folders: the next still has 2.5 s. */
+const WALK_MS = 3000;
 const MAX_BRACE_STEPS = 2000;
 /** Of all the loops in a line, the turns read; past it each loop gets one. */
 const MAX_TURNS = 200;
@@ -1140,13 +1144,14 @@ const POWERSHELL_MARKS =
  *   shell, by the marks above, and bash's quotes can't hide a destructive PowerShell cmdlet.
  *
  * @param {string} command A shell command line.
- * @param {{ shell: 'bash' | 'powershell' | 'unknown', cwd: string | null }} context
+ * @param {{ shell: 'bash' | 'powershell' | 'unknown', cwd: string | null, since?: number }} context
+ *   `since`: when the hook's call began, if it makes more than one check: all share its time.
  * @returns {string | null}
  */
-export function checkCommand(command, { shell, cwd }) {
+export function checkCommand(command, { shell, cwd, since = Date.now() }) {
   if (command.length > MAX_LENGTH) return null;
   forgetLayouts();
-  const deadline = Date.now() + TIME_LIMIT_MS;
+  const deadline = since + TIME_LIMIT_MS;
   const dialects = shell === 'unknown' ? ['bash', 'powershell'] : [shell];
   const readings = dialects.map((dialect) => ({ dialect, ...parse(command, dialect) }));
   const sound = readings.filter((reading) => !reading.broken);
@@ -1200,13 +1205,17 @@ export function checkWrite(file, { cwd }) {
 
 /**
  * @param {string} folder A folder a tool is about to delete with everything in it.
- * @param {{ cwd: string | null }} context
+ * @param {{ cwd: string | null, since?: number, after?: number }} context `since`: see
+ *   `checkCommand`. `after`: the folders the same call has still to check after this one.
  * @returns {string | null}
  */
-export function checkRemove(folder, { cwd }) {
+export function checkRemove(folder, { cwd, since = Date.now(), after = 0 }) {
   forgetLayouts();
-  const deadline = Date.now() + TIME_LIMIT_MS;
-  const state = { deep: true, budget: { left: MAX_ENTRIES, until: deadline }, deadline };
+  const deadline = since + TIME_LIMIT_MS;
+  // An equal share of the time left, so that a slow folder leaves the others a turn.
+  const now = Date.now();
+  const until = now + (deadline - now) / (after + 1);
+  const state = { deep: true, budget: { left: MAX_ENTRIES, until }, deadline };
   const target = { value: folder, known: true, glob: false };
   return checkDelete(target, { recursive: true }, state, cwd);
 }

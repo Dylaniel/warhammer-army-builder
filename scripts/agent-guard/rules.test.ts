@@ -1008,11 +1008,13 @@ describe('checkCommand', () => {
   it('checks the first words of a brace expansion past its budget, and stops', () => {
     const many = '{,}'.repeat(14);
     expect(categorise(run('bash', '.', `rm -rf w{t,x}${many}`))).toBe('link');
-    const start = performance.now();
-    expect(run('bash', '.', `rm -rf ${'{a,b}'.repeat(40)}`)).toBeNull();
-    expect(run('bash', '.', `rm -rf ${'{a,b} {c,d}{e,f} '.repeat(3000)}`)).toBeNull();
-    expect(performance.now() - start).toBeLessThan(6000);
-  });
+    for (const braces of ['{a,b}'.repeat(40), '{a,b} {c,d}{e,f} '.repeat(3000)]) {
+      const start = performance.now();
+      expect(run('bash', '.', `rm -rf ${braces}`)).toBeNull();
+      // Within the hook's 10 s: the time limit is 5.5 s, and the runner may be busy.
+      expect(performance.now() - start).toBeLessThan(9000);
+    }
+  }, 60_000);
 
   it('uses real links', () => {
     expect(fs.lstatSync(path.join(root, 'wt', 'node_modules')).isSymbolicLink()).toBe(true);
@@ -1170,8 +1172,8 @@ describe('limits on large input', () => {
     (_, command) => {
       const start = performance.now();
       expect(check(command)).toBeNull();
-      // The limit is 2 s plus parsing; the margin is for a busy test runner.
-      expect(performance.now() - start).toBeLessThan(6000);
+      // The limit is 5.5 s plus parsing; the margin is for a busy test runner.
+      expect(performance.now() - start).toBeLessThan(9000);
     },
     60_000
   );
@@ -1181,10 +1183,20 @@ describe('a target that takes long to look through', () => {
   beforeAll(() => {
     for (const name of ['a', 'b', 'c'])
       fs.mkdirSync(path.join(root, 'slow', name), { recursive: true });
+    // A link that takes four reads to find.
+    const far = path.join(root, 'deeper', 'a', 'b', 'c');
+    fs.mkdirSync(far, { recursive: true });
+    fs.symlinkSync(path.join(root, 'target'), path.join(far, 'link'), 'junction');
   });
 
-  /** Looking into a folder under `slow` takes `ms`, or finds `files` files there. */
-  const checkSlow = (command: string, { ms = 0, files = 0 }): Expected => {
+  /**
+   * Runs `check` with an invented clock, on which looking into one of the `slowed` folders takes
+   * `ms`, or finds `files` files there. `took` is the time that passed on it.
+   */
+  const onSlowDisk = <T>(
+    check: () => T,
+    { ms = 0, files = 0, slowed = ['slow'] }
+  ): { result: T; took: number } => {
     let now = 0;
     const read = fs.readdirSync;
     const file = { name: 'f', isSymbolicLink: () => false, isDirectory: () => false };
@@ -1193,15 +1205,22 @@ describe('a target that takes long to look through', () => {
       folder: string,
       options: object
     ) => {
-      if (!folder.startsWith(path.join(root, 'slow'))) return read(folder, options);
+      const inside = (name: string): boolean =>
+        `${folder}${path.sep}`.startsWith(path.join(root, name) + path.sep);
+      if (!slowed.some(inside)) return read(folder, options);
       now += ms;
       return files ? Array.from({ length: files }, () => file) : read(folder, options);
     }) as typeof fs.readdirSync);
-    const reason = run('bash', '.', command);
-    spy.mockRestore();
-    clock.mockRestore();
-    return categorise(reason);
+    try {
+      return { result: check(), took: now };
+    } finally {
+      spy.mockRestore();
+      clock.mockRestore();
+    }
   };
+
+  const checkSlow = (command: string, disk: { ms?: number; files?: number }): Expected =>
+    categorise(onSlowDisk(() => run('bash', '.', command), disk).result);
 
   it.each<[Expected, string]>([
     ['data', 'rm -rf slow; rm -rf data'],
@@ -1213,6 +1232,57 @@ describe('a target that takes long to look through', () => {
     ['allow', 'rm -rf slow && git commit -m x'],
   ])('%s: %s', (expected, command) => {
     expect(checkSlow(command, { ms: 1500 })).toBe(expected);
+  });
+
+  it.each([700, 1100])('finds a link for a command where a folder takes %i ms', (ms) => {
+    const { result } = onSlowDisk(() => run('bash', '.', 'rm -rf deep'), { ms, slowed: ['deep'] });
+    expect(categorise(result)).toBe('link');
+  });
+
+  it.each([700, 1100])('finds a link for a tool where a folder takes %i ms', (ms) => {
+    const disk = { ms, slowed: ['deeper'] };
+    const { result } = onSlowDisk(() => checkRemove('deeper', { cwd: root }), disk);
+    expect(categorise(result)).toBe('link');
+  });
+
+  // The hooks give up after 10 s, and node may take 3 s of them to start.
+  const LEFT_MS = 10_000 - 3000;
+
+  it.each(['bash', 'unknown'] as const)(
+    'uses the time there is, and no more, on several slow targets (%s)',
+    (shell) => {
+      const line = 'rm -rf slow; rm -rf slow slow; rm -rf slow; rm -rf slow';
+      const { took } = onSlowDisk(() => checkCommand(line, { shell, cwd: root }), { ms: 1100 });
+      expect(took).toBeGreaterThan(5000);
+      expect(took).toBeLessThan(LEFT_MS);
+    }
+  );
+
+  it('keeps one time limit for a command and the folders checked after it', () => {
+    const { took } = onSlowDisk(
+      () => {
+        const call = { cwd: root, since: Date.now() };
+        checkCommand('rm -rf slow', { ...call, shell: 'bash' });
+        for (const after of [2, 1, 0]) checkRemove('slow', { ...call, after });
+      },
+      { ms: 1100 }
+    );
+    expect(took).toBeGreaterThan(5000);
+    expect(took).toBeLessThan(LEFT_MS);
+  });
+
+  it('leaves a later folder of the same call its turn', () => {
+    const { result } = onSlowDisk(
+      () => {
+        const call = { cwd: root, since: Date.now() };
+        return [
+          checkRemove('slow', { ...call, after: 1 }),
+          checkRemove('deep', { ...call, after: 0 }),
+        ];
+      },
+      { ms: 1050, slowed: ['slow', 'deep'] }
+    );
+    expect(result.map(categorise)).toEqual(['allow', 'link']);
   });
 
   it('gives each command its own count of entries to read', () => {

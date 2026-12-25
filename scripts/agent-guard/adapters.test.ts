@@ -349,6 +349,27 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
     expect(loaded.stderr).toMatch(/loaded/);
   });
 
+  it('gives a command and each folder of one call the same start, and counts the rest', () => {
+    const folder = path.join(root, 'recording');
+    fs.mkdirSync(folder);
+    const script = path.join(folder, 'antigravity.mjs');
+    fs.copyFileSync(path.join(here, 'antigravity.mjs'), script);
+    fs.writeFileSync(
+      path.join(folder, 'rules.mjs'),
+      'const record = (_, { since, after }) => void process.stderr.write(`${since} ${after};`);\n' +
+        'export { record as checkCommand, record as checkRemove };\n'
+    );
+    const args = { CommandLine: 'ls', DirectoryPath: 'a', TargetFile: 'b' };
+    const result = runScript(script, toolCall('delete_directory', args));
+    const seen = result.stderr
+      .split(';')
+      .slice(0, -1)
+      .map((call) => call.split(' '));
+    expect(seen.map(([, after]) => after)).toEqual(['undefined', '1', '0']);
+    expect(new Set(seen.map(([since]) => since)).size).toBe(1);
+    expect(Number(seen[0][0])).toBeGreaterThan(0);
+  });
+
   it('allows, and says so, on an internal error', () => {
     const input = toolCall('run_command', { CommandLine: 'rm -rf wt' });
     const result = runScript(path.join(broken, 'antigravity.mjs'), input);
