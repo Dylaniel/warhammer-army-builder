@@ -19,7 +19,10 @@ export interface CrucibleLimits {
 
 export const USUAL_LIMITS: CrucibleLimits = { ranged: 1, pistols: 2, melee: 2 };
 
-/** "Not more than N of these options": one limit over all of them; `once` also one of each. */
+/**
+ * "Not more than N of these options": one limit over all of them; `once` also one of each.
+ * It names two weapons at least (the run fails otherwise): with one name, another was missed.
+ */
 export interface CrucibleJoint {
   max: number;
   once?: boolean;
@@ -135,7 +138,8 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
         unhidden: ['ranged'],
       },
     },
-    joint: [{ max: 1, names: ['Multi-melta'] }],
+    // The page marks only the first of the two; its builder and BSData both bar the pair.
+    joint: [{ max: 1, names: ['Multi-melta', 'Ministorum heavy flamer'] }],
   },
   {
     section: 'Adeptus Custodes',

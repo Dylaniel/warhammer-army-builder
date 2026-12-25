@@ -5,6 +5,7 @@ import { effectiveWargear, getWargearWarnings } from '../../src/utils/wargearSel
 import type { WargearCounts } from '../../src/utils/wargearSelection';
 import { newDiagnostics } from './common';
 import { crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './crucible';
+import { CRUCIBLE_TABLE } from './crucibleTable';
 import {
   HERO,
   build,
@@ -223,6 +224,43 @@ describe('weapon limits', () => {
     });
     const picks = pick(built, ['ranged-weapons-alpha', 'ranged-weapons-alpha', 'ranged-weapons-beta', 'ranged-weapons-gamma']);
     expect(picks?.[HERO]).toEqual({ 'ranged-weapons-alpha': 1, 'ranged-weapons-beta': 1 });
+  });
+
+  it("lets the table's Sororitas pair be held only one at a time, in either order", () => {
+    const names = ['Multi-melta', 'Ministorum heavy flamer'];
+    const joint = CRUCIBLE_TABLE.find((s) => s.section === 'Adepta Sororitas')?.joint;
+    const built = build(
+      datasheetOf(
+        group('g-weapons', 'Weapons', group('g-ranged', 'Ranged weapons', ranged('r-m', names[0]) + ranged('r-f', names[1])))
+      ),
+      { datasheet: { instead: { max: 2, names } }, section: { joint } }
+    );
+    const [melta, flamer] = ['ranged-weapons-multi-melta', 'ranged-weapons-ministorum-heavy-flamer'];
+    for (const [first, second] of [[melta, flamer], [flamer, melta]]) {
+      expect(most(built, pick(built, [first]), second)).toBe(0);
+      expect(pick(built, [first, second, first])?.[HERO]).toEqual({ [first]: 1 });
+    }
+  });
+
+  it('names a pick without the footnote marks BSData ends it with', () => {
+    const built = build(
+      datasheetOf(
+        group('g-abl', 'Abilities', entry('a-one', 'Keen Eye *±')) +
+          group(
+            'g-weapons',
+            'Weapons',
+            group('g-ranged', 'Ranged weapons', ranged('r-a', 'Alpha*') + ranged('r-b', 'Beta†')) +
+              group('g-melee', 'Melee weapons', melee('m-a', 'Fist ± †'))
+          )
+      )
+    );
+    const options = built.unit.modelGroups?.[HERO].availableOptions ?? [];
+    expect(Object.fromEntries(options.map((o) => [o.id, o.name]))).toEqual({
+      'abilities-keen-eye': 'Keen Eye',
+      'ranged-weapons-alpha': 'Alpha',
+      'ranged-weapons-beta': 'Beta',
+      'melee-weapons-fist': 'Fist',
+    });
   });
 
   it('leaves a weapon a specialism brings out, and keeps the group maximum', () => {
@@ -518,7 +556,7 @@ describe('what is not read', () => {
   it('reports every table row and name that matched nothing', () => {
     const built = build(armory(), {
       datasheet: { only: ['Fist', 'Nothing'] },
-      section: { once: ['Missing'], joint: [{ max: 1, names: ['Absent'] }] },
+      section: { once: ['Missing'], joint: [{ max: 1, names: ['Absent', 'Alpha'] }] },
     });
     expect(unusedCrucibleRows(built.run, built.table, {}).sort()).toEqual([
       'Test Hero | only | nothing',
@@ -550,6 +588,14 @@ describe('what fails the run', () => {
   it('throws on a companion limit beside another', () => {
     const options = { section: { companions, once: ['Gamma'] } };
     expect(() => build(armory(), options)).toThrow('a companion weapon limit beside another: Gamma');
+  });
+
+  it('throws on a shared limit that names one weapon', () => {
+    for (const names of [['Alpha'], ['Alpha', 'alpha']]) {
+      expect(() => build(armory(), { section: { joint: [{ max: 1, names }] } })).toThrow(
+        'the shared limit of Test names one weapon'
+      );
+    }
   });
 
   it('throws on a datasheet with several model groups', () => {

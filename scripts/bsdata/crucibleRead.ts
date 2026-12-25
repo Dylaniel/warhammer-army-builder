@@ -129,8 +129,10 @@ interface Child {
   name: string;
 }
 
+/** BSData's name of the entry or group, without the footnote marks it ends some names with. */
 const nameOf = (part: Part): string =>
-  (part.link === undefined ? undefined : attr(part.link, 'name')) ?? attr(part.node, 'name') ?? '';
+  ((part.link === undefined ? undefined : attr(part.link, 'name')) ?? attr(part.node, 'name') ?? '')
+    .replace(/(?:\s*[*±†])+\s*$/, '');
 
 const childrenOf = (index: SourceIndex, part: Part, context: string): Child[] => {
   const out: Child[] = [];

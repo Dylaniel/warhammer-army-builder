@@ -437,10 +437,14 @@ export const buildCrucible = (input: Input, datasheet: XmlNode, modelGroupIds: s
 
   const required = new Set((row.datasheet.required ?? []).flatMap((name) => own('required', name)));
   const insteadOwn = new Set((row.datasheet.instead?.names ?? []).flatMap((name) => own('instead', name)));
-  const joints = (row.section.joint ?? []).map((joint) => ({
-    joint,
-    members: joint.names.flatMap((name) => meet('joint', name)).filter((p) => whenNot.has(p)),
-  }));
+  const joints = (row.section.joint ?? []).map((joint) => {
+    if (new Set(joint.names.map(slug)).size < 2) {
+      throw new Error(
+        context + ': the shared limit of ' + row.section.section + ' names one weapon: ' + joint.names.join()
+      );
+    }
+    return { joint, members: joint.names.flatMap((name) => meet('joint', name)).filter((p) => whenNot.has(p)) };
+  });
   const companions = (row.section.companions ?? []).map((c) => ({
     weapon: meet('companion', c.weapon)[0] as Pick | undefined,
     other: meet('companion', c.with)[0] as Pick | undefined,
