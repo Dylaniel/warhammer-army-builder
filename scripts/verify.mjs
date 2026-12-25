@@ -66,6 +66,11 @@ export function tail(output, lines = TAIL_LINES) {
   return output.trimEnd().split(/\r?\n/).slice(-lines).join('\n');
 }
 
+export function parseSkippedTests(output) {
+  const match = /^\s*Tests\s+.*\b(\d+)\s+skipped\b/m.exec(output);
+  return match ? Number(match[1]) : 0;
+}
+
 /**
  * Runs all checks at once, lets every one finish, and returns the exit code.
  * @param {Array<{ name: string, args?: string[], error?: string }>} checks
@@ -82,7 +87,9 @@ export async function runChecks(checks, { run, log, linked }) {
       const result = check.error
         ? { ok: false, output: check.error }
         : await run(check.args ?? []).catch((err) => ({ ok: false, output: String(err) }));
-      log(`${result.ok ? 'PASS' : 'FAIL'}  ${check.name.padEnd(16)} ${seconds()}s`);
+      const skipped = check.name === 'tests' ? parseSkippedTests(result.output) : 0;
+      const suffix = skipped > 0 ? ` (${skipped} skipped)` : '';
+      log(`${result.ok ? 'PASS' : 'FAIL'}  ${check.name.padEnd(16)} ${seconds()}s${suffix}`);
       if (!result.ok) {
         failed.push(check.name);
         log(tail(result.output).replace(/^/gm, '      '));
