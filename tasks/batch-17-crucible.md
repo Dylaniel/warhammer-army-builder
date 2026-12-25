@@ -49,11 +49,10 @@ Follows from decisions already made in `tasks.md`; no new ruling needed.
 
 ## Tasks, in this order
 
-The design of 20.00 is [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md): read it before any of these. It holds the data shape, the screen, the warnings and each task's tests. Its five characters are worked through with values in the data repo, `docs/20.00-crucible-worked-examples.md`, with the screen beside it.
+The design of 20.00 is now [`../designs/20.00-crucible-characters.md`](../designs/20.00-crucible-characters.md) (the original pre-build version is in git at commit `37b12b3`, path `tasks/taskImplDesign/20.00-crucible-characters.md`). Its five characters are worked through with values in the data repo, `docs/20.00-crucible-worked-examples.md`, with the screen beside it.
 
 20.00 regrouped the tasks. Weapons can't go first alone: many need a god, a specialism or a mount. Each part merges by itself, data branch and app together.
 
-- **20.40** (two small screen changes), **20.00** (the design), **20.10** (choosing) and **20.20** (effects and prices) are done.
-- **20.30 Screen and warnings** is in progress: its entry is in [`tasks.md`](tasks.md).
+- **20.40** (two small screen changes), **20.00** (the design), **20.10** (choosing), **20.20** (effects and prices), and **20.30** (screen and warnings) are all done and archived. Batch 17 is complete (three entries wait in [`known-issues.md`](known-issues.md) for the owner walkthrough).
 
 After 20.10 users can choose, but price and statline follow only with 20.20.

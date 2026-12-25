@@ -19,7 +19,7 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is running.** 20.40, 20.00, 20.10, **20.20 (effects and prices)**, and 20.21 (slow-test timeouts) are merged in both repos and archived. **20.30 (screen and warnings)** and **23.00 (git hooks, CI test visibility and validator fail-closed)** are in progress in parallel (disjoint files). The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is done** (20.40, 20.00, 20.10, 20.20, 20.21, and **20.30** are merged and archived; three entries wait in [`known-issues.md`](known-issues.md) for the end-of-batch walkthrough with the owner). **23.00** (git hooks, CI synthetic tests and validators) is merging now (data repo already merged at `da6827e`). The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
@@ -62,12 +62,7 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 17 — picks and prices for [Crucible] characters
 
-Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md). Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). Three entries wait in [`known-issues.md`](known-issues.md).
-
-- [/] **20.30 Screen and warnings** *(High tier: UI; review + browser QA)*
-  - The 390 px screen per `20.00-crucible-characters.md` ("The screen (390 px)"): `AccordionCard` sections (all closed on open, header status/counts, Tri-lobe titles), changed statline marks and keyword lines via `describePickChanges`, pick change/ability lines, weapon profile lines, step footer, empty-section text, and visible/live-region `"Removed, no longer possible: ..."` notice.
-  - Plain warnings (`typeWarnings.ts`): fix `"Choose a ability"` and duplicate group+option lines, Tri-lobe `"Vector N: "` prefix, pulse-carbine ranged-limit explanation. Enforce the two army limits (max 3 `[Crucible]` units; `armyMax` across all units via `countUnitItems`), refusing clicks and warning on loaded armies that already exceed them.
-  - Done when the five worked examples build at 390 px (light & dark) with print's statline, abilities and price, and pre-change saved armies load unchanged.
+Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md). Design: [`../designs/20.00-crucible-characters.md`](../designs/20.00-crucible-characters.md). Three entries wait in [`known-issues.md`](known-issues.md) for the owner walkthrough before Batch 21 (`23.10`–`23.40`) starts.
 
 ---
 
