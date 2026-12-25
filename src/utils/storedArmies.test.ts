@@ -1249,7 +1249,7 @@ describe('army note in storage (task 9.01)', () => {
   });
 });
 
-describe.runIf(HAS_REAL_DATA)('the trimmed stored format (schema version 5, task 15.10)', () => {
+describe('the trimmed stored format (schema version 5, task 15.10)', () => {
   /** A version 4 store as the app before task 15.10 wrote it: long ids, every roster, `[]`. */
   const V4_TEXT: string = JSON.stringify({
     schemaVersion: 4,
@@ -1303,66 +1303,75 @@ describe.runIf(HAS_REAL_DATA)('the trimmed stored format (schema version 5, task
     return storage;
   };
 
-  it('loads version 4 silently and saves it as version 6 with nothing lost', async () => {
-    const storage = v4Store();
-    const outcome = await loadArmiesFromStorage(storage, load);
-    expect(outcome.notice).toBeNull();
-    expect(outcome.saveBlocked).toBe(false);
-    expect(backupKeys(storage)).toEqual([]);
-    expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
-
-    // Exactly what may differ: the version, the added edition (10th), a roster equal to the
-    // army's and empty options.
-    const expected = JSON.parse(V4_TEXT);
-    expected.schemaVersion = 6;
-    const { id, armyName, ...rest } = expected.armies[0];
-    const army = { id, armyName, edition: '10th', ...rest };
-    expected.armies = [army];
-    delete army.battleline[0].roster;
-    delete army.battleline[0].selectedOptions;
-    delete army.alliedUnits[0].selectedOptions;
-    expect(storage.getItem(ARMIES_V2_KEY)).toBe(JSON.stringify(expected));
-  });
-
-  it('keeps the same text, with no write, through save, load and save', async () => {
-    const storage = v4Store();
-    const first = (await loadArmiesFromStorage(storage, load)).armies;
-    saveArmiesToStorage(storage, first);
-    const text = storage.getItem(ARMIES_V2_KEY) as string;
-    storage.setItemCalls.length = 0;
-    const again = (await loadArmiesFromStorage(storage, load)).armies;
-    expect(serializeStoredArmies(again)).toBe(text);
-    expect(saveArmiesToStorage(storage, again)).toBeNull();
-    expect(storage.setItemCalls).toEqual([]);
-    // Another tab's view of it: the same army, so an open view stays open.
-    expect(decideArmyView('ba', first, again, true)).toBe('keep');
-  });
-
-  it('keeps every unit its own datasheet when the army is edited after they were added', async () => {
-    const [loaded] = (await loadArmiesFromStorage(v4Store(), load)).armies;
-    const edits: Partial<Army>[] = [
-      { subFaction: 'Ultramarines' },
-      { subFaction: undefined },
-      { faction: 'Orks', subFaction: undefined },
-    ];
-    for (const edit of edits) {
-      const storage = newStorage();
-      saveArmiesToStorage(storage, [{ ...loaded, ...edit }]);
+  it.runIf(HAS_REAL_DATA)(
+    'loads version 4 silently and saves it as version 6 with nothing lost',
+    async () => {
+      const storage = v4Store();
       const outcome = await loadArmiesFromStorage(storage, load);
-      expect(outcome.notice, JSON.stringify(edit)).toBeNull();
-      const [back] = outcome.armies;
-      const units = [...back.battleline, ...back.alliedUnits];
-      expect(
-        units.map((u) => [u.datasheetId, u.roster, u.missingDatasheet]),
-        JSON.stringify(edit)
-      ).toEqual([
-        ['intercessor-squad', 'Blood Angels', undefined],
-        ['beast-snagga-boyz', 'Orks', undefined],
-      ]);
-    }
-  });
+      expect(outcome.notice).toBeNull();
+      expect(outcome.saveBlocked).toBe(false);
+      expect(backupKeys(storage)).toEqual([]);
+      expect(saveArmiesToStorage(storage, outcome.armies)).toBeNull();
 
-  it('backs up and drops a unit whose roster is not a string', async () => {
+      // Exactly what may differ: the version, the added edition (10th), a roster equal to the
+      // army's and empty options.
+      const expected = JSON.parse(V4_TEXT);
+      expected.schemaVersion = 6;
+      const { id, armyName, ...rest } = expected.armies[0];
+      const army = { id, armyName, edition: '10th', ...rest };
+      expected.armies = [army];
+      delete army.battleline[0].roster;
+      delete army.battleline[0].selectedOptions;
+      delete army.alliedUnits[0].selectedOptions;
+      expect(storage.getItem(ARMIES_V2_KEY)).toBe(JSON.stringify(expected));
+    }
+  );
+
+  it.runIf(HAS_REAL_DATA)(
+    'keeps the same text, with no write, through save, load and save',
+    async () => {
+      const storage = v4Store();
+      const first = (await loadArmiesFromStorage(storage, load)).armies;
+      saveArmiesToStorage(storage, first);
+      const text = storage.getItem(ARMIES_V2_KEY) as string;
+      storage.setItemCalls.length = 0;
+      const again = (await loadArmiesFromStorage(storage, load)).armies;
+      expect(serializeStoredArmies(again)).toBe(text);
+      expect(saveArmiesToStorage(storage, again)).toBeNull();
+      expect(storage.setItemCalls).toEqual([]);
+      // Another tab's view of it: the same army, so an open view stays open.
+      expect(decideArmyView('ba', first, again, true)).toBe('keep');
+    }
+  );
+
+  it.runIf(HAS_REAL_DATA)(
+    'keeps every unit its own datasheet when the army is edited after they were added',
+    async () => {
+      const [loaded] = (await loadArmiesFromStorage(v4Store(), load)).armies;
+      const edits: Partial<Army>[] = [
+        { subFaction: 'Ultramarines' },
+        { subFaction: undefined },
+        { faction: 'Orks', subFaction: undefined },
+      ];
+      for (const edit of edits) {
+        const storage = newStorage();
+        saveArmiesToStorage(storage, [{ ...loaded, ...edit }]);
+        const outcome = await loadArmiesFromStorage(storage, load);
+        expect(outcome.notice, JSON.stringify(edit)).toBeNull();
+        const [back] = outcome.armies;
+        const units = [...back.battleline, ...back.alliedUnits];
+        expect(
+          units.map((u) => [u.datasheetId, u.roster, u.missingDatasheet]),
+          JSON.stringify(edit)
+        ).toEqual([
+          ['intercessor-squad', 'Blood Angels', undefined],
+          ['beast-snagga-boyz', 'Orks', undefined],
+        ]);
+      }
+    }
+  );
+
+  it.runIf(HAS_REAL_DATA)('backs up and drops a unit whose roster is not a string', async () => {
     const storage = storedAs([
       army({ id: 'a', battleline: [stored('u1', { roster: 7 }), stored('u2')] }),
     ]);
