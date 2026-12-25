@@ -97,18 +97,24 @@ function carriedAfter(items: ItemCount[], { option, choice }: Swap, keyOf: KeyOf
 }
 
 /**
+ * The model types the swap can be made on (the one it names, else every type) that start with all
+ * it gives up, each with what one of its models carries afterwards.
+ */
+function makers({ defaults }: StructuredWargear, swap: Swap, keyOf: KeyOf) {
+  const { modelId } = swap.option;
+  return defaults
+    .filter((d) => modelId === null || d.modelId === modelId)
+    .map((d) => ({ ...carriedAfter(d.items, swap, keyOf), id: d.modelId }))
+    .filter((t) => t.startsWithAll);
+}
+
+/**
  * The composition limits with a choice that holds something the swap takes and nothing a model
  * would not have after it, so that one pairing a new item with a kept one counts.
  */
 function compositionLimits(wargear: StructuredWargear, swap: Swap, keyOf: KeyOf): Limit[] {
   const { modelId } = swap.option;
-  const types = wargear.defaults.map((d) => ({
-    ...carriedAfter(d.items, swap, keyOf),
-    id: d.modelId,
-  }));
-  if (!types.some((t) => t.startsWithAll)) return [];
-  // The model type the swap names, else each that starts with all it gives up.
-  const carried = types.filter((t) => (modelId === null ? t.startsWithAll : t.id === modelId));
+  const carried = makers(wargear, swap, keyOf);
   const fits = (items: ItemCount[]): boolean => {
     const keys = items.map((i) => keyOf(i.itemId));
     return (
@@ -201,7 +207,9 @@ function mostModels(variants: Variant[], entries: Entry[], squad: Squad): number
     entry.modelId === v.modelId && entry.names.includes(v.name);
   const sum = (mine: (v: Variant) => boolean): number =>
     variants.reduce((total, v, i) => total + (mine(v) ? taken[i] : 0), 0);
+  // The size holds all types together: with no composition, each alone may be all of the squad.
   const allowed = (): boolean =>
+    sum(() => true) <= squad.size &&
     variants.every((v) => sum((o) => o.modelId === v.modelId) <= modelsOf(squad, v.modelId)) &&
     entries.every((e) => sum((v) => applies(e, v)) <= e.allows(squad));
   let best = 0;
@@ -232,18 +240,13 @@ function variantLimits(
   keyOf: KeyOf,
   squads: Squad[]
 ): SwapLimit[] {
-  const { option } = swap;
-  const starting = wargear.defaults
-    .filter((d) => option.modelId === null || d.modelId === option.modelId)
-    .map((d) => ({ ...carriedAfter(d.items, swap, keyOf), id: d.modelId }))
-    .filter((t) => t.startsWithAll)
-    .map(({ id, after }) => {
-      const carried = JSON.stringify(after.sort());
-      const matching = wargear.variants.filter(
-        (v) => v.modelId === id && JSON.stringify(keysOf(v.items, keyOf).sort()) === carried
-      );
-      return { id, matching };
-    });
+  const starting = makers(wargear, swap, keyOf).map(({ id, after }) => {
+    const carried = JSON.stringify(after.sort());
+    const matching = wargear.variants.filter(
+      (v) => v.modelId === id && JSON.stringify(keysOf(v.items, keyOf).sort()) === carried
+    );
+    return { id, matching };
+  });
   if (!starting.length || starting.some((t) => !t.matching.length)) return [];
   const matched = starting.flatMap((t) => t.matching);
 

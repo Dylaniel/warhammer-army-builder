@@ -258,9 +258,12 @@ describe('a composition limit that pairs the new item with another', () => {
       { modelId: 'warden', items: items('lamp') },
     ];
     const lamp = { defaults, limits: [pairing(['hoe', 'lamp'])] };
-    // The Warden has no Rake to give up, unless the swap names it.
+    // The Warden has no Rake to give up, also when the swap names it.
     expect(limited(lamp, at).words).toBe('no limit');
-    expect(limited(lamp, [keepers(4, 1)], { modelId: 'warden' }).words).toBe('at most 1');
+    expect(limited(lamp, [keepers(4, 1)], { modelId: 'warden' }).words).toBe('no limit');
+    const rake = [defaults[0], { modelId: 'warden', items: items('rake', 'lamp') }];
+    const armed = { ...lamp, defaults: rake };
+    expect(limited(armed, [keepers(4, 1)], { modelId: 'warden' }).words).toBe('at most 1');
   });
 });
 
@@ -361,6 +364,17 @@ describe('whole-model variants', () => {
     expect(limited(change, [keepers(4, 2)])).toEqual({ words: 'at most 1', most: [1] });
   });
 
+  it('never sums variants of several types past the squad, known or not', () => {
+    const types = ['keeper', 'warden'];
+    const change = {
+      defaults: types.map((modelId) => ({ modelId, items: items('rake', 'bell') })),
+      variants: types.map((modelId) => ({ ...hoer, modelId, maxCount: 10 })),
+    };
+    const unknown = { size: 4, composition: null };
+    expect(limited(change, [unknown]).words).toBe('at most 4 at 4 models');
+    expect(limited(change, [keepers(3, 1)]).words).toBe('at most 4 at 4 models');
+  });
+
   it('shares a budget between two matching variants', () => {
     const variants = [hoer, variant('Old Hoer', ['hoe', 'bell'])];
     const shared = budget({ variants: ['Hoer', 'Old Hoer'] });
@@ -425,9 +439,10 @@ describe('a composition limit when no model type starts with what the option rep
     expect(limited(change, [keepers(4, 1)], named).words).toBe('no limit');
   });
 
-  it('applies when some type starts with it', () => {
+  it('does not apply when only another type than the named one starts with it', () => {
     const defaults = [change.defaults[0], { modelId: 'warden', items: items('rake') }];
-    expect(limited({ ...change, defaults }, [keepers(4, 1)], named).words).toBe('at most 1');
+    expect(limited({ ...change, defaults }, [keepers(4, 1)], named).words).toBe('no limit');
+    expect(limited({ ...change, defaults }, [keepers(4, 1)]).words).toBe('at most 1');
   });
 });
 
