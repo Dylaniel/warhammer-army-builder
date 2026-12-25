@@ -333,6 +333,9 @@ describe('the ability rows of one datasheet', () => {
     value: 'Added words.',
     ability: 'Added Ability',
   });
+  /** What building a datasheet does with a profile: reads its name and its text. */
+  const reading = (node: ReturnType<typeof ability>): string =>
+    node['@_name'] + ' ' + node.characteristics.characteristic[0]['#text'];
   const unitShowing = (abilities: { name: string; description: string }[]): Unit =>
     ({ id: 'u', name: 'Unit', faction: 'made-up', abilities }) as unknown as Unit;
 
@@ -348,6 +351,7 @@ describe('the ability rows of one datasheet', () => {
     const corrected = correctProfiles(run, 'd', indexOf({ a: node }));
     expect(node['@_name']).toBe('New Name');
     expect(node.characteristics.characteristic[0]['#text']).toBe('New words.');
+    reading(node);
     corrected.settle(unitShowing([{ name: 'New Name', description: 'New words.' }]));
     corrected.restore();
     expect(node['@_name']).toBe('Old Name');
@@ -362,16 +366,28 @@ describe('the ability rows of one datasheet', () => {
       ...unitShowing([]),
       modelGroups: { g: { availableOptions: [{ effect: { abilities: [{ name: 'A', description: 'New words.' }] } }] } },
     } as unknown as Unit;
-    const corrected = correctProfiles(run, 'd', indexOf({ a: ability('A', 'Old words.') }));
+    const node = ability('A', 'Old words.');
+    const corrected = correctProfiles(run, 'd', indexOf({ a: node }));
+    reading(node);
     corrected.settle(picked);
     corrected.restore();
     expect(correctionProblems(run)).toEqual([]);
 
     const unseen = newCorrectionRun([textRow]);
-    const other = correctProfiles(unseen, 'd', indexOf({ a: ability('A', 'Old words.') }));
+    const read = ability('A', 'Old words.');
+    const other = correctProfiles(unseen, 'd', indexOf({ a: read }));
+    reading(read);
     other.settle(unitShowing([{ name: 'A', description: 'Something else.' }]));
     other.restore();
     expect(correctionProblems(unseen)).toEqual([expect.stringMatching(/changes nothing kept/)]);
+  });
+
+  it('does not count a unit that shows the words without reading the profile', () => {
+    const run = newCorrectionRun([textRow]);
+    const corrected = correctProfiles(run, 'd', indexOf({ a: ability('A', 'Old words.') }));
+    corrected.settle(unitShowing([{ name: 'A', description: 'New words.' }]));
+    corrected.restore();
+    expect(correctionProblems(run)).toEqual([expect.stringMatching(/changes nothing kept/)]);
   });
 
   it('fails a row whose BSData text is not the one it expects', () => {
@@ -380,6 +396,24 @@ describe('the ability rows of one datasheet', () => {
     correctProfiles(run, 'd', indexOf({ a: node })).restore();
     expect(node.characteristics.characteristic[0]['#text']).toBe('Newer words.');
     expect(correctionProblems(run)).toEqual([expect.stringMatching(/does not have the value/)]);
+  });
+
+  it('corrects a text a modifier of the profile gives, leaving the profile\'s own', () => {
+    const modifier = { '@_type': 'set', '@_field': 'text-id', '@_value': 'Given words.' };
+    const node = {
+      ...ability('A', 'Own words.'),
+      modifierGroups: { modifierGroup: [{ modifiers: { modifier: [modifier] } }] },
+    };
+    Object.assign(node.characteristics.characteristic[0], { '@_typeId': 'text-id' });
+    const given = { ...textRow, bsdata: 'Given words.', value: 'Right words.' };
+    const own = { ...textRow, bsdata: 'Own words.' };
+    expect(parseCorrections(JSON.stringify([given, own]))).toHaveLength(2);
+    const run = newCorrectionRun([given]);
+    const corrected = correctProfiles(run, 'd', indexOf({ a: node }));
+    expect(modifier['@_value']).toBe('Right words.');
+    expect(node.characteristics.characteristic[0]['#text']).toBe('Own words.');
+    corrected.restore();
+    expect(modifier['@_value']).toBe('Given words.');
   });
 
   it('adds the text of a null row to its entry, and takes it out again', () => {

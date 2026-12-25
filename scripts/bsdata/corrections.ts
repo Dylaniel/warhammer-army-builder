@@ -130,6 +130,8 @@ export const parseCorrections = (text: string): Correction[] => {
         other.profileId === row.profileId &&
         other.characteristic === row.characteristic &&
         other.ability === row.ability &&
+        // One profile can give several texts: its own, and those its modifiers give.
+        (row.characteristic !== 'Description' || other.bsdata === row.bsdata) &&
         (other.datasheetId === undefined || row.datasheetId === undefined || other.datasheetId === row.datasheetId)
     );
     if (overlaps) problems.push(where + 'corrects the same value as an earlier row');
@@ -253,6 +255,21 @@ const textNodeOf = (profile: XmlNode): XmlNode | undefined => {
   return all.find((node) => attr(node, 'name') === 'Description') ?? (all.length === 1 ? all[0] : undefined);
 };
 
+/**
+ * The modifiers of a profile that set or add to its text, with `text` as they give it: BSData
+ * writes some texts there, e.g. who a character may lead with a pick held.
+ */
+const textModifiers = (profile: XmlNode, text: string): XmlNode[] => {
+  const field = attr(textNodeOf(profile) ?? {}, 'typeId');
+  const within = (holder: XmlNode): XmlNode[] =>
+    listOf(holder, 'modifiers', 'modifier').concat(listOf(holder, 'modifierGroups', 'modifierGroup').flatMap(within));
+  return within(profile).filter(
+    (modifier) =>
+      (attr(modifier, 'field') === field || attr(modifier, 'field') === 'Description') &&
+      (attr(modifier, 'value') ?? '').trim() === text
+  );
+};
+
 /** Whether an entry already holds an ability of this name itself, linked and grouped ones included. */
 const holdsAbility = (index: SourceIndex, holder: XmlNode, name: string, seen: Set<XmlNode> = new Set()): boolean => {
   if (seen.has(holder)) return false;
@@ -286,6 +303,31 @@ const shows = (unit: Unit, row: Correction): boolean => {
   );
 };
 
+/**
+ * Puts `value` in the XML and says whether it was read while there: an ordinary unit can show the
+ * same words from a profile of its own, which would otherwise count the row as used.
+ */
+const watched = (node: XmlNode, key: string, value: string): { read: () => boolean; restore: () => void } => {
+  const had = key in node;
+  const before = node[key];
+  let read = false;
+  Object.defineProperty(node, key, {
+    configurable: true,
+    enumerable: true,
+    get: () => {
+      read = true;
+      return value;
+    },
+  });
+  return {
+    read: () => read,
+    restore: () => {
+      delete node[key];
+      if (had) node[key] = before;
+    },
+  };
+};
+
 export interface ProfileCorrections {
   /** Marks the ability rows the built unit shows as used. */
   settle: (unit: Unit) => void;
@@ -305,7 +347,13 @@ export const correctProfiles = (
   index: SourceIndex
 ): ProfileCorrections => {
   const undo: (() => void)[] = [];
-  const changed: Correction[] = [];
+  const changed: { row: Correction; read: () => boolean }[] = [];
+  /** Writes an ability row's value into these places; the row is judged once the unit is built. */
+  const write = (row: Correction, places: { node: XmlNode; key: string }[]): void => {
+    const marks = places.map(({ node, key }) => watched(node, key, row.value));
+    undo.push(() => marks.forEach((mark) => mark.restore()));
+    changed.push({ row, read: () => marks.some((mark) => mark.read()) });
+  };
   const fail = (row: Correction, what: string): void => {
     run.problems.add(describeRow(row) + ': ' + what);
   };
@@ -323,18 +371,19 @@ export const correctProfiles = (
         return;
       }
       const before = found.profiles;
+      const text: XmlNode = { '@_name': 'Description' };
       const added: XmlNode = {
         '@_id': row.profileId + '-added-' + slug(name),
         '@_name': name,
         '@_typeName': ABILITY_PROFILE,
-        characteristics: { characteristic: [{ '@_name': 'Description', '#text': row.value }] },
+        characteristics: { characteristic: [text] },
       };
       found.profiles = { profile: listOf(found, 'profiles', 'profile').concat([added]) };
       undo.push(() => {
         if (before === undefined) delete found.profiles;
         else found.profiles = before;
       });
-      changed.push(row);
+      write(row, [{ node: text, key: '#text' }]);
       return;
     }
 
@@ -361,16 +410,8 @@ export const correctProfiles = (
       return;
     }
     if (row.characteristic === 'name') {
-      const before = found['@_name'];
-      if ((attr(found, 'name') ?? '').trim() !== row.bsdata) {
-        fail(row, another);
-        return;
-      }
-      found['@_name'] = row.value;
-      undo.push(() => {
-        found['@_name'] = before;
-      });
-      changed.push(row);
+      if ((attr(found, 'name') ?? '').trim() !== row.bsdata) fail(row, another);
+      else write(row, [{ node: found, key: '@_name' }]);
       return;
     }
     if (row.characteristic !== 'Description') {
@@ -378,23 +419,21 @@ export const correctProfiles = (
       return;
     }
     const text = textNodeOf(found);
-    if (text === undefined || textOf(text).trim() !== row.bsdata) {
+    const bsdata = row.bsdata;
+    const own = text !== undefined && textOf(text).trim() === bsdata ? [{ node: text, key: '#text' }] : [];
+    const given = textModifiers(found, bsdata).map((node) => ({ node, key: '@_value' }));
+    if (own.length + given.length === 0) {
       fail(row, another);
       return;
     }
-    const before = text['#text'];
-    text['#text'] = row.value;
-    undo.push(() => {
-      text['#text'] = before;
-    });
-    changed.push(row);
+    write(row, own.concat(given));
   });
 
   return {
     settle: (unit) => {
       changed
-        .filter((row) => shows(unit, row))
-        .forEach((row) => {
+        .filter(({ row, read }) => read() && shows(unit, row))
+        .forEach(({ row }) => {
           run.used.add(row);
           const what = row.ability ?? row.value.split('\n')[0].slice(0, 40);
           run.applied.set(
