@@ -82,4 +82,10 @@ On `openforge-wt` and `warhammerEditionData-wt`, before 11.56 merges. First merg
   3. `composition.ts` and `check-11e-sources.mjs`: the full stop of an abbreviation ("St. Celestine", "Mk.IV") doesn't make a remark.
 - **Text and values:** `printedRules.ts` against `check-11e-sentences.mjs` (`**` as footnote or bold, bracketed remarks, capitals); `printedText.ts` ("Both models...", both and each, Oxford commas); `invulnerable.ts` (Oxford commas, the detail of a reworded rule); `nulls.ts` (`wargear.inexpressible[...].constraint`); `build.ts` (`Number(null)` on `added_models`); `check-11e-sources.mjs` (key `Abilities.csv` by faction and id, leave out Combat Patrol and virtual units, filter aliases by faction, enforce `sharedNames`).
 
-*Checked:* the lower-case tags in the files, the `parseTag` pattern, the missing protection in `output.ts` and the abbreviation pattern. The rest is still to be checked.
+*Checked (2026-12-24), before the briefs:*
+- **State:** `main` is merged into the app branch (`6ca8cbd`, CI green, parser output byte-identical before and after). The rules are settled in `FORMAT.md` (data repo, `task-11.56-checker`, `8beaa6a` and `e8e6324`), and that branch has the current unit files. On them the checker finds 0 differences; that is the baseline.
+- **Real, and visible in today's files:** the lower-case `Anti-` tags. The checker hides them by lower-casing.
+- **Real, but no source line triggers it today** (so only tests prove the fix): `2D3`, abbreviations in composition lines, capitals, `, and ` lists, a remark after a choice, "Both models" and "All models", a `null` inside a constraint (0 of 1,262) or in an added model (none of the 6 has bounds), `Abilities.csv` by id (16 ids repeat, always with the same text), the one `virtual` datasheet, aliases by faction (3 entries), and the save's detail. "Are both equipped with" stands in one real line.
+- **Bold in option sentences:** the parser is right (a pair of `**` is bold); the checker is the one that is wrong.
+- **The two notes:** `no-update-page` is accepted, but its made-up test shape is wrong. `wargear-name-unused` belongs to no faction, and the checker would report it as a fault.
+- **Last step:** rebuild the unit files with the new parser on `task-11.56-all-factions` in the data repo, merge the checker's branch, and run the new checker on them: 0 differences.

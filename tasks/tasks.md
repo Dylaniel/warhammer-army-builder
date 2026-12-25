@@ -67,7 +67,7 @@ Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb
 - [ ] **23.31 App bugs: logic** *(High: persistence, Battle Mode, Reference, wargear, prices; review + QA)*. Done when: import and reload agree on rosters, hostile overlay and tier data is harmless, no rule is hidden in a phase where it matters, search finds timing and cost, and no picks are left behind.
 - [ ] **23.32 App bugs: screens** *(High: army forms; review + browser QA)*. Done when: form ids are unique, and opening an army or its edit form closes the new-army form.
 - [ ] **23.30 App bugs from the audit**: archived after 23.32.
-- [ ] **23.40 Fix 11th-edition parser and checker bugs on `task-11.56` branches** *(High: 11e pipeline and checker; review + data QA)*. Runs on `openforge-wt` and `warhammerEditionData-wt` before `11.56` merges. Done when: `FORMAT.md`, the parser and the checker are right on every listed point, each changed by its own agent.
+- [/] **23.40 Fix 11th-edition parser and checker bugs on `task-11.56` branches** *(High: 11e pipeline and checker; review + data QA)*. Runs on `openforge-wt` and `warhammerEditionData-wt` before `11.56` merges. Done when: `FORMAT.md`, the parser and the checker are right on every listed point, each changed by its own agent.
 
 ---
 
