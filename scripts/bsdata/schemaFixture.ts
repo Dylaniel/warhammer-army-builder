@@ -34,7 +34,7 @@ export const fixtureUnit = (): Unit => ({
   ],
   abilities: [{ name: 'Test rule', description: 'Invented text.' }],
   crucible: true,
-  wargearPoints: { 'Big gun': 5 },
+  wargearPoints: { 'test gun': 5 },
   modelGroups: {
     trooper: {
       id: 'trooper',

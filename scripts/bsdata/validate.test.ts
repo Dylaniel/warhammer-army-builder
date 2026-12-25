@@ -85,4 +85,12 @@ describe('validateUnit', () => {
     };
     expect(errorsOf(unit)).toEqual([]);
   });
+
+  it('reports a price under anything but an item key', () => {
+    const unit = fixtureUnit();
+    unit.wargearPoints = { 'Big gun': 5, 'test gun': 5 };
+    expect(errorsOf(unit)).toEqual([
+      WHERE + 'wargearPoints key Big gun is no item key of the unit',
+    ]);
+  });
 });
