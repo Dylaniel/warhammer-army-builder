@@ -1,6 +1,6 @@
 // A 40kdc record as a Sheet. It holds no rules text, printed sentences or ability types. Pure.
 
-import { isObject, recordList, stringList } from '../json';
+import { isObject, recordList, stringList, toNumber } from '../json';
 import type { Discard, JsonObject } from '../json';
 import type { KdcUnit } from '../kdc';
 import { cleanName, looseKey, modelName, statValue } from './notation';
@@ -105,7 +105,7 @@ export function kdcModels(unit: KdcUnit, list: 'models' | 'added_models'): JsonO
 
 /** A model count of 40kdc's; null when it gives none, which is unknown and not 0. */
 export function kdcCount(value: unknown): number | null {
-  const count = value === null || value === '' ? NaN : Number(value);
+  const count = toNumber(value);
   return Number.isFinite(count) ? count : null;
 }
 

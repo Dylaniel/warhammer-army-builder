@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { gdcSheet } from './fromGdc';
-import { kdcSheet } from './fromKdc';
+import { kdcCount, kdcSheet } from './fromKdc';
 import { wahaSheet } from './fromWaha';
 import { gdcUnit, kdcUnit, wahaUnit } from './unitFixture';
 
@@ -30,6 +30,18 @@ describe('model and statline names', () => {
       expect(sheet.statlines.map((s) => [s.name, s.stats.movement])).toEqual([['Keeper', '20+']]);
       expect(sheet.models.map((m) => m.name)).toEqual(['Keeper']);
     }
+  });
+});
+
+describe('a 40kdc model count', () => {
+  it('is a finite number, or a string that is one, 0 included', () => {
+    expect([0, 3, '0', '3', ' 3 '].map(kdcCount)).toEqual([0, 3, 0, 3, 3]);
+  });
+
+  it('is unknown for anything else, and never 0', () => {
+    const odd = [null, undefined, '', ' ', 'two', 'Infinity', NaN, Infinity];
+    for (const value of [...odd, true, false, [], [3], {}])
+      expect(kdcCount(value), JSON.stringify(value)).toBeNull();
   });
 });
 
@@ -81,8 +93,7 @@ describe('composition lines in the loadout', () => {
     const gdc = gdcSheet(gdcUnit({ composition: ['2 Keepers'], loadout: '2 Keepers' }), none);
     const waha = wahaUnit({ composition: [{ description: '2 Keepers' }] });
     const wahapedia = wahaSheet({ ...waha, sheet: { ...waha.sheet, loadout: '2 Keepers' } });
-    for (const sheet of [gdc, wahapedia])
-      expect(sheet.models.map((m) => m.max)).toEqual([2]);
+    for (const sheet of [gdc, wahapedia]) expect(sheet.models.map((m) => m.max)).toEqual([2]);
   });
 });
 
