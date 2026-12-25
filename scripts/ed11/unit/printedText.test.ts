@@ -148,6 +148,21 @@ describe('readLoadout: a part with a ", " or " and "', () => {
   });
 });
 
+describe('readLoadout: a full stop', () => {
+  const items = (text: string) =>
+    readLoadout(`Every model is equipped with: ${text}.`)?.[0].items.map((i) => i.name);
+
+  it('belongs to a name inside it, or after "St", "Mk" or "Dr"', () => {
+    expect(items('1 Mk.IV Lamp; 1 Bell')).toEqual(['Mk.IV Lamp', 'Bell']);
+    expect(items('1 St. Lamp; 1 Mk. Bell; 1 DR. Hoe')).toEqual(['St. Lamp', 'Mk. Bell', 'DR. Hoe']);
+  });
+
+  it('else makes a remark of what goes on past it', () => {
+    for (const text of ['1 Lamp. It is bright', '1 Durst. Only one', '1 St. Lamp. It glows'])
+      expect(items(text), text).toBeUndefined();
+  });
+});
+
 describe('readLoadout: "also" and "additionally"', () => {
   const read = (line: string) => readLoadout(line)?.map((l) => [l.model, l.adds ?? false]);
 

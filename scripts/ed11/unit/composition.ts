@@ -2,7 +2,7 @@
 // units give alternatives to choose between. Pure.
 
 import { looseKey, modelName } from './notation';
-import { isEquipped, readable } from './printedText';
+import { isEquipped, readable, STOP_BEFORE_MORE } from './printedText';
 import type { SheetModel } from './sheet';
 
 const ANNOUNCES = /^one of the following:$/i;
@@ -12,14 +12,8 @@ const BULLET = /^\s*[\u25a0\u25aa\u25e6\u25cf\u2022]\s*/;
 /** A line as it is read: straight hyphens and spaces, no leading bullet. */
 const bare = (line: string): string => readable(line).replace(BULLET, '');
 
-// Text that only starts like a model line: a sentence, or one with more after its full stop. A
-// stop belongs to a name, and is no full stop, where a letter or digit follows it ("Mk.IV") or
-// where it closes the word "St", "Mk" or "Dr".
-// Built from text: the TypeScript target refuses the "u" flag, which "\p" needs, in a literal.
-const REMARK = new RegExp(
-  String.raw`\b(?:is|are|can|must)\b|(?<!(?<![\p{L}\p{N}])(?:St|Mk|Dr))\.(?![\p{L}\p{N}])(?=.*[^\s*:.])`,
-  'iu'
-);
+// Text that only starts like a model line: a sentence, or one with more after its full stop.
+const VERB = /\b(?:is|are|can|must)\b/i;
 
 /** `N Name` or `N-M Name`, optionally ending "model" or "models". */
 function modelOf(part: string): SheetModel | null {
@@ -32,7 +26,7 @@ function modelOf(part: string): SheetModel | null {
 /** The models of one line, or null when it is not a composition line. */
 function modelsOfLine(line: string): SheetModel[] | null {
   const text = bare(line);
-  if (!/^\d/.test(text) || REMARK.test(text)) return null;
+  if (!/^\d/.test(text) || VERB.test(text) || STOP_BEFORE_MORE.test(text)) return null;
   // Split only where a number follows, so that a name holding "and" stays whole.
   const parts = text.split(/(?:,(?: and)? | and )(?=\d)/).map(modelOf);
   return parts.every((part): part is SheetModel => part !== null) ? parts : null;

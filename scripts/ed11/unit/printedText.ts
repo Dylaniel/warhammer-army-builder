@@ -17,6 +17,15 @@ export function asPrinted(name: string, line: string): string {
   return at < 0 ? name : own.slice(at, at + name.length);
 }
 
+// A full stop with more text after it, which a remark has and a model line or an item does not. A
+// stop belongs to a name, and is no full stop, where a letter or digit follows it ("Mk.IV") or it
+// closes the word "St", "Mk" or "Dr". Built from text: "\p" needs the "u" flag, which the
+// TypeScript target refuses in a literal.
+export const STOP_BEFORE_MORE = new RegExp(
+  String.raw`(?<!(?<![\p{L}\p{N}])(?:St|Mk|Dr))\.(?![\p{L}\p{N}])(?=.*[^\s*:.])`,
+  'iu'
+);
+
 /** An "is equipped with" sentence goes on past a break that directly follows its ";". */
 function goingOn(lines: string[]): string[] {
   const out: string[] = [];
@@ -119,7 +128,8 @@ function loadoutItems(
     .split(';')
     .map((part) => part.trim())
     .filter(Boolean);
-  if (!parts.length || parts.some((part) => /:|\.\s*[^\s.*]/.test(part))) return null;
+  const remark = (part: string): boolean => part.includes(':') || STOP_BEFORE_MORE.test(part);
+  if (!parts.length || parts.some(remark)) return null;
   if (parts.length === 1 && /^nothing$/i.test(parts[0])) return [];
   return parts.flatMap((part) => partItems(part, isItem));
 }
