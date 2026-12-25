@@ -33,18 +33,108 @@ describe('classify', () => {
     expect(blocked(file)).toBe(true);
   });
 
-  it.each(['docs/10th/notes.txt', 'src/data/detachments.ts', 'src/data/factions.ts'])(
-    'allows %s',
-    (file) => {
-      expect(blocked(file)).toBe(false);
-    }
-  );
+  it.each([
+    'docs/10th/notes.txt',
+    'docs/raw-data/a.json',
+    'backup/10th/a.txt',
+    'tmp/11TH/a.json',
+    'a\\b\\11th\\c.txt',
+    'old/factions-v3/a.json',
+    'x/Factions-V4/a.json',
+    'x/Faction-Packs/a.pdf',
+    'x/Raw-Data',
+    // Beside the three exempt files, and copies of them elsewhere.
+    'src/data/editions/10th/other.ts',
+    'src/data/editions/10th/reference.ts.bak',
+    'src/data/editions/10th/reference.tsx',
+    'src/data/editions/11th/reference.json',
+    'src/data/editions/11th/sub/reference.ts',
+    'copy/src/data/editions/10th/reference.ts',
+    'SRC/data/editions/11th/reference.ts',
+    'src/data/fallback/factions-v3/orks.json',
+    'src/data/fallback/factions-v3/space-marines.json.bak',
+  ])('blocks %s by its folder', (file) => {
+    expect(blocked(file)).toBe(true);
+  });
+
+  it.each([
+    'src/data/editions/10th/reference.ts',
+    'src/data/editions/11th/reference.ts',
+    'src\\data\\editions\\11th\\reference.ts',
+    'src/data/fallback/factions-v3/space-marines.json',
+    'docs/10thing/notes.txt',
+    'docs/raw-data-notes.md',
+    'src/data/editions/10th.ts',
+    'docs/11th-edition.md',
+    'x/faction-packs.md',
+    'src/data/detachments.ts',
+    'src/data/factions.ts',
+  ])('allows %s', (file) => {
+    expect(blocked(file)).toBe(false);
+  });
+
+  // Made-up values: only the keys are those of the 11th edition files.
+  const SOURCES: [string, unknown][] = [
+    ['game-datacards', { id: 'a', compatibleDataVersion: 1, datasheets: [] }],
+    ['40kdc-data records', [{ id: 'a', game_version: {} }]],
+    ['40kdc-data BattleScribe JSON', { catalogue: { battleScribeVersion: 2 } }],
+    ['40kdc-data external refs', { schema_version: 1, entity_types: {}, fan_out: [] }],
+    ['40kdc-data audit', { categories: {}, data_version: 1, modes: {} }],
+    ['40kdc-data share registry', { version: 1, kinds: {}, aliases: {}, tombstones: [] }],
+    ['40kdc-data game versions', [{ dataslate: 'a', effective_date: 'b' }]],
+    ['40kdc-data schema', { $id: 'https://40kdc.dev/schemas/core/a.schema.json' }],
+    [
+      'the gaps report',
+      { counts: {}, units: {}, items: [{ unitName: 'a', category: 'b', kind: 'c', path: 'd' }] },
+    ],
+  ];
+
+  it.each(SOURCES)('blocks %s by its keys, whatever it is called', (_name, value) => {
+    const text = JSON.stringify(value);
+    for (const file of ['a.json', 'docs/b.JSON', 'b.txt', 'b.json.bak', 'b', 'src/data/units.json'])
+      expect(blocked(file, text)).toBe(true);
+    expect(blocked('src/data/fallback/factions-v3/space-marines.json', text)).toBe(true);
+    expect(blocked('src/data/editions/10th/reference.ts', text)).toBe(true);
+    expect(blocked('b.txt', `\n  ${text}\n`)).toBe(true);
+    // Text around the JSON, so that another file only quotes it.
+    expect(blocked('b.md', `An example:\n${text}`)).toBe(false);
+    expect(blocked('src/utils/x.test.ts', `const a = ${text};`)).toBe(false);
+  });
+
+  it.each<[string, unknown]>([
+    ['a package file', { name: 'a', version: '1', dependencies: {}, engines: {} }],
+    ['a tsconfig', { compilerOptions: { paths: {} }, include: [] }],
+    ['a data version alone', { data_version: 1, modes: {} }],
+    ['tombstones alone', { tombstones: [] }],
+    ['a date of effect alone', [{ effective_date: 'a' }]],
+    ['part of a report row', [{ unitName: 'a', kind: 'c', path: 'd' }]],
+    [
+      'report keys in separate objects',
+      [
+        { unitName: 'a', category: 'b' },
+        { kind: 'c', path: 'd' },
+      ],
+    ],
+    ['another schema', { $id: 'https://example.com/a.schema.json' }],
+    ['a list of versions', { versions: [{ version: 1, url: 'a' }] }],
+    ['the key as a value', { key: 'game_version' }],
+  ])('allows %s', (_name, value) => {
+    expect(blocked('a.json', JSON.stringify(value))).toBe(false);
+  });
+
+  it('searches source keys in JSON that does not parse, in .json files only', () => {
+    expect(blocked('a.json', '// note\n{"game_version": }')).toBe(true);
+    expect(blocked('a.json', '{"compatibleDataVersion": 1,,}')).toBe(true);
+    expect(blocked('a.jsonc', '// note\n{"game_version": }')).toBe(false);
+    expect(blocked('a.json', '// note\n{"gameVersion": }')).toBe(false);
+  });
 
   it('decides other JSON by its keys, at any depth', () => {
     expect(blocked('a/b.json', UNIT_JSON)).toBe(true);
     expect(blocked('a\\b.json', '{"u":{"modelGroups":[]}}')).toBe(true);
-    expect(blocked('src/data/fallback/factions-v3/x.json', UNIT_JSON)).toBe(true);
-    expect(blocked('src/data/fallback/factions-v3/x.json', '[{"id":"x"}]')).toBe(false);
+    // The one fallback file is exempt from the folder rule, not from the keys.
+    expect(blocked('src/data/fallback/factions-v3/space-marines.json', UNIT_JSON)).toBe(true);
+    expect(blocked('src/data/fallback/factions-v3/space-marines.json', '[{"id":"x"}]')).toBe(false);
     expect(blocked('package.json', '{"name":"pointTiers"}')).toBe(false);
     expect(blocked('src/data/units.json', UNIT_JSON)).toBe(false);
     expect(blocked('src/utils/x.test.ts', UNIT_JSON)).toBe(false);
@@ -172,12 +262,16 @@ describe('in a git repo', () => {
     ['UTF-16 BE', Buffer.from(`\uFEFF${UNIT_JSON}`, 'utf16le').swap16()],
     ['UTF-8 with a BOM', Buffer.from(`\uFEFF${UNIT_JSON}`, 'utf8')],
     ['UTF-16 LE that does not parse', Buffer.from(`\uFEFF// note\n${UNIT_JSON}`, 'utf16le')],
-  ])('reads the keys of %s JSON', (_name, bytes) => {
-    fs.writeFileSync(path.join(repo, 'a.json'), bytes);
-    git('add', '-A');
+  ])(
+    'reads the keys of %s JSON',
+    (_name, bytes) => {
+      fs.writeFileSync(path.join(repo, 'a.json'), bytes);
+      git('add', '-A');
 
-    expect(checkStaged(repo).map((b) => b.path)).toEqual(['a.json']);
-  }, 30_000);
+      expect(checkStaged(repo).map((b) => b.path)).toEqual(['a.json']);
+    },
+    30_000
+  );
 
   // `commit -a` and `commit <path>` build a temporary index, named to the hook in GIT_INDEX_FILE.
   it.each(['the main checkout', 'a linked worktree'])(
@@ -206,6 +300,15 @@ describe('in a git repo', () => {
     },
     30_000
   );
+
+  it('finds a renamed source file, and files past the first batch read', () => {
+    for (let i = 0; i < 205; i += 1) write(`many/${i}.txt`, `file ${i}`);
+    write('z/notes.txt', '{"compatibleDataVersion":1}');
+    write('z/last.json', UNIT_JSON);
+    git('add', '-A');
+
+    expect(checkStaged(repo).map((b) => b.path)).toEqual(['z/last.json', 'z/notes.txt']);
+  }, 30_000);
 
   it('ignores a deleted branch', () => {
     expect(checkPush(repo, `(delete) ${ZERO} refs/heads/b ${base}\n`)).toEqual([]);
