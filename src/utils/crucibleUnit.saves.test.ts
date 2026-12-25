@@ -7,7 +7,7 @@ import { importArmy } from './armyImport';
 import { serializeArmy } from './armyIO';
 import { getBattleModeRules } from './battleModeRules';
 import { FakeStorage } from './fakeStorage';
-import { loadArmiesFromStorage, saveArmiesToStorage } from './storedArmies';
+import { ARMIES_V2_KEY, loadArmiesFromStorage, saveArmiesToStorage } from './storedArmies';
 import { toStoredUnit } from './storedArmyHydration';
 import type { RosterLoad } from './storedArmyHydration';
 import { crucibleUnit, HERO, heroWith } from './testCrucibleUnit';
@@ -83,5 +83,43 @@ describe('a saved [Crucible] character', () => {
       getBattleModeRules(armyOf(unit), 'All').forPhase.map((rule) => rule.ruleName);
     expect(rules(heroWith())).toEqual(['Leader', 'Born Here']);
     expect(rules(heroWith('stone'))).toEqual(['Born Here', 'Still']);
+  });
+
+  it('loads pre-20.30 saved armies unchanged at schemaVersion 6', async () => {
+    const storage = new FakeStorage();
+    const pre2030Envelope = JSON.stringify({
+      schemaVersion: 6,
+      armies: [
+        {
+          id: 'legacy-army',
+          armyName: 'Pre 20.30 Army',
+          edition: '10th',
+          faction: 'Orks',
+          detachment: 'Test Detachment',
+          points: 2000,
+          characters: [
+            {
+              instanceId: 'hero-1',
+              datasheetId: 'test-hero',
+              name: 'Test Hero [Crucible]',
+              composition: { [HERO]: 1 },
+              wargear: { [HERO]: { ...PICKS } },
+              isWarlord: true,
+            },
+          ],
+          battleline: [],
+          dedicatedTransports: [],
+          otherDatasheets: [],
+          alliedUnits: [],
+        },
+      ],
+    });
+    storage.setItem(ARMIES_V2_KEY, pre2030Envelope);
+    const loaded = await loadArmiesFromStorage(storage, load);
+    expect(loaded.notice).toBeNull();
+    expect(loaded.saveBlocked).toBe(false);
+    expect(loaded.armies).toHaveLength(1);
+    expect(loaded.armies[0].characters[0].wargear).toEqual({ [HERO]: PICKS });
+    expect(loaded.armies[0].characters[0].totalPoints).toBe(PRICE);
   });
 });

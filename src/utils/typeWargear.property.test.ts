@@ -726,14 +726,15 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
 
             // The type warnings are the same rules in other words.
             const afterNew = getUnitTypeWarnings(unit);
+            const typeChoose = /^(?:Vector \d+: )?Choose/;
             const limitsOld = afterWarnings.filter((w) => !w.startsWith('Choose')).length;
-            const limitsNew = afterNew.filter((w) => !w.startsWith('Choose')).length;
+            const limitsNew = afterNew.filter((w) => !typeChoose.test(w)).length;
             if (limitsOld !== limitsNew) {
               fail(unit, step, 'type warnings differ from unit warnings');
             }
             if (
               afterWarnings.some((w) => w.startsWith('Choose')) !==
-              afterNew.some((w) => w.startsWith('Choose'))
+              afterNew.some((w) => typeChoose.test(w))
             ) {
               fail(unit, step, 'choose warnings differ');
             }
