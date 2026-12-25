@@ -54,14 +54,15 @@ const RAISED = ['movement', 'toughness', 'wounds'] as const;
 
 /**
  * Every `set`, then every `add`. A pick's change applies to every statline of the unit (a shared
- * pick of a unit with several model groups applies to all of them). A characteristic that is not
- * a number is not raised.
+ * pick of a unit with several model groups applies to all of them). A new invulnerable save brings
+ * its own condition or none. A characteristic that is not a number is not raised.
  */
 const changedStats = (stats: UnitStats, effects: readonly PickEffect[]): UnitStats => {
-  const next: UnitStats = effects.reduce<UnitStats>(
-    (result, effect) => ({ ...result, ...effect.set }),
-    { ...stats }
-  );
+  const next: UnitStats = { ...stats };
+  effects.forEach((effect) => {
+    if (effect.set?.invulnerableSave !== undefined) delete next.invulnerableSaveCondition;
+    Object.assign(next, effect.set);
+  });
   effects.forEach((effect) => {
     RAISED.forEach((key) => {
       const value = next[key];
@@ -139,13 +140,16 @@ export const describePickChanges = (unit: Unit): PickChanges => {
   const changed = new Set<keyof UnitStats>();
   statlines.forEach((stats) => {
     const after = changedStats(stats, effects);
-    (Object.keys(after) as (keyof UnitStats)[]).forEach((key) => {
-      if (after[key] !== stats[key]) changed.add(key);
+    const keys = Object.keys({ ...stats, ...after }) as (keyof UnitStats)[];
+    keys.forEach((key) => {
+      if (after[key] === stats[key]) return;
+      // The condition is part of the save: the card marks the INV column.
+      changed.add(key === 'invulnerableSaveCondition' ? 'invulnerableSave' : key);
     });
   });
   const changes = (effect: PickEffect): boolean =>
     Array.from(changed).some(
-      (key) => effect.set?.[key] !== undefined || (effect.add ?? {})[key as 'wounds'] !== undefined
+      (key) => effect.set?.[key] !== undefined || RAISED.some((r) => r === key && effect.add?.[r])
     );
   const gained = unique(effects.flatMap((effect) => effect.keywords?.add ?? []));
   const lost = unique(effects.flatMap((effect) => effect.keywords?.remove ?? []));
