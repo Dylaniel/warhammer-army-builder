@@ -13,7 +13,7 @@ import { kdcLimits, perTypeLimit } from './kdcLimits';
 import type { SharedRows, StructuredWargear } from './kdcWargear';
 import type { ModelType } from './models';
 import { looseKey, nameKey, wordingKey, withoutRemark } from './notation';
-import { netRule, readSentence } from './printedRules';
+import { netRule, readSentence, withoutBold } from './printedRules';
 import type { Cap, Rule } from './printedRules';
 import { asPrinted, readLoadout } from './printedText';
 import type { LoadoutLine } from './printedText';
@@ -269,7 +269,7 @@ function readTexts(
   const noted = new Set<string>();
   const unlimited = new Map<string, Unlimited>();
   const reads = texts.map(({ source, sentences }, at) => {
-    const footnotes = sentences.filter((line) => line.startsWith('*'));
+    const footnotes = sentences.filter((line) => withoutBold(line).startsWith('*'));
     const read: Read = { source, rules: [], speaks: true, unread: [], footnotes };
     // Only the first source's sentences are in the unit file, so only they have a path.
     const wording = at ? ` (${SOURCE_NAMES[source]} wording)` : '';
@@ -338,8 +338,9 @@ interface Quote {
   footnotes: string[];
 }
 
-/** The lengths of the runs of "*" in a line. */
-const runs = (line: string): number[] => (line.match(/\*+/g) ?? []).map((run) => run.length);
+/** The lengths of the runs of "*" in a line that mark footnotes: a bold pair is none. */
+const runs = (line: string): number[] =>
+  (withoutBold(line).match(/\*+/g) ?? []).map((run) => run.length);
 
 /** A footnote of a source goes with a sentence of it holding a mark of just its length. */
 function quoteOf(text: string, quoted: PrintedRule[], { footnotes }: Read): Quote {

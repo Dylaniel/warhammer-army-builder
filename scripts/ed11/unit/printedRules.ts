@@ -75,6 +75,9 @@ const BOLD = new RegExp(
   'gu'
 );
 
+/** A printed line with its bold pairs gone: any "*" left marks a footnote. */
+export const withoutBold = (line: string): string => line.replace(BOLD, '$1');
+
 // Words of a sentence: neither an item's name nor a remark that is left unread holds one.
 const SENTENCE_WORDS = /\b(?:of the following|or|can|cannot|replaced|equipped|up to)\b/i;
 
@@ -412,11 +415,7 @@ function unlocked(text: string): { text: string; locked?: string; asIfForm: bool
 
 export function readSentence(sentence: string, unit: Unit): Rule[] | null {
   const source = sentence.replace(/<[^<>]*>/g, '').trim();
-  // Any run of "*" that is not bold marks a footnote.
-  const text = readable(source)
-    .replace(/[\u2018\u2019]/g, "'")
-    .replace(BOLD, '$1')
-    .replace(/\.$/, '');
+  const text = withoutBold(readable(source).replace(/[\u2018\u2019]/g, "'")).replace(/\.$/, '');
   const { models, known } = unit;
   const printed = (name: string): string => asPrinted(name, source).replace(/\*/g, '').trim();
   const read = (from: string): Read => ({ unit, text: from, printed });

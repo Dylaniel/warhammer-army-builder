@@ -651,6 +651,23 @@ describe('compareWargear: a footnote a quoted sentence points to', () => {
       `add Flag; printed: "${starred}"; printed: "${plain}"`,
     ]);
   });
+
+  it('is not pointed to by a bold pair in the sentence', () => {
+    const bold = '1 model can be equipped with 1 **Flag**.';
+    expect(details([gdc([bold, '** Another matter.'])])).toEqual([`add Flag; printed: "${bold}"`]);
+  });
+
+  it('is no line that merely starts with a bold pair', () => {
+    const marked = '1 model can be equipped with 1 Flag**.';
+    // With a mark further on or without one, the line leads with no footnote mark.
+    for (const line of ['**Note** bring a lamp.', '**Note** bring a lamp**.'])
+      expect(details([gdc([marked, line])], []), line).toEqual([`printed: "${marked}"`]);
+    // A real mark still finds its line, which may itself hold bold words.
+    const real = '** To a **maximum** of one.';
+    expect(details([gdc([marked, real])], [])).toEqual([
+      `printed: "${marked}"; footnote: "${real}"`,
+    ]);
+  });
 });
 
 describe('compareWargear: which 40kdc options of one swap are joined', () => {
