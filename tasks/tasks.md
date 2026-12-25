@@ -19,7 +19,7 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is done** and its walkthrough of [`known-issues.md`](known-issues.md) held (owner, 2026-12-24): the faction change is on hold there as provisional; the two notes on the [Crucible] rules page stay until someone can look in the book. **Batch 21 is running:** 23.00 is merged and archived in both repos (hooks live), 23.10, 23.20 and 23.40 are built and in review or QA; what comes next for each is at the top of the batch file, under "Where it stands". The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is done** and its walkthrough of [`known-issues.md`](known-issues.md) held (owner, 2026-12-24): the faction change is on hold there as provisional; the two notes on the [Crucible] rules page stay until someone can look in the book. **Batch 21 is running:** 23.00, 23.10, 23.20, 23.21 and 23.40 are done and archived (`23.40` stays on `task-11.56-all-factions` until 11.56 finishes); **only 23.31 and 23.32 remain** in Batch 21. What is ready for the next session is at the top of the batch file, under "Where it stands". The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
@@ -62,13 +62,9 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. `23.00` is merged and archived. Every fix ships a regression test that fails without the fix and passes with it. **What each task fixes, what was checked and what the audit had wrong:** [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md).
 
-- [/] **23.20 Fix `print-check` false passes, `profilesOf` `<infoGroup>` loss and `unit-find` links** *(High: 10th parser and `data-checks`; review + data QA)*. Done when: a planted fault of each kind is caught, the lost weapon profiles are in the data, and every newly found difference is judged. **Blocked 2026-12-25:** its second review asked for changes again, for one rule without a test. Merges only when a fresh reviewer has approved the branch after 23.21.
-- [/] **23.21 Test that a sign counts when markup stands between it and its number** *(split off from 23.20; review)*. Done when: a test fails without the markup step in `print-text.mjs`, and the reviewer approves 23.20's branch with it.
 - [ ] **23.31 App bugs: logic** *(High: persistence, Battle Mode, Reference, wargear, prices; review + QA)*. Done when: import and reload agree on rosters, hostile overlay and tier data is harmless, no rule is hidden in a phase where it matters, search finds timing and cost, and no picks are left behind.
 - [ ] **23.32 App bugs: screens** *(High: army forms; review + browser QA)*. Done when: form ids are unique, and opening an army or its edit form closes the new-army form.
 - [ ] **23.30 App bugs from the audit**: archived after 23.32.
-- [/] **23.40 Fix 11th-edition parser and checker bugs on `task-11.56` branches** *(High: 11e pipeline and checker; review + data QA)*. Runs on `openforge-wt` and `warhammerEditionData-wt` before `11.56` merges. Done when: `FORMAT.md`, the parser and the checker are right on every listed point, each changed by its own agent.
-
 ---
 
 **Batch 21 (end)**

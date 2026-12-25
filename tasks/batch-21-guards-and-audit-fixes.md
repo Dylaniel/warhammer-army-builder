@@ -9,14 +9,13 @@
 
 ## Where it stands (2026-12-25)
 
-Nothing of 23.10–23.40 is merged. Every branch is pushed.
+`23.00`, `23.10`, `23.20`, `23.21`, and `23.40` are done and archived. **Only `23.31` and `23.32` (under `23.30`) remain open in Batch 21.**
 
+- **23.00**: **merged and archived** (2026-12-24, app `20c314c`, data `da6827e`).
 - **23.10**: **merged and archived** (`b60edcd`, 2026-12-25; QA loop 2 of 2 passed; `openforge-wt3` detached).
-- **23.20** (`openforge-wt2` `fb3fcbb`, CI green; `warhammerEditionData-wt10` `c105b38`): **blocked by its second review.** Orchestrator's assessment: the reviewer is right and read the task well. All seven earlier findings are settled and no fault gets past the check on the data; one changed rule, taking markup out before signs are read, has no test that fails without it. So the task is split: **23.21** adds that one test (done, `c105b38`). A fresh reviewer now judges the branch; if they don't approve, it goes to the owner. After an approval: data QA and the merge in both repos.
-- **23.40, parser** (`openforge-wt`, `3edbd6c`, CI green): approved in its second review. Data QA over all 1,299 units found no wrong value, but failed it on two older faults: `--out` accepts a network spelling of a refused folder, and an option may name an item that doesn't exist. **Next:** QA loop 1 of 2 fixes them, then a fresh tester. What the tester found beyond that is in 11.56's list.
-- **23.40, checker** (`warhammerEditionData-wt`): the first review's findings are fixed; a last round holds it to the points settled in `11th/FORMAT.md` since (keys that are always written, choices led by `and` or `or`, unknown sums). **Next:** the second and last review, then data QA.
-- **Last step of 23.40:** rebuild the unit files on the data branch `task-11.56-all-factions`, merge the checker's branch, run the new checker: 0 differences.
-- **23.31** takes the first worktree that comes free, then 23.32.
+- **23.20 + 23.21**: **merged and archived** (2026-12-25, app `b56f374`, data `6fe0e46`; data `main` synced into data `task-11.56-all-factions` at `edd1ad6`; combined review APPROVE 0 findings; Data QA PASS 0 defects; `openforge-wt2` and `warhammerEditionData-wt10` detached).
+- **23.40**: **completed and archived** (2026-12-25; stays on `task-11.56-all-factions` — app `a8b9d73`, rebuilt data `da7cea8`, merged checker `d3beb7e`, **0 differences** across all 30 factions / 1,299 units, `check-11e.test.mjs` 566/566 with `OPENFORGE_APP`; 11.56 faction-pack work continues in Batch 8).
+- **Next session:** **23.31** (app bugs: logic), then **23.32** (app bugs: screens). Free detached app worktrees: `openforge-wt2`, `openforge-wt3`.
 
 ## 23.10 Harden `agent-guard` and `check-no-game-data`
 
