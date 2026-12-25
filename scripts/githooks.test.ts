@@ -175,6 +175,38 @@ describe('git hooks (.githooks/commit-msg and .githooks/pre-commit)', { timeout:
     expect(res.stderr).toContain('tracked.ts');
   });
 
+  it('blocks renaming a non-.md file to .md directly on main even with diff.renames=true, but allows it on a task branch or with waiver', () => {
+    const r = setup();
+    r.git(['config', 'diff.renames', 'true']);
+    // Seed tracked .ts files via waiver on main.
+    fs.writeFileSync(path.join(r.dir, 'seed.ts'), 'export const seed = 1;\n');
+    fs.writeFileSync(path.join(r.dir, 'other.ts'), 'export const other = 2;\n');
+    r.git(['add', 'seed.ts', 'other.ts']);
+    expect(
+      r.commit('Seed ts files\n\n[Model: Gemini Flash]', [], { OPENFORGE_OWNER_WAIVER: '1' }).status
+    ).toBe(0);
+
+    // Renaming seed.ts -> seed.md directly on main must be blocked.
+    expect(r.git(['mv', 'seed.ts', 'seed.md']).status).toBe(0);
+    const blocked = r.commit('Rename seed.ts to seed.md\n\n[Model: Gemini Flash]');
+    expect(blocked.status).not.toBe(0);
+    expect(blocked.stderr).toContain("Direct commits on 'main' may only touch *.md files");
+    expect(blocked.stderr).toContain('seed.ts');
+
+    // With OPENFORGE_OWNER_WAIVER=1 on main, the rename succeeds.
+    const waived = r.commit('Waived rename to md\n\n[Model: Gemini Flash]', [], {
+      OPENFORGE_OWNER_WAIVER: '1',
+    });
+    expect(waived.status).toBe(0);
+    expect(waived.stderr).toContain('OPENFORGE_OWNER_WAIVER=1');
+
+    // On a task branch, renaming a non-.md file to .md succeeds without waiver.
+    expect(r.git(['checkout', '-b', 'task-23.00-rename-md']).status).toBe(0);
+    expect(r.git(['mv', 'other.ts', 'other.md']).status).toBe(0);
+    const onBranch = r.commit('Rename other.ts to other.md on branch\n\n[Model: Gemini Flash]');
+    expect(onBranch.status).toBe(0);
+  });
+
   it('allows direct .md-only commits on main', () => {
     const r = setup();
     fs.writeFileSync(path.join(r.dir, 'docs.md'), '# docs\n');

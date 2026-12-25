@@ -25,7 +25,7 @@ $file"
           ;;
       esac
     done <<EOF
-$(git -c core.quotePath=false diff --cached --name-only)
+$(git -c core.quotePath=false diff --cached --no-renames --name-only)
 EOF
     if [ -n "$NON_MD" ]; then
       echo "ERROR: Direct commits on 'main' may only touch *.md files." >&2
