@@ -201,6 +201,8 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Chaos Daemons',
+    // World Eaters lacks the god's Faction keyword on these three.
+    keywords: { 'Daemon of Blood': { add: ['Blood Legions'] } },
     datasheets: {
       '3a39-0b56-25e0-eff8': { name: 'Daemonic Herald' },
       '8597-d6dd-511e-80ae': { name: 'Daemonic Charioteer' },
@@ -246,8 +248,8 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   {
     section: 'Drukhari',
     keywords: {
-      Jetbike: { add: ['Jetbike'], drop: ['Infantry'] },
-      Skyboard: { add: ['Skyboard'], drop: ['Infantry'] },
+      Jetbike: { drop: ['Infantry'] },
+      Skyboard: { drop: ['Infantry'] },
     },
     datasheets: {
       '62f8-6a75-5ffb-e83b': { name: 'Archtormentor' },
@@ -325,10 +327,6 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Orks',
-    keywords: {
-      Warbike: { add: ['Warbike'] },
-      'Smasha Squig': { add: ['Smasha Squig'] },
-    },
     datasheets: {
       '2ba9-e97a-909d-3ac5': { name: 'Hordeboss' },
       '54de-2004-bbc1-3ac6': { name: 'Warphead' },
@@ -343,11 +341,6 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: "T'au Empire",
-    keywords: {
-      'Broadside Battlesuit': { add: ['Broadside Battlesuit'] },
-      Kalamandra: { add: ['Kalamandra'] },
-      Krootox: { add: ['Krootox'] },
-    },
     datasheets: {
       '2e61-8399-60bf-1c85': { name: "Shas'nel" },
       'ed9c-6a08-c915-c757': {
@@ -406,7 +399,7 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
       'Mk X Phobos Armour': { remove: ['Tacticus'] },
       'Raider-pattern Bike': { remove: ['Infantry', 'Tacticus'] },
       'Ravenwing Bike': { remove: ['Infantry', 'Tacticus'] },
-      'Thunderwolf Mount': { add: ['Thunderwolf Mount'], remove: ['Infantry'] },
+      'Thunderwolf Mount': { remove: ['Infantry'] },
     },
     brings: {
       'Raider-pattern Bike': ['Twin bolt rifle'],

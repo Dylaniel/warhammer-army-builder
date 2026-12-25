@@ -8,7 +8,7 @@ import { unusedCrucibleRows } from './crucible';
 import { build, category, condition, datasheetOf, entry, group, melee, ranged, wrap } from './crucibleFixture';
 import type { Options } from './crucibleFixture';
 import { priceKey } from './cruciblePrices';
-import { finishCrucible } from './crucibleUnit';
+import { finishCrucible, saveCondition } from './crucibleUnit';
 
 /** The weapons beneath a node, as much of them as the finishing reads. */
 const weaponsIn = (node: unknown, out: Weapon[] = []): Weapon[] => {
@@ -160,6 +160,21 @@ describe('the datasheet as a whole', () => {
     const { option } = finish(hero(third), { section: { armyMax: ['Stick'] } });
     expect(option('melee-weapons-stick').armyMax).toBe(1);
     expect(option('specialisms-third-eye').armyMax).toBeUndefined();
+  });
+});
+
+describe('the archetype save', () => {
+  it.each([
+    'This model has a 4+ invulnerable save.',
+    'A Craftworld Warleader has a 4+ Invulnerable save.',
+    'An Archtormentor has a 4+ Invulnerable save',
+  ])('has no condition in "%s"', (description) => {
+    expect(saveCondition(description)).toBeUndefined();
+  });
+
+  it('keeps a text that says when it holds', () => {
+    const against = 'This model has a 4+ invulnerable save against ranged attacks.';
+    expect(saveCondition('^^' + against + '^^')).toBe(against);
   });
 });
 

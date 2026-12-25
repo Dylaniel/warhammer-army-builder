@@ -209,7 +209,14 @@ const correctedKeywords = (input: FinishInput, context: EffectContext, pick: Pic
 /* The unit                                                            */
 /* ------------------------------------------------------------------ */
 
-const PLAIN_SAVE = /^this model has an? [2-6]\+ invulnerable save\.?$/i;
+/** A save with no condition: BSData also writes the character's name for "this model". */
+const PLAIN_SAVE = /^(this model|an? [a-z' -]+) has an? [2-6]\+ invulnerable save\.?$/i;
+
+/** The text of a save that holds only sometimes, or `undefined` for a plain one. */
+export const saveCondition = (description: string): string | undefined => {
+  const text = description.replace(/[\^*■]/g, '').trim();
+  return PLAIN_SAVE.test(text) ? undefined : text;
+};
 
 export const finishCrucible = (input: FinishInput): FinishedUnit => {
   const { index, built, row, run, survey } = input;
@@ -237,7 +244,7 @@ export const finishCrucible = (input: FinishInput): FinishedUnit => {
   const rolls = saves.map((a) => invulnerableRoll(input.context, a.name, a.description));
   if (new Set(rolls).size > 1) throw new Error(input.context + ': two invulnerable saves');
   const save = rolls[0];
-  const conditions = saves.map((a) => a.description.replace(/[\^*■]/g, '').trim()).filter((t) => !PLAIN_SAVE.test(t));
+  const conditions = saves.flatMap((a) => saveCondition(a.description) ?? []);
   const abilities = own
     .filter((a) => !isInvulnerableEntry(a.name))
     .map(({ name, description }) => ({ name, description }));
