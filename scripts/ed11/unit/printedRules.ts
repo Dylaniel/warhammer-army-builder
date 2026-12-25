@@ -135,30 +135,49 @@ const marks = (text: string): number => text.split('*').length - 1;
 // A bracketed remark that ends a choice, and the marks and stops after it.
 const END_REMARK = /\s*\(([^()]*)\)([\s.;*]*)$/;
 
-/** Whether a choice ends in one of the unit's item names, brackets and all. */
-function endsInItem(choice: string, known: ReadonlySet<string>): boolean {
+/** The name of the item a choice ends with, without its count. */
+function lastName(choice: string, known: ReadonlySet<string>): string {
   const parts = nameParts(choice.replace(/[\s.;*]+$/, ''), known);
-  return known.has(looseKey(parts[parts.length - 1].replace(/^\d+ (?:additional )?/i, '')));
+  return parts[parts.length - 1].trim().replace(/^\d+ (?:additional )?/i, '');
+}
+
+/** The names words hold, by key; a longer name hides one within it. */
+function namesIn(words: string, names: string[]): string[] {
+  let rest = ` ${looseKey(words)} `;
+  return [...names]
+    .sort((a, b) => b.length - a.length)
+    .filter((name) => {
+      const found = rest.includes(` ${name} `);
+      while (rest.includes(` ${name} `)) rest = rest.replace(` ${name} `, ' | ');
+      return found;
+    });
 }
 
 /**
  * A choice without the remarks it ends with, which restrict it; null when one holds words of a
- * sentence or names an item, and so may say something that is not read. A bracket that ends the
- * name of one of the unit's items is part of the name.
+ * sentence or names an item other than the one it follows, and so may say something that is not
+ * read. A bracket that ends the name of one of the unit's items is part of the name.
  */
 function cutRemarks(
   choice: string,
-  known: ReadonlySet<string>
+  { known, rename = (key: string) => key }: Unit
 ): { text: string; remarked: boolean } | null {
   let text = choice;
+  const remarks: string[] = [];
   let match = END_REMARK.exec(text);
-  while (match && !endsInItem(text, known)) {
+  while (match && !known.has(looseKey(lastName(text, known)))) {
     const [, remark, after] = match;
-    if (SENTENCE_WORDS.test(remark) || namesItem(remark, known)) return null;
+    if (SENTENCE_WORDS.test(remark)) return null;
+    remarks.push(remark);
     text = text.slice(0, match.index) + after;
     match = END_REMARK.exec(text);
   }
-  return { text, remarked: text !== choice };
+  const followed = looseKey(lastName(text, known));
+  const names = [...Array.from(known), followed];
+  const other = remarks.some((remark) =>
+    namesIn(remark, names).some((name) => rename(name) !== rename(followed))
+  );
+  return other ? null : { text, remarked: remarks.length > 0 };
 }
 
 interface Choice {
@@ -176,7 +195,8 @@ interface Choices {
 }
 
 /** The choices after "with": one list, or one for each choice of "one of the following". */
-function choiceList(taken: string, known: ReadonlySet<string>): Choices | null {
+function choiceList(taken: string, unit: Unit): Choices | null {
+  const { known } = unit;
   const text = taken.replace(/^[\s*]+/, '');
   const several = /^(?:one|1) of the following\b[\s*]*(\([^()]*\))?[\s*]*[:;]?[\s*]*/i.exec(text);
   let parts: string[];
@@ -193,7 +213,7 @@ function choiceList(taken: string, known: ReadonlySet<string>): Choices | null {
     parts = [text.replace(new RegExp(`^:\\s*${BULLET.source}`), '')];
   }
   const choices = parts.map((part) => {
-    const cut = cutRemarks(part.trim(), known);
+    const cut = cutRemarks(part.trim(), unit);
     const items = cut && itemList(cut.text, known);
     return items && { items, marks: marks(part), remarked: cut.remarked };
   });
@@ -295,7 +315,7 @@ function swaps(
 ): Rule[] | null {
   const { known, rename = (key: string) => key, copies } = read.unit;
   const replaced = given ? itemList(given, known) : [];
-  const list = choiceList(taken, known);
+  const list = choiceList(taken, read.unit);
   if (!who || !replaced || !list) return null;
   const replaces = replaced.flatMap(({ key, name, unnumbered }) => {
     const as = rename(key);

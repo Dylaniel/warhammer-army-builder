@@ -644,6 +644,52 @@ describe('readSentence: a remark after a choice or a single Z', () => {
     );
   });
 
+  it('may name the item it directly follows', () => {
+    for (const sentence of [
+      'This model can be equipped with 1 Net (one Net only).',
+      'This model can be equipped with 2 Net (no more than two Nets)*.',
+      'This model can be equipped with 1 Flag and 1 Net. (One Net only.) (One Net each.)',
+      'This model can be equipped with: \u25e6 1 Net (one Net only)',
+    ])
+      expect(
+        read(sentence)?.map((r) => r.limitUnread),
+        sentence
+      ).toEqual([true]);
+    expect(swapsOf(`${list}: 1 Net (one Net only), 1 Flag (one Flag only)`)).toEqual([
+      ['net', true],
+      ['flag', true],
+    ]);
+  });
+
+  it('may not name an item before the one it follows, or a longer one holding its name', () => {
+    const owned: Unit = { ...unit, known: new Set([...ITEMS, 'tin net']) };
+    for (const sentence of [
+      'This model can be equipped with 1 Flag and 1 Net (one Flag only).',
+      'This model can be equipped with 1 Net (one Tin Net only).',
+      'This model can be equipped with 1 Tin Net (one Net only).',
+    ])
+      expect(readSentence(sentence, owned), sentence).toBeNull();
+    for (const sentence of [
+      'This model can be equipped with 1 Tin Net (one Tin Net only).',
+      'This model can be equipped with 1 Tin Net (one Tin Net, Tin Net only).',
+    ])
+      expect(readSentence(sentence, owned), sentence).not.toBeNull();
+  });
+
+  it('takes two names for one item, and reads an item the unit lacks by its own name', () => {
+    const short: Unit = {
+      ...unit,
+      known: new Set([...ITEMS, 'glow orb', 'glow orb aura']),
+      rename: (key) => (key === 'glow orb' ? 'glow orb aura' : key),
+    };
+    expect(
+      readSentence('This model can be equipped with 1 Glow Orb (Aura) (one Glow Orb only).', short)
+    ).toHaveLength(1);
+    expect(swapsOf('This model can be equipped with 1 Frost Net (one Frost Net only).')).toEqual([
+      ['frost net', true],
+    ]);
+  });
+
   it('is not one inside the list of one choice, or in no brackets', () => {
     unread(
       'This model can be equipped with 1 Net (once only) and 1 Flag.',
