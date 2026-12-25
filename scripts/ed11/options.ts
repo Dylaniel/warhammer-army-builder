@@ -66,19 +66,55 @@ function inCheckoutOf(root: string, target: string): boolean {
 }
 
 /**
+ * Whether a path, as text, is not on a drive letter: `\\server\share`, and the same spelled behind
+ * `\\?\UNC\` or another device name. `\\?\C:\` and `\\.\C:\` name a drive.
+ */
+export const isNetworkPath = (text: string): boolean => /^[\\/]{2}(?![?.][\\/][a-z]:)/i.test(text);
+
+/**
+ * Whether the first part of `target` that seems not to be there is there after all: a link that
+ * cannot be followed, so what it leads to cannot be judged. Neither a stat nor an lstat sees a
+ * Windows junction to a network path; only the listing of its folder does.
+ */
+function throughDeadLink(target: string): boolean {
+  let at = target;
+  let missing = '';
+  while (!fs.existsSync(at) && path.dirname(at) !== at) {
+    missing = path.basename(at);
+    at = path.dirname(at);
+  }
+  if (!missing || !fs.statSync(at).isDirectory()) return false;
+  const spelled = (name: string): string =>
+    process.platform === 'win32' ? name.toLowerCase() : name;
+  return fs
+    .readdirSync(at, { withFileTypes: true })
+    .some((entry) => entry.isSymbolicLink() && spelled(entry.name) === spelled(missing));
+}
+
+/**
  * The folder `--out` names, links followed. Refused inside any checkout of the public repo, which
  * must never hold game data, and inside any checkout of the data repo, whose files only a plain
- * run writes. A separate clone of either has a `.git` of its own and is not recognised.
+ * run writes. A separate clone of either has a `.git` of its own and is not recognised. Refused
+ * also where that cannot be told: on a network path, however spelled or reached, and behind a
+ * link that cannot be followed.
  */
 export function outputFolder(out: string, repoRoot: string, dataRoot: string): string {
-  const target = realPath(out);
+  const refuse = (why: string): never => {
+    throw new Error(`refusing to write into ${out}: ${why}`);
+  };
+  const network = 'it is a network path, so it cannot be told whether it lies in a checkout';
+  // Judged as text first: the file system can be slow to answer for a network path.
+  const asked = path.resolve(out);
+  if (isNetworkPath(asked)) refuse(network);
+  if (throughDeadLink(asked)) refuse('it goes through a link that cannot be followed');
+  const target = realPath(asked);
+  // A mapped drive or a link can lead to one.
+  if (isNetworkPath(target)) refuse(network);
   const inside = (root: string): boolean => {
     const real = realPath(root);
     return target === real || within(real, target);
   };
-  if (inCheckoutOf(repoRoot, target) || inside(repoRoot))
-    throw new Error(`refusing to write into ${out}: it is inside the public repo`);
-  if (inCheckoutOf(dataRoot, target) || inside(dataRoot))
-    throw new Error(`refusing to write into ${out}: it is inside the data repo`);
+  if (inCheckoutOf(repoRoot, target) || inside(repoRoot)) refuse('it is inside the public repo');
+  if (inCheckoutOf(dataRoot, target) || inside(dataRoot)) refuse('it is inside the data repo');
   return target;
 }

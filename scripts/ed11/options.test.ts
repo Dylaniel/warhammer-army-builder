@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FACTIONS, FACTION_SLUGS } from './factions';
-import { outputFolder, parseOptions } from './options';
+import { isNetworkPath, outputFolder, parseOptions } from './options';
 import { writeFolder } from './output';
 
 const made: string[] = [];
@@ -13,6 +13,7 @@ const tempDir = (): string => {
   return dir;
 };
 afterEach(() => {
+  vi.restoreAllMocks();
   for (const dir of made.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -86,6 +87,83 @@ describe('outputFolder', () => {
     const clone = tempDir();
     fs.mkdirSync(path.join(clone, '.git'));
     expect(() => outputFolder(path.join(clone, 'out'), publicRepo, main)).not.toThrow();
+  });
+
+  /** The file system says `folder` is really on a server, as for a mapped drive or a link. */
+  const onAServer = (folder: string): void => {
+    const native = fs.realpathSync.native;
+    const real = native(folder);
+    vi.spyOn(fs.realpathSync, 'native').mockImplementation(((asked: string) => {
+      const found = native(asked);
+      return found === real ? '\\\\server\\share' : found;
+    }) as typeof native);
+  };
+
+  it('tells a network path by its text, in every spelling', () => {
+    for (const text of [
+      '\\\\server\\share\\x',
+      '//server/share/x',
+      '\\/server\\share',
+      '\\\\127.0.0.1\\c$\\x',
+      '\\\\?\\UNC\\server\\share\\x',
+      '//?/unc/server/share',
+      '\\\\.\\UNC\\server\\share',
+      '\\\\?\\GLOBALROOT\\Device\\Mup\\server\\share',
+    ])
+      expect(isNetworkPath(text), text).toBe(true);
+    for (const text of [
+      'C:\\x',
+      'c:/x',
+      '\\\\?\\C:\\x',
+      '\\\\.\\c:\\x',
+      '//?/C:/x',
+      '/home/x',
+      '\\x',
+      'x//y',
+    ])
+      expect(isNetworkPath(text), text).toBe(false);
+  });
+
+  it('refuses a folder that turns out to be on a network path', () => {
+    const { tree, data } = repos();
+    const out = tempDir();
+    onAServer(out);
+    for (const asked of [out, path.join(out, 'new')])
+      expect(() => outputFolder(asked, tree, data), asked).toThrow('network path');
+  });
+
+  it.runIf(process.platform === 'win32')('refuses a network spelling given as --out', () => {
+    const { tree, data } = repos();
+    for (const out of [
+      '\\\\localhost\\no-such-share\\x',
+      '//localhost/no-such-share/x',
+      '\\\\?\\UNC\\localhost\\no-such-share\\x',
+    ])
+      expect(() => outputFolder(out, tree, data), out).toThrow('network path');
+  });
+
+  it('refuses a folder behind a link that cannot be followed', () => {
+    const { tree, data } = repos();
+    const gone = path.join(tempDir(), 'gone');
+    fs.mkdirSync(gone);
+    const link = path.join(tempDir(), 'link');
+    fs.symlinkSync(gone, link, 'junction');
+    fs.rmdirSync(gone);
+    for (const out of [link, path.join(link, 'deep', 'out')])
+      expect(() => outputFolder(out, tree, data), out).toThrow('cannot be followed');
+    fs.unlinkSync(link);
+  });
+
+  it.runIf(process.platform === 'win32')('refuses a junction that leads to a network path', () => {
+    const { tree, data } = repos();
+    const link = path.join(tempDir(), 'link');
+    fs.symlinkSync('\\\\localhost\\no-such-share', link, 'junction');
+    try {
+      expect(() => outputFolder(path.join(link, 'out'), tree, data)).toThrow('cannot be followed');
+    } finally {
+      // Nothing that looks at the link itself can remove it.
+      fs.rmdirSync(link);
+    }
   });
 
   it('follows a link into the public repo', () => {
