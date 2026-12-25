@@ -53,6 +53,6 @@ The design of 20.00 is now [`../designs/20.00-crucible-characters.md`](../design
 
 20.00 regrouped the tasks. Weapons can't go first alone: many need a god, a specialism or a mount. Each part merges by itself, data branch and app together.
 
-- **20.40** (two small screen changes), **20.00** (the design), **20.10** (choosing), **20.20** (effects and prices), and **20.30** (screen and warnings) are all done and archived. Batch 17 is complete (three entries wait in [`known-issues.md`](known-issues.md) for the owner walkthrough).
+- **20.40** (two small screen changes), **20.00** (the design), **20.10** (choosing), **20.20** (effects and prices), and **20.30** (screen and warnings) are all done and archived. Batch 17 is complete.
 
 After 20.10 users can choose, but price and statline follow only with 20.20.

@@ -19,17 +19,16 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is done** (20.40, 20.00, 20.10, 20.20, 20.21, and **20.30** are merged and archived; three entries wait in [`known-issues.md`](known-issues.md) for the end-of-batch walkthrough with the owner). **23.00** (git hooks, CI synthetic tests and validators) is merged and archived in both repos (`20c314c` / `da6827e`, hooks live); `23.10`–`23.40` wait on the `known-issues.md` walkthrough. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is done** and its walkthrough of [`known-issues.md`](known-issues.md) held (owner, 2026-12-24): the faction change went to 23.32; the two notes on the [Crucible] rules page stay there until someone can look in the book. **Batch 21 is running:** 23.00 is merged and archived in both repos (hooks live), 23.10 and 23.20 are next, side by side. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
-1. **Batch 17**, picks and prices for the [Crucible] characters: 20.20, 20.30. Plan: [`batch-17-crucible.md`](batch-17-crucible.md).
-2. **Batch 21**, mechanical git/CI guards, guard and checker soundness, and verified audit fixes: 23.00–23.40 (`23.00` runs in parallel with `20.30`).
-3. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
-4. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
-5. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
+1. **Batch 21**, mechanical git/CI guards, guard and checker soundness, and verified audit fixes: 23.10–23.40. Detail: [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md).
+2. **Batch 18**, the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
+3. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
+4. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
-The order of 1 to 4 is the owner's (2026-12-22, 23 and 24).
+The order of 1 to 3 is the owner's (2026-12-22, 23 and 24).
 
 **Where things are** (live branches and free/dirty state: run `node .claude/skills/orchestrator-merge/scripts/of-git.mjs status` and, in the data repo, `git worktree list`; static link notes below, folders in `C:/Users/xboxl/projects/warhammerProject/`):
 
@@ -37,8 +36,7 @@ The order of 1 to 4 is the owner's (2026-12-22, 23 and 24).
 |---|---|
 | `warhammer-army-builder` | App main checkout |
 | `openforge-wt` | Paused 11th edition work until `23.40`; relink data after merging `main` |
-| `openforge-wt2` | Linked to `warhammerEditionData-wt10` (10th parser work) |
-| `openforge-wt3` | Data links point at main data repo below; relink before 10th parser work |
+| `openforge-wt2`, `openforge-wt3` | Free worktrees. Their data links may point at the main data folder, where a parser run would write into the 11.56 branch: check with `node scripts/link-data.mjs --status`, and relink before 10th parser work |
 | `warhammerEditionData/warhammerEditionData` | Private data repo; app reads 10th data from its branch `task-11.56-all-factions` (merge data `main` into it after every data merge) |
 | `warhammerEditionData-wt10` | Data worktree for 10th parser work (agent guard blocks deleting it) |
 | `warhammerEditionData-wt` | Paused 11th edition checker until `23.40` |
@@ -62,17 +60,14 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 21 — guards, checker soundness and audit fixes
 
-Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. `23.00` is merged and archived. Every fix ships a regression test that fails without the fix and passes with it.
+Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. `23.00` is merged and archived. Every fix ships a regression test that fails without the fix and passes with it. **What each task fixes, what was checked and what the audit had wrong:** [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md).
 
-- [ ] **23.10 Harden `agent-guard` and `check-no-game-data`** *(High: safety scripts; review, then adversarial QA)*
-  - Close verified bypasses in `scripts/agent-guard/` (`rules.mjs`, `antigravity.mjs` shell flag, `paths.mjs` `11th/faction-packs/`) and `scripts/check-no-game-data.mjs` (blocked dirs at any depth, 11th source/report JSON shapes), with blocked + allowed test rows.
-- [ ] **23.20 Fix `print-check` false passes, `profilesOf` `<infoGroup>` loss and `unit-find` links** *(High: 10th parser and `data-checks`; review + data QA)*
-  - App: `scripts/bsdata/common.ts` `profilesOf()` traverses `<infoGroups>` / `<infoLink type="infoGroup">` and prunes `print-differences/weapons.json`.
-  - Data: `print-walks.mjs:judge()`, `print-text.mjs:sameText()`, `print-check-abilities.mjs`, `print-check-points.mjs`, and `unit-find-json.mjs` cross-folder `eligible_bodyguard_ids`.
-- [ ] **23.30 Fix verified app-core bugs** *(High: persistence, Battle Mode, Reference, wargear and UI; review + browser QA)*
-  - Roster predicate symmetry (`rosterLoader.ts`, `armyImport.ts`); `chapterOverlays.ts` array/prototype guards; `rulePhases.ts` 4 false-phase hiding bugs; `referenceData.ts` search (`timing`, `cpCost`, `Munitorum` typo); `typeWargear.ts`/`unitChanges.ts` ghost picks after drop-to-0; `useId()` and modal hygiene; `pointTiers.ts`/`unitUtils.ts` tier guards.
-- [ ] **23.40 Fix 11th-edition parser and checker bugs on `task-11.56` branches** *(High: 11e pipeline and checker; review + data QA)*
-  - Run on `openforge-wt` and `warhammerEditionData-wt` before `11.56` merges: `output.ts` protect `11th/faction-packs/`; `notation.ts` `titleCase`/`parseTag`; `check-11e` real producer shapes; `FORMAT.md` then 3 shared `kdcLimits.ts`/`composition.ts` bugs; `printedRules.ts`, `printedText.ts`, `invulnerable.ts`, `nulls.ts`, `build.ts`, `check-11e-sources.mjs`.
+- [/] **23.10 Harden `agent-guard` and `check-no-game-data`** *(High: safety scripts; review, then adversarial QA)*. Done when: every listed bypass is blocked, with a blocked and an allowed test row each, and the repo's own files still pass.
+- [/] **23.20 Fix `print-check` false passes, `profilesOf` `<infoGroup>` loss and `unit-find` links** *(High: 10th parser and `data-checks`; review + data QA)*. Done when: a planted fault of each kind is caught, the lost weapon profiles are in the data, and every newly found difference is judged.
+- [ ] **23.31 App bugs: logic** *(High: persistence, Battle Mode, Reference, wargear, prices; review + QA)*. Done when: import and reload agree on rosters, hostile overlay and tier data is harmless, no rule is hidden in a phase where it matters, search finds timing and cost, and no picks are left behind.
+- [ ] **23.32 App bugs: screens** *(High: army forms and the faction change; review + browser QA)*. Done when: form ids are unique, opening an army closes the new-army form, and an army can't move to a faction or chapter its units don't belong to.
+- [ ] **23.30 App bugs from the audit**: archived after 23.32.
+- [ ] **23.40 Fix 11th-edition parser and checker bugs on `task-11.56` branches** *(High: 11e pipeline and checker; review + data QA)*. Runs on `openforge-wt` and `warhammerEditionData-wt` before `11.56` merges. Done when: `FORMAT.md`, the parser and the checker are right on every listed point, each changed by its own agent.
 
 ---
 
@@ -105,7 +100,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 
 - **Tier round-up is intended.** Any total within each model group's min/max can be built; a total that isn't a priced squad size pays the next tier up. Never limit units to the priced sizes. *(2026-08-05)*
 - **A unit can never have 0 models**, only its minimum size or more. *(2026-12-13)*
-- **The rules are always followed; points are the only exception.** What the rules forbid can't be added or chosen, and picks that a click makes impossible are taken off at once, with a line that names them. Don't ask the owner whether to follow a rule. The army's own points limit stays a warning, because having to remove a unit before adding another is a nuisance. *(2026-12-24)* How the orchestrator applies it: something still missing (a required pick, a Warlord) stays a warning, since nobody can build a unit or army in one click; a saved or imported army that breaks a rule loads whole, with a warning, and can't be made worse. Tasks: 20.20, 20.30, 21.90, 11.40, 11.42.
+- **The rules are always followed; points are the only exception.** What the rules forbid can't be added or chosen, and picks that a click makes impossible are taken off at once, with a line that names them. Never ask the owner about a fix that makes the app follow the rules: make it (said again 2026-12-24). The army's own points limit stays a warning, because having to remove a unit before adding another is a nuisance. *(2026-12-24)* How the orchestrator applies it: something still missing (a required pick, a Warlord) stays a warning, since nobody can build a unit or army in one click; a saved or imported army that breaks a rule loads whole, with a warning, and can't be made worse. A change of faction or chapter that would leave units behind is refused, and names them (23.32). Tasks: 23.32, 21.90, 11.40, 11.42.
 - **4,000 points is the ceiling for any army**, the one hard points limit. The army's own points limit is only a warning. *(2026-12-14)*
 - **`Max Point Tester` stays** in `src/data/units.json`, so the over-points warning can be tested. Before a public launch, put it behind a dev-only flag; don't delete it. *(2026-12-14)*
 - **Wargear uses counters**, one per item per *type* of model (the unit's leader, its main models), defaults included; checkboxes only where the type is a single model. The model is the official app's Infernus Squad screen. *(2026-12-17; why: `designs/8.00-wargear-by-model-type.md`)*
