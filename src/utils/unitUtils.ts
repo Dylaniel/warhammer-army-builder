@@ -425,7 +425,7 @@ export const getUnitPickerPrice = (unit: Unit): number => {
   }
   const tiers = getUsableTiers(unit);
   if (tiers.length > 0) {
-    return Math.min(...tiers.map((tier) => tier.points));
+    return toFinitePoints(Math.min(...tiers.map((tier) => tier.points))) ?? 0;
   }
   return toFinitePoints(unit.basePoints) ?? 0;
 };

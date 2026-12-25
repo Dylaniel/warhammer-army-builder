@@ -17,8 +17,8 @@ const hasPositiveModels = (composition: Record<string, number>): boolean =>
 
 /**
  * The unit's tiers that are plain objects with a usable composition (at least one model) and a
- * finite `points` value, in data order. Malformed tiers are skipped so corrupt stored data or
- * partial fixtures cannot crash pricing or produce a 0-model minimum.
+ * finite, non-negative `points` value, in data order. Malformed tiers are skipped so corrupt
+ * stored data or partial fixtures cannot crash pricing or produce a 0-model minimum.
  */
 export const getUsableTiers = (unit: Unit): UnitPointTier[] =>
   (unit && Array.isArray(unit.pointTiers) ? unit.pointTiers : []).filter(
@@ -29,5 +29,6 @@ export const getUsableTiers = (unit: Unit): UnitPointTier[] =>
       isCountMap(tier.composition) &&
       hasPositiveModels(tier.composition) &&
       typeof tier.points === 'number' &&
-      Number.isFinite(tier.points)
+      Number.isFinite(tier.points) &&
+      tier.points >= 0
   );
