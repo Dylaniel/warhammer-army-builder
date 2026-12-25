@@ -218,6 +218,11 @@ describe('what is hidden', () => {
     const listed = (file: string): string[] => survey(unit2, shared2, catalogues, file, files).abilities.map((a) => a.name);
     expect(listed('a.cat')).toEqual(['Base Vow', 'Chapter Vow']);
     expect(listed('c.cat')).toEqual(['Chapter Vow']);
+
+    // A unit each chapter has its own copy of is judged in its own catalogue only.
+    const context = abilityContextFor(indexOf([unit2, ...shared2], catalogues), 'a.cat', 'a.cat', files);
+    expect(context.catalogueIds).toEqual(['cat-a', 'cat-c']);
+    expect(context.ownCatalogueIds).toEqual(['cat-a']);
   });
 });
 

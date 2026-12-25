@@ -158,7 +158,7 @@ export const idsOf = (part: Part): string[] =>
   );
 
 /** Roster bookkeeping and picks every unit leaves out. */
-const LEFT_OUT = [...META_SUBTREES, 'Enhancements', 'Warlord', 'Mark of Chaos', 'Weapon Upgrades'];
+export const LEFT_OUT = [...META_SUBTREES, 'Enhancements', 'Warlord', 'Mark of Chaos', 'Weapon Upgrades'];
 
 /** The weapon profiles an entry holds, itself or beneath it. */
 const weaponProfiles = (index: SourceIndex, part: Part, context: string, depth = 0): XmlNode[] => {
@@ -231,7 +231,8 @@ export const readSheet = (
   const unpicked = new Set<string>();
   /**
    * Keywords are read from a pick's own entry, the datasheet, its model and its chapter. A change
-   * anywhere else on the datasheet fails the run.
+   * anywhere else on the datasheet fails the run, `set-primary` ones included. Two places are not
+   * looked at: the entries left out (`LEFT_OUT`) and the weapons borrowed from another datasheet.
    */
   const refuseKeywords = (part: Part): void => {
     if (changesCategories(part)) throw new Error(context + ': keyword change not read: ' + nameOf(part));
@@ -439,13 +440,13 @@ export const conditionIds = (part: Part): string[] => {
   );
 };
 
-interface Modifier {
+export interface Modifier {
   node: XmlNode;
   /** Every one of these must hold: the modifier's and its modifier groups'. */
   owners: XmlNode[];
 }
 
-const modifiersOf = (holder: XmlNode, above: XmlNode[] = []): Modifier[] =>
+export const modifiersOf = (holder: XmlNode, above: XmlNode[] = []): Modifier[] =>
   listOf(holder, 'modifiers', 'modifier')
     .map((node) => ({ node, owners: above.concat([node]) }))
     .concat(
@@ -558,18 +559,20 @@ const refuseRepeats = (modifier: Modifier, state: PickState): void => {
 /** Whether BSData hides the entry or group in this state. */
 export const isHidden = (part: Part, state: PickState): boolean => {
   const owners = part.link === undefined ? [part.node] : [part.node, part.link];
-  let hidden = owners.some((owner) => attr(owner, 'hidden') === 'true');
-  owners.forEach((owner) => {
-    modifiersOf(owner).forEach((modifier) => {
-      if (attr(modifier.node, 'field') !== 'hidden') return;
-      if (attr(modifier.node, 'type') !== 'set') {
-        throw new Error(state.context + ': hidden modifier not read: ' + String(attr(modifier.node, 'type')));
-      }
-      refuseRepeats(modifier, state);
-      if (applies(modifier, state)) hidden = attr(modifier.node, 'value') === 'true';
-    });
-  });
-  return hidden;
+  return owners
+    .map((owner) => {
+      let hidden = attr(owner, 'hidden') === 'true';
+      modifiersOf(owner).forEach((modifier) => {
+        if (attr(modifier.node, 'field') !== 'hidden') return;
+        if (attr(modifier.node, 'type') !== 'set') {
+          throw new Error(state.context + ': hidden modifier not read: ' + String(attr(modifier.node, 'type')));
+        }
+        refuseRepeats(modifier, state);
+        if (applies(modifier, state)) hidden = attr(modifier.node, 'value') === 'true';
+      });
+      return hidden;
+    })
+    .some(Boolean);
 };
 
 /** Applies the entry's keyword changes to the state, in BSData order. */

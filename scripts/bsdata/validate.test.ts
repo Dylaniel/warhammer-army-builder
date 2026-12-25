@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Unit } from '../../src/types/army';
+import { itemKeyOf } from '../../src/utils/itemPrice';
 import { loadSchemaCheck } from './schema';
 import { fixtureUnit } from './schemaFixture';
-import { validateUnit } from './validate';
+import { itemKey, validateUnit } from './validate';
 
 const errorsOf = (unit: Unit): string[] => {
   const errors: string[] = [];
@@ -59,5 +60,44 @@ describe('validateUnit', () => {
     const errors = errorsOf(unit);
     expect(errors[0]).toBe(WHERE + 'schema /pointTiers/0/composition should be object');
     expect(errors[1]).toContain(WHERE + 'checks stopped: ');
+  });
+
+  it('reports a pick or weapon step that names something the datasheet lacks', () => {
+    const unit = fixtureUnit();
+    const group = unit.modelGroups!.trooper;
+    group.availableOptions[0].effect = { weaponIds: ['no-gun'], removeAbilities: ['No rule'] };
+    group.weaponStep = { groupIds: ['gun', 'no-group'], free: 1, points: 5 };
+    expect(errorsOf(unit)).toEqual([
+      WHERE + 'option gun-big-gun names unknown weapon no-gun',
+      WHERE + 'option gun-big-gun removes unknown ability No rule',
+      WHERE + 'modelGroup trooper weaponStep names unknown group no-group',
+    ]);
+  });
+
+  it("refuses taking away an ability that isn't the datasheet's own", () => {
+    const unit = fixtureUnit();
+    unit.abilities = [];
+    expect(errorsOf(unit)).toEqual([
+      WHERE + 'option gun-big-gun removes unknown ability Test rule',
+    ]);
+    unit.modelGroups!.trooper.availableOptions[0].effect = {
+      abilities: [{ name: 'Added rule', description: 'Invented.' }],
+      removeAbilities: ['Added rule'],
+    };
+    expect(errorsOf(unit)).toEqual([WHERE + 'option gun-big-gun removes unknown ability Added rule']);
+  });
+
+  it("keys an item as the app's price lookup does", () => {
+    for (const name of ['Big gun', '  Twin-linked  Gun (x2) ', "Smith's maul", 'Ünit 9', '']) {
+      expect(itemKey(name)).toBe(itemKeyOf(name));
+    }
+  });
+
+  it('reports a price under anything but an item key', () => {
+    const unit = fixtureUnit();
+    unit.wargearPoints = { 'Big gun': 5, 'test gun': 5 };
+    expect(errorsOf(unit)).toEqual([
+      WHERE + 'wargearPoints key Big gun is no item key of the unit',
+    ]);
   });
 });

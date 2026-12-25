@@ -18,6 +18,7 @@ import {
   normalizeModelGroupComposition,
   resolveModelGroupPoints,
 } from './unitUtils';
+import { HERO, heroWith } from './testCrucibleUnit';
 import { getItemPrice } from './itemPrice';
 import { getModelTypes } from './modelTypes';
 import { buildItems, countItem, countUnitItems } from './typeItems';
@@ -960,5 +961,50 @@ describe('paid wargear (made-up unit)', () => {
     const unit = paidUnit({});
     expect(getItemPrice(unit, 'constructor')).toBeUndefined();
     expect(getItemPrice(unit, 'to string')).toBeUndefined();
+  });
+});
+
+describe('the weapon step of a [Crucible] character', () => {
+  // The made-up hero: tier 50, one free weapon, then 7 each; the cannon has its own price of 20.
+  const points = (...ids: string[]): number => calculateUnitPoints(heroWith(...ids));
+
+  it('charges nothing up to the free weapons and the step for each one beyond', () => {
+    expect(points()).toBe(50);
+    expect(points('knife')).toBe(50);
+    expect(points('knife', 'spear')).toBe(57);
+    expect(points('knife', 'spear', 'great-blade')).toBe(64);
+  });
+
+  it('counts copies, not items', () => {
+    const unit = heroWith();
+    unit.wargear = { [HERO]: { knife: 3 } };
+    expect(calculateUnitPoints(unit)).toBe(64);
+  });
+
+  it('gives a priced weapon its own price and no free place', () => {
+    expect(points('cannon')).toBe(70);
+    expect(points('cannon', 'knife')).toBe(70);
+    expect(points('cannon', 'knife', 'spear')).toBe(77);
+  });
+
+  it('counts only the groups of the step', () => {
+    expect(points('sky', 'drake', 'knife')).toBe(80);
+  });
+
+  it('charges a unit that has a step and no item prices', () => {
+    const unit = { ...heroWith('knife', 'cannon'), wargearPoints: undefined };
+    expect(calculateUnitPoints(unit)).toBe(57);
+    expect(calculateUnitWargearPoints(unit)).toBe(7);
+  });
+
+  it('gives each model of a group its own free weapons', () => {
+    const unit = heroWith();
+    unit.modelGroups![HERO].maxQuantity = 2;
+    unit.pointTiers = [{ composition: { [HERO]: 2 }, points: 90 }];
+    unit.composition = { [HERO]: 2 };
+    unit.wargear = { [HERO]: { knife: 2 } };
+    expect(calculateUnitWargearPoints(unit)).toBe(0);
+    unit.wargear = { [HERO]: { knife: 3 } };
+    expect(calculateUnitWargearPoints(unit)).toBe(7);
   });
 });

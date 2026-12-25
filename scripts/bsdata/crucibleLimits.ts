@@ -283,18 +283,24 @@ export const modelLimits = (
         specialismSets(values, 'ranged') ? limitsOf(values).ranged - 1 : undefined;
       const rooms = Array.from(new Set(assignmentsOf(judge.variables).map(room)));
       rest.forEach((pick) => {
+        // The companion weapon itself is gated even before it is held so others leave room for `other`.
+        const gate = (base: LimitWhen | true): LimitWhen | undefined => {
+          if (pick === weapon) return base === true ? undefined : base;
+          return both(base, withWeapon);
+        };
         rooms.forEach((value) => {
           if (value === undefined) return;
           const when = express(judge.variables, (values) => room(values) === value);
-          if (when !== false) push(pick, set('max', value, both(when, withWeapon)));
+          if (when !== false) push(pick, set('max', value, gate(when)));
         });
         const theirs = rest.filter((p) => p !== pick);
         if (theirs.length > 0) {
+          const when = gate(raised);
           push(pick, {
             field: 'max',
             op: 'add',
             value: -1,
-            when: both(raised, withWeapon),
+            ...(when === undefined ? {} : { when }),
             perCount: countOf(refs(theirs)),
           });
         }

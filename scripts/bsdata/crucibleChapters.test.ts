@@ -124,6 +124,14 @@ describe("a chapter's copy", () => {
     expect(base[0].unit.modelGroups?.[HERO].availableOptions.map((o) => o.name)).not.toContain('Red Trick');
   });
 
+  it('is written where only the abilities differ', () => {
+    const vow = [{ name: 'Red Vow', description: 'Made up.' }];
+    const same = base.filter((b) => b.unit.id === 'plain');
+    const red = (datasheet: XmlNode): Unit => ({ ...inRed(datasheet), abilities: vow });
+    expect(chapterCopies(same, [], [], inRed)).toEqual([]);
+    expect(chapterCopies(same, [], [], red).map((unit) => unit.abilities)).toEqual([vow]);
+  });
+
   it('is left out for a unit the chapter cannot take', () => {
     expect(chapterCopies(base, ['hero'], [], inRed)).toEqual([]);
   });

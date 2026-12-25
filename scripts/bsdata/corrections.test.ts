@@ -8,12 +8,14 @@ import type { SourceIndex, XmlNode } from './common';
 import {
   CORRECTIONS_FILE_NAME,
   correctCharacteristics,
+  correctProfiles,
   correctionProblems,
   loadCorrections,
   newCorrectionRun,
   parseCorrections,
 } from './corrections';
 import type { Correction } from './corrections';
+import type { Unit } from '../../src/types/army';
 import { collectWeapons } from './weapons';
 
 /* Invented ids, names and numbers. */
@@ -62,7 +64,10 @@ describe('parseCorrections', () => {
     ['a misspelt key', [{ ...row(), datasheetID: 'd-1' }], /unknown key "datasheetID"/],
     ['an unknown characteristic', [row({ characteristic: 'Q' })], /unknown characteristic "Q"/],
     ['a value that changes nothing', [row({ value: '7' })], /same as "bsdata"/],
-    ['two rows for one number', [row(), row({ datasheetId: 'd-1' })], /row 2: corrects the same number/],
+    ['"ability" beside a BSData value', [row({ ability: 'X' })], /"ability" belongs to a row/],
+    ['a null row without "ability"', [row({ bsdata: null, characteristic: 'Description', value: 'T.' })], /"ability" is missing/],
+    ['a null row for a number', [row({ bsdata: null, ability: 'X' })], /must be "Description"/],
+    ['two rows for one number', [row(), row({ datasheetId: 'd-1' })], /row 2: corrects the same value/],
   ])('rejects %s', (_name, value, message) => {
     expect(parse(value)).toThrow(message);
   });
@@ -266,8 +271,8 @@ describe('corrections in collectWeapons', () => {
     const rows = [row({ profileId: 'p-9' }), row({ datasheetId: 'd-9' })];
     const { run } = attacksOf(rows, [sheet('d-1', shared)]);
     expect(correctionProblems(run)).toEqual([
-      expect.stringMatching(/p-9, A: matches no weapon profile/),
-      expect.stringMatching(/datasheet d-9, A: matches no weapon profile/),
+      expect.stringMatching(/p-9, A: changes nothing kept/),
+      expect.stringMatching(/datasheet d-9, A: changes nothing kept/),
     ]);
   });
 
@@ -281,5 +286,193 @@ describe('corrections in collectWeapons', () => {
     const { run } = attacksOf([row({ profileId: 'p-2' })], [sheet('d-1', shared, profile('p-2', '7'))]);
     expect(run.applied.size).toBe(0);
     expect(correctionProblems(run)).toHaveLength(1);
+  });
+});
+
+const indexOf = (entries: Record<string, XmlNode>): SourceIndex => ({
+  byId: new Map(Object.entries(entries).map(([id, node]) => [id, { node, file: 'made-up.cat' }])),
+  catalogues: new Map(),
+  ptsTypeId: 'pts',
+});
+
+describe('the statline rows of one datasheet', () => {
+  const profile = () => ({ characteristics: { characteristic: [{ '@_name': 'W', '#text': '4' }] } });
+  const row = { profileId: 'p', datasheetId: 'ds', characteristic: 'W', bsdata: '4', value: '5', source: 's' };
+
+  it('changes the profile while the datasheet is built, and only then', () => {
+    const node = profile();
+    const run = newCorrectionRun([row]);
+    const { restore } = correctProfiles(run, 'ds', indexOf({ p: node }));
+    expect(node.characteristics.characteristic[0]['#text']).toBe('5');
+    restore();
+    expect(node.characteristics.characteristic[0]['#text']).toBe('4');
+    expect(correctionProblems(run)).toEqual([]);
+  });
+
+  it('leaves another datasheet alone and reports a value BSData does not have', () => {
+    const node = profile();
+    const run = newCorrectionRun([row, { ...row, datasheetId: 'other', bsdata: '9' }]);
+    correctProfiles(run, 'other', indexOf({ p: node }));
+    expect(node.characteristics.characteristic[0]['#text']).toBe('4');
+    expect(correctionProblems(run)[0]).toContain('BSData does not have the value');
+  });
+});
+
+describe('the ability rows of one datasheet', () => {
+  const ability = (name: string, text: string) => ({
+    '@_name': name,
+    '@_typeName': 'Abilities',
+    characteristics: { characteristic: [{ '@_name': 'Description', '#text': text }] },
+  });
+  const textRow = row({ profileId: 'a', characteristic: 'Description', bsdata: 'Old words.', value: 'New words.' });
+  const nameRow = row({ profileId: 'a', characteristic: 'name', bsdata: 'Old Name', value: 'New Name' });
+  const nullRow = row({
+    profileId: 'e',
+    characteristic: 'Description',
+    bsdata: null,
+    value: 'Added words.',
+    ability: 'Added Ability',
+  });
+  /** What building a datasheet does with a profile: reads its name and its text. */
+  const reading = (node: ReturnType<typeof ability>): string =>
+    node['@_name'] + ' ' + node.characteristics.characteristic[0]['#text'];
+  const unitShowing = (abilities: { name: string; description: string }[]): Unit =>
+    ({ id: 'u', name: 'Unit', faction: 'made-up', abilities }) as unknown as Unit;
+
+  /** The entry's ability profiles, as the parser would read them. */
+  const read = (entry: XmlNode): { name: string; description: string }[] => {
+    const profiles = (entry.profiles as { profile: ReturnType<typeof ability>[] } | undefined)?.profile ?? [];
+    return profiles.map((p) => ({ name: p['@_name'], description: p.characteristics.characteristic[0]['#text'] }));
+  };
+
+  it('corrects a text and a name while the datasheet is built, and counts them when the unit shows them', () => {
+    const node = ability('Old Name', 'Old words.');
+    const run = newCorrectionRun([textRow, nameRow]);
+    const corrected = correctProfiles(run, 'd', indexOf({ a: node }));
+    expect(node['@_name']).toBe('New Name');
+    expect(node.characteristics.characteristic[0]['#text']).toBe('New words.');
+    reading(node);
+    corrected.settle(unitShowing([{ name: 'New Name', description: 'New words.' }]));
+    corrected.restore();
+    expect(node['@_name']).toBe('Old Name');
+    expect(node.characteristics.characteristic[0]['#text']).toBe('Old words.');
+    expect(correctionProblems(run)).toEqual([]);
+    expect(run.applied.size).toBe(2);
+  });
+
+  it('counts a row for a pick ability, and fails one the unit does not show', () => {
+    const run = newCorrectionRun([textRow]);
+    const picked = {
+      ...unitShowing([]),
+      modelGroups: { g: { availableOptions: [{ effect: { abilities: [{ name: 'A', description: 'New words.' }] } }] } },
+    } as unknown as Unit;
+    const node = ability('A', 'Old words.');
+    const corrected = correctProfiles(run, 'd', indexOf({ a: node }));
+    reading(node);
+    corrected.settle(picked);
+    corrected.restore();
+    expect(correctionProblems(run)).toEqual([]);
+
+    const unseen = newCorrectionRun([textRow]);
+    const read = ability('A', 'Old words.');
+    const other = correctProfiles(unseen, 'd', indexOf({ a: read }));
+    reading(read);
+    other.settle(unitShowing([{ name: 'A', description: 'Something else.' }]));
+    other.restore();
+    expect(correctionProblems(unseen)).toEqual([expect.stringMatching(/changes nothing kept/)]);
+  });
+
+  it('does not count a unit that shows the words without reading the profile', () => {
+    const run = newCorrectionRun([textRow]);
+    const corrected = correctProfiles(run, 'd', indexOf({ a: ability('A', 'Old words.') }));
+    corrected.settle(unitShowing([{ name: 'A', description: 'New words.' }]));
+    corrected.restore();
+    expect(correctionProblems(run)).toEqual([expect.stringMatching(/changes nothing kept/)]);
+  });
+
+  it('fails a row whose BSData text is not the one it expects', () => {
+    const node = ability('A', 'Newer words.');
+    const run = newCorrectionRun([textRow]);
+    correctProfiles(run, 'd', indexOf({ a: node })).restore();
+    expect(node.characteristics.characteristic[0]['#text']).toBe('Newer words.');
+    expect(correctionProblems(run)).toEqual([expect.stringMatching(/does not have the value/)]);
+  });
+
+  it('corrects a text a modifier of the profile gives, leaving the profile\'s own', () => {
+    const modifier = { '@_type': 'set', '@_field': 'text-id', '@_value': 'Given words.' };
+    const node = {
+      ...ability('A', 'Own words.'),
+      modifierGroups: { modifierGroup: [{ modifiers: { modifier: [modifier] } }] },
+    };
+    Object.assign(node.characteristics.characteristic[0], { '@_typeId': 'text-id' });
+    const given = { ...textRow, bsdata: 'Given words.', value: 'Right words.' };
+    const own = { ...textRow, bsdata: 'Own words.' };
+    expect(parseCorrections(JSON.stringify([given, own]))).toHaveLength(2);
+    const run = newCorrectionRun([given]);
+    const corrected = correctProfiles(run, 'd', indexOf({ a: node }));
+    expect(modifier['@_value']).toBe('Right words.');
+    expect(node.characteristics.characteristic[0]['#text']).toBe('Own words.');
+    corrected.restore();
+    expect(modifier['@_value']).toBe('Given words.');
+  });
+
+  it('adds the text of a null row to its entry, and takes it out again', () => {
+    const entry: XmlNode = { '@_id': 'e' };
+    const run = newCorrectionRun([nullRow]);
+    const corrected = correctProfiles(run, 'd', indexOf({ e: entry }));
+    expect(read(entry)).toEqual([{ name: 'Added Ability', description: 'Added words.' }]);
+    corrected.settle(unitShowing(read(entry)));
+    corrected.restore();
+    expect(entry).toEqual({ '@_id': 'e' });
+    expect(correctionProblems(run)).toEqual([]);
+  });
+
+  it.each<[string, (held: XmlNode) => Record<string, XmlNode>]>([
+    ['of its own', (held) => ({ e: { profiles: { profile: [held] } } })],
+    ['by a link', (held) => ({ e: { infoLinks: { infoLink: [{ '@_targetId': 't' }] } }, t: held })],
+    ['in a group', (held) => ({ e: { infoGroups: { infoGroup: [{ profiles: { profile: [held] } }] } } })],
+  ])('fails a null row whose ability the entry holds %s', (_, entries) => {
+    const run = newCorrectionRun([nullRow]);
+    correctProfiles(run, 'd', indexOf(entries(ability('Added Ability', 'Words.')))).restore();
+    expect(correctionProblems(run)).toEqual([expect.stringMatching(/has this ability after all/)]);
+  });
+});
+
+describe('the name and keyword rows of a weapon', () => {
+  const sheet = {
+    '@_id': 'd-1',
+    profiles: {
+      profile: [
+        {
+          '@_id': 'w',
+          '@_name': 'Old Blade',
+          '@_typeName': MELEE_PROFILE,
+          characteristics: {
+            characteristic: [
+              { '@_name': 'A', '#text': '2' },
+              { '@_name': 'Keywords', '#text': 'Lethal Hits' },
+            ],
+          },
+        },
+      ],
+    },
+  };
+
+  it('correct the name and the keywords', () => {
+    const run = newCorrectionRun([
+      row({ profileId: 'w', characteristic: 'name', bsdata: 'Old Blade', value: 'New Blade' }),
+      row({ profileId: 'w', characteristic: 'Keywords', bsdata: 'Lethal Hits', value: 'Precision, Twin-linked' }),
+    ]);
+    const weapons = collectWeapons(indexOf({}), sheet, newDiagnostics(), { run, unit: 'u' });
+    expect(weapons).toEqual([
+      expect.objectContaining({ id: 'new-blade', name: 'New Blade', abilities: ['Precision', 'Twin-linked'] }),
+    ]);
+    expect(correctionProblems(run)).toEqual([]);
+  });
+
+  it('take every keyword away with "-"', () => {
+    const run = newCorrectionRun([row({ profileId: 'w', characteristic: 'Keywords', bsdata: 'Lethal Hits', value: '-' })]);
+    const weapons = collectWeapons(indexOf({}), sheet, newDiagnostics(), { run, unit: 'u' });
+    expect(weapons[0].abilities).toEqual([]);
   });
 });

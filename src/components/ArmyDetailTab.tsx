@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Army, Unit } from '../types/army';
-import { createArmyUnit, generateArmyUnitId, getSafeUnitPoints } from '../utils/unitUtils';
+import { createArmyUnit, copyArmyUnit, getSafeUnitPoints } from '../utils/unitUtils';
 import { getArmyTotalPoints, getCeilingGrowthError, keepWithinCeiling } from '../utils/armyLimits';
 import { getEdition } from '../editions/registry';
 import { applyArmyEdit } from '../utils/armyForm';
@@ -142,13 +142,8 @@ export default function ArmyDetailTab({
   const handleDuplicateUnit = (unit: Unit, category: string) => {
     // Generated once per click (not inside the updater, which may be
     // re-invoked by React) so each of N rapid clicks yields a distinct id
-    // (see generateArmyUnitId in unitUtils).
-    // The copy is never the Warlord, so the army can't end up with two HQ-marked units.
-    const duplicatedUnit = {
-      ...unit,
-      id: generateArmyUnitId(),
-      ...(unit.isWarlord ? { isWarlord: false } : {}),
-    };
+    // (see copyArmyUnit in unitUtils).
+    const duplicatedUnit = copyArmyUnit(unit);
     if (refuseIfOverCeiling(currentPoints + getSafeUnitPoints(unit))) {
       setOpenMenuId(null);
       return;
@@ -199,12 +194,13 @@ export default function ArmyDetailTab({
     setOpenMenuId(null);
   };
 
-  const handleUnitUpdate = (update: (prevUnit: Unit) => Unit) => {
-    if (!selectedUnitId || !selectedUnit) return;
+  // False when the change is refused.
+  const handleUnitUpdate = (update: (prevUnit: Unit) => Unit): boolean => {
+    if (!selectedUnitId || !selectedUnit) return false;
     const unitId = selectedUnitId;
     const nextUnitPoints = getSafeUnitPoints(update(selectedUnit));
     if (refuseIfOverCeiling(currentPoints - getSafeUnitPoints(selectedUnit) + nextUnitPoints)) {
-      return;
+      return false;
     }
 
     onArmyUpdate((prevArmy) => {
@@ -223,6 +219,7 @@ export default function ArmyDetailTab({
       }
       return prevArmy;
     });
+    return true;
   };
 
   //controls which category is expanded to add available units

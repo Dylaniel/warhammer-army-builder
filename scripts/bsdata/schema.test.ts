@@ -73,6 +73,7 @@ const CASES: [string, string, string, string, [string, unknown] | null][] = [
   ['weapon', 'weapons.0', 'damage', 'strength', ['type', 'Sniper']],
   ['ability', 'abilities.0', 'description', 'name', null],
   ['stats', `${GROUP}.stats`, 'wounds', 'toughness', null],
+  ['weaponStep', `${GROUP}.weaponStep`, 'free', 'points', null],
 ];
 
 describe.each(CASES)('the %s definition', (_name, where, required, typed, bad) => {

@@ -27,7 +27,12 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/definitions/modelGroup" }
         },
-        "pointTiers": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/pointTier" } }
+        "pointTiers": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/pointTier" } },
+        "wargearPoints": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/count" }
+        },
+        "crucible": { "type": "boolean" }
       }
     },
     "modelGroup": {
@@ -60,7 +65,8 @@
         },
         "limitModifiers": { "$ref": "#/definitions/limitModifierList" },
         "typeId": { "$ref": "#/definitions/text" },
-        "typeName": { "$ref": "#/definitions/text" }
+        "typeName": { "$ref": "#/definitions/text" },
+        "weaponStep": { "$ref": "#/definitions/weaponStep" }
       }
     },
     "wargearOption": {
@@ -76,7 +82,67 @@
         "groupId": { "$ref": "#/definitions/text" },
         "max": { "$ref": "#/definitions/count" },
         "unitMax": { "type": "integer", "minimum": 1 },
-        "limitModifiers": { "$ref": "#/definitions/limitModifierList" }
+        "limitModifiers": { "$ref": "#/definitions/limitModifierList" },
+        "effect": { "$ref": "#/definitions/pickEffect" },
+        "armyMax": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "pickEffect": {
+      "description": "What a pick of a [Crucible] character does to its datasheet.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "abilities": { "type": "array", "items": { "$ref": "#/definitions/abilityObject" } },
+        "removeAbilities": { "$ref": "#/definitions/idList" },
+        "set": { "$ref": "#/definitions/statChange" },
+        "add": { "$ref": "#/definitions/statRaise" },
+        "weaponIds": { "$ref": "#/definitions/idList" },
+        "keywords": { "$ref": "#/definitions/keywordChange" }
+      }
+    },
+    "statChange": {
+      "description": "Characteristics a pick replaces.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "movement": { "$ref": "#/definitions/count" },
+        "toughness": { "type": "integer", "minimum": 1 },
+        "save": { "$ref": "#/definitions/rollValue" },
+        "wounds": { "type": "integer", "minimum": 1 },
+        "leadership": { "$ref": "#/definitions/rollValue" },
+        "objectiveControl": { "$ref": "#/definitions/count" },
+        "invulnerableSave": { "$ref": "#/definitions/rollValue" },
+        "invulnerableSaveCondition": { "$ref": "#/definitions/text" }
+      }
+    },
+    "statRaise": {
+      "description": "Characteristics a pick raises.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "movement": { "type": "integer" },
+        "toughness": { "type": "integer" },
+        "wounds": { "type": "integer" }
+      }
+    },
+    "keywordChange": {
+      "description": "Keywords a pick gives and takes, shown only.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "add": { "$ref": "#/definitions/idList" },
+        "remove": { "$ref": "#/definitions/idList" }
+      }
+    },
+    "weaponStep": {
+      "description": "The price of each weapon beyond the free ones.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["groupIds", "free", "points"],
+      "properties": {
+        "groupIds": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/text" } },
+        "free": { "$ref": "#/definitions/count" },
+        "points": { "$ref": "#/definitions/count" }
       }
     },
     "choiceGroup": {
@@ -247,17 +313,19 @@
       "description": "A rule of the unit: a bare name, or a name with its text.",
       "anyOf": [
         { "$ref": "#/definitions/text" },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["name", "description"],
-          "properties": {
-            "name": { "$ref": "#/definitions/text" },
-            "description": { "type": "string" },
-            "phase": { "type": "array", "items": { "$ref": "#/definitions/gamePhase" } }
-          }
-        }
+        { "$ref": "#/definitions/abilityObject" }
       ]
+    },
+    "abilityObject": {
+      "description": "A rule with its text.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "$ref": "#/definitions/text" },
+        "description": { "type": "string" },
+        "phase": { "type": "array", "items": { "$ref": "#/definitions/gamePhase" } }
+      }
     },
     "stats": {
       "description": "A model's statline.",
@@ -270,7 +338,9 @@
         "save": { "$ref": "#/definitions/rollValue" },
         "wounds": { "type": "integer", "minimum": 1 },
         "leadership": { "$ref": "#/definitions/rollValue" },
-        "objectiveControl": { "$ref": "#/definitions/count" }
+        "objectiveControl": { "$ref": "#/definitions/count" },
+        "invulnerableSave": { "$ref": "#/definitions/rollValue" },
+        "invulnerableSaveCondition": { "$ref": "#/definitions/text" }
       }
     },
     "unitOption": {

@@ -215,6 +215,8 @@ export interface LeftOut {
 export interface Candidate extends NamedAbility {
   /** Set when this occurrence does not count. */
   left?: LeftOut;
+  /** The profile or rule it was read from, and the link that led to it. */
+  part?: { node: XmlNode; link?: XmlNode };
   /** The model entry that holds it, below the datasheet. */
   owner?: string;
   /** How it was reached, to explain a change in the data. */
@@ -236,6 +238,11 @@ export interface AbilityContext {
    * `ALSO_JUDGED_IN` names.
    */
   catalogueIds: string[];
+  /**
+   * The same without the chapters: for a datasheet each chapter gets its own copy of (a
+   * [Crucible] character), so that the base copy holds no chapter's rule.
+   */
+  ownCatalogueIds: string[];
   /** Further catalogues for single rules, by rule id (the rows of `ALSO_JUDGED_IN` with `rules`). */
   ruleCatalogueIds: ReadonlyMap<string, readonly string[]>;
   /** The catalogue's root links to each datasheet, by datasheet id. */
@@ -265,6 +272,7 @@ export const abilityContextFor = (
     return catalogue === undefined ? undefined : attr(catalogue.root, 'id');
   };
   const catalogueIds = [idOf(catalogueFile) ?? ''];
+  const chapterIds: string[] = [];
   const baseId = idOf(baseFile);
   if (catalogueFile === baseFile && baseId !== undefined) {
     factionFiles.forEach((file) => {
@@ -272,6 +280,7 @@ export const abilityContextFor = (
       const id = idOf(file);
       if (file !== baseFile && id !== undefined && catalogue !== undefined && importsRootEntries(catalogue, baseId)) {
         catalogueIds.push(id);
+        chapterIds.push(id);
       }
     });
   }
@@ -312,6 +321,7 @@ export const abilityContextFor = (
 
   return {
     catalogueIds,
+    ownCatalogueIds: catalogueIds.filter((id) => !chapterIds.includes(id)),
     ruleCatalogueIds,
     rootLinks,
     forces: { ids: forceIds, chosen },
@@ -426,6 +436,8 @@ export interface AbilitySurvey {
   abilities: NamedAbility[];
   /** Every occurrence, those left out included. */
   candidates: Candidate[];
+  /** The same in the order the list is built from. */
+  ordered: Candidate[];
   /** Conditions that could not be decided (their node is kept), in words. */
   unknownConditions: string[];
   /** Rules a wargear entry links with no text of its own beside it, as "entry | rule". */
@@ -435,15 +447,36 @@ export interface AbilitySurvey {
 }
 
 /**
+ * The occurrences that make a list: those not left out, a name once. One name twice only where
+ * each is a different model's and the texts differ.
+ */
+export const keptCandidates = <T extends Candidate>(ordered: T[]): T[] => {
+  const kept: T[] = [];
+  ordered.forEach((candidate) => {
+    if (candidate.left !== undefined) return;
+    const same = kept.filter((k) => k.name === candidate.name);
+    const otherModel =
+      candidate.owner !== undefined &&
+      same.every(
+        (k) => k.owner !== undefined && k.owner !== candidate.owner && !sameText(k.description, candidate.description)
+      );
+    if (same.length === 0 || otherModel) kept.push(candidate);
+  });
+  return kept;
+};
+
+/**
  * One walk of the datasheet, assuming the unit's picks can add the categories `addable`.
- * `added` returns those the picks it found visible really can.
+ * `added` returns those the picks it found visible really can. The entries of `skip` are not
+ * walked (a [Crucible] character's picks).
  */
 const walkDatasheet = (
   index: SourceIndex,
   datasheet: XmlNode,
   context: AbilityContext,
   diagnostics: RunDiagnostics,
-  addable: string[]
+  addable: string[],
+  skip: ReadonlySet<XmlNode>
 ): AbilitySurvey & { added: Set<string> } => {
   const added = new Set<string>();
   const found: Candidate[] = [];
@@ -488,7 +521,8 @@ const walkDatasheet = (
     name: string | undefined,
     text: string | undefined,
     frame: Frame,
-    how: { infoGroup: boolean; inlineRule: boolean; ruleLink: boolean }
+    how: { infoGroup: boolean; inlineRule: boolean; ruleLink: boolean },
+    part?: Candidate['part']
   ): void => {
     if (name === undefined || text === undefined || text.trim() === '') return;
     const candidate: Candidate = {
@@ -496,22 +530,26 @@ const walkDatasheet = (
       description: text.trim(),
       via: { ...how, rootLink: frame.rootLink, depth: frame.path.length - 1 },
     };
+    if (part !== undefined) candidate.part = part;
     if (frame.left !== undefined) candidate.left = frame.left;
     if (frame.owner !== undefined) candidate.owner = frame.owner;
     list.push(candidate);
   };
 
-  const addProfile = (profile: XmlNode, frame: Frame, infoGroup: boolean): void => {
+  const addProfile = (profile: XmlNode, frame: Frame, infoGroup: boolean, link?: XmlNode): void => {
     const id = attr(profile, 'id');
     const listed = id !== undefined && context.listedAlthoughHidden.has(id);
     if (listed) diagnostics.listedHiddenProfiles.add(id);
     // A listed profile is judged without its `hidden` attribute; its modifiers still apply.
     const judged = judge(listed ? { ...profile, '@_hidden': 'false' } : profile, frame);
-    add(found, attr(profile, 'name'), abilityText(profile), judged, {
-      infoGroup,
-      inlineRule: false,
-      ruleLink: false,
-    });
+    add(
+      found,
+      attr(profile, 'name'),
+      abilityText(profile),
+      judged,
+      { infoGroup, inlineRule: false, ruleLink: false },
+      link === undefined ? { node: profile } : { node: profile, link }
+    );
   };
 
   /** A rule, linked (`link`) or written inline. */
@@ -540,11 +578,14 @@ const walkDatasheet = (
       judged = { ...judged, left: { cause: 'excluded-model', detail: 'a rule of an entry in EXCLUDED_MODEL_ENTRIES' } };
     }
     const onSheet = frame.path.length === 1 && !infoGroup && link !== undefined;
-    add(onSheet ? sheetRules : found, name, rule.description, judged, {
-      infoGroup,
-      inlineRule: link === undefined,
-      ruleLink: link !== undefined,
-    });
+    add(
+      onSheet ? sheetRules : found,
+      name,
+      rule.description,
+      judged,
+      { infoGroup, inlineRule: link === undefined, ruleLink: link !== undefined },
+      link === undefined ? { node: rule } : { node: rule, link }
+    );
   };
 
   /**
@@ -570,7 +611,7 @@ const walkDatasheet = (
         rules.push({ rule: target, link });
       } else {
         meet(target);
-        if (isAbilityProfile(target)) addProfile(target, judge(link, frame), infoGroup);
+        if (isAbilityProfile(target)) addProfile(target, judge(link, frame), infoGroup, link);
       }
     });
     listOf(holder, 'infoGroups', 'infoGroup').forEach((group) => groups.push({ group }));
@@ -591,7 +632,7 @@ const walkDatasheet = (
   const visit = (node: XmlNode, links: XmlNode[], above: Frame): void => {
     const holders = [node].concat(links);
     const names = holders.map((h) => attr(h, 'name') ?? '');
-    if (names.some((n) => META_SUBTREES.indexOf(n) !== -1) || stack.has(node)) return;
+    if (names.some((n) => META_SUBTREES.indexOf(n) !== -1) || stack.has(node) || skip.has(node)) return;
     stack.add(node);
 
     const isSheet = above.path.length === 0;
@@ -660,23 +701,11 @@ const walkDatasheet = (
     .filter((c) => !listed.some((r) => r.name === c.name && sameText(r.description, c.description)))
     .concat(sheetRules);
 
-  const kept: Candidate[] = [];
-  ordered.forEach((candidate) => {
-    if (candidate.left !== undefined) return;
-    const same = kept.filter((k) => k.name === candidate.name);
-    // One name twice: only when each is a different model's and the texts differ.
-    const otherModel =
-      candidate.owner !== undefined &&
-      same.every(
-        (k) => k.owner !== undefined && k.owner !== candidate.owner && !sameText(k.description, candidate.description)
-      );
-    if (same.length === 0 || otherModel) kept.push(candidate);
-  });
-
   return {
     added,
-    abilities: kept.map(({ name, description }) => ({ name, description })),
+    abilities: keptCandidates(ordered).map(({ name, description }) => ({ name, description })),
     candidates: found.concat(sheetRules),
+    ordered,
     unknownConditions: Array.from(new Set(unknownConditions)),
     wargearRules: Array.from(new Set(wargearRules)),
     profileTypes: Array.from(profileTypes),
@@ -687,13 +716,14 @@ export const surveyAbilities = (
   index: SourceIndex,
   datasheet: XmlNode,
   context: AbilityContext,
-  diagnostics: RunDiagnostics
+  diagnostics: RunDiagnostics,
+  skip: ReadonlySet<XmlNode> = new Set()
 ): AbilitySurvey => {
   // A pick may show another pick that adds a category in turn: walk until no more appear.
   const addable = new Set<string>();
   for (;;) {
     const counted = newDiagnostics();
-    const survey = walkDatasheet(index, datasheet, context, counted, Array.from(addable));
+    const survey = walkDatasheet(index, datasheet, context, counted, Array.from(addable), skip);
     const more = Array.from(survey.added).filter((category) => !addable.has(category));
     if (more.length === 0) {
       diagnostics.unresolvedEntryLinks += counted.unresolvedEntryLinks;
@@ -707,15 +737,16 @@ export const surveyAbilities = (
   }
 };
 
-/** `surveyAbilities`' list, with what was left out recorded in the run's diagnostics. */
-export const collectAbilities = (
+/** `surveyAbilities`, with what was left out recorded in the run's diagnostics. */
+export const recordAbilities = (
   index: SourceIndex,
   datasheet: XmlNode,
   context: AbilityContext,
   diagnostics: RunDiagnostics,
-  unitLabel: string
-): NamedAbility[] => {
-  const survey = surveyAbilities(index, datasheet, context, diagnostics);
+  unitLabel: string,
+  skip?: ReadonlySet<XmlNode>
+): AbilitySurvey => {
+  const survey = surveyAbilities(index, datasheet, context, diagnostics, skip);
   const listed = new Set(survey.abilities.map((a) => a.name));
   const causes = new Map<string, number>();
   survey.candidates.forEach(({ name, left }) => {
@@ -736,5 +767,14 @@ export const collectAbilities = (
     const units = diagnostics.profileTypes.get(type) ?? new Set<string>();
     diagnostics.profileTypes.set(type, units.add(unitLabel));
   });
-  return survey.abilities;
+  return survey;
 };
+
+/** `surveyAbilities`' list, with what was left out recorded in the run's diagnostics. */
+export const collectAbilities = (
+  index: SourceIndex,
+  datasheet: XmlNode,
+  context: AbilityContext,
+  diagnostics: RunDiagnostics,
+  unitLabel: string
+): NamedAbility[] => recordAbilities(index, datasheet, context, diagnostics, unitLabel).abilities;

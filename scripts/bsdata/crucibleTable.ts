@@ -87,6 +87,20 @@ export interface CrucibleDatasheet {
   pairedAbilities?: string;
   /** A unit of this many models that each have an ability and weapons of their own. */
   splitModels?: number;
+  /** Print asks nothing for further weapons, whatever BSData adds (task 20.20). */
+  noStep?: true;
+  /** BSData rule ids print's card has and BSData's datasheet doesn't link (task 20.20). */
+  rules?: string[];
+  /** Names of abilities BSData gives the datasheet and print's card doesn't. */
+  without?: string[];
+}
+
+/** Keywords of print's page a pick gives or takes where BSData says otherwise (task 20.20). */
+export interface CrucibleKeywordRow {
+  add?: string[];
+  remove?: string[];
+  /** BSData's change that print doesn't have. */
+  drop?: string[];
 }
 
 export interface CrucibleSection {
@@ -102,7 +116,23 @@ export interface CrucibleSection {
   loose?: LooseWeapon[];
   broughtChoice?: CrucibleBroughtChoice;
   page?: CruciblePagePick[];
+  /** By the pick's name. */
+  keywords?: Record<string, CrucibleKeywordRow>;
+  /** Weapons the page says a pick brings and BSData's entry doesn't hold, by the pick's name. */
+  brings?: Record<string, string[]>;
+  /** Picks print allows once in an army, by name. */
+  armyMax?: string[];
+  /** Keywords BSData names otherwise than print: BSData's name to print's, in what a pick changes. */
+  printed?: Record<string, string>;
+  /**
+   * BSData infoLink ids on a pick whose rule only explains the pick's text: print gives the
+   * ability under a condition, so it is no ability of the model (as `EXPLAINING_RULE_LINKS`).
+   */
+  explains?: string[];
 }
+
+/** The "Crucible" rule, which every character's card has. */
+export const CRUCIBLE_RULE_ID = '5ce6-a3cf-e871-f081';
 
 /**
  * The page's name of a specialism or ability BSData names otherwise, by BSData entry id: the
@@ -148,6 +178,7 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
       'c11a-f70a-2877-ed27': { name: 'Kataphraktoi Exemplar', limits: { ranged: 2 } },
       'e58d-17d4-71f8-4137': {
         name: 'Null Maiden',
+        rules: ['e348-7090-3aff-ee2c'],
         only: ['Master-crafted boltgun', 'Witchseeker flamer', 'Close combat weapon', 'Executioner greatblade'],
       },
     },
@@ -185,11 +216,15 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Chaos Daemons',
+    // World Eaters lacks the god's Faction keyword on these three.
+    keywords: { 'Daemon of Blood': { add: ['Blood Legions'] } },
     datasheets: {
       '3a39-0b56-25e0-eff8': { name: 'Daemonic Herald' },
       '8597-d6dd-511e-80ae': { name: 'Daemonic Charioteer' },
       '3594-bf68-4a46-fbf8': { name: 'Immortal Champion' },
     },
+    // Collar of Khorne and Swallow Energy: "against Psychic Attacks".
+    explains: ['ebf4-91be-f643-b7e0', 'fbdf-c3cb-dac4-dd9c'],
     once: [
       'Acidic maw',
       "Attendant's hellblades",
@@ -216,7 +251,7 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
     datasheets: {
       'd037-162a-ac85-9c88': { name: 'Plague Sorcerer' },
       '89d8-7e90-be47-59b6': { name: 'Plague Lord' },
-      'fa2a-1b44-a513-318d': { name: 'Tri-lobe Vectors', splitModels: 3 },
+      'fa2a-1b44-a513-318d': { name: 'Tri-lobe Vectors', splitModels: 3, rules: ['ea42-7d15-fd81-73d6'] },
     },
     page: [
       {
@@ -229,6 +264,10 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Drukhari',
+    keywords: {
+      Jetbike: { drop: ['Infantry'] },
+      Skyboard: { drop: ['Infantry'] },
+    },
     datasheets: {
       '62f8-6a75-5ffb-e83b': { name: 'Archtormentor' },
       'b5a1-7e2b-7a1d-bbda': { name: 'Flesh Crafter' },
@@ -261,6 +300,8 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Grey Knights',
+    // Sanctic Hood: "against Psychic Attacks".
+    explains: ['103d-ff8a-b80d-e848'],
     datasheets: {
       '9782-7a59-9b65-21e4': { name: 'Champion of Titan' },
       '2a2d-1f49-9373-4084': { name: 'Venerable Daemon Slayer', limits: { ranged: 2 }, unhidden: ['pistols'] },
@@ -282,6 +323,7 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
       '2b47-b5e8-b297-7bd8': { name: 'Enthroned Agent', limits: { ranged: 2 } },
     },
     page: [{ slot: 'abilities', name: 'High-handed Authority', to: ['Deathwatch Agent', 'Enthroned Agent', 'Martial Agent'] }],
+    printed: { 'Agents of the Imperium': 'Imperial Agents' },
   },
   {
     section: 'Leagues of Votann',
@@ -305,12 +347,16 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Orks',
+    // Dok's Toolz: "while this model is leading a unit".
+    explains: ['ad6e-4a10-70e5-572a'],
     datasheets: {
       '2ba9-e97a-909d-3ac5': { name: 'Hordeboss' },
       '54de-2004-bbc1-3ac6': { name: 'Warphead' },
       '6a69-8e75-49ae-408f': {
         name: 'Upstart Gretchin',
         only: ['Grot blasta', 'Attack squig', 'Close combat weapon'],
+        // Its own ability gives both only while it leads a unit.
+        without: ['Infiltrators', 'Stealth'],
         required: ['Close combat weapon'],
         once: ['Attack squig'],
       },
@@ -334,7 +380,7 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
     section: 'Thousand Sons',
     datasheets: {
       '8e43-1b14-4d87-7d17': { name: 'Magister' },
-      'd288-821d-7fef-f3ae': { name: 'Brayherd Chieftain' },
+      'd288-821d-7fef-f3ae': { name: 'Brayherd Chieftain', without: ['Cabal of Sorcerers'] },
       'f75a-a5e6-f478-6f55': { name: 'Brayherd Shaman' },
     },
   },
@@ -365,9 +411,24 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
     datasheets: {
       '74ba-6762-ef01-32d6': { name: 'Champion of the Chapter' },
       '0385-0e03-0eac-d91c': { name: 'Librarius Adept' },
-      '3fe2-9d72-8251-adb4': { name: 'Venerable Battle-Brother' },
+      '3fe2-9d72-8251-adb4': { name: 'Venerable Battle-Brother', noStep: true },
     },
     once: ['Astartes Grenade Launcher', 'Black Sword'],
+    armyMax: ['Black Sword'],
+    keywords: {
+      'Terminator Armour': { remove: ['Tacticus'], drop: ['Deathwing'] },
+      'Fenrisian Terminator Armour': { remove: ['Tacticus'] },
+      'Mk X Gravis Armour': { remove: ['Tacticus'] },
+      'Heavy Jump Pack and Mk X Gravis Armour': { remove: ['Tacticus'] },
+      'Mk X Phobos Armour': { remove: ['Tacticus'] },
+      'Raider-pattern Bike': { remove: ['Infantry', 'Tacticus'] },
+      'Ravenwing Bike': { remove: ['Infantry', 'Tacticus'] },
+      'Thunderwolf Mount': { remove: ['Infantry'] },
+    },
+    brings: {
+      'Raider-pattern Bike': ['Twin bolt rifle'],
+      'Thunderwolf Mount': ['Teeth and claws'],
+    },
     loose: [{ name: 'Twin bolt rifle', slot: 'ranged-weapons' }, { name: 'Teeth and claws' }],
     broughtChoice: { slot: 'ravenwing-weapons', subgroup: 'Ravenwing Weapons', with: 'Ravenwing Bike' },
     page: [

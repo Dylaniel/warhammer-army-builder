@@ -56,6 +56,7 @@ import {
   LEFT_OUT_CAUSES,
   abilityContextFor,
   collectAbilities,
+  recordAbilities,
   unreadProfiles,
   unusedAbilityProfiles,
   unusedExplainingLinks,
@@ -67,6 +68,7 @@ import type { AbilityContext } from './bsdata/abilities';
 import {
   CORRECTIONS_FILE_NAME,
   correctionProblems,
+  correctProfiles,
   editHint,
   loadCorrections,
   newCorrectionRun,
@@ -98,6 +100,11 @@ import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from
 import { chapterCopies } from './bsdata/crucibleChapters';
 import type { BaseCrucibleUnit } from './bsdata/crucibleChapters';
 import { collectWeapons } from './bsdata/weapons';
+import type { CrucibleWeapons } from './bsdata/weapons';
+import { partsOf } from './bsdata/crucibleEffects';
+import { finishCrucible } from './bsdata/crucibleUnit';
+import type { FinishedUnit } from './bsdata/crucibleUnit';
+import { crucibleProfileReader } from './bsdata/crucibleProfiles';
 import { wrapperNameLookup } from './bsdata/wrapperNames';
 
 /* ------------------------------------------------------------------ */
@@ -342,7 +349,11 @@ const buildUnit = (
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
-  const abilities = collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name);
+  // A [Crucible] character's are read once its picks are known.
+  let abilities =
+    crucible === undefined
+      ? collectAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name)
+      : [];
 
   // --- points -------------------------------------------------------
   const basePoints = ptsCostOf(datasheet);
@@ -397,23 +408,51 @@ const buildUnit = (
     });
   });
 
-  const built =
+  const character =
     crucible === undefined
-      ? { modelGroups, pointTiers, added: [] }
+      ? undefined
       : applyCrucible(
           { index, catalogueId, row: crucible, run: crucibleRun, context: faction + ' / ' + name },
           sheet,
           { modelGroups, pointTiers }
         );
+  const built = character ?? { modelGroups, pointTiers, added: [] };
 
   const corrected = { run: corrections, unit: faction + ' / ' + name };
-  const weapons = collectWeapons(index, sheet, diagnostics, corrected, built.added);
+  const reading: CrucibleWeapons =
+    crucible === undefined ? {} : { datasheetId, read: crucibleProfileReader(index, sheet, faction + ' / ' + name) };
+  let weapons = collectWeapons(index, sheet, diagnostics, corrected, built.added, reading);
   if (weapons.length === 0) diagnostics.datasheetsWithoutWeapons.push(faction + ' / ' + name);
+
+  let finished: FinishedUnit | undefined;
+  if (crucible !== undefined && character !== undefined) {
+    const skip = new Set(character.sheet.picks.flatMap((pick) => partsOf(pick).map((part) => part.node)));
+    // Each chapter has its own copy of a character, so none of them lends the base copy a rule.
+    const own: AbilityContext = { ...abilityContext, catalogueIds: abilityContext.ownCatalogueIds };
+    const survey = recordAbilities(index, datasheet, own, diagnostics, faction + ' / ' + name, skip);
+    finished = finishCrucible({
+      index,
+      catalogueId,
+      context: faction + ' / ' + name,
+      datasheet: sheet,
+      row: crucible,
+      run: crucibleRun,
+      built: character,
+      survey,
+      weapons,
+      ruleCatalogueIds: abilityContext.ruleCatalogueIds,
+      weaponsOf: (part) =>
+        collectWeapons(index, part.node, newDiagnostics(), corrected, part.link ? [part.link] : [], reading),
+    });
+    abilities = finished.abilities;
+    weapons = finished.weapons;
+  }
 
   // --- costed upgrades ---------------------------------------------
   const options: UnitOption[] = [];
   const usedOptionIds = new Set<string>();
-  walkSubtree(index, sheet, diagnostics, 4, (node) => {
+  // A [Crucible] character's priced picks are wargear (`wargearPoints`), not options.
+  walkSubtree(index, sheet, diagnostics, crucible === undefined ? 4 : 0, (node) => {
     if (attr(node, 'type') !== 'upgrade') return;
     const optionName = attr(node, 'name');
     if (optionName === undefined) return;
@@ -432,19 +471,35 @@ const buildUnit = (
     basePoints > 0 ? basePoints : pointTiers.length > 0 ? pointTiers[0].points : 0;
   if (effectiveBasePoints <= 0) diagnostics.datasheetsWithoutPoints.push(faction + ' / ' + name);
 
-  return {
+  const unit: Unit = {
     id: uniqueId(slug(name), usedUnitIds),
     name,
     faction,
     role: roleFor(categoryNames),
     basePoints: effectiveBasePoints,
-    stats,
+    stats: finished?.stats ?? stats,
     options,
     weapons,
     abilities,
-    modelGroups: built.modelGroups,
+    modelGroups: finished?.modelGroups ?? built.modelGroups,
     pointTiers: built.pointTiers,
   };
+  if (finished?.wargearPoints !== undefined) unit.wargearPoints = finished.wargearPoints;
+  if (crucible !== undefined) unit.crucible = true;
+  return unit;
+};
+
+/** `buildUnit` with the datasheet's statline and ability rows applied while it is built. */
+const buildCorrectedUnit = (...args: Parameters<typeof buildUnit>): Unit | undefined => {
+  const [index, datasheet, , , , , corrections] = args;
+  const corrected = correctProfiles(corrections, attr(datasheet, 'id'), index);
+  try {
+    const unit = buildUnit(...args);
+    if (unit !== undefined) corrected.settle(unit);
+    return unit;
+  } finally {
+    corrected.restore();
+  }
 };
 
 /* ------------------------------------------------------------------ */
@@ -871,7 +926,7 @@ const run = (): void => {
     );
     const units: Unit[] = [];
     for (let d = 0; d < datasheets.length; d += 1) {
-      const unit = buildUnit(
+      const unit = buildCorrectedUnit(
         index,
         datasheets[d],
         mapping.faction,
@@ -895,7 +950,7 @@ const run = (): void => {
     outputs.push({ faction: mapping.faction, outFile: factionFileName(mapping.faction), units });
     // A second build of a datasheet the base faction counted: its diagnostics are not counted again.
     chapterBuilds.set(mapping.faction, (datasheet) =>
-      buildUnit(
+      buildCorrectedUnit(
         index,
         datasheet,
         mapping.faction,

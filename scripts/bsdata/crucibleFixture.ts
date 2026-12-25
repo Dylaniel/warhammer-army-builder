@@ -13,6 +13,7 @@ import { attr, isNode } from './common';
 import type { IndexedNode, SourceIndex, XmlNode } from './common';
 import { applyCrucible, crucibleRowOf, newCrucibleRun } from './crucible';
 import type { CrucibleRun, CrucibleUnit } from './crucible';
+import { CRUCIBLE_RULE_ID } from './crucibleTable';
 import type { CrucibleDatasheet, CrucibleSection } from './crucibleTable';
 
 /* Made-up BSData fragments, parsed with the parser's own XML settings. */
@@ -107,6 +108,8 @@ export const catalogue = (datasheet: string): { index: SourceIndex; sheet: XmlNo
     '<catalogue id="cat" name="Test">' +
       wrap('categoryEntries', categories) +
       wrap('sharedSelectionEntries', datasheet) +
+      // Every character's card has this rule, so the finishing needs it.
+      `<sharedRules><rule id="${CRUCIBLE_RULE_ID}" name="Crucible"><description>Made up.</description></rule></sharedRules>` +
       '</catalogue>'
   );
   const byId = new Map<string, IndexedNode>();
@@ -157,6 +160,9 @@ export interface Built {
   sheet: XmlNode;
   run: CrucibleRun;
   table: CrucibleSection[];
+  row: NonNullable<ReturnType<typeof crucibleRowOf>>;
+  /** All that was built, for `finishCrucible`. */
+  full: ReturnType<typeof applyCrucible>;
 }
 
 export const build = (datasheet: string, options: Options = {}, models = 1, shared = ''): Built => {
@@ -201,6 +207,8 @@ export const build = (datasheet: string, options: Options = {}, models = 1, shar
     sheet,
     run,
     table,
+    row,
+    full: built,
   };
 };
 
