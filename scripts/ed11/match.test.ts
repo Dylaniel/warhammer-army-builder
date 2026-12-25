@@ -106,6 +106,21 @@ describe('matchUnits', () => {
     expect(result.units[0].matches.wahapedia).toMatchObject({ status: 'matched', refs: ['7'] });
   });
 
+  it('takes a chapter\u2019s own record before a shared one Space Marines have no unit for', () => {
+    const result = matchUnits(
+      [official('bt', 'black-templars', 'Lone Knight')],
+      {
+        ...none,
+        gdc: [
+          record('gdc', 'sm:1', 'space-marines', 'Lone Knight'),
+          record('gdc', 'bt:1', 'black-templars', 'Lone Knight'),
+        ],
+      },
+      []
+    );
+    expect(result.units[0].matches.gdc).toMatchObject({ status: 'matched', refs: ['bt:1'] });
+  });
+
   it('calls two records for one unit, or one record for two units, ambiguous', () => {
     const two = matchUnits(
       [official('o1', 'orks', 'Lamp Wardens')],
