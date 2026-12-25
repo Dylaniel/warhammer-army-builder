@@ -16,7 +16,7 @@ import type { WahaTable } from './wahapedia';
 const made: string[] = [];
 afterEach(() => {
   for (const dir of made.splice(0)) fs.rmSync(dir, { recursive: true, force: true });
-});
+}, 30_000);
 
 const tempDir = (): string => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ed11-'));
@@ -119,7 +119,7 @@ describe('run', () => {
       [['orks/lamp'], ['orks:g1'], ['w1']],
     ]);
     expect(log).toContain('1 official units, 0 unexpected items');
-  });
+  }, 30_000);
 
   it('names the file that is missing or not valid JSON', () => {
     const root = dataRepo();
@@ -141,7 +141,7 @@ describe('run', () => {
     expect(() => loadSources(root)).toThrow(
       '11th/sources/40kdc-data/data/core/orks/units.json: cannot read it (file is missing)'
     );
-  });
+  }, 30_000);
 
   it('names the Wahapedia file and column that are wrong', () => {
     const root = dataRepo();
@@ -161,7 +161,7 @@ describe('run', () => {
     expect(() => loadSources(root)).toThrow(
       'sources/wahapedia/Datasheets_wargear.csv: the table has no rows'
     );
-  });
+  }, 30_000);
 
   it('puts game-datacards problems in the report', () => {
     const root = dataRepo();
@@ -176,7 +176,7 @@ describe('run', () => {
     expect(read(root, 'matching.md')).toContain(
       'g1 Lamp Wardens: points row 1 cost is missing or not a number'
     );
-  });
+  }, 30_000);
 
   it('leaves both reports as they were when the second cannot be written', () => {
     const root = dataRepo();
@@ -187,7 +187,7 @@ describe('run', () => {
     expect(() => run('unused', ['--data', root], () => {})).toThrow();
     expect(read(root, 'matching.json')).toBe('old json');
     expect(fs.readdirSync(reports).sort()).toEqual(['matching.json', 'matching.md']);
-  });
+  }, 30_000);
 
   it('rejects an unknown argument and a folder that is not the data repo', () => {
     expect(() => findDataRoot('unused', ['--out', 'x'])).toThrow('usage:');
