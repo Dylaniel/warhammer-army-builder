@@ -344,7 +344,7 @@ describe('the hook configurations', () => {
         'SearchPlugins',
         'mcp__visualize',
         'mcp__claude-artifacts',
-      ].sort()
+      ].sort(),
     );
     const [entry] = settings.hooks.PreToolUse;
     expect(entry.matcher).toBe('Bash|PowerShell|Edit|Write|NotebookEdit');
