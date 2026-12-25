@@ -178,14 +178,37 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
     denied(toolCall('write_to_file', { TargetFile: 'data/11th/sources/a' }, { cwd: uri }));
   });
 
+  // The platform is set before the adapter loads, so that both branches run on either system.
+  const decisionOn = (platform: 'win32' | 'linux', command: string): string => {
+    const set = `Object.defineProperty(process, 'platform', { value: '${platform}' })`;
+    const preload = `data:text/javascript,${encodeURIComponent(set)}`;
+    const script = path.join(here, 'antigravity.mjs');
+    const result = spawnSync(process.execPath, ['--import', preload, script], {
+      input: toolCall('run_command', { CommandLine: command }),
+      cwd: root,
+      encoding: 'utf8',
+    });
+    return JSON.parse(result.stdout).decision ?? 'allow';
+  };
+
   // Windows PowerShell runs Antigravity's commands, so there the command is read as PowerShell
-  // alone: as bash, the second string would hide the delete.
-  it.runIf(process.platform === 'win32')('reads a command as PowerShell on Windows', () => {
-    const hidden = 'echo "a \\"; rm -r wt; echo \\""';
-    expect(denied(toolCall('run_command', { CommandLine: hidden }))).toMatch(/through the link/);
-    allowed(toolCall('run_command', { CommandLine: 'echo "a \\"; echo ok; echo "b\\"' }));
+  // alone: as bash, the first string would hide the delete.
+  it.each([
+    ['deny', 'echo "a \\"; rm -r wt; echo \\""'],
+    ['allow', 'echo "a \\"; echo ok; echo "b\\"'],
     // A script block to PowerShell, and two folders to bash.
-    allowed(toolCall('run_command', { CommandLine: 'rm -r {wt,plain}' }));
+    ['allow', 'rm -r {wt,plain}'],
+  ])('reads a command as PowerShell on Windows: %s %s', (decision, command) => {
+    expect(decisionOn('win32', command)).toBe(decision);
+  });
+
+  // Elsewhere the shell is unknown, so either reading can deny.
+  it.each([
+    ['deny', 'rm -r {wt,plain}'],
+    ['deny', 'Remove-Item -Recurse -Force "wt/*"'],
+    ['allow', 'rm -r {plain,inner}'],
+  ])('reads a command as bash and as PowerShell elsewhere: %s %s', (decision, command) => {
+    expect(decisionOn('linux', command)).toBe(decision);
   });
 
   it('denies a write to the faction packs, and allows one beside them', () => {
