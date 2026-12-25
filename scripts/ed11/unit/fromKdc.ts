@@ -103,11 +103,17 @@ export function kdcModels(unit: KdcUnit, list: 'models' | 'added_models'): JsonO
   return unit.compositions.flatMap((c) => recordList(c[list], list, () => undefined));
 }
 
+/** A model count of 40kdc's; null when it gives none, which is unknown and not 0. */
+export function kdcCount(value: unknown): number | null {
+  const count = value === null || value === '' ? NaN : Number(value);
+  return Number.isFinite(count) ? count : null;
+}
+
 export function kdcSheet(unit: KdcUnit, discard: Discard): Sheet {
   const models: SheetModel[] = kdcModels(unit, 'models').map((m) => ({
     name: modelName(text(m.name)),
-    min: Number(m.min),
-    max: Number(m.max),
+    min: kdcCount(m.min),
+    max: kdcCount(m.max),
   }));
   return {
     source: 'kdc',

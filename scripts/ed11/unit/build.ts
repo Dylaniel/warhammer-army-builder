@@ -16,7 +16,7 @@ import { compareWargear } from './compareWargear';
 import { squadsOf } from './swapLimits';
 import { Findings } from './findings';
 import { gdcSheet } from './fromGdc';
-import { kdcModels, kdcSheet } from './fromKdc';
+import { kdcCount, kdcModels, kdcSheet } from './fromKdc';
 import { wahaSheet } from './fromWaha';
 import { inexpressible, kdcDefaults, kdcItems, structuredWargear } from './kdcWargear';
 import type { Inexpressible, StructuredWargear } from './kdcWargear';
@@ -221,20 +221,23 @@ export function buildUnit(input: UnitInput, context: BuildContext): BuiltUnit {
   );
   const abilities = buildAbilities(sheets, kdc, findings, `${official.faction}/${input.id}`);
 
-  const added = (kdc ? kdcModels(kdc, 'added_models') : []).map((m) => ({
-    id: slugify(modelName(String(m.name))),
-    name: modelName(String(m.name)),
-    // 40kdc gives added models no bounds, or `null`: they are then left out, not unknown.
-    ...(m.min !== null && Number.isFinite(Number(m.min)) && { min: Number(m.min) }),
-    ...(m.max !== null && Number.isFinite(Number(m.max)) && { max: Number(m.max) }),
-    weaponIds: allWeapons
-      .filter((w) =>
-        w.itemIds.some((i) =>
-          stringList(m.default_weapon_ids, 'default_weapon_ids', discard).includes(i)
+  const added = (kdc ? kdcModels(kdc, 'added_models') : []).map((m) => {
+    const [min, max] = [kdcCount(m.min), kdcCount(m.max)];
+    return {
+      id: slugify(modelName(String(m.name))),
+      name: modelName(String(m.name)),
+      // 40kdc gives added models no bounds, or `null`: they are then left out, not unknown.
+      ...(min !== null && { min }),
+      ...(max !== null && { max }),
+      weaponIds: allWeapons
+        .filter((w) =>
+          w.itemIds.some((i) =>
+            stringList(m.default_weapon_ids, 'default_weapon_ids', discard).includes(i)
+          )
         )
-      )
-      .map((w) => w.id),
-  }));
+        .map((w) => w.id),
+    };
+  });
 
   noteListingLinks(official.listings, findings);
 

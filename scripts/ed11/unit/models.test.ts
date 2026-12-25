@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { Findings } from './findings';
+import { kdcSheet } from './fromKdc';
 import { buildModels } from './models';
 import { buildStatlines } from './statlines';
 import type { Sheet, SheetStatline } from './sheet';
+import { kdcUnit } from './unitFixture';
 
 type Source = Sheet['source'];
 
@@ -91,6 +93,64 @@ describe('buildModels', () => {
       'disagreement:model-extra:models[moth]',
       'disagreement:model-extra:models[kite]',
     ]);
+  });
+});
+
+describe('buildModels with a count 40kdc does not give', () => {
+  const kdc = (...rows: [string, unknown, unknown][]): Sheet =>
+    kdcSheet(
+      {
+        ...kdcUnit(),
+        compositions: [{ models: rows.map(([name, min, max]) => ({ name, min, max })) }],
+      },
+      () => undefined
+    );
+  const text = (source: 'gdc' | 'wahapedia', ...rows: [string, number, number][]): Sheet =>
+    sheet(source, { models: rows.map(([name, min, max]) => ({ name, min, max })) });
+
+  it('states nothing of it, and keeps a 0', () => {
+    for (const none of [null, undefined, '']) {
+      const { out, findings } = models([kdc(['Warden', none, 0]), text('gdc', ['Warden', 1, 0])]);
+      expect(
+        out.map((m) => [m.min, m.max]),
+        String(none)
+      ).toEqual([[null, 0]]);
+      expect(out[0].mins).toEqual({ gdc: '1' });
+      expect(kinds(findings)).toEqual(['gap:model-count:models[warden].min']);
+    }
+  });
+
+  it('takes what the two text sources agree on', () => {
+    const { out, findings } = models([
+      kdc(['Warden', null, null]),
+      text('gdc', ['Warden', 1, 2]),
+      text('wahapedia', ['Warden', 1, 2]),
+    ]);
+    expect(out.map((m) => [m.min, m.max])).toEqual([[1, 2]]);
+    expect(findings.list).toEqual([]);
+  });
+
+  it('shows it as "?" where the source is quoted', () => {
+    const { findings } = models([
+      kdc(['Warden', 1, 1], ['Moth', null, 2]),
+      text('gdc', ['Warden', 1, 1]),
+    ]);
+    expect(findings.list.find((f) => f.kind === 'model-missing')?.values).toEqual({
+      gdc: '(no row)',
+      kdc: '?-2',
+    });
+  });
+
+  it('lets no line for several rows add up to it', () => {
+    const { out, findings } = models([
+      kdc(['Keeper', null, 1], ['Keeper', 1, 1]),
+      text('gdc', ['Keeper', 1, 2]),
+    ]);
+    expect(out.map((m) => [m.min, m.max])).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    expect(findings.list.every((f) => f.category === 'gap')).toBe(true);
   });
 });
 

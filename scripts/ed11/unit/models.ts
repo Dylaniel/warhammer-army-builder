@@ -37,7 +37,14 @@ interface Claim {
   unfit?: string;
 }
 
-const range = ({ min, max }: SheetModel): string => `${min}-${max}`;
+const range = ({ min, max }: SheetModel): string => `${min ?? '?'}-${max ?? '?'}`;
+
+/** The rows' counts together; null when one is unknown. */
+const sum = (list: SheetModel[], field: 'min' | 'max'): number | null =>
+  list.reduce<number | null>((total, model) => {
+    const count = model[field];
+    return total === null || count === null ? null : total + count;
+  }, 0);
 
 function claims(lead: Sheet, sheet: Sheet, shared: boolean, used: Set<SheetModel>): Claim[] {
   const { each, together } = pair(lead.models, sheet.models, shared);
@@ -47,14 +54,22 @@ function claims(lead: Sheet, sheet: Sheet, shared: boolean, used: Set<SheetModel
     if (!model) return { shown: NO_ROW };
     used.add(model);
     const { min, max, name } = model;
-    return { model, name, min: String(min), max: String(max), shown: range(model) };
+    return {
+      model,
+      name,
+      ...(min !== null && { min: String(min) }),
+      ...(max !== null && { max: String(max) }),
+      shown: range(model),
+    };
   });
   for (const { lines, rows } of together) {
     lines.forEach((line) => used.add(line));
-    const sum = (list: SheetModel[], field: 'min' | 'max'): number =>
-      list.reduce((total, model) => total + model[field], 0);
     const mine = rows.map((index) => lead.models[index]);
-    const fits = (['min', 'max'] as const).every((f) => sum(lines, f) === sum(mine, f));
+    // Nothing adds up to an unknown number.
+    const fits = (['min', 'max'] as const).every((field) => {
+      const total = sum(mine, field);
+      return total !== null && sum(lines, field) === total;
+    });
     const said = lines.map((l) => l.line ?? `${range(l)} ${l.name}`).join('" + "');
     rows.forEach((index, at) => {
       const row = mine[at];

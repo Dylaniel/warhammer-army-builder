@@ -54,8 +54,9 @@ export interface SheetWeapon {
 
 export interface SheetModel {
   name: string;
-  min: number;
-  max: number;
+  /** null: unknown, so the source states nothing of it (40kdc only; a text line gives both). */
+  min: number | null;
+  max: number | null;
   /** The composition line it was read from (text sources only). */
   line?: string;
 }

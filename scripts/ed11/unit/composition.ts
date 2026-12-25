@@ -15,8 +15,11 @@ const bare = (line: string): string => readable(line).replace(BULLET, '');
 // Text that only starts like a model line: a sentence, or one with more after its full stop.
 const VERB = /\b(?:is|are|can|must)\b/i;
 
+/** A model line's row, which gives both counts. */
+type Line = SheetModel & { min: number; max: number };
+
 /** `N Name` or `N-M Name`, optionally ending "model" or "models". */
-function modelOf(part: string): SheetModel | null {
+function modelOf(part: string): Line | null {
   const match = /^(\d+)(?:-(\d+))? (.+)$/.exec(modelName(part));
   if (!match) return null;
   const name = modelName(match[3].replace(/ models?$/i, ''));
@@ -24,17 +27,17 @@ function modelOf(part: string): SheetModel | null {
 }
 
 /** The models of one line, or null when it is not a composition line. */
-function modelsOfLine(line: string): SheetModel[] | null {
+function modelsOfLine(line: string): Line[] | null {
   const text = bare(line);
   if (!/^\d/.test(text) || VERB.test(text) || STOP_BEFORE_MORE.test(text)) return null;
   // Split only where a number follows, so that a name holding "and" stays whole.
   const parts = text.split(/(?:,(?: and)? | and )(?=\d)/i).map(modelOf);
-  return parts.every((part): part is SheetModel => part !== null) ? parts : null;
+  return parts.every((part): part is Line => part !== null) ? parts : null;
 }
 
 /** Rows of one name added together: one alternative may name a model twice. */
-function summed(rows: SheetModel[]): Map<string, SheetModel> {
-  const out = new Map<string, SheetModel>();
+function summed(rows: Line[]): Map<string, Line> {
+  const out = new Map<string, Line>();
   for (const row of rows) {
     const key = looseKey(row.name);
     const known = out.get(key);
@@ -55,7 +58,7 @@ function summed(rows: SheetModel[]): Map<string, SheetModel> {
 }
 
 /** Each model's smallest minimum and largest maximum over the alternatives. */
-function across(alternatives: SheetModel[][]): SheetModel[] {
+function across(alternatives: Line[][]): Line[] {
   const each = alternatives.map(summed);
   const names = new Map<string, string>();
   for (const rows of each)
@@ -82,10 +85,10 @@ export function readComposition(composition: string[], loadout: string[] = []): 
   const given = new Set(composition.map(bare));
   const lines = [...composition, ...loadout.filter((line) => !given.has(bare(line)))];
   const unread: string[] = [];
-  const common: SheetModel[] = [];
-  const blocks: SheetModel[][] = [[]];
+  const common: Line[] = [];
+  const blocks: Line[][] = [[]];
   let announced = false;
-  const perLine: SheetModel[][] = [];
+  const perLine: Line[][] = [];
   let separated = false;
   for (const line of lines) {
     const text = bare(line);
