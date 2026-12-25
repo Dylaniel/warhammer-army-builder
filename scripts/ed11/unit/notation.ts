@@ -122,15 +122,18 @@ export function parseTag(printed: string): Tag | null {
   const colon = text.indexOf(':');
   const head = (colon < 0 ? text : text.slice(0, colon)).trim();
   const condition = colon < 0 ? '' : `: ${text.slice(colon + 1).trim()}`;
-  const rated = /^(.*?) (d?\d+(?:\+\d+)?\+?)$/.exec(head);
+  const rated = /^(.*?) ((?:\d*d)?\d+(?:\+\d+)?\+?)$/.exec(head);
   if (!rated) return { key: head, value: condition };
   return { key: rated[1], value: `${rated[2]}${condition}` };
 }
 
+// Each word begins with a capital, also after a "/" or "anti-". "non-" stays lower case and the
+// word after it takes the capital; any other hyphened word has one ("Twin-linked").
 const titleCase = (text: string): string =>
   text.replace(
-    /(^| |\/|^anti-)([a-z])/g,
-    (_, lead: string, letter: string) => `${lead}${letter.toUpperCase()}`
+    /(^|[ /])(anti-)?(non-)?([a-z])/gi,
+    (_, lead: string, anti: string | undefined, non: string | undefined, letter: string) =>
+      `${lead}${anti ? 'Anti-' : ''}${non ? 'non-' : ''}${letter.toUpperCase()}`
   );
 
 /** The tag as written out, e.g. "Anti-Moth 2+" or "Bright Glow: Kite/Lamp". */
@@ -138,10 +141,7 @@ export function formatTag({ key, value }: Tag): string {
   const colon = value.indexOf(':');
   const rating = (colon < 0 ? value : value.slice(0, colon)).toUpperCase();
   const condition = colon < 0 ? '' : value.slice(colon + 1).trim();
-  const shown = titleCase(condition).replace(
-    /^Non-([a-z])/i,
-    (_, c: string) => `non-${c.toUpperCase()}`
-  );
+  const shown = titleCase(condition);
   return `${titleCase(key)}${rating ? ` ${rating}` : ''}${shown ? `: ${shown}` : ''}`;
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { commonName, looseKey, modelName, statValue, withoutRemark } from './notation';
+import { commonName, formatTag, looseKey, modelName, parseTag, statValue } from './notation';
+import { withoutRemark } from './notation';
 
 describe('looseKey', () => {
   it('writes "men" as "man" and "wolves" as "wolf" in each word', () => {
@@ -35,5 +36,52 @@ describe('statValue', () => {
     expect(statValue('3+')).toBe('3');
     expect(statValue('20+"', true)).toBe('20+');
     expect(statValue('8"', true)).toBe('8');
+  });
+});
+
+describe('parseTag', () => {
+  it('splits the subject, the rating and the condition, in lower case', () => {
+    expect(parseTag('[ANTI\u2011MOTH 2+]')).toEqual({ key: 'anti-moth', value: '2+' });
+    expect(parseTag('Bright Glow 1: non-KITE/LAMP')).toEqual({
+      key: 'bright glow',
+      value: '1: non-kite/lamp',
+    });
+    expect(parseTag('Twin-linked')).toEqual({ key: 'twin-linked', value: '' });
+    expect(parseTag(' ')).toBeNull();
+  });
+
+  it('reads every form of rating, dice with a count before them too', () => {
+    for (const rating of ['2', '12', 'd3', '2d3', 'd6+1', '2d6+3', '4+'])
+      expect(parseTag(`Glow ${rating.toUpperCase()}`), rating).toEqual({
+        key: 'glow',
+        value: rating,
+      });
+  });
+});
+
+describe('formatTag', () => {
+  const written = [
+    'Anti-Moth 2+',
+    'Anti-Kite/Lamp 4+',
+    'Anti-non-Kite/Lamp 4+',
+    'Anti-Tall Kite 3+',
+    'Twin-linked',
+    'Bright Glow 1: non-Kite/Lamp',
+    'Bright Glow 2D3: Kite/non-Lamp',
+    'Bright Glow: non-Lamp',
+  ];
+
+  it.each(written)('writes %j from any spelling of it', (tag) => {
+    for (const printed of [tag, tag.toUpperCase(), tag.toLowerCase()])
+      expect(formatTag(parseTag(printed)!), printed).toBe(tag);
+  });
+
+  it.each(written)('keeps what %j says when it is read back', (tag) => {
+    const read = parseTag(tag)!;
+    expect(parseTag(formatTag(read))).toEqual(read);
+  });
+
+  it('takes a condition that has capitals, as a ruling may write it', () => {
+    expect(formatTag({ key: 'bright glow', value: '2: non-Kite' })).toBe('Bright Glow 2: non-Kite');
   });
 });
