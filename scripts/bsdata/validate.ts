@@ -6,21 +6,38 @@ import type { Unit, UnitStats } from '../../src/types/army';
 import { isNode } from './common';
 import type { SchemaCheck } from './schema';
 
+const isValidRoll = (value: unknown): boolean =>
+  (typeof value === 'number' && Number.isFinite(value) && value >= 1) ||
+  (typeof value === 'string' && /^[1-9][0-9]*\+?$/.test(value));
+
 export const isValidStats = (value: unknown): boolean => {
   if (!isNode(value)) return false;
   const s = value as unknown as UnitStats;
   return (
     typeof s.movement === 'number' &&
     Number.isFinite(s.movement) &&
+    s.movement >= 0 &&
     typeof s.toughness === 'number' &&
     Number.isFinite(s.toughness) &&
+    s.toughness > 0 &&
     typeof s.wounds === 'number' &&
     Number.isFinite(s.wounds) &&
+    s.wounds > 0 &&
     typeof s.objectiveControl === 'number' &&
     Number.isFinite(s.objectiveControl) &&
-    (typeof s.save === 'number' || typeof s.save === 'string') &&
-    (typeof s.leadership === 'number' || typeof s.leadership === 'string')
+    s.objectiveControl >= 0 &&
+    isValidRoll(s.save) &&
+    isValidRoll(s.leadership)
   );
+};
+
+export const parseUnitsJson = (raw: string, file = '<json>'): Unit[] => {
+  const parsed: unknown = JSON.parse(raw.replace(/^\uFEFF/, ''));
+  if (!Array.isArray(parsed)) {
+    const kind = parsed === null ? 'null' : typeof parsed;
+    throw new Error(`Expected JSON array in ${file}, got ${kind}`);
+  }
+  return parsed as Unit[];
 };
 
 export const validateUnit = (
@@ -28,15 +45,24 @@ export const validateUnit = (
   errors: string[],
   schemaCheck: SchemaCheck,
   wrapperNames?: Set<string>
-): void => {
+): number => {
+  if (!isNode(unit)) {
+    const where = 'unknown / unknown: ';
+    const schemaErrors = schemaCheck(unit);
+    schemaErrors.forEach((e) => errors.push(where + 'schema ' + e));
+    errors.push(where + 'unit is not an object');
+    return schemaErrors.length;
+  }
   const where = unit.faction + ' / ' + unit.name + ': ';
-  schemaCheck(unit).forEach((e) => errors.push(where + 'schema ' + e));
+  const schemaErrors = schemaCheck(unit);
+  schemaErrors.forEach((e) => errors.push(where + 'schema ' + e));
   try {
     checkUnit(unit, where, errors, wrapperNames);
   } catch (err) {
     // A unit malformed enough to break a check must not hide the schema errors above.
     errors.push(where + 'checks stopped: ' + (err instanceof Error ? err.message : String(err)));
   }
+  return schemaErrors.length;
 };
 
 /**
@@ -127,12 +153,17 @@ const checkUnit = (unit: Unit, where: string, errors: string[], wrapperNames?: S
           // A group's min must be reachable: its options' caps (own max, else the group's) must sum to it.
           // An option whose max a modifier can raise (limitModifiers) counts at the group's cap: its own max is only the base.
           const cg = choiceGroups[w];
+          if (typeof cg.max === 'number' && Number.isFinite(cg.max) && cg.min > cg.max) {
+            errors.push(where + 'group ' + cg.id + ' min > max');
+          }
           if (cg.min > 0 && cg.max !== null) {
             let capSum = 0;
             for (let o = 0; o < g.availableOptions.length; o += 1) {
               if (g.availableOptions[o].groupId !== cg.id) continue;
               const own = g.availableOptions[o].max;
-              const raised = (g.availableOptions[o].limitModifiers || []).some((m) => m.field === 'max' && (m.op === 'add' || m.value > 0));
+              const raised = (g.availableOptions[o].limitModifiers || []).some(
+                (m) => m.field === 'max' && m.value > 0
+              );
               capSum += own !== undefined && !raised ? own : cg.max;
             }
             if (cg.min > capSum) errors.push(where + 'group ' + cg.id + ' min ' + String(cg.min) + ' exceeds option caps ' + String(capSum));
