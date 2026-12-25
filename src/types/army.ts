@@ -159,6 +159,23 @@ export interface WeaponStep {
   points: number; // each copy beyond `free`, per model
 }
 
+/** What the held picks of a [Crucible] character changed, for the stats card (`describePickChanges`). */
+export interface PickChanges {
+  /** Characteristics that differ from the datasheet's on some statline. */
+  characteristics: (keyof UnitStats)[];
+  /** Names of the held picks that change one of them, in data order, each once. */
+  changedBy: string[];
+  keywordsGained: string[];
+  keywordsLost: string[];
+}
+
+/** One statline of the stats card; no `label` when it stands for the whole unit. */
+export interface Statline {
+  key: string;
+  label?: string;
+  stats: UnitStats;
+}
+
 /**
  * A single wargear swap/addition available to a specific ModelGroup.
  */
