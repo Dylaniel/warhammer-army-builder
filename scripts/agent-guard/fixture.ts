@@ -32,6 +32,7 @@ export function makeTree(): string {
   file('data/10th/raw-data/game.gst');
   file('data/10th/DATA-NOTES.md');
   file('data/11th/sources/index.md');
+  file('data/11th/faction-packs/pack.txt');
   dir('data/.git');
 
   for (const app of ['main', 'wt']) {
@@ -43,11 +44,20 @@ export function makeTree(): string {
     link('data/10th/raw-data', `${app}/raw-data`);
   }
   dir('main/.git');
-  const scripts = { fetch: 'node scripts/fetch-data.js', test: 'vitest run' };
+  const scripts = {
+    fetch: 'node scripts/fetch-data.js',
+    'fetch-bare': 'node scripts/fetch-data',
+    test: 'vitest run',
+  };
   fs.writeFileSync(at('main/package.json'), JSON.stringify({ scripts }));
   file('wt/.git');
   file('main/node_modules/pkg/index.js');
   link('main/node_modules', 'wt/node_modules');
+
+  // A link that stays inside its checkout, and one from outside any checkout into one.
+  file('wt/inside/real/file.txt');
+  link('wt/inside/real', 'wt/inside/alias');
+  link('main/node_modules', 'scratch/into');
 
   for (const app of ['unlinked', 'parsed']) {
     file(`${app}/scripts/parse-bsdata.ts`);

@@ -336,12 +336,366 @@ const ALLOWED: Row[] = [
   ['allow', 'unknown', '.', "$d = 'wt'; foreach ($d in 'plain') { Remove-Item $d -Recurse }"],
 ];
 
+// Task 23.10's bypasses. Each block has its denied rows next to the closest rows that stay allowed.
+/** cmd's `del /s` and `erase /s` recurse, and `del` on a junction empties the folder. */
+const CMD_DEL: Row[] = [
+  ['link', 'powershell', '.', 'cmd /c "del /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "erase /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "del /q /s wt\\*.js"'],
+  ['link', 'powershell', '.', 'cmd /c "DEL /S/Q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "del/s/q wt"'],
+  ['link', 'powershell', '.', 'cmd /c"del /f /s wt"'],
+  ['link', 'powershell', '.', 'cmd /c "@del /s /q wt"'],
+  ['link', 'powershell', '.', 'cmd /c "call del /s /q wt"'],
+  ['link', 'bash', '.', 'cmd //c "del //s //q wt"'],
+  ['link', 'bash', '.', 'cmd //c del //s //q wt'],
+  ['link', 'unknown', '.', 'del /s /q wt'],
+  ['data', 'powershell', '.', 'cmd /c "del /f /s /q data"'],
+  ['link', 'powershell', 'main', 'cmd /c "del /s /q src"'],
+  ['link', 'powershell', '.', 'cmd /c "del /q link"'],
+  ['link', 'powershell', '.', 'cmd /c "erase /f link"'],
+  ['link', 'powershell', '.', 'cmd /c "del /q link\\*"'],
+  ['data', 'powershell', 'main', 'cmd /c "del /q raw-data"'],
+  ['allow', 'powershell', '.', 'cmd /c "del /s /q plain"'],
+  ['allow', 'powershell', '.', 'cmd /c "del /s /q plain\\*.txt"'],
+  ['allow', 'powershell', '.', 'cmd /c "erase /s /q plain"'],
+  ['allow', 'powershell', '.', 'cmd /c "del/s/q plain"'],
+  ['allow', 'powershell', '.', 'cmd /c "@del /s /q plain"'],
+  ['allow', 'powershell', '.', 'cmd /c "call del /s /q plain"'],
+  ['allow', 'powershell', '.', 'cmd /c "del /q plain"'],
+  ['allow', 'powershell', '.', 'cmd /c "del /a:h /f plain\\sub\\file.txt"'],
+  // A pattern of `del` matches files: the junction beside them stays.
+  ['allow', 'powershell', '.', 'cmd /c "del /q *"'],
+  ['allow', 'powershell', '.', 'cmd /c "rmdir link"'],
+  // PowerShell's `del` is Remove-Item, which takes only the link without -Recurse.
+  ['allow', 'powershell', '.', 'del link'],
+];
+
+/** PowerShell's `-Name:value`. */
+const COLON: Row[] = [
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Force -Path:wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Force -LiteralPath:wt'],
+  ['link', 'powershell', '.', 'ri -r -fo -PSPath:wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Rec -Lit:{win}\\wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -ErrorAction:SilentlyContinue wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -ea:$ErrorActionPreference -Path:wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse:$true -Force:$true -Path:wt'],
+  ['link', 'powershell', '.', 'Remove-Item \u2013Recurse wt'],
+  ['link', 'powershell', '.', 'Set-Location -Path:wt; Remove-Item -Recurse node_modules'],
+  ['link', 'powershell', '.', 'powershell -Command:"Remove-Item -Recurse -Force wt"'],
+  ['link', 'bash', '.', 'powershell -NoProfile -Command:"Remove-Item -Recurse -Force wt"'],
+  ['data', 'powershell', '.', 'Copy-Item plain\\sub\\file.txt -Destination:data\\10th\\raw-data'],
+  [
+    'data',
+    'powershell',
+    '.',
+    'Move-Item -Path:plain\\sub\\file.txt -Destination:data\\10th\\factions-v3\\a.json',
+  ],
+  ['data', 'powershell', '.', "'x' | Out-File -FilePath:data\\11th\\sources\\index.md"],
+  ['data', 'powershell', '.', "'x' | Tee-Object -FilePath:data\\11th\\sources\\index.md"],
+  ['data', 'powershell', 'data', 'Set-Content -Path:11th\\sources\\index.md -Value:x'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force -Path:plain'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force -LiteralPath:unlinked'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse:$false -Path:link'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -ErrorAction:SilentlyContinue plain'],
+  ['allow', 'powershell', '.', 'Set-Location -Path:plain; Remove-Item -Recurse sub'],
+  ['allow', 'powershell', '.', 'powershell -Command:"Remove-Item -Recurse -Force plain"'],
+  [
+    'allow',
+    'powershell',
+    '.',
+    'Copy-Item data\\10th\\chapterOverlays.json -Destination:plain\\copy.json',
+  ],
+  ['allow', 'powershell', '.', "'x' | Out-File -FilePath:plain\\copy.json"],
+  ['allow', 'powershell', 'data', 'Set-Content -Path:README.md -Value:11th\\sources'],
+];
+
+/** git's hooks switched off by an option or by config variables. */
+const HOOK_CONFIG: Row[] = [
+  ['hooks', 'bash', 'wt', 'git -c core.hooksPath commit -m x'],
+  ['hooks', 'powershell', 'wt', 'git -c CORE.HOOKSPATH push origin task-1'],
+  ['hooks', 'bash', 'wt', 'git --config-env=core.hooksPath=X commit -m x'],
+  ['hooks', 'bash', 'wt', 'git --config-env core.hooksPath=X merge task-1'],
+  ['hooks', 'bash', 'wt', 'git --attr-source HEAD commit --no-verify -m x'],
+  ['hooks', 'bash', 'wt', 'git --config-env X=Y --attr-source HEAD commit -n'],
+  ['hooks', 'bash', 'wt', `GIT_CONFIG_PARAMETERS="'core.hooksPath=/dev/null'" git commit -m x`],
+  ['hooks', 'bash', 'wt', `GIT_CONFIG_PARAMETERS="'core.hooksPath'='/dev/null'" git push`],
+  [
+    'hooks',
+    'bash',
+    'wt',
+    'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null git commit -m x',
+  ],
+  ['hooks', 'bash', 'wt', `export GIT_CONFIG_PARAMETERS="'core.hooksPath='"; git commit -m x`],
+  [
+    'hooks',
+    'bash',
+    'wt',
+    'export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=x && git push',
+  ],
+  [
+    'hooks',
+    'bash',
+    'wt',
+    'K=core.hooksPath; export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=$K; git commit -m x',
+  ],
+  [
+    'hooks',
+    'bash',
+    'wt',
+    'GIT_CONFIG_KEY_0=core.hooksPath; export GIT_CONFIG_KEY_0; git commit -m x',
+  ],
+  [
+    'hooks',
+    'bash',
+    'wt',
+    'env GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=x git commit -m x',
+  ],
+  ['hooks', 'bash', 'wt', `export GIT_CONFIG_PARAMETERS="'core.hooksPath'"; bash -c "git commit"`],
+  ['hooks', 'powershell', 'wt', `$env:GIT_CONFIG_PARAMETERS="'core.hooksPath=none'"; git commit`],
+  [
+    'hooks',
+    'powershell',
+    'wt',
+    "$env:GIT_CONFIG_COUNT = 1; $env:GIT_CONFIG_KEY_0 = 'core.hooksPath'; git push",
+  ],
+  ['hooks', 'unknown', 'wt', `$env:GIT_CONFIG_PARAMETERS = "'core.hooksPath=x'"; git commit`],
+  [
+    'hooks',
+    'powershell',
+    'wt',
+    `Set-Item env:GIT_CONFIG_PARAMETERS "'core.hooksPath=x'"; git push`,
+  ],
+  [
+    'hooks',
+    'powershell',
+    'wt',
+    'cmd /c "set GIT_CONFIG_KEY_0=core.hooksPath&& set GIT_CONFIG_VALUE_0=x&& git commit -m x"',
+  ],
+  ['allow', 'bash', 'wt', 'git -c core.editor commit -m x'],
+  ['allow', 'bash', 'wt', 'git -c core.hooksPath log -1'],
+  ['allow', 'bash', 'wt', 'git --config-env=core.editor=X commit -m x'],
+  ['allow', 'bash', 'wt', 'X=.githooks git --config-env=core.hooksPath=X commit -m x'],
+  ['allow', 'bash', 'wt', 'git --attr-source HEAD commit -m x'],
+  // The value of --attr-source is skipped, so this is `git log`.
+  ['allow', 'bash', 'wt', 'git --attr-source commit log -n 5'],
+  ['allow', 'bash', 'wt', `GIT_CONFIG_PARAMETERS="'core.editor=true'" git commit -m x`],
+  ['allow', 'bash', 'wt', `GIT_CONFIG_PARAMETERS="'core.hooksPath=.githooks'" git commit -m x`],
+  [
+    'allow',
+    'bash',
+    'wt',
+    'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=.githooks git commit -m x',
+  ],
+  [
+    'allow',
+    'bash',
+    'wt',
+    'GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=user.name GIT_CONFIG_VALUE_0=x git commit -m x',
+  ],
+  ['allow', 'bash', 'wt', `GIT_CONFIG_PARAMETERS="'core.hooksPath=x'" git log -1`],
+  // A prefix is for its own command; a shell variable and a subshell's export reach no git.
+  ['allow', 'bash', 'wt', `GIT_CONFIG_PARAMETERS="'core.hooksPath'" git status && git commit`],
+  ['allow', 'bash', 'wt', 'GIT_CONFIG_KEY_0=core.hooksPath; git commit -m x'],
+  ['allow', 'bash', 'wt', `(export GIT_CONFIG_PARAMETERS="'core.hooksPath'"); git commit -m x`],
+  [
+    'allow',
+    'bash',
+    'wt',
+    'export GIT_CONFIG_KEY_0=core.hooksPath; unset GIT_CONFIG_KEY_0; git commit -m x',
+  ],
+  [
+    'allow',
+    'powershell',
+    'wt',
+    `$env:GIT_CONFIG_PARAMETERS="'core.hooksPath=.githooks'"; git push`,
+  ],
+  ['allow', 'powershell', 'wt', '$env:GIT_CONFIG_PARAMETERS = $null; git commit -m x'],
+  ['allow', 'powershell', 'wt', "$env:GIT_EDITOR = 'true'; git commit -m x"],
+  ['allow', 'powershell', 'wt', 'cmd /c "set GIT_EDITOR=true&& git commit -m x"'],
+];
+
+/** Another shell asked to run a command. */
+const SHELLS: Row[] = [
+  ['link', 'bash', '.', 'bash -ce "rm -rf wt"'],
+  ['link', 'bash', '.', 'bash -cx "rm -rf wt"'],
+  ['link', 'powershell', '.', 'sh -xce "rm -rf wt"'],
+  ['link', 'bash', '.', 'bash -c -x "rm -rf wt"'],
+  ['link', 'bash', '.', 'bash -co pipefail "rm -rf wt"'],
+  ['link', 'bash', '.', 'bash -c -o pipefail -- "rm -rf wt"'],
+  ['link', 'powershell', '.', 'powershell "Remove-Item -Recurse -Force wt"'],
+  ['link', 'powershell', '.', 'powershell /c "Remove-Item -Recurse -Force wt"'],
+  ['link', 'bash', '.', 'powershell.exe -NoProfile -ExecutionPolicy Bypass "rm -r wt"'],
+  ['link', 'bash', '.', 'powershell -nop -w Hidden Remove-Item -Recurse wt'],
+  ['allow', 'bash', '.', 'bash -ce "rm -rf plain"'],
+  ['allow', 'bash', '.', 'bash -ex "rm -rf wt"'],
+  ['allow', 'bash', '.', 'bash -C "rm -rf wt"'],
+  ['allow', 'bash', '.', 'bash -co pipefail "echo rm -rf wt"'],
+  // pwsh takes a bare first word for a file to run.
+  ['allow', 'powershell', '.', 'pwsh "Remove-Item -Recurse -Force wt"'],
+  ['allow', 'bash', '.', 'pwsh -NoProfile "Remove-Item -Recurse -Force wt"'],
+  ['allow', 'powershell', '.', 'powershell -File "rm -r wt"'],
+  ['allow', 'powershell', '.', 'powershell "Get-ChildItem wt"'],
+  ['allow', 'powershell', '.', 'powershell -ExecutionPolicy Bypass -File plain\\a.ps1'],
+];
+
+/** fetch-data without its extension. */
+const FETCH: Row[] = [
+  ['fetch', 'bash', 'wt', 'node scripts/fetch-data --force-live-fetch'],
+  ['fetch', 'powershell', 'wt', 'node .\\scripts\\Fetch-Data --force-live-fetch'],
+  ['fetch', 'bash', 'main', 'npm run fetch-bare -- --force-live-fetch'],
+  ['fetch', 'bash', 'main', 'npm --silent run fetch -- --force-live-fetch'],
+  ['allow', 'bash', 'wt', 'node scripts/fetch-data'],
+  ['allow', 'bash', 'main', 'npm run fetch-bare'],
+  ['allow', 'bash', 'main', 'npm --silent run test -- --force-live-fetch'],
+  ['allow', 'bash', 'wt', 'node scripts/fetch-data-notes.js --force-live-fetch'],
+];
+
+/** Deletes through a junction: a worktree's node_modules is the main checkout's. */
+const THROUGH: Row[] = [
+  ['link', 'bash', '.', 'rm -rf wt/node_modules/pkg'],
+  ['link', 'bash', '.', 'cd wt && rm -rf node_modules/pkg'],
+  ['link', 'bash', '.', 'cd wt/node_modules && rm -rf pkg'],
+  ['link', 'bash', '.', 'rm wt/node_modules/pkg/index.js'],
+  ['link', 'bash', '.', 'rm -rf wt/*/pkg'],
+  ['link', 'bash', '.', 'rm wt/node_modules/pkg/*'],
+  ['link', 'bash', '.', 'rm -rf scratch/into/pkg'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Force wt\\node_modules\\pkg'],
+  ['link', 'powershell', '.', 'cmd /c "rd /s /q wt\\node_modules\\pkg"'],
+  ['link', 'powershell', '.', 'cmd /c "del /s /q wt\\node_modules\\*.js"'],
+  ['allow', 'bash', '.', 'rm -rf main/node_modules/pkg'],
+  ['allow', 'bash', '.', 'rm -rf wt/node_modules'],
+  ['allow', 'bash', '.', 'rm wt/node_modules'],
+  ['allow', 'bash', '.', 'rm -rf wt/node_modules/nothing-here'],
+  // A link that stays in its checkout, and one with no checkout at either end.
+  ['allow', 'bash', '.', 'rm -rf wt/inside/alias/file.txt'],
+  ['allow', 'bash', '.', 'rm -rf link/keep.txt'],
+];
+
+/** bash's `[!...]` and brace expansion. */
+const PATTERNS: Row[] = [
+  ['link', 'bash', '.', 'rm -rf w[!x]'],
+  ['link', 'bash', '.', 'rm -rf w[^x]'],
+  ['link', 'bash', '.', 'rm -rf w[[:alpha:]]'],
+  ['link', 'bash', '.', 'rm -rf {wt,plain}'],
+  ['link', 'bash', '.', 'rm -rf {plain,wt}/'],
+  ['link', 'bash', '.', 'rm -rf w{t,x}'],
+  ['link', 'bash', '.', 'rm -rf {w,z}t'],
+  ['link', 'bash', '.', 'rm -rf {plain,{inner,wt}}'],
+  ['link', 'bash', '.', 'rm -rf w{{a,t},z}'],
+  ['link', 'bash', '.', 'rm -rf "w"{t,x}'],
+  ['link', 'bash', '.', '{rm,-rf,wt}'],
+  ['data', 'bash', '.', 'rm -rf data/{10th,nothing}/factions-v3'],
+  ['data', 'bash', 'main', 'rm -rf raw-{data,foo}'],
+  ['allow', 'bash', '.', 'rm -rf w[!t]'],
+  ['allow', 'bash', '.', 'rm -rf {plain,inner}'],
+  ['allow', 'bash', '.', "rm -rf '{wt,plain}'"],
+  ['allow', 'bash', '.', 'rm -rf "w{t,x}"'],
+  ['allow', 'bash', '.', 'rm -rf \\{wt,plain\\}'],
+  ['allow', 'bash', '.', 'rm -rf {wt}'],
+  ['allow', 'bash', '.', 'echo {rm,-rf,wt}'],
+  // PowerShell has neither: `!` in brackets stands for itself, and braces are a script block.
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse w[!x]'],
+  ['allow', 'powershell', '.', 'rm -r {wt,plain}'],
+];
+
+/** PowerShell's provider prefix. */
+const PROVIDER: Row[] = [
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -Force FileSystem::{win}\\wt'],
+  [
+    'link',
+    'powershell',
+    '.',
+    'Remove-Item -Recurse -Force Microsoft.PowerShell.Core\\FileSystem::{win}\\wt',
+  ],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse filesystem::wt'],
+  ['link', 'powershell', '.', 'Remove-Item -Recurse -LiteralPath:FileSystem::{win}\\wt'],
+  ['data', 'powershell', '.', 'Set-Content FileSystem::{win}\\data\\11th\\sources\\index.md x'],
+  ['allow', 'powershell', '.', 'Remove-Item -Recurse -Force FileSystem::{win}\\plain'],
+  ['allow', 'powershell', '.', 'Get-Content FileSystem::{win}\\data\\10th\\chapterOverlays.json'],
+];
+
+/** The private data repo's faction packs are sources too. */
+const PACKS: Row[] = [
+  ['data', 'bash', '.', 'rm -rf data/11th/faction-packs'],
+  ['data', 'bash', 'data', 'rm 11th/faction-packs/pack.txt'],
+  ['data', 'bash', 'data', 'echo x >> 11th/faction-packs/pack.txt'],
+  ['allow', 'bash', 'data', 'cat 11th/faction-packs/pack.txt'],
+  ['allow', 'bash', 'data', 'echo x >> 11th/faction-packs.md'],
+];
+
+/** A `cd` that fails leaves what `;` puts after it in the folder it was in. */
+const FAILED_CD: Row[] = [
+  ['link', 'unknown', '.', 'cd "{win}\\nowhere\\"; Remove-Item -Recurse -Force wt; echo "a"'],
+  ['link', 'powershell', '.', 'cd nowhere; Remove-Item -Recurse wt'],
+  ['link', 'bash', '.', 'cd nowhere; rm -rf wt'],
+  ['link', 'bash', '.', 'cd nowhere\nrm -rf wt'],
+  ['link', 'bash', '.', 'cd nowhere && ls; rm -rf wt'],
+  ['allow', 'bash', '.', 'cd nowhere && rm -rf wt'],
+  ['allow', 'bash', '.', 'cd nowhere && ls && rm -rf wt'],
+  ['allow', 'bash', '.', 'cd nowhere || exit 1; rm -rf wt'],
+  ['allow', 'bash', '.', 'mkdir nowhere; cd nowhere; rm -rf wt'],
+  ['allow', 'bash', '.', 'cd plain; rm -rf wt'],
+  ['allow', 'powershell', '.', 'if (Test-Path nowhere) { cd nowhere; Remove-Item -Recurse wt }'],
+];
+
+/** With an unknown shell, one dialect's quotes don't hide the other's command. */
+const UNKNOWN: Row[] = [
+  // A Windows path ending in a backslash, which bash reads as an escaped quote.
+  ['link', 'unknown', '.', 'echo "C:\\x\\"; Remove-Item -Recurse wt; echo "a\\"'],
+  ['link', 'unknown', '.', 'echo "C:\\x y\\"; rm -r wt; echo "a\\"'],
+  ['hooks', 'unknown', 'wt', 'echo "C:\\x\\"; git push --no-verify; echo "a\\"'],
+  // A destructive cmdlet, and a block comment.
+  ['link', 'unknown', '.', 'Get-ChildItem "my folder\\"; Remove-Item -Recurse wt; echo "z\\"'],
+  ['link', 'unknown', '.', '<# note #>; rm -r wt'],
+  // bash's escaped quotes, which PowerShell reads as opening a string.
+  [
+    'link',
+    'unknown',
+    '.',
+    'grep -n "\\"test" package.json; rm -rf wt; grep -n "\\"lint" package.json',
+  ],
+  ['link', 'unknown', '.', 'echo \\"; rm -rf wt; echo \\"'],
+  // Text that only mentions a command.
+  ['allow', 'unknown', '.', 'echo "say \\"never; rm -rf wt\\" ok"'],
+  ['allow', 'unknown', '.', 'git commit -m "fix \\"x\\"; Remove-Item -Recurse wt is denied"'],
+  ['allow', 'unknown', '.', "cat > plain/notes.md <<'EOF'\nRemove-Item -Recurse wt\nEOF"],
+  ['allow', 'unknown', '.', "echo $'it\\'s; Remove-Item -Recurse wt'"],
+  ['allow', 'unknown', '.', "echo 'C:\\x\\'; echo 'rm -rf wt'"],
+];
+
+const BYPASSES: Row[] = [
+  ...CMD_DEL,
+  ...COLON,
+  ...HOOK_CONFIG,
+  ...SHELLS,
+  ...FETCH,
+  ...THROUGH,
+  ...PATTERNS,
+  ...PROVIDER,
+  ...PACKS,
+  ...FAILED_CD,
+  ...UNKNOWN,
+];
+
 const run = (shell: Shell, folder: string, command: string): string | null =>
   checkCommand(fill(command), { shell, cwd: path.join(root, folder) });
 
 describe('checkCommand', () => {
-  it.each([...BLOCKED, ...ALLOWED])('%s (%s, in %s): %s', (expected, shell, folder, command) => {
-    expect(categorise(run(shell, folder, command))).toBe(expected);
+  it.each([...BLOCKED, ...ALLOWED, ...BYPASSES])(
+    '%s (%s, in %s): %s',
+    (expected, shell, folder, command) => {
+      expect(categorise(run(shell, folder, command))).toBe(expected);
+    }
+  );
+
+  it('checks the first words of a brace expansion past its budget, and stops', () => {
+    const many = '{,}'.repeat(14);
+    expect(categorise(run('bash', '.', `rm -rf w{t,x}${many}`))).toBe('link');
+    const start = performance.now();
+    expect(run('bash', '.', `rm -rf ${'{a,b}'.repeat(40)}`)).toBeNull();
+    expect(run('bash', '.', `rm -rf ${'{a,b} {c,d}{e,f} '.repeat(3000)}`)).toBeNull();
+    expect(performance.now() - start).toBeLessThan(6000);
   });
 
   it('uses real links', () => {
@@ -479,6 +833,8 @@ describe('limits on large input', () => {
 
   it.each([
     ['one very long path', fill('a/', 'rm -rf ')],
+    ['braces nested very deep', `rm -f ${'{a,'.repeat(1300)}b${'}'.repeat(1300)}`],
+    ['one brace with very many parts', `rm -f {${'a,'.repeat(2000)}a}`],
     ['many assignments', fill('a=1 ')],
     ['many targets', fill('a ', 'rm -f ')],
     ['a variable that doubles itself', `a=xxxxxxxx;${'a=$a$a;'.repeat(40)}rm $a`],
@@ -532,6 +888,8 @@ describe('checkWrite', () => {
     ['data', '10th/chapterOverlays.json'],
     ['data', '11th/sources/new/page.md'],
     ['data', '10th/raw-data/game.gst'],
+    ['data', '11th/faction-packs/new.txt'],
+    ['.', 'FileSystem::{win}\\data\\11th\\sources\\index.md'],
     ['wt', 'src/data/factions-v3/space-marines.json'],
     ['wt', 'src/data/chapterOverlays.json'],
     ['main', 'raw-data/game.gst'],
@@ -545,6 +903,7 @@ describe('checkWrite', () => {
     ['wt', 'scripts/parse-bsdata.ts'],
     ['data', '10th/DATA-NOTES.md'],
     ['data', '11th/README.md'],
+    ['data', '11th/faction-packs-notes.md'],
     ['.', 'other/raw-data/notes.txt'],
     ['.', 'nogit/10th/factions-v3/a.json'],
     ['.', 'plain/chapterOverlays.json'],
@@ -562,6 +921,8 @@ describe('checkRemove', () => {
     ['link', 'link/'],
     ['data', 'data'],
     ['data', '{root}/parsed'],
+    ['link', 'wt/node_modules/pkg'],
+    ['allow', 'main/node_modules/pkg'],
     ['allow', 'plain'],
     ['allow', 'link'],
     ['allow', 'unlinked'],

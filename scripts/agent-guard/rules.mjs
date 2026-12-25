@@ -18,35 +18,45 @@ import {
   isProjectHooks,
   isProtected,
   isSkipped,
+  linkAbove,
   lstat,
   protectedBelow,
   realOf,
 } from './paths.mjs';
-import { parse } from './shell.mjs';
+import { expandBraces, parse } from './shell.mjs';
 
 /**
- * @typedef {{ cwd: string | null, vars: Map<string, string>, dialect: import('./shell.mjs').Dialect,
- *   budget: { left: number }, deadline: number,
+ * @typedef {{ value: string, known: boolean }} Variable
+ * @typedef {{ cwd: string | null, vars: Map<string, string>, env: Map<string, Variable>,
+ *   dialect: import('./shell.mjs').Dialect, source: string, budget: { left: number },
+ *   braces: { left: number }, deadline: number, resume?: string | null, cmdletsStand: boolean,
  *   quoted: (word: import('./shell.mjs').Word) => boolean }} State
- * @typedef {{ value: string, known: boolean, glob: boolean }} Arg
+ *   `env`: the environment variables the command line sets, by upper-case name. `resume`: the
+ *   folder to go back to where an `&&` chain ends, after a `cd` in it that fails.
+ * @typedef {{ value: string, known: boolean, glob: boolean, at: number }} Arg
  */
 
 /** Past either limit the call is allowed: the hook itself is given up on after 10 seconds. */
 const MAX_LENGTH = 100_000;
 const TIME_LIMIT_MS = 2000;
+const MAX_BRACE_STEPS = 2000;
 const isLate = (state) => Date.now() > state.deadline;
 
 // The same in Git Bash, PowerShell and cmd, and it fails on a real folder that holds anything.
 const REMOVE_LINK =
   "to remove only a link, use `node -e \"require('fs').rmdirSync('<link>')\"` (forward slashes)";
 
-/** git's worktree removal does follow a junction; other recursive deletes only in some versions. */
-const linkReason = (target, link, byGit) =>
-  `Blocked: ${byGit ? 'git worktree remove of' : 'recursive delete of'} ${target}, because it ` +
-  `${byGit ? 'would' : 'can'} go through the link ${link} and erase the files in the folder it ` +
-  'points to. Instead: for a worktree, only the orchestrator removes it, with ' +
-  '`node .claude/skills/orchestrator-worktree/scripts/worktree.mjs remove <path>` (a sub-agent ' +
-  `reports it instead); ${REMOVE_LINK}; otherwise ask the owner.`;
+/** git's worktree removal does follow a junction; other deletes only in some versions. */
+const linkReason = (target, link, byGit, recursive = true) => {
+  const action = byGit ? 'git worktree remove of' : `${recursive ? 'recursive ' : ''}delete of`;
+  return (
+    `Blocked: ${action} ${target}, because it ${byGit ? 'would' : 'can'} go through the link ` +
+    `${link} and erase the files in the folder it points to. Instead: for a worktree, only the ` +
+    'orchestrator removes it, with `node .claude/skills/orchestrator-worktree/scripts/' +
+    `worktree.mjs remove <path>\` (a sub-agent reports it instead); ${REMOVE_LINK}; otherwise ` +
+    'ask the owner.'
+  );
+};
 
 const dataReason = (action, target) =>
   `Blocked: ${action} ${target}, because it is or holds private game data that only the parser ` +
@@ -78,6 +88,7 @@ const PREFIXES = {
   nohup: null,
   command: null,
   builtin: null,
+  call: null,
   exec: /^-a$/,
   nice: /^-n$/,
   sudo: /^-[ugphCrt]$/,
@@ -95,6 +106,20 @@ const CONTENT_WRITERS = new Set(
   )
 );
 const FILE_WRITERS = new Set(['tee', 'tee-object', 'sed', 'truncate']);
+const ENV_SETTERS = new Set(['set-item', 'si', 'new-item', 'ni', 'set-content', 'sc']);
+/** PowerShell's own names for the above: bash has no command called any of these. */
+const CMDLETS = new Set(
+  [...DELETES, ...COPIES, ...CONTENT_WRITERS, ...FILE_WRITERS, ...ENV_SETTERS].filter((name) =>
+    name.includes('-')
+  )
+);
+/** `-Path`, `-LiteralPath` and `-PSPath`, shortened as far as PowerShell takes them. */
+const PATH_FLAG = /^-(p(a(t(h)?)?)?|psp(a(t(h)?)?)?|li(t(e(r(a(l(p(a(t(h)?)?)?)?)?)?)?)?)?|lp)$/i;
+const FILE_PATH_FLAG = /^-fi(l(e(p(a(t(h)?)?)?)?)?)?$/i;
+/** cmd's switches: `/s`, `/q /f`, `/S/Q`, `/a:h`; Git Bash writes them `//s`. */
+const CMD_SWITCHES = /^(\/\/?([sqfp]|a(:[a-z-]*|-[a-z])?))+$/i;
+const FETCH_SCRIPT = /^fetch-data(\.js)?$/;
+const HOOKS_PATH = /^core\.hookspath$/i;
 
 const commandName = (value) =>
   value
@@ -109,6 +134,7 @@ function resolveWord(word, vars) {
   let value = '';
   let known = true;
   let glob = false;
+  const { at } = word;
   for (const part of word.parts) {
     if (part.text !== undefined) {
       value += part.text;
@@ -120,19 +146,36 @@ function resolveWord(word, vars) {
       else value += found;
     }
   }
-  return { value, known, glob };
+  return { value, known, glob, at };
+}
+
+/**
+ * PowerShell's `-Name:value`: the flag, and the value bound to it, which is then not the next word.
+ * @param {Arg} arg
+ * @returns {{ flag: string, bound: Arg | null }}
+ */
+function splitColon(arg, state) {
+  const found = state.dialect === 'powershell' ? /^(-[A-Za-z]+):/.exec(arg.value) : null;
+  if (!found) return { flag: arg.value, bound: null };
+  const value = arg.value.slice(found[0].length);
+  // A variable that isn't known leaves nothing to read, but is still the flag's value.
+  return { flag: found[1], bound: value || !arg.known ? { ...arg, value } : null };
 }
 
 /** The target of a delete, checked as one existing or missing path. */
 function deletionOf(file, shown, options, state) {
   const stat = lstat(file);
+  const above = stat ? linkAbove(file) : null;
+  if (above && !isProtected(file))
+    return linkReason(shown, `${above} (to ${realOf(above)})`, options.byGit, options.recursive);
   if (stat?.isSymbolicLink()) {
-    // Without a recursive flag only the link goes.
-    if (!options.recursive || !isDirectory(file)) return null;
+    // Without a recursive flag only the link goes, except with cmd's `del`, which deletes the
+    // files in the folder it points to.
+    if (!(options.recursive || options.into) || !isDirectory(file)) return null;
     if (isProtected(file)) return dataReason('recursive delete of', shown);
     // `rm -rf link` removes the link; `link/` and `link/*` go through it, and PowerShell's
     // -Recurse on the link can in some versions.
-    const through = options.trailing || options.psRecurse || options.fromGlob;
+    const through = options.into || options.trailing || options.psRecurse || options.fromGlob;
     return through ? linkReason(shown, `${file} (to ${realOf(file)})`, options.byGit) : null;
   }
   if (isProtected(file))
@@ -151,13 +194,17 @@ function checkDelete(target, options, state, cwd = state.cwd) {
   if (!file) return null;
   const trailing = /[^\\/:][\\/]+$/.test(target.value);
   if (target.glob && !options.literal) {
-    const { base, matches } = expand(file, state.deadline);
-    if (options.recursive && lstat(base)?.isSymbolicLink() && isDirectory(base))
+    const { base, matches } = expand(file, state.deadline, state.dialect === 'bash');
+    const enters = options.recursive || options.into;
+    if (enters && lstat(base)?.isSymbolicLink() && isDirectory(base))
       return linkReason(target.value, `${base} (to ${realOf(base)})`);
     if (isProtected(base)) return dataReason('delete in', target.value);
     for (const match of matches) {
       if (isLate(state)) return null;
       if (trailing && !isDirectory(match)) continue;
+      // A pattern of cmd's `del` matches files, so a link to a folder beside them stays.
+      const filesOnly = options.into && !options.recursive;
+      if (filesOnly && lstat(match)?.isSymbolicLink() && isDirectory(match)) continue;
       const reason = deletionOf(
         match,
         target.value,
@@ -178,8 +225,21 @@ function checkTarget(target, state, action = 'write to') {
   return file && isProtected(file) ? dataReason(action, target.value) : null;
 }
 
+/** cmd's `del /s` looks for its pattern in the folder it names and in every folder below that. */
+function searchedFolder(target, cwd) {
+  const file = target.known ? absolute(target.value, cwd) : null;
+  if (!file || (!target.glob && isDirectory(file))) return target;
+  const folder = path.dirname(file);
+  // The slash says what is in the folder goes, so that a link to it is gone through.
+  return { ...target, value: `${folder}/`, glob: hasGlob(folder) };
+}
+
 function deleteCommand(name, args, state) {
-  const options = { recursive: false, psRecurse: false, literal: false };
+  const options = { recursive: false, psRecurse: false, literal: false, into: false };
+  const eraser = name === 'del' || name === 'erase';
+  // cmd's `del`, told from PowerShell's (an alias of Remove-Item) by the shell or by a switch.
+  options.into = eraser && state.dialect === 'cmd';
+  let searches = false;
   const targets = [];
   for (let i = 0; i < args.length; i += 1) {
     const { value } = args[i];
@@ -188,6 +248,7 @@ function deleteCommand(name, args, state) {
       break;
     }
     if (value.startsWith('-')) {
+      const { flag, bound } = splitColon(args[i], state);
       const recurse = /^-r(e(c(u(r(s(e)?)?)?)?)?)?(:.*)?$/i.exec(value);
       if (recurse) {
         if (/:\$?false$/i.test(value)) continue;
@@ -199,20 +260,29 @@ function deleteCommand(name, args, state) {
         (name === 'rm' && /^-[dfiIrRv]*[rR][dfiIrRv]*$/.test(value))
       ) {
         options.recursive = true;
-      } else if (/^-(lit|lp$)/i.test(value)) {
-        options.literal = true;
-      } else if (/^-(exc|inc|fil|erroraction|ea$|errorv|wa|str|cred)/i.test(value)) {
-        i += 1;
+      } else if (PATH_FLAG.test(flag)) {
+        if (/^-l/i.test(flag)) options.literal = true;
+        if (bound) targets.push(bound);
+      } else if (/^-(exc|inc|fil|erroraction|ea$|errorv|wa|str|cred)/i.test(flag)) {
+        if (!bound) i += 1;
       }
-    } else if (name !== 'rm' && /^\/\/?[sq](\/[sq])*$/i.test(value)) {
-      if (/s/i.test(value) && (name === 'rd' || name === 'rmdir')) options.recursive = true;
+    } else if (name !== 'rm' && CMD_SWITCHES.test(value)) {
+      if (/(^|\/)s(\/|$)/i.test(value) && (eraser || name === 'rd' || name === 'rmdir')) {
+        options.recursive = true;
+        searches = eraser;
+      }
+      options.into ||= eraser;
     } else {
       targets.push(args[i]);
     }
   }
   for (const target of targets) {
     if (isLate(state)) return null;
-    const reason = checkDelete(target, options, state);
+    const reason = checkDelete(
+      searches ? searchedFolder(target, state.cwd) : target,
+      options,
+      state
+    );
     if (reason) return reason;
   }
   return null;
@@ -242,7 +312,7 @@ function worktreeFolder(name, cwd) {
 
 /** `core.hooksPath` pointed anywhere but the project's own hooks, or unset. */
 function hooksConfig(args) {
-  const key = args.findIndex((a) => /^core\.hookspath$/i.test(a.value));
+  const key = args.findIndex((a) => HOOKS_PATH.test(a.value));
   if (key < 0 || args.some((a) => /^(--get(-all)?|get|--list|-l)$/.test(a.value))) return null;
   const value = args[key + 1]?.value;
   const unset = args.some((a) => /^(--unset(-all)?|unset)$/.test(a.value));
@@ -251,19 +321,51 @@ function hooksConfig(args) {
     : null;
 }
 
+/** Records an environment variable; a later command in the line sees it. */
+const setEnv = (env, name, value, known) => env.set(name.toUpperCase(), { value, known });
+
+/** Whether a variable's value keeps the project's own hooks. One that isn't known doesn't. */
+const keepsHooks = (variable) => Boolean(variable?.known) && isProjectHooks(variable.value);
+
+/**
+ * Whether git's config variables, as this command line sets them, switch the hooks off:
+ * `GIT_CONFIG_PARAMETERS` (a quoted list of `'key=value'` or `'key'='value'`) or a
+ * `GIT_CONFIG_KEY_n` with its `GIT_CONFIG_VALUE_n`.
+ * @param {Map<string, Variable>} env
+ */
+function envSkipsHooks(env) {
+  const list = env.get('GIT_CONFIG_PARAMETERS')?.value ?? '';
+  for (const [, , value] of list.matchAll(/core\.hookspath('?='?([^']*))?/gi))
+    if (value === undefined || !isProjectHooks(value)) return true;
+  return [...env].some(([name, key]) => {
+    const index = /^GIT_CONFIG_KEY_(\d+)$/.exec(name)?.[1];
+    if (index === undefined || !HOOKS_PATH.test(key.value)) return false;
+    return !keepsHooks(env.get(`GIT_CONFIG_VALUE_${index}`));
+  });
+}
+
+/** Git's options that take the next word as their value; the long ones also take `=value`. */
+const GIT_VALUED =
+  /^(-C|-c|--(git-dir|work-tree|namespace|config-env|attr-source|super-prefix|shallow-file))$/;
+
 /** `git commit`, `push` and `merge` without their hooks, and `git worktree remove`. */
-function gitCommand(args, state) {
+function gitCommand(args, state, env) {
   let cwd = state.cwd;
   let hooksOff = false;
   let i = 0;
   for (; i < args.length && args[i].value.startsWith('-'); i += 1) {
     const option = args[i].value;
-    if (option === '-C') cwd = args[i + 1]?.known ? absolute(args[i + 1].value, cwd) : null;
+    const next = args[i + 1]?.value ?? '';
+    if (option === '-C') cwd = args[i + 1]?.known ? absolute(next, cwd) : null;
     if (option === '-c') {
-      const set = /^core\.hookspath=([\s\S]*)$/i.exec(args[i + 1]?.value ?? '');
-      hooksOff ||= set !== null && !isProjectHooks(set[1]);
+      // Without `=` git sets the key to "true", which is no hooks folder either.
+      const set = /^core\.hookspath(=[\s\S]*)?$/i.exec(next);
+      hooksOff ||= set !== null && (!set[1] || !isProjectHooks(set[1].slice(1)));
     }
-    if (/^(-C|-c|--git-dir|--work-tree|--namespace)$/.test(option)) i += 1;
+    const fromEnv = option === '--config-env' ? next : /^--config-env=([\s\S]*)$/.exec(option)?.[1];
+    const named = /^core\.hookspath=([\s\S]*)$/i.exec(fromEnv ?? '');
+    if (named) hooksOff ||= !keepsHooks(env.get(named[1].toUpperCase()));
+    if (GIT_VALUED.test(option)) i += 1;
   }
   const sub = args[i]?.value;
   const rest = args.slice(i + 1);
@@ -277,6 +379,8 @@ function gitCommand(args, state) {
   if (sub === 'config') return hooksConfig(rest);
   if (sub !== 'commit' && sub !== 'push' && sub !== 'merge') return null;
   if (hooksOff) return verifyReason(`git -c core.hooksPath=... ${sub} is`);
+  if (envSkipsHooks(env))
+    return verifyReason(`git ${sub} with GIT_CONFIG_* variables that set core.hooksPath is`);
   const longWithValue =
     /^--(message|file|author|date|reuse-message|reedit-message|template|trailer|fixup|squash|strategy|strategy-option|push-option|repo)$/;
   for (let j = 0; j < rest.length; j += 1) {
@@ -307,11 +411,14 @@ function copyCommand(name, args, state) {
   let destination;
   for (let i = 0; i < args.length; i += 1) {
     const { value } = args[i];
-    if (value === '-t' || /^-des/i.test(value)) destination = args[(i += 1)];
+    const { flag, bound } = splitColon(args[i], state);
+    if (value === '-t' || /^-des/i.test(flag)) destination = bound ?? args[(i += 1)];
     else if (value.startsWith('--target-directory='))
       destination = { ...args[i], value: value.slice('--target-directory='.length) };
-    else if (/^-(filt|exc|inc|erroraction|ea$|cred)/i.test(value)) i += 1;
-    else if (
+    else if (bound && PATH_FLAG.test(flag)) positional.unshift(bound);
+    else if (/^-(filt|exc|inc|erroraction|ea$|cred)/i.test(flag)) {
+      if (!bound) i += 1;
+    } else if (
       value.startsWith('-') ||
       ((name === 'copy' || name === 'move') && /^\/[a-z-]$/i.test(value))
     )
@@ -342,11 +449,13 @@ function contentCommand(name, args, state) {
   const positional = [];
   for (let i = 0; i < args.length; i += 1) {
     const { value } = args[i];
-    if (/^-(path|pspath|literalpath|lp$|filepath)/i.test(value)) target = args[(i += 1)];
-    else if (/^-(itemtype|type$)/i.test(value)) kind = args[(i += 1)]?.value ?? '';
-    else if (/^-name$/i.test(value)) leaf = args[(i += 1)];
-    else if (/^-(va|en|inp|wid|str|erroraction|ea$|filt|inc|exc|cred|new|ta)/i.test(value)) i += 1;
-    else if (/^-fo/i.test(value)) force = true;
+    const { flag, bound } = splitColon(args[i], state);
+    const given = () => bound ?? args[(i += 1)];
+    if (PATH_FLAG.test(flag) || FILE_PATH_FLAG.test(flag)) target = given();
+    else if (/^-(itemtype|type$)/i.test(flag)) kind = given()?.value ?? '';
+    else if (/^-name$/i.test(flag)) leaf = given();
+    else if (/^-(va|en|inp|wid|str|erroraction|ea$|filt|inc|exc|cred|new|ta)/i.test(flag)) given();
+    else if (/^-fo/i.test(flag)) force = !/^\$?false$/i.test(bound?.value ?? '');
     else if (!value.startsWith('-')) positional.push(args[i]);
   }
   target ??= positional[0];
@@ -364,9 +473,12 @@ function filesCommand(name, args, state) {
   const valued = { sed: /^-e$/, truncate: /^(-[sr]|--size|--reference)$/ }[name];
   for (let i = 0; i < args.length; i += 1) {
     if (isLate(state)) return null;
-    if (valued?.test(args[i].value)) i += 1;
-    else if (!args[i].value.startsWith('-')) {
-      const reason = checkTarget(args[i], state);
+    const { value } = args[i];
+    const { flag, bound } = splitColon(args[i], state);
+    if (valued?.test(value)) i += 1;
+    else {
+      const named = bound && (PATH_FLAG.test(flag) || FILE_PATH_FLAG.test(flag)) ? bound : null;
+      const reason = checkTarget(named ?? (value.startsWith('-') ? undefined : args[i]), state);
       if (reason) return reason;
     }
   }
@@ -375,19 +487,29 @@ function filesCommand(name, args, state) {
 
 /** `npm run <script> -- --force-live-fetch`, when that script runs fetch-data.js. */
 function npmCommand(args, state) {
-  if (!/^run(-script)?$/.test(args[0]?.value ?? '') || !args[1]?.known || !state.cwd) return null;
+  // npm's own options may stand before `run` and before the script's name.
+  const word = (from) => {
+    let i = from;
+    while (args[i]?.value.startsWith('-'))
+      i += /^(--prefix|-C|--workspace|-w)$/.test(args[i].value) ? 2 : 1;
+    return i;
+  };
+  const run = word(0);
+  const asked = args[word(run + 1)];
+  if (!/^(run(-script)?|rum|urn)$/.test(args[run]?.value ?? '') || !asked?.known || !state.cwd)
+    return null;
   let folder = state.cwd;
   while (!lstat(path.join(folder, 'package.json')) && path.dirname(folder) !== folder)
     folder = path.dirname(folder);
   let script;
   try {
     const manifest = fs.readFileSync(path.join(folder, 'package.json'), 'utf8');
-    script = JSON.parse(manifest).scripts?.[args[1].value];
+    script = JSON.parse(manifest).scripts?.[asked.value];
   } catch {
     return null;
   }
   const flagged = (text) => text.includes('--force-live-fetch');
-  const fetches = typeof script === 'string' && script.includes('fetch-data.js');
+  const fetches = typeof script === 'string' && /fetch-data(\.js)?(?![\w.-])/i.test(script);
   return fetches && (flagged(script) || args.some((a) => flagged(a.value))) ? FETCH_REASON : null;
 }
 
@@ -402,9 +524,11 @@ function takeAssignments(words, args, state) {
       const value = head.value.slice(1);
       const values = value ? [{ ...head, value }, ...args.slice(after)] : args.slice(after);
       const [only] = values;
-      if (values.length === 1 && only.known)
-        state.vars.set(first.variable.toLowerCase(), only.value);
+      const known = values.length === 1 && only.known;
+      if (known) state.vars.set(first.variable.toLowerCase(), only.value);
       else state.vars.delete(first.variable.toLowerCase());
+      const variable = /^env:(\w+)$/i.exec(first.variable)?.[1];
+      if (variable) setEnv(state.env, variable, values.map((v) => v.value).join(' '), known);
       return values.length === 1 ? [] : values;
     }
   }
@@ -419,35 +543,100 @@ function takeAssignments(words, args, state) {
     if (!match) break;
     if (i + 1 < lasting) continue;
     const name = match[1].toLowerCase();
-    if (args[i].known) state.vars.set(name, args[i].value.slice(match[0].length));
+    const value = args[i].value.slice(match[0].length);
+    if (args[i].known) state.vars.set(name, value);
     else state.vars.delete(name);
+    // An exported variable stays exported when it is set again.
+    if (state.env.has(match[1].toUpperCase())) setEnv(state.env, match[1], value, args[i].known);
   }
   return args.slice(i);
 }
 
-/** Drops keywords and wrappers so that the first word is the command that runs. */
+/**
+ * Drops keywords and wrappers so that the first word is the command that runs. `assigned` holds the
+ * `X=value` words they were given, which are the command's environment.
+ * @param {Arg[]} args
+ */
 function commandPosition(args) {
   let words = args;
+  const assigned = [];
   while (words.length > 0 && words[0].known) {
     const name = commandName(words[0].value);
     if (!Object.hasOwn(PREFIXES, name)) break;
-    if (name === 'command' && /^-[vV]$/.test(words[1]?.value ?? '')) return [];
+    if (name === 'command' && /^-[vV]$/.test(words[1]?.value ?? '')) return { words: [], assigned };
     const valued = PREFIXES[name];
     let i = 1;
-    while (i < words.length && /^-|^[A-Za-z_]\w*=/.test(words[i].value))
+    while (i < words.length && /^-|^[A-Za-z_]\w*=/.test(words[i].value)) {
+      if (!words[i].value.startsWith('-')) assigned.push(words[i]);
       i += valued?.test(words[i].value) ? 2 : 1;
+    }
     if (name === 'timeout') i += 1;
     words = words.slice(i);
   }
-  return words;
+  return { words, assigned };
+}
+
+/** bash's script: the first word after its options, when one of them holds a `c`. */
+function bashScript(args) {
+  const flag = args.findIndex((a) => /^-[A-Za-z]*c[A-Za-z]*$/.test(a.value));
+  if (flag < 0) return undefined;
+  // `-o` and `-O` take a word each, wherever in a cluster they stand.
+  const taken = (value) => (/^[-+][^-]/.test(value) ? value.split(/[oO]/).length - 1 : 0);
+  let i = flag + 1 + taken(args[flag].value);
+  while (/^[-+]./.test(args[i]?.value ?? '')) {
+    if (args[i].value === '--') return args[i + 1];
+    i += 1 + taken(args[i].value);
+  }
+  return args[i];
+}
+
+/** powershell.exe's and pwsh's parameters that take a value, each of which may be shortened. */
+const HOST_VALUED = [
+  'executionpolicy',
+  'windowstyle',
+  'outputformat',
+  'version',
+  'psconsolefile',
+  'configurationname',
+  'configurationfile',
+  'custompipename',
+  'settingsfile',
+  'workingdirectory',
+];
+const takesValue = (name) =>
+  ['ep', 'if', 'of', 'wd', 'inp', 'inputformat'].includes(name) ||
+  HOST_VALUED.some((full) => full.startsWith(name));
+
+/**
+ * The words of the command `powershell` or `pwsh` is asked to run, or null.
+ * @param {string} name
+ * @param {Arg[]} args
+ */
+function powershellWords(name, args) {
+  for (let i = 0; i < args.length; i += 1) {
+    const found = /^(?:--?|\/|[\u2013-\u2015])([A-Za-z]+)(?::([\s\S]*))?$/.exec(args[i].value);
+    // A bare word: pwsh runs it as a file, Windows PowerShell as the command.
+    if (!found) return name === 'pwsh' ? null : args.slice(i);
+    const [, written, value] = found;
+    const flag = written.toLowerCase();
+    if ('command'.startsWith(flag) || flag === 'cwa' || flag === 'commandwithargs') {
+      const bound = value ? [{ ...args[i], value }] : [];
+      return [...bound, ...args.slice(i + 1)];
+    }
+    if ('file'.startsWith(flag) || 'encodedcommand'.startsWith(flag) || flag === 'ec') return null;
+    if (!value && takesValue(flag)) i += 1;
+  }
+  return null;
 }
 
 /** The command line another shell is asked to run, or null. */
 function innerCommand(name, args) {
   if (name === 'cmd') {
-    const flag = args.findIndex((a) => /^\/\/?[ck]$/i.test(a.value));
+    const flag = args.findIndex((a) => /^\/\/?[ck](?![\\/])/i.test(a.value));
     if (flag < 0) return null;
-    const words = args.slice(flag + 1);
+    // `/c"del x"` has the command in the same word.
+    const glued = args[flag].value.replace(/^\/\/?[ck]/i, '');
+    const words = [...(glued ? [{ ...args[flag], value: glued }] : []), ...args.slice(flag + 1)];
     const quote = (a) => {
       if (!a.known) return '%__unknown%';
       return words.length > 1 && /[\s&|<>^]/.test(a.value) ? `"${a.value}"` : a.value;
@@ -455,18 +644,57 @@ function innerCommand(name, args) {
     return { source: words.map(quote).join(' '), dialect: 'cmd' };
   }
   if (/^(bash|sh|zsh|dash)$/.test(name)) {
-    const flag = args.findIndex((a) => /^-[a-z]*c$/.test(a.value));
-    const script = flag < 0 ? undefined : args[flag + 1];
+    const script = bashScript(args);
     return script?.known ? { source: script.value, dialect: 'bash' } : null;
   }
   if (name === 'powershell' || name === 'pwsh') {
-    const flag = args.findIndex((a) => /^-c(o(m(m(a(n(d)?)?)?)?)?)?$/i.test(a.value));
-    if (flag < 0) return null;
-    const script = args.slice(flag + 1).map((a) => a.value);
-    return { source: script.join(' '), dialect: 'powershell' };
+    const words = powershellWords(name, args);
+    return words && { source: words.map((a) => a.value).join(' '), dialect: 'powershell' };
   }
   return null;
 }
+
+/**
+ * `cd` into a folder that isn't there fails, and what `;` or a new line puts after it then runs in
+ * the folder it was in.
+ * @param {string} target As the command writes it.
+ * @param {number} at Where the `cd` starts in the source.
+ * @param {'&&' | '||' | undefined} chain
+ * @param {State} state
+ */
+function changeFolder(target, at, chain, state) {
+  const folder = absolute(target, state.cwd);
+  const last = folder ? path.basename(folder).toLowerCase() : '';
+  const fails =
+    state.cwd &&
+    last &&
+    !hasGlob(folder) &&
+    !isDirectory(folder) &&
+    // Something earlier in the line may make it (`mkdir x; cd x`) or test for it.
+    !state.source.slice(0, at).toLowerCase().includes(last) &&
+    // Git Bash has folders such as /usr that can't be resolved here.
+    !(state.dialect === 'bash' && /^\/(?!([a-z]|tmp)(\/|$))/i.test(target));
+  if (fails && !chain) return;
+  if (fails && chain === '&&') state.resume ??= state.cwd;
+  state.cwd = folder;
+}
+
+/** `Set-Item env:NAME value` and the like set an environment variable as `$env:NAME =` does. */
+function setEnvItem(args, state) {
+  const named = args.map((arg) => splitColon(arg, state).bound ?? arg);
+  const at = named.findIndex((a) => /^env:/i.test(a.value));
+  const variable = /^env:[\\/]*(\w+)$/i.exec(named[at]?.value ?? '')?.[1];
+  if (!variable) return;
+  const flag = args.findIndex((a) => /^-va(l(u(e)?)?)?(:|$)/i.test(a.value));
+  const value =
+    flag < 0
+      ? args.slice(at + 1).find((a) => !a.value.startsWith('-'))
+      : (splitColon(args[flag], state).bound ?? args[flag + 1]);
+  if (value) setEnv(state.env, variable, value.value, value.known);
+}
+
+const isAssignment = (word) =>
+  !word.parts[0]?.quoted && /^[A-Za-z_]\w*\+?=/.test(word.parts[0]?.text ?? '');
 
 /** @param {State} state */
 function checkSimple(node, state) {
@@ -476,31 +704,88 @@ function checkSimple(node, state) {
     const reason = checkTarget(resolveWord(word, state.vars), state);
     if (reason) return reason;
   }
-  const kept = node.words.filter(code);
-  const resolved = kept.map((w) => resolveWord(w, state.vars));
-  const words = commandPosition(takeAssignments(kept, resolved, state));
+  // A destructive cmdlet at a command position isn't text in bash's quotes: see `checkCommand`.
+  const first = node.words[0]?.parts[0];
+  const stands =
+    state.cmdletsStand && !first?.quoted && CMDLETS.has(commandName(first?.text ?? ''));
+  const kept = stands ? node.words : node.words.filter(code);
+  const made =
+    state.dialect === 'bash'
+      ? kept.flatMap((w) => (isAssignment(w) ? [w] : expandBraces(w, state.braces)))
+      : kept;
+  const resolved = made.map((w) => resolveWord(w, state.vars));
+  // PowerShell also takes an en or em dash before a parameter's name.
+  if (state.dialect === 'powershell')
+    for (const arg of resolved) arg.value = arg.value.replace(/^[\u2013-\u2015]/, '-');
+  const after = takeAssignments(made, resolved, state);
+  const { words, assigned } = commandPosition(after);
   if (words.length === 0 || !words[0].known) return null;
-  const name = commandName(words[0].value);
-  const args = words.slice(1);
+  // What stands before the command, or is given to `env`, is in its environment only.
+  const env = new Map(state.env);
+  for (const { value, known } of [
+    ...resolved.slice(0, resolved.length - after.length),
+    ...assigned,
+  ]) {
+    const set = /^([A-Za-z_]\w*)=([\s\S]*)$/.exec(value);
+    if (set) setEnv(env, set[1], set[2], known);
+  }
+  let name = commandName(words[0].value);
+  let args = words.slice(1);
+  // In cmd, `@` only stops the line being echoed, and `del/s/q` is `del /s/q`.
+  if (state.dialect === 'cmd') name = name.replace(/^@/, '');
+  const glued =
+    state.dialect === 'cmd' ? /^@?(del|erase|rd|rmdir)(\/[\s\S]*)$/i.exec(words[0].value) : null;
+  if (glued) {
+    name = glued[1].toLowerCase();
+    args = [{ ...words[0], value: glued[2] }, ...args];
+  }
 
   // A loop or `read` gives the variable a value this command line doesn't show.
   if (name === 'for' || name === 'read' || name === 'unset') {
-    for (const arg of name === 'for' ? args.slice(0, 1) : args)
+    for (const arg of name === 'for' ? args.slice(0, 1) : args) {
       state.vars.delete(arg.value.toLowerCase());
-    return null;
-  }
-  if (name === 'export' || name === 'local' || name === 'declare') {
-    for (const arg of args) {
-      const match = /^([A-Za-z_]\w*)=(.*)$/s.exec(arg.value);
-      if (match && arg.known) state.vars.set(match[1].toLowerCase(), match[2]);
+      if (name === 'unset') state.env.delete(arg.value.toUpperCase());
     }
     return null;
   }
+  if (name === 'export' || name === 'local' || name === 'declare' || name === 'typeset') {
+    const unexports = name === 'export' && args.some((a) => a.value === '-n');
+    const exports = name === 'export' ? !unexports : args.some((a) => /^-[A-Za-z]*x/.test(a.value));
+    for (const arg of args) {
+      const match = /^([A-Za-z_]\w*)(?:=([\s\S]*))?$/.exec(arg.value);
+      if (!match) continue;
+      const [, variable, value] = match;
+      if (value !== undefined && arg.known) state.vars.set(variable.toLowerCase(), value);
+      const held = value ?? state.vars.get(variable.toLowerCase());
+      if (unexports) state.env.delete(variable.toUpperCase());
+      else if (held !== undefined && (exports || state.env.has(variable.toUpperCase())))
+        setEnv(state.env, variable, held, value === undefined || arg.known);
+    }
+    return null;
+  }
+  // cmd's `set NAME=value`.
+  if (name === 'set' && state.dialect === 'cmd') {
+    const set = /^([A-Za-z_]\w*)=([\s\S]*)$/.exec(args.map((a) => a.value).join(' '));
+    if (set)
+      setEnv(
+        state.env,
+        set[1],
+        set[2],
+        args.every((a) => a.known)
+      );
+    return null;
+  }
   if (CHANGE_DIR.has(name)) {
-    const target = args.find((a) => !/^(--|-[LP]|-path|-literalpath|\/d)$/i.test(a.value));
+    // `-Path:x` names the folder; no other `-Name:value` does.
+    const named = args.flatMap((arg) => {
+      const { flag, bound } = splitColon(arg, state);
+      if (!bound) return [arg];
+      return PATH_FLAG.test(flag) ? [bound] : [];
+    });
+    const target = named.find((a) => !/^(--|-[LP]|-path|-literalpath|\/d)$/i.test(a.value));
     if (!target) state.cwd = name === 'cd' ? os.homedir() : null;
-    else
-      state.cwd = target.known && target.value !== '-' ? absolute(target.value, state.cwd) : null;
+    else if (!target.known || target.value === '-') state.cwd = null;
+    else changeFolder(target.value, words[0].at, node.chain, state);
     return null;
   }
   if (name === 'popd' || name === 'pop-location') {
@@ -510,12 +795,21 @@ function checkSimple(node, state) {
   const inner = innerCommand(name, args);
   if (inner) {
     const { dialect } = inner;
-    const within = { ...state, dialect, quoted: () => false };
+    const within = {
+      ...state,
+      dialect,
+      source: inner.source,
+      env: new Map(env),
+      resume: undefined,
+      cmdletsStand: false,
+      quoted: () => false,
+    };
     return checkNodes(parse(inner.source, dialect).nodes, within);
   }
 
   if (DELETES.has(name)) return deleteCommand(name, args, state);
-  if (name === 'git') return gitCommand(args, state);
+  if (name === 'git') return gitCommand(args, state, env);
+  if (ENV_SETTERS.has(name) && state.dialect === 'powershell') setEnvItem(args, state);
   if (COPIES.has(name)) return copyCommand(name, args, state);
   if (CONTENT_WRITERS.has(name) && !(name === 'sc' && state.dialect === 'cmd'))
     return contentCommand(name, args, state);
@@ -523,8 +817,8 @@ function checkSimple(node, state) {
   if (name === 'npm') return npmCommand(args, state);
 
   const runsFetch = /^(node|nodejs|bun|npx|tsx)$/.test(name)
-    ? args.some((a) => commandName(a.value) === 'fetch-data.js')
-    : name === 'fetch-data.js';
+    ? args.some((a) => FETCH_SCRIPT.test(commandName(a.value)))
+    : FETCH_SCRIPT.test(name);
   return runsFetch && args.some((a) => a.value === '--force-live-fetch') ? FETCH_REASON : null;
 }
 
@@ -546,18 +840,34 @@ function checkNodes(nodes, state) {
     if (node.nested) forgetLoopVariable(node.nested, state.vars);
     // A subshell or substitution keeps its folder and variables to itself.
     const reason = node.nested
-      ? checkNodes(node.nested, { ...state, vars: new Map(state.vars) })
+      ? checkNodes(node.nested, { ...state, vars: new Map(state.vars), env: new Map(state.env) })
       : checkSimple(node, state);
     if (reason) return reason;
+    // The end of an `&&` chain: what follows runs whether or not its `cd` worked.
+    if (!node.nested && !node.chain && state.resume !== undefined) {
+      state.cwd = state.resume;
+      state.resume = undefined;
+    }
   }
   return null;
 }
+
+/**
+ * Marks of the shell a command was written for, where bash and PowerShell quote differently. Of
+ * bash: `$'`, `'\''`, `\"` before a letter, an escaped quote that starts a word, a heredoc.
+ */
+const BASH_MARKS = /\$'|'\\''|\\"(?=\w)|(^|[\s;|&(=])\\["']|<<-?[ \t]*['"\\]?[A-Za-z_]/;
+/** Of PowerShell: a block comment, or a quoted Windows path that ends in a backslash. */
+const POWERSHELL_MARKS =
+  /(^|[\s;|({])<#|(?<![\\\w])"(?:(?:[A-Za-z]:|\.{1,2}|~|\$(?:env:)?\w+)\\(?:[^"\\\r\n]*\\)*|(?:[^"\\\s]*\\)+)(?<!\\\\)"(?=[\s;|&),]|$)/;
 
 /**
  * With an unknown shell the command is read as bash and as PowerShell:
  * - A reading its own shell would refuse to run (an open quote) doesn't count, unless both are.
  * - Either remaining reading can deny, but a word the other one holds inside quoted text is not
  *   code: the two disagree on whether it runs at all, so it can't be told.
+ * - Except that a reading can't hide words once the command shows it was written for the other
+ *   shell, by the marks above, and bash's quotes can't hide a destructive PowerShell cmdlet.
  *
  * @param {string} command A shell command line.
  * @param {{ shell: 'bash' | 'powershell' | 'unknown', cwd: string | null }} context
@@ -570,13 +880,28 @@ export function checkCommand(command, { shell, cwd }) {
   const dialects = shell === 'unknown' ? ['bash', 'powershell'] : [shell];
   const readings = dialects.map((dialect) => ({ dialect, ...parse(command, dialect) }));
   const sound = readings.filter((reading) => !reading.broken);
+  const forBash = BASH_MARKS.test(command);
+  const mayHide = { bash: !POWERSHELL_MARKS.test(command), powershell: !forBash };
   for (const reading of sound.length ? sound : readings) {
-    const others = sound.filter((other) => other !== reading);
+    const others = sound.filter((other) => other !== reading && mayHide[other.dialect]);
     const quoted = (word) => others.some((other) => other.isText(word.at));
+    const cmdletsStand = shell === 'unknown' && reading.dialect === 'powershell' && !forBash;
     // PowerShell's constants, so that `-Recurse:$false` reads as written.
     const vars = new Map(['true', 'false'].map((name) => [name, `$${name}`]));
     const budget = { left: MAX_ENTRIES };
-    const state = { cwd, dialect: reading.dialect, vars, budget, deadline, quoted };
+    const braces = { left: MAX_BRACE_STEPS };
+    const state = {
+      cwd,
+      dialect: reading.dialect,
+      source: command,
+      vars,
+      env: new Map(),
+      budget,
+      braces,
+      deadline,
+      cmdletsStand,
+      quoted,
+    };
     const reason = checkNodes(reading.nodes, state);
     if (reason) return reason;
   }

@@ -38,7 +38,9 @@ async function main() {
     (value) => typeof value === 'string' && value
   );
   const cwd = folder?.startsWith('file://') ? fileURLToPath(folder) : (folder ?? PROJECT);
-  let reason = command === null ? null : checkCommand(command, { cwd, shell: 'unknown' });
+  // On Windows Antigravity runs its commands in Windows PowerShell 5.1.
+  const shell = process.platform === 'win32' ? 'powershell' : 'unknown';
+  let reason = command === null ? null : checkCommand(command, { cwd, shell });
   const check = name === 'delete_directory' ? checkRemove : checkWrite;
   for (const file of files) reason ??= check(file, { cwd });
   return reason ? { decision: 'deny', reason } : {};

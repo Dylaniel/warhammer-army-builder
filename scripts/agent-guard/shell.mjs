@@ -6,9 +6,10 @@
  * @typedef {'bash' | 'powershell' | 'cmd'} Dialect
  * @typedef {{ text?: string, quoted?: boolean, variable?: string, unknown?: boolean }} Part
  * @typedef {{ parts: Part[], at: number }} Word `at` is where the word starts in the source.
- * @typedef {{ words: Word[], writes: Word[], nested?: undefined }
- *   | { nested: Node[], words?: undefined, writes?: undefined }} Node
- *   `writes` holds the targets of output redirects.
+ * @typedef {{ words: Word[], writes: Word[], chain?: '&&' | '||', nested?: undefined }
+ *   | { nested: Node[], words?: undefined, writes?: undefined, chain?: undefined }} Node
+ *   `writes` holds the targets of output redirects. `chain`: the command after this one runs only
+ *   if this one succeeded (`&&`) or failed (`||`).
  */
 
 const MAX_DEPTH = 30;
@@ -174,10 +175,11 @@ export function parse(source, dialect) {
       redirect = null;
       word = null;
     };
-    const endCommand = () => {
+    const endCommand = (chain) => {
       endWord();
       redirect = null;
-      if (words.length || writes.length) nodes.push({ words, writes });
+      if (words.length || writes.length)
+        nodes.push(chain ? { words, writes, chain } : { words, writes });
       words = [];
       writes = [];
     };
@@ -286,7 +288,7 @@ export function parse(source, dialect) {
         if (argument) add({ unknown: true });
       } else if (c === ')' || c === '|' || c === '&' || (c === ';' && !cmd)) {
         at += 1;
-        endCommand();
+        endCommand((c === '&' || c === '|') && next === c ? `${c}${c}` : undefined);
       } else if (ps && (c === '{' || c === '}')) {
         at += 1;
         endCommand();
@@ -303,4 +305,77 @@ export function parse(source, dialect) {
   const nodes = list('', 0);
   const isText = (offset) => text[offset] === 1;
   return { nodes, broken, isText };
+}
+
+/** Longer than any path in use, so a longer word isn't expanded. */
+const MAX_BRACE_LENGTH = 4096;
+
+/** The first `{...}` that holds a comma of its own, as bash needs to expand it. One pass. */
+function braceGroup(items) {
+  const open = [];
+  let first = null;
+  for (let i = 0; i < items.length; i += 1) {
+    const { char } = items[i];
+    if (char === '{') open.push({ start: i, commas: [] });
+    else if (char === ',') open[open.length - 1]?.commas.push(i);
+    else if (char === '}') {
+      const group = open.pop();
+      if (group?.commas.length && (!first || group.start < first.start))
+        first = { ...group, end: i };
+    }
+  }
+  return first;
+}
+
+function toWord(items, at) {
+  const parts = [];
+  for (const { char, part } of items) {
+    const last = parts[parts.length - 1];
+    if (char === undefined) parts.push(part);
+    else if (last && last.text !== undefined && !last.quoted) last.text += char;
+    else parts.push({ text: char });
+  }
+  return { parts, at };
+}
+
+/**
+ * The words bash makes of one by brace expansion (`a{b,c}` is `ab ac`): only unquoted braces and
+ * commas count, and `{1..3}` is left as written. When the budget runs out the words made so far are
+ * returned, or the word as written if there are none.
+ * @param {Word} word
+ * @param {{ left: number }} budget Expansion steps left, shared by the words of one check.
+ * @returns {Word[]}
+ */
+export function expandBraces(word, budget) {
+  const brace = (part) => part.text !== undefined && !part.quoted && part.text.includes('{');
+  if (!word.parts.some(brace)) return [word];
+  const length = word.parts.reduce((sum, part) => sum + (part.text?.length ?? 1), 0);
+  if (length > MAX_BRACE_LENGTH) return [word];
+  const items = word.parts.flatMap((part) =>
+    part.text !== undefined && !part.quoted ? [...part.text].map((char) => ({ char })) : [{ part }]
+  );
+  const queue = [items];
+  const words = [];
+  let cut = false;
+  while (queue.length > 0 && budget.left > 0) {
+    budget.left -= 1;
+    const next = queue.pop();
+    const group = braceGroup(next);
+    if (!group) {
+      // An unquoted word that comes out empty is no argument at all.
+      if (next.length > 0) words.push(toWord(next, word.at));
+      continue;
+    }
+    const { start, commas, end } = group;
+    const edges = [start, ...commas, end];
+    // No more are queued than there are steps left to take them.
+    const count = Math.max(0, Math.min(edges.length - 1, budget.left - queue.length));
+    cut ||= count < edges.length - 1;
+    // Last first, so that they come off the stack in the order bash writes them.
+    for (let i = count - 1; i >= 0; i -= 1) {
+      const middle = next.slice(edges[i] + 1, edges[i + 1]);
+      queue.push([...next.slice(0, start), ...middle, ...next.slice(end + 1)]);
+    }
+  }
+  return words.length === 0 && (cut || queue.length > 0) ? [word] : words;
 }

@@ -13,6 +13,7 @@ const DATA_REPO = [
   '10th/chapterOverlays.json',
   '10th/raw-data',
   '11th/sources',
+  '11th/faction-packs',
 ];
 /** A checkout of this app. chapterOverlays.json is a hard link, so it is matched by path. */
 const APP_REPO = ['src/data/factions-v3', 'src/data/chapterOverlays.json', 'raw-data'];
@@ -57,13 +58,14 @@ export function isDirectory(file) {
 /**
  * The absolute path a command means, or null when it is relative and the folder isn't known, or it
  * is longer than MAX_PATH_LENGTH.
- * Takes either slash, Git Bash's `/c/...` and `/tmp`, `~`, and `file:` URLs.
+ * Takes either slash, Git Bash's `/c/...` and `/tmp`, `~`, `file:` URLs and PowerShell's
+ * `FileSystem::` prefix, with or without its module name.
  * @param {string} file
  * @param {string | null} cwd
  */
 export function absolute(file, cwd) {
   if (!file) return null;
-  let name = file;
+  let name = file.replace(/^(microsoft\.powershell\.core[\\/])?filesystem::/i, '');
   if (name.startsWith('file://')) name = fileURLToPath(name);
   if (name.length > MAX_PATH_LENGTH) return null;
   name = name.replace(/\\/g, '/').replace(/^\/\/\?\//, '');
@@ -105,11 +107,43 @@ function ancestors(file) {
   return all;
 }
 
+/** The nearest folder at or above `dir` that is a git checkout or worktree, or null. */
+const checkoutOf = (dir) =>
+  ancestors(dir).find((folder) => fs.existsSync(path.join(folder, '.git'))) ?? null;
+
+/** `leadsAway` by folder, as the matches of a glob share their parents. */
+const crossings = new Map();
+
+/** Whether `dir` is a link out of the checkout it lies in, or from outside any checkout into one. */
+function leadsAway(dir) {
+  let found = crossings.get(dir);
+  if (found !== undefined) return found;
+  found = Boolean(lstat(dir)?.isSymbolicLink()) && isDirectory(dir);
+  if (found) {
+    const target = realOf(dir);
+    const home = checkoutOf(path.dirname(dir));
+    found = home ? !isInside(target, realOf(home)) : checkoutOf(target) !== null;
+  }
+  crossings.set(dir, found);
+  return found;
+}
+
+/**
+ * A link above `file` through which a delete of it would reach another place (`leadsAway`). So a
+ * worktree's `node_modules` counts, and a linked home or temp folder with no checkout around it
+ * doesn't.
+ * @param {string} file
+ */
+export const linkAbove = (file) => ancestors(path.dirname(file)).find(leadsAway) ?? null;
+
 /** `protectedIn` by folder, so that many targets don't ask about their shared parents again. */
 const layouts = new Map();
 
 /** Call before each check: the folders may have changed since the last one. */
-export const forgetLayouts = () => layouts.clear();
+export function forgetLayouts() {
+  layouts.clear();
+  crossings.clear();
+}
 
 /** The protected paths of the repository rooted at `dir`; empty if it is neither repository. */
 function protectedIn(dir) {
@@ -190,13 +224,33 @@ export const isSkipped = (file) => SKIP_DIRS.has(path.basename(file));
 
 export const hasGlob = (text) => /[*?[]/.test(text);
 
-function segmentPattern(segment) {
-  const collapsed = segment.replace(/\*+/g, '*');
-  if (collapsed.split('*').length > MAX_STARS + 1) return null;
-  const source = collapsed
-    .replace(/[.+^${}()|\\]/g, '\\$&')
-    .replace(/\*/g, '.*')
-    .replace(/\?/g, '.');
+/** A `[...]` at the start of the text: its `!` or `^`, and what is between. */
+const BRACKETS = /^\[([!^]?)(\]?(?:\[:[a-z]+:\]|[^\]])*)\]/;
+
+/** @param {boolean} negates Whether `[!...]` and `[^...]` mean "none of these", as in bash. */
+function segmentPattern(segment, negates) {
+  let source = '';
+  let stars = 0;
+  for (let i = 0; i < segment.length; i += 1) {
+    const char = segment[i];
+    const set = char === '[' ? BRACKETS.exec(segment.slice(i)) : null;
+    if (set) {
+      const [whole, mark, body] = set;
+      const not = negates && mark !== '';
+      const members = `${not ? '' : mark}${body}`;
+      // A named class such as `[[:alpha:]]` is read as any character.
+      if (body.includes('[:')) source += '.';
+      else if (members === '') source += '\\[\\]';
+      else source += `[${not ? '^' : ''}${members.replace(/[\\[\]^]/g, '\\$&')}]`;
+      i += whole.length - 1;
+    } else if (char === '*') {
+      if (segment[i - 1] === '*') continue;
+      stars += 1;
+      source += '.*';
+    } else if (char === '?') source += '.';
+    else source += char.replace(/[.+^${}()|[\]\\]/, '\\$&');
+  }
+  if (stars > MAX_STARS) return null;
   try {
     return new RegExp(`^${source}$`, WINDOWS ? 'i' : '');
   } catch {
@@ -209,14 +263,15 @@ function segmentPattern(segment) {
  * existing paths it matches (at most MAX_MATCHES; none once the deadline passes).
  * @param {string} file
  * @param {number} deadline
+ * @param {boolean} [negates] See `segmentPattern`.
  */
-export function expand(file, deadline) {
+export function expand(file, deadline, negates = false) {
   const parts = file.split(path.sep);
   const first = parts.findIndex(hasGlob);
   const base = parts.slice(0, first).join(path.sep) + path.sep;
   let matches = [path.resolve(base)];
   for (const segment of parts.slice(first)) {
-    const pattern = segmentPattern(segment);
+    const pattern = segmentPattern(segment, negates);
     const next = [];
     for (const dir of matches) {
       if (Date.now() > deadline) return { base: path.resolve(base), matches: [] };

@@ -178,6 +178,23 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
     denied(toolCall('write_to_file', { TargetFile: 'data/11th/sources/a' }, { cwd: uri }));
   });
 
+  // Windows PowerShell runs Antigravity's commands, so there the command is read as PowerShell
+  // alone: as bash, the second string would hide the delete.
+  it.runIf(process.platform === 'win32')('reads a command as PowerShell on Windows', () => {
+    const hidden = 'echo "a \\"; rm -r wt; echo \\""';
+    expect(denied(toolCall('run_command', { CommandLine: hidden }))).toMatch(/through the link/);
+    allowed(toolCall('run_command', { CommandLine: 'echo "a \\"; echo ok; echo "b\\"' }));
+    // A script block to PowerShell, and two folders to bash.
+    allowed(toolCall('run_command', { CommandLine: 'rm -r {wt,plain}' }));
+  });
+
+  it('denies a write to the faction packs, and allows one beside them', () => {
+    const at = (name: string) => path.join(root, 'data', '11th', name);
+    const write = (file: string) => toolCall('write_file', { Path: file, Content: 'x' });
+    expect(denied(write(at('faction-packs/pack.txt')))).toMatch(/private game data/);
+    allowed(write(at('faction-packs.md')));
+  });
+
   it.each([
     '',
     'not json',
@@ -327,7 +344,7 @@ describe('the hook configurations', () => {
         'SearchPlugins',
         'mcp__visualize',
         'mcp__claude-artifacts',
-      ].sort(),
+      ].sort()
     );
     const [entry] = settings.hooks.PreToolUse;
     expect(entry.matcher).toBe('Bash|PowerShell|Edit|Write|NotebookEdit');
