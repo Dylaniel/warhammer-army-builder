@@ -12,13 +12,22 @@ export const isCountMap = (value: unknown): value is Record<string, number> =>
   !Array.isArray(value) &&
   Object.values(value).every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0);
 
+const hasPositiveModels = (composition: Record<string, number>): boolean =>
+  Object.values(composition).reduce((sum, count) => sum + count, 0) > 0;
+
 /**
- * The unit's tiers that have a usable composition, in data order. A tier
- * whose composition is null, not an object or holds a bad count is skipped,
- * as `getSmallestTier` skips it: load keeps such units, so hand-edited
- * storage must not crash pricing.
+ * The unit's tiers that are plain objects with a usable composition (at least one model) and a
+ * finite `points` value, in data order. Malformed tiers are skipped so corrupt stored data or
+ * partial fixtures cannot crash pricing or produce a 0-model minimum.
  */
 export const getUsableTiers = (unit: Unit): UnitPointTier[] =>
-  (Array.isArray(unit.pointTiers) ? unit.pointTiers : []).filter(
-    (tier) => !!tier && isCountMap(tier.composition)
+  (unit && Array.isArray(unit.pointTiers) ? unit.pointTiers : []).filter(
+    (tier): tier is UnitPointTier =>
+      typeof tier === 'object' &&
+      tier !== null &&
+      !Array.isArray(tier) &&
+      isCountMap(tier.composition) &&
+      hasPositiveModels(tier.composition) &&
+      typeof tier.points === 'number' &&
+      Number.isFinite(tier.points)
   );

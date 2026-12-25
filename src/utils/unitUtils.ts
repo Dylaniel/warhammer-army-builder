@@ -4,7 +4,7 @@ import { countAt, effectiveWargear, modelsOf } from './wargearSelection';
 import type { WargearCounts } from './wargearSelection';
 import { isValidPoints } from './armyDefinitions';
 import { getItemPrice, itemKeyOf } from './itemPrice';
-import { getUsableTiers, isCountMap } from './pointTiers';
+import { getUsableTiers } from './pointTiers';
 import { countUnitItems } from './typeItems';
 
 export { getUsableTiers };
@@ -49,17 +49,14 @@ const sumCounts = (counts: Record<string, number>): number =>
 
 /**
  * The tier with the fewest total models (ties: the cheapest). Tiers with a
- * malformed composition or no models at all are ignored, so corrupt stored
- * data can never produce a 0-model minimum.
+ * malformed composition, no models, or non-finite points are ignored by
+ * `getUsableTiers`, so corrupt stored data can never produce a 0-model minimum.
  */
 const getSmallestTier = (unit: Unit): UnitPointTier | undefined => {
-  const tiers = Array.isArray(unit.pointTiers) ? unit.pointTiers : [];
   let best: UnitPointTier | undefined;
   let bestTotal = Infinity;
-  for (const tier of tiers) {
-    if (!tier || !isCountMap(tier.composition)) continue;
+  for (const tier of getUsableTiers(unit)) {
     const total = sumCounts(tier.composition);
-    if (total <= 0) continue;
     const cheaper = total === bestTotal && best !== undefined && tier.points < best.points;
     if (total < bestTotal || cheaper) {
       best = tier;
@@ -415,16 +412,22 @@ export const getDisplayStats = (unit: Unit): UnitStats => {
  * default composition), so the copies it carries by default are in the picker's price too.
  */
 export const getUnitPickerPrice = (unit: Unit): number => {
+  if (!unit || typeof unit !== 'object') return 0;
   if (unit.wargearPoints && unit.modelGroups && Object.keys(unit.modelGroups).length > 0) {
-    return calculateUnitPoints({
-      ...unit,
-      composition: normalizeModelGroupComposition(unit, undefined),
-    });
+    return (
+      toFinitePoints(
+        calculateUnitPoints({
+          ...unit,
+          composition: normalizeModelGroupComposition(unit, undefined),
+        })
+      ) ?? 0
+    );
   }
-  if (unit.pointTiers && unit.pointTiers.length > 0) {
-    return Math.min(...unit.pointTiers.map((tier) => tier.points));
+  const tiers = getUsableTiers(unit);
+  if (tiers.length > 0) {
+    return Math.min(...tiers.map((tier) => tier.points));
   }
-  return unit.basePoints;
+  return toFinitePoints(unit.basePoints) ?? 0;
 };
 
 /**
