@@ -58,7 +58,7 @@ export function parseSquad(printed: string, models: ModelType[]): Composition | 
     return models.length === 1 ? { [models[0].id]: size } : split(size, models);
   }
   const out: Composition = {};
-  for (const part of printed.split(/,| and /)) {
+  for (const part of printed.split(/,(?: and )?| and /)) {
     const counted = /^\s*(\d+) (.+?)\s*$/.exec(part);
     if (!counted) return null;
     const key = looseKey(modelName(counted[2]).replace(/ models?$/i, ''));
@@ -103,7 +103,7 @@ export function officialMinimums(card: GwUnit, models: ModelType[], findings: Fi
 /** The models a squad text counts in all; null when it cannot be told. */
 function totalOf(printed: string, composition: Composition | null): number | null {
   if (composition) return Object.values(composition).reduce((a, b) => a + b, 0);
-  const counts = printed.split(/,| and /).map((part) => /^\s*(\d+) /.exec(part)?.[1]);
+  const counts = printed.split(/,(?: and )?| and /).map((part) => /^\s*(\d+) /.exec(part)?.[1]);
   return counts.every(Boolean) ? counts.reduce((sum, n) => sum + Number(n), 0) : null;
 }
 

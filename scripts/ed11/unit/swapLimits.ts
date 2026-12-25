@@ -40,7 +40,7 @@ export function capLimits(cap: Cap): SwapLimit[] {
 /** The models of a printed squad, read from its text when the composition is unknown. */
 function sizeOf({ printed, composition }: SquadSize): number | null {
   if (composition) return Object.values(composition).reduce((a, b) => a + b, 0);
-  const counts = printed.split(/,| and /).map((part) => /^\s*(\d+) /.exec(part)?.[1]);
+  const counts = printed.split(/,(?: and )?| and /).map((part) => /^\s*(\d+) /.exec(part)?.[1]);
   return counts.every((n) => n !== undefined) ? counts.reduce((a, n) => a + Number(n), 0) : null;
 }
 
