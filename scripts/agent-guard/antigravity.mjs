@@ -32,15 +32,20 @@ async function main() {
     .filter((value) => typeof value === 'string');
   // Most calls end here, without the cost of loading the rules.
   if (command === null && files.length === 0) return {};
+  // One time limit for all that this call checks: the tool waits for one answer.
+  const since = Date.now();
   // Loaded here so that a broken rules module is caught like any other internal error.
   const { checkCommand, checkRemove, checkWrite } = await import('./rules.mjs');
   const folder = [args.Cwd, input.cwd, input.workspacePaths?.[0]].find(
     (value) => typeof value === 'string' && value
   );
   const cwd = folder?.startsWith('file://') ? fileURLToPath(folder) : (folder ?? PROJECT);
-  let reason = command === null ? null : checkCommand(command, { cwd, shell: 'unknown' });
+  // On Windows Antigravity runs its commands in Windows PowerShell 5.1.
+  const shell = process.platform === 'win32' ? 'powershell' : 'unknown';
+  let reason = command === null ? null : checkCommand(command, { cwd, shell, since });
   const check = name === 'delete_directory' ? checkRemove : checkWrite;
-  for (const file of files) reason ??= check(file, { cwd });
+  for (const [i, file] of files.entries())
+    reason ??= check(file, { cwd, since, after: files.length - 1 - i });
   return reason ? { decision: 'deny', reason } : {};
 }
 

@@ -3,12 +3,16 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { makeTree, removeTree } from './fixture';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
+// Every test here that starts a process can take seconds on a busy machine. `spawnSync` blocks the
+// test's own timer, so each process has the limit too: a hang still fails.
+const LIMIT_MS = 30_000;
+vi.setConfig({ testTimeout: LIMIT_MS });
 let root = '';
 let broken = '';
 
@@ -28,7 +32,7 @@ beforeAll(() => {
 afterAll(() => removeTree(root));
 
 function runScript(script: string, input: string, cwd = root) {
-  return spawnSync(process.execPath, [script], { input, cwd, encoding: 'utf8' });
+  return spawnSync(process.execPath, [script], { input, cwd, encoding: 'utf8', timeout: LIMIT_MS });
 }
 
 describe('claude-code.mjs', () => {
@@ -84,7 +88,8 @@ const read = (file: string) => JSON.parse(fs.readFileSync(path.join(repo, file),
 /** The command in .agents/hooks.json as it stands. `true` is `cmd /c` on Windows and sh elsewhere. */
 function hook(input: string, shell: boolean | string = true, cwd = path.join(repo, '.agents')) {
   const [entry] = read('.agents/hooks.json')['openforge-guard'].PreToolUse;
-  return spawnSync(entry.hooks[0].command, { input, cwd, shell, encoding: 'utf8' });
+  const options = { input, cwd, shell, encoding: 'utf8', timeout: LIMIT_MS } as const;
+  return spawnSync(entry.hooks[0].command, options);
 }
 
 /** A tool call as Antigravity sends it. */
@@ -176,6 +181,47 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
     denied(toolCall('run_command', { CommandLine: 'rm -rf wt' }, {}));
     const uri = pathToFileURL(root).href;
     denied(toolCall('write_to_file', { TargetFile: 'data/11th/sources/a' }, { cwd: uri }));
+  });
+
+  // The platform is set before the adapter loads, so that both branches run on either system.
+  const decisionOn = (platform: 'win32' | 'linux', command: string): string => {
+    const set = `Object.defineProperty(process, 'platform', { value: '${platform}' })`;
+    const preload = `data:text/javascript,${encodeURIComponent(set)}`;
+    const script = path.join(here, 'antigravity.mjs');
+    const result = spawnSync(process.execPath, ['--import', preload, script], {
+      input: toolCall('run_command', { CommandLine: command }),
+      cwd: root,
+      encoding: 'utf8',
+      timeout: LIMIT_MS,
+    });
+    return JSON.parse(result.stdout).decision ?? 'allow';
+  };
+
+  // Windows PowerShell runs Antigravity's commands, so there the command is read as PowerShell
+  // alone: as bash, the first string would hide the delete.
+  it.each([
+    ['deny', 'echo "a \\"; rm -r wt; echo \\""'],
+    ['allow', 'echo "a \\"; echo ok; echo "b\\"'],
+    // A script block to PowerShell, and two folders to bash.
+    ['allow', 'rm -r {wt,plain}'],
+  ])('reads a command as PowerShell on Windows: %s %s', (decision, command) => {
+    expect(decisionOn('win32', command)).toBe(decision);
+  });
+
+  // Elsewhere the shell is unknown, so either reading can deny.
+  it.each([
+    ['deny', 'rm -r {wt,plain}'],
+    ['deny', 'Remove-Item -Recurse -Force "wt/*"'],
+    ['allow', 'rm -r {plain,inner}'],
+  ])('reads a command as bash and as PowerShell elsewhere: %s %s', (decision, command) => {
+    expect(decisionOn('linux', command)).toBe(decision);
+  });
+
+  it('denies a write to the faction packs, and allows one beside them', () => {
+    const at = (name: string) => path.join(root, 'data', '11th', name);
+    const write = (file: string) => toolCall('write_file', { Path: file, Content: 'x' });
+    expect(denied(write(at('faction-packs/pack.txt')))).toMatch(/private game data/);
+    allowed(write(at('faction-packs.md')));
   });
 
   it.each([
@@ -301,6 +347,27 @@ describe('antigravity.mjs, run by the command in hooks.json', () => {
       expect(runScript(script, input)).toMatchObject({ status: 0, stdout: '{}', stderr: '' });
     const loaded = runScript(script, toolCall('write_to_file', { TargetFile: 'a' }));
     expect(loaded.stderr).toMatch(/loaded/);
+  });
+
+  it('gives a command and each folder of one call the same start, and counts the rest', () => {
+    const folder = path.join(root, 'recording');
+    fs.mkdirSync(folder);
+    const script = path.join(folder, 'antigravity.mjs');
+    fs.copyFileSync(path.join(here, 'antigravity.mjs'), script);
+    fs.writeFileSync(
+      path.join(folder, 'rules.mjs'),
+      'const record = (_, { since, after }) => void process.stderr.write(`${since} ${after};`);\n' +
+        'export { record as checkCommand, record as checkRemove };\n'
+    );
+    const args = { CommandLine: 'ls', DirectoryPath: 'a', TargetFile: 'b' };
+    const result = runScript(script, toolCall('delete_directory', args));
+    const seen = result.stderr
+      .split(';')
+      .slice(0, -1)
+      .map((call) => call.split(' '));
+    expect(seen.map(([, after]) => after)).toEqual(['undefined', '1', '0']);
+    expect(new Set(seen.map(([since]) => since)).size).toBe(1);
+    expect(Number(seen[0][0])).toBeGreaterThan(0);
   });
 
   it('allows, and says so, on an internal error', () => {
