@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { effectiveOptionLimits } from '../../src/utils/wargearLimits';
+import { effectiveGroupBounds, effectiveOptionLimits } from '../../src/utils/wargearLimits';
 import { effectiveWargear, getWargearWarnings } from '../../src/utils/wargearSelection';
 import type { WargearCounts } from '../../src/utils/wargearSelection';
 import { newDiagnostics } from './common';
@@ -263,12 +263,147 @@ describe('weapon limits', () => {
     });
   });
 
-  it('leaves a weapon a specialism brings out, and keeps the group maximum', () => {
+  it('blocks the companion weapon before click when other ranged picks leave no room under a specialism', () => {
+    const built = build(armory(entry('s-frame', 'Frame'), '', ''), {
+      datasheet: { specialismLimits: { Frame: { ranged: 3 } } },
+      section: { companions: [{ weapon: 'Alpha', with: 'Beta' }] },
+    });
+    const frame = 'specialisms-frame';
+    const twoOthers = pick(built, [frame, 'ranged-weapons-gamma', 'ranged-weapons-gamma']);
+    expect(most(built, twoOthers, 'ranged-weapons-alpha')).toBe(0);
+    const blocked = pick(built, [frame, 'ranged-weapons-gamma', 'ranged-weapons-gamma', 'ranged-weapons-alpha']);
+    expect(blocked?.[HERO]).toEqual({ [frame]: 1, 'ranged-weapons-gamma': 2 });
+    const bounds = effectiveGroupBounds(built.unit, HERO, 'ranged-weapons', {
+      composition: built.composition,
+      wargear: effectiveWargear(built.unit, built.composition, blocked),
+    });
+    expect(bounds).toEqual({ min: 0, max: 3 });
+
+    // Removing one other weapon opens room for Alpha, and Beta may already be held.
+    const oneOther = pick(built, [frame, 'ranged-weapons-gamma']);
+    expect(most(built, oneOther, 'ranged-weapons-alpha')).toBe(1);
+    const withAlpha = pick(built, [frame, 'ranged-weapons-gamma', 'ranged-weapons-alpha', 'ranged-weapons-beta']);
+    expect(withAlpha?.[HERO]).toEqual({
+      [frame]: 1,
+      'ranged-weapons-gamma': 1,
+      'ranged-weapons-alpha': 1,
+      'ranged-weapons-beta': 1,
+    });
+    const betaFirst = pick(built, [frame, 'ranged-weapons-gamma', 'ranged-weapons-beta', 'ranged-weapons-alpha']);
+    expect(betaFirst?.[HERO]).toEqual(withAlpha?.[HERO]);
+
+    // Usual limit (without Frame): Gamma fills the single slot; Beta lets Alpha join.
+    expect(pick(built, ['ranged-weapons-gamma', 'ranged-weapons-alpha'])?.[HERO]).toEqual({
+      'ranged-weapons-gamma': 1,
+    });
+    expect(pick(built, ['ranged-weapons-beta', 'ranged-weapons-alpha'])?.[HERO]).toEqual({
+      'ranged-weapons-beta': 1,
+      'ranged-weapons-alpha': 1,
+    });
+  });
+
+  it('keeps an entry hidden when either node or link stays hidden', () => {
+    const shared =
+      '<selectionEntry type="upgrade" id="a-node-h" name="Node Hidden" hidden="true"/>' +
+      '<selectionEntry type="upgrade" id="a-link-h" name="Link Hidden" hidden="false">' +
+      wrap('modifiers', '<modifier type="set" value="false" field="hidden"/>') +
+      '</selectionEntry>' +
+      '<selectionEntry type="upgrade" id="a-both-c" name="Both Clear" hidden="true">' +
+      wrap('modifiers', '<modifier type="set" value="false" field="hidden"/>') +
+      '</selectionEntry>';
+    const links =
+      '<entryLink id="l-1" name="Node Hidden" type="selectionEntry" targetId="a-node-h" hidden="false">' +
+      wrap('modifiers', '<modifier type="set" value="false" field="hidden"/>') +
+      '</entryLink>' +
+      '<entryLink id="l-2" name="Link Hidden" type="selectionEntry" targetId="a-link-h" hidden="true"/>' +
+      '<entryLink id="l-3" name="Both Clear" type="selectionEntry" targetId="a-both-c" hidden="true">' +
+      wrap('modifiers', '<modifier type="set" value="false" field="hidden"/>') +
+      '</entryLink>';
+    const sheet = datasheetOf(
+      `<selectionEntryGroup id="g-abl" name="Abilities"><entryLinks>${links}</entryLinks></selectionEntryGroup>` + stick
+    );
+    const built = build(sheet, {}, 1, shared);
+    expect(ids(built)).not.toContain('abilities-node-hidden');
+    expect(ids(built)).not.toContain('abilities-link-hidden');
+    expect(ids(built)).toContain('abilities-both-clear');
+  });
+
+  it('groups keyword givers per mutually-exclusive slot while keeping paired and multi-pick slots open', () => {
+    const needBoth = ranged('r-both', 'Both Needed', {
+      modifiers: hiddenIf(
+        condition('notInstanceOf', 'c-psy') + condition('notInstanceOf', 'c-mnt'),
+        'true',
+        'or'
+      ),
+    });
+    const exclusive = datasheetOf(
+      group(
+        'g-abl',
+        'Abilities',
+        entry('a-psy', 'Psy Gift', { modifiers: category('add', 'c-psy') }) +
+          entry('a-mnt', 'Mount Gift', { modifiers: category('add', 'c-mnt') })
+      ) +
+        group('g-weapons', 'Weapons', group('g-ranged', 'Ranged weapons', ranged('r-plain', 'Plain') + needBoth))
+    );
+    expect(ids(build(exclusive))).not.toContain('ranged-weapons-both-needed');
+
+    const paired = datasheetOf(
+      group(
+        'g-abl',
+        'Abilities',
+        group(
+          'g-pair',
+          'Paired Tricks',
+          entry('a-psy', 'Psy Gift', { modifiers: category('add', 'c-psy') }) +
+            entry('a-mnt', 'Mount Gift', { modifiers: category('add', 'c-mnt') })
+        )
+      ) +
+        group('g-weapons', 'Weapons', group('g-ranged', 'Ranged weapons', ranged('r-plain', 'Plain') + needBoth))
+    );
+    const builtPaired = build(paired, { datasheet: { pairedAbilities: 'Paired Tricks' } });
+    expect(ids(builtPaired)).toContain('ranged-weapons-both-needed');
+    expect(most(builtPaired, pick(builtPaired, ['abilities-psy-gift']), 'ranged-weapons-both-needed')).toBe(0);
+    expect(
+      most(builtPaired, pick(builtPaired, ['abilities-psy-gift', 'abilities-mount-gift']), 'ranged-weapons-both-needed')
+    ).toBeNull();
+
+    const multiMelee = datasheetOf(
+      group(
+        'g-weapons',
+        'Weapons',
+        group('g-ranged', 'Ranged weapons', ranged('r-plain', 'Plain') + needBoth) +
+          group(
+            'g-melee',
+            'Melee weapons',
+            melee('m-psy', 'Psy Blade', { modifiers: category('add', 'c-psy') }) +
+              melee('m-mnt', 'Mount Blade', { modifiers: category('add', 'c-mnt') })
+          )
+      )
+    );
+    const builtMelee = build(multiMelee);
+    expect(ids(builtMelee)).toContain('ranged-weapons-both-needed');
+    expect(
+      most(builtMelee, pick(builtMelee, ['melee-weapons-psy-blade', 'melee-weapons-mount-blade']), 'ranged-weapons-both-needed')
+    ).toBeNull();
+  });
+
+  it('gates a once weapon brought by a specialism on holding that specialism', () => {
     const bite = melee('m-bite', 'Bite', { extra: '<constraints><constraint type="min" value="1"/></constraints>' });
     const mount = entry('s-mount', 'Mount', { extra: wrap('selectionEntries', bite) });
-    const built = build(armory(mount, melee('m-bite2', 'Bite')), { section: { once: ['Bite'] } });
-    expect(ids(built)).not.toContain('melee-weapons-bite');
+    const walk = entry('s-walk', 'Walk');
+    const built = build(armory(mount + walk, melee('m-bite2', 'Bite')), { section: { once: ['Bite'] } });
+    expect(ids(built)).toContain('melee-weapons-bite');
+    expect(most(built, undefined, 'melee-weapons-bite')).toBe(1);
+    expect(most(built, pick(built, ['specialisms-walk']), 'melee-weapons-bite')).toBe(1);
+    expect(most(built, pick(built, ['specialisms-mount']), 'melee-weapons-bite')).toBe(0);
     expect(groupMax(built, pick(built, ['specialisms-mount']), 'melee-weapons')).toBe(2);
+
+    // When the weapon is only visible alongside the bringing specialism, it drops cleanly.
+    const gatedBite = melee('m-bite2', 'Bite', {
+      modifiers: hiddenIf(condition('lessThan', 's-mount', 'parent')),
+    });
+    const dropped = build(armory(mount + walk, gatedBite), { section: { once: ['Bite'] } });
+    expect(ids(dropped)).not.toContain('melee-weapons-bite');
   });
 
   it('shuts the ranged weapons off while a specialism bars them', () => {

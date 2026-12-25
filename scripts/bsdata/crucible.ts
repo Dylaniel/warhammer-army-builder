@@ -39,7 +39,7 @@ import { express } from './crucibleExpress';
 import { modelLimits, refTo } from './crucibleLimits';
 import type { CharacterRules, GroupLimit } from './crucibleLimits';
 import type { OptionRef, Variable } from './crucibleExpress';
-import { CRUCIBLE_NAMES, CRUCIBLE_TABLE } from './crucibleTable';
+import { CRUCIBLE_NAMES, CRUCIBLE_TABLE, USUAL_LIMITS } from './crucibleTable';
 import type { CrucibleDatasheet, CruciblePagePick, CrucibleSection } from './crucibleTable';
 
 /* ------------------------------------------------------------------ */
@@ -279,7 +279,52 @@ const judgeOf = (
     sheet.picks.filter((p) => p.slot === 'specialisms'),
     true
   );
-  givers.forEach((giver) => addVariable([giver], true));
+  const paired = row.datasheet.pairedAbilities;
+  const pairPicks =
+    paired === undefined
+      ? []
+      : sheet.picks.filter(
+          (p) => p.slot === 'abilities' && p.sources.some((s) => slug(s.subgroup ?? '') === slug(paired))
+        );
+  const pairedAbilityIds = new Set(pairPicks.length > 1 ? pairPicks.map((p) => p.id) : []);
+  const maxOfSlot = (key: 'ranged' | 'pistols' | 'melee'): number =>
+    Math.max(
+      row.datasheet.limits?.[key] ?? USUAL_LIMITS[key],
+      ...Object.values(row.datasheet.specialismLimits ?? {}).map((c) => c[key] ?? 0)
+    );
+  const exclusiveSlot = (slot: Slot): boolean => {
+    if (slot === 'abilities') return true;
+    if (
+      slot === 'weapon-arm-1' ||
+      slot === 'weapon-arm-2' ||
+      slot === 'aux-weapons' ||
+      slot === 'icarus-rocket-pod' ||
+      slot === 'psychic-weapon' ||
+      slot === 'ravenwing-weapons'
+    ) {
+      return true;
+    }
+    if (slot === 'ranged-weapons') {
+      if (row.datasheet.instead !== undefined) return false;
+      const hasCompanion = (row.section.companions ?? []).some(
+        (c) =>
+          sheet.picks.some((p) => p.slot === 'ranged-weapons' && slug(p.name) === slug(c.weapon)) &&
+          sheet.picks.some((p) => p.slot === 'ranged-weapons' && slug(p.name) === slug(c.with))
+      );
+      return !hasCompanion && maxOfSlot('ranged') <= 1;
+    }
+    if (slot === 'pistols') return maxOfSlot('pistols') <= 1;
+    if (slot === 'melee-weapons') return maxOfSlot('melee') <= 1;
+    return false;
+  };
+  const pairedGivers = givers.filter((giver) => pairedAbilityIds.has(giver.id));
+  pairedGivers.forEach((giver) => addVariable([giver], true));
+  const otherGivers = givers.filter((giver) => !pairedAbilityIds.has(giver.id));
+  Array.from(new Set(otherGivers.map((p) => p.slot))).forEach((slot) => {
+    const inSlot = otherGivers.filter((p) => p.slot === slot);
+    if (exclusiveSlot(slot)) addVariable(inSlot, true);
+    else inSlot.forEach((giver) => addVariable([giver], true));
+  });
   // The groups of a Dreadnought hold one pick each, so their picks are values of one variable.
   Array.from(new Set(counted.map((p) => p.slot))).forEach((slot) =>
     addVariable(
@@ -448,14 +493,25 @@ export const buildCrucible = (
     ...(row.section.once ?? []).flatMap((name) => meet('once', name)),
     ...(row.datasheet.once ?? []).flatMap((name) => own('once', name)),
   ]);
-  // A weapon a specialism brings is no pick where print allows only one of it.
-  const broughtNames = new Set(
-    sheet.picks
-      .filter((p) => p.slot === 'specialisms' && whenNot.has(p))
-      .flatMap((p) => p.brought.map((name) => slug(name)))
-  );
+  // A weapon a specialism brings is no pick while a specialism bringing it is held.
+  const bringingByWeapon = new Map<string, Pick[]>();
+  sheet.picks
+    .filter((p) => p.slot === 'specialisms' && whenNot.has(p))
+    .forEach((p) => {
+      p.brought.forEach((name) => {
+        const key = slug(name);
+        bringingByWeapon.set(key, (bringingByWeapon.get(key) ?? []).concat([p]));
+      });
+    });
   once.forEach((pick) => {
-    if (broughtNames.has(slug(pick.name))) whenNot.delete(pick);
+    const bringers = bringingByWeapon.get(slug(pick.name));
+    if (bringers === undefined || bringers.length === 0) return;
+    const unavailable = express(
+      judge.variables,
+      (values) => !judge.available(pick, values) || judge.held(values).some((p) => bringers.includes(p))
+    );
+    if (unavailable === true) whenNot.delete(pick);
+    else whenNot.set(pick, unavailable);
   });
   if (row.datasheet.only !== undefined) {
     const only = new Set(row.datasheet.only.flatMap((name) => own('only', name)));

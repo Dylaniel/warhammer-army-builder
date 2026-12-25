@@ -559,18 +559,20 @@ const refuseRepeats = (modifier: Modifier, state: PickState): void => {
 /** Whether BSData hides the entry or group in this state. */
 export const isHidden = (part: Part, state: PickState): boolean => {
   const owners = part.link === undefined ? [part.node] : [part.node, part.link];
-  let hidden = owners.some((owner) => attr(owner, 'hidden') === 'true');
-  owners.forEach((owner) => {
-    modifiersOf(owner).forEach((modifier) => {
-      if (attr(modifier.node, 'field') !== 'hidden') return;
-      if (attr(modifier.node, 'type') !== 'set') {
-        throw new Error(state.context + ': hidden modifier not read: ' + String(attr(modifier.node, 'type')));
-      }
-      refuseRepeats(modifier, state);
-      if (applies(modifier, state)) hidden = attr(modifier.node, 'value') === 'true';
-    });
-  });
-  return hidden;
+  return owners
+    .map((owner) => {
+      let hidden = attr(owner, 'hidden') === 'true';
+      modifiersOf(owner).forEach((modifier) => {
+        if (attr(modifier.node, 'field') !== 'hidden') return;
+        if (attr(modifier.node, 'type') !== 'set') {
+          throw new Error(state.context + ': hidden modifier not read: ' + String(attr(modifier.node, 'type')));
+        }
+        refuseRepeats(modifier, state);
+        if (applies(modifier, state)) hidden = attr(modifier.node, 'value') === 'true';
+      });
+      return hidden;
+    })
+    .some(Boolean);
 };
 
 /** Applies the entry's keyword changes to the state, in BSData order. */
