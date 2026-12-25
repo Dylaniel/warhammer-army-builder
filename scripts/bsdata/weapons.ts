@@ -109,6 +109,14 @@ interface Halves {
   other?: Weapon;
 }
 
+/** What a [Crucible] datasheet's weapons are read with (task 20.20). */
+export interface CrucibleWeapons {
+  /** The datasheet the corrections are scoped by, where `datasheet` is one of its picks. */
+  datasheetId?: string;
+  /** A profile's characteristics with the datasheet's own modifiers on them. */
+  read?: (profile: XmlNode) => Map<string, string>;
+}
+
 /**
  * The weapons in the order first met. A weapon that both shoots and fights has a ranged and a melee
  * profile under one name: both are kept, the second directly after the first with `-melee` or
@@ -122,10 +130,11 @@ export const collectWeapons = (
   datasheet: XmlNode,
   diagnostics: RunDiagnostics,
   corrections?: { run: CorrectionRun; unit: string },
-  extra: XmlNode[] = []
+  extra: XmlNode[] = [],
+  crucible: CrucibleWeapons = {}
 ): Weapon[] => {
   const bySlug = new Map<string, Halves>();
-  const datasheetId = attr(datasheet, 'id');
+  const datasheetId = crucible.datasheetId ?? attr(datasheet, 'id');
   const note = (name: string, melee: boolean, applied: Correction[]): void => {
     if (corrections === undefined) return;
     const weapon = name + ' (' + (melee ? 'melee' : 'ranged') + ')';
@@ -139,15 +148,20 @@ export const collectWeapons = (
     });
   };
   const add = (profile: XmlNode, melee: boolean): void => {
+    const read = new Map(crucible.read === undefined ? characteristics(profile) : crucible.read(profile));
+    // The profile's own name can be corrected like a characteristic.
+    read.set('name', attr(profile, 'name') ?? '');
     const corrected = correctCharacteristics(
       corrections?.run.rows ?? [],
       attr(profile, 'id'),
       datasheetId,
-      characteristics(profile),
+      read,
       melee
     );
     corrected.problems.forEach((problem) => corrections?.run.problems.add(problem));
-    const w = weaponFromProfile(profile, melee, corrected.characteristics, diagnostics);
+    const name = corrected.characteristics.get('name');
+    const named = name === read.get('name') ? profile : { ...profile, '@_name': name };
+    const w = weaponFromProfile(named, melee, corrected.characteristics, diagnostics);
     if (w === undefined) return;
     const held = bySlug.get(w.id);
     if (held === undefined) bySlug.set(w.id, { first: w, firstIsMelee: melee });

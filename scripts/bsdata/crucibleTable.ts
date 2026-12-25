@@ -87,6 +87,16 @@ export interface CrucibleDatasheet {
   pairedAbilities?: string;
   /** A unit of this many models that each have an ability and weapons of their own. */
   splitModels?: number;
+  /** Print asks nothing for further weapons, whatever BSData adds (task 20.20). */
+  noStep?: true;
+}
+
+/** Keywords of print's page a pick gives or takes where BSData says otherwise (task 20.20). */
+export interface CrucibleKeywordRow {
+  add?: string[];
+  remove?: string[];
+  /** BSData's change that print doesn't have. */
+  drop?: string[];
 }
 
 export interface CrucibleSection {
@@ -102,6 +112,12 @@ export interface CrucibleSection {
   loose?: LooseWeapon[];
   broughtChoice?: CrucibleBroughtChoice;
   page?: CruciblePagePick[];
+  /** By the pick's name. */
+  keywords?: Record<string, CrucibleKeywordRow>;
+  /** Weapons the page says a pick brings and BSData's entry doesn't hold, by the pick's name. */
+  brings?: Record<string, string[]>;
+  /** Picks print allows once in an army, by name. */
+  armyMax?: string[];
 }
 
 /**
@@ -229,6 +245,10 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Drukhari',
+    keywords: {
+      Jetbike: { add: ['Jetbike'], drop: ['Infantry'] },
+      Skyboard: { add: ['Skyboard'], drop: ['Infantry'] },
+    },
     datasheets: {
       '62f8-6a75-5ffb-e83b': { name: 'Archtormentor' },
       'b5a1-7e2b-7a1d-bbda': { name: 'Flesh Crafter' },
@@ -305,6 +325,10 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: 'Orks',
+    keywords: {
+      Warbike: { add: ['Warbike'] },
+      'Smasha Squig': { add: ['Smasha Squig'] },
+    },
     datasheets: {
       '2ba9-e97a-909d-3ac5': { name: 'Hordeboss' },
       '54de-2004-bbc1-3ac6': { name: 'Warphead' },
@@ -319,6 +343,11 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
   },
   {
     section: "T'au Empire",
+    keywords: {
+      'Broadside Battlesuit': { add: ['Broadside Battlesuit'] },
+      Kalamandra: { add: ['Kalamandra'] },
+      Krootox: { add: ['Krootox'] },
+    },
     datasheets: {
       '2e61-8399-60bf-1c85': { name: "Shas'nel" },
       'ed9c-6a08-c915-c757': {
@@ -365,9 +394,24 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
     datasheets: {
       '74ba-6762-ef01-32d6': { name: 'Champion of the Chapter' },
       '0385-0e03-0eac-d91c': { name: 'Librarius Adept' },
-      '3fe2-9d72-8251-adb4': { name: 'Venerable Battle-Brother' },
+      '3fe2-9d72-8251-adb4': { name: 'Venerable Battle-Brother', noStep: true },
     },
     once: ['Astartes Grenade Launcher', 'Black Sword'],
+    armyMax: ['Black Sword'],
+    keywords: {
+      'Terminator Armour': { remove: ['Tacticus'] },
+      'Fenrisian Terminator Armour': { remove: ['Tacticus'] },
+      'Mk X Gravis Armour': { remove: ['Tacticus'] },
+      'Heavy Jump Pack and Mk X Gravis Armour': { remove: ['Tacticus'] },
+      'Mk X Phobos Armour': { remove: ['Tacticus'] },
+      'Raider-pattern Bike': { remove: ['Infantry', 'Tacticus'] },
+      'Ravenwing Bike': { remove: ['Infantry', 'Tacticus'] },
+      'Thunderwolf Mount': { add: ['Thunderwolf Mount'], remove: ['Infantry'] },
+    },
+    brings: {
+      'Raider-pattern Bike': ['Twin bolt rifle'],
+      'Thunderwolf Mount': ['Teeth and claws'],
+    },
     loose: [{ name: 'Twin bolt rifle', slot: 'ranged-weapons' }, { name: 'Teeth and claws' }],
     broughtChoice: { slot: 'ravenwing-weapons', subgroup: 'Ravenwing Weapons', with: 'Ravenwing Bike' },
     page: [

@@ -158,7 +158,7 @@ export const idsOf = (part: Part): string[] =>
   );
 
 /** Roster bookkeeping and picks every unit leaves out. */
-const LEFT_OUT = [...META_SUBTREES, 'Enhancements', 'Warlord', 'Mark of Chaos', 'Weapon Upgrades'];
+export const LEFT_OUT = [...META_SUBTREES, 'Enhancements', 'Warlord', 'Mark of Chaos', 'Weapon Upgrades'];
 
 /** The weapon profiles an entry holds, itself or beneath it. */
 const weaponProfiles = (index: SourceIndex, part: Part, context: string, depth = 0): XmlNode[] => {
@@ -439,13 +439,13 @@ export const conditionIds = (part: Part): string[] => {
   );
 };
 
-interface Modifier {
+export interface Modifier {
   node: XmlNode;
   /** Every one of these must hold: the modifier's and its modifier groups'. */
   owners: XmlNode[];
 }
 
-const modifiersOf = (holder: XmlNode, above: XmlNode[] = []): Modifier[] =>
+export const modifiersOf = (holder: XmlNode, above: XmlNode[] = []): Modifier[] =>
   listOf(holder, 'modifiers', 'modifier')
     .map((node) => ({ node, owners: above.concat([node]) }))
     .concat(

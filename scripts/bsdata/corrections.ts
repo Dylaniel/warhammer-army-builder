@@ -1,12 +1,15 @@
 /**
- * Hand-made corrections of weapon numbers that BSData has wrong (task 19.30). The rows live in the
- * private data repo, not here: this module names no value. It reads and checks the file's text,
+ * Hand-made corrections of what BSData has wrong: weapon numbers and keywords, and a profile's
+ * name (task 19.30, extended by 20.20). The rows live in the private data repo, not here: this
+ * module names no value. It reads and checks the file's text,
  * applies the rows to a weapon profile's characteristics, and says which rows were never used.
  * Importing it does nothing, so tests can.
  */
 
 import * as fs from 'fs';
 import * as path from 'path';
+import { attr, listOf, textOf } from './common';
+import type { XmlNode } from './common';
 
 /** The file's name, in the data repo's `10th/` and linked under `src/data/`. */
 export const CORRECTIONS_FILE_NAME = 'stat-corrections.json';
@@ -14,8 +17,8 @@ export const CORRECTIONS_FILE_NAME = 'stat-corrections.json';
 const DICE = /^([1-9]\d*|([1-9]\d*)?[Dd][36](\+[1-9]\d*)?)$/;
 
 /**
- * The weapon numbers a row may correct, by BSData's names, and the forms a `value` may take for
- * each: those BSData writes that the generated data can hold (`unit.schema.json`). Anything else
+ * What a row may correct, by BSData's names (`name` is the profile's own), and the forms a
+ * `value` may take for each: those BSData writes that the generated data can hold (`unit.schema.json`). Anything else
  * would be written as 0 or dropped (`toNumber`), so it is refused.
  */
 const VALUE_FORMS = new Map<string, RegExp>([
@@ -26,7 +29,17 @@ const VALUE_FORMS = new Map<string, RegExp>([
   ['S', /^(0|[1-9]\d*)$/], // the data holds only a whole number
   ['AP', /^(-|0|-[1-9]\d*)$/], // an ASCII minus; "-" is 0
   ['D', DICE],
+  ['Keywords', /^(-|[^,\s][^\n]*)$/], // a comma-separated list; "-" is none
+  ['name', /^\S.*$/],
+  // A unit profile's statline.
+  ['M', /^(-|\d+\+?"?)$/],
+  ['T', /^\d+$/],
+  ['SV', /^\d\+$/],
+  ['W', /^\d+$/],
+  ['LD', /^\d+\+$/],
+  ['OC', /^(-|\d+)$/],
 ]);
+const STATLINE = new Set(['M', 'T', 'SV', 'W', 'LD', 'OC']);
 
 export const CORRECTABLE = Array.from(VALUE_FORMS.keys());
 
@@ -212,6 +225,38 @@ export const correctCharacteristics = (
     }
   });
   return { characteristics: result, applied, problems };
+};
+
+/**
+ * Applies the statline rows of one datasheet to the unit profiles themselves, since statlines are
+ * read in many places. Returns the undo, to be called once the datasheet is built.
+ */
+export const correctStatlines = (
+  run: CorrectionRun,
+  datasheetId: string | undefined,
+  byId: ReadonlyMap<string, { node: XmlNode }>
+): (() => void) => {
+  const undo: (() => void)[] = [];
+  run.rows.forEach((row) => {
+    if (!STATLINE.has(row.characteristic)) return;
+    if (row.datasheetId !== undefined && row.datasheetId !== datasheetId) return;
+    const profile = byId.get(row.profileId)?.node;
+    if (profile === undefined) return;
+    const found = listOf(profile, 'characteristics', 'characteristic').find(
+      (node) => attr(node, 'name') === row.characteristic
+    );
+    if (found === undefined || textOf(found).trim() !== row.bsdata) {
+      run.problems.add(describeRow(row) + ': BSData does not have the value the row expects');
+      return;
+    }
+    const before = found['#text'];
+    found['#text'] = row.value;
+    undo.push(() => {
+      found['#text'] = before;
+    });
+    run.used.add(row);
+  });
+  return () => undo.forEach((restore) => restore());
 };
 
 /** Why the run must write nothing: rows that could not be applied, and rows that matched nothing. */
