@@ -10,7 +10,8 @@ import {
 } from './unitTypeWargear';
 import { resolveUnit } from './resolveUnit';
 import { crucibleUnit, HERO, heroWith, onlyWith } from './testCrucibleUnit';
-import { dropImpossiblePicks } from './wargearSelection';
+import { effectiveGroupBounds } from './wargearLimits';
+import { dropImpossiblePicks, getWargearWarnings } from './wargearSelection';
 
 const composition = { [HERO]: 1 };
 
@@ -109,6 +110,59 @@ describe('dropImpossiblePicks', () => {
     const { unit, removed } = click(start, 'knife', 'add');
     expect(unit.wargear).toEqual({ [HERO]: { stone: 1, knife: 1 } });
     expect(removed).toEqual(['Great Blade']);
+  });
+
+  it('drops a downstream pick cleanly with a notice when an upstream group closes its group', () => {
+    const unit = crucibleUnit();
+    const baseGroup = unit.modelGroups![HERO];
+    const closeWhen: LimitModifier['when'] = {
+      count: { kind: 'option', refs: [{ modelGroupId: HERO, optionId: 'opt-close' }] },
+      op: 'atLeast',
+      value: 1,
+    };
+    const extended: Unit = {
+      ...unit,
+      composition,
+      modelGroups: {
+        [HERO]: {
+          ...baseGroup,
+          wargearGroups: [
+            ...(baseGroup.wargearGroups ?? []),
+            { id: 'step-1', name: 'Step 1', min: 1, max: 1, defaultOptionIds: [] },
+            {
+              id: 'step-2',
+              name: 'Step 2',
+              min: 1,
+              max: 1,
+              defaultOptionIds: [],
+              limitModifiers: [
+                { field: 'max', op: 'set', value: 0, when: closeWhen },
+                { field: 'min', op: 'set', value: 0, when: closeWhen },
+              ],
+            },
+          ],
+          availableOptions: [
+            ...baseGroup.availableOptions,
+            { id: 'opt-open', name: 'Opt Open', groupId: 'step-1', description: 'Opt Open' },
+            { id: 'opt-close', name: 'Opt Close', groupId: 'step-1', description: 'Opt Close' },
+            { id: 'sub-a', name: 'Sub A', groupId: 'step-2', description: 'Sub A' },
+            { id: 'sub-b', name: 'Sub B', groupId: 'step-2', description: 'Sub B' },
+          ],
+        },
+      },
+      wargear: { [HERO]: { sky: 1, knife: 1, 'opt-open': 1, 'sub-a': 1 } },
+    };
+    const { unit: next, removed } = click(extended, 'opt-close', 'select');
+    expect(next.wargear).toEqual({ [HERO]: { sky: 1, knife: 1, 'opt-close': 1 } });
+    expect(removed).toEqual(['Sub A']);
+    expect(describeRemovedPicks(removed)).toBe('Removed, no longer possible: Sub A.');
+    expect(
+      effectiveGroupBounds(next, HERO, 'step-2', {
+        composition,
+        wargear: next.wargear ?? {},
+      })
+    ).toEqual({ min: 0, max: 0 });
+    expect(getWargearWarnings(next, composition, next.wargear)).toEqual([]);
   });
 
   it('does not refill a required pick', () => {
