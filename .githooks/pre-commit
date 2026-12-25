@@ -1,3 +1,40 @@
 #!/bin/sh
-# Blocks staged game data. See scripts/check-no-game-data.mjs.
+# Guards direct commits on main (only *.md allowed unless OPENFORGE_OWNER_WAIVER=1)
+# and blocks staged game data. See scripts/check-no-game-data.mjs.
+
+BRANCH=$(git symbolic-ref -q --short HEAD 2>/dev/null || true)
+if [ "$BRANCH" = "main" ]; then
+  MERGE_HEAD_PATH=$(git rev-parse --git-path MERGE_HEAD 2>/dev/null || true)
+  if [ -n "$MERGE_HEAD_PATH" ] && [ -e "$MERGE_HEAD_PATH" ]; then
+    : # Allow merge commits on main.
+  elif [ "${OPENFORGE_OWNER_WAIVER:-}" = "1" ]; then
+    echo "NOTICE: OPENFORGE_OWNER_WAIVER=1 is set; bypassing main direct-commit non-.md guard." >&2
+  else
+    NON_MD=""
+    while IFS= read -r file; do
+      [ -z "$file" ] && continue
+      case "$file" in
+        *.md) ;;
+        *)
+          if [ -z "$NON_MD" ]; then
+            NON_MD="$file"
+          else
+            NON_MD="$NON_MD
+$file"
+          fi
+          ;;
+      esac
+    done <<EOF
+$(git -c core.quotePath=false diff --cached --name-only)
+EOF
+    if [ -n "$NON_MD" ]; then
+      echo "ERROR: Direct commits on 'main' may only touch *.md files." >&2
+      echo "Staged non-.md file(s):" >&2
+      printf '%s\n' "$NON_MD" | sed 's/^/  - /' >&2
+      echo "Use a task branch, or set OPENFORGE_OWNER_WAIVER=1 for an explicit owner waiver." >&2
+      exit 1
+    fi
+  fi
+fi
+
 exec node scripts/check-no-game-data.mjs --staged

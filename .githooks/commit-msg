@@ -1,0 +1,77 @@
+#!/bin/sh
+# Enforces commit message rules:
+# 1. Non-merge commits must have a subject line <= 72 characters.
+# 2. Every commit must end with `[Model: <non-empty>]` as its final non-empty line.
+
+MSG_FILE="$1"
+if [ -z "$MSG_FILE" ] || [ ! -f "$MSG_FILE" ]; then
+  echo "ERROR: commit-msg hook requires a commit message file." >&2
+  exit 1
+fi
+
+CR=$(printf '\r')
+WS=$(printf ' \t')
+
+SUBJECT=""
+LAST_LINE=""
+
+while IFS= read -r line || [ -n "$line" ]; do
+  line=${line%"$CR"}
+  # Stop at git verbose diff scissor line.
+  if [ "$line" = "# ------------------------ >8 ------------------------" ]; then
+    break
+  fi
+  # Ignore git comment lines.
+  case "$line" in
+    \#*) continue ;;
+  esac
+  # Ignore blank/whitespace-only lines.
+  case "$line" in
+    *[!"$WS"]*) ;;
+    *) continue ;;
+  esac
+  if [ -z "$SUBJECT" ]; then
+    SUBJECT="$line"
+  fi
+  LAST_LINE="$line"
+done < "$MSG_FILE"
+
+if [ -z "$SUBJECT" ]; then
+  echo "ERROR: Commit message cannot be empty." >&2
+  exit 1
+fi
+
+IS_MERGE=0
+MERGE_HEAD_PATH=$(git rev-parse --git-path MERGE_HEAD 2>/dev/null || true)
+if [ -n "$MERGE_HEAD_PATH" ] && [ -e "$MERGE_HEAD_PATH" ]; then
+  IS_MERGE=1
+fi
+case "$SUBJECT" in
+  "Merge "*) IS_MERGE=1 ;;
+esac
+
+if [ "$IS_MERGE" -eq 0 ] && [ "${#SUBJECT}" -gt 72 ]; then
+  echo "ERROR: Commit subject is ${#SUBJECT} characters (max 72):" >&2
+  echo "  $SUBJECT" >&2
+  exit 1
+fi
+
+TRIMMED=$(printf '%s' "$LAST_LINE" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+VALID_MODEL=0
+case "$TRIMMED" in
+  "[Model: "*"]")
+    MODEL_VAL=${TRIMMED#"[Model: "}
+    MODEL_VAL=${MODEL_VAL%"]"}
+    case "$MODEL_VAL" in
+      *"]"*) VALID_MODEL=0 ;;
+      *[!"$WS"]*) VALID_MODEL=1 ;;
+      *) VALID_MODEL=0 ;;
+    esac
+    ;;
+esac
+
+if [ "$VALID_MODEL" -eq 0 ]; then
+  echo "ERROR: Commit message must end with '[Model: <non-empty>]' as the final non-empty line." >&2
+  echo "Found: $LAST_LINE" >&2
+  exit 1
+fi
