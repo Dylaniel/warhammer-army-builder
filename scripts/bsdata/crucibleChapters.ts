@@ -16,7 +16,8 @@ export interface BaseCrucibleUnit {
 /**
  * The copies one chapter's file needs. `build` builds a datasheet in the chapter's catalogue;
  * `excludedUnitIds` are the base units the chapter can't take, `own` its file's other units. A
- * copy whose model groups equal the base unit's is not written: the chapter uses the base one.
+ * copy whose model groups and abilities equal the base unit's is not written: the chapter uses
+ * the base one.
  */
 export const chapterCopies = (
   base: BaseCrucibleUnit[],
@@ -27,7 +28,8 @@ export const chapterCopies = (
   base.flatMap(({ datasheet, unit }) => {
     if (excludedUnitIds.includes(unit.id)) return [];
     const built = build(datasheet);
-    if (built === undefined || JSON.stringify(built.modelGroups) === JSON.stringify(unit.modelGroups)) return [];
+    const held = (of: Unit): string => JSON.stringify([of.modelGroups, of.abilities]);
+    if (built === undefined || held(built) === held(unit)) return [];
     if (own.some((other) => other.id === unit.id)) {
       throw new Error('the chapter file of ' + built.faction + ' already has a unit ' + unit.id);
     }

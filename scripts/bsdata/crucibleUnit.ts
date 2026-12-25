@@ -6,10 +6,10 @@
  */
 
 import type { Ability, ModelGroup, UnitStats, Weapon, WargearOption } from '../../src/types/army';
-import type { AbilitySurvey, NamedAbility } from './abilities';
-import { slug } from './common';
+import type { AbilitySurvey, Candidate, NamedAbility } from './abilities';
+import { attr, resolve, slug } from './common';
 import type { SourceIndex, XmlNode } from './common';
-import { markRow } from './crucible';
+import { markRow, rowKey } from './crucible';
 import type { CrucibleBuild, CrucibleRow, CrucibleRun } from './crucible';
 import {
   abilitiesOf,
@@ -20,11 +20,13 @@ import {
   keywordsOf,
   partsOf,
   statsOf,
+  unitSaveOf,
 } from './crucibleEffects';
 import type { EffectContext, KeywordChange, StatChange } from './crucibleEffects';
 import { priceOf, readWeaponStep, stepFor, wargearPointsOf } from './cruciblePrices';
 import { WEAPON_SLOTS } from './crucibleRead';
 import type { Part, Pick } from './crucibleRead';
+import { CRUCIBLE_RULE_ID } from './crucibleTable';
 
 export interface FinishInput {
   index: SourceIndex;
@@ -41,6 +43,8 @@ export interface FinishInput {
   weapons: Weapon[];
   /** The weapons of one entry. */
   weaponsOf: (part: Part) => Weapon[];
+  /** Further catalogues for single rules (`AbilityContext.ruleCatalogueIds`). */
+  ruleCatalogueIds?: ReadonlyMap<string, readonly string[]>;
 }
 
 export interface FinishedUnit {
@@ -178,11 +182,18 @@ export const namedWeapons = (input: FinishInput, picks: Pick[]): Named => {
 
 /** BSData's keywords of a pick with print's rows on them; a row that changes nothing stays unused. */
 const correctedKeywords = (input: FinishInput, context: EffectContext, pick: Pick): KeywordChange => {
-  const read = keywordsOf(context, pick);
+  const named = (name: string): string => {
+    const print = input.row.section.printed?.[name];
+    if (print === undefined) return name;
+    markRow(input.run, input.row.section, 'printed', name);
+    return print;
+  };
+  const found = keywordsOf(context, pick);
+  const read = { add: found.add.map(named), remove: found.remove.map(named) };
   const row = input.row.section.keywords?.[pick.name];
   if (row === undefined) return read;
   const base = new Set(
-    context.categories.map((id) => slug(context.index.byId.get(id)?.node['@_name'] as string))
+    context.categories.map((id) => slug(String(context.index.byId.get(id)?.node['@_name']).replace(/^Faction:\s*/, '')))
   );
   const has = (list: string[], name: string): boolean => list.some((other) => slug(other) === slug(name));
   const out: KeywordChange = { add: [...read.add], remove: [...read.remove] };
@@ -218,6 +229,35 @@ export const saveCondition = (description: string): string | undefined => {
   return PLAIN_SAVE.test(text) ? undefined : text;
 };
 
+/**
+ * The datasheet's abilities as print's card has them: without the names the row takes away, and
+ * with the rules it adds, "Crucible" among them wherever BSData lacks it.
+ */
+const cardAbilities = (input: FinishInput, abilityPicks: ReadonlySet<string>): Candidate[] => {
+  const { index, row, run } = input;
+  const without = (row.datasheet.without ?? []).map(slug);
+  const out = input.survey.ordered.filter((candidate) => {
+    if (abilityPicks.has(slug(candidate.name))) return false;
+    if (!without.includes(slug(candidate.name))) return true;
+    if (candidate.left === undefined) run.used.add(rowKey(row, 'without', candidate.name));
+    return false;
+  });
+  const rules = (row.datasheet.rules ?? []).map((id) => ({ id, listed: true }));
+  rules.concat([{ id: CRUCIBLE_RULE_ID, listed: false }]).forEach(({ id, listed }) => {
+    const node = resolve(index, id);
+    const name = node === undefined ? undefined : attr(node, 'name');
+    const description = String((node as { description?: unknown } | undefined)?.description ?? '').trim();
+    if (node === undefined || name === undefined || description === '') {
+      throw new Error(input.context + ': no rule ' + id);
+    }
+    if (out.some((candidate) => candidate.left === undefined && slug(candidate.name) === slug(name))) return;
+    if (listed) run.used.add(rowKey(row, 'rules', id));
+    const via = { infoGroup: false, inlineRule: false, ruleLink: true, rootLink: false, depth: 0 };
+    out.push({ name, description, via, part: { node } });
+  });
+  return out;
+};
+
 export const finishCrucible = (input: FinishInput): FinishedUnit => {
   const { index, built, row, run, survey } = input;
   const picks = built.sheet.picks;
@@ -235,7 +275,13 @@ export const finishCrucible = (input: FinishInput): FinishedUnit => {
     categories: built.sheet.categories,
     chapters: built.sheet.chapters,
     picks,
-    ordered: survey.ordered.filter((c) => !abilityPicks.has(slug(c.name))),
+    ordered: cardAbilities(input, abilityPicks),
+    ruleCatalogueIds: input.ruleCatalogueIds,
+    explains: (linkId) => {
+      if (!(row.section.explains ?? []).includes(linkId)) return false;
+      markRow(run, row.section, 'explains', linkId);
+      return true;
+    },
   };
 
   // --- the unit's own abilities and save --------------------------------
@@ -243,11 +289,19 @@ export const finishCrucible = (input: FinishInput): FinishedUnit => {
   const saves = own.filter((a) => isInvulnerableEntry(a.name));
   const rolls = saves.map((a) => invulnerableRoll(input.context, a.name, a.description));
   if (new Set(rolls).size > 1) throw new Error(input.context + ': two invulnerable saves');
-  const save = rolls[0];
-  const conditions = saves.flatMap((a) => saveCondition(a.description) ?? []);
-  const abilities = own
-    .filter((a) => !isInvulnerableEntry(a.name))
-    .map(({ name, description }) => ({ name, description }));
+  let save: string | undefined = rolls[0];
+  let conditions = saves.flatMap((a) => saveCondition(a.description) ?? []);
+  const others = own.filter((a) => !isInvulnerableEntry(a.name));
+  // An ability that gives the whole unit a save without a condition: the model has it too.
+  others.forEach((a) => {
+    const given = unitSaveOf(a.description);
+    if (given === undefined) return;
+    const better = save === undefined || parseInt(given, 10) < parseInt(save, 10);
+    if (!better && !(given === save && conditions.length > 0)) return;
+    save = given;
+    conditions = [];
+  });
+  const abilities = others.map(({ fullName, description }) => ({ name: fullName, description }));
   const withSave = (stats: UnitStats): UnitStats => {
     if (save === undefined) return stats;
     const out: UnitStats = { ...stats, invulnerableSave: save };

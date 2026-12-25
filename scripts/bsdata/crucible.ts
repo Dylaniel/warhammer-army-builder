@@ -62,7 +62,7 @@ export const newCrucibleRun = (): CrucibleRun => ({ used: new Set<string>() });
 const datasheetKey = (id: string): string => 'datasheet ' + id;
 const sectionKey = (section: CrucibleSection, kind: string, name: string): string =>
   section.section + ' | ' + kind + ' | ' + slug(name);
-const rowKey = (row: CrucibleRow, kind: string, name: string): string =>
+export const rowKey = (row: CrucibleRow, kind: string, name: string): string =>
   row.datasheet.name + ' | ' + kind + ' | ' + slug(name);
 
 /** Marks a row of the section as used: `unusedCrucibleRows` lists every other. */
@@ -118,6 +118,8 @@ export const unusedCrucibleRows = (
       weapons.forEach((name) => keys.push(sectionKey(section, 'brings ' + pick, name)));
     });
     (section.armyMax ?? []).forEach((name) => keys.push(sectionKey(section, 'army max', name)));
+    (section.explains ?? []).forEach((id) => keys.push(sectionKey(section, 'explains', id)));
+    Object.keys(section.printed ?? {}).forEach((name) => keys.push(sectionKey(section, 'printed', name)));
     Object.values(section.datasheets).forEach((datasheet) => {
       if (datasheet.noStep === true) keys.push(sectionKey(section, 'no step', datasheet.name));
     });
@@ -134,6 +136,8 @@ export const unusedCrucibleRows = (
       (datasheet.required ?? []).forEach((name) => keys.push(rowKey(row, 'required', name)));
       (datasheet.once ?? []).forEach((name) => keys.push(rowKey(row, 'once', name)));
       (datasheet.unhidden ?? []).forEach((name) => keys.push(rowKey(row, 'unhidden', name)));
+      (datasheet.without ?? []).forEach((name) => keys.push(rowKey(row, 'without', name)));
+      (datasheet.rules ?? []).forEach((id) => keys.push(rowKey(row, 'rules', id)));
       if (datasheet.pairedAbilities !== undefined) keys.push(rowKey(row, 'paired', datasheet.pairedAbilities));
     });
   });

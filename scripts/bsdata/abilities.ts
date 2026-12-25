@@ -238,6 +238,11 @@ export interface AbilityContext {
    * `ALSO_JUDGED_IN` names.
    */
   catalogueIds: string[];
+  /**
+   * The same without the chapters: for a datasheet each chapter gets its own copy of (a
+   * [Crucible] character), so that the base copy holds no chapter's rule.
+   */
+  ownCatalogueIds: string[];
   /** Further catalogues for single rules, by rule id (the rows of `ALSO_JUDGED_IN` with `rules`). */
   ruleCatalogueIds: ReadonlyMap<string, readonly string[]>;
   /** The catalogue's root links to each datasheet, by datasheet id. */
@@ -267,6 +272,7 @@ export const abilityContextFor = (
     return catalogue === undefined ? undefined : attr(catalogue.root, 'id');
   };
   const catalogueIds = [idOf(catalogueFile) ?? ''];
+  const chapterIds: string[] = [];
   const baseId = idOf(baseFile);
   if (catalogueFile === baseFile && baseId !== undefined) {
     factionFiles.forEach((file) => {
@@ -274,6 +280,7 @@ export const abilityContextFor = (
       const id = idOf(file);
       if (file !== baseFile && id !== undefined && catalogue !== undefined && importsRootEntries(catalogue, baseId)) {
         catalogueIds.push(id);
+        chapterIds.push(id);
       }
     });
   }
@@ -314,6 +321,7 @@ export const abilityContextFor = (
 
   return {
     catalogueIds,
+    ownCatalogueIds: catalogueIds.filter((id) => !chapterIds.includes(id)),
     ruleCatalogueIds,
     rootLinks,
     forces: { ids: forceIds, chosen },

@@ -427,7 +427,9 @@ const buildUnit = (
   let finished: FinishedUnit | undefined;
   if (crucible !== undefined && character !== undefined) {
     const skip = new Set(character.sheet.picks.flatMap((pick) => partsOf(pick).map((part) => part.node)));
-    const survey = recordAbilities(index, datasheet, abilityContext, diagnostics, faction + ' / ' + name, skip);
+    // Each chapter has its own copy of a character, so none of them lends the base copy a rule.
+    const own: AbilityContext = { ...abilityContext, catalogueIds: abilityContext.ownCatalogueIds };
+    const survey = recordAbilities(index, datasheet, own, diagnostics, faction + ' / ' + name, skip);
     finished = finishCrucible({
       index,
       catalogueId,
@@ -438,6 +440,7 @@ const buildUnit = (
       built: character,
       survey,
       weapons,
+      ruleCatalogueIds: abilityContext.ruleCatalogueIds,
       weaponsOf: (part) =>
         collectWeapons(index, part.node, newDiagnostics(), corrected, part.link ? [part.link] : [], reading),
     });

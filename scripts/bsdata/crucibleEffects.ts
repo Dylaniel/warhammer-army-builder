@@ -37,6 +37,10 @@ export interface EffectContext {
   picks: Pick[];
   /** Every ability the datasheet itself holds, the picks' entries not walked. */
   ordered: Candidate[];
+  /** Further catalogues for single rules, by rule id, as for the datasheet's own (`ALSO_JUDGED_IN`). */
+  ruleCatalogueIds?: ReadonlyMap<string, readonly string[]>;
+  /** Whether a rule link of a pick only explains the pick's text (`CRUCIBLE_EXPLAINING_LINKS`). */
+  explains?: (linkId: string) => boolean;
 }
 
 /** The entries a pick is listed as, or the entry it is borrowed from. */
@@ -325,7 +329,10 @@ export const ownAbilities = (context: EffectContext, pick: Pick): Shown[] => {
     const name = attr(part.node, 'name') ?? '';
     const linkId = (part.link === undefined ? undefined : attr(part.link, 'id')) ?? '';
     if (weapon || WEAPON_ABILITY_RULES.has(name) || EXPLAINING_RULE_LINKS.includes(linkId)) return;
-    add(shownOf(context, part, state, true));
+    if (context.explains?.(linkId)) return;
+    const further = context.ruleCatalogueIds?.get(attr(part.node, 'id') ?? '') ?? [];
+    const catalogues = [state.catalogueId, ...further];
+    add(catalogues.map((catalogueId) => shownOf(context, part, { ...state, catalogueId }, true)).find(Boolean));
   };
   const read = (part: Part): void => {
     if (seen.has(part.node)) return;
@@ -385,6 +392,18 @@ export const invulnerableRoll = (context: string, name: string, description: str
 /** A save the model itself is given by a pick's own words. */
 const SAVE_IN_TEXT = /\b(?:this model|it) has (?:a )?([2-6]\+) invulnerable save(?! against)/i;
 
+/** A whole sentence that gives every model of the unit a save, with no condition before or after it. */
+const UNIT_SAVE =
+  /^models in this unit have (?:an? ([2-6]\+) invulnerable save|an invulnerable save(?: characteristic)? of ([2-6]\+))\.?$/i;
+
+/** The save a text gives the model's whole unit without a condition, if it does. */
+export const unitSaveOf = (description: string): string | undefined =>
+  description
+    .replace(/[\^*■]/g, '')
+    .split(/(?<=\.)\s+|\n+/)
+    .map((sentence) => UNIT_SAVE.exec(sentence.trim()))
+    .flatMap((found) => (found === null ? [] : [found[1] ?? found[2]]))[0];
+
 export interface PickAbilities {
   abilities: Ability[];
   removeAbilities: string[];
@@ -409,18 +428,19 @@ export const abilitiesOf = (context: EffectContext, pick: Pick): PickAbilities =
     else adds.set(name, { name, description });
   };
 
+  // An ability is named with its value ("Deadly Demise D3"), so that is what the sheet holds.
   base.forEach((before) => {
     const after = held.find((shown) => shown.name === before.name);
     // A list of units that BSData hides is not replaced by the core rule's own words.
     if (after === undefined || (after.rule && !before.rule)) {
-      removes.add(before.name);
+      removes.add(before.fullName);
       return;
     }
     if (after.fullName !== before.fullName) {
-      removes.add(before.name);
+      removes.add(before.fullName);
       give(after.fullName, after.description);
     } else if (!same(after.description, before.description)) {
-      give(after.name, after.description);
+      give(after.fullName, after.description);
     }
   });
   held
@@ -428,15 +448,15 @@ export const abilitiesOf = (context: EffectContext, pick: Pick): PickAbilities =
     .forEach((after) => give(after.fullName, after.description));
 
   own.forEach((shown) => {
-    const before = base.find((other) => other.name === shown.fullName);
-    if (before !== undefined && same(before.description, shown.description) && !adds.has(before.name)) return;
+    const before = base.find((other) => other.fullName === shown.fullName);
+    if (before !== undefined && same(before.description, shown.description) && !adds.has(before.fullName)) return;
     // The pick's own text goes under its name in the data.
     const entry = partsOf(pick)[0];
     const ownName = entry !== undefined && slug(shown.name) === slug(attr(entry.node, 'name') ?? '');
     give(ownName ? pick.name : shown.fullName, shown.description);
     if (WEAPON_SLOTS.includes(pick.slot)) return;
-    const said = SAVE_IN_TEXT.exec(shown.description);
-    if (said !== null && !isInvulnerableEntry(shown.name)) invulnerableSave = said[1];
+    const said = SAVE_IN_TEXT.exec(shown.description)?.[1] ?? unitSaveOf(shown.description);
+    if (said !== undefined && !isInvulnerableEntry(shown.name)) invulnerableSave = said;
   });
   // A replaced name is not removed as well: the app puts the new one in its place.
   adds.forEach((_, name) => removes.delete(name));
