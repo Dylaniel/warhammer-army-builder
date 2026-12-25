@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { TOOLS } from './commands.mjs';
 import {
   MAX_ENTRIES,
   absolute,
@@ -46,6 +47,8 @@ import { MAX_LENGTH, resolveWord } from './words.mjs';
 /** Past this or `MAX_LENGTH` the call is allowed: the hook is given up on after 10 seconds. */
 const TIME_LIMIT_MS = 2000;
 const MAX_BRACE_STEPS = 2000;
+/** Of a folder copied by its contents, the names checked. */
+const MAX_ARRIVALS = 500;
 const isLate = (state) => Date.now() > state.deadline;
 
 // The same in Git Bash, PowerShell and cmd, and it fails on a real folder that holds anything.
@@ -101,15 +104,19 @@ const PREFIXES = {
   env: /^-[uSC]$/,
   xargs: /^-[InLPdaEs]$/,
   timeout: /^-[sk]$/,
+  // They run a package's command: `npx rimraf`.
+  npx: /^(-p|--package)$/,
+  bunx: /^(-p|--package)$/,
 };
 
 const DELETES = new Set(['rm', 'ri', 'remove-item', 'rd', 'rmdir', 'del', 'erase']);
 const CHANGE_DIR = new Set(['cd', 'chdir', 'pushd', 'sl', 'set-location', 'push-location']);
 const COPIES = new Set(['cp', 'mv', 'copy', 'move', 'cpi', 'mi', 'copy-item', 'move-item']);
 const CONTENT_WRITERS = new Set(
-  'set-content sc add-content ac out-file clear-content clc rename-item rni ren new-item ni'.split(
-    ' '
-  )
+  (
+    'set-content sc add-content ac out-file clear-content clc clear-item cli ' +
+    'rename-item rni ren new-item ni'
+  ).split(' ')
 );
 const FILE_WRITERS = new Set(['tee', 'tee-object', 'sed', 'truncate']);
 const ENV_SETTERS = new Set(['set-item', 'si', 'new-item', 'ni', 'set-content', 'sc']);
@@ -479,15 +486,67 @@ function copyCommand(name, args, state) {
   }
   if (!destination && positional.length > 1) destination = positional.pop();
   if (!destination?.known) return null;
-  const reason = checkTarget(destination, state);
-  if (reason) return reason;
-  // Into an existing folder, the file written is named after the source.
-  const folder = absolute(destination.value, state.cwd);
+  return checkTarget(destination, state) ?? checkInto(destination, positional, state);
+}
+
+/**
+ * The names `source` arrives under in a folder it is copied into: its own, or, where its contents
+ * are what is copied, those of what is in it.
+ * @param {Arg} source
+ * @param {boolean} contents
+ * @param {State} state
+ */
+function arrivals(source, contents, state) {
+  const written = source.value.replace(/\\/g, '/');
+  const folder = contents ? absolute(written, state.cwd) : null;
+  if (!folder || !isDirectory(folder)) return [path.basename(written)];
+  try {
+    return fs.readdirSync(folder).slice(0, MAX_ARRIVALS);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Into an existing folder, the file written is named after the source.
+ * @param {Arg} destination
+ * @param {Arg[]} sources
+ * @param {State} state
+ * @param {(source: Arg) => boolean} [contents] See `arrivals`.
+ */
+function checkInto(destination, sources, state, contents = () => false) {
+  const folder = destination.known ? absolute(destination.value, state.cwd) : null;
   if (!folder || !isDirectory(folder)) return null;
-  for (const source of positional) {
+  for (const source of sources) {
+    if (!source.known || source.glob) continue;
+    for (const name of arrivals(source, contents(source), state)) {
+      if (isLate(state)) return null;
+      const file = path.join(folder, name);
+      if (isProtected(file)) return dataReason('write to', file);
+    }
+  }
+  return null;
+}
+
+/** The tools of `TOOLS`: what each writes and deletes, checked. */
+function toolCommand(name, args, state) {
+  const { writes = [], into, purges, deletes = [], recursive = false } = TOOLS[name](args);
+  for (const target of writes) {
     if (isLate(state)) return null;
-    const file = path.join(folder, path.basename(source.value.replace(/\\/g, '/')));
-    if (source.known && !source.glob && isProtected(file)) return dataReason('write to', file);
+    const reason = checkTarget(target, state);
+    if (reason) return reason;
+  }
+  if (into) {
+    const reason = checkInto(into.to, into.from, state, into.contents);
+    if (reason) return reason;
+  }
+  const how = { recursive, psRecurse: false, literal: false, into: false };
+  // A purge goes through a link to the folder, as `folder/*` would.
+  const gone = purges ? [[purges, { ...how, into: true }]] : [];
+  for (const [target, options] of [...gone, ...deletes.map((t) => [t, how])]) {
+    if (isLate(state)) return null;
+    const reason = checkDelete(target, options, state);
+    if (reason) return reason;
   }
   return null;
 }
@@ -953,6 +1012,9 @@ function checkSimple(node, state) {
     return contentCommand(name, args, state);
   if (FILE_WRITERS.has(name)) return filesCommand(name, args, state);
   if (name === 'npm') return npmCommand(args, state);
+  // `npx rimraf@5` names a version.
+  const tool = name.replace(/@[\d.^~*x-]+$/, '');
+  if (Object.hasOwn(TOOLS, tool)) return toolCommand(tool, args, state);
 
   const runsFetch = /^(node|nodejs|bun|npx|tsx)$/.test(name)
     ? args.some((a) => FETCH_SCRIPT.test(commandName(a.value)))

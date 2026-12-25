@@ -83,6 +83,8 @@ export function makeTree(): string {
   link('target', 'deep/a/b/link');
   file('plain/sub/file.txt');
   file('plain/chapterOverlays.json');
+  // A folder that holds what a copy of its contents would put over the data.
+  file('backup/factions-v3/space-marines.json');
   // A link that stays inside the folder being deleted takes nothing else with it.
   file('inner/real/file.txt');
   link('inner/real', 'inner/alias');
