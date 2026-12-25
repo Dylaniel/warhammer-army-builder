@@ -25,9 +25,11 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
       ArmyTopBar, ArmyHeaderCard (ExportArmyControl, DownloadArmyButton), WarlordWarningBanner, CeilingAlert
       CategorySection        ArmyUnitRow (in the army; UnitMenu is its ⋮ menu), AvailableUnitRow (the picker)
       UnitDetailTab          one unit; draws `resolveUnit(unit)`, its clicks change the stored unit
-        UnitStatsCard        StatGrid per model type, WeaponRows (both also used by AvailableUnitRow); StatCell is one labelled value of a statline or a weapon
+        UnitStatsCard        StatGrid per model type (`changed` highlights [Crucible] changes), WeaponRows (both also used by AvailableUnitRow); StatCell is one labelled value of a statline or a weapon
         UnitModelsSection    "Models and Wargear": a WargearTypeBlock per model type
           WargearTypeBlock   WargearItemRow per item; a one-model type adds a WargearGroupBlock per choice group; WargearEffectNote
+        CrucibleChoiceSections   [Crucible] unit screen: warnings, one closed AccordionCard per choice group (WargearGroupBlock + pick details / step footer), Total unit cost card
+        CrucibleNoticeBanner     persistent `role="status"` / `aria-live="polite"` sticky notice for removed [Crucible] picks
         UnitCompositionSection   units with no modelGroups
         UnitAbilitiesSection
       BattleModeTab          read-only rules by phase (`utils/battleModeRules.ts`): BattleModePhaseSelector,
@@ -66,7 +68,7 @@ OpenForgeApp              armies state, async load/save effects, active tab, bot
 
 ## Patterns to reuse
 
-- **Inline errors:** `role="alert"` text under the form. A change refused by the points ceiling uses `CeilingAlert`, with `getCeilingGrowthError` (`armyLimits.ts`).
+- **Inline errors:** `role="alert"` text under the form. A change refused by the points ceiling or the [Crucible] / `armyMax` limits uses `CeilingAlert`, with `getCeilingGrowthError` / `getArmyChangeError` (`armyLimits.ts`).
 - **Advisories** never block: `WarlordWarningBanner` (`role="status"`), the unit screen's warnings, and the amber badge on `ArmyUnitRow`, which lists the same `getUnitTypeWarnings`.
 - **⋮ menu** (`ArmyUnitRow`, content in `UnitMenu`): the button, the closing overlay and the menu box all call `e.stopPropagation()`, or the row opens. The open id lives in `ArmyDetailTab`, so only one menu is open. `UnitMenu` is mounted only while open, so its delete question resets on close; the question takes the menu's place, and Cancel closes the menu.
 - **Delete asks first** (owner decision 2026-12-23): an army always (`ArmyCard`), a unit only when `isUnitChanged` (`utils/unitChanges.ts`), Clear All and a backup's Delete always. Every delete question uses `ConfirmDialog`, always in the centre of the screen (heading, line and buttons centred; "DELETE" stacked above a slightly larger "CANCEL"; the owner made "DELETE" smaller and kept it off the bottom on purpose, so it is harder to press by accident); mount it only while asking. It guards against a double tap itself (clicks in its first 500 ms are ignored), so no caller has to.

@@ -1,13 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Unit } from '../types/army';
 import { calculateUnitPoints, getSafeUnitPoints } from '../utils/unitUtils';
-import UnitStatsCard from './UnitStatsCard';
-import UnitCompositionSection from './UnitCompositionSection';
-import UnitModelsSection from './UnitModelsSection';
-import UnitAbilitiesSection from './UnitAbilitiesSection';
-import ActionButton from './ActionButton';
-import PointsBadge from './PointsBadge';
-import SurfaceCard from './SurfaceCard';
 import { getTypeLabels } from '../utils/typeLabels';
 import { getHeaderReasons } from '../utils/typeReasons';
 import {
@@ -19,36 +12,41 @@ import {
   getUnitTypeWarnings,
 } from '../utils/unitTypeWargear';
 import type { OnPicksRemoved } from '../utils/unitTypeWargear';
-import { resolveUnit } from '../utils/resolveUnit';
+import { describePickChanges, resolveUnit } from '../utils/resolveUnit';
 import type { WargearAction } from '../utils/wargearSelection';
+import ActionButton from './ActionButton';
+import CrucibleChoiceSections from './CrucibleChoiceSections';
+import CrucibleNoticeBanner from './CrucibleNoticeBanner';
+import PointsBadge from './PointsBadge';
+import SurfaceCard from './SurfaceCard';
+import UnitAbilitiesSection from './UnitAbilitiesSection';
+import UnitCompositionSection from './UnitCompositionSection';
+import UnitModelsSection from './UnitModelsSection';
+import UnitStatsCard from './UnitStatsCard';
 
 interface UnitDetailTabProps {
   unit: Unit;
   onBack: () => void;
-  // Functional updater rather than a plain Unit: the caller resolves this
-  // against the latest committed unit state (not a snapshot captured at
-  // render time), so rapid successive calls all apply instead of racing
-  // against a stale `unit` prop and silently dropping updates.
-  // Returns false when the change was refused.
+  /** Functional updater against latest committed unit state; returns false when refused. */
   onUpdate: (update: (prevUnit: Unit) => Unit) => boolean;
+  /** Item counts carried by all other units in the army (for [Crucible] `armyMax` checks). */
+  otherArmyItemCounts?: ReadonlyMap<string, number>;
 }
 
-export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabProps) {
-  // The type screen's data, built once per unit object and shared by every block (one view can
-  // take ~11 ms on a heavily edited unit, so rows never build their own). Before the early return:
-  // hooks run on every render. A stand-in or a unit with no model groups gets empty results.
+export default function UnitDetailTab({
+  unit,
+  onBack,
+  onUpdate,
+  otherArmyItemCounts,
+}: UnitDetailTabProps) {
   const typeViews = useMemo(() => getUnitTypeView(unit), [unit]);
   const typeLabels = useMemo(() => getTypeLabels(unit), [unit]);
   const typeWarnings = useMemo(() => getUnitTypeWarnings(unit), [unit]);
   const typeReasons = useMemo(() => getHeaderReasons(unit, typeViews), [unit, typeViews]);
-  // What is drawn of the sheet: a [Crucible] character's follows its picks. Never written back:
-  // the handlers below keep the stored `unit`.
+  const pickChanges = useMemo(() => describePickChanges(unit), [unit]);
   const drawn = useMemo(() => resolveUnit(unit), [unit]);
-  // The picks the last click took off.
   const [removedPicks, setRemovedPicks] = useState<string[]>([]);
 
-  // A stand-in for a datasheet that is not available (task 6.19): there are no stats or
-  // composition to show or edit. Its stored choices are kept; Back, delete and duplicate still work.
   if (unit.missingDatasheet === true) {
     return (
       <div className="px-4 py-3 space-y-4">
@@ -72,11 +70,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   const modelGroups =
     drawn.modelGroups && Object.keys(drawn.modelGroups).length > 0 ? drawn.modelGroups : null;
 
-  // Clicks go through the type wrappers, derived from the latest committed unit (prevUnit), never
-  // this render's `unit`, so clicks that land before a re-render aren't dropped. The wrappers
-  // set totalPoints: the header counter changes the tier, and any click can change paid wargear.
   const change = (apply: (from: Unit, onRemoved?: OnPicksRemoved) => Unit) => {
-    // The names are read off this render's unit: the updater may run more than once.
     let removed: string[] = [];
     apply(unit, (names) => (removed = names));
     setRemovedPicks(onUpdate((prevUnit) => apply(prevUnit)) ? removed : []);
@@ -90,8 +84,7 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
 
   const handleQuantityChange = (delta: number) => {
     onUpdate((prevUnit) => {
-      const current = prevUnit.quantity || 1;
-      const next = Math.max(1, current + delta);
+      const next = Math.max(1, (prevUnit.quantity || 1) + delta);
       const updatedUnit: Unit = { ...prevUnit, quantity: next };
       updatedUnit.totalPoints = calculateUnitPoints(updatedUnit, updatedUnit.selectedOptions);
       return updatedUnit;
@@ -99,6 +92,8 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
   };
 
   const unitPoints = getSafeUnitPoints(unit);
+  const removedNotice = describeRemovedPicks(removedPicks);
+  const isCrucible = unit.crucible === true;
   return (
     <div className="relative pb-4">
       <div className="sticky top-0 z-40 bg-of-surface/95 dark:bg-of-surface-dark/95 backdrop-blur-sm border-b border-of-border dark:border-of-border-dark px-4 py-2.5 mb-3 flex justify-between items-center gap-2">
@@ -108,26 +103,46 @@ export default function UnitDetailTab({ unit, onBack, onUpdate }: UnitDetailTabP
         <PointsBadge label={`${unitPoints} pts`} isZero={unitPoints === 0} size="sm" />
       </div>
 
+      {isCrucible && (
+        <CrucibleNoticeBanner notice={removedNotice} onDismiss={() => setRemovedPicks([])} />
+      )}
+
       <div className="px-4 relative z-10 space-y-4">
-        <UnitStatsCard unit={drawn} modelGroups={modelGroups} typeLabels={typeLabels} />
+        <UnitStatsCard
+          unit={drawn}
+          modelGroups={modelGroups}
+          typeLabels={typeLabels}
+          changes={isCrucible ? pickChanges : undefined}
+        />
 
         {modelGroups ? (
-          <UnitModelsSection
-            views={typeViews}
-            labels={typeLabels}
-            reasons={typeReasons}
-            warnings={typeWarnings}
-            notice={describeRemovedPicks(removedPicks)}
-            totalPoints={getSafeUnitPoints(unit)}
-            onItemChange={handleItemChange}
-            onCountChange={handleCountChange}
-            onGroupChange={handleGroupChange}
-          />
+          isCrucible ? (
+            <CrucibleChoiceSections
+              unit={unit}
+              typeViews={typeViews}
+              otherArmyItemCounts={otherArmyItemCounts}
+              labels={typeLabels}
+              warnings={typeWarnings}
+              totalPoints={unitPoints}
+              onGroupChange={handleGroupChange}
+            />
+          ) : (
+            <UnitModelsSection
+              views={typeViews}
+              labels={typeLabels}
+              reasons={typeReasons}
+              warnings={typeWarnings}
+              notice={removedNotice}
+              totalPoints={unitPoints}
+              onItemChange={handleItemChange}
+              onCountChange={handleCountChange}
+              onGroupChange={handleGroupChange}
+            />
+          )
         ) : (
           <UnitCompositionSection unit={unit} onQuantityChange={handleQuantityChange} />
         )}
 
-        {/* Abilities Accordion */}
         {drawn.abilities && drawn.abilities.length > 0 && (
           <UnitAbilitiesSection abilities={drawn.abilities} />
         )}
