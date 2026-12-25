@@ -136,7 +136,8 @@ export function buildFactions(input: FactionInput, built: string[] = FACTION_SLU
         });
       }
     }
-    if (page === undefined) {
+    // A page captured with no text says as little as none.
+    if (!page?.trim()) {
       out.items.push(factionNote(faction, 'no-update-page', 'no official update page was read'));
     }
     file.units.sort((a, b) => compareText(a.id, b.id));

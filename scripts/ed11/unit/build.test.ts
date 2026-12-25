@@ -555,6 +555,16 @@ describe('buildFactions with rulings', () => {
     );
   });
 
+  it.each(['', ' \n\t\n', '\ufeff'])('notes an update page with no text (%#)', (page) => {
+    expect(about(run([], { updates: { orks: page } }), 'no-update-page')).toEqual([
+      ['orks', '', '', '', 'no official update page was read'],
+    ]);
+  });
+
+  it('notes nothing of an update page with text', () => {
+    expect(about(run([], { updates: { orks: 'Nothing changed.' } }), 'no-update-page')).toEqual([]);
+  });
+
   it('notes a missing update page, also for a faction with no unit', () => {
     expect(about(run([]), 'no-update-page')).toHaveLength(1);
     const { items } = buildFactions(
