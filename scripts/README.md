@@ -9,10 +9,15 @@ How `src/data/factions-v3/` and `src/data/chapterOverlays.json` are produced (10
 | `parse-bsdata.ts` | The parser (task 6.6, extended by 6.8, 6.9a, 6.12) and its entry point: it calls `main()` on load, so tests can't import it. Reads `raw-data/` and `src/data/stat-corrections.json`, writes the live data. |
 | `bsdata/common.ts` | Helpers shared by the parser and its modules, with no side effects: XML plumbing (`attr`, `listOf`), `slug`, `uniqueId`, the index types and `resolve`, `walkSubtree`, `RunDiagnostics`, `selectionBounds`. |
 | `bsdata/datasheets.ts` | Which entries are datasheets (`discoverDatasheets`), `DATASHEET_LIBRARIES`: the library catalogues that hold a faction's own datasheets, and `UPGRADE_DATASHEETS`: the datasheets BSData types `upgrade`. Pure; importable by tests. |
-| `bsdata/corrections.ts` | Hand-made corrections of weapon numbers BSData has wrong (task 19.30): reads and checks `src/data/stat-corrections.json` (the values stay in the private data repo) and applies its rows in `collectWeapons`. Importable by tests. |
+| `bsdata/corrections.ts` | Hand-made corrections of weapon numbers, keywords and names and of statlines BSData has wrong (tasks 19.30, 20.20): reads and checks `src/data/stat-corrections.json` (the values stay in the private data repo) and applies its rows in `collectWeapons` and, for statlines, to the profile while a datasheet is built. Importable by tests. |
 | `bsdata/excludedModels.ts` | `EXCLUDED_MODEL_ENTRIES`: model entries BSData puts in a datasheet that are no model of the unit in print. Pure; importable by tests. |
 | `bsdata/modelGroupLinks.ts` | `MODEL_GROUP_LINKS`: the shared wargear groups a model links itself that are followed although not every entry is a weapon (task 20.10), and `attachSharedUnitCaps`, a cap over all options of such a group. Pure; importable by tests. |
 | `bsdata/crucible.ts` | `applyCrucible`: a [Crucible] character's god, specialism, ability and weapon choice groups with their limits, and the split of Tri-lobe Vectors into one model group per model (task 20.10). Importable by tests. |
+| `bsdata/crucibleUnit.ts` | `finishCrucible`: effects, prices, weapon step, army limit, the unit's own abilities and weapons, the save in the statline (task 20.20). Pure; importable by tests. |
+| `bsdata/crucibleEffects.ts` | What one pick changes: characteristics, abilities, keywords; an unread form throws. Pure. |
+| `bsdata/crucibleState.ts` | BSData's conditions judged with given picks held. Pure. |
+| `bsdata/cruciblePrices.ts` | A pick's price, `wargearPoints` under item keys, and the price of further weapons. Pure. |
+| `bsdata/crucibleProfiles.ts` | A weapon profile as it reads with no pick held. Pure. |
 | `bsdata/crucibleRead.ts` | For `crucible.ts`: reads a datasheet's picks and judges BSData's `hidden` and keyword conditions on them; an unread form throws. Pure; importable by tests. |
 | `bsdata/crucibleLimits.ts` | For `crucible.ts`: one model's group bounds, copies and `limitModifiers`. Pure. |
 | `bsdata/crucibleExpress.ts` | For `crucible.ts`: writes "holds in these states" as a `LimitWhen` over the held picks. Pure. |
