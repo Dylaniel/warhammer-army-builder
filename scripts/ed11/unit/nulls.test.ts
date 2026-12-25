@@ -43,3 +43,25 @@ describe('uncovered', () => {
     expect(uncovered({ a: null }, others)).toEqual(['a']);
   });
 });
+
+describe('uncovered in a rule the app cannot express', () => {
+  it('needs no gap for a null inside a constraint, in one rule or a list of them', () => {
+    const rule = { id: 'o1', modelId: null, constraint: { max_count: null, when: [null] } };
+    const record = { wargear: { inexpressible: [{ rule }, { rule: [rule, rule] }] } };
+    expect(uncovered(record, [])).toEqual([]);
+  });
+
+  it('still needs one for a null anywhere else there', () => {
+    const inexpressible = [
+      { reason: null, rule: { count: null, constraints: { a: null } } },
+      { reason: 'r', rule: [{ replaces: [null], note: { constraint: null } }] },
+    ];
+    expect(uncovered({ wargear: { inexpressible } }, [])).toEqual([
+      'wargear.inexpressible[0].reason',
+      'wargear.inexpressible[0].rule.count',
+      'wargear.inexpressible[0].rule.constraints.a',
+      'wargear.inexpressible[1].rule[0].replaces[0]',
+      'wargear.inexpressible[1].rule[0].note.constraint',
+    ]);
+  });
+});
