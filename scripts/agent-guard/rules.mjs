@@ -367,12 +367,13 @@ function deleteCommand(name, args, state) {
  * The folder `git worktree remove <name>` means. Besides a path, git accepts the last parts of a
  * worktree's path when only one worktree ends with them.
  */
-function worktreeFolder(name, cwd) {
+function worktreeFolder(name, cwd, deadline) {
   const file = absolute(name, cwd);
   if (!file || !cwd || lstat(file)) return file;
   let list;
   try {
-    const options = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 2000 };
+    const timeout = Math.max(1, deadline - Date.now());
+    const options = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout };
     list = execFileSync('git', ['-C', cwd, 'worktree', 'list', '--porcelain'], options);
   } catch {
     return file;
@@ -447,7 +448,7 @@ function gitCommand(args, state, env) {
   if (sub === 'worktree' && rest[0]?.value === 'remove') {
     // With or without --force: the ignored junctions of a clean worktree are followed either way.
     const target = rest.slice(1).find((a) => !a.value.startsWith('-'));
-    const folder = target?.known ? worktreeFolder(target.value, cwd) : null;
+    const folder = target?.known ? worktreeFolder(target.value, cwd, state.deadline) : null;
     if (!folder) return null;
     const negates = state.dialect === 'bash';
     const named = target.glob ? expand(folder, state.deadline, negates).matches : [folder];
@@ -1046,7 +1047,7 @@ function checkSimple(node, state) {
   if (FILE_WRITERS.has(name)) return filesCommand(name, args, state);
   if (name === 'npm') return npmCommand(args, state);
   // `npx rimraf@5` names a version.
-  const tool = name.replace(/@[\d.^~*x-]+$/, '');
+  const tool = name.replace(/(?<=.)@[\w.^~*-]+$/, '');
   if (Object.hasOwn(TOOLS, tool)) return toolCommand(tool, args, state);
 
   const runsFetch = /^(node|nodejs|bun|npx|tsx)$/.test(name)

@@ -868,6 +868,7 @@ const TOOL_ROWS: Row[] = [
   ['data', 'bash', 'main', 'rsync -a --remove-source-files raw-data/ ../plain/'],
   ['data', 'bash', 'main', `npx rimraf ${V3}`],
   ['data', 'bash', 'main', 'npx --yes rimraf@5 raw-data'],
+  ['data', 'bash', 'main', 'npx rimraf@latest raw-data'],
   ['data', 'bash', 'main', `rimraf ${V3}`],
   ['link', 'bash', '.', 'npx rimraf wt'],
   ['data', 'bash', 'main', `unlink ${V3}/space-marines.json`],
