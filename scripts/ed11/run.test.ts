@@ -330,6 +330,38 @@ describe('assertWritable', () => {
   });
 });
 
+describe('the captured faction packs', () => {
+  const repo = () => {
+    const root = tempDir();
+    fs.mkdirSync(path.join(root, '11th', 'sources'), { recursive: true });
+    put(root, '11th/faction-packs/kept.txt', 'kept');
+    return root;
+  };
+  const packs = (root: string): string => path.join(root, '11th', 'faction-packs');
+
+  it('are never written into', () => {
+    const root = repo();
+    for (const target of [
+      packs(root),
+      path.join(packs(root), 'a'),
+      path.join(root, '11th', 'reports', '..', 'faction-packs', 'a'),
+    ])
+      expect(() => assertWritable(root, target), target).toThrow('11th/faction-packs/');
+    const outputs = [{ relative: 'faction-packs/kept.txt', content: 'new' }];
+    expect(() => writeOutputs(root, outputs)).toThrow('refusing to write');
+    expect(fs.readdirSync(packs(root))).toEqual(['kept.txt']);
+    expect(fs.readFileSync(path.join(packs(root), 'kept.txt'), 'utf8')).toBe('kept');
+  });
+
+  it('are not reached through a link either', () => {
+    const root = repo();
+    const link = path.join(root, '11th', 'reports');
+    fs.symlinkSync(packs(root), link, 'junction');
+    expect(() => assertWritable(root, path.join(link, 'a.json'))).toThrow('refusing to write');
+    fs.unlinkSync(link);
+  });
+});
+
 describe('writeOutputs', () => {
   it('puts back what it replaced when a later rename fails, leaving no temporary file', () => {
     const root = tempDir();

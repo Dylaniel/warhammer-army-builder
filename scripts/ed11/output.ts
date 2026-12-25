@@ -1,5 +1,6 @@
-// The only module that writes. It writes inside the data repo's `11th/` and never inside
-// `11th/sources/`, following links so that neither can be reached through one.
+// The only module that writes. It writes inside the data repo's `11th/` and never inside the
+// captures, `11th/sources/` and `11th/faction-packs/`, following links so that none of this can
+// be got round through one.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,14 +27,21 @@ export function realPath(target: string): string {
   return path.join(fs.realpathSync.native(existing), ...rest);
 }
 
+/** The folders of `11th/` that hold byte-exact captures. */
+const CAPTURES = ['sources', 'faction-packs'];
+
 export function assertWritable(dataRoot: string, target: string): void {
   const edition = realPath(path.join(dataRoot, '11th'));
-  const sources = realPath(path.join(dataRoot, '11th', 'sources'));
   const real = realPath(target);
   const link = fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink();
-  if (link || !within(edition, real) || real === sources || within(sources, real)) {
+  const captured = CAPTURES.some((name) => {
+    const folder = realPath(path.join(dataRoot, '11th', name));
+    return real === folder || within(folder, real);
+  });
+  if (link || !within(edition, real) || captured) {
     throw new Error(
-      `refusing to write ${target}: output goes inside 11th/ and never inside 11th/sources/`
+      `refusing to write ${target}: output goes inside 11th/ and never inside 11th/sources/ ` +
+        'or 11th/faction-packs/'
     );
   }
 }
@@ -107,8 +115,7 @@ export function writeFolder(folder: string, outputs: Output[]): void {
   const files = outputs.map(({ relative, content }) => {
     const target = under(folder, relative);
     // A link already in the folder could lead anywhere, also for a file not yet there.
-    if (linked(folder, target))
-      throw new Error(`refusing to write ${target}: it is a link`);
+    if (linked(folder, target)) throw new Error(`refusing to write ${target}: it is a link`);
     return { target, content };
   });
   writeSet(files, fs.renameSync);
