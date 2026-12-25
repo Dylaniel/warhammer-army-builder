@@ -16,6 +16,9 @@ import type { StoredArmy } from '../types/storedArmy';
 import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from './unitTypeWargear';
 import { calculateUnitPoints, createArmyUnit } from './unitUtils';
 import { getArmyTotalPoints } from './armyLimits';
+import { FakeStorage } from './fakeStorage';
+import { loadRoster } from './rosterLoader';
+import { loadArmiesFromStorage, saveArmiesToStorage } from './storedArmies';
 import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
 import { fakeEditionLoader, fakeEleventhEdition } from './testEditions';
 
@@ -546,6 +549,28 @@ describe('importArmy: untrusted roster names (task 6.19e)', () => {
       selectedOptions: ['banner'],
       composition: { boss: 1, grunt: 9 },
     });
+  });
+
+  it('imports and reloads roster "" with a generic datasheetId identically as a 0-point stub', async () => {
+    const text = referenceFile([
+      refUnit(0, { roster: '', datasheetId: 'max-point-tester', name: 'Max Point Tester' }),
+    ]);
+    const result = await importArmy(text);
+    const imported = expectOk(result);
+    expect(imported.battleline).toHaveLength(1);
+    expect(imported.battleline[0].missingDatasheet).toBe(true);
+    expect(imported.battleline[0].totalPoints).toBe(0);
+    expect(warningOf(result)).toContain("a faction OpenForge doesn't know");
+
+    const storage = new FakeStorage();
+    expect(saveArmiesToStorage(storage, [imported])).toBeNull();
+    const reloaded = await loadArmiesFromStorage(storage, loadRoster);
+    expect(reloaded.armies).toHaveLength(1);
+    expect(reloaded.armies[0].battleline).toHaveLength(1);
+    expect(reloaded.armies[0].battleline[0].missingDatasheet).toBe(true);
+    expect(reloaded.armies[0].battleline[0].totalPoints).toBe(0);
+    expect(reloaded.armies[0].battleline[0].datasheetId).toBe('max-point-tester');
+    expect(reloaded.armies[0].battleline[0].roster).toBe('');
   });
 });
 
