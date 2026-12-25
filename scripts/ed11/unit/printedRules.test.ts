@@ -351,6 +351,10 @@ describe('readSentence: Z', () => {
     expect(taken('one of the following: and Hoe, 1 Net')).toBeNull();
   });
 
+  it('does not refuse a bulleted list for a choice led by "and"', () => {
+    expect(taken('one of the following: \u25e6 1 Net \u25e6 and Hoe')).toEqual(['net', 'and hoe']);
+  });
+
   it('reads a choice that is an item of the unit\u2019s led by those words, or by their letters', () => {
     const owned: Unit = { ...unit, known: new Set([...ITEMS, 'and hoe', 'or bell']) };
     const gives = readSentence(
@@ -652,6 +656,13 @@ describe('readSentence: a remark after a choice or a single Z', () => {
     expect(swapsOf(`${list}: \u25e6 1 Net \u25e6 1 Flag and 1 Hoe (once only)`)).toEqual([
       ['net', false],
       ['flag+hoe', true],
+    ]);
+  });
+
+  it('may name the item of a choice that says "additional"', () => {
+    expect(swapsOf(`${list}: \u25e6 1 additional Net (one Net only) \u25e6 1 Flag`)).toEqual([
+      ['net', true],
+      ['flag', false],
     ]);
   });
 

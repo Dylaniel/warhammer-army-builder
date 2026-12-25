@@ -103,6 +103,10 @@ describe('readLoadout', () => {
     expect(who('The Hook and Line is', known)).toEqual(['Hook and Line']);
   });
 
+  it('gives a line to each of two names joined by "AND" in capitals', () => {
+    expect(who('The Keeper AND 1 Warden is')).toEqual(['Keeper', 'Warden']);
+  });
+
   it('splits items at ";" only, and takes "nothing" for none', () => {
     expect(
       readLoadout('This model is equipped with: 2 Staff; Hook, Line and Net.')?.[0].items
@@ -140,6 +144,10 @@ describe('readLoadout: a part with a ", " or " and "', () => {
       '1 Hook',
       '1 Line',
     ]);
+  });
+
+  it('is split at "AND" in capitals too', () => {
+    expect(split('1 Net AND 1 Hook')).toEqual(['1 Net', '1 Hook']);
   });
 
   it('stays whole when a piece is none, or the part is an item itself', () => {
