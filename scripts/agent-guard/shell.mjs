@@ -19,6 +19,8 @@
  */
 
 const MAX_DEPTH = 30;
+/** Braces nested past this stay flat, which leaves the brackets inside them room to nest. */
+const MAX_BLOCK_DEPTH = 15;
 
 /** The names of the variables that stand for what `$(pwd)` and git's checkout root print. */
 export const PWD = '(pwd)';
@@ -320,7 +322,7 @@ export function parse(source, dialect) {
         at += 1;
         const doubled = (c === '&' || c === '|') && next === c;
         endCommand(doubled ? `${c}${c}` : undefined, c === '|' && !doubled);
-      } else if (ps && c === '{' && depth < MAX_DEPTH) {
+      } else if (ps && c === '{' && depth < MAX_BLOCK_DEPTH) {
         at += 1;
         endCommand();
         nodes.push({ block: list('}', depth + 1) });

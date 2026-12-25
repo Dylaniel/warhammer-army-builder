@@ -9,6 +9,8 @@ import { PWD, TOPLEVEL } from './shell.mjs';
 
 /** Past this a command isn't checked, and a value isn't taken to be an argument. */
 export const MAX_LENGTH = 100_000;
+/** A longer value isn't split: splitting it wherever it is named would take too long. */
+const MAX_SPLIT_LENGTH = 4096;
 
 /**
  * A variable's value as the line set it, else the folder it stands for; undefined if unknown.
@@ -58,9 +60,9 @@ export function resolveWord(word, state) {
 export function resolveWords(word, state) {
   const splits = (part) => {
     if (part.quoted || part.variable === undefined || part.variable.startsWith('(')) return null;
-    const value = lookup(part.variable, state);
-    const long = value === undefined || value.length > MAX_LENGTH;
-    return !long && /[\s*?[]/.test(value) ? value.split(/[ \t\r\n]+/) : null;
+    const value = state.braces.left > 0 ? lookup(part.variable, state) : undefined;
+    const short = value !== undefined && value.length <= MAX_SPLIT_LENGTH;
+    return short && /[\s*?[]/.test(value) ? value.split(/[ \t\r\n]+/) : null;
   };
   if (state.dialect !== 'bash' || state.vars.has('ifs')) return [resolveWord(word, state)];
   const fields = [[]];

@@ -36,7 +36,8 @@ import { MAX_LENGTH, resolveWord, resolveWords } from './words.mjs';
  * @typedef {{ cwd: string | null, vars: Map<string, string>, env: Map<string, Variable>,
  *   dialect: import('./shell.mjs').Dialect, source: string, deep: boolean,
  *   budget: { left: number, until: number },
- *   braces: { left: number }, turns: { left: number }, deadline: number, resume?: string | null, cmdletsStand: boolean,
+ *   braces: { left: number }, turns: { left: number }, nested: number,
+ *   deadline: number, resume?: string | null, cmdletsStand: boolean,
  *   quoted: (word: import('./shell.mjs').Word) => boolean, stack: (string | null)[],
  *   previous: string | null }} State
  *   `deep`: folders are looked through for links. `stack` and `previous`: the folders `popd` and `cd -` go back to.
@@ -53,6 +54,8 @@ const WALK_MS = 1200;
 const MAX_BRACE_STEPS = 2000;
 /** Of all the loops in a line, the turns read; past it each loop gets one. */
 const MAX_TURNS = 200;
+/** Loops nested past this are read once, as they stand. */
+const MAX_NESTED_LOOPS = 8;
 /** Of a folder copied by its contents, the names checked. */
 const MAX_ARRIVALS = 500;
 const isLate = (state) => Date.now() > state.deadline;
@@ -1088,7 +1091,9 @@ function checkLoop(loop, state) {
     if (isLate(state)) return null;
     state.turns.left -= 1;
     for (const name of loop.names) state.vars.set(name, value);
+    state.nested += 1;
     const reason = checkNodes(loop.body, state);
+    state.nested -= 1;
     if (reason) return reason;
   }
   if (loop.piped) for (const name of loop.names) state.vars.delete(name);
@@ -1108,7 +1113,7 @@ function checkNodes(nodes, state) {
       state.cwd = state.resume;
       state.resume = undefined;
     }
-    const loop = loopAt(nodes, i, state, DELETES);
+    const loop = state.nested < MAX_NESTED_LOOPS ? loopAt(nodes, i, state, DELETES) : null;
     const inLoop = loop && checkLoop(loop, state);
     if (inLoop) return inLoop;
     i = loop ? loop.next : i + 1;
@@ -1170,6 +1175,7 @@ export function checkCommand(command, { shell, cwd }) {
       budget: walkBudget(deadline),
       braces,
       turns: { left: MAX_TURNS },
+      nested: 0,
       deadline,
       cmdletsStand,
       quoted,

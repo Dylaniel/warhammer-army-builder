@@ -1042,6 +1042,11 @@ describe('checkCommand', () => {
     expect(calls).toBeLessThan(200);
   });
 
+  it('reads a script whose braces and brackets nest deeper than the parser goes', () => {
+    const nested = `${'if ($a) { '.repeat(40)}(ls); Remove-Item -Recurse wt${' }'.repeat(40)}`;
+    expect(categorise(run('powershell', '.', nested))).toBe('link');
+  });
+
   it('gives up, allowing, on very long input', () => {
     const padding = `# ${'x'.repeat(100_000)}\n`;
     expect(run('bash', '.', `${padding}rm -rf wt`)).toBeNull();
@@ -1154,6 +1159,11 @@ describe('limits on large input', () => {
     ['many targets', fill('a ', 'rm -f ')],
     ['a variable that doubles itself', `a=xxxxxxxx;${'a=$a$a;'.repeat(40)}rm $a`],
     ['a glob of many stars', `rm -f stars/${'*a'.repeat(8)}b`],
+    ['loops nested very deep', fill('for a in 1 2; do ')],
+    [
+      'a long variable split again and again',
+      `a="${'x '.repeat(5000)}"; rm -f ${'$a '.repeat(5000)}`,
+    ],
   ])(
     'finishes in seconds on %s',
     (_, command) => {
