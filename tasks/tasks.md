@@ -19,7 +19,7 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled. **20.10 (choosing) is merged** in both repos, and the app's data branch has it. **20.20 (effects and prices) is next**, then 20.30. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is running.** 20.40 (two small screen changes) is merged. The owner agreed to the screen of 20.00 (2026-12-24), so the design is settled. **20.10 (choosing) is merged** in both repos, and the app's data branch has it. **20.20 (effects and prices) is in progress** on branch `task-20.20-crucible-effects` in both repos (it contains `task-20.20-crucible-app`): app part, effects, prices and the extended checker are built; the corrections of texts, abilities and weapon profiles are being made. Then my own check, review, data QA and the merge. 20.30 follows. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
@@ -61,7 +61,7 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 17 — picks and prices for [Crucible] characters
 
-Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.30 until it starts. Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). Three entries wait in [`known-issues.md`](known-issues.md).
+Plan, causes and rules: [`batch-17-crucible.md`](batch-17-crucible.md), which also holds 20.30 until it starts. Design: [`taskImplDesign/20.00-crucible-characters.md`](taskImplDesign/20.00-crucible-characters.md). Four entries wait in [`known-issues.md`](known-issues.md).
 
 - [/] **20.20 Effects and prices** *(High tier: schema and points maths; review + data QA)*
   - What each pick does (abilities, statline, keywords, weapons it brings), the prices, the step from the third weapon on, and taking off picks that a click has made impossible. Shown in today's layout. The unit's own `abilities` then hold only the archetype's.
