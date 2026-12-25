@@ -67,11 +67,11 @@ export interface Unit {
 
 const BULLET = /[\u25ab\u25e6\u25a0\u2022]/;
 
-// A pair of "**" around words, which is bold: no letter or digit stands directly before the opening
-// one or after the closing one. Built from text: "\p" needs the "u" flag, which the TypeScript
-// target refuses in a literal.
+// A pair of "**" around words, which is bold: the opening one stands at the start or after a space
+// or "(", before a letter, a digit or "("; the closing one after no space, and before no letter or
+// digit. Built from text: "\p" needs the "u" flag, which the TypeScript target refuses in a literal.
 const BOLD = new RegExp(
-  String.raw`(?<![\p{L}\p{N}])\*\*(?=[^\s*])([^*]*[^\s*])\*\*(?![\p{L}\p{N}])`,
+  String.raw`(?<![^\s(])\*\*(?=[\p{L}\p{N}(])([^*]*[^\s*])\*\*(?![\p{L}\p{N}])`,
   'gu'
 );
 

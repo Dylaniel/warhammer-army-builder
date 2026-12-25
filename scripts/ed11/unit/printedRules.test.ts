@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ModelType } from './models';
-import { modelNamed, readSentence } from './printedRules';
+import { modelNamed, readSentence, withoutBold } from './printedRules';
 import type { Cap, Rule, Unit } from './printedRules';
 
 const type = (name: string, common?: string): ModelType => ({
@@ -507,9 +507,34 @@ describe('readSentence: a limit in words that is not read', () => {
     for (const choices of [': 1 Net**, 1 Flag**', ': \u25e6 1 Net** \u25e6 1 Flag**'])
       expect(limited(list + choices)?.[0], choices).toBe(true);
     expect(limited(`${list}: 1 Net**, 1 Flag**`)).toEqual([true, true]);
-    // Bold: no letter or digit before the opening pair, or after the closing one.
+    // Bold: the pair opens after a space and closes before no letter or digit.
     expect(limited(`${list}: **1 Net**, 1 Flag`)).toEqual([false, false]);
     expect(limited(`${list}: 1 Net, 1 **Fla**g`)).toBeUndefined();
+  });
+
+  it('is two marks, not bold, where the first of them closes a bracket or a stop', () => {
+    for (const choices of [': 1 Net (small)**, 1 Flag.**', ': 1 Net.**, 1 Flag.**'])
+      expect(limited(list + choices), choices).toEqual([true, true]);
+  });
+
+  it('takes a pair for bold only where it opens and closes around words', () => {
+    for (const [printed, plain] of [
+      ['**Note:** a lamp', 'Note: a lamp'],
+      ['a (**Flag**) here', 'a (Flag) here'],
+      ['a **(Flag)** here', 'a (Flag) here'],
+      ['**1 Net**, a lamp', '1 Net, a lamp'],
+    ])
+      expect(withoutBold(printed), printed).toBe(plain);
+    for (const marked of [
+      '1 Bell (small)**, 1 Horn.**',
+      '1 Bell.**Horn** here',
+      '"**Flag** here',
+      'a **.Flag** here',
+      'a **, 1 Horn** here',
+      'a **Flag ** here',
+      'a **Flag**s here',
+    ])
+      expect(withoutBold(marked), marked).toBe(marked);
   });
 
   it('concerns only its own choice when it stands in one', () => {
