@@ -399,7 +399,7 @@ export const CRUCIBLE_TABLE: CrucibleSection[] = [
     once: ['Astartes Grenade Launcher', 'Black Sword'],
     armyMax: ['Black Sword'],
     keywords: {
-      'Terminator Armour': { remove: ['Tacticus'] },
+      'Terminator Armour': { remove: ['Tacticus'], drop: ['Deathwing'] },
       'Fenrisian Terminator Armour': { remove: ['Tacticus'] },
       'Mk X Gravis Armour': { remove: ['Tacticus'] },
       'Heavy Jump Pack and Mk X Gravis Armour': { remove: ['Tacticus'] },

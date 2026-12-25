@@ -665,7 +665,8 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
                 fail(unit, step, `${click.kind} changed a type total`);
               }
               // A [Crucible] character's picks have prices of their own (task 20.20).
-              if (!sheet.crucible && unit.totalPoints !== before.totalPoints) fail(unit, step, 'price changed');
+              if (!sheet.crucible && unit.totalPoints !== before.totalPoints)
+                fail(unit, step, 'price changed');
             } else {
               Object.keys(beforeTotals).forEach((id) => {
                 const d = afterTotals[id] - beforeTotals[id];
@@ -685,7 +686,12 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
                 click.action as 'add' | 'remove' | 'select'
               );
               // A click on the unit screen also takes off the picks it made impossible (task 20.20).
-              const kept = dropImpossiblePicks(old, unit.composition!, before.wargear, old.wargear).picks;
+              const kept = dropImpossiblePicks(
+                old,
+                unit.composition!,
+                before.wargear,
+                old.wargear
+              ).picks;
               if (JSON.stringify(kept) !== JSON.stringify(unit.wargear)) {
                 fail(unit, step, `one-model ${click.what} differs from changeWargear`);
               }
