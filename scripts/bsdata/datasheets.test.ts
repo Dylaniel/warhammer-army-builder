@@ -12,6 +12,7 @@ import {
   datasheetLibraryProblems,
   datasheetPointsOf,
   discoverDatasheets,
+  roleFor,
   unusedUpgradeDatasheets,
 } from './datasheets';
 import type { DatasheetLibrary, UpgradeDatasheet } from './datasheets';
@@ -208,5 +209,32 @@ describe('datasheetPointsOf', () => {
   it('is 0 when neither has a price', () => {
     expect(datasheetPointsOf(priced(), [])).toBe(0);
     expect(datasheetPointsOf(priced(), [priced('0')])).toBe(0);
+  });
+});
+
+describe('roleFor', () => {
+  it('puts a unit that is a Character in HQ', () => {
+    expect(roleFor(['Infantry', 'Character'], [])).toBe('HQ');
+  });
+
+  it('puts a unit with a Character model in HQ', () => {
+    expect(roleFor(['Infantry'], ['Infantry', 'Character'])).toBe('HQ');
+    expect(roleFor(['Vehicle'], ['Character'])).toBe('HQ');
+  });
+
+  it('goes by the other rules for an Epic Hero that is no Character', () => {
+    expect(roleFor(['Infantry', 'Epic Hero'], ['Infantry'])).toBe('ELITES');
+    expect(roleFor(['Monster', 'Epic Hero'], [])).toBe('HEAVY_SUPPORT');
+    expect(roleFor(['Mounted', 'Epic Hero'], [])).toBe('FAST_ATTACK');
+  });
+
+  it('keeps the earlier rules ahead of a Character', () => {
+    expect(roleFor(['Aircraft', 'Character'], [])).toBe('FLYER');
+    expect(roleFor(['Dedicated Transport', 'Character'], [])).toBe('DEDICATED_TRANSPORT');
+    expect(roleFor(['Battleline'], ['Character'])).toBe('TROOPS');
+  });
+
+  it('reads nothing but Character from a model', () => {
+    expect(roleFor(['Infantry'], ['Vehicle', 'Battleline', 'Aircraft'])).toBe('ELITES');
   });
 });

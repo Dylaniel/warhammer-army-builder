@@ -46,6 +46,7 @@ import {
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
 import {
   DATASHEET_LIBRARIES,
+  categoryNamesOf,
   datasheetLibraryProblems,
   datasheetPointsOf,
   discoverDatasheets,
@@ -265,9 +266,7 @@ const buildUnit = (
   const name = attr(datasheet, 'name');
   if (name === undefined) return undefined;
 
-  const categoryNames = listOf(datasheet, 'categoryLinks', 'categoryLink')
-    .map((c) => attr(c, 'name'))
-    .filter((c): c is string => c !== undefined);
+  const categoryNames = categoryNamesOf(datasheet);
 
   // What the unit's models, gear and points are read from. Abilities are read from the whole
   // datasheet: an entry left out as a model can still hold one of the unit's abilities.
@@ -461,7 +460,10 @@ const buildUnit = (
     id: uniqueId(slug(name), usedUnitIds),
     name,
     faction,
-    role: roleFor(categoryNames),
+    role: roleFor(
+      categoryNames,
+      modelEntries.flatMap((entry) => categoryNamesOf(entry.node).concat(entry.linkNode ? categoryNamesOf(entry.linkNode) : []))
+    ),
     basePoints: effectiveBasePoints,
     stats: finished?.stats ?? stats,
     options,

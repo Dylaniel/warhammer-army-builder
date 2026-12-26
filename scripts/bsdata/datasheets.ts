@@ -151,13 +151,23 @@ export const datasheetPointsOf = (datasheet: XmlNode, rootLinks: readonly XmlNod
   return rootLinks.map(ptsCostOf).find((cost) => cost !== 0) ?? 0;
 };
 
-/** The army section of a datasheet, by its categories; the first rule that applies. */
-export const roleFor = (categoryNames: string[]): UnitRole => {
+/** The names of a node's categories. */
+export const categoryNamesOf = (node: XmlNode): string[] =>
+  listOf(node, 'categoryLinks', 'categoryLink')
+    .map((c) => attr(c, 'name'))
+    .filter((c): c is string => c !== undefined);
+
+/**
+ * The army section of a datasheet, by its categories; the first rule that applies. `HQ` is print's
+ * "Characters": a unit is in it when it or one of its own models is a Character (BSData puts the
+ * keyword on the model in some squads). Epic Hero alone says nothing: not every one is a Character.
+ */
+export const roleFor = (categoryNames: string[], modelCategoryNames: string[]): UnitRole => {
   const has = (name: string): boolean => categoryNames.indexOf(name) !== -1;
   if (has('Aircraft')) return 'FLYER';
   if (has('Dedicated Transport')) return 'DEDICATED_TRANSPORT';
   if (has('Battleline')) return 'TROOPS';
-  if (has('Character') || has('Epic Hero')) return 'HQ';
+  if (has('Character') || modelCategoryNames.includes('Character')) return 'HQ';
   if (has('Vehicle') || has('Monster') || has('Fortification') || has('Titanic')) {
     return 'HEAVY_SUPPORT';
   }
