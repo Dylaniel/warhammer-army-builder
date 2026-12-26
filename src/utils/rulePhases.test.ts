@@ -185,6 +185,38 @@ describe('regression guards for false phase hiding', () => {
       'In your Command phase, glow until the end of each of your Movement phases.',
     ],
     ['until their next phase', 'In your Command phase, glow until their next Command phase.'],
+    [
+      'until the end of each of your turns',
+      'In your Command phase, this crew glows until the end of each of your turns.',
+    ],
+    [
+      'until the end of this battle round',
+      'In your Shooting phase, add 1 to rolls until the end of this battle round.',
+    ],
+    [
+      'until the end of that battle round',
+      'In your Shooting phase, add 1 to rolls until the end of that battle round.',
+    ],
+    [
+      'until the end of this round',
+      'In your Command phase, this crew glows until the end of this round.',
+    ],
+    [
+      'until the end of the current turn',
+      'In your Movement phase, add 2 to speed until the end of the current turn.',
+    ],
+    [
+      'until the end of the current battle round',
+      'In your Shooting phase, add 1 to rolls until the end of the current battle round.',
+    ],
+    [
+      'until the end of each of their rounds',
+      'In your Command phase, this crew glows until the end of each of their rounds.',
+    ],
+    [
+      'for the current battle round without until',
+      'In your Shooting phase, add 1 to rolls for the current battle round.',
+    ],
   ])('gives no phase when an effect outlasts the phase (%s)', (_, text) => {
     expect(phases(text)).toEqual([]);
   });

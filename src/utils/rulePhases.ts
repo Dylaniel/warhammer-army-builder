@@ -77,14 +77,15 @@ const AT = new RegExp(
 );
 /** An effect that ends later than the phase it starts in. */
 const OUTLASTS = new RegExp(
-  `\\b(?:until|unit(?= the start)) (?:the )?(?:(?:start|end|beginning) of )?(?:(?:the|your opponent's|either player's|each player's|each of your|your|its|each|their) )?(?:next )?(?:turn|battle|round|${NAME} phases?)\\b|\\buntil\\b[^.!?]*\\bdestroyed\\b`
+  `\\b(?:until|unit(?= the start)) (?:the )?(?:(?:start|end|beginning) of )?(?:(?:this|that|(?:the )?current|the|your opponent's|either player's|each player's|each of your|each of their|your|its|each|their) )?(?:next )?(?:turns?|(?:battle )?rounds?|battle|${NAME} phases?)\\b|\\buntil\\b[^.!?]*\\bdestroyed\\b`
 );
 /** A charge restriction still matters in the Charge phase even without "this turn". */
 const CHARGE_BAN = /\b(?:cannot|can ?not|may not|not eligible to) declare (?:a )?charges?\b/;
 /** An objective that stays yours. */
 const HELD = /\b(?:remains? under your control|secured by your army)\b/;
 /** A turn or what is left of the game, named without "until". */
-const TURN = /\b(?:this|that|the same) turn\b|\b(?:rest|remainder) of (?:the|this|that) (?!phase)/g;
+const TURN =
+  /\b(?:this|that|the same|(?:the )?current) (?:turn|(?:battle )?round)\b|\b(?:rest|remainder) of (?:the|this|that) (?!phase)/g;
 /** The words before "this turn" when it only says what already happened. */
 const DONE =
   /\b(?:if|provided|that|which|unless|how many)\b[^,;:]*\b(?:disembarked(?: from [\w' -]+)?|remained stationary|moved|advanced|charged|fell back|shot|fought|arrived|issued) $/;
