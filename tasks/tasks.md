@@ -17,14 +17,14 @@
 
 ## Start here
 
-State on 2026-12-25: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
+State on 2026-12-25: 21.00 (prices, unit sizes and statlines) is merged and archived. **Next is 21.20, once the owner says go.** 24.01 waits for one answer of theirs (its entry below). Every data change is checked with the permanent print check (21.70). 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is done** and its walkthrough of [`known-issues.md`](known-issues.md) held (owner, 2026-12-24): the faction change is on hold there as provisional; the two notes on the [Crucible] rules page stay until someone can look in the book. **Batch 21 is done and archived** (`23.00`–`23.40`, including `23.30`, `23.31`, and `23.32`; `23.40` stays on `task-11.56-all-factions` until 11.56 finishes): summary in [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md). **Batch 18 is running:** the owner started 21.00 on 2026-12-25, and only that; its other tasks wait for their go-ahead. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is done** and its walkthrough of [`known-issues.md`](known-issues.md) held (owner, 2026-12-24): the faction change is on hold there as provisional; the two notes on the [Crucible] rules page stay until someone can look in the book. **Batch 21 is done and archived** (`23.00`–`23.40`, including `23.30`, `23.31`, and `23.32`; `23.40` stays on `task-11.56-all-factions` until 11.56 finishes): summary in [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md). **Batch 18 is running:** 21.00 is done; its other tasks wait for the owner's go-ahead. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
 1. **Batch 21** (done): [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md).
-2. **Batch 18** (running), the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
+2. **Batch 18** (running), the other faults where 10th edition differs from print, in this order: 21.00 (prices, sizes, statlines; done), 21.20 (missing weapons and options), 21.10 (limits), 21.80 (weapon numbers), 21.30 (rules), 21.40 (missing units), 21.90 (limits that hold). Plan: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). Read its section "Code this batch makes obsolete" first.
 3. **Batch 8**, 11th edition, approved as a whole (merge each task once its gate and CI pass): 11.56 (half done), 11.58, 11.57, 11.59, 11.30, 11.40, 11.60, 11.70 and last 11.52. All of the data comes before the app work that reads it. Plan, decisions and where 11.56 stands: [`batch-8-11th-edition.md`](batch-8-11th-edition.md). Then **21.50** (10th edition enhancements), which needs 11.42's picker.
 4. **Batch 14**, reports and the fix pass: 17.00, 17.10, 17.20, 17.30.
 
@@ -60,7 +60,7 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 18 — where 10th edition differs from print
 
-The other tasks of this batch, and what applies to all of them: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). The owner started 21.00 on 2026-12-25; **21.20 and what follows wait for their go-ahead.** 24.01 (a small process task) runs beside it.
+The other tasks of this batch, and what applies to all of them: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). 21.00 is done (2026-12-25, in the archive); **21.20 and what follows wait for the owner's go-ahead.** 24.01 (a small process task) is open beside it.
 
 - [/] **21.00 Prices, unit sizes and statlines** *(High tier: points maths and parser; review + data QA)*. Done when: Every price, legal size and statline matches print.
 

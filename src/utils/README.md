@@ -38,7 +38,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 
 | File | Owns |
 |---|---|
-| `wargearLimits.ts` | Effective limits from a datasheet's `limitModifiers` and the unit's state. The parser imports it too: keep its imports type-only |
+| `wargearLimits.ts` | Effective limits from a datasheet's `limitModifiers` and the unit's state. The parser imports it too: keep its imports type-only, and run `repro-check.mjs` (`data-audit`) after changing what it computes, because the point tiers rest on it |
 | `wargearSelection.ts` | The per-group engine: stored picks, derived defaults, `changeWargear`, warnings, and `dropImpossiblePicks` ([Crucible]: a click takes off the picks it made impossible) |
 | `modelTypes.ts` | Which model groups are one model type, its kind and its base member |
 | `typeItems.ts`, `typeFindings.ts` | Internals of the type layer: a type's items and their counts (`countUnitItems`, which pricing reads); what is over a limit |
