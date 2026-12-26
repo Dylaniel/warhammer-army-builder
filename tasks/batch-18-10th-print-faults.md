@@ -54,13 +54,7 @@ From the dead-code scan of 2026-12-23 and the owner's decisions of that day. "Ob
 
 ## 21.20 Missing options and wrong starting gear
 
-- [ ] **21.20 Missing options and wrong starting gear** *(High tier: parser, data shape and screens; review, then QA)*. Done when: Each unit named starts with print's gear and offers print's options.
-
-The audit made this the largest task, so it runs as four subtasks, each with its own review and QA:
-- [ ] **21.21 Weapons the parser doesn't reach** *(parser)*: special weapons missing from a whole kind of model, such as Cadian Shock Troops *(D-01, high)*, and extras that stand on their own *(D-03, high)*. The cause of D-01 is also that of 20.10 in Batch 17: fix it once, in whichever comes first.
-- [ ] **21.22 Gear that belongs to the unit** *(parser, data shape, screens)*: instruments, icons and the like, about 70 units *(D-02)*. The god choice of Furies and "Instruments and icons" below belong here.
-- [ ] **21.23 Choices inside a bundle** *(parser, data shape, screens)*: *(D-04, high)*, first item below.
-- [ ] **21.24 Buttons and starting gear** *(app and starting loadouts)*: six units with models or gear no click can reach *(C-01, high)*; a fixed weapon left out of the gear list *(C-02)*; new units that start with a warning *(C-05)*; choices that can't be given back *(C-06)*; six units that start with another weapon than print *(D-06)*. The other items below belong here.
+*(Tracked in `tasks/tasks.md` since 2026-12-26; itemized fault lists kept here so `tasks.md` stays under its 30 KB limit.)*
 
 - **Choices inside an option bundle aren't offered** *(`taskImplDesign/8.10-leader-wargear-rules.md` Q4, answered by the lookup)*: print allows the pistol and melee choices inside a Captain's bundles, and the same for Lieutenant, Watch Sergeant, Chaos champions and some Dreadnoughts (19 rows). Exception: a Chosen Champion with a power fist keeps the boltgun. Needs a data shape and screen change.
 - **Instruments and icons are offered nowhere** *(from 18.00; there before)*: "Instrument of Chaos" and "Daemonic Icon" hang on the unit in BSData, not on a model, and the parser reads wargear per model. Affects the eight Daemon squads that may take them in Chaos Daemons, and the same squads in the Chaos factions that list them. Check other factions for unit-level options at the same time.
