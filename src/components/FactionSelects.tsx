@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import {
   FactionFormValue,
   changeFaction,
@@ -21,6 +22,7 @@ interface FactionSelectsProps {
 
 /** Faction, then sub-faction (only if the faction has any), then detachment. */
 export default function FactionSelects({ edition, value, onChange }: FactionSelectsProps) {
+  const idPrefix = useId();
   const subFactions: string[] = getSubFactions(value.faction, edition);
   const detachments: string[] = getDetachmentOptions(value.faction, value.subFaction, edition);
   // Keep a detachment saved before this list existed selectable instead of silently blanking it.
@@ -29,11 +31,11 @@ export default function FactionSelects({ edition, value, onChange }: FactionSele
   return (
     <>
       <div className="flex items-center mb-2">
-        <label className={FORM_LABEL_CLASS} htmlFor="faction">
+        <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-faction`}>
           Faction
         </label>
         <FormSelect
-          id="faction"
+          id={`${idPrefix}-faction`}
           name="faction"
           value={value.faction}
           onChange={(e) => onChange(changeFaction(e.target.value))}
@@ -51,11 +53,11 @@ export default function FactionSelects({ edition, value, onChange }: FactionSele
       </div>
       {subFactions.length > 0 && (
         <div className="flex items-center mb-2">
-          <label className={FORM_LABEL_CLASS} htmlFor="subFaction">
+          <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-subFaction`}>
             Sub-faction
           </label>
           <FormSelect
-            id="subFaction"
+            id={`${idPrefix}-subFaction`}
             name="subFaction"
             value={value.subFaction ?? ''}
             onChange={(e) => onChange(changeSubFaction(value, e.target.value, edition))}
@@ -70,11 +72,11 @@ export default function FactionSelects({ edition, value, onChange }: FactionSele
         </div>
       )}
       <div className="flex items-center mb-2">
-        <label className={FORM_LABEL_CLASS} htmlFor="detachment">
+        <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-detachment`}>
           Detachment
         </label>
         <FormSelect
-          id="detachment"
+          id={`${idPrefix}-detachment`}
           name="detachment"
           value={value.detachment}
           onChange={(e) => onChange({ ...value, detachment: e.target.value })}

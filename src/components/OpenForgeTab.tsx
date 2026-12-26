@@ -136,7 +136,10 @@ export default function OpenForgeTab({
       <ActionButton
         variant="create"
         fullWidth
-        onClick={() => setIsModalOpen(true)}
+        onClick={() => {
+          setEditingArmyId(null);
+          setIsModalOpen(true);
+        }}
         disabled={!canCreate || armies.length >= MAX_ARMIES}
         title={canCreate ? undefined : READ_ONLY_REASON}
         className="mb-4 py-3 text-base font-bold shadow-card dark:shadow-card-dark"
@@ -172,10 +175,14 @@ export default function OpenForgeTab({
               // index, so several updates queued in one tick each hit their own army.
               onDelete={() => setArmies((prevArmies) => prevArmies.filter((a) => a.id !== army.id))}
               onView={() => {
+                setIsModalOpen(false);
                 setEditingArmyId(null);
                 setViewingArmyId(army.id);
               }}
-              onEdit={() => setEditingArmyId(army.id)}
+              onEdit={() => {
+                setIsModalOpen(false);
+                setEditingArmyId(army.id);
+              }}
               readOnly={readOnly}
             />
           ))}

@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import { FORM_FIELD_CLASS, FORM_LABEL_CLASS } from './formStyles';
 
 interface ArmyNoteFieldProps {
@@ -8,13 +9,15 @@ interface ArmyNoteFieldProps {
 }
 
 export default function ArmyNoteField({ value, onChange }: ArmyNoteFieldProps) {
+  const idPrefix = useId();
+
   return (
     <div className="flex items-center mb-2">
-      <label className={FORM_LABEL_CLASS} htmlFor="armyNote">
+      <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-armyNote`}>
         Note <span className="block text-xs font-normal">(optional)</span>
       </label>
       <input
-        id="armyNote"
+        id={`${idPrefix}-armyNote`}
         name="note"
         type="text"
         value={value}
