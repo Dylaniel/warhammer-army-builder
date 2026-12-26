@@ -1,5 +1,5 @@
 import type { Unit } from '../types/army';
-import { getModelGroupBounds, getTierGroupMax, normalizeModelGroupComposition } from './unitUtils';
+import { getModelGroupBounds, normalizeModelGroupComposition } from './unitUtils';
 import { getWargearWarnings } from './wargearSelection';
 
 /**
@@ -9,7 +9,7 @@ import { getWargearWarnings } from './wargearSelection';
  *
  * - **Models:** a ModelGroup with more models than its effective maximum, or fewer than its
  *   effective minimum (`getModelGroupBounds`), e.g. two Sternguard special-weapon veterans in a
- *   9-model squad. A count that one of the unit's priced tiers has itself is not over (Sanctifiers).
+ *   9-model squad.
  * - **Wargear:** unpicked required choices and counts over a limit (`getWargearWarnings`).
  */
 export const getUnitWarnings = (unit: Unit): string[] => {
@@ -19,7 +19,7 @@ export const getUnitWarnings = (unit: Unit): string[] => {
   Object.values(unit.modelGroups).forEach((group) => {
     const count = composition[group.id] ?? 0;
     const bounds = getModelGroupBounds(unit, group, composition);
-    if (count > bounds.max && count > getTierGroupMax(unit, group.id)) {
+    if (count > bounds.max) {
       warnings.push(`${group.name}: ${count} models, over its limit of ${bounds.max}`);
     } else if (count < bounds.min) {
       warnings.push(`${group.name}: ${count} models, below its minimum of ${bounds.min}`);

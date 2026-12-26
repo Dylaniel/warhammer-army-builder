@@ -24,6 +24,8 @@ import { HAS_REAL_DATA, REAL_DATA_DIR } from './testRealData';
  * - the unpicked choices ("Choose ... (N more)") with the findings' `missing` sum;
  * - the number of limit sentences and the presence of "Choose" between `getUnitWarnings` and
  *   `getUnitTypeWarnings`.
+ * The warning for a unit above its largest size is the type screen's own (task 21.00), so it is
+ * left out of the comparison.
  */
 
 const DATA = REAL_DATA_DIR;
@@ -87,7 +89,7 @@ const findingNumbers = (
       over.push(pair(f.count, f.limit));
     } else if (f.kind === 'groupOver') over.push(pair(f.total, f.limit));
     else if (f.kind === 'modelsUnder') under.push(pair(f.count, f.limit));
-    else missing += f.missing;
+    else if (f.kind === 'choose') missing += f.missing;
   });
   return { over: sorted(over), under: sorted(under), missing };
 };
@@ -147,7 +149,7 @@ describe.runIf(HAS_REAL_DATA)(
                 failures.push(`${where}: missing ${found.missing} vs ${old.missing}`);
               }
               const typeChoose = /^(?:Vector \d+: )?Choose/;
-              const typeLimits = typeW.filter((w) => !typeChoose.test(w)).length;
+              const typeLimits = typeW.filter((w) => !typeChoose.test(w) && !w.startsWith('Unit: ')).length;
               if (typeLimits !== old.limits) {
                 failures.push(`${where}: limit sentences ${typeLimits} vs ${old.limits}`);
               }

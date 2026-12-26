@@ -62,6 +62,9 @@ export const getTypeWarnings = (
   const seenCrucibleChoose = new Set<string>();
   collectFindings(unit, composition, picks).forEach((f) => {
     switch (f.kind) {
+      case 'totalOver':
+        lines.push(`Unit: ${f.count} models, over its limit of ${f.limit}`);
+        break;
       case 'modelsOver':
         lines.push(`${where(f.groupId)}: ${f.count} models, over its limit of ${f.limit}`);
         break;
