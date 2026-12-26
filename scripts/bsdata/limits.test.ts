@@ -489,3 +489,192 @@ describe('modelBoundsAt', () => {
     expect(modelBoundsAt(group, { special: 20 })).toEqual({ min: 0, max: 0 });
   });
 });
+
+describe('attachLimits: instanceOf on branchUpgradeMins (task 21.21)', () => {
+  const BRANCH_UNIT =
+    '<selectionEntry type="unit" id="u-br" name="Squad">' +
+    '<selectionEntryGroups>' +
+    '<selectionEntryGroup id="g-sp" name="Special">' +
+    '<selectionEntries>' +
+    '<selectionEntry type="model" id="m-sp" name="Specialist">' +
+    '<constraints>' + cons('c-sp-max', 'max', 1) + '</constraints>' +
+    '<modifiers>' +
+    mod('increment', 'c-sp-max', '1', '<conditions>' + test('instanceOf', 1, 'ancestor', 'br-20') + '</conditions>') +
+    mod('increment', 'c-sp-max', '1', '<conditions>' + test('instanceOf', 1, 'ancestor', 'br-10') + '</conditions>') +
+    '</modifiers>' +
+    '</selectionEntry>' +
+    '</selectionEntries>' +
+    '</selectionEntryGroup>' +
+    '</selectionEntryGroups>' +
+    '</selectionEntry>';
+
+  it('converts instanceOf for a strictly larger branch upgrade into an atLeast model-count test', () => {
+    const index = indexOf(BRANCH_UNIT);
+    const datasheet = index.byId.get('u-br')?.node;
+    const modelNode = index.byId.get('m-sp')?.node;
+    if (datasheet === undefined || modelNode === undefined) throw new Error('missing fixture');
+    const diagnostics = newDiagnostics();
+    const build = buildWargear(index, modelNode as XmlNode, diagnostics, 'Test unit', 'u-br');
+    const group: ModelGroup = {
+      id: 'specialist',
+      name: 'Specialist',
+      category: 'follower',
+      stats: STATS,
+      minQuantity: 0,
+      maxQuantity: 1,
+      availableOptions: build.options,
+      equippedWargear: build.equipped,
+    };
+    const branchMins = new Map<string, number>([
+      ['br-10', 10],
+      ['br-20', 20],
+    ]);
+    attachLimits(
+      index,
+      datasheet as XmlNode,
+      { name: 'Squad', faction: 'Test' },
+      [{ group, node: modelNode as XmlNode, wrapperId: 'g-sp', build }],
+      diagnostics,
+      branchMins
+    );
+    expect(group.limitModifiers).toEqual([
+      { field: 'max', op: 'add', value: 1, when: { count: { kind: 'models' }, op: 'atLeast', value: 20 } },
+    ]);
+    expect(statOf(diagnostics.limits.notCarried, 'identity test')).toBe(1);
+  });
+});
+
+describe('attachLimits: cross-modelGroup wargear-group min > 0 (Reiver Squad)', () => {
+  const CROSS_GROUP_MIN =
+    weapon('ee01-0001', 'Combat knife') +
+    weapon('ee01-0002', 'Bolt carbine') +
+    '<selectionEntry type="unit" id="d901-0001" name="Reiver Squad">' +
+    '<selectionEntries>' +
+    '<selectionEntry type="model" id="d901-0010" name="Reivers">' +
+    '<selectionEntryGroups>' +
+    '<selectionEntryGroup name="Weapon Option" id="d901-0020" defaultSelectionEntryId="e901-0001">' +
+    '<constraints>' + cons('c901-0001', 'min', 1) + cons('c901-0002', 'max', 1) + '</constraints>' +
+    '<entryLinks>' + link('e901-0001', 'Combat knife', 'ee01-0001') + link('e901-0002', 'Bolt carbine', 'ee01-0002') + '</entryLinks>' +
+    '</selectionEntryGroup>' +
+    '</selectionEntryGroups>' +
+    '</selectionEntry>' +
+    '<selectionEntry type="model" id="d901-0011" name="Reiver Sergeant">' +
+    '<selectionEntryGroups>' +
+    '<selectionEntryGroup name="Bolt Carbine" id="d901-0021">' +
+    '<constraints>' + cons('c901-0003', 'min', 0) + cons('c901-0004', 'max', 1) + '</constraints>' +
+    '<modifiers>' +
+    mod('set', 'c901-0004', '0', '<conditions>' + test('lessThan', 1, 'd901-0001', 'e901-0002') + '</conditions>') +
+    mod('set', 'c901-0003', '1', '<conditions>' + test('atLeast', 1, 'd901-0001', 'e901-0002') + '</conditions>') +
+    '</modifiers>' +
+    '<entryLinks>' + link('e901-0003', 'Bolt carbine', 'ee01-0002') + '</entryLinks>' +
+    '</selectionEntryGroup>' +
+    '<selectionEntryGroup name="Same Model" id="d901-0022">' +
+    '<constraints>' + cons('c901-0005', 'min', 0) + cons('c901-0006', 'max', 1) + '</constraints>' +
+    '<modifiers>' +
+    mod('set', 'c901-0005', '1', '<conditions>' + test('atLeast', 1, 'd901-0011', 'e901-0003') + '</conditions>') +
+    '</modifiers>' +
+    '<entryLinks>' + link('e901-0004', 'Combat knife', 'ee01-0001') + '</entryLinks>' +
+    '</selectionEntryGroup>' +
+    '</selectionEntryGroups>' +
+    '</selectionEntry>' +
+    '</selectionEntries>' +
+    '</selectionEntry>';
+
+  const MODELS: ModelFixture[] = [
+    { groupId: 'reivers', nodeId: 'd901-0010', min: 4, max: 9 },
+    { groupId: 'sergeant', nodeId: 'd901-0011', min: 1, max: 1 },
+  ];
+
+  it('skips cross-modelGroup set min > 0 on a wargear group, keeps set max = 0 and same-modelGroup set min > 0', () => {
+    const r = run(CROSS_GROUP_MIN, 'd901-0001', MODELS);
+    const sgtCarbine = r.groups.sergeant.wargearGroups?.find((g) => g.name === 'Bolt Carbine');
+    expect(sgtCarbine?.limitModifiers).toEqual([
+      {
+        field: 'max',
+        op: 'set',
+        value: 0,
+        when: {
+          count: { kind: 'option', refs: [{ modelGroupId: 'reivers', optionId: 'weapon-option-bolt-carbine' }] },
+          op: 'lessThan',
+          value: 1,
+        },
+      },
+    ]);
+    const sgtSame = r.groups.sergeant.wargearGroups?.find((g) => g.name === 'Same Model');
+    expect(sgtSame?.limitModifiers).toEqual([
+      {
+        field: 'min',
+        op: 'set',
+        value: 1,
+        when: {
+          count: { kind: 'option', refs: [{ modelGroupId: 'sergeant', optionId: 'bolt-carbine-bolt-carbine' }] },
+          op: 'atLeast',
+          value: 1,
+        },
+      },
+    ]);
+    expect(statOf(r.diagnostics.limits.notCarried, 'cross-model-group min on wargear group')).toBe(1);
+  });
+});
+
+describe('attachLimits: unitScoped UNIT_WEAPON_OPTIONS with scope="parent"', () => {
+  const UNIT_SCOPED_MULTI_MODEL =
+    '<selectionEntry type="unit" id="u-scoped" name="Breachers">' +
+    '<selectionEntries>' +
+    '<selectionEntry type="model" id="m-leader" name="Leader"></selectionEntry>' +
+    '<selectionEntry type="model" id="m-trooper" name="Trooper"></selectionEntry>' +
+    '<selectionEntry type="upgrade" id="u-opt" name="Demolition charge">' +
+    '<constraints><constraint type="max" value="1" field="selections" scope="parent" shared="true" id="c-uopt-max"/></constraints>' +
+    '<modifiers><modifier type="increment" value="1" field="c-uopt-max">' +
+    '<conditions><condition type="atLeast" value="10" field="selections" scope="parent" childId="model"/></conditions>' +
+    '</modifier></modifiers>' +
+    '</selectionEntry>' +
+    '</selectionEntries>' +
+    '</selectionEntry>';
+
+  it('treats scope="parent" on a unitScoped option as unit-wide (undefined modelGroupIds) even with multiple model groups', () => {
+    const index = indexOf(UNIT_SCOPED_MULTI_MODEL);
+    const datasheet = index.byId.get('u-scoped')?.node as XmlNode | undefined;
+    const leaderNode = index.byId.get('m-leader')?.node as XmlNode | undefined;
+    const trooperNode = index.byId.get('m-trooper')?.node as XmlNode | undefined;
+    if (datasheet === undefined || leaderNode === undefined || trooperNode === undefined) throw new Error('missing fixture');
+    const diagnostics = newDiagnostics();
+    const unitWeaponOpts = [{ entryId: 'u-opt', modelId: 'm-trooper' }];
+    const leaderBuild = buildWargear(index, leaderNode, diagnostics, 'Test / Leader', 'u-scoped', [], [], [], datasheet, unitWeaponOpts);
+    const trooperBuild = buildWargear(index, trooperNode, diagnostics, 'Test / Trooper', 'u-scoped', [], [], [], datasheet, unitWeaponOpts);
+    const leaderGroup: ModelGroup = {
+      id: 'leader',
+      name: 'Leader',
+      category: 'leader',
+      stats: STATS,
+      minQuantity: 1,
+      maxQuantity: 1,
+      availableOptions: leaderBuild.options,
+      equippedWargear: leaderBuild.equipped,
+    };
+    const trooperGroup: ModelGroup = {
+      id: 'trooper',
+      name: 'Trooper',
+      category: 'follower',
+      stats: STATS,
+      minQuantity: 4,
+      maxQuantity: 9,
+      availableOptions: trooperBuild.options,
+      equippedWargear: trooperBuild.equipped,
+      wargearGroups: trooperBuild.groups,
+    };
+    attachLimits(
+      index,
+      datasheet,
+      { name: 'Breachers', faction: 'Test' },
+      [
+        { group: leaderGroup, node: leaderNode, wrapperId: '', build: leaderBuild },
+        { group: trooperGroup, node: trooperNode, wrapperId: '', build: trooperBuild },
+      ],
+      diagnostics
+    );
+    expect(trooperGroup.availableOptions[0].limitModifiers).toEqual([
+      { field: 'unitMax', op: 'add', value: 1, when: { count: { kind: 'models' }, op: 'atLeast', value: 10 } },
+    ]);
+  });
+});

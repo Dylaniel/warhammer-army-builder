@@ -449,14 +449,14 @@ describe.runIf(HAS_REAL_DATA)('model types in src/data/factions-v3', () => {
     expect(problems).toEqual([]);
   });
 
-  it('counts 2,241 types from 3,022 groups', () => {
+  it('counts 2,241 types from 3,030 groups', () => {
     let groups = 0;
     let types = 0;
     units.forEach(({ unit }) => {
       groups += groupsOf(unit).length;
       types += typesIn(unit).size;
     });
-    expect(groups).toBe(3022);
+    expect(groups).toBe(3030);
     expect(types).toBe(2241);
   });
 

@@ -187,6 +187,11 @@ const worse = (a: Reason, b: Reason): Reason => (REASON_RANK[a] >= REASON_RANK[b
 type Outcome<T> = { ok: true; value: T } | { ok: false; reason: Reason };
 
 type HostKind = 'unit' | 'wrapper' | 'model' | 'group' | 'option' | 'loadout';
+interface HostRef {
+  modelGroupId: string;
+  kind: HostKind;
+  unitScoped?: boolean;
+}
 
 /** A constraint that a modifier may change, and where its value ends up. */
 interface Slot {
@@ -211,6 +216,8 @@ interface UnitContext {
    * option): counting one of them is counting that group's models.
    */
   carried: Map<string, string[]>;
+  branchUpgradeMins?: ReadonlyMap<string, number>;
+  minBranchMin?: number;
 }
 
 const ARMY_SCOPES = ['roster', 'force', 'primary-catalogue', 'primary-category'];
@@ -226,14 +233,16 @@ const OPS: Record<string, LimitTest['op']> = {
 /** The model groups a BSData scope stands for (undefined = every model group of the unit). */
 const scopeModels = (
   ctx: UnitContext,
-  host: { modelGroupId: string; kind: HostKind },
+  host: HostRef,
   scope: string | undefined
 ): Outcome<string[] | undefined> => {
   if (scope === undefined) return { ok: false, reason: 'unsupported' };
   if (ARMY_SCOPES.indexOf(scope) !== -1) return { ok: false, reason: 'army' };
   if (scope === 'unit' || scope === 'root-entry' || scope === ctx.datasheetId) return { ok: true, value: undefined };
   if (scope === 'parent') {
-    if (host.kind === 'unit' || host.kind === 'wrapper') return { ok: true, value: undefined };
+    if (host.kind === 'unit' || host.kind === 'wrapper' || (host.kind === 'option' && host.unitScoped)) {
+      return { ok: true, value: undefined };
+    }
     if (host.kind === 'model') {
       const me = ctx.models.find((m) => m.modelGroupId === host.modelGroupId);
       if (me === undefined || me.wrapperId === '') return { ok: true, value: undefined };
@@ -253,10 +262,19 @@ const scopeModels = (
 const allOrIds = (ctx: UnitContext, ids: string[] | undefined): string[] | undefined =>
   ids === undefined || ids.length >= ctx.models.length ? undefined : ids;
 
+const countUsesOtherOption = (count: LimitCount, ownModelGroupId: string): boolean =>
+  count.kind === 'option' && count.refs.some((r) => r.modelGroupId !== ownModelGroupId);
+
+const whenUsesOtherOption = (w: LimitWhen, ownModelGroupId: string): boolean => {
+  if ('count' in w) return countUsesOtherOption(w.count, ownModelGroupId);
+  if ('all' in w) return w.all.some((sub) => whenUsesOtherOption(sub, ownModelGroupId));
+  return w.any.some((sub) => whenUsesOtherOption(sub, ownModelGroupId));
+};
+
 /** What a condition or repeat counts: its scope and the child entry it names. */
 const countOf = (
   ctx: UnitContext,
-  host: { modelGroupId: string; kind: HostKind },
+  host: HostRef,
   scope: string | undefined,
   childId: string | undefined
 ): Outcome<LimitCount> => {
@@ -284,14 +302,30 @@ const countOf = (
 
 const testOf = (
   ctx: UnitContext,
-  host: { modelGroupId: string; kind: HostKind },
+  host: HostRef,
   condition: XmlNode
 ): Outcome<LimitTest> => {
   const type = attr(condition, 'type');
   const scope = attr(condition, 'scope');
   if (attr(condition, 'field') === 'forces') return { ok: false, reason: 'army' };
   if (scope !== undefined && ARMY_SCOPES.indexOf(scope) !== -1) return { ok: false, reason: 'army' };
-  if (type === 'instanceOf' || type === 'notInstanceOf') return { ok: false, reason: 'identity' };
+  if (type === 'instanceOf' || type === 'notInstanceOf') {
+    const childId = attr(condition, 'childId');
+    const val = toNumber(attr(condition, 'value'));
+    const branchMin = childId === undefined ? undefined : ctx.branchUpgradeMins?.get(childId);
+    if (
+      type === 'instanceOf' &&
+      val === 1 &&
+      attr(condition, 'field') === 'selections' &&
+      (scope === 'ancestor' || scope === 'unit' || scope === 'root-entry' || scope === ctx.datasheetId) &&
+      branchMin !== undefined &&
+      ctx.minBranchMin !== undefined &&
+      branchMin > ctx.minBranchMin
+    ) {
+      return { ok: true, value: { count: { kind: 'models' }, op: 'atLeast', value: branchMin } };
+    }
+    return { ok: false, reason: 'identity' };
+  }
   const op = type === undefined ? undefined : OPS[type];
   const value = toNumber(attr(condition, 'value'));
   if (op === undefined || value === undefined || attr(condition, 'field') !== 'selections') return { ok: false, reason: 'unsupported' };
@@ -303,7 +337,7 @@ const testOf = (
 
 const whenOf = (
   ctx: UnitContext,
-  host: { modelGroupId: string; kind: HostKind },
+  host: HostRef,
   tree: CondTree
 ): Outcome<LimitWhen> => {
   if ('test' in tree) return testOf(ctx, host, tree.test);
@@ -384,7 +418,8 @@ export const attachLimits = (
   datasheet: XmlNode,
   unit: { name: string; faction: string },
   models: LimitModelInput[],
-  diagnostics: RunDiagnostics
+  diagnostics: RunDiagnostics,
+  branchUpgradeMins?: ReadonlyMap<string, number>
 ): void => {
   const unitInfo = { key: unit.faction + ' / ' + unit.name, faction: unit.faction };
   const datasheetId = attr(datasheet, 'id');
@@ -392,7 +427,21 @@ export const attachLimits = (
   const dropped = (label: string, mod: XmlNode): void => stat(diagnostics.limits.notCarried, label, mod, unitInfo);
 
   // --- ids a condition can name -------------------------------------------------
-  const ctx: UnitContext = { datasheetId, models: [], options: new Map(), groups: new Map(), carried: new Map() };
+  let minBranchMin: number | undefined;
+  if (branchUpgradeMins !== undefined && branchUpgradeMins.size > 0) {
+    branchUpgradeMins.forEach((v) => {
+      if (minBranchMin === undefined || v < minBranchMin) minBranchMin = v;
+    });
+  }
+  const ctx: UnitContext = {
+    datasheetId,
+    models: [],
+    options: new Map(),
+    groups: new Map(),
+    carried: new Map(),
+    branchUpgradeMins,
+    minBranchMin,
+  };
   for (let m = 0; m < models.length; m += 1) {
     const ids: string[] = [];
     [models[m].node, models[m].linkNode].forEach((n) => {
@@ -429,11 +478,13 @@ export const attachLimits = (
     slots.set(id, list);
   };
   const isUnitScope = (scope: string): boolean => scope === 'unit' || (datasheetId !== undefined && scope === datasheetId);
-  const hosts = new Map<string, { node: XmlNode; kind: HostKind }[]>();
-  const addHost = (modelGroupId: string, node: XmlNode | undefined, kind: HostKind): void => {
+  const hosts = new Map<string, { node: XmlNode; kind: HostKind; unitScoped?: boolean }[]>();
+  const addHost = (modelGroupId: string, node: XmlNode | undefined, kind: HostKind, unitScoped?: boolean): void => {
     if (node === undefined) return;
     const list = hosts.get(modelGroupId) || [];
-    if (!list.some((h) => h.node === node)) list.push({ node, kind });
+    const existing = list.find((h) => h.node === node);
+    if (existing === undefined) list.push({ node, kind, ...(unitScoped ? { unitScoped: true } : {}) });
+    else if (unitScoped && !existing.unitScoped) existing.unitScoped = true;
     hosts.set(modelGroupId, list);
   };
   for (let m = 0; m < models.length; m += 1) {
@@ -487,11 +538,13 @@ export const attachLimits = (
     const build = input.build;
     Object.keys(build.sources.groups).forEach((groupId) => {
       const source = build.sources.groups[groupId];
-      source.nodes.forEach((n) => addHost(mg, n, source.addition ? 'option' : 'group'));
+      source.nodes.forEach((n) => addHost(mg, n, source.addition ? 'option' : 'group', source.unitScoped));
       const optionId = source.addition ? build.options.filter((o) => o.groupId === groupId).map((o) => o.id)[0] : undefined;
       constraintsOf(source.nodes).forEach((c) => {
         if (c.field !== 'selections' || (c.type !== 'min' && c.type !== 'max')) return;
-        if (c.scope === 'parent' || c.scope === 'self') addSlot(c.id, { modelGroupId: mg, kind: 'group', field: c.type, groupId });
+        if (source.unitScoped && source.addition && optionId !== undefined && c.type === 'max' && (c.scope === 'parent' || isUnitScope(c.scope))) {
+          addSlot(c.id, { modelGroupId: mg, kind: 'option', field: 'unitMax', optionId, groupId });
+        } else if (c.scope === 'parent' || c.scope === 'self') addSlot(c.id, { modelGroupId: mg, kind: 'group', field: c.type, groupId });
         else if (source.addition && optionId !== undefined && c.type === 'max' && isUnitScope(c.scope)) {
           addSlot(c.id, { modelGroupId: mg, kind: 'option', field: 'unitMax', optionId, groupId });
         } else addSlot(c.id, { modelGroupId: mg, kind: 'other', note: 'constraint scope not expressed (' + c.scope + ')' });
@@ -560,7 +613,7 @@ export const attachLimits = (
     const mg = models[m].group.id;
     const list = hosts.get(mg) || [];
     for (let h = 0; h < list.length; h += 1) {
-      const host = { modelGroupId: mg, kind: list[h].kind };
+      const host: HostRef = { modelGroupId: mg, kind: list[h].kind, ...(list[h].unitScoped ? { unitScoped: true } : {}) };
       const mods = rawModifiersOf(list[h].node);
       for (let i = 0; i < mods.length; i += 1) {
         const mod = mods[i];
@@ -580,7 +633,7 @@ export const attachLimits = (
     }
   }
 
-  function readLimit(mod: RawModifier, host: { modelGroupId: string; kind: HostKind }, slot: Slot): void {
+  function readLimit(mod: RawModifier, host: HostRef, slot: Slot): void {
     const marker = mod.node;
     const dedupe = host.modelGroupId + '|' + (slot.optionId || '') + '|' + (slot.groupId || '') + '|' + slot.kind + '|' + (slot.field || '');
     const seenFor = seenPairs.get(marker) || new Set<string>();
@@ -656,12 +709,28 @@ export const attachLimits = (
         return;
       }
     }
+    let emitted = 0;
     for (let p = 0; p < planned.length; p += 1) {
       const full: LimitModifier = when === undefined ? planned[p] : { ...planned[p], when };
+      // A wargear-group `min > 0` modifier conditioned on another model group's option cannot be
+      // satisfied in a single click in `typeWargear.ts` (Reiver Sergeant's unlock rule).
+      if (
+        slot.kind === 'group' &&
+        slot.field === 'min' &&
+        full.value > 0 &&
+        ((full.when !== undefined && whenUsesOtherOption(full.when, slot.modelGroupId)) ||
+          (full.perCount !== undefined && countUsesOtherOption(full.perCount, slot.modelGroupId)))
+      ) {
+        dropped('cross-model-group min on wargear group (not satisfiable in a single click)', mod.node);
+        continue;
+      }
       emit(slot, full);
+      emitted += 1;
     }
-    const label = kindOf(when, planned[0].perCount, ctx);
-    carried(label === 'static' ? 'static (unconditional, kept as a modifier)' : label, mod.node);
+    if (emitted > 0) {
+      const label = kindOf(when, planned[0].perCount, ctx);
+      carried(label === 'static' ? 'static (unconditional, kept as a modifier)' : label, mod.node);
+    }
   }
 
   function reasonLabel(reason: Reason): string {
@@ -671,7 +740,7 @@ export const attachLimits = (
     return 'condition or repeat not expressed';
   }
 
-  function readHidden(mod: RawModifier, host: { modelGroupId: string; kind: HostKind }, node: XmlNode, input: LimitModelInput): void {
+  function readHidden(mod: RawModifier, host: HostRef, node: XmlNode, input: LimitModelInput): void {
     if (node === datasheet) return;
     if (host.kind === 'unit' || host.kind === 'wrapper') return;
     if (host.kind === 'model' || host.kind === 'loadout') {
@@ -729,7 +798,7 @@ export const attachLimits = (
     carried('hidden entry (as max 0)', mod.node);
   }
 
-  function readError(mod: RawModifier, host: { modelGroupId: string; kind: HostKind }): void {
+  function readError(mod: RawModifier, host: HostRef): void {
     const seenFor = seenPairs.get(mod.node) || new Set<string>();
     const dedupe = 'error|' + host.modelGroupId;
     if (seenFor.has(dedupe)) return;
