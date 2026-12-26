@@ -4,6 +4,7 @@
  */
 import type { Unit, UnitStats } from '../../src/types/army';
 import { isNode } from './common';
+import { modelBoundsAt } from './limits';
 import type { SchemaCheck } from './schema';
 
 const isValidRoll = (value: unknown): boolean =>
@@ -195,12 +196,24 @@ const checkUnit = (unit: Unit, where: string, errors: string[], wrapperNames?: S
       if (typeof tiers[i].points !== 'number' || !Number.isFinite(tiers[i].points) || tiers[i].points <= 0) {
         errors.push(where + 'pointTier ' + String(i) + ' has non-positive/NaN points');
       }
-      const compKeys = Object.keys(tiers[i].composition);
+      const composition = tiers[i].composition;
+      const compKeys = Object.keys(composition);
       for (let k = 0; k < compKeys.length; k += 1) {
         if (groups === undefined || groups[compKeys[k]] === undefined) {
           errors.push(where + 'pointTier references unknown group ' + compKeys[k]);
         }
       }
+      // A tier the unit's own limits don't allow would be a unit the app warns about.
+      Object.values(groups ?? {}).forEach((group) => {
+        const { min, max } = modelBoundsAt(group, composition);
+        const count = composition[group.id] ?? 0;
+        if (count < min || count > max) {
+          errors.push(
+            where + 'pointTier ' + String(i) + ' breaks the limits of ' + group.id + ': ' +
+              String(count) + ' models, ' + String(min) + '-' + String(max) + ' allowed'
+          );
+        }
+      });
     }
   }
 };

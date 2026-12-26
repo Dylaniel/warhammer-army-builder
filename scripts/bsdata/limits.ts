@@ -24,6 +24,49 @@ import type { Bounds, LimitStat, RunDiagnostics, SourceIndex, XmlNode } from './
 import type { WargearBuild } from './wargear';
 
 /* ------------------------------------------------------------------ */
+/* A model group's limits in one composition                           */
+/* ------------------------------------------------------------------ */
+
+/** No picks are held here, so a count of options or groups is 0. */
+const heldCount = (count: LimitCount, composition: Record<string, number>): number =>
+  count.kind !== 'models'
+    ? 0
+    : (count.modelGroupIds ?? Object.keys(composition)).reduce((sum, id) => sum + (composition[id] ?? 0), 0);
+
+const isHeld = (when: LimitWhen, composition: Record<string, number>): boolean => {
+  if ('all' in when) return when.all.every((w) => isHeld(w, composition));
+  if ('any' in when) return when.any.some((w) => isHeld(w, composition));
+  const count = heldCount(when.count, composition);
+  if (when.op === 'atLeast') return count >= when.value;
+  if (when.op === 'atMost') return count <= when.value;
+  if (when.op === 'greaterThan') return count > when.value;
+  if (when.op === 'lessThan') return count < when.value;
+  return (count === when.value) === (when.op === 'equalTo');
+};
+
+/**
+ * A model group's `[min, max]` in a composition with no picks: what the app's
+ * `effectiveModelBounds` (`src/utils/wargearLimits.ts`) gives. It is repeated because the
+ * parser's scratch copy (`data-audit`'s repro check) has no `src/utils`; a test holds the two
+ * together.
+ */
+export const modelBoundsAt = (
+  group: Pick<ModelGroup, 'minQuantity' | 'maxQuantity' | 'limitModifiers'>,
+  composition: Record<string, number>
+): { min: number; max: number } => {
+  const at = (field: 'min' | 'max', base: number): number => {
+    let value = base;
+    (group.limitModifiers ?? []).forEach((mod) => {
+      if (mod.field !== field || (mod.when !== undefined && !isHeld(mod.when, composition))) return;
+      if (mod.op === 'set') value = mod.value;
+      else value += mod.perCount === undefined ? mod.value : mod.value * heldCount(mod.perCount, composition);
+    });
+    return Math.max(0, value);
+  };
+  return { min: at('min', group.minQuantity), max: at('max', group.maxQuantity) };
+};
+
+/* ------------------------------------------------------------------ */
 /* Modifiers and conditions as BSData writes them                      */
 /* ------------------------------------------------------------------ */
 

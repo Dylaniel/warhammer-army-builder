@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { LimitModifier, ModelGroup } from '../../src/types/army';
+import type { LimitCount, LimitModifier, LimitWhen, ModelGroup } from '../../src/types/army';
 import { attr, isNode, newDiagnostics } from './common';
 import type { IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './common';
-import { attachLimits } from './limits';
+import { attachLimits, modelBoundsAt } from './limits';
 import type { LimitModelInput } from './limits';
 import { buildWargear } from './wargear';
 import type { WargearBuild } from './wargear';
+import { effectiveModelBounds } from '../../src/utils/wargearLimits';
 
 /* Small hand-written BSData fragments, parsed with the parser's own XML settings. */
 
@@ -462,5 +463,55 @@ describe('attachLimits: a wrapper group counts the models at any depth below it'
     expect(r.groups.d.limitModifiers).toEqual([
       { field: 'max', op: 'set', value: 4, when: { count: { kind: 'models', modelGroupIds: ['a'] }, op: 'atLeast', value: 20 } },
     ]);
+  });
+});
+
+/** The parser's copy of the app's evaluation: the scratch copy of `repro-check` has no `src/utils`. */
+describe('modelBoundsAt and the app\'s effectiveModelBounds', () => {
+  let seed = 7;
+  const next = (n: number): number => {
+    seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+    return (seed >> 16) % n;
+  };
+  const ids = ['a', 'b', 'c'];
+  const count = (): LimitCount =>
+    next(4) === 0
+      ? { kind: 'option', refs: [{ modelGroupId: 'a', optionId: 'o' }] }
+      : next(3) === 0
+        ? { kind: 'models' }
+        : { kind: 'models', modelGroupIds: ids.slice(next(3)) };
+  const ops = ['atLeast', 'atMost', 'greaterThan', 'lessThan', 'equalTo', 'notEqualTo'] as const;
+  const test = (): LimitWhen => ({ count: count(), op: ops[next(ops.length)], value: next(12) });
+  const when = (): LimitWhen | undefined => {
+    const kind = next(4);
+    if (kind === 0) return undefined;
+    if (kind === 1) return { all: [test(), test()] };
+    if (kind === 2) return { any: [test(), test()] };
+    return test();
+  };
+  const modifier = (): LimitModifier => {
+    const condition = when();
+    return {
+      field: next(2) === 0 ? 'min' : 'max',
+      op: next(3) === 0 ? 'set' : 'add',
+      value: next(7) - 3,
+      ...(next(3) === 0 ? { perCount: count() } : {}),
+      ...(condition ? { when: condition } : {}),
+    };
+  };
+
+  it('agree on made-up modifiers and compositions with no picks', () => {
+    for (let n = 0; n < 2000; n += 1) {
+      const group = {
+        id: 'a',
+        minQuantity: next(5),
+        maxQuantity: next(10),
+        limitModifiers: Array.from({ length: next(4) }, modifier),
+      } as unknown as ModelGroup;
+      const composition = { a: next(8), b: next(8), c: next(8) };
+      expect(modelBoundsAt(group, composition)).toEqual(
+        effectiveModelBounds({ modelGroups: { a: group } }, 'a', { composition, wargear: {} })
+      );
+    }
   });
 });

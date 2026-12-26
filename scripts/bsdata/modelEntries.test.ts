@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest';
 import { HAS_REAL_DATA, REAL_DATA_DIR } from '../../src/utils/testRealData';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup, Unit } from '../../src/types/army';
+import type { LimitModifier, ModelGroup, Unit } from '../../src/types/army';
 import { attr, isNode, newDiagnostics } from './common';
-import type { IndexedNode, SourceIndex, XmlNode } from './common';
+import type { Bounds, IndexedNode, SourceIndex, XmlNode } from './common';
 import {
   bindSquadTree,
   collectModelEntries,
@@ -14,6 +14,7 @@ import {
   buildPointTiers,
   compositionFor,
   computeSquadBounds,
+  isLoneInWrapper,
   costAtTotal,
   costModelOf,
   inheritedMaxFromWrappers,
@@ -22,6 +23,8 @@ import {
   ptsCostOf,
   readCostModifiers,
 } from './modelEntries';
+import type { CostModifier, RawModelEntry, SquadNode, SquadTree } from './modelEntries';
+import { modelBoundsAt } from './limits';
 
 /* ------------------------------------------------------------------ */
 /* Hand-written XML fixture helpers                                    */
@@ -472,9 +475,10 @@ describe.runIf(HAS_REAL_DATA)('model bounds and profiles in src/data/factions-v3
       { points: 110, total: 5 },
       { points: 210, total: 10 },
     ]);
-    expect(tiersOf('deathwatch.json', 'indomitor-kill-team')).toEqual([{ points: 265, total: 10 }]);
-    expect(tiersOf('deathwatch.json', 'fortis-kill-team')).toEqual([{ points: 180, total: 10 }]);
-    expect(tiersOf('deathwatch.json', 'spectrus-kill-team')).toEqual([{ points: 180, total: 10 }]);
+    const oneEverySize = (points: number) => [{ points, total: 3 }, { points, total: 10 }];
+    expect(tiersOf('deathwatch.json', 'indomitor-kill-team')).toEqual(oneEverySize(265));
+    expect(tiersOf('deathwatch.json', 'fortis-kill-team')).toEqual(oneEverySize(180));
+    expect(tiersOf('deathwatch.json', 'spectrus-kill-team')).toEqual(oneEverySize(180));
     expect(tiersOf('deathwatch.json', 'deathwatch-veterans')).toEqual([
       { points: 100, total: 5 },
       { points: 190, total: 10 },
@@ -624,8 +628,9 @@ describe.runIf(HAS_REAL_DATA)('model bounds and profiles in src/data/factions-v3
           for (const [gid, count] of Object.entries(tier.composition)) {
             const g = groups[gid];
             expect(g, `${file} / ${u.id} / ${gid}`).toBeDefined();
-            expect(count, `${file} / ${u.id} / ${gid}`).toBeGreaterThanOrEqual(g.minQuantity);
-            expect(count, `${file} / ${u.id} / ${gid}`).toBeLessThanOrEqual(g.maxQuantity);
+            const { min, max } = modelBoundsAt(g, tier.composition);
+            expect(count, `${file} / ${u.id} / ${gid}`).toBeGreaterThanOrEqual(min);
+            expect(count, `${file} / ${u.id} / ${gid}`).toBeLessThanOrEqual(max);
           }
         }
       }
@@ -1031,7 +1036,7 @@ describe('point cost modifiers', () => {
 
     const range = parseUnit(troupeShape(direct(modifier(30, groupOf('and', test('greaterThan', 6), test('lessThan', 12))))));
     expect(pricesAt(range, [6, 7, 11, 12])).toEqual([10, 30, 30, 10]);
-    expect(range.sizes).toEqual([[6, 10], [12, 10], [11, 30]]);
+    expect(range.sizes).toEqual([[5, 10], [6, 10], [12, 10], [11, 30]]);
 
     const either = parseUnit(troupeShape(direct(modifier(40, groupOf('or', test('atMost', 5), test('atLeast', 11))))));
     expect(pricesAt(either, [5, 6, 10, 11])).toEqual([40, 10, 10, 40]);
@@ -1115,7 +1120,7 @@ describe('point cost modifiers', () => {
     );
     expect(parsed.modifiers).toEqual([]);
     expect(parsed.diagnostics.unsupportedCostModifiers).toBe(6);
-    expect(parsed.sizes).toEqual([[12, 10]]);
+    expect(parsed.sizes).toEqual([[5, 10], [12, 10]]);
   });
 
   it('does not read a count of wargear picks as a unit size', () => {
@@ -1135,14 +1140,14 @@ describe('point cost modifiers', () => {
       '<conditionGroup type="and">' + conditions(test('greaterThan', 8), test('atLeast', 1, 'cafe-5')) + '</conditionGroup>' +
       '</conditionGroups></conditionGroup></conditionGroups>';
     const parsed = parseUnit(troupeShape(direct(modifier(20, either))), category);
-    expect(parsed.sizes).toEqual([[6, 10], [12, 20]]);
+    expect(parsed.sizes).toEqual([[5, 10], [6, 10], [12, 20]]);
     expect(parsed.diagnostics.unsupportedCostModifiers).toBe(0);
   });
 
   it('takes a condition scoped to the unit\'s root link as the unit', () => {
     const link = '<entryLinks><entryLink id="cafe-6" targetId="u"/></entryLinks>';
     const parsed = parseUnit(troupeShape(direct(modifier(20, conditions(test('atLeast', 7, 'model', 'cafe-6'))))), link);
-    expect(parsed.sizes).toEqual([[6, 10], [12, 20]]);
+    expect(parsed.sizes).toEqual([[5, 10], [6, 10], [12, 20]]);
   });
 
   it('counts a group that holds every model as the whole unit', () => {
@@ -1198,7 +1203,7 @@ describe('point cost modifiers', () => {
       )
     );
     expect(parsed.unsupported).toBe(1);
-    expect(parsed.sizes).toEqual([[3, 10], [11, 20]]);
+    expect(parsed.sizes).toEqual([[1, 10], [3, 10], [11, 20]]);
   });
 });
 
@@ -1283,5 +1288,192 @@ describe('several Unit profiles on a datasheet', () => {
     expect(woundsByModel(['Fen Wardens', 'Marsh Hounds'], ['Marsh Hounds'], 'Marsh Hounds')).toEqual({
       'Marsh Hounds': 9,
     });
+  });
+});
+
+describe('point tiers and the limits that change with the unit (task 21.00)', () => {
+  const bare = (id: string, minQuantity: number, maxQuantity: number, limitModifiers?: LimitModifier[]): ModelGroup => ({
+    id,
+    name: id,
+    category: 'follower',
+    stats: { movement: 6, toughness: 4, save: '3+', wounds: 1, leadership: '6+', objectiveControl: 1 },
+    minQuantity,
+    maxQuantity,
+    availableOptions: [],
+    equippedWargear: [],
+    ...(limitModifiers ? { limitModifiers } : {}),
+  });
+  const models = (...ids: string[]) => ({ kind: 'models' as const, modelGroupIds: ids });
+
+  interface Wrapped {
+    bounds: Bounds;
+    ids: string[];
+  }
+  /** Made-up unit: `wrappers` hold some of the groups, the rest sit directly in the unit. */
+  const tiersOf = (
+    groups: ModelGroup[],
+    basePoints: number,
+    costModifiers: CostModifier[] = [],
+    wrappers: Wrapped[] = [],
+    groupCosts: Record<string, number> = {}
+  ) => {
+    const inputs = groups.map((g) => {
+      const at = wrappers.findIndex((w) => w.ids.includes(g.id));
+      return {
+        id: g.id,
+        minQuantity: g.minQuantity,
+        maxQuantity: g.maxQuantity,
+        wrapperId: at === -1 ? '' : 'w' + String(at),
+        wrapperBounds: at === -1 ? {} : wrappers[at].bounds,
+        wrapperPath: at === -1 ? [] : ['w' + String(at)],
+        wrapperBoundsPath: at === -1 ? [] : [wrappers[at].bounds],
+      };
+    });
+    const leaf = (g: ModelGroup): SquadNode => ({
+      kind: 'model',
+      groupId: g.id,
+      min: g.minQuantity,
+      max: g.maxQuantity,
+      sourceIds: [g.id],
+    });
+    const tree: SquadTree = {
+      children: [
+        ...groups.filter((g) => !wrappers.some((w) => w.ids.includes(g.id))).map(leaf),
+        ...wrappers.map(
+          (w, i): SquadNode => ({
+            kind: 'group',
+            id: 'w' + String(i),
+            bounds: w.bounds,
+            sourceIds: [],
+            branchModifiers: [],
+            children: groups.filter((g) => w.ids.includes(g.id)).map(leaf),
+          })
+        ),
+      ],
+    };
+    return buildPointTiers({ groups, boundInputs: inputs, tree, basePoints, costModifiers, groupCosts, extraTotals: [] });
+  };
+  const size = (composition: Record<string, number>): number => Object.values(composition).reduce((a, b) => a + b, 0);
+  const sizes = (built: ReturnType<typeof tiersOf>) => built.pointTiers.map((t) => [size(t.composition), t.points]);
+  const stepAt = (value: number, points: number, groupIds?: string[]): CostModifier => ({
+    kind: 'set',
+    value: points,
+    when: { op: 'atLeast', value, ...(groupIds ? { groupIds } : {}) },
+  });
+
+  it('counts a maximum raised at a count in the largest size', () => {
+    const beast = bare('beast', 1, 1, [
+      { field: 'max', op: 'add', value: 1, when: { count: models('gaunt'), op: 'atLeast', value: 20 } },
+    ]);
+    const built = tiersOf([beast, bare('gaunt', 10, 20)], 40, [stepAt(12, 80)]);
+    expect(sizes(built)).toEqual([[11, 40], [22, 80]]);
+    expect(built.pointTiers[1].composition).toEqual({ beast: 2, gaunt: 20 });
+  });
+
+  it('keeps one size where each loadout model lowers the minimum and maximum of the rest', () => {
+    const fewer = (field: 'min' | 'max', id: string): LimitModifier => ({
+      field,
+      op: 'add',
+      value: -1,
+      perCount: models(id),
+    });
+    const rest = bare('rest', 4, 4, [fewer('min', 'bell'), fewer('min', 'torch'), fewer('max', 'bell'), fewer('max', 'torch')]);
+    const built = tiersOf([bare('lead', 1, 1), bare('bell', 0, 1), bare('torch', 0, 1), rest], 30);
+    expect(sizes(built)).toEqual([[5, 30]]);
+    expect(built.pointTiers[0].composition).toEqual({ lead: 1, bell: 0, torch: 0, rest: 4 });
+  });
+
+  it('takes another mix of the same size where the tree\'s own is over a limit', () => {
+    const wide = bare('wide', 0, 8, [
+      { field: 'max', op: 'set', value: 1, when: { count: { kind: 'models' }, op: 'lessThan', value: 10 } },
+    ]);
+    const built = tiersOf([wide, bare('narrow', 0, 4)], 30, [], [{ bounds: { min: 5, max: 5 }, ids: ['wide', 'narrow'] }]);
+    expect(built.pointTiers.map((t) => t.composition)).toEqual([{ wide: 1, narrow: 4 }]);
+  });
+
+  it('emits the smallest size too where one price covers a run of sizes', () => {
+    const built = tiersOf([bare('lead', 1, 1), bare('rest', 2, 9)], 30);
+    expect(sizes(built)).toEqual([[3, 30], [10, 30]]);
+    // Not a second tier for a unit that only goes into play.
+    expect(sizes(tiersOf([bare('lead', 1, 1), bare('rest', 2, 9)], 0))).toEqual([[10, 0]]);
+  });
+
+  it('emits one tier for a unit of one size', () => {
+    expect(sizes(tiersOf([bare('lead', 1, 1), bare('rest', 4, 4)], 30))).toEqual([[5, 30]]);
+  });
+
+  const riders = () => [bare('sarge', 1, 1), bare('rider', 2, 5), bare('trike', 0, 1)];
+  const ridersWrapper: Wrapped[] = [{ bounds: { min: 3, max: 6 }, ids: ['sarge', 'rider'] }];
+
+  it('adds an extra model\'s own cost to a step that counts the other models', () => {
+    const built = tiersOf(riders(), 40, [stepAt(4, 80, ['sarge', 'rider'])], ridersWrapper, { trike: 25 });
+    expect(built.pointTiers).toHaveLength(8);
+    built.pointTiers.forEach((t) => {
+      const others = t.composition.sarge + t.composition.rider;
+      expect(t.points).toBe((others >= 4 ? 80 : 40) + 25 * t.composition.trike);
+    });
+    // The first of the smallest tiers is what a new unit starts as.
+    expect(built.pointTiers[0].composition).toEqual({ sarge: 1, rider: 2, trike: 0 });
+    expect(built.unsupported).toBe(0);
+  });
+
+  it('keeps tiers by size where the price is the same for every mix of a size', () => {
+    const groups = [bare('sarge', 1, 1), bare('rider', 2, 5), bare('flag', 1, 1)];
+    const built = tiersOf(groups, 40, [stepAt(4, 80, ['sarge', 'rider'])], [], { flag: 5 });
+    expect(sizes(built)).toEqual([[4, 45], [7, 85]]);
+  });
+
+  /** Two kinds of up to `most` models in one wrapper: (most + 1)(most + 2) / 2 legal mixes of (most + 1)^2. */
+  const mixes = (most: number) =>
+    tiersOf(
+      [bare('lead', 1, 1), bare('ash', 0, most), bare('elm', 0, most)],
+      40,
+      [{ kind: 'set', value: 60, when: { op: 'equalTo', value: 0, groupIds: ['ash'] } }],
+      [{ bounds: { max: most }, ids: ['ash', 'elm'] }]
+    );
+
+  it('prices each mix while the legal ones number 100 or fewer, however many the ranges allow', () => {
+    const built = mixes(12);
+    expect(built.pointTiers).toHaveLength(91);
+    expect(built.unsupported).toBe(0);
+  });
+
+  it('leaves the mixes out past 100 legal ones', () => {
+    const built = mixes(13);
+    expect(sizes(built)).toEqual([[1, 40], [14, 40]]);
+    expect(built.unsupported).toBe(1);
+  });
+
+  it('keeps the step read as a size, with no extra cost, past 100 legal mixes', () => {
+    const groups = [bare('sarge', 1, 1), bare('ash', 0, 13), bare('elm', 0, 13), bare('trike', 0, 1)];
+    const wrappers = [{ bounds: { max: 13 }, ids: ['ash', 'elm'] }];
+    const built = tiersOf(groups, 40, [stepAt(4, 80, ['sarge', 'ash', 'elm'])], wrappers, { trike: 25 });
+    expect(new Set(built.pointTiers.map((t) => t.points))).toEqual(new Set([40, 80]));
+  });
+});
+
+describe('a wrapper\'s minimum (task 21.00)', () => {
+  const entry = (wrapperPath: string[]): RawModelEntry =>
+    ({
+      bounds: {},
+      wrapperId: wrapperPath[wrapperPath.length - 1] ?? '',
+      wrapperPath,
+      wrapperBounds: { min: 5, max: 10 },
+      wrapperBoundsPath: [{ min: 5, max: 10 }],
+    }) as unknown as RawModelEntry;
+
+  it('passes to the only entry in the wrapper', () => {
+    const entries = [entry([]), entry(['w'])];
+    expect(isLoneInWrapper(entries[1], entries)).toBe(true);
+    expect(modelGroupBounds(entries[1], 2, true)).toEqual({ min: 5, max: 10 });
+  });
+
+  it('passes to neither of two entries, nested ones counted', () => {
+    const two = [entry(['w']), entry(['w'])];
+    expect(isLoneInWrapper(two[0], two)).toBe(false);
+    const nested = [entry(['w']), entry(['w', 'inner'])];
+    expect(isLoneInWrapper(nested[0], nested)).toBe(false);
+    expect(modelGroupBounds(two[0], 2)).toEqual({ min: 0, max: 10 });
+    expect(isLoneInWrapper(entry([]), [entry([])])).toBe(false);
   });
 });

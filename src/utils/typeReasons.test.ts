@@ -127,10 +127,10 @@ describe.runIf(HAS_REAL_DATA)('item reasons', { timeout: 30_000 }, () => {
 });
 
 describe.runIf(HAS_REAL_DATA)('unavailable types', { timeout: 30_000 }, () => {
-  it('Talonstrike Kill Team: the Heavy Intercessor type has no models and cannot get one', () => {
-    const unit = real(loadRealFactionSync('deathwatch'), 'talonstrike-kill-team');
+  it('Death Korps Grenadier Squad: the Heavy Weapons Team type has no models and cannot get one', () => {
+    const unit = real(loadRealFactionSync('astra-militarum'), 'death-korps-grenadier-squad-legends');
     const dead = getUnitTypeView(unit).filter(isUnavailableType);
-    expect(dead.map((v) => v.name)).toContain('Heavy Intercessor');
+    expect(dead.map((v) => v.name)).toContain('Heavy Weapons Team');
   });
 
   it('a type with models, or whose "+" works, is not unavailable', () => {
@@ -138,7 +138,7 @@ describe.runIf(HAS_REAL_DATA)('unavailable types', { timeout: 30_000 }, () => {
     expect(getUnitTypeView(unit).filter(isUnavailableType)).toEqual([]);
   });
 
-  it('crusader-squad and jakhals are now reachable; the 3 fixed-size 10m units remain unavailable at default', () => {
+  it('crusader-squad and jakhals are now reachable; the Death Korps Heavy Weapons Team stays unavailable at default', () => {
     const all = readdirSync(REAL_DATA_DIR).flatMap(
       (f) => JSON.parse(readFileSync(path.join(REAL_DATA_DIR, f), 'utf8')) as Unit[]
     );
@@ -156,8 +156,6 @@ describe.runIf(HAS_REAL_DATA)('unavailable types', { timeout: 30_000 }, () => {
     }
 
     const stillUnavailable: Array<[string, string]> = [
-      ['talonstrike-kill-team', 'Heavy Intercessor'],
-      ['indomitor-kill-team', 'Kill Team Heavy Intercessor w/ heavy bolter'],
       ['death-korps-grenadier-squad-legends', 'Heavy Weapons Team'],
     ];
     for (const [id, name] of stillUnavailable) {

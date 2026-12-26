@@ -87,6 +87,7 @@ import {
   collectSquadLayout,
   buildPointTiers,
   costModelOf,
+  isLoneInWrapper,
   modelGroupBounds,
   readCostModifiers,
 } from './bsdata/modelEntries';
@@ -288,7 +289,7 @@ const buildUnit = (
       entry,
       id: uniqueId(slug(groupName), usedGroupIds),
       name: groupName,
-      ...modelGroupBounds(entry, modelEntries.length),
+      ...modelGroupBounds(entry, modelEntries.length, isLoneInWrapper(entry, modelEntries)),
     };
   });
 
