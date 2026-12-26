@@ -7,9 +7,10 @@ import { evaluateValidateOutput, removeScratch, runReproCheck } from './repro-ch
 
 function makeFakeRepo(baseDir) {
   const repo = path.join(baseDir, 'repo');
-  for (const rel of ['scripts', 'src/types', 'src/data/factions-v3', 'raw-data', 'node_modules/pkg']) {
+  for (const rel of ['scripts', 'src/types', 'src/utils', 'src/data/factions-v3', 'raw-data', 'node_modules/pkg']) {
     fs.mkdirSync(path.join(repo, rel), { recursive: true });
   }
+  fs.writeFileSync(path.join(repo, 'src/utils/wargearLimits.ts'), '');
   fs.writeFileSync(path.join(repo, 'src/data/unit.schema.json'), '{}');
   fs.writeFileSync(path.join(repo, 'src/data/stat-corrections.json'), '[]');
   fs.writeFileSync(path.join(repo, 'src/data/chapterOverlays.json'), '{}');

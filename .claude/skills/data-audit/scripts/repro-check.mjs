@@ -12,7 +12,9 @@
 // Inputs scripts/parse-bsdata.ts (and its scripts/bsdata/ modules) reads: raw-data/*.cat|.gst,
 // src/data/stat-corrections.json (and optionally
 // src/data/factions-v2 for a count column only); type-only imports from
-// src/types/army.ts; and src/data/unit.schema.json, which every unit is checked against. Outputs it writes: src/data/factions-v3/*.json and
+// src/types/army.ts; src/utils/wargearLimits.ts, the app's limit evaluator, which the parser
+// shares (that one file of src/utils; its own imports are types only); and
+// src/data/unit.schema.json, which every unit is checked against. Outputs it writes: src/data/factions-v3/*.json and
 // src/data/chapterOverlays.json. `--validate` reads factions-v3 back.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -87,6 +89,7 @@ export function runReproCheck({
       'src/types',
       'src/data/unit.schema.json',
       'src/data/stat-corrections.json',
+      'src/utils/wargearLimits.ts',
       'package.json',
       'tsconfig.json',
       'raw-data',
