@@ -163,6 +163,89 @@ describe('isUnitChanged', () => {
     const broken = { ...fresh(), modelGroups: { plain: null } } as unknown as Unit;
     expect(isUnitChanged(broken)).toBe(true);
   });
+
+  it('treats redundant default picks on filled groups as unchanged, but keeps real swaps and non-filled picks', () => {
+    const oneOfOne = group('plain', 2, 2, {
+      typeId: 'trooper',
+      typeName: 'Trooper',
+      wargearGroups: [
+        {
+          id: 'main',
+          name: 'Main',
+          min: 1,
+          max: 1,
+          defaultOptionIds: ['a-opt'],
+        },
+      ],
+      availableOptions: [
+        { id: 'a-opt', name: 'Option A', groupId: 'main', description: 'Option A' },
+        { id: 'b-opt', name: 'Option B', groupId: 'main', description: 'Option B' },
+      ],
+    });
+    const oneDefaultUnit = createArmyUnit({
+      ...sheet,
+      modelGroups: { plain: oneOfOne, bearer: sheet.modelGroups!.bearer },
+      pointTiers: [{ composition: { plain: 2, bearer: 0 }, points: 10 }],
+    });
+    expect(isUnitChanged({ ...oneDefaultUnit, wargear: { plain: { 'a-opt': 1 } } })).toBe(false);
+    expect(isUnitChanged({ ...oneDefaultUnit, wargear: { plain: { 'a-opt': 2 } } })).toBe(false);
+    expect(isUnitChanged({ ...oneDefaultUnit, wargear: { plain: { 'b-opt': 1 } } })).toBe(true);
+    expect(isUnitChanged({ ...oneDefaultUnit, wargear: { plain: { 'unknown-opt': 1 } } })).toBe(
+      true
+    );
+    expect(isUnitChanged({ ...oneDefaultUnit, wargear: { bearer: { banner: 1 } } })).toBe(true);
+
+    const twoOfTwo = group('plain', 1, 1, {
+      typeId: 'trooper',
+      typeName: 'Trooper',
+      wargearGroups: [
+        {
+          id: 'pair',
+          name: 'Pair',
+          min: 2,
+          max: 2,
+          defaultOptionIds: ['a-opt', 'b-opt'],
+        },
+      ],
+      availableOptions: [
+        { id: 'a-opt', name: 'Option A', groupId: 'pair', description: 'Option A' },
+        { id: 'b-opt', name: 'Option B', groupId: 'pair', description: 'Option B' },
+      ],
+    });
+    const twoDefaultUnit = createArmyUnit({
+      ...sheet,
+      modelGroups: { plain: twoOfTwo },
+      pointTiers: [{ composition: { plain: 1 }, points: 10 }],
+    });
+    expect(
+      isUnitChanged({ ...twoDefaultUnit, wargear: { plain: { 'a-opt': 1, 'b-opt': 1 } } })
+    ).toBe(false);
+    expect(isUnitChanged({ ...twoDefaultUnit, wargear: { plain: { 'a-opt': 2 } } })).toBe(true);
+
+    const openGroup = group('plain', 1, 1, {
+      typeId: 'trooper',
+      typeName: 'Trooper',
+      wargearGroups: [
+        {
+          id: 'open',
+          name: 'Open',
+          min: 1,
+          max: 2,
+          defaultOptionIds: ['a-opt'],
+        },
+      ],
+      availableOptions: [
+        { id: 'a-opt', name: 'Option A', groupId: 'open', description: 'Option A' },
+        { id: 'b-opt', name: 'Option B', groupId: 'open', description: 'Option B' },
+      ],
+    });
+    const nonFilledUnit = createArmyUnit({
+      ...sheet,
+      modelGroups: { plain: openGroup },
+      pointTiers: [{ composition: { plain: 1 }, points: 10 }],
+    });
+    expect(isUnitChanged({ ...nonFilledUnit, wargear: { plain: { 'a-opt': 1 } } })).toBe(true);
+  });
 });
 
 describe.skipIf(!HAS_REAL_DATA)('isUnitChanged on real data', () => {

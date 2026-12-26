@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import type { ReferenceEntry, ReferenceSection } from '../types/reference';
+import type { ReferenceEntry, ReferenceSection, StratagemEntry } from '../types/reference';
 import { REFERENCE_NOTE, getReferenceGuide, searchReferenceEntries } from './referenceData';
 
 const EDITIONS = ['10th', '11th'] as const;
@@ -163,5 +163,65 @@ describe('searchReferenceEntries', () => {
   it('gives everything for an empty or blank search', () => {
     expect(ids('')).toEqual(['a', 'b', 'c']);
     expect(ids('   ')).toEqual(['a', 'b', 'c']);
+  });
+
+  it('searches stratagems across heading, body, bullets, timing, and "<n> CP"', () => {
+    const stratagems: StratagemEntry[] = [
+      {
+        id: 's1',
+        heading: 'Overwatch Fire',
+        body: 'React to movement.',
+        bullets: ['Hits on unmodified 6s'],
+        cpCost: 1,
+        timing: 'Opponent Movement phase',
+        phases: ['Movement'],
+        turn: 'enemy',
+      },
+      {
+        id: 's2',
+        heading: 'Counter-Strike',
+        body: 'Fight next.',
+        bullets: ['Select an eligible unit'],
+        cpCost: 2,
+        timing: 'Fight phase after enemy attack',
+        phases: ['Fight'],
+        turn: 'enemy',
+      },
+    ];
+    const matchIds = (query: string) =>
+      searchReferenceEntries(stratagems, query).map((entry) => entry.id);
+
+    expect(matchIds('overwatch')).toEqual(['s1']);
+    expect(matchIds('react to')).toEqual(['s1']);
+    expect(matchIds('unmodified')).toEqual(['s1']);
+    expect(matchIds('opponent movement')).toEqual(['s1']);
+    expect(matchIds('1 CP')).toEqual(['s1']);
+    expect(matchIds('2 CP')).toEqual(['s2']);
+    expect(matchIds('2 cp')).toEqual(['s2']);
+    expect(matchIds('after enemy attack')).toEqual(['s2']);
+    expect(matchIds('3 CP')).toEqual([]);
+  });
+});
+
+describe('spelling in reference guides', () => {
+  const allText = (sections: ReferenceSection[]): string =>
+    sections
+      .flatMap((section) => [
+        section.title,
+        ...(section.footnote === undefined ? [] : [section.footnote]),
+        ...section.entries.flatMap((entry) => [
+          entry.heading,
+          entry.body,
+          ...(entry.bullets ?? []),
+          ...('timing' in entry && typeof entry.timing === 'string' ? [entry.timing] : []),
+        ]),
+      ])
+      .join('\n');
+
+  it('does not contain "Munitorium" in either guide and spells "Munitorum" in 11th', () => {
+    for (const edition of EDITIONS) {
+      expect(allText(getReferenceGuide(edition).sections)).not.toContain('Munitorium');
+    }
+    expect(allText(getReferenceGuide('11th').sections)).toContain('Munitorum');
   });
 });

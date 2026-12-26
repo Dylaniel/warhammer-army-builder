@@ -128,23 +128,25 @@ export const isKnownRoster = (name: unknown, edition: ArmyEdition): name is stri
 
 /**
  * Loads a roster with the real faction files, cached for the life of the page. Rejects for a
- * name the edition does not have, before anything is imported; the empty name still gives the
- * edition's generic units alone.
+ * name the edition does not have (including `''`), before anything is imported, matching
+ * `isKnownRoster`.
  */
 export const loadRoster = (roster: string, edition: ArmyEdition): Promise<Unit[]> =>
-  roster === '' || isKnownRoster(roster, edition)
+  isKnownRoster(roster, edition)
     ? defaultLoader.loadRoster(roster, edition)
     : Promise.reject(new Error('Unknown roster.'));
 
 /**
- * The unit picker's roster. If it can't be loaded, the edition's generic units alone, so the
- * picker still works; never another edition's.
+ * The unit picker's roster. An empty roster returns the edition's generic units directly without
+ * calling `load`; if loading a faction roster fails, falls back to the edition's generic units so
+ * the picker still works; never another edition's.
  */
 export const loadPickerUnits = async (
   roster: string,
   edition: ArmyEdition,
   load: RosterLoader['loadRoster'] = loadRoster
 ): Promise<Unit[]> => {
+  if (roster === '') return [...getEdition(edition).genericUnits];
   try {
     return await load(roster, edition);
   } catch (error) {

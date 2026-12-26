@@ -15,8 +15,9 @@ export const REFERENCE_NOTE = 'This is a short guide. The official rules decide.
 export const getReferenceGuide = (edition: ArmyEdition): ReferenceGuide => GUIDES[edition];
 
 /**
- * The entries whose heading, body or bullets contain the text, ignoring case and surrounding
- * spaces, in their own order. Brackets are literal ("[ASSAULT]"). An empty search keeps all.
+ * The entries whose heading, body, bullets, or stratagem timing / "<n> CP" contain the text,
+ * ignoring case and surrounding spaces, in their own order. Brackets are literal ("[ASSAULT]").
+ * An empty search keeps all.
  */
 export const searchReferenceEntries = <T extends ReferenceEntry>(
   entries: readonly T[],
@@ -24,7 +25,14 @@ export const searchReferenceEntries = <T extends ReferenceEntry>(
 ): T[] => {
   const needle = query.trim().toLowerCase();
   if (needle === '') return [...entries];
-  return entries.filter(({ heading, body, bullets = [] }) =>
-    [heading, body, ...bullets].some((text) => text.toLowerCase().includes(needle))
-  );
+  return entries.filter((entry) => {
+    const extra: string[] = [];
+    if ('timing' in entry && typeof entry.timing === 'string') extra.push(entry.timing);
+    if ('cpCost' in entry && typeof entry.cpCost === 'number' && Number.isFinite(entry.cpCost)) {
+      extra.push(`${entry.cpCost} cp`);
+    }
+    return [entry.heading, entry.body, ...(entry.bullets ?? []), ...extra].some((text) =>
+      text.toLowerCase().includes(needle)
+    );
+  });
 };

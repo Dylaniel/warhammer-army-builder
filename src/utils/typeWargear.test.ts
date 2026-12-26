@@ -22,6 +22,7 @@ import {
 import { applyWargearChange } from './unitWargear';
 import { calculateUnitPoints, createArmyUnit, normalizeModelGroupComposition } from './unitUtils';
 import { getUnitWarnings } from './unitWarnings';
+import { isUnitChanged } from './unitChanges';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 
 let adeptaSororitas: Unit[] = [];
@@ -32,6 +33,7 @@ let aeldari: Unit[] = [];
 let adeptusCustodes: Unit[] = [];
 let adeptusMechanicus: Unit[] = [];
 let tyranids: Unit[] = [];
+let tauEmpire: Unit[] = [];
 
 beforeAll(() => {
   if (!HAS_REAL_DATA) return;
@@ -43,6 +45,7 @@ beforeAll(() => {
   adeptusCustodes = loadRealFactionSync('adeptus-custodes');
   adeptusMechanicus = loadRealFactionSync('adeptus-mechanicus');
   tyranids = loadRealFactionSync('tyranids');
+  tauEmpire = loadRealFactionSync('t-au-empire');
 });
 
 // Every block below builds real units from `factions-v3`; they run in about a second alone, but the
@@ -1308,3 +1311,293 @@ describe('paid items by type', () => {
     expect(getCeilingGrowthError(getArmyTotalPoints(over), getArmyTotalPoints(cheaper))).toBeNull();
   });
 });
+
+describe('no leftover wargear picks after add -> pick -> remove across model-type kinds', () => {
+  const baseStats = {
+    movement: 6,
+    toughness: 4,
+    save: '3+',
+    wounds: 2,
+    leadership: '6+',
+    objectiveControl: 1,
+  };
+
+  it('optionalOne: adding an optional model, picking gear, and removing it leaves wargear undefined and isUnitChanged false', () => {
+    const sheet: Unit = {
+      id: 'opt-one-unit',
+      name: 'Opt One Unit',
+      faction: 'Test',
+      role: 'TROOPS',
+      basePoints: 50,
+      stats: baseStats,
+      options: [],
+      weapons: [],
+      abilities: [],
+      modelGroups: {
+        leader: {
+          id: 'leader',
+          name: 'Leader',
+          category: 'leader',
+          stats: baseStats,
+          minQuantity: 1,
+          maxQuantity: 1,
+          availableOptions: [],
+          equippedWargear: ['rifle'],
+          typeId: 'leader',
+          typeName: 'Leader',
+        },
+        companion: {
+          id: 'companion',
+          name: 'Companion',
+          category: 'follower',
+          stats: baseStats,
+          minQuantity: 0,
+          maxQuantity: 1,
+          equippedWargear: ['carbine'],
+          wargearGroups: [
+            { id: 'main', name: 'Main', min: 1, max: 1, defaultOptionIds: ['carbine-opt'] },
+            { id: 'extra', name: 'Extra', min: 0, max: 1, defaultOptionIds: [] },
+          ],
+          availableOptions: [
+            { id: 'carbine-opt', name: 'Carbine', groupId: 'main', description: 'Carbine' },
+            { id: 'blaster-opt', name: 'Blaster', groupId: 'main', description: 'Blaster' },
+            { id: 'scope-opt', name: 'Scope', groupId: 'extra', description: 'Scope' },
+          ],
+          typeId: 'companion',
+          typeName: 'Companion',
+        },
+      },
+      pointTiers: [
+        { composition: { leader: 1, companion: 0 }, points: 50 },
+        { composition: { leader: 1, companion: 1 }, points: 90 },
+      ],
+    };
+    const fresh = createArmyUnit(sheet);
+    const added = applyTypeCountChange(fresh, 'companion', 1);
+    const pickedSwap = applyTypeWargearChange(added, 'companion', 'blaster-opt', 'select');
+    const pickedBoth = applyTypeWargearChange(pickedSwap, 'companion', 'scope-opt', 'add');
+    expect(pickedBoth.wargear).toEqual({ companion: { 'blaster-opt': 1, 'scope-opt': 1 } });
+
+    const back = applyTypeCountChange(pickedBoth, 'companion', -1);
+    expect(back.wargear).toBeUndefined();
+    expect(isUnitChanged(back)).toBe(false);
+  });
+
+  it('pool (single member): adding a model, picking items, and removing it leaves wargear undefined and isUnitChanged false', () => {
+    const sheet: Unit = {
+      id: 'single-pool-unit',
+      name: 'Single Pool Unit',
+      faction: 'Test',
+      role: 'HEAVY_SUPPORT',
+      basePoints: 80,
+      stats: baseStats,
+      options: [],
+      weapons: [],
+      abilities: [],
+      modelGroups: {
+        leader: {
+          id: 'leader',
+          name: 'Leader',
+          category: 'leader',
+          stats: baseStats,
+          minQuantity: 1,
+          maxQuantity: 1,
+          availableOptions: [],
+          equippedWargear: ['rifle'],
+          typeId: 'leader',
+          typeName: 'Leader',
+        },
+        wingman: {
+          id: 'wingman',
+          name: 'Wingman',
+          category: 'follower',
+          stats: baseStats,
+          minQuantity: 0,
+          maxQuantity: 2,
+          equippedWargear: ['carbine'],
+          wargearGroups: [
+            { id: 'main', name: 'Main', min: 1, max: 1, defaultOptionIds: ['carbine-opt'] },
+            { id: 'extra', name: 'Extra', min: 0, max: 1, defaultOptionIds: [] },
+          ],
+          availableOptions: [
+            { id: 'carbine-opt', name: 'Carbine', groupId: 'main', description: 'Carbine' },
+            { id: 'missile-opt', name: 'Missile', groupId: 'main', description: 'Missile' },
+            { id: 'drone-opt', name: 'Drone', groupId: 'extra', description: 'Drone' },
+          ],
+          typeId: 'wingman',
+          typeName: 'Wingman',
+        },
+      },
+      pointTiers: [
+        { composition: { leader: 1, wingman: 0 }, points: 80 },
+        { composition: { leader: 1, wingman: 1 }, points: 160 },
+        { composition: { leader: 1, wingman: 2 }, points: 240 },
+      ],
+    };
+    const fresh = createArmyUnit(sheet);
+    const added = applyTypeCountChange(fresh, 'wingman', 1);
+    const picked = applyTypeItemChange(added, 'wingman', 'missile', 'add');
+    const pickedExtra = applyTypeItemChange(picked, 'wingman', 'drone', 'add');
+    expect(pickedExtra.wargear).toBeDefined();
+
+    const back = applyTypeCountChange(pickedExtra, 'wingman', -1);
+    expect(back.wargear).toBeUndefined();
+    expect(isUnitChanged(back)).toBe(false);
+  });
+
+  it('pool (multi-member) and fixed (multi-member): removing a variant item leaves no 0-model picks and isUnitChanged false', () => {
+    const sheet: Unit = {
+      id: 'multi-pool-unit',
+      name: 'Multi Pool Unit',
+      faction: 'Test',
+      role: 'TROOPS',
+      basePoints: 60,
+      stats: baseStats,
+      options: [],
+      weapons: [],
+      abilities: [],
+      modelGroups: {
+        plain: {
+          id: 'plain',
+          name: 'Trooper',
+          category: 'follower',
+          stats: baseStats,
+          minQuantity: 2,
+          maxQuantity: 4,
+          availableOptions: [],
+          equippedWargear: ['lasgun'],
+          typeId: 'trooper',
+          typeName: 'Trooper',
+        },
+        special: {
+          id: 'special',
+          name: 'Trooper w/ Special',
+          category: 'follower',
+          stats: baseStats,
+          minQuantity: 0,
+          maxQuantity: 1,
+          equippedWargear: [],
+          wargearGroups: [
+            { id: 'special-gun', name: 'Special Gun', min: 1, max: 1, defaultOptionIds: [] },
+          ],
+          availableOptions: [
+            { id: 'flamer-opt', name: 'Flamer', groupId: 'special-gun', description: 'Flamer' },
+            { id: 'plasma-opt', name: 'Plasma', groupId: 'special-gun', description: 'Plasma' },
+          ],
+          typeId: 'trooper',
+          typeName: 'Trooper',
+        },
+      },
+      pointTiers: [
+        { composition: { plain: 2, special: 0 }, points: 60 },
+        { composition: { plain: 4, special: 0 }, points: 110 },
+      ],
+    };
+    const fresh = createArmyUnit(sheet);
+    const added = applyTypeCountChange(fresh, 'trooper', 1);
+    const picked = applyTypeItemChange(added, 'trooper', 'flamer', 'add');
+    expect(picked.wargear).toEqual({ special: { 'flamer-opt': 1 } });
+    const removedItem = applyTypeItemChange(picked, 'trooper', 'flamer', 'remove');
+    expect(removedItem.wargear).toBeUndefined();
+    const back = applyTypeCountChange(removedItem, 'trooper', -1);
+    expect(back.wargear).toBeUndefined();
+    expect(isUnitChanged(back)).toBe(false);
+
+    // Fixed multi-member type (min = max = 2) where a model can move between plain and special
+    const fixedSheet: Unit = {
+      ...sheet,
+      id: 'fixed-multi-unit',
+      modelGroups: {
+        ...sheet.modelGroups,
+        plain: { ...sheet.modelGroups!.plain, minQuantity: 0, maxQuantity: 2 },
+      },
+      pointTiers: [{ composition: { plain: 2, special: 0 }, points: 60 }],
+    };
+    const fixedFresh = createArmyUnit(fixedSheet);
+    const fixedPicked = applyTypeItemChange(fixedFresh, 'trooper', 'plasma', 'add');
+    expect(fixedPicked.wargear).toEqual({ special: { 'plasma-opt': 1 } });
+    const fixedBack = applyTypeItemChange(fixedPicked, 'trooper', 'plasma', 'remove');
+    expect(fixedBack.wargear).toBeUndefined();
+    expect(isUnitChanged(fixedBack)).toBe(false);
+  });
+
+  it('oneModel: toggling a pick back to default leaves wargear undefined and isUnitChanged false', () => {
+    const sheet: Unit = {
+      id: 'one-model-unit',
+      name: 'One Model Unit',
+      faction: 'Test',
+      role: 'HQ',
+      basePoints: 70,
+      stats: baseStats,
+      options: [],
+      weapons: [],
+      abilities: [],
+      modelGroups: {
+        boss: {
+          id: 'boss',
+          name: 'Boss',
+          category: 'leader',
+          stats: baseStats,
+          minQuantity: 1,
+          maxQuantity: 1,
+          equippedWargear: ['pistol'],
+          wargearGroups: [
+            { id: 'melee', name: 'Melee', min: 1, max: 1, defaultOptionIds: ['sword-opt'] },
+            { id: 'gear', name: 'Gear', min: 0, max: 1, defaultOptionIds: [] },
+          ],
+          availableOptions: [
+            { id: 'sword-opt', name: 'Sword', groupId: 'melee', description: 'Sword' },
+            { id: 'axe-opt', name: 'Axe', groupId: 'melee', description: 'Axe' },
+            { id: 'crest-opt', name: 'Crest', groupId: 'gear', description: 'Crest' },
+          ],
+          typeId: 'boss',
+          typeName: 'Boss',
+        },
+      },
+      pointTiers: [{ composition: { boss: 1 }, points: 70 }],
+    };
+    const fresh = createArmyUnit(sheet);
+    const picked = applyTypeWargearChange(
+      applyTypeWargearChange(fresh, 'boss', 'axe-opt', 'select'),
+      'boss',
+      'crest-opt',
+      'add'
+    );
+    expect(picked.wargear).toEqual({ boss: { 'axe-opt': 1, 'crest-opt': 1 } });
+    const back = applyTypeWargearChange(
+      applyTypeWargearChange(picked, 'boss', 'sword-opt', 'select'),
+      'boss',
+      'crest-opt',
+      'remove'
+    );
+    expect(back.wargear).toBeUndefined();
+    expect(isUnitChanged(back)).toBe(false);
+  });
+});
+
+describe.runIf(HAS_REAL_DATA)(
+  'Broadside Battlesuits add -> pick -> remove regression',
+  { timeout: 30_000 },
+  () => {
+    it('leaves wargear undefined and isUnitChanged false after adding Broadside Shas-ui, picking each item, and removing it', () => {
+      const sheet = realUnit(tauEmpire, 'broadside-battlesuits');
+      const fresh = createArmyUnit(sheet);
+      const withModel = applyTypeCountChange(fresh, 'broadside-shasui', 1);
+      const view = getUnitTypeView(withModel, 'broadside-shasui')[0];
+      expect(view.models).toBe(1);
+
+      const addableItems = view.items.filter((item) => item.canAdd);
+      expect(addableItems.length).toBeGreaterThan(0);
+
+      for (const item of addableItems) {
+        const picked = applyTypeItemChange(withModel, 'broadside-shasui', item.key, 'add');
+        expect(picked, item.key).not.toBe(withModel);
+        expect(picked.wargear, item.key).toBeDefined();
+
+        const back = applyTypeCountChange(picked, 'broadside-shasui', -1);
+        expect(back.wargear, item.key).toBeUndefined();
+        expect(isUnitChanged(back), item.key).toBe(false);
+      }
+    });
+  }
+);

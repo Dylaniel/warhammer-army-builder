@@ -3,7 +3,13 @@ import type { Unit } from '../types/army';
 import genericUnitsJson from '../data/units.json';
 import { SUB_FACTIONS } from '../data/subFactions';
 import { composeChapterRoster, getChapterOverlay } from './chapterRoster';
-import { createRosterLoader, isKnownRoster, loadRoster, type FileImporter } from './rosterLoader';
+import {
+  createRosterLoader,
+  isKnownRoster,
+  loadRoster,
+  type FileImporter,
+  type RosterLoader,
+} from './rosterLoader';
 import { SUPPORTED_FACTIONS, getFactionDataSlug } from './unitUtils';
 import { HAS_REAL_DATA, loadRealFactionSync } from './testRealData';
 import { formatRosterName, loadPickerUnits, rosterKey } from './rosterLoader';
@@ -261,10 +267,8 @@ describe('isKnownRoster and the guard on loadRoster (task 6.19e)', () => {
     ).toBe(true);
   });
 
-  it('loadRoster with the empty name still gives the generic units', async () => {
-    expect((await loadRoster('', '10th')).map((unit) => unit.id)).toEqual(
-      genericUnits.map((u) => u.id)
-    );
+  it('loadRoster rejects the empty name with Unknown roster.', async () => {
+    await expect(loadRoster('', '10th')).rejects.toThrow('Unknown roster.');
   });
 });
 
@@ -361,7 +365,7 @@ describe('rosters by edition (task 11.02)', () => {
       expect(isKnownRoster(name, '11th'), name).toBe(false);
       await expect(loadRoster(name, '11th'), name).rejects.toThrow('Unknown roster.');
     }
-    expect(await loadRoster('', '11th')).toEqual([]);
+    await expect(loadRoster('', '11th')).rejects.toThrow('Unknown roster.');
   });
 
   it('gives one key per edition and name, whatever the name holds', () => {
@@ -390,5 +394,15 @@ describe('rosters by edition (task 11.02)', () => {
       ...FAKE_FILES['11th'].orks,
       FAKE_GENERIC_11TH,
     ]);
+  });
+
+  it('loadPickerUnits returns generic units for empty roster without calling load or warning', async () => {
+    const warnSpy = vi.mocked(console.warn);
+    warnSpy.mockClear();
+    const spyLoad = vi.fn<RosterLoader['loadRoster']>();
+    expect(await loadPickerUnits('', '10th', spyLoad)).toEqual(genericUnits);
+    expect(await loadPickerUnits('', '11th', spyLoad)).toEqual([FAKE_GENERIC_11TH]);
+    expect(spyLoad).not.toHaveBeenCalled();
+    expect(warnSpy).not.toHaveBeenCalled();
   });
 });

@@ -1,5 +1,7 @@
+import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { readPhases } from './rulePhases';
+import { HAS_REAL_DATA, REAL_DATA_DIR, loadRealFactionSync } from './testRealData';
 
 // Every text here is invented.
 const phases = (text: string): string[] => readPhases(text).phases;
@@ -136,3 +138,140 @@ describe('no phase', () => {
     expect(phases('')).toEqual([]);
   });
 });
+
+describe('regression guards for false phase hiding', () => {
+  it('ignores STATE short stems (led, seen) and mid-word substrings', () => {
+    expect(
+      phases('In your Shooting phase, one crew cheered. While a unit is led, it cheers.')
+    ).toEqual([]);
+    expect(
+      phases('In your Shooting phase, one crew cheered. While a unit is seen, it cheers.')
+    ).toEqual([]);
+    expect(
+      phases(
+        'In your Command phase, this crew rolled a bell. While a unit is controlled, it rings.'
+      )
+    ).toEqual([]);
+  });
+
+  it('rejects overly broad follow-on sentences starting with "It" or "Until"', () => {
+    expect(phases('In your Command phase, ring the bell. It has sturdy boots.')).toEqual([]);
+    expect(phases('In your Command phase, ring the bell. Until a model rests, add 1.')).toEqual([]);
+    expect(
+      phases('In your Shooting phase, dim the lamps. Until the end of the phase, add 1 to rolls.')
+    ).toEqual(['Shooting']);
+  });
+
+  it.each([
+    [
+      'until ... destroyed',
+      'In your Shooting phase, pick one foe. Until that foe is destroyed, add 1.',
+    ],
+    ['until the end of the round', 'In your Command phase, glow until the end of the round.'],
+    [
+      'until the start of the next round',
+      'In your Command phase, glow until the start of the next round.',
+    ],
+    [
+      "until either player's turn",
+      "In your Command phase, glow until the end of either player's turn.",
+    ],
+    [
+      "until each player's phase",
+      "In your Command phase, glow until the start of each player's Command phase.",
+    ],
+    [
+      'until each of your phases',
+      'In your Command phase, glow until the end of each of your Movement phases.',
+    ],
+    ['until their next phase', 'In your Command phase, glow until their next Command phase.'],
+    [
+      'until the end of each of your turns',
+      'In your Command phase, this crew glows until the end of each of your turns.',
+    ],
+    [
+      'until the end of this battle round',
+      'In your Shooting phase, add 1 to rolls until the end of this battle round.',
+    ],
+    [
+      'until the end of that battle round',
+      'In your Shooting phase, add 1 to rolls until the end of that battle round.',
+    ],
+    [
+      'until the end of this round',
+      'In your Command phase, this crew glows until the end of this round.',
+    ],
+    [
+      'until the end of the current turn',
+      'In your Movement phase, add 2 to speed until the end of the current turn.',
+    ],
+    [
+      'until the end of the current battle round',
+      'In your Shooting phase, add 1 to rolls until the end of the current battle round.',
+    ],
+    [
+      'until the end of each of their rounds',
+      'In your Command phase, this crew glows until the end of each of their rounds.',
+    ],
+    [
+      'for the current battle round without until',
+      'In your Shooting phase, add 1 to rolls for the current battle round.',
+    ],
+  ])('gives no phase when an effect outlasts the phase (%s)', (_, text) => {
+    expect(phases(text)).toEqual([]);
+  });
+
+  it.each([
+    [
+      'cannot declare a charge',
+      'In your Movement phase, this crew may leap, but it cannot declare a charge.',
+    ],
+    ['can not declare a charge', 'In your Movement phase, this crew can not declare a charge.'],
+    ['may not declare a charge', 'In your Shooting phase, this crew may not declare a charge.'],
+    [
+      'not eligible to declare a charge',
+      'In your Movement phase, this crew is not eligible to declare a charge.',
+    ],
+  ])('gives no phase for a charge ban without "this turn" (%s)', (_, text) => {
+    expect(phases(text)).toEqual([]);
+  });
+
+  it('gives no phase when a conjunction joins an untimed trigger and a phased trigger without a comma', () => {
+    expect(phases('When this crew sings or in your Shooting phase, wave.')).toEqual([]);
+    expect(phases('Each time this crew attacks and in your Movement phase, cheer.')).toEqual([]);
+  });
+});
+
+describe.runIf(HAS_REAL_DATA)(
+  'readPhases over real 10th-edition faction files',
+  { timeout: 60_000 },
+  () => {
+    it('never throws and never hides rules with unguarded lasting effects or charge bans', () => {
+      const violations: string[] = [];
+      let abilityCount = 0;
+      const unguardedLasting = [
+        /\buntil\b[^.!?,]*\bdestroyed\b/i,
+        /\buntil\b[^.!?,]*\b(?:either|each) player(?:'|’)?s\b/i,
+        /\buntil\b[^.!?,]*\bround\b/i,
+        /\b(?:cannot|can ?not|may not|not eligible to) declare (?:a )?charges?\b/i,
+      ];
+
+      for (const file of fs.readdirSync(REAL_DATA_DIR).filter((f) => f.endsWith('.json'))) {
+        for (const unit of loadRealFactionSync(file.replace(/\.json$/, ''))) {
+          for (const ability of unit.abilities) {
+            abilityCount += 1;
+            const description = typeof ability === 'string' ? ability : ability.description;
+            const abilityName = typeof ability === 'string' ? ability : ability.name;
+            const reading = readPhases(description);
+            if (reading.phases.length > 0 && unguardedLasting.some((p) => p.test(description))) {
+              violations.push(`${file}:${unit.id}:${abilityName}`);
+            }
+          }
+        }
+      }
+
+      expect(abilityCount).toBeGreaterThan(1000);
+      expect(violations).toEqual([]);
+    });
+  }
+);

@@ -14,6 +14,7 @@ import {
   getUnitModelCeiling,
   getUnitPickerPrice,
   getUnitMinModels,
+  getUsableTiers,
   moveModel,
   normalizeModelGroupComposition,
   resolveModelGroupPoints,
@@ -1006,5 +1007,152 @@ describe('the weapon step of a [Crucible] character', () => {
     expect(calculateUnitWargearPoints(unit)).toBe(0);
     unit.wargear = { [HERO]: { knife: 3 } };
     expect(calculateUnitWargearPoints(unit)).toBe(7);
+  });
+});
+
+describe('getUsableTiers and getUnitPickerPrice (malformed tier guards)', () => {
+  it('getUsableTiers rejects empty-model compositions, non-finite/non-number points, null, arrays, and non-objects', () => {
+    const unit = makeUnit({
+      pointTiers: [
+        null as unknown as { composition: Record<string, number>; points: number },
+        ['bad'] as unknown as { composition: Record<string, number>; points: number },
+        'bad' as unknown as { composition: Record<string, number>; points: number },
+        { composition: {}, points: 10 },
+        { composition: { a: 0 }, points: 10 },
+        { composition: { a: 5 }, points: NaN },
+        { composition: { a: 5 }, points: Infinity },
+        { composition: { a: 5 }, points: -Infinity },
+        { composition: { a: 5 }, points: '100' as unknown as number },
+        { composition: { a: 5 }, points: 0 },
+        { composition: { a: 10 }, points: 120 },
+      ],
+    });
+    expect(getUsableTiers(unit)).toEqual([
+      { composition: { a: 5 }, points: 0 },
+      { composition: { a: 10 }, points: 120 },
+    ]);
+  });
+
+  it('getUnitPickerPrice survives null, [null], string pointTiers, empty-model tiers, and non-finite prices', () => {
+    const cases: Array<{ unit: Unit; expected: number }> = [
+      { unit: makeUnit({ basePoints: 45, pointTiers: null as unknown as [] }), expected: 45 },
+      {
+        unit: makeUnit({
+          basePoints: 45,
+          pointTiers: [null] as unknown as {
+            composition: Record<string, number>;
+            points: number;
+          }[],
+        }),
+        expected: 45,
+      },
+      { unit: makeUnit({ basePoints: 45, pointTiers: 'bad' as unknown as [] }), expected: 45 },
+      {
+        unit: makeUnit({ basePoints: 45, pointTiers: [{ composition: {}, points: 10 }] }),
+        expected: 45,
+      },
+      {
+        unit: makeUnit({
+          basePoints: 45,
+          pointTiers: [
+            { composition: { a: 5 }, points: NaN },
+            { composition: { a: 5 }, points: Infinity },
+          ],
+        }),
+        expected: 45,
+      },
+      {
+        unit: makeUnit({
+          basePoints: NaN,
+          pointTiers: [{ composition: { a: 5 }, points: -Infinity }],
+        }),
+        expected: 0,
+      },
+      {
+        unit: makeUnit({
+          basePoints: 50,
+          pointTiers: [
+            { composition: { a: 5 }, points: 0 },
+            { composition: { a: 10 }, points: 80 },
+          ],
+        }),
+        expected: 0,
+      },
+      {
+        unit: makeUnit({
+          basePoints: 0,
+          pointTiers: [],
+        }),
+        expected: 0,
+      },
+    ];
+    for (const { unit, expected } of cases) {
+      expect(() => getUnitPickerPrice(unit)).not.toThrow();
+      expect(getUnitPickerPrice(unit)).toBe(expected);
+    }
+  });
+
+  it('getUsableTiers rejects negative finite tier.points while preserving 0 and positive finite values', () => {
+    const unit = makeUnit({
+      pointTiers: [
+        { composition: { a: 5 }, points: -1 },
+        { composition: { a: 5 }, points: -10 },
+        { composition: { a: 5 }, points: -0.5 },
+        { composition: { a: 5 }, points: 0 },
+        { composition: { a: 10 }, points: 95 },
+      ],
+    });
+    expect(getUsableTiers(unit)).toEqual([
+      { composition: { a: 5 }, points: 0 },
+      { composition: { a: 10 }, points: 95 },
+    ]);
+  });
+
+  it('getUnitPickerPrice ignores negative finite tier.points and never returns a negative price', () => {
+    const cases: Array<{ unit: Unit; expected: number }> = [
+      {
+        unit: makeUnit({
+          basePoints: 50,
+          pointTiers: [
+            { composition: { a: 5 }, points: -10 },
+            { composition: { a: 10 }, points: 80 },
+          ],
+        }),
+        expected: 80,
+      },
+      {
+        unit: makeUnit({
+          basePoints: 50,
+          pointTiers: [
+            { composition: { a: 5 }, points: -1 },
+            { composition: { a: 5 }, points: 0 },
+            { composition: { a: 10 }, points: 80 },
+          ],
+        }),
+        expected: 0,
+      },
+      {
+        unit: makeUnit({
+          basePoints: 45,
+          pointTiers: [
+            { composition: { a: 5 }, points: -10 },
+            { composition: { a: 10 }, points: -0.5 },
+          ],
+        }),
+        expected: 45,
+      },
+      {
+        unit: makeUnit({
+          basePoints: -25,
+          pointTiers: [{ composition: { a: 5 }, points: -10 }],
+        }),
+        expected: 0,
+      },
+    ];
+    for (const { unit, expected } of cases) {
+      const price = getUnitPickerPrice(unit);
+      expect(price).toBeGreaterThanOrEqual(0);
+      expect(price).toBe(expected);
+    }
   });
 });

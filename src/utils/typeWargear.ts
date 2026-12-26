@@ -61,8 +61,19 @@ import type { Finding } from './typeFindings';
 import { applyModelGroupDelta, moveModel } from './unitUtils';
 import { effectiveGroupBounds, effectiveOptionLimits } from './wargearLimits';
 import type { LimitContext } from './wargearLimits';
-import { changeWargear, effectiveWargear, getWargearView, sameWargear } from './wargearSelection';
-import type { WargearAction, WargearCounts, WargearGroupView } from './wargearSelection';
+import {
+  changeWargear,
+  effectiveWargear,
+  getWargearView,
+  sameWargear,
+  stripRedundantDefaults,
+} from './wargearSelection';
+import type {
+  WargearAction,
+  WargearCounts,
+  WargearGroupView,
+  WargearSheet,
+} from './wargearSelection';
 
 /** The part of a unit these functions read and edit: models per ModelGroup id, and the picks. */
 export interface TypeState {
@@ -143,6 +154,20 @@ const pruneStale = (s: TypeState, type: ModelType): TypeState => {
     if (stale.indexOf(id) < 0) next[id] = counts;
   });
   return { composition: s.composition, wargear: Object.keys(next).length > 0 ? next : undefined };
+};
+
+const typeSheet = (unit: Unit, type: ModelType): WargearSheet => ({
+  modelGroups: Object.fromEntries(type.members.map((m) => [m.id, m])),
+  wargearPoints: unit.wargearPoints,
+});
+
+/** `s` pruned of stale 0-model picks and redundant defaults on filled groups of `type`. */
+const normalizeTypeState = (unit: Unit, s: TypeState, type: ModelType): TypeState => {
+  const pruned = pruneStale(s, type);
+  const wargear = stripRedundantDefaults(typeSheet(unit, type), pruned.composition, pruned.wargear);
+  return sameWargear(wargear, pruned.wargear)
+    ? pruned
+    : { composition: pruned.composition, wargear };
 };
 
 /** What a click is judged against: the state it starts from. */
@@ -440,7 +465,8 @@ const applyItem = (
   );
   // With no other option or label item the two "+" passes are the same: run one.
   // (A "-" always runs the clean pass: it is the one that moves a model to a sibling.)
-  return (others || action === 'remove' ? run({ ...c, strict: true }) : null) ?? run(c) ?? state;
+  const result = (others || action === 'remove' ? run({ ...c, strict: true }) : null) ?? run(c);
+  return result === null ? state : normalizeTypeState(unit, result, type);
 };
 
 /**
@@ -512,7 +538,7 @@ const applyCount = (
     if (delta < 0 && carriers.has(member.id) && member !== getBaseMember(unit, type)) continue;
     const composition = applyModelGroupDelta(asUnit(unit, start), member, delta);
     if (composition[member.id] === start.composition[member.id]) continue;
-    const next: TypeState = { composition, wargear: start.wargear };
+    const next = normalizeTypeState(unit, { composition, wargear: start.wargear }, type);
     if (passes(judge, next, !isPlainMember(member))) return next;
   }
   return state;
@@ -549,7 +575,7 @@ export const changeTypeWargear = (
     action
   );
   if (sameWargear(next, start.wargear)) return state;
-  return { composition: start.composition, wargear: next };
+  return normalizeTypeState(unit, { composition: start.composition, wargear: next }, type);
 };
 
 // ---------------------------------------------------------------------------
