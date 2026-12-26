@@ -15,6 +15,7 @@ import {
   compositionFor,
   computeSquadBounds,
   isLoneInWrapper,
+  mainStatlineIndex,
   costAtTotal,
   costModelOf,
   inheritedMaxFromWrappers,
@@ -1361,6 +1362,60 @@ describe('point tiers and the limits that change with the unit (task 21.00)', ()
     return buildPointTiers({ groups, boundInputs: inputs, tree, basePoints, costModifiers, groupCosts, extraTotals: [] });
   };
   const size = (composition: Record<string, number>): number => Object.values(composition).reduce((a, b) => a + b, 0);
+
+  describe('what a bound on the search leaves out is returned', () => {
+    // A leader, three kinds of 0-9 in a wrapper, and an extra model with a price of its own.
+    const groups = [bare('boss', 1, 1), bare('axe', 0, 9), bare('bow', 0, 9), bare('net', 0, 9), bare('hound', 0, 1)];
+    const wrapped = (max: number): Wrapped[] => [{ bounds: { min: 4, max }, ids: ['axe', 'bow', 'net'] }];
+    const extra = { hound: 7 };
+
+    it('names the extra model whose price was dropped past the most mixes', () => {
+      const built = tiersOf(groups, 100, [stepAt(8, 200)], wrapped(9), extra);
+      expect(built.leftOut).toEqual(['the price of an extra model (hound): more than 100 legal mixes']);
+    });
+
+    it('says when a step of some models is then read by size', () => {
+      const built = tiersOf(groups, 100, [stepAt(3, 200, ['axe'])], wrapped(9), extra);
+      expect(built.leftOut).toEqual([
+        'the price of an extra model (hound): more than 100 legal mixes',
+        "1 price step(s) read by the unit's size, not by their models: more than 100 legal mixes",
+      ]);
+    });
+
+    it('counts the dropped steps that count models', () => {
+      const step: CostModifier = { kind: 'set', value: 150, when: { op: 'equalTo', value: 2, groupIds: ['axe'] } };
+      const built = tiersOf(groups, 100, [step], wrapped(9));
+      expect(built.leftOut).toEqual(['1 price step(s) that count models: more than 100 legal mixes']);
+      expect(built.unsupported).toBe(1);
+    });
+
+    it('lists nothing for a unit within the bounds', () => {
+      expect(tiersOf(groups, 100, [stepAt(3, 200, ['axe'])], wrapped(4), extra).leftOut).toEqual([]);
+    });
+
+    it('lists nothing past the most mixes when no price needs them', () => {
+      expect(tiersOf(groups, 100, [stepAt(8, 200)], wrapped(9)).leftOut).toEqual([]);
+    });
+
+    const budgeted = (unit: ModelGroup[], searchBudget: number, groupCosts: Record<string, number>) => {
+      const { inputs, tree } = shapeOf(unit, []);
+      const input = { groups: unit, boundInputs: inputs, tree, basePoints: 100, costModifiers: [], groupCosts };
+      return buildPointTiers({ ...input, extraTotals: [], searchBudget });
+    };
+
+    it('says when the search budget ran out on the mixes', () => {
+      const unit = [bare('boss', 1, 1), bare('hound', 0, 1)];
+      expect(budgeted(unit, 2, extra).leftOut).toEqual(['the price of an extra model (hound): search budget hit']);
+      expect(budgeted(unit, 100, extra).leftOut).toEqual([]);
+    });
+
+    it("names the sizes whose composition wasn't found within the budget", () => {
+      const unit = [bare('boss', 1, 1), bare('axe', 0, 1, [{ field: 'max', op: 'set', value: 3 }])];
+      expect(budgeted(unit, 1, {}).leftOut).toEqual([expect.stringMatching(/^the composition of size\(s\) [\d, ]+: search budget hit$/)]);
+      expect(budgeted(unit, 100, {}).leftOut).toEqual([]);
+    });
+  });
+
   const sizes = (built: ReturnType<typeof tiersOf>) => built.pointTiers.map((t) => [size(t.composition), t.points]);
   const stepAt = (value: number, points: number, groupIds?: string[]): CostModifier => ({
     kind: 'set',
@@ -1607,5 +1662,16 @@ describe('a wrapper\'s minimum (task 21.00)', () => {
     expect(isLoneInWrapper(nested[0], nested)).toBe(false);
     expect(modelGroupBounds(two[0], 2)).toEqual({ min: 0, max: 10 });
     expect(isLoneInWrapper(entry([]), [entry([])])).toBe(false);
+  });
+});
+
+describe('mainStatlineIndex', () => {
+  it('skips the models named apart', () => {
+    expect(mainStatlineIndex([{ otherStatline: true }, {}, {}])).toBe(1);
+  });
+
+  it('takes the first when every model is named apart, or there is none', () => {
+    expect(mainStatlineIndex([{ otherStatline: true }, { otherStatline: true }])).toBe(0);
+    expect(mainStatlineIndex([])).toBe(0);
   });
 });

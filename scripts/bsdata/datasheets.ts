@@ -183,6 +183,10 @@ export const categoryNamesOf = (node: XmlNode): string[] =>
     .map((c) => attr(c, 'name'))
     .filter((c): c is string => c !== undefined);
 
+/** The category names of a unit's models: each model node's and, when a link reached it, the link's. */
+export const modelCategoryNamesOf = (entries: ReadonlyArray<{ node: XmlNode; linkNode?: XmlNode }>): string[] =>
+  entries.flatMap(({ node, linkNode }) => categoryNamesOf(node).concat(linkNode ? categoryNamesOf(linkNode) : []));
+
 /**
  * The army section of a datasheet, by its categories; the first rule that applies. `HQ` is print's
  * "Characters": a unit is in it when it or one of its own models is a Character (BSData puts the

@@ -51,6 +51,7 @@ import {
   datasheetPointsOf,
   discoverDatasheets,
   importsRootEntries,
+  modelCategoryNamesOf,
   roleFor,
   unusedUpgradeDatasheets,
   markInPlayOnly,
@@ -86,6 +87,7 @@ import {
   characteristics,
   collectSquadLayout,
   buildPointTiers,
+  mainStatlineIndex,
   costModelOf,
   isLoneInWrapper,
   modelGroupBounds,
@@ -338,10 +340,10 @@ const buildUnit = (
   const optionPoints = crucible === undefined ? optionPointsOf(limitInputs, faction + ' / ' + name) : undefined;
 
   // The unit's own line is the datasheet's main one, not that of a model named apart (its hounds).
-  const main = bareGroups.findIndex((b) => !b.entry.otherStatline);
+  const main = mainStatlineIndex(bareGroups.map((b) => b.entry));
   const stats =
     orderedGroups.length > 0
-      ? orderedGroups[Math.max(main, 0)].stats
+      ? orderedGroups[main].stats
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
@@ -375,7 +377,7 @@ const buildUnit = (
     wrapperPath: b.entry.wrapperPath,
     wrapperBoundsPath: b.entry.wrapperBoundsPath,
   }));
-  const { pointTiers, usePerModelCost, unsupported } = buildPointTiers({
+  const { pointTiers, usePerModelCost, unsupported, leftOut } = buildPointTiers({
     groups: orderedGroups,
     boundInputs,
     tree: squadTree,
@@ -386,6 +388,7 @@ const buildUnit = (
   });
   if (usePerModelCost) diagnostics.perModelCostedUnits.push(faction + ' / ' + name);
   diagnostics.unsupportedCostModifiers += unsupported;
+  leftOut.forEach((what) => diagnostics.leftOutAtSearchBounds.push(faction + ' / ' + name + ': ' + what));
   // A size raised by a limit modifier can pass a wrapper group's shared max.
   if (crucible === undefined) {
     const sizes = pointTiers.map((t) => Object.values(t.composition).reduce((sum, n) => sum + n, 0));
@@ -485,7 +488,7 @@ const buildUnit = (
     faction,
     role: roleFor(
       categoryNames,
-      modelEntries.flatMap((entry) => categoryNamesOf(entry.node).concat(entry.linkNode ? categoryNamesOf(entry.linkNode) : []))
+      modelCategoryNamesOf(modelEntries)
     ),
     basePoints: effectiveBasePoints,
     stats: finished?.stats ?? stats,
@@ -1144,6 +1147,8 @@ const run = (): void => {
   Array.from(corrections.applied.values()).sort().forEach((line) => console.log('    - ' + line));
   console.log('  shared maxima not carried  : ' + String(diagnostics.uncarriedSharedMax.length));
   diagnostics.uncarriedSharedMax.forEach((line) => console.log('    - ' + line));
+  console.log('  left out at a search bound : ' + String(diagnostics.leftOutAtSearchBounds.length));
+  diagnostics.leftOutAtSearchBounds.forEach((line) => console.log('    - ' + line));
   console.log('  datasheets with no stats   : ' + String(diagnostics.datasheetsWithoutStats.length));
   console.log('  datasheets with no weapons : ' + String(diagnostics.datasheetsWithoutWeapons.length));
   console.log('  datasheets with 0 points   : ' + String(diagnostics.datasheetsWithoutPoints.length));

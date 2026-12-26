@@ -13,6 +13,7 @@ import {
   datasheetPointsOf,
   discoverDatasheets,
   markInPlayOnly,
+  modelCategoryNamesOf,
   unusedInPlayOnly,
   roleFor,
   unusedUpgradeDatasheets,
@@ -238,6 +239,17 @@ describe('roleFor', () => {
 
   it('reads nothing but Character from a model', () => {
     expect(roleFor(['Infantry'], ['Vehicle', 'Battleline', 'Aircraft'])).toBe('ELITES');
+  });
+});
+
+describe('modelCategoryNamesOf', () => {
+  const node = (...names: string[]): XmlNode => ({
+    categoryLinks: { categoryLink: names.map((name) => ({ '@_name': name })) },
+  });
+
+  it("reads each model's own categories and its link's", () => {
+    const entries = [{ node: node('Infantry') }, { node: node('Beast'), linkNode: node('Character') }];
+    expect(modelCategoryNamesOf(entries)).toEqual(['Infantry', 'Beast', 'Character']);
   });
 });
 

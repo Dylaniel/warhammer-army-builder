@@ -97,6 +97,10 @@ export interface RawModelEntry {
   otherStatline?: true;
 }
 
+/** Which model's statline is the unit's own: the first not named apart, else the first. */
+export const mainStatlineIndex = (entries: ReadonlyArray<Pick<RawModelEntry, 'otherStatline'>>): number =>
+  Math.max(entries.findIndex((entry) => !entry.otherStatline), 0);
+
 export const ptsCostOf = (node: XmlNode): number => {
   const costs = listOf(node, 'costs', 'cost');
   for (let i = 0; i < costs.length; i += 1) {
@@ -2174,6 +2178,8 @@ export interface PointTierInput {
   groupCosts: Record<string, number>;
   /** Totals to price besides the bounds and the cost thresholds (the `[1..1]` branches). */
   extraTotals: ReadonlyArray<number>;
+  /** The most group counts one search tries; `SEARCH_BUDGET` when left out. */
+  searchBudget?: number;
 }
 
 export interface PointTiers {
@@ -2181,6 +2187,8 @@ export interface PointTiers {
   usePerModelCost: boolean;
   /** Modifiers read but left out because the tiers cannot express them. */
   unsupported: number;
+  /** What a bound on the search (`MAX_PRICED_COMPOSITIONS`, the search budget) left out, for the run report. */
+  leftOut: string[];
 }
 
 /** The most group-count combinations priced one by one. */
@@ -2273,6 +2281,8 @@ interface Search {
   seed?: Record<string, number>;
   /** Stop once this many are found. */
   limit: number;
+  /** The most group counts to try. */
+  budget: number;
 }
 
 /** Every wrapper group of the unit: its bounds and the model groups (by position) inside it. */
@@ -2361,11 +2371,11 @@ export const sharedMaxLimits = (
 /**
  * Legal compositions: every wrapper group's sum within its bounds, a total the tree allows, and
  * every group within its effective limits in that composition (no picks). Depth first over the
- * groups in data order, cut where a wrapper or the total can no longer be met. `complete` is
- * false when `limit` or the search budget stopped it.
+ * groups in data order, cut where a wrapper or the total can no longer be met. `stopped` says
+ * what ended the search early: `limit` or the search budget.
  */
-const searchCompositions = (search: Search): { found: Record<string, number>[]; complete: boolean } => {
-  const { groups, boundInputs, tree, total, seed, limit } = search;
+const searchCompositions = (search: Search): { found: Record<string, number>[]; stopped?: 'limit' | 'budget' } => {
+  const { groups, boundInputs, tree, total, seed, limit, budget } = search;
   const ranges = boundInputs.map((input) => {
     const group = groups.find((g) => g.id === input.id);
     return group === undefined ? { min: input.minQuantity, max: input.maxQuantity } : potentialRange(group);
@@ -2384,14 +2394,13 @@ const searchCompositions = (search: Search): { found: Record<string, number>[]; 
   const validTotals = new Map<number, boolean>();
   const counts: number[] = [];
   let nodes = 0;
-  let complete = true;
+  let stopped: 'limit' | 'budget' | undefined;
   const visit = (i: number, sum: number): void => {
-    if (!complete) return;
+    if (stopped !== undefined) return;
     nodes += 1;
-    if (nodes > SEARCH_BUDGET || found.length >= limit) {
-      complete = false;
-      return;
-    }
+    if (found.length >= limit) stopped = 'limit';
+    else if (nodes > budget) stopped = 'budget';
+    if (stopped !== undefined) return;
     if (i === boundInputs.length) {
       let valid = validTotals.get(sum);
       if (valid === undefined) {
@@ -2429,20 +2438,26 @@ const searchCompositions = (search: Search): { found: Record<string, number>[]; 
     }
   };
   visit(0, 0);
-  return { found, complete };
+  return { found, stopped };
 };
 
 /**
- * Every legal composition (`searchCompositions`), or undefined when there are more than
- * `MAX_PRICED_COMPOSITIONS` of them.
+ * Every legal composition (`searchCompositions`). None when there are more than
+ * `MAX_PRICED_COMPOSITIONS` of them or the search budget ran out; `gaveUp` says which.
  */
 const legalCompositions = (
   groups: ReadonlyArray<ModelGroup>,
   boundInputs: ReadonlyArray<SquadBoundInput>,
-  tree: SquadTree
-): Record<string, number>[] | undefined => {
-  const { found, complete } = searchCompositions({ groups, boundInputs, tree, limit: MAX_PRICED_COMPOSITIONS + 1 });
-  return complete && found.length <= MAX_PRICED_COMPOSITIONS ? found : undefined;
+  tree: SquadTree,
+  budget: number
+): { compositions?: Record<string, number>[]; gaveUp?: string } => {
+  const limit = MAX_PRICED_COMPOSITIONS + 1;
+  const { found, stopped } = searchCompositions({ groups, boundInputs, tree, limit, budget });
+  if (stopped === 'budget') return { gaveUp: 'search budget hit' };
+  if (found.length > MAX_PRICED_COMPOSITIONS) {
+    return { gaveUp: 'more than ' + String(MAX_PRICED_COMPOSITIONS) + ' legal mixes' };
+  }
+  return { compositions: found };
 };
 
 /** A price that is the same for every composition of one size, or undefined when it isn't. */
@@ -2469,7 +2484,7 @@ const pricesBySize = (
  * datasheet price is added to that price, and the datasheet's steps count the models they name.
  */
 export const buildPointTiers = (input: PointTierInput): PointTiers => {
-  const { groups, boundInputs, tree, basePoints, groupCosts, extraTotals } = input;
+  const { groups, boundInputs, tree, basePoints, groupCosts, extraTotals, searchBudget = SEARCH_BUDGET } = input;
   const squad = computeSquadBounds(boundInputs, tree);
 
   // Some datasheets (mostly 1-3 identical walkers/bikes) price per model in the
@@ -2491,6 +2506,9 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
       costAtTotal(basePoints, modifiers, sizeOf(composition), composition)
     );
 
+  // Sizes no composition was looked for to the end.
+  const unsearched = new Set<number>();
+
   /** The size's composition: the tree's own where it is legal, else the legal one nearest to it. */
   const pick = (total: number): Record<string, number> | undefined => {
     const usual = compositionFor(groups, total, tree);
@@ -2498,7 +2516,10 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
     if (sizeOf(usual) === total && isWithinLimits(groups, usual)) return usual;
     if (!isValidSquadTotal(total, legalTree)) return undefined;
     const seed = compositionFor(groups, total, legalTree);
-    return searchCompositions({ groups, boundInputs, tree: legalTree, total, seed, limit: 1 }).found[0];
+    const search = { groups, boundInputs, tree: legalTree, total, seed, limit: 1, budget: searchBudget };
+    const { found, stopped } = searchCompositions(search);
+    if (found.length === 0 && stopped === 'budget') unsearched.add(total);
+    return found[0];
   };
 
   // Which models matter, or is every test about the unit's size?
@@ -2506,11 +2527,21 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
   let unsupported = 0;
   let compositions: Record<string, number>[] | undefined;
   let tableBySize: Map<number, number> | undefined;
+  const leftOut: string[] = [];
+  let gaveUp: string | undefined;
+  const allLegal = (): Record<string, number>[] | undefined => {
+    const legal = legalCompositions(groups, boundInputs, legalTree, searchBudget);
+    gaveUp = legal.gaveUp;
+    return legal.compositions;
+  };
   if (extraIds.length > 0) {
-    const legal = legalCompositions(groups, boundInputs, legalTree);
+    const legal = allLegal();
     if (legal !== undefined) {
       tableBySize = pricesBySize(legal, priceOf(input.costModifiers, extraIds));
       if (tableBySize === undefined) compositions = legal;
+    } else {
+      const names = extraIds.map((id) => groups.find((g) => g.id === id)?.name ?? id);
+      leftOut.push('the price of an extra model (' + names.join(', ') + '): ' + String(gaveUp));
     }
   }
   if (
@@ -2518,7 +2549,7 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
     tableBySize === undefined &&
     costModifiers.some((m) => countsSomeModels(m.when) && !isSizeStep(m.when))
   ) {
-    compositions = legalCompositions(groups, boundInputs, legalTree);
+    compositions = allLegal();
   }
   const perExtra = compositions !== undefined && extraIds.length > 0;
   if (compositions === undefined) {
@@ -2528,8 +2559,24 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
       else if (isSizeStep(m.when)) bySize.push({ ...m, when: { op: m.when.op, value: m.when.value } });
       else unsupported += 1;
     });
+    if (gaveUp !== undefined) {
+      const counting = costModifiers.filter((mod) => countsSomeModels(mod.when));
+      const dropped = counting.filter((mod) => !isSizeStep(mod.when)).length;
+      // Without an extra model's price a step is read by size in any case.
+      const bySizeOnly = extraIds.length > 0 ? counting.length - dropped : 0;
+      if (dropped > 0) leftOut.push(String(dropped) + ' price step(s) that count models: ' + gaveUp);
+      if (bySizeOnly > 0) {
+        leftOut.push(String(bySizeOnly) + " price step(s) read by the unit's size, not by their models: " + gaveUp);
+      }
+    }
     costModifiers = bySize;
   }
+  const allLeftOut = (): string[] =>
+    unsearched.size === 0
+      ? leftOut
+      : leftOut.concat(
+          'the composition of size(s) ' + Array.from(unsearched).sort((a, b) => a - b).join(', ') + ': search budget hit'
+        );
 
   const pointsFor = priceOf(
     costModifiers,
@@ -2552,7 +2599,7 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
     const pointTiers = compositions
       .map(tier)
       .sort((a, b) => a.points - b.points || size(a) - size(b) || isUsual(a) - isUsual(b));
-    return { pointTiers, usePerModelCost, unsupported };
+    return { pointTiers, usePerModelCost, unsupported, leftOut: allLeftOut() };
   }
 
   // The smallest and the largest size that has a legal composition.
@@ -2600,5 +2647,5 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
   // emitted too, at its price. A unit that costs nothing is only put into play, never bought.
   if (smallest !== undefined && smallest.points > 0 && size(smallest) < size(runs[0])) runs.unshift(smallest);
   const pointTiers = runs.sort((a, b) => a.points - b.points);
-  return { pointTiers, usePerModelCost, unsupported };
+  return { pointTiers, usePerModelCost, unsupported, leftOut: allLeftOut() };
 };
