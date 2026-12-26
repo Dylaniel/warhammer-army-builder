@@ -2,18 +2,19 @@
  * What is wrong with a unit's models and wargear, as structured findings (task 8.03). This is
  * the data behind two things: the type-level warnings (`typeWarnings.ts`) and the judge that
  * refuses a type click which would make things worse (`introducesViolation`; design 8.00
- * section 3.5, "no new violation"). The rules are exactly those of `getUnitWarnings` and
- * `getWargearWarnings` (a model count over its effective maximum or below its minimum, not
- * counting a count some priced tier has itself; a required choice unpicked; a group, option or
- * unit-wide option cap over its effective limit; only ModelGroups with models read for
- * wargear); `typeFindings.parity.test.ts` checks the findings and the type warnings against
+ * section 3.5, "no new violation"). The rules are those of `getUnitWarnings` and
+ * `getWargearWarnings` (a model count over its effective maximum or below its minimum; a required
+ * choice unpicked; a group, option or unit-wide option cap over its effective limit; only
+ * ModelGroups with models read for wargear), plus one of its own: more models in the unit than its
+ * largest priced size (`getUnitModelCeiling`), which only a stored army can hold.
+ * `typeFindings.parity.test.ts` checks the findings and the type warnings against
  * the per-group engine's numbers over 50,000 random over-limit states of every real unit. The limit
  * helpers repeat the private ones of `wargearSelection.ts` on purpose: that file is the
  * per-group engine and stays untouched until the screen moves to types (8.04).
  */
 
 import type { ModelGroup, Unit, WargearChoiceGroup, WargearOption } from '@/types/army';
-import { getTierGroupMax } from './unitUtils';
+import { getUnitModelCeiling } from './unitUtils';
 import {
   effectiveGroupBounds,
   effectiveModelBounds,
@@ -27,6 +28,7 @@ import type { WargearCounts } from './wargearSelection';
 export { countAt, modelsOf };
 
 export type Finding =
+  | { kind: 'totalOver'; count: number; limit: number }
   | { kind: 'modelsOver'; groupId: string; count: number; limit: number }
   | { kind: 'modelsUnder'; groupId: string; count: number; limit: number }
   | { kind: 'choose'; groupId: string; choiceGroupId: string; missing: number }
@@ -118,11 +120,16 @@ export const collectFindings = (
 ): Finding[] => {
   const ctx: LimitContext = { composition, wargear: effective };
   const findings: Finding[] = [];
+  const total = totalModelsOf(unit, composition);
+  const ceiling = getUnitModelCeiling(unit);
+  if (ceiling !== undefined && total > ceiling) {
+    findings.push({ kind: 'totalOver', count: total, limit: ceiling });
+  }
   groupList(unit).forEach((group) => {
     const count = ownEntry(composition, group.id) ?? 0;
     const bounds = effectiveModelBounds(unit, group.id, ctx);
     if (bounds === undefined) return;
-    if (count > bounds.max && count > getTierGroupMax(unit, group.id)) {
+    if (count > bounds.max) {
       findings.push({ kind: 'modelsOver', groupId: group.id, count, limit: bounds.max });
     } else if (count < bounds.min) {
       findings.push({ kind: 'modelsUnder', groupId: group.id, count, limit: bounds.min });
@@ -186,6 +193,8 @@ export const collectFindings = (
 
 const keyOf = (f: Finding): string => {
   switch (f.kind) {
+    case 'totalOver':
+      return f.kind;
     case 'modelsOver':
     case 'modelsUnder':
       return `${f.kind}|${f.groupId}`;
@@ -202,6 +211,7 @@ const keyOf = (f: Finding): string => {
 /** How far past its limit the finding is (a missing choice: how many are missing). */
 const excessOf = (f: Finding): number => {
   switch (f.kind) {
+    case 'totalOver':
     case 'modelsOver':
     case 'optionOver':
     case 'unitOptionOver':

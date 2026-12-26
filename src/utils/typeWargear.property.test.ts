@@ -664,8 +664,13 @@ describe.runIf(HAS_REAL_DATA)('type actions over every real unit (random walks)'
               if (JSON.stringify(afterTotals) !== JSON.stringify(beforeTotals)) {
                 fail(unit, step, `${click.kind} changed a type total`);
               }
-              // A [Crucible] character's picks have prices of their own (task 20.20).
-              if (!sheet.crucible && unit.totalPoints !== before.totalPoints)
+              // A [Crucible] character's picks have prices of their own (task 20.20), as has a paid
+              // item (`wargearPoints`; the price itself is checked above).
+              if (
+                !sheet.crucible &&
+                !sheet.wargearPoints &&
+                unit.totalPoints !== before.totalPoints
+              )
                 fail(unit, step, 'price changed');
             } else {
               Object.keys(beforeTotals).forEach((id) => {

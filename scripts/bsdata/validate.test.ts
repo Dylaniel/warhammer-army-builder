@@ -41,6 +41,7 @@ describe('validateUnit', () => {
       WHERE + 'modelGroup other min > max',
       WHERE + 'pointTier 0 has non-positive/NaN points',
       WHERE + 'pointTier references unknown group nobody',
+      WHERE + 'pointTier 0 breaks the limits of other: 0 models, 11-10 allowed',
     ]);
   });
 
@@ -209,6 +210,7 @@ describe('parse-bsdata --validate exit codes', () => {
       'scripts',
       'src/types',
       'src/data/unit.schema.json',
+      'src/utils/wargearLimits.ts',
       'package.json',
       'tsconfig.json',
     ]) {
@@ -234,6 +236,8 @@ describe('parse-bsdata --validate exit codes', () => {
     Object.assign(badSchema.modelGroups!.trooper, { category: 'boss' });
     const schemaRes = runValidateInScratch(JSON.stringify([badSchema]));
     expect(schemaRes.status).not.toBe(0);
+    expect(schemaRes.stdout).toContain('SCHEMA / DATA ERRORS');
+    expect(schemaRes.stdout).toContain('schema /modelGroups/trooper/category');
 
     const nonSchema = fixtureUnit();
     nonSchema.pointTiers = [{ composition: { trooper: 1 }, points: 0 }];
@@ -250,4 +254,34 @@ describe('parse-bsdata --validate exit codes', () => {
     expect(nullUnitRes.stdout).toContain('unit is not an object');
     expect(nullUnitRes.stderr).not.toContain('TypeError');
   }, 60_000);
+});
+
+describe("validateUnit: tiers and the unit's own limits (task 21.00)", () => {
+  /** The fixture's squad at `models`, its maximum raised to them from 10 models up. */
+  const at = (models: number, raisedTo: number) => {
+    const unit = fixtureUnit();
+    const group = unit.modelGroups!.trooper;
+    group.minQuantity = 1;
+    group.maxQuantity = 10;
+    group.limitModifiers = [
+      {
+        field: 'max',
+        op: 'set',
+        value: raisedTo,
+        when: { count: { kind: 'models' }, op: 'atLeast', value: 10 },
+      },
+    ];
+    unit.pointTiers = [{ composition: { trooper: models }, points: 10 }];
+    return errorsOf(unit).filter((e) => e.includes('breaks the limits'));
+  };
+
+  it('accepts a count the raised maximum allows', () => {
+    expect(at(12, 12)).toEqual([]);
+  });
+
+  it('refuses a count over the effective maximum', () => {
+    expect(at(12, 11)).toEqual([
+      expect.stringContaining('pointTier 0 breaks the limits of trooper: 12 models, 1-11 allowed'),
+    ]);
+  });
 });

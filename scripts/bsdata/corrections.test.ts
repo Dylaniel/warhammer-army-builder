@@ -476,3 +476,63 @@ describe('the name and keyword rows of a weapon', () => {
     expect(weapons[0].abilities).toEqual([]);
   });
 });
+
+describe('constraint rows', () => {
+  const bound = (value = '7'): XmlNode => ({
+    '@_id': 'c-1',
+    '@_type': 'min',
+    '@_field': 'selections',
+    '@_value': value,
+  });
+  const fileRow = { constraintId: 'c-1', bsdata: '7', value: '2', source: 'invented' };
+  const parsed = () => parseCorrections(JSON.stringify([fileRow]));
+  const unit = { id: 'u', faction: 'Made-up', name: 'Squad', abilities: [] } as unknown as Unit;
+
+  it('is read as a row of the constraint', () => {
+    expect(parsed()).toEqual([
+      { profileId: 'c-1', characteristic: 'selections', constraint: true, bsdata: '7', value: '2', source: 'invented' },
+    ]);
+  });
+
+  it.each([
+    [{ profileId: 'p-1' }, '"profileId" does not belong'],
+    [{ characteristic: 'A' }, '"characteristic" does not belong'],
+    [{ ability: 'x' }, '"ability" does not belong'],
+    [{ value: '-1' }, 'is not a form'],
+    [{ value: '1.5' }, 'is not a form'],
+    [{ value: '7' }, 'is the same as "bsdata"'],
+    [{ bsdata: null }, '"bsdata" is missing or empty'],
+  ])('refuses %j', (change, message) => {
+    expect(() => parseCorrections(JSON.stringify([{ ...fileRow, ...change }]))).toThrow(message);
+  });
+
+  it('gives the new number while a datasheet reads it, and reports it', () => {
+    const node = bound();
+    const run = newCorrectionRun(parsed());
+    const corrected = correctProfiles(run, 'd', indexOf({ 'c-1': node }));
+    expect(node['@_value']).toBe('2');
+    corrected.settle(unit);
+    corrected.restore();
+    expect(node['@_value']).toBe('7');
+    expect(correctionProblems(run)).toEqual([]);
+    expect(Array.from(run.applied.values())).toEqual(['Made-up / Squad: constraint c-1 - min']);
+  });
+
+  it.each([
+    ['no datasheet reads it', bound(), 'changes nothing kept'],
+    ['BSData has another number', bound('8'), 'BSData does not have the value'],
+    ['the id is no selections constraint', { ...bound(), '@_field': 'points' }, 'not a selections constraint'],
+  ])('fails where %s', (_, node, message) => {
+    const run = newCorrectionRun(parsed());
+    const corrected = correctProfiles(run, 'd', indexOf({ 'c-1': node as XmlNode }));
+    corrected.settle(unit);
+    corrected.restore();
+    expect(correctionProblems(run)).toEqual([expect.stringContaining(message)]);
+  });
+
+  it('fails on an id nothing has', () => {
+    const run = newCorrectionRun(parsed());
+    correctProfiles(run, 'd', indexOf({})).settle(unit);
+    expect(correctionProblems(run)).toEqual([expect.stringContaining('constraint c-1')]);
+  });
+});

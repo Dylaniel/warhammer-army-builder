@@ -1573,3 +1573,26 @@ describe('two editions in one list (task 11.02)', () => {
     );
   });
 });
+
+describe('a datasheet the picker does not offer (inPlayOnly)', () => {
+  it('loads a stored army that holds it, priced, and saves back the same record', async () => {
+    const spores: Unit = {
+      ...fixtureUnit({
+        id: 'spores',
+        name: 'Spores',
+        groups: { spore: [3, 3] },
+        tiers: [{ composition: { spore: 3 }, points: 40 }],
+      }),
+      inPlayOnly: true,
+    };
+    const record: StoredUnit = own(
+      storedUnit({ datasheetId: 'spores', name: 'Spores', composition: { spore: 3 } })
+    );
+    const stored: StoredArmy = storedArmy({ battleline: [record] });
+    const result: HydrationResult = await hydrateArmies([stored], fixtureLoad({ Orks: [spores] }));
+    const loaded: Unit = result.armies[0].battleline[0];
+    expect(loaded.missingDatasheet).toBeUndefined();
+    expect(loaded.totalPoints).toBe(40);
+    expect(toStoredArmy(result.armies[0]).battleline[0]).toEqual(record);
+  });
+});

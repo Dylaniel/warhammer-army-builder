@@ -22,7 +22,7 @@ Business logic lives here, not in components. Components render and call these f
 | `chapterRoster.ts` | `composeChapterRoster`: base faction units plus a chapter's overlay; `getChapterOverlay` |
 | `subFactions.ts` | Faction and chapter rules: `getRosterName`, `unitMatchesArmy`, `resolveFactionSelection`, `getDetachmentOptions`. Tables come from `../editions/`, for the edition each call passes |
 | `unitChanges.ts` | `isUnitChanged`: whether an army unit differs from a freshly added one, so delete asks first |
-| `uniqueDatasheets.ts` | `dedupeIdenticalDatasheets`: the picker lists identical datasheets once |
+| `uniqueDatasheets.ts` | `dedupeIdenticalDatasheets`: the picker lists identical datasheets once; `withoutInPlayOnly`: it leaves out `inPlayOnly` ones |
 | `armyCategories.ts` | Category name to unit roles and army arrays |
 | `armyLimits.ts` | The 4,000-point ceiling, the 10-army limit (with the per-edition counts shown when full), `getArmyTotalPoints`, and the [Crucible] / `armyMax` army limits (`keepWithinArmyLimits`) |
 | `armyForm.ts` | Army form checks, `buildNewArmy`, `applyArmyEdit` (keeps the id and the edition), reading typed points (digits only, never rounded) |
@@ -38,7 +38,7 @@ The screen works by model type; the per-group modules underneath judge every lim
 
 | File | Owns |
 |---|---|
-| `wargearLimits.ts` | Effective limits from a datasheet's `limitModifiers` and the unit's state |
+| `wargearLimits.ts` | Effective limits from a datasheet's `limitModifiers` and the unit's state. The parser imports it too: keep its imports type-only |
 | `wargearSelection.ts` | The per-group engine: stored picks, derived defaults, `changeWargear`, warnings, and `dropImpossiblePicks` ([Crucible]: a click takes off the picks it made impossible) |
 | `modelTypes.ts` | Which model groups are one model type, its kind and its base member |
 | `typeItems.ts`, `typeFindings.ts` | Internals of the type layer: a type's items and their counts (`countUnitItems`, which pricing reads); what is over a limit |
@@ -91,7 +91,7 @@ The rules files hold the storage, import and points invariants. Also:
 - Lookups by id from data or files use own properties only, so a key such as `__proto__` is harmless.
 - `useFactionUnits` returns no units while a changed faction or edition is loading.
 - A result of `resolveUnit` never goes into army state: draw with it, and click, price and store the unit as it is. The click functions of `unitTypeWargear.ts` refuse one.
-- Only the picker hides duplicate datasheets. Rosters and saved armies keep every id, so never use the hook's `units` to look up a datasheet by id.
+- Only the picker hides duplicate and `inPlayOnly` datasheets. Rosters and saved armies keep every id, so never use the hook's `units` to look up a datasheet by id.
 
 ## Before you change X, also check Y
 

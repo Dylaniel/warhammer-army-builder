@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ArmyEdition, Unit } from '../types/army';
-import { dedupeIdenticalDatasheets } from '../utils/uniqueDatasheets';
+import { dedupeIdenticalDatasheets, withoutInPlayOnly } from '../utils/uniqueDatasheets';
 import { loadUnits, pickerRoster, unitsWithoutLoad, viewPickerUnits } from './factionUnitsDecision';
 import type { LoadedUnits, UseFactionUnitsResult } from './factionUnitsDecision';
 
@@ -38,7 +38,10 @@ export function useFactionUnits(
 
   // Collapsed once per loaded roster, not on every render.
   const units: Unit[] = loaded?.units ?? NO_UNITS;
-  const pickerUnits: Unit[] = useMemo(() => dedupeIdenticalDatasheets(units), [units]);
+  const pickerUnits: Unit[] = useMemo(
+    () => withoutInPlayOnly(dedupeIdenticalDatasheets(units)),
+    [units]
+  );
 
   return viewPickerUnits({ edition, roster }, loaded, pickerUnits, loading);
 }

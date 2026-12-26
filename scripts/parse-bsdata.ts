@@ -32,7 +32,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup, Unit, UnitOption, UnitRole } from '../src/types/army';
+import type { ModelGroup, Unit, UnitOption } from '../src/types/army';
 import {
   attr,
   isNode,
@@ -46,10 +46,16 @@ import {
 import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './bsdata/common';
 import {
   DATASHEET_LIBRARIES,
+  categoryNamesOf,
   datasheetLibraryProblems,
+  datasheetPointsOf,
   discoverDatasheets,
   importsRootEntries,
+  modelCategoryNamesOf,
+  roleFor,
   unusedUpgradeDatasheets,
+  markInPlayOnly,
+  unusedInPlayOnly,
 } from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
 import {
@@ -81,10 +87,12 @@ import {
   characteristics,
   collectSquadLayout,
   buildPointTiers,
+  mainStatlineIndex,
   costModelOf,
+  isLoneInWrapper,
   modelGroupBounds,
-  ptsCostOf,
   readCostModifiers,
+  sharedMaxLimits,
 } from './bsdata/modelEntries';
 import { assignModelTypes, MODEL_TYPE_OVERRIDES, unusedModelTypeOverrides } from './bsdata/modelTypes';
 import type { ModelProfile } from './bsdata/modelTypes';
@@ -92,9 +100,15 @@ import { loadSchemaCheck } from './bsdata/schema';
 import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoadouts';
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, parseUnitsJson, validateUnit } from './bsdata/validate';
-import { attachSharedUnitCaps, MODEL_GROUP_LINKS, unusedModelGroupLinks } from './bsdata/modelGroupLinks';
+import {
+  attachSharedUnitCaps,
+  DIRECT_OPTION_ENTRIES,
+  MODEL_GROUP_LINKS,
+  unusedDirectOptions,
+  unusedModelGroupLinks,
+} from './bsdata/modelGroupLinks';
 import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
-import { buildWargear } from './bsdata/wargear';
+import { buildWargear, optionPointsOf } from './bsdata/wargear';
 import type { WargearBuild } from './bsdata/wargear';
 import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './bsdata/crucible';
 import { chapterCopies } from './bsdata/crucibleChapters';
@@ -233,23 +247,6 @@ const loadSources = (): SourceIndex => {
 };
 
 /* ------------------------------------------------------------------ */
-/* Role                                                                */
-/* ------------------------------------------------------------------ */
-
-const roleFor = (categoryNames: string[]): UnitRole => {
-  const has = (name: string): boolean => categoryNames.indexOf(name) !== -1;
-  if (has('Aircraft')) return 'FLYER';
-  if (has('Dedicated Transport')) return 'DEDICATED_TRANSPORT';
-  if (has('Battleline')) return 'TROOPS';
-  if (has('Character') || has('Epic Hero')) return 'HQ';
-  if (has('Vehicle') || has('Monster') || has('Fortification') || has('Titanic')) {
-    return 'HEAVY_SUPPORT';
-  }
-  if (has('Mounted') || has('Beast') || has('Swarm') || has('Drone')) return 'FAST_ATTACK';
-  return 'ELITES';
-};
-
-/* ------------------------------------------------------------------ */
 /* Datasheet -> Unit                                                   */
 /* ------------------------------------------------------------------ */
 
@@ -281,9 +278,7 @@ const buildUnit = (
   const name = attr(datasheet, 'name');
   if (name === undefined) return undefined;
 
-  const categoryNames = listOf(datasheet, 'categoryLinks', 'categoryLink')
-    .map((c) => attr(c, 'name'))
-    .filter((c): c is string => c !== undefined);
+  const categoryNames = categoryNamesOf(datasheet);
 
   // What the unit's models, gear and points are read from. Abilities are read from the whole
   // datasheet: an entry left out as a model can still hold one of the unit's abilities.
@@ -297,7 +292,7 @@ const buildUnit = (
       entry,
       id: uniqueId(slug(groupName), usedGroupIds),
       name: groupName,
-      ...modelGroupBounds(entry, modelEntries.length),
+      ...modelGroupBounds(entry, modelEntries.length, isLoneInWrapper(entry, modelEntries)),
     };
   });
 
@@ -342,10 +337,13 @@ const buildUnit = (
   }
   if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
   attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
+  const optionPoints = crucible === undefined ? optionPointsOf(limitInputs, faction + ' / ' + name) : undefined;
 
+  // The unit's own line is the datasheet's main one, not that of a model named apart (its hounds).
+  const main = mainStatlineIndex(bareGroups.map((b) => b.entry));
   const stats =
     orderedGroups.length > 0
-      ? orderedGroups[0].stats
+      ? orderedGroups[main].stats
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
@@ -356,7 +354,7 @@ const buildUnit = (
       : [];
 
   // --- points -------------------------------------------------------
-  const basePoints = ptsCostOf(datasheet);
+  const basePoints = datasheetPointsOf(datasheet, abilityContext.rootLinks.get(attr(datasheet, 'id') ?? '') ?? []);
   const costModifiers = readCostModifiers(index, sheet, diagnostics, {
     models: bareGroups.map((b) => costModelOf(b.entry, b.id)),
     branchUpgradeMins: squadLayout.branchUpgradeMins,
@@ -370,17 +368,18 @@ const buildUnit = (
 
   const groupCosts: Record<string, number> = {};
   for (let i = 0; i < bareGroups.length; i += 1) groupCosts[bareGroups[i].id] = bareGroups[i].entry.ownCost;
-  const { pointTiers, usePerModelCost, unsupported } = buildPointTiers({
+  const boundInputs = bareGroups.map((b) => ({
+    id: b.id,
+    minQuantity: modelGroups[b.id].minQuantity,
+    maxQuantity: modelGroups[b.id].maxQuantity,
+    wrapperId: b.entry.wrapperId,
+    wrapperBounds: b.entry.wrapperBounds,
+    wrapperPath: b.entry.wrapperPath,
+    wrapperBoundsPath: b.entry.wrapperBoundsPath,
+  }));
+  const { pointTiers, usePerModelCost, unsupported, leftOut } = buildPointTiers({
     groups: orderedGroups,
-    boundInputs: bareGroups.map((b) => ({
-      id: b.id,
-      minQuantity: modelGroups[b.id].minQuantity,
-      maxQuantity: modelGroups[b.id].maxQuantity,
-      wrapperId: b.entry.wrapperId,
-      wrapperBounds: b.entry.wrapperBounds,
-      wrapperPath: b.entry.wrapperPath,
-      wrapperBoundsPath: b.entry.wrapperBoundsPath,
-    })),
+    boundInputs,
     tree: squadTree,
     basePoints,
     costModifiers,
@@ -389,6 +388,18 @@ const buildUnit = (
   });
   if (usePerModelCost) diagnostics.perModelCostedUnits.push(faction + ' / ' + name);
   diagnostics.unsupportedCostModifiers += unsupported;
+  leftOut.forEach((what) => diagnostics.leftOutAtSearchBounds.push(faction + ' / ' + name + ': ' + what));
+  // A size raised by a limit modifier can pass a wrapper group's shared max.
+  if (crucible === undefined) {
+    const sizes = pointTiers.map((t) => Object.values(t.composition).reduce((sum, n) => sum + n, 0));
+    const shared = sharedMaxLimits(orderedGroups, boundInputs, squadTree, Math.max(0, ...sizes));
+    shared.limits.forEach(({ groupId, modifier }) => {
+      modelGroups[groupId].limitModifiers = [...(modelGroups[groupId].limitModifiers ?? []), modifier];
+    });
+    shared.uncarried.forEach((u) =>
+      diagnostics.uncarriedSharedMax.push(`${faction} / ${name}: group ${u.wrapperId}, max ${u.max}`)
+    );
+  }
 
   // --- model types (task 8.02) ----------------------------------------
   // Which loadout groups are one model type on the printed datasheet; needs the tiers (rule R2).
@@ -475,7 +486,10 @@ const buildUnit = (
     id: uniqueId(slug(name), usedUnitIds),
     name,
     faction,
-    role: roleFor(categoryNames),
+    role: roleFor(
+      categoryNames,
+      modelCategoryNamesOf(modelEntries)
+    ),
     basePoints: effectiveBasePoints,
     stats: finished?.stats ?? stats,
     options,
@@ -484,8 +498,10 @@ const buildUnit = (
     modelGroups: finished?.modelGroups ?? built.modelGroups,
     pointTiers: built.pointTiers,
   };
-  if (finished?.wargearPoints !== undefined) unit.wargearPoints = finished.wargearPoints;
+  const wargearPoints = finished?.wargearPoints ?? optionPoints;
+  if (wargearPoints !== undefined) unit.wargearPoints = wargearPoints;
   if (crucible !== undefined) unit.crucible = true;
+  markInPlayOnly(unit, datasheetId);
   return unit;
 };
 
@@ -1017,6 +1033,13 @@ const run = (): void => {
     process.exitCode = 1;
     return;
   }
+  const unusedDirect = unusedDirectOptions(DIRECT_OPTION_ENTRIES, diagnostics.directOptions);
+  if (unusedDirect.length > 0) {
+    console.error('Direct option entries that no model offers (nothing written):');
+    unusedDirect.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
   const unusedRows = unusedCrucibleRows(crucibleRun);
   if (unusedRows.length > 0) {
     console.error('crucibleTable.ts rows that match nothing (nothing written):');
@@ -1028,6 +1051,13 @@ const run = (): void => {
   if (unused.length > 0) {
     console.error('Starting loadout entries that match no wargear group (nothing written):');
     unused.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedHelpers = unusedInPlayOnly(diagnostics.datasheetIds);
+  if (unusedHelpers.length > 0) {
+    console.error('In-play-only datasheets that match no datasheet (nothing written):');
+    unusedHelpers.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }
@@ -1115,6 +1145,10 @@ const run = (): void => {
   console.log('  non-numeric weapon AP      : ' + String(diagnostics.nonNumericAp));
   console.log('  stat corrections applied   : ' + String(corrections.applied.size));
   Array.from(corrections.applied.values()).sort().forEach((line) => console.log('    - ' + line));
+  console.log('  shared maxima not carried  : ' + String(diagnostics.uncarriedSharedMax.length));
+  diagnostics.uncarriedSharedMax.forEach((line) => console.log('    - ' + line));
+  console.log('  left out at a search bound : ' + String(diagnostics.leftOutAtSearchBounds.length));
+  diagnostics.leftOutAtSearchBounds.forEach((line) => console.log('    - ' + line));
   console.log('  datasheets with no stats   : ' + String(diagnostics.datasheetsWithoutStats.length));
   console.log('  datasheets with no weapons : ' + String(diagnostics.datasheetsWithoutWeapons.length));
   console.log('  datasheets with 0 points   : ' + String(diagnostics.datasheetsWithoutPoints.length));

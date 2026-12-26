@@ -173,6 +173,10 @@ export interface RunDiagnostics {
   nonNumericAp: number;
   perModelCostedUnits: string[];
   datasheetsWithoutStats: string[];
+  /** Wrapper groups whose shared max the unit's size can pass and no limit carries. */
+  uncarriedSharedMax: string[];
+  /** What the bounds of the point tier search left out, as "faction / unit: what: why". */
+  leftOutAtSearchBounds: string[];
   datasheetsWithoutWeapons: string[];
   datasheetsWithoutPoints: string[];
   /** Choice groups that received a perModels scaling ("1 per N models"). */
@@ -197,6 +201,8 @@ export interface RunDiagnostics {
   excludedModels: Set<string>;
   /** Ids of the listed `upgrade` datasheets a catalogue reached (`datasheets.ts`). */
   upgradeDatasheets: Set<string>;
+  /** Ids of the listed direct entries a model offered (`modelGroupLinks.ts`). */
+  directOptions: Set<string>;
   /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
   defaultAmountOptions: { total: number; above1: string[]; list: string[] };
   /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
@@ -246,6 +252,8 @@ export const newDiagnostics = (): RunDiagnostics => ({
   nonNumericAp: 0,
   perModelCostedUnits: [],
   datasheetsWithoutStats: [],
+  uncarriedSharedMax: [],
+  leftOutAtSearchBounds: [],
   datasheetsWithoutWeapons: [],
   datasheetsWithoutPoints: [],
   abilitiesLeftOut: new Map<string, Set<string>>(),
@@ -266,6 +274,7 @@ export const newDiagnostics = (): RunDiagnostics => ({
   datasheetIds: new Set<string>(),
   excludedModels: new Set<string>(),
   upgradeDatasheets: new Set<string>(),
+  directOptions: new Set<string>(),
   defaultAmountOptions: { total: 0, above1: [], list: [] },
   defaultConflicts: [],
   defaultsOverMax: [],

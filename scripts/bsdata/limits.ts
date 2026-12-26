@@ -19,9 +19,29 @@ import type {
   WargearChoiceGroup,
   WargearOption,
 } from '../../src/types/army';
+import { effectiveLimit } from '../../src/utils/wargearLimits';
 import { attr, listOf, toNumber } from './common';
 import type { Bounds, LimitStat, RunDiagnostics, SourceIndex, XmlNode } from './common';
 import type { WargearBuild } from './wargear';
+
+/* ------------------------------------------------------------------ */
+/* A model group's limits in one composition                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * A model group's `[min, max]` in a composition with no picks, by the app's own evaluator. The
+ * repro check's scratch copy (`data-audit`) takes that one file from `src/utils` for it.
+ */
+export const modelBoundsAt = (
+  group: Pick<ModelGroup, 'minQuantity' | 'maxQuantity' | 'limitModifiers'>,
+  composition: Record<string, number>
+): { min: number; max: number } => {
+  const env = { composition, wargear: {}, modelGroups: {} };
+  return {
+    min: effectiveLimit(group.minQuantity, group.limitModifiers, 'min', env) ?? group.minQuantity,
+    max: effectiveLimit(group.maxQuantity, group.limitModifiers, 'max', env) ?? group.maxQuantity,
+  };
+};
 
 /* ------------------------------------------------------------------ */
 /* Modifiers and conditions as BSData writes them                      */
@@ -438,9 +458,11 @@ export const attachLimits = (
       });
     }
     // Entries directly on the model that are not options (the default loadout).
+    // A listed direct entry is an option (`modelGroupLinks.ts`), with its own slot below.
+    const offered = new Set(Object.values(input.build.sources.groups).flatMap((source) => source.nodes));
     const direct = listOf(input.node, 'entryLinks', 'entryLink').concat(listOf(input.node, 'selectionEntries', 'selectionEntry'));
     direct.forEach((entry) => {
-      if (attr(entry, 'type') === 'selectionEntryGroup') return;
+      if (attr(entry, 'type') === 'selectionEntryGroup' || offered.has(entry)) return;
       const target = attr(entry, 'targetId') === undefined ? undefined : index.byId.get(attr(entry, 'targetId') as string);
       const nodes = target === undefined ? [entry] : [entry, target.node];
       nodes.forEach((n) => addHost(mg, n, 'loadout'));

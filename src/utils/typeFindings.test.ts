@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { ModelGroup, Unit, WargearChoiceGroup, WargearOption } from '@/types/army';
 import { collectFindings, introducesUnpicked, introducesViolation } from './typeFindings';
 import type { Finding } from './typeFindings';
+import { normalizeStoredUnit } from './unitNormalize';
+import { applyTypeCountChange, getUnitTypeWarnings } from './unitTypeWargear';
+import { createArmyUnit } from './unitUtils';
+import { getUnitWarnings } from './unitWarnings';
 
 const over = (groupId: string, count: number, limit: number): Finding => ({
   kind: 'modelsOver',
@@ -180,5 +184,99 @@ describe('collectFindings on a fixture', () => {
     const more = collectFindings(unit, { trooper: 3 }, undefined);
     expect(introducesUnpicked(unpicked, more)).toBe(true);
     expect(introducesUnpicked(more, unpicked)).toBe(false);
+  });
+});
+
+describe('tiers and the size ceiling (task 21.00)', () => {
+  const STATS = {
+    movement: 6,
+    toughness: 4,
+    save: '3+',
+    wounds: 2,
+    leadership: '6+',
+    objectiveControl: 1,
+  };
+  const group = (
+    id: string,
+    typeId: string,
+    maxQuantity: number,
+    limitModifiers?: ModelGroup['limitModifiers']
+  ): ModelGroup => ({
+    id,
+    name: id,
+    category: 'follower',
+    stats: STATS,
+    minQuantity: 0,
+    maxQuantity,
+    availableOptions: [],
+    equippedWargear: [],
+    typeId,
+    typeName: typeId,
+    ...(limitModifiers ? { limitModifiers } : {}),
+  });
+  /** Made-up: two loadouts of one type share a limit of 4; up to 9 others. */
+  const sheet: Unit = {
+    id: 'shared',
+    name: 'Shared',
+    faction: 'Test',
+    role: 'TROOPS',
+    basePoints: 10,
+    stats: STATS,
+    options: [],
+    weapons: [],
+    abilities: [],
+    modelGroups: {
+      plain: group('plain', 'guard', 4, [
+        {
+          field: 'max',
+          op: 'add',
+          value: -1,
+          perCount: { kind: 'models', modelGroupIds: ['heavy'] },
+        },
+      ]),
+      heavy: group('heavy', 'guard', 4),
+      other: group('other', 'other', 9),
+    },
+    // A tier with four of `plain`: it must not excuse four of them beside a heavy.
+    pointTiers: [
+      { composition: { plain: 4, heavy: 0, other: 1 }, points: 10 },
+      { composition: { plain: 4, heavy: 0, other: 6 }, points: 20 },
+    ],
+  };
+  const at = (composition: Record<string, number>): Unit => ({
+    ...createArmyUnit(sheet),
+    composition,
+  });
+  const guards = (unit: Unit): number => unit.composition!.plain + unit.composition!.heavy;
+
+  it('finds a count over its limit although a tier holds that many', () => {
+    const unit = at({ plain: 4, heavy: 1, other: 0 });
+    expect(collectFindings(unit, unit.composition!, undefined)).toEqual([over('plain', 4, 3)]);
+    expect(getUnitWarnings(unit)).toEqual(['plain: 4 models, over its limit of 3']);
+  });
+
+  it('refuses a header click past a limit two loadouts share', () => {
+    let unit = at({ plain: 4, heavy: 0, other: 1 });
+    unit = applyTypeCountChange(unit, 'guard', 1);
+    expect(guards(unit)).toBe(4);
+    expect(getUnitTypeWarnings(unit)).toEqual([]);
+  });
+
+  it('warns about a unit above its largest size, keeps it at load and lets it shrink only', () => {
+    const stored = at({ plain: 4, heavy: 0, other: 8 });
+    expect(collectFindings(stored, stored.composition!, undefined)).toEqual([
+      { kind: 'totalOver', count: 12, limit: 10 },
+    ]);
+    const loaded = normalizeStoredUnit(stored);
+    expect(loaded.composition).toEqual(stored.composition);
+    expect(getUnitTypeWarnings(loaded)).toEqual(['Unit: 12 models, over its limit of 10']);
+    expect(applyTypeCountChange(loaded, 'other', 1).composition).toEqual(stored.composition);
+    expect(applyTypeCountChange(loaded, 'other', -1).composition!.other).toBe(7);
+  });
+
+  it('judges a total further over the ceiling as worse, and one nearer as no worse', () => {
+    const totalOver = (count: number): Finding => ({ kind: 'totalOver', count, limit: 10 });
+    expect(introducesViolation([totalOver(12)], [totalOver(13)])).toBe(true);
+    expect(introducesViolation([totalOver(12)], [totalOver(11)])).toBe(false);
   });
 });

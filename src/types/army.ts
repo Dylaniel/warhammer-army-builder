@@ -312,6 +312,12 @@ interface Unit {
    * and weapons follow its picks (`resolveUnit`, task 20.20).
    */
   crucible?: boolean;
+  /**
+   * Datasheet only, never stored or exported: a model that only appears during a game (a spore
+   * mine another unit launches). The unit picker leaves it out; a roster keeps it, so a saved army
+   * holding one still loads.
+   */
+  inPlayOnly?: boolean;
 
   // --- Task 6.4 schema: per-model-group composition ---
   modelGroups?: Record<string, ModelGroup>; // Distinct model types making up this unit, keyed by ModelGroup id
