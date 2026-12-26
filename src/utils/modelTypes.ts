@@ -24,7 +24,8 @@ export interface ModelType {
 /**
  * - `oneModel`: min = max = 1 over the priced tiers (a sergeant, a character, a vehicle).
  * - `optionalOne`: min 0, max 1 (Corsair Voidscarred's Shade Runner).
- * - `fixed`: min = max above 1 (the Battle Sisters type, any type of a one-tier unit).
+ * - `fixed`: min = max above 1 (the Battle Sisters type, any type of a one-tier unit). No header
+ *   counter unless a saved unit holds more (`TypeView.showsCounter`).
  * - `pool`: anything else; its total can change.
  */
 export type ModelTypeKind = 'oneModel' | 'optionalOne' | 'fixed' | 'pool';
