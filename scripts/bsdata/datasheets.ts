@@ -6,6 +6,7 @@
 import type { UnitRole } from '../../src/types/army';
 import { attr, listOf, resolve } from './common';
 import type { Catalogue, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { ptsCostOf } from './modelEntries';
 
 /** A library catalogue that holds a faction's own datasheets. */
 export interface DatasheetLibrary {
@@ -137,6 +138,17 @@ export const discoverDatasheets = (
   });
 
   return out;
+};
+
+/**
+ * The unit's price before cost modifiers: the datasheet's own `pts`, else that of the catalogue's
+ * root link to it (BSData writes some prices only on the link that puts the unit in a faction).
+ * A datasheet with a price of its own keeps it, whatever its links say.
+ */
+export const datasheetPointsOf = (datasheet: XmlNode, rootLinks: readonly XmlNode[]): number => {
+  const own = ptsCostOf(datasheet);
+  if (own !== 0) return own;
+  return rootLinks.map(ptsCostOf).find((cost) => cost !== 0) ?? 0;
 };
 
 /** The army section of a datasheet, by its categories; the first rule that applies. */

@@ -10,6 +10,7 @@ import type { Catalogue, IndexedNode, SourceIndex, XmlNode } from './common';
 import {
   DATASHEET_LIBRARIES,
   datasheetLibraryProblems,
+  datasheetPointsOf,
   discoverDatasheets,
   unusedUpgradeDatasheets,
 } from './datasheets';
@@ -189,4 +190,23 @@ describe.runIf(HAS_REAL_DATA && fs.existsSync(RAW_DIR))('the listed libraries in
       expect(roots.filter((name) => !names.has(name))).toEqual([]);
     }
   );
+});
+
+const priced = (points?: string): XmlNode =>
+  points === undefined ? {} : { costs: { cost: { '@_name': 'pts', '@_value': points } } };
+
+describe('datasheetPointsOf', () => {
+  it('takes the price of the root link when the datasheet has none of its own', () => {
+    expect(datasheetPointsOf(priced(), [priced('35')])).toBe(35);
+    expect(datasheetPointsOf(priced('0'), [priced(), priced('35')])).toBe(35);
+  });
+
+  it('keeps the datasheet price when it has one', () => {
+    expect(datasheetPointsOf(priced('50'), [priced('35')])).toBe(50);
+  });
+
+  it('is 0 when neither has a price', () => {
+    expect(datasheetPointsOf(priced(), [])).toBe(0);
+    expect(datasheetPointsOf(priced(), [priced('0')])).toBe(0);
+  });
 });

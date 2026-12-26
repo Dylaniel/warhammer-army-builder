@@ -47,6 +47,7 @@ import type { Catalogue, IndexedNode, RunDiagnostics, SourceIndex, XmlNode } fro
 import {
   DATASHEET_LIBRARIES,
   datasheetLibraryProblems,
+  datasheetPointsOf,
   discoverDatasheets,
   importsRootEntries,
   roleFor,
@@ -84,7 +85,6 @@ import {
   buildPointTiers,
   costModelOf,
   modelGroupBounds,
-  ptsCostOf,
   readCostModifiers,
 } from './bsdata/modelEntries';
 import { assignModelTypes, MODEL_TYPE_OVERRIDES, unusedModelTypeOverrides } from './bsdata/modelTypes';
@@ -340,7 +340,7 @@ const buildUnit = (
       : [];
 
   // --- points -------------------------------------------------------
-  const basePoints = ptsCostOf(datasheet);
+  const basePoints = datasheetPointsOf(datasheet, abilityContext.rootLinks.get(attr(datasheet, 'id') ?? '') ?? []);
   const costModifiers = readCostModifiers(index, sheet, diagnostics, {
     models: bareGroups.map((b) => costModelOf(b.entry, b.id)),
     branchUpgradeMins: squadLayout.branchUpgradeMins,
