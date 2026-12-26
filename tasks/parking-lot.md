@@ -52,5 +52,5 @@ Printed rules for these are in the data repo, `docs/10th-open-questions-lookup.m
 
 ## Ideas that need discussion first
 
-- **Homebrew / Allied category:** give it its own per-category faction filter, for cross-faction detachments.
+- **Homebrew / Allied category:** give it its own per-category faction filter, for cross-faction detachments. Allied units need prices of their own too *(from 21.00, 2026-12-25)*: print charges more for 15 Agents of the Imperium units when another faction takes them. The app offers no allied units today, so no price shown is wrong.
 - **Hosting, and whether a database helps** *(advice given to the owner, 2026-10-03; kept 2026-12-23)*: launching on Vercel needs no server and no database, because armies live in the browser. A managed database only helps for three later ideas: **share links** (a short address for an army; no accounts, little upkeep; the one to pick first), **the same armies on several devices** (needs accounts: sign-in, email, personal data) and **community lists** (accounts plus moderation). Recommendation: launch without one. Unit data stays as static files either way. Before going public, think about the Games Workshop rules text the app shows, and note that Vercel's free plan is for non-commercial use.
