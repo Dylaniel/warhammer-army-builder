@@ -10,6 +10,11 @@ const hasRealData =
   fs.existsSync(path.join(dataDir, 'chapterOverlays.json'));
 
 export default defineConfig({
+  oxc: {
+    jsx: {
+      runtime: 'automatic',
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(root, 'src'),
