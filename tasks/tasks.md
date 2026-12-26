@@ -19,7 +19,7 @@
 
 State on 2026-12-24: 21.70, the permanent print check, is merged and archived, so everything from here on is checked with it. 11.56 (11th edition) is half done and waits its turn.
 
-**Batch 17 is done** and its walkthrough of [`known-issues.md`](known-issues.md) held (owner, 2026-12-24): the faction change is on hold there as provisional; the two notes on the [Crucible] rules page stay until someone can look in the book. **Batch 21 is running:** 23.00, 23.10, 23.20, 23.21, 23.31 and 23.40 are done and archived (`23.40` stays on `task-11.56-all-factions` until 11.56 finishes); **only 23.32 remains** (plus archiving parent 23.30) in Batch 21. What is ready for the next session is at the top of the batch file, under "Where it stands". The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
+**Batch 17 is done** and its walkthrough of [`known-issues.md`](known-issues.md) held (owner, 2026-12-24): the faction change is on hold there as provisional; the two notes on the [Crucible] rules page stay until someone can look in the book. **Batch 21 is done and archived** (`23.00`–`23.40`, including `23.30`, `23.31`, and `23.32`; `23.40` stays on `task-11.56-all-factions` until 11.56 finishes): summary in [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md). **Batch 18 is next**, waiting for the owner's go-ahead. The 21 faults 21.70 found are in the tasks of Batch 18 (owner, 2026-12-24). That batch comes from the full audit against print (21.60): findings in [`21.60-audit-log.md`](21.60-audit-log.md), values in the data repo, `docs/21.60-print-audit.md`.
 
 **Order of work**
 
@@ -57,16 +57,6 @@ These block nothing.
 ## Open work, by batch
 
 Tasks run in the order listed; numbering is in Process decisions.
-
-## Batch 21 — guards, checker soundness and audit fixes
-
-Pre-approved (2026-12-24) from the independent audit since `cc97580b` / `49f7dfb4`. `23.00` is merged and archived. Every fix ships a regression test that fails without the fix and passes with it. **What each task fixes, what was checked and what the audit had wrong:** [`batch-21-guards-and-audit-fixes.md`](batch-21-guards-and-audit-fixes.md).
-
-- [ ] **23.32 App bugs: screens** *(High: army forms; review + browser QA)*. Done when: form ids are unique, and opening an army or its edit form closes the new-army form.
-- [ ] **23.30 App bugs from the audit**: archived after 23.32.
----
-
-**Batch 21 (end)**
 
 ## Batch 14 — reports and the fix pass
 
