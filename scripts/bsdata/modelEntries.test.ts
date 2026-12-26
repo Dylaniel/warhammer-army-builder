@@ -1201,3 +1201,87 @@ describe('point cost modifiers', () => {
     expect(parsed.sizes).toEqual([[3, 10], [11, 20]]);
   });
 });
+
+/* ------------------------------------------------------------------ */
+/* Several statlines on one datasheet                                  */
+/* ------------------------------------------------------------------ */
+
+describe('several Unit profiles on a datasheet', () => {
+  /** Made-up statlines, told apart by their wounds. */
+  const sheetProfiles = (names: string[]): string =>
+    '<profiles>' +
+    names
+      .map((name, i) => unitProfileXml(name, { W: String(i + 1) }).replace(/<\/?profiles>/g, ''))
+      .join('') +
+    '</profiles>';
+
+  const woundsByModel = (profileNames: string[], models: string[], ownFor?: string): Record<string, unknown> => {
+    const body =
+      '<selectionEntry id="ds" name="Fen Wardens" type="unit">' +
+      sheetProfiles(profileNames) +
+      '<selectionEntries>' +
+      models
+        .map(
+          (model, i) =>
+            '<selectionEntry id="m' + String(i) + '" name="' + model + '" type="model">' +
+            (model === ownFor ? unitProfileXml('Own line', { W: '9' }) : '') +
+            '<constraints>' + constraintXml('max', 1) + '</constraints></selectionEntry>'
+        )
+        .join('') +
+      '</selectionEntries></selectionEntry>';
+    return Object.fromEntries(
+      collectFrom(body, 'ds').entries.map((e) => [attr(e.node, 'name') ?? '', e.stats.wounds])
+    );
+  };
+
+  it('gives a model the statline with its whole name, else the first', () => {
+    expect(woundsByModel(['Fen Wardens', 'Marsh Hounds'], ['Marsh Hounds', 'Warden'])).toEqual({
+      'Marsh Hounds': 2,
+      Warden: 1,
+    });
+  });
+
+  it('matches a singular model to a plural statline and the reverse', () => {
+    expect(woundsByModel(['Fen Wardens', 'Marsh Wolves', 'Bog Hag'], ['Marsh Wolf', 'Bog Hags'])).toEqual({
+      'Marsh Wolf': 2,
+      'Bog Hags': 3,
+    });
+  });
+
+  it('matches a name in a comma list', () => {
+    expect(woundsByModel(['Ana Vell, Bo Ness', 'Cai Orr, Dee Pym'], ['Bo Ness', 'Dee Pym', 'Cai Orr'])).toEqual({
+      'Bo Ness': 1,
+      'Dee Pym': 2,
+      'Cai Orr': 2,
+    });
+  });
+
+  it('keeps the first statline for a name no statline matches, or only part of which matches', () => {
+    expect(woundsByModel(['Vell', 'Marsh Hounds'], ['Captain Vell', 'Hounds'])).toEqual({
+      'Captain Vell': 1,
+      Hounds: 1,
+    });
+  });
+
+  it('marks the models that take another line than the first', () => {
+    const body =
+      '<selectionEntry id="ds" name="Fen Wardens" type="unit">' +
+      sheetProfiles(['Fen Wardens', 'Marsh Hounds']) +
+      '<selectionEntries>' +
+      ['Marsh Hounds', 'Fen Wardens']
+        .map((model, i) => '<selectionEntry id="m' + String(i) + '" name="' + model + '" type="model"/>')
+        .join('') +
+      '</selectionEntries></selectionEntry>';
+    expect(collectFrom(body, 'ds').entries.map((e) => e.otherStatline === true)).toEqual([true, false]);
+  });
+
+  it('leaves a single statline to every model', () => {
+    expect(woundsByModel(['Fen Wardens'], ['Marsh Hounds', 'Warden'])).toEqual({ 'Marsh Hounds': 1, Warden: 1 });
+  });
+
+  it('keeps a statline a model declares itself', () => {
+    expect(woundsByModel(['Fen Wardens', 'Marsh Hounds'], ['Marsh Hounds'], 'Marsh Hounds')).toEqual({
+      'Marsh Hounds': 9,
+    });
+  });
+});

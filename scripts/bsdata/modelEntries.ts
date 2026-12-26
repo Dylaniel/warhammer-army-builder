@@ -93,6 +93,8 @@ export interface RawModelEntry {
   ownCost: number;
   /** The entryLink that reached the model entry, when it was found through one (`node` is then a merged copy). */
   linkNode?: XmlNode;
+  /** The model took another of the datasheet's statlines than the first, by its name. */
+  otherStatline?: true;
 }
 
 export const ptsCostOf = (node: XmlNode): number => {
@@ -199,6 +201,33 @@ const matchFallbackSource = (
   if (exactMatches.length > 1) return undefined;
   const stemMatches = distinctSources.filter((s) => slug(attr(s.profile, 'name') ?? '') === stemSlug);
   return stemMatches.length === 1 ? stemMatches[0] : undefined;
+};
+
+/** The plural spellings of a name's slug; only its last word changes. */
+const pluralsOf = (one: string): string[] => [
+  one + 's',
+  one + 'es',
+  one.replace(/fe?$/, 'ves'),
+  one.replace(/y$/, 'ies'),
+  one.replace(/man$/, 'men'),
+];
+
+const isSameName = (a: string, b: string): boolean => a === b || pluralsOf(a).includes(b) || pluralsOf(b).includes(a);
+
+/**
+ * The one statline named after a model: by its whole name or by a name in its comma list
+ * ("Ana Vell, Bo Ness"), a spelling that matches exactly before a singular or plural one.
+ * Undefined when none or several are.
+ */
+const profileNamedFor = (modelName: string, sources: ReadonlyArray<StatSource>): StatSource | undefined => {
+  const wanted = slug(modelName);
+  const namesOf = (source: StatSource): string[] => {
+    const name = attr(source.profile, 'name') ?? '';
+    return [name, ...name.split(',')].map((part) => slug(part.trim()));
+  };
+  const exact = sources.filter((s) => namesOf(s).includes(wanted));
+  const hits = exact.length > 0 ? exact : sources.filter((s) => namesOf(s).some((n) => isSameName(n, wanted)));
+  return hits.length === 1 ? hits[0] : undefined;
 };
 
 interface UnresolvedModelCandidate {
@@ -715,6 +744,15 @@ export const collectSquadLayout = (
     return stats === undefined ? undefined : { stats, profile };
   };
 
+  // A datasheet may carry one statline for each kind of model (a leader, its hounds). The first is
+  // what every model without its own inherits, unless another is named after it.
+  const sheetSources: StatSource[] = [];
+  for (const profile of profilesOf(datasheet, UNIT_PROFILE, index)) {
+    const stats = statsFromProfile(profile);
+    if (stats !== undefined) sheetSources.push({ stats, profile });
+  }
+  const sheetSource = sheetSources.find((s) => s.profile === ownProfile);
+
   interface WalkTarget {
     kind: 'top' | 'branch';
     branchKey?: string;
@@ -896,7 +934,12 @@ export const collectSquadLayout = (
       target.seen.add(id);
     }
     const declared = ownStats(node);
-    const source = declared === undefined ? inherited : declared;
+    // Only what is inherited from the datasheet itself: a nearer group's statline stands.
+    const named =
+      declared === undefined && inherited === sheetSource && sheetSources.length > 1
+        ? profileNamedFor(attr(node, 'name') ?? '', sheetSources)
+        : undefined;
+    const source = declared ?? named ?? inherited;
     const bounds = modelEntryBounds(node, datasheetId, wrapperPath);
     if (insideOptionalUpgrade) {
       bounds.min = 0;
@@ -928,6 +971,7 @@ export const collectSquadLayout = (
         ownCost,
       };
       if (linkNode !== undefined) entry.linkNode = linkNode;
+      if (named !== undefined && named.profile !== ownProfile) entry.otherStatline = true;
       target.items.push({ resolved: true, entry });
     }
     const ref: DraftItemRef =
@@ -959,16 +1003,13 @@ export const collectSquadLayout = (
       rootNodes.push({ kind: 'model', itemRef: { kind: 'top', itemIndex: idx }, sourceIds: entrySourceIds(datasheet) });
     }
   }
-  const ownStatsOfDatasheet = ownProfile === undefined ? undefined : statsFromProfile(ownProfile);
   const topTarget: WalkTarget = { kind: 'top', items: topItems, seen: topSeen };
   const walkedRoot = descend(
     datasheet,
     0,
     '',
     {},
-    ownProfile === undefined || ownStatsOfDatasheet === undefined
-      ? undefined
-      : { stats: ownStatsOfDatasheet, profile: ownProfile },
+    sheetSource,
     [],
     [],
     false,
@@ -986,9 +1027,7 @@ export const collectSquadLayout = (
       distinctSources.push(s);
     }
   };
-  if (ownProfile !== undefined && ownStatsOfDatasheet !== undefined) {
-    addSource({ stats: ownStatsOfDatasheet, profile: ownProfile });
-  }
+  if (sheetSource !== undefined) addSource(sheetSource);
   const collectResolvedSources = (items: ReadonlyArray<WalkItem>): void => {
     for (let i = 0; i < items.length; i += 1) {
       const item = items[i];
@@ -1162,6 +1201,7 @@ export const collectSquadLayout = (
           ownCost: canonical.ownCost,
         };
         if (canonical.linkNode !== undefined) mergedEntry.linkNode = canonical.linkNode;
+        if (canonical.otherStatline) mergedEntry.otherStatline = true;
         const finalIdx = entries.length;
         entries.push(mergedEntry);
         for (let o = 0; o < occs.length; o += 1) {

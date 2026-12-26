@@ -327,9 +327,11 @@ const buildUnit = (
   if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
   attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
 
+  // The unit's own line is the datasheet's main one, not that of a model named apart (its hounds).
+  const main = bareGroups.findIndex((b) => !b.entry.otherStatline);
   const stats =
     orderedGroups.length > 0
-      ? orderedGroups[0].stats
+      ? orderedGroups[Math.max(main, 0)].stats
       : { movement: 0, toughness: 0, save: '-', wounds: 0, leadership: '-', objectiveControl: 0 };
   if (orderedGroups.length === 0) diagnostics.datasheetsWithoutStats.push(faction + ' / ' + name);
 
