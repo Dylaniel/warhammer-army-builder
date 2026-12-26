@@ -25,7 +25,7 @@ Types live in `src/types/army.ts`. `unit.schema.json` (JSON Schema draft-07, one
 In `factions-v3`, each unit has:
 
 - `modelGroups`: the distinct model types in the unit (e.g. Sergeant and Intercessor), keyed by group id, each with its own stats, `minQuantity` and `maxQuantity`.
-- `pointTiers`: priced squad configurations, each a `composition` (group id → count) plus `points`. A unit whose price depends on which models it has, not only how many (Wolf Guard Headtakers, the Outriders' ATV), has one tier for every legal composition (up to 100; past that the parser leaves those prices out). There is a tier at the smallest legal size, and every composition is within the model limits (next section).
+- `pointTiers`: priced squad configurations, each a `composition` (group id → count) plus `points`. A unit whose price depends on which models it has, not only how many (Wolf Guard Headtakers, the Outriders' ATV), has one tier for every legal composition (up to 100; past that the parser leaves those prices out). A priced unit has a tier at its smallest legal size, and every tier is within the model limits (`limitModifiers`, below).
 - `composition`: only on units inside a saved army, recording the player's current counts.
 - `role`: the army section. `HQ` means the unit or one of its own models is a Character.
 - `wargearPoints`: on the few units with paid items (and [Crucible] characters), the price of one copy by item key (`src/utils/itemPrice.ts`).
