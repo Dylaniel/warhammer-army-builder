@@ -42,10 +42,11 @@ Sub-agents use `reviewer-checklist`, `qa-browser-harness` (both preloaded by rol
 
 **Hand off after five auto compactions** (owner decision 2026-12-25). A session gets worse with every compaction.
 
-- A hook (`scripts/session-handoff.mjs`; in Antigravity `session-handoff-antigravity.mjs`) says when a session has compacted by itself five times. Finish the step in hand, then hand over at the next clean point, even inside a long task: no sub-agent still changing files, both repos committed and pushed, and `tasks/tasks.md` (and the batch file) saying what is done and what comes next.
-- Hand over only the unfinished tasks the owner gave this session. Never the next batch or a task nobody asked for. If nothing is left, or everything left waits for the owner, don't hand over: stop and report.
-- The new session's prompt carries the owner's task list and limits word for word, what is done (with commits), the next step, where it must stop, and this same rule. No hand-off without a finished step since the last one, and no more hand-offs in a chain than the owner gave tasks.
-- With the desktop app's `start_session`, start the new session yourself (a fresh session in this same folder, not a new worktree). Without it (Antigravity, a terminal), print the prompt for the owner to paste into a new conversation. Then stop: tell the owner where the work continues, and do nothing more in the old session, because two orchestrators must never work at once.
+- A hook (`scripts/session-handoff.mjs`; in Antigravity `session-handoff-antigravity.mjs`) says when a session has compacted by itself five times. Finish the step in hand, then hand over at the next clean point, even inside a long task: no sub-agent or background command still running (their reports come back to this session), dev server stopped, both repos committed and pushed, and `tasks/tasks.md` (and the batch file) saying what is done and what comes next.
+- Hand over only the unfinished tasks the owner gave this session. Never the next batch or a task nobody asked for.
+- The new session's prompt carries the owner's task list and limits word for word, what is done (with commits), the next step, where it must stop, this same rule, and the hand-off's number ("hand-off 2 of at most 3"). The most is the number of tasks the owner gave the first session.
+- **Don't hand over, but stop and report,** when nothing is left, when everything left waits for the owner, when no step was finished since the last hand-off, or when the most is reached.
+- With the desktop app's `start_session`, start the new session yourself (a fresh session in this same folder, not a new worktree). Without it (Antigravity, a terminal), print the prompt for the owner to paste into a new conversation. Then stop: tell the owner where the work continues, and do nothing more in the old session, because two orchestrators must never work at once. A session hands over once: if the hook speaks again afterwards, say only where the work went.
 
 ## Owner prompts
 
