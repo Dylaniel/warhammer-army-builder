@@ -543,3 +543,76 @@ describe('attachLimits: instanceOf on branchUpgradeMins (task 21.21)', () => {
     expect(statOf(diagnostics.limits.notCarried, 'identity test')).toBe(1);
   });
 });
+
+describe('attachLimits: cross-modelGroup wargear-group min > 0 (Reiver Squad)', () => {
+  const CROSS_GROUP_MIN =
+    weapon('ee01-0001', 'Combat knife') +
+    weapon('ee01-0002', 'Bolt carbine') +
+    '<selectionEntry type="unit" id="d901-0001" name="Reiver Squad">' +
+    '<selectionEntries>' +
+    '<selectionEntry type="model" id="d901-0010" name="Reivers">' +
+    '<selectionEntryGroups>' +
+    '<selectionEntryGroup name="Weapon Option" id="d901-0020" defaultSelectionEntryId="e901-0001">' +
+    '<constraints>' + cons('c901-0001', 'min', 1) + cons('c901-0002', 'max', 1) + '</constraints>' +
+    '<entryLinks>' + link('e901-0001', 'Combat knife', 'ee01-0001') + link('e901-0002', 'Bolt carbine', 'ee01-0002') + '</entryLinks>' +
+    '</selectionEntryGroup>' +
+    '</selectionEntryGroups>' +
+    '</selectionEntry>' +
+    '<selectionEntry type="model" id="d901-0011" name="Reiver Sergeant">' +
+    '<selectionEntryGroups>' +
+    '<selectionEntryGroup name="Bolt Carbine" id="d901-0021">' +
+    '<constraints>' + cons('c901-0003', 'min', 0) + cons('c901-0004', 'max', 1) + '</constraints>' +
+    '<modifiers>' +
+    mod('set', 'c901-0004', '0', '<conditions>' + test('lessThan', 1, 'd901-0001', 'e901-0002') + '</conditions>') +
+    mod('set', 'c901-0003', '1', '<conditions>' + test('atLeast', 1, 'd901-0001', 'e901-0002') + '</conditions>') +
+    '</modifiers>' +
+    '<entryLinks>' + link('e901-0003', 'Bolt carbine', 'ee01-0002') + '</entryLinks>' +
+    '</selectionEntryGroup>' +
+    '<selectionEntryGroup name="Same Model" id="d901-0022">' +
+    '<constraints>' + cons('c901-0005', 'min', 0) + cons('c901-0006', 'max', 1) + '</constraints>' +
+    '<modifiers>' +
+    mod('set', 'c901-0005', '1', '<conditions>' + test('atLeast', 1, 'd901-0011', 'e901-0003') + '</conditions>') +
+    '</modifiers>' +
+    '<entryLinks>' + link('e901-0004', 'Combat knife', 'ee01-0001') + '</entryLinks>' +
+    '</selectionEntryGroup>' +
+    '</selectionEntryGroups>' +
+    '</selectionEntry>' +
+    '</selectionEntries>' +
+    '</selectionEntry>';
+
+  const MODELS: ModelFixture[] = [
+    { groupId: 'reivers', nodeId: 'd901-0010', min: 4, max: 9 },
+    { groupId: 'sergeant', nodeId: 'd901-0011', min: 1, max: 1 },
+  ];
+
+  it('skips cross-modelGroup set min > 0 on a wargear group, keeps set max = 0 and same-modelGroup set min > 0', () => {
+    const r = run(CROSS_GROUP_MIN, 'd901-0001', MODELS);
+    const sgtCarbine = r.groups.sergeant.wargearGroups?.find((g) => g.name === 'Bolt Carbine');
+    expect(sgtCarbine?.limitModifiers).toEqual([
+      {
+        field: 'max',
+        op: 'set',
+        value: 0,
+        when: {
+          count: { kind: 'option', refs: [{ modelGroupId: 'reivers', optionId: 'weapon-option-bolt-carbine' }] },
+          op: 'lessThan',
+          value: 1,
+        },
+      },
+    ]);
+    const sgtSame = r.groups.sergeant.wargearGroups?.find((g) => g.name === 'Same Model');
+    expect(sgtSame?.limitModifiers).toEqual([
+      {
+        field: 'min',
+        op: 'set',
+        value: 1,
+        when: {
+          count: { kind: 'option', refs: [{ modelGroupId: 'sergeant', optionId: 'bolt-carbine-bolt-carbine' }] },
+          op: 'atLeast',
+          value: 1,
+        },
+      },
+    ]);
+    expect(statOf(r.diagnostics.limits.notCarried, 'cross-model-group min on wargear group')).toBe(1);
+  });
+});

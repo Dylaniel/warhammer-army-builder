@@ -255,6 +255,15 @@ const scopeModels = (
 const allOrIds = (ctx: UnitContext, ids: string[] | undefined): string[] | undefined =>
   ids === undefined || ids.length >= ctx.models.length ? undefined : ids;
 
+const countUsesOtherOption = (count: LimitCount, ownModelGroupId: string): boolean =>
+  count.kind === 'option' && count.refs.some((r) => r.modelGroupId !== ownModelGroupId);
+
+const whenUsesOtherOption = (w: LimitWhen, ownModelGroupId: string): boolean => {
+  if ('count' in w) return countUsesOtherOption(w.count, ownModelGroupId);
+  if ('all' in w) return w.all.some((sub) => whenUsesOtherOption(sub, ownModelGroupId));
+  return w.any.some((sub) => whenUsesOtherOption(sub, ownModelGroupId));
+};
+
 /** What a condition or repeat counts: its scope and the child entry it names. */
 const countOf = (
   ctx: UnitContext,
@@ -691,12 +700,28 @@ export const attachLimits = (
         return;
       }
     }
+    let emitted = 0;
     for (let p = 0; p < planned.length; p += 1) {
       const full: LimitModifier = when === undefined ? planned[p] : { ...planned[p], when };
+      // A wargear-group `min > 0` modifier conditioned on another model group's option cannot be
+      // satisfied in a single click in `typeWargear.ts` (Reiver Sergeant's unlock rule).
+      if (
+        slot.kind === 'group' &&
+        slot.field === 'min' &&
+        full.value > 0 &&
+        ((full.when !== undefined && whenUsesOtherOption(full.when, slot.modelGroupId)) ||
+          (full.perCount !== undefined && countUsesOtherOption(full.perCount, slot.modelGroupId)))
+      ) {
+        dropped('cross-model-group min on wargear group (not satisfiable in a single click)', mod.node);
+        continue;
+      }
       emit(slot, full);
+      emitted += 1;
     }
-    const label = kindOf(when, planned[0].perCount, ctx);
-    carried(label === 'static' ? 'static (unconditional, kept as a modifier)' : label, mod.node);
+    if (emitted > 0) {
+      const label = kindOf(when, planned[0].perCount, ctx);
+      carried(label === 'static' ? 'static (unconditional, kept as a modifier)' : label, mod.node);
+    }
   }
 
   function reasonLabel(reason: Reason): string {
