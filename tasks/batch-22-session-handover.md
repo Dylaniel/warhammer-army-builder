@@ -2,6 +2,8 @@
 
 > **Draft (2026-12-25) — awaiting owner approval and placement in `Order of work`.**
 > Keep this file as the spec for `24.00`. Do not edit active orchestrator rules or implement until the owner approves the task.
+>
+> **Taken out of it (owner, 2026-12-25): 24.01**, in Batch 18: Claude Code only, and the trigger is **four auto compactions**, not 2–3 finished tasks. The scope ceiling and the hop cap below hold for it too. It hands over at a clean point even inside a long task, as long as a step was finished since the last hand-off. Antigravity, the checking helper and the CLI wrapper stay here, not started.
 
 ## Why
 

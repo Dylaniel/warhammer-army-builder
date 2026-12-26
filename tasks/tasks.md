@@ -60,7 +60,7 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 ## Batch 18 — where 10th edition differs from print
 
-The other tasks of this batch, and what applies to all of them: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). The owner started 21.00 on 2026-12-25; **21.20 and what follows wait for their go-ahead.**
+The other tasks of this batch, and what applies to all of them: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). The owner started 21.00 on 2026-12-25; **21.20 and what follows wait for their go-ahead.** 24.01 (a small process task) runs beside it.
 
 - [/] **21.00 Prices, unit sizes and statlines** *(High tier: points maths and parser; review + data QA)*. Done when: Every price, legal size and statline matches print.
 
@@ -77,6 +77,8 @@ The other tasks of this batch, and what applies to all of them: [`batch-18-10th-
 **From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
 - **A unit stands in the wrong section of the army**: Chaplain Grimaldus and Kill Team Cassius [Legends] (Agents of the Imperium, Deathwatch) stand under Other Datasheets, so they can't be the Warlord; print has them under Characters. Masters of the Maelstrom and Wardens of Ultramar are the reverse: the app lets them be the Warlord, though they are Epic Heroes without being Characters (the 11th edition captures agree on both). Cause: `roleFor` in `scripts/parse-bsdata.ts` reads the unit's keywords only, where BSData has Character on one model, and takes Epic Hero for a Character. High priority.
 - **Leadership slip in BSData (third source agrees with print)**: Corsair Voidscarred, Scourges with Shardcarbines. Low priority.
+
+- [/] **24.01 Hand off to a fresh session after four auto compactions (Claude Code)** *(Standard: hook script and rule; review. Split from 24.00 and placed here by the owner, 2026-12-25)*. A long session gets worse with every compaction. Done when: once a main session has compacted by itself four times, a hook tells the orchestrator so; `.agents/ORCHESTRATOR.md` says how it then hands over at the next clean point: everything committed and pushed, only the unfinished tasks the owner gave this session, never the next batch, then a fresh session is started and the old one stops. Tests cover the count (manual compactions and sub-agents don't count) and that the hook never fails a session.
 
 ---
 
@@ -97,7 +99,7 @@ Asked for by the owner on 2026-12-22, in this order, after Batch 8 and 21.50. Re
 
 ## Batch 22 — automatic fresh-session handover
 
-*Draft (2026-12-25) — awaiting owner approval and placement in Order of work.* Detail: [`batch-22-session-handover.md`](batch-22-session-handover.md).
+*Draft (2026-12-25) — awaiting owner approval and placement in Order of work.* The owner took only the trigger and the Claude Code hand-off out of it (24.01, in Batch 18); the rest is not started. Detail: [`batch-22-session-handover.md`](batch-22-session-handover.md).
 
 - [ ] **24.00 Automatic fresh-session handover for Antigravity and Claude Code** *(High: orchestrator workflow and scope-ceiling guards; review + script QA)*. Prevent stale orchestrator sessions on long batches by handing off to a fresh session after 2–3 completed tasks, supporting both Antigravity (`ConversationService/CreateConversation`) and Claude Code (shared handover file + ready-to-paste prompt + optional CLI chaining wrapper). **Hard scope ceiling:** a handover may carry forward **only** unfinished tasks explicitly provided by the user in the triggering prompt — when that batch or task list finishes (or only blocked tasks remain), the orchestrator must stop and report and **never** create a handover to start the next batch or any unasked task. Done when: a tested handover helper mechanically refuses empty `remainingTasks`, out-of-scope / next-batch IDs, zero-progress hops, exceeded hop caps, and dirty/unpushed trees; both tool paths are documented in `.agents/ORCHESTRATOR.md`, `.agents/ANTIGRAVITY.md`, and `.claude/skills/orchestrator-handover/`; and the 2026-12-22 restart rule is narrowed to intra-batch handovers only.
 
@@ -150,7 +152,7 @@ Owner rulings that constrain future work. Do not "fix" anything listed here with
 - **Ask the owner only what is theirs to choose:** how the app behaves, scope and risk. They know no 11th edition and little 10th, so look rules questions up first and never ask them to check a card. Don't ask again for work already approved. *(2026-12-22)*
 - **No Opus sub-agents** until the owner decides that a collected set of questions is worth it. High effort is fine for research. *(2026-12-22)*
 - **No more folders on the owner's machine:** no new worktrees or shared temp folder beside the repos. Reuse the free worktrees listed in Start here, and keep scratch files in the session's own scratchpad, without copies of `raw-data`. *(2026-12-23)*
-- **No autonomous restarts:** no scheduled resumes, cron jobs or wake-ups unless the owner asks. *(2026-12-22)*
+- **No autonomous restarts:** no scheduled resumes, cron jobs or wake-ups unless the owner asks. *(2026-12-22)* One exception: after four auto compactions a session hands its own unfinished tasks to a fresh one, never the next batch (24.01). *(owner, 2026-12-25)*
 - **Zero "trivial edit" exemption** (Decision 1): any change to `.ts`, `.tsx`, `.js`, `.mjs` or `.json` (incl. comments, test helpers, `doc-check.mjs`, `known-validate-errors.json`, `print-differences/*.json`) requires a task branch and review gate unless the commit quotes an explicit owner waiver; enforced by `.githooks/pre-commit`. *(2026-12-24)*
 - **Mechanical commit-message enforcement** (Decision 2): `.githooks/commit-msg` rejects commits without `[Model: ...]` as the final non-empty line or non-merge subjects over 72 chars, in both repos. *(2026-12-24)*
 - **No opaque leftover/ignored counters in checkers** (Decision 3): `print-check`, `crucible-check` and `check-11e` must fail or break down every non-zero skipped/leftover count by unit and cause, with no silent forgiveness of self-violated limits or `min > max`. *(2026-12-24)*
