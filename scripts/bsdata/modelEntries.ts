@@ -3,7 +3,7 @@
  * No side effects, so tests can import it.
  */
 
-import type { ModelGroup, UnitPointTier, UnitStats } from '../../src/types/army';
+import type { LimitModifier, ModelGroup, UnitPointTier, UnitStats } from '../../src/types/army';
 import {
   META_SUBTREES,
   attr,
@@ -2275,6 +2275,89 @@ interface Search {
   limit: number;
 }
 
+/** Every wrapper group of the unit: its bounds and the model groups (by position) inside it. */
+const wrapperGroups = (
+  boundInputs: ReadonlyArray<SquadBoundInput>
+): Map<string, { bounds: Bounds; members: number[] }> => {
+  const wrappers = new Map<string, { bounds: Bounds; members: number[] }>();
+  boundInputs.forEach((input, i) => {
+    (input.wrapperPath ?? []).forEach((wrapperId, depth) => {
+      const wrapper = wrappers.get(wrapperId) ?? {
+        bounds: normalizeBounds(input.wrapperBoundsPath?.[depth] ?? {}),
+        members: [],
+      };
+      wrapper.members.push(i);
+      wrappers.set(wrapperId, wrapper);
+    });
+  });
+  return wrappers;
+};
+
+export interface SharedMaxLimits {
+  limits: { groupId: string; modifier: LimitModifier }[];
+  /** Wrapper groups whose max these limits don't wholly carry. */
+  uncarried: { wrapperId: string; max: number }[];
+}
+
+/**
+ * The app holds a max per model group only, so a wrapper group's max over several of them stays
+ * true just because the unit's size can't pass it. Where `largest`, the largest legal size, is
+ * above the tree's own maximum (a limit modifier raised it), each such wrapper that can now be
+ * exceeded gets its max as a modifier: on a member that may hold that many alone, less one for
+ * each model of the other members. A click on another member then puts that one over its limit.
+ */
+export const sharedMaxLimits = (
+  groups: ReadonlyArray<ModelGroup>,
+  boundInputs: ReadonlyArray<SquadBoundInput>,
+  tree: SquadTree,
+  largest: number
+): SharedMaxLimits => {
+  const out: SharedMaxLimits = { limits: [], uncarried: [] };
+  if (largest <= computeSquadBounds(boundInputs, tree).totalMax) return out;
+  const byId = new Map(groups.map((g) => [g.id, g]));
+  const rangeOf = (id: string): CountRange => {
+    const group = byId.get(id);
+    return group === undefined ? { min: 0, max: 0 } : potentialRange(group);
+  };
+  const carried = new Map<string, string>();
+  wrapperGroups(boundInputs).forEach(({ bounds, members }, wrapperId) => {
+    const max = bounds.max;
+    if (max === undefined || members.length < 2) return;
+    const ids = members.map((i) => boundInputs[i].id);
+    const outsideMin = boundInputs
+      .filter((b) => ids.indexOf(b.id) === -1)
+      .reduce((sum, b) => sum + rangeOf(b.id).min, 0);
+    const reach = ids.reduce((sum, id) => sum + rangeOf(id).max, 0);
+    if (Math.min(reach, largest - outsideMin) <= max) return;
+    const key = `${max}:${ids.join()}`;
+    const carriers = ids.filter((id) => byId.get(id)?.maxQuantity === max);
+    let whole = carriers.length > 0;
+    carriers.forEach((groupId) => {
+      const others = ids.filter((id) => id !== groupId);
+      const modifier: LimitModifier = {
+        field: 'max',
+        op: 'add',
+        value: -1,
+        perCount: { kind: 'models', modelGroupIds: others },
+      };
+      // Two wrappers' limits on one group would subtract twice.
+      if (carried.has(groupId)) {
+        whole = whole && carried.get(groupId) === key;
+        return;
+      }
+      carried.set(groupId, key);
+      // BSData writes this limit itself for some units.
+      const held = byId.get(groupId)?.limitModifiers ?? [];
+      if (held.some((m) => JSON.stringify(m) === JSON.stringify(modifier))) return;
+      out.limits.push({ groupId, modifier });
+    });
+    // With no carrier in the unit, the others must not be able to pass the max by themselves.
+    const rest = ids.filter((id) => carriers.indexOf(id) === -1);
+    if (!whole || rest.reduce((sum, id) => sum + rangeOf(id).max, 0) > max) out.uncarried.push({ wrapperId, max });
+  });
+  return out;
+};
+
 /**
  * Legal compositions: every wrapper group's sum within its bounds, a total the tree allows, and
  * every group within its effective limits in that composition (no picks). Depth first over the
@@ -2292,17 +2375,7 @@ const searchCompositions = (search: Search): { found: Record<string, number>[]; 
   const restMin = rest((r) => r.min);
   const restMax = rest((r) => r.max);
 
-  const wrappers = new Map<string, { bounds: Bounds; members: number[] }>();
-  boundInputs.forEach((input, i) => {
-    (input.wrapperPath ?? []).forEach((wrapperId, depth) => {
-      const wrapper = wrappers.get(wrapperId) ?? {
-        bounds: normalizeBounds(input.wrapperBoundsPath?.[depth] ?? {}),
-        members: [],
-      };
-      wrapper.members.push(i);
-      wrappers.set(wrapperId, wrapper);
-    });
-  });
+  const wrappers = wrapperGroups(boundInputs);
   const wrappersOf = boundInputs.map((_, i) =>
     Array.from(wrappers.values()).filter((w) => w.members.indexOf(i) !== -1)
   );

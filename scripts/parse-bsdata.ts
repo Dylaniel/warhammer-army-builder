@@ -90,6 +90,7 @@ import {
   isLoneInWrapper,
   modelGroupBounds,
   readCostModifiers,
+  sharedMaxLimits,
 } from './bsdata/modelEntries';
 import { assignModelTypes, MODEL_TYPE_OVERRIDES, unusedModelTypeOverrides } from './bsdata/modelTypes';
 import type { ModelProfile } from './bsdata/modelTypes';
@@ -365,17 +366,18 @@ const buildUnit = (
 
   const groupCosts: Record<string, number> = {};
   for (let i = 0; i < bareGroups.length; i += 1) groupCosts[bareGroups[i].id] = bareGroups[i].entry.ownCost;
+  const boundInputs = bareGroups.map((b) => ({
+    id: b.id,
+    minQuantity: modelGroups[b.id].minQuantity,
+    maxQuantity: modelGroups[b.id].maxQuantity,
+    wrapperId: b.entry.wrapperId,
+    wrapperBounds: b.entry.wrapperBounds,
+    wrapperPath: b.entry.wrapperPath,
+    wrapperBoundsPath: b.entry.wrapperBoundsPath,
+  }));
   const { pointTiers, usePerModelCost, unsupported } = buildPointTiers({
     groups: orderedGroups,
-    boundInputs: bareGroups.map((b) => ({
-      id: b.id,
-      minQuantity: modelGroups[b.id].minQuantity,
-      maxQuantity: modelGroups[b.id].maxQuantity,
-      wrapperId: b.entry.wrapperId,
-      wrapperBounds: b.entry.wrapperBounds,
-      wrapperPath: b.entry.wrapperPath,
-      wrapperBoundsPath: b.entry.wrapperBoundsPath,
-    })),
+    boundInputs,
     tree: squadTree,
     basePoints,
     costModifiers,
@@ -384,6 +386,17 @@ const buildUnit = (
   });
   if (usePerModelCost) diagnostics.perModelCostedUnits.push(faction + ' / ' + name);
   diagnostics.unsupportedCostModifiers += unsupported;
+  // A size raised by a limit modifier can pass a wrapper group's shared max.
+  if (crucible === undefined) {
+    const sizes = pointTiers.map((t) => Object.values(t.composition).reduce((sum, n) => sum + n, 0));
+    const shared = sharedMaxLimits(orderedGroups, boundInputs, squadTree, Math.max(0, ...sizes));
+    shared.limits.forEach(({ groupId, modifier }) => {
+      modelGroups[groupId].limitModifiers = [...(modelGroups[groupId].limitModifiers ?? []), modifier];
+    });
+    shared.uncarried.forEach((u) =>
+      diagnostics.uncarriedSharedMax.push(`${faction} / ${name}: group ${u.wrapperId}, max ${u.max}`)
+    );
+  }
 
   // --- model types (task 8.02) ----------------------------------------
   // Which loadout groups are one model type on the printed datasheet; needs the tiers (rule R2).
@@ -1129,6 +1142,8 @@ const run = (): void => {
   console.log('  non-numeric weapon AP      : ' + String(diagnostics.nonNumericAp));
   console.log('  stat corrections applied   : ' + String(corrections.applied.size));
   Array.from(corrections.applied.values()).sort().forEach((line) => console.log('    - ' + line));
+  console.log('  shared maxima not carried  : ' + String(diagnostics.uncarriedSharedMax.length));
+  diagnostics.uncarriedSharedMax.forEach((line) => console.log('    - ' + line));
   console.log('  datasheets with no stats   : ' + String(diagnostics.datasheetsWithoutStats.length));
   console.log('  datasheets with no weapons : ' + String(diagnostics.datasheetsWithoutWeapons.length));
   console.log('  datasheets with 0 points   : ' + String(diagnostics.datasheetsWithoutPoints.length));

@@ -22,9 +22,12 @@ import {
   modelGroupBounds,
   ptsCostOf,
   readCostModifiers,
+  sharedMaxLimits,
 } from './modelEntries';
 import type { CostModifier, RawModelEntry, SquadNode, SquadTree } from './modelEntries';
 import { modelBoundsAt } from './limits';
+import { createArmyUnit } from '../../src/utils/unitUtils';
+import { applyTypeCountChange, applyTypeItemChange, getUnitTypeView } from '../../src/utils/unitTypeWargear';
 
 /* ------------------------------------------------------------------ */
 /* Hand-written XML fixture helpers                                    */
@@ -1310,13 +1313,7 @@ describe('point tiers and the limits that change with the unit (task 21.00)', ()
     ids: string[];
   }
   /** Made-up unit: `wrappers` hold some of the groups, the rest sit directly in the unit. */
-  const tiersOf = (
-    groups: ModelGroup[],
-    basePoints: number,
-    costModifiers: CostModifier[] = [],
-    wrappers: Wrapped[] = [],
-    groupCosts: Record<string, number> = {}
-  ) => {
+  const shapeOf = (groups: ModelGroup[], wrappers: Wrapped[]) => {
     const inputs = groups.map((g) => {
       const at = wrappers.findIndex((w) => w.ids.includes(g.id));
       return {
@@ -1351,6 +1348,16 @@ describe('point tiers and the limits that change with the unit (task 21.00)', ()
         ),
       ],
     };
+    return { inputs, tree };
+  };
+  const tiersOf = (
+    groups: ModelGroup[],
+    basePoints: number,
+    costModifiers: CostModifier[] = [],
+    wrappers: Wrapped[] = [],
+    groupCosts: Record<string, number> = {}
+  ) => {
+    const { inputs, tree } = shapeOf(groups, wrappers);
     return buildPointTiers({ groups, boundInputs: inputs, tree, basePoints, costModifiers, groupCosts, extraTotals: [] });
   };
   const size = (composition: Record<string, number>): number => Object.values(composition).reduce((a, b) => a + b, 0);
@@ -1450,6 +1457,130 @@ describe('point tiers and the limits that change with the unit (task 21.00)', ()
     const wrappers = [{ bounds: { max: 13 }, ids: ['ash', 'elm'] }];
     const built = tiersOf(groups, 40, [stepAt(4, 80, ['sarge', 'ash', 'elm'])], wrappers, { trike: 25 });
     expect(new Set(built.pointTiers.map((t) => t.points))).toEqual(new Set([40, 80]));
+  });
+
+  describe('a shared max the raised size no longer keeps', () => {
+    const jackal = (id: string, min: number, max: number, equippedWargear: string[]): ModelGroup => ({
+      ...bare(id, min, max),
+      typeId: 'jackal',
+      typeName: 'Jackal',
+      equippedWargear,
+    });
+    const jackalIds = ['plain', 'launcher', 'blade', 'both'];
+    const others = jackalIds.slice(1);
+    /** Made-up: four loadouts share 8 places; a second rider joins at 8 of them. */
+    const unitGroups = (secondRider: boolean): ModelGroup[] => [
+      jackal('plain', 1, 8, ['knife', 'pistol']),
+      jackal('launcher', 0, 2, ['knife', 'launcher']),
+      jackal('blade', 0, 4, ['pistol', 'blade']),
+      jackal('both', 0, 2, ['launcher', 'blade']),
+      {
+        ...bare(
+          'rider',
+          1,
+          1,
+          secondRider
+            ? [{ field: 'max', op: 'add', value: 1, when: { count: models(...jackalIds), op: 'atLeast', value: 8 } }]
+            : undefined
+        ),
+        typeId: 'rider',
+        typeName: 'Rider',
+      },
+    ];
+    const wrappers: Wrapped[] = [{ bounds: { min: 4, max: 8 }, ids: jackalIds }];
+    const sharedOf = (groups: ModelGroup[]) => {
+      const { inputs, tree } = shapeOf(groups, wrappers);
+      const built = tiersOf(groups, 80, [], wrappers);
+      return sharedMaxLimits(groups, inputs, tree, Math.max(...built.pointTiers.map((t) => size(t.composition))));
+    };
+    const limit: LimitModifier = { field: 'max', op: 'add', value: -1, perCount: models(...others) };
+
+    it('puts the wrapper max on the member that can hold that many, less the others', () => {
+      expect(sharedOf(unitGroups(true))).toEqual({ limits: [{ groupId: 'plain', modifier: limit }], uncarried: [] });
+    });
+
+    it('adds nothing where no modifier raises the size', () => {
+      expect(sharedOf(unitGroups(false))).toEqual({ limits: [], uncarried: [] });
+    });
+
+    it('does not repeat a limit BSData wrote itself', () => {
+      const groups = unitGroups(true);
+      groups[0].limitModifiers = [limit];
+      expect(sharedOf(groups)).toEqual({ limits: [], uncarried: [] });
+    });
+
+    it('reports a wrapper with no member that may hold its whole max', () => {
+      const groups = unitGroups(true);
+      groups[0].maxQuantity = 6;
+      expect(sharedOf(groups)).toEqual({ limits: [], uncarried: [{ wrapperId: 'w0', max: 8 }] });
+    });
+
+    /** Every composition that type-level clicks reach from a fresh unit. */
+    const reached = (groups: ModelGroup[]): Record<string, number>[] => {
+      const sheet: Unit = {
+        id: 'riders',
+        name: 'Riders',
+        faction: 'Test',
+        role: 'TROOPS',
+        basePoints: 80,
+        stats: groups[0].stats,
+        options: [],
+        weapons: [],
+        abilities: [],
+        modelGroups: Object.fromEntries(groups.map((g) => [g.id, g])),
+        pointTiers: tiersOf(groups, 80, [], wrappers).pointTiers,
+      };
+      const seen = new Map<string, Unit>();
+      const queue = [createArmyUnit(sheet)];
+      const visit = (unit: Unit) => {
+        const key = JSON.stringify(groups.map((g) => unit.composition?.[g.id] ?? 0));
+        if (seen.has(key)) return;
+        seen.set(key, unit);
+        queue.push(unit);
+      };
+      visit(queue.shift()!);
+      while (queue.length > 0) {
+        const unit = queue.shift()!;
+        for (const typeId of ['jackal', 'rider']) {
+          visit(applyTypeCountChange(unit, typeId, 1));
+          visit(applyTypeCountChange(unit, typeId, -1));
+          for (const item of getUnitTypeView(unit, typeId)[0]?.items ?? []) {
+            visit(applyTypeItemChange(unit, typeId, item.key, 'add'));
+            visit(applyTypeItemChange(unit, typeId, item.key, 'remove'));
+          }
+        }
+      }
+      return Array.from(seen.values(), (unit) => unit.composition!);
+    };
+    const jackalsIn = (composition: Record<string, number>): number =>
+      jackalIds.reduce((sum, id) => sum + (composition[id] ?? 0), 0);
+    const keyOf = (composition: Record<string, number>): string =>
+      jackalIds.map((id) => composition[id] ?? 0).join();
+
+    it('stops every click at the shared max and still reaches every legal mix', () => {
+      const loose = unitGroups(true);
+      expect(reached(loose).some((c) => jackalsIn(c) > 8)).toBe(true);
+
+      const groups = unitGroups(true);
+      sharedOf(groups).limits.forEach(({ groupId, modifier }) => {
+        const group = groups.find((g) => g.id === groupId)!;
+        group.limitModifiers = [...(group.limitModifiers ?? []), modifier];
+      });
+      const states = reached(groups);
+      expect(states.filter((c) => jackalsIn(c) > 8)).toEqual([]);
+
+      const legal: string[] = [];
+      for (let launcher = 0; launcher <= 2; launcher += 1) {
+        for (let blade = 0; blade <= 4; blade += 1) {
+          for (let both = 0; both <= 2; both += 1) {
+            const plain = 8 - launcher - blade - both;
+            if (plain >= 1) legal.push(keyOf({ plain, launcher, blade, both }));
+          }
+        }
+      }
+      const largest = states.filter((c) => size(c) === 10).map(keyOf);
+      expect(Array.from(new Set(largest)).sort()).toEqual(legal.sort());
+    });
   });
 });
 
