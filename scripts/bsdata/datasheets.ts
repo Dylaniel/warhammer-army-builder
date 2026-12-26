@@ -1,7 +1,9 @@
 /**
- * Which BSData entries of a catalogue are datasheets. No side effects, so tests can import it.
+ * Which BSData entries of a catalogue are datasheets, and what is read from the datasheet entry
+ * itself. No side effects, so tests can import it.
  */
 
+import type { UnitRole } from '../../src/types/army';
 import { attr, listOf, resolve } from './common';
 import type { Catalogue, RunDiagnostics, SourceIndex, XmlNode } from './common';
 
@@ -135,4 +137,18 @@ export const discoverDatasheets = (
   });
 
   return out;
+};
+
+/** The army section of a datasheet, by its categories; the first rule that applies. */
+export const roleFor = (categoryNames: string[]): UnitRole => {
+  const has = (name: string): boolean => categoryNames.indexOf(name) !== -1;
+  if (has('Aircraft')) return 'FLYER';
+  if (has('Dedicated Transport')) return 'DEDICATED_TRANSPORT';
+  if (has('Battleline')) return 'TROOPS';
+  if (has('Character') || has('Epic Hero')) return 'HQ';
+  if (has('Vehicle') || has('Monster') || has('Fortification') || has('Titanic')) {
+    return 'HEAVY_SUPPORT';
+  }
+  if (has('Mounted') || has('Beast') || has('Swarm') || has('Drone')) return 'FAST_ATTACK';
+  return 'ELITES';
 };

@@ -32,7 +32,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup, Unit, UnitOption, UnitRole } from '../src/types/army';
+import type { ModelGroup, Unit, UnitOption } from '../src/types/army';
 import {
   attr,
   isNode,
@@ -49,6 +49,7 @@ import {
   datasheetLibraryProblems,
   discoverDatasheets,
   importsRootEntries,
+  roleFor,
   unusedUpgradeDatasheets,
 } from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
@@ -230,23 +231,6 @@ const loadSources = (): SourceIndex => {
   }
 
   return { byId, catalogues, ptsTypeId };
-};
-
-/* ------------------------------------------------------------------ */
-/* Role                                                                */
-/* ------------------------------------------------------------------ */
-
-const roleFor = (categoryNames: string[]): UnitRole => {
-  const has = (name: string): boolean => categoryNames.indexOf(name) !== -1;
-  if (has('Aircraft')) return 'FLYER';
-  if (has('Dedicated Transport')) return 'DEDICATED_TRANSPORT';
-  if (has('Battleline')) return 'TROOPS';
-  if (has('Character') || has('Epic Hero')) return 'HQ';
-  if (has('Vehicle') || has('Monster') || has('Fortification') || has('Titanic')) {
-    return 'HEAVY_SUPPORT';
-  }
-  if (has('Mounted') || has('Beast') || has('Swarm') || has('Drone')) return 'FAST_ATTACK';
-  return 'ELITES';
 };
 
 /* ------------------------------------------------------------------ */
