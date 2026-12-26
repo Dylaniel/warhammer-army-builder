@@ -2500,6 +2500,8 @@ export const buildPointTiers = (input: PointTierInput): PointTiers => {
   // for per-model-costed units, where every legal size has its own cost.
   const candidates: number[] = [totalMin, totalMax, ...extraTotals];
   costModifiers.forEach((m) => candidates.push(...boundaryTotals(m.when)));
+  // A step on some of the models has no boundary of its own, so every priced size is looked at.
+  candidates.push(...(tableBySize?.keys() ?? []));
   if (usePerModelCost) {
     for (let t = totalMin; t <= Math.min(totalMax, 60); t += 1) candidates.push(t);
   }

@@ -1418,9 +1418,10 @@ describe('point tiers and the limits that change with the unit (task 21.00)', ()
   });
 
   it('keeps tiers by size where the price is the same for every mix of a size', () => {
-    const groups = [bare('sarge', 1, 1), bare('rider', 2, 5), bare('flag', 1, 1)];
-    const built = tiersOf(groups, 40, [stepAt(4, 80, ['sarge', 'rider'])], [], { flag: 5 });
-    expect(sizes(built)).toEqual([[4, 45], [7, 85]]);
+    const groups = [bare('sarge', 1, 1), bare('rider', 2, 9), bare('flag', 1, 1)];
+    const built = tiersOf(groups, 40, [stepAt(5, 80, ['sarge', 'rider'])], [], { flag: 5 });
+    // The step is at 6 models in all, the flag bearer among them.
+    expect(sizes(built)).toEqual([[4, 45], [5, 45], [11, 85]]);
   });
 
   /** Two kinds of up to `most` models in one wrapper: (most + 1)(most + 2) / 2 legal mixes of (most + 1)^2. */
