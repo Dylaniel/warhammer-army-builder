@@ -27,6 +27,9 @@ In `factions-v3`, each unit has:
 - `modelGroups`: the distinct model types in the unit (e.g. Sergeant and Intercessor), keyed by group id, each with its own stats, `minQuantity` and `maxQuantity`.
 - `pointTiers`: priced squad configurations, each a `composition` (group id → count) plus `points`. A unit whose price depends on which models it has, not only how many (Wolf Guard Headtakers), has one tier for every legal composition (up to 100; past that the parser leaves those prices out and counts them).
 - `composition`: only on units inside a saved army, recording the player's current counts.
+- `role`: the army section. `HQ` means the unit or one of its own models is a Character.
+- `wargearPoints`: on the few units with paid items (and [Crucible] characters), the price of one copy by item key (`src/utils/itemPrice.ts`).
+- `inPlayOnly`: `true` on a datasheet for models that only appear during a game (a launched spore mine). The picker leaves it out (`withoutInPlayOnly`); rosters keep it, so a saved army holding one loads and prices as any other.
 - `weapons`: ids are unique within the unit. A weapon that both shoots and fights is two entries under one name, the second directly after the first with `-melee` or `-ranged` on its id.
 - `abilities`: the unit's own, with no detachment chosen: no enhancements, detachment rules or weapon abilities (`scripts/bsdata/README.md`). A name can appear twice, when two models of the unit have different texts under it, so never key on it.
 
