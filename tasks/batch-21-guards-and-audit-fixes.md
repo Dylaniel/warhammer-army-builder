@@ -9,13 +9,14 @@
 
 ## Where it stands (2026-12-25)
 
-`23.00`, `23.10`, `23.20`, `23.21`, and `23.40` are done and archived. **Only `23.31` and `23.32` (under `23.30`) remain open in Batch 21.**
+`23.00`, `23.10`, `23.20`, `23.21`, `23.31`, and `23.40` are done and archived. **Only `23.32` (and archiving parent `23.30`) remain open in Batch 21.**
 
 - **23.00**: **merged and archived** (2026-12-24, app `20c314c`, data `da6827e`).
 - **23.10**: **merged and archived** (`b60edcd`, 2026-12-25; QA loop 2 of 2 passed; `openforge-wt3` detached).
 - **23.20 + 23.21**: **merged and archived** (2026-12-25, app `b56f374`, data `6fe0e46`; data `main` synced into data `task-11.56-all-factions` at `edd1ad6`; combined review APPROVE 0 findings; Data QA PASS 0 defects; `openforge-wt2` and `warhammerEditionData-wt10` detached).
+- **23.31**: **merged and archived** (`b2f815d`, 2026-12-26; review APPROVE after 1 revision; QA loop 1 of 2 passed; `openforge-wt3` detached).
 - **23.40**: **completed and archived** (2026-12-25; stays on `task-11.56-all-factions` — app `a8b9d73`, rebuilt data `da7cea8`, merged checker `d3beb7e`, **0 differences** across all 30 factions / 1,299 units, `check-11e.test.mjs` 566/566 with `OPENFORGE_APP`; 11.56 faction-pack work continues in Batch 8).
-- **Next session:** **23.31** (app bugs: logic), then **23.32** (app bugs: screens). Free detached app worktrees: `openforge-wt2`, `openforge-wt3`.
+- **Next:** **23.32** (app bugs: screens), then archive parent `23.30`. Free detached app worktrees: `openforge-wt2`, `openforge-wt3`.
 
 ## 23.10 Harden `agent-guard` and `check-no-game-data`
 
