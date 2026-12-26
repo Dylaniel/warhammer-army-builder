@@ -62,8 +62,6 @@ Tasks run in the order listed; numbering is in Process decisions.
 
 The other tasks of this batch, and what applies to all of them: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md). 21.00 is done (2026-12-25, in the archive); **21.20 is approved to start after 24.01 finishes** (owner, 2026-12-26). 24.01 (a small process task) is open beside it.
 
-- [/] **24.01 Hand off to a fresh session after five auto compactions, in Claude Code and in Antigravity** *(Standard: hook script and rule; review. Split from 24.00 and placed here by the owner, 2026-12-25)*. A long session gets worse with every compaction. Done when: once a main session has compacted by itself five times, a hook tells the orchestrator so, in both tools; `.agents/ORCHESTRATOR.md` says how it then hands over at the next clean point: everything committed and pushed, only the unfinished tasks the owner gave this session, never the next batch, then a fresh session is started (where the tool can't do that itself, the owner pastes the prompt) and the old one stops. Tests cover the count (manual compactions and sub-agents don't count) and that the hook never fails a session. **Owner answered (2026-12-26):** add the handed-off orchestrator exception to root `AGENTS.md`, prove the Antigravity hook live, use Antigravity's supported conversation-creation API if available, and open hand-off prompts with `/goal ` for both tools. Branch `task-24.01-auto-handoff` at `6e204b1` (CI green) is ready for live proof and final updates.
-
 ---
 
 **Batch 18 (end)**
