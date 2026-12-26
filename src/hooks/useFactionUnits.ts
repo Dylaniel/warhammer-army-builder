@@ -38,7 +38,10 @@ export function useFactionUnits(
 
   // Collapsed once per loaded roster, not on every render.
   const units: Unit[] = loaded?.units ?? NO_UNITS;
-  const pickerUnits: Unit[] = useMemo(() => withoutInPlayOnly(dedupeIdenticalDatasheets(units)), [units]);
+  const pickerUnits: Unit[] = useMemo(
+    () => withoutInPlayOnly(dedupeIdenticalDatasheets(units)),
+    [units]
+  );
 
   return viewPickerUnits({ edition, roster }, loaded, pickerUnits, loading);
 }

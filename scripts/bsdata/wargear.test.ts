@@ -995,14 +995,14 @@ describe('optionPointsOf', () => {
   });
 
   it('gives no price to an option that can never be picked', () => {
-    expect(pointsOf(paid('a', 'Far Tether', 40, limits(0, 0)))).toBeUndefined();
+    expect(pointsOf(paid('a', 'Far Anchor', 25, limits(0, 0)))).toBeUndefined();
   });
 
   it('prices an option a modifier can open', () => {
     const opened =
-      '<selectionEntry type="upgrade" id="a" name="Far Tether">' +
-      '<constraints><constraint type="max" value="0" field="selections" scope="parent" shared="true" id="tether-max"/></constraints>' +
-      cost(40) + '</selectionEntry>';
+      '<selectionEntry type="upgrade" id="a" name="Far Anchor">' +
+      '<constraints><constraint type="max" value="0" field="selections" scope="parent" shared="true" id="anchor-max"/></constraints>' +
+      cost(25) + '</selectionEntry>';
     const { result } = build(
       '<selectionEntry type="model" id="m" name="Barrow"><selectionEntryGroups><selectionEntryGroup id="w" name="Wargear">' +
         '<selectionEntries>' + opened + '</selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntry>',
@@ -1019,7 +1019,7 @@ describe('optionPointsOf', () => {
       availableOptions: result.options,
       equippedWargear: result.equipped,
     };
-    expect(optionPointsOf([{ group, build: result }], 'Test unit')).toEqual({ 'far tether': 40 });
+    expect(optionPointsOf([{ group, build: result }], 'Test unit')).toEqual({ 'far anchor': 25 });
   });
 
   it('has none when no entry has a price', () => {

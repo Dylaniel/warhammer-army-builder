@@ -283,7 +283,12 @@ describe('withoutInPlayOnly', () => {
   });
 
   it('leaves the dedupe of the other units as it was', () => {
-    const units = [unit('a'), unit('a-2'), unit('spore', { inPlayOnly: true }), unit('b', { basePoints: 90 })];
+    const units = [
+      unit('a'),
+      unit('a-2'),
+      unit('spore', { inPlayOnly: true }),
+      unit('b', { basePoints: 90 }),
+    ];
     expect(ids(withoutInPlayOnly(dedupeIdenticalDatasheets(units)))).toEqual(['a', 'b']);
   });
 });
