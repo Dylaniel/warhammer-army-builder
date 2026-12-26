@@ -60,11 +60,106 @@ export const DIRECT_OPTION_ENTRIES: readonly string[] = [
   'cc08-0b4e-b6a2-7f70',
   // Sanctifiers (Agents of the Imperium): the same
   '882e-6343-ba20-3dcb',
+  // Cronos (Drukhari): Spirit Vortex
+  'f76-9cbf-84e3-b197',
+  // Ynnari Reavers (Aeldari): Arena Champion's Agonizer
+  'a7ec-99d1-aa29-7918',
+  // Skitarii Rangers (Adeptus Mechanicus, Imperial Knights): Skitarii Ranger Alpha's Alpha combat weapon
+  '5e8b-2f7f-6ef5-42e3',
+  // Skitarii Vanguard (Adeptus Mechanicus, Imperial Knights): Skitarii Vanguard Alpha's Alpha combat weapon
+  '835b-874f-522a-ae8c',
+  // Secutarii Hoplites [Legends] (Adeptus Mechanicus): Secutarii Hoplite Alpha's Alpha close combat weapon
+  '4240-1c10-cce6-39e9',
+  // Secutarii Peltasts [Legends] (Adeptus Mechanicus): Secutarii Peltast Alpha's Alpha close combat weapon
+  'c8cf-4476-2318-6630',
+  // Hearthkyn Warriors (Leagues of Votann): Theyn's melee weapon
+  '109f-0d09-6f70-136e',
+  // Veteran Bike Squad [Legends] (Agents of the Imperium): Veteran Biker's Long Vigil melee weapon
+  'ee01-d848-53cc-bc7a',
+  // Tactical Squad (Space Marines): Tactical Marine Sergeant's Twin lightning claws
+  '43c5-8bf1-6bdf-3062',
+  // Relic Terminator Squad [Legends] (Space Marines): Relic Terminator Sergeant's Twin lightning claws
+  'a886-4848-eb-9959',
+  // Reiver Squad (Space Marines): Reiver Sergeant's Bolt Carbine (renamed via OPTION_NAME_OVERRIDES)
+  '51b8-ba4a-c6e6-e111',
 ];
 
 /** The listed ids no model offered. */
 export const unusedDirectOptions = (table: readonly string[], used: ReadonlySet<string>): string[] =>
   table.filter((id) => !used.has(id));
+
+export interface UnitWeaponOption {
+  /** BSData id of the selectionEntry directly on the unit datasheet. */
+  entryId: string;
+  /** BSData id of the model entry on which this unit-level option is offered. */
+  modelId: string;
+}
+
+/**
+ * Unit-level optional weapons BSData places directly on the datasheet rather than on a model
+ * entry (task 21.21). Attached as a unit-capped optional addition on the listed model group.
+ */
+export const UNIT_WEAPON_OPTIONS: readonly UnitWeaponOption[] = [
+  // Imperial Navy Breachers (Navis Armsman): Demolition charge
+  { entryId: 'b6dd-8855-9bdc-56fe', modelId: '2cc6-4d63-c98-c04e' },
+  // Death Company Marines with Bolt Rifles (Death Company Marine w/Bolt Rifle): Astartes Grenade Launcher
+  { entryId: 'b757-9e7a-b59f-f51b', modelId: 'e047-0de8-e48f-d8cd' },
+  // Scarab Occult Terminators (Scarab Occult Terminator): Hellfyre missile rack
+  { entryId: '9cea-2e7-8711-11bf', modelId: 'a7ee-9112-4e83-bc2' },
+];
+
+export const unusedUnitWeaponOptions = (table: readonly UnitWeaponOption[], used: ReadonlySet<string>): UnitWeaponOption[] =>
+  table.filter((entry) => !used.has(entry.entryId));
+
+export interface AddedGroupOption {
+  /** BSData id of the selectionEntryGroup missing options in BSData. */
+  groupId: string;
+  /** Options to add, pointing to existing BSData weapon entries. */
+  options: readonly { name: string; targetId: string }[];
+}
+
+/**
+ * Options omitted by BSData from a selectionEntryGroup that print allows (task 21.21).
+ */
+export const ADDED_GROUP_OPTIONS: readonly AddedGroupOption[] = [
+  // Wolf Guard Battle Leader on Thunderwolf [Legends]: Bolt pistol group lacks Plasma pistol
+  {
+    groupId: '2682-c4a0-8ebf-f7e1',
+    options: [{ name: 'Plasma pistol', targetId: 'a756-da05-4afd-b0d0' }],
+  },
+  // Wolf Scouts [Legends]: Wolf Scout Pack Leader's Ranged weapons group lacks Astartes shotgun & Combat knife
+  {
+    groupId: '3767-4169-ccc0-9ca3',
+    options: [
+      { name: 'Astartes shotgun', targetId: 'bcba-9b5b-2c7a-3dbc' },
+      { name: 'Combat knife', targetId: 'a0b9-32bf-f390-a06f' },
+    ],
+  },
+];
+
+export const unusedAddedGroupOptions = (table: readonly AddedGroupOption[], used: ReadonlySet<string>): AddedGroupOption[] =>
+  table.filter((entry) => !used.has(entry.groupId));
+
+export interface OptionNameOverride {
+  /** BSData id of the selectionEntry or entryLink whose option name omits a bundled weapon. */
+  entryId: string;
+  name: string;
+}
+
+/**
+ * Option names where BSData omits a bundled weapon that print gives with it (task 21.21).
+ */
+export const OPTION_NAME_OVERRIDES: readonly OptionNameOverride[] = [
+  // Nobz (Boss Nob): Kombi-weapon bundle already contains Close combat weapon
+  { entryId: '8c7d-35ea-4dd2-b6d0', name: 'Kombi-weapon and close combat weapon' },
+  // Reiver Squad (Reiver Sergeant): Bolt Carbine replacement includes Close combat weapon
+  { entryId: '51b8-ba4a-c6e6-e111', name: 'Bolt Carbine and Close Combat Weapon' },
+  // Ynnari Reavers (Arena Champion): print spells it Agoniser
+  { entryId: 'a7ec-99d1-aa29-7918', name: 'Agoniser' },
+];
+
+export const unusedOptionNameOverrides = (table: readonly OptionNameOverride[], used: ReadonlySet<string>): OptionNameOverride[] =>
+  table.filter((entry) => !used.has(entry.entryId));
 
 /** The group without its `leftOut` entries. The source is not modified. */
 export const withoutLeftOut = (group: XmlNode, entry: ModelGroupLink): XmlNode => {

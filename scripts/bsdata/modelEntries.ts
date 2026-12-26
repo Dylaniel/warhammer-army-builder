@@ -3,12 +3,13 @@
  * No side effects, so tests can import it.
  */
 
-import type { LimitModifier, ModelGroup, UnitPointTier, UnitStats } from '../../src/types/army';
+import type { LimitModifier, LimitWhen, ModelGroup, UnitPointTier, UnitStats } from '../../src/types/army';
 import {
   META_SUBTREES,
   attr,
   isNode,
   listOf,
+  mergeBounds,
   profilesOf,
   resolve,
   selectionBounds,
@@ -440,7 +441,10 @@ const isSingleSelectionUpgradeWrapper = (index: SourceIndex, groupNode: XmlNode,
       const lName = attr(entryLinks[i], 'name');
       if (lName !== undefined && META_SUBTREES.indexOf(lName) !== -1) continue;
       const target = resolve(index, attr(entryLinks[i], 'targetId'));
-      if (target !== undefined && attr(target, 'type') === 'model') return true;
+      if (target !== undefined) {
+        if (attr(target, 'type') === 'model') return true;
+        if (attr(entryLinks[i], 'type') === 'selectionEntryGroup' && hasModel(target, depth + 1, visited)) return true;
+      }
     }
     const groups = listOf(node, 'selectionEntryGroups', 'selectionEntryGroup');
     for (let i = 0; i < groups.length; i += 1) {
@@ -807,43 +811,19 @@ export const collectSquadLayout = (
       );
       for (let c = 0; c < childNodes.length; c += 1) outNodes.push(childNodes[c]);
     }
-    for (let i = 0; i < links.length; i += 1) {
-      const linkName = attr(links[i], 'name');
-      if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
-      const resolvedTarget = resolve(index, attr(links[i], 'targetId'));
-      if (resolvedTarget === undefined) {
-        diagnostics.unresolvedEntryLinks += 1;
-        continue;
-      }
-      if (attr(resolvedTarget, 'type') !== 'model') continue;
-      // Constraints declared on the link override the shared entry's own.
-      const merged: XmlNode = { ...resolvedTarget };
-      if (isNode(links[i].constraints)) merged.constraints = links[i].constraints;
-      const childNodes = consider(
-        merged,
-        depth + 1,
-        wrapperId,
-        wrapperBounds,
-        inherited,
-        wrapperPath,
-        wrapperBoundsPath,
-        insideOptionalUpgrade,
-        target,
-        links[i]
-      );
-      for (let c = 0; c < childNodes.length; c += 1) outNodes.push(childNodes[c]);
-    }
-    for (let i = 0; i < groups.length; i += 1) {
-      const groupName = attr(groups[i], 'name');
-      if (groupName !== undefined && META_SUBTREES.indexOf(groupName) !== -1) continue;
-      const groupStats = ownStats(groups[i]);
-      const groupBounds = selectionBounds(groups[i]);
-      const groupId = attr(groups[i], 'id') || '';
+    const descendGroup = (
+      groupNode: XmlNode,
+      groupBounds: Bounds,
+      defaultChildId: string | undefined,
+      linkStats?: StatSource
+    ): void => {
+      const groupId = attr(groupNode, 'id') || '';
+      if (groupId !== '' && wrapperPath.indexOf(groupId) !== -1) return;
+      const groupStats = linkStats ?? ownStats(groupNode);
       const nextInherited = groupStats === undefined ? inherited : groupStats;
-      const defaultChildId = attr(groups[i], 'defaultSelectionEntryId');
 
-      if (isSingleSelectionUpgradeWrapper(index, groups[i], groupBounds)) {
-        const upgradeChildren = listOf(groups[i], 'selectionEntries', 'selectionEntry');
+      if (isSingleSelectionUpgradeWrapper(index, groupNode, groupBounds)) {
+        const upgradeChildren = listOf(groupNode, 'selectionEntries', 'selectionEntry');
         const tempBranches: TempBranch[] = [];
         for (let b = 0; b < upgradeChildren.length; b += 1) {
           const branchUpgrade = upgradeChildren[b];
@@ -882,7 +862,7 @@ export const collectSquadLayout = (
         outNodes.push(choiceNode);
       } else {
         const childNodes = descend(
-          groups[i],
+          groupNode,
           depth + 1,
           groupId,
           groupBounds,
@@ -895,13 +875,51 @@ export const collectSquadLayout = (
         const groupTemp: TempNode = {
           kind: 'group',
           id: groupId,
-          groupNode: groups[i],
+          groupNode,
           bounds: normalizeBounds(groupBounds),
           children: childNodes,
         };
         if (defaultChildId !== undefined) groupTemp.defaultChildId = defaultChildId;
         outNodes.push(groupTemp);
       }
+    };
+
+    for (let i = 0; i < links.length; i += 1) {
+      const linkName = attr(links[i], 'name');
+      if (linkName !== undefined && META_SUBTREES.indexOf(linkName) !== -1) continue;
+      const resolvedTarget = resolve(index, attr(links[i], 'targetId'));
+      if (resolvedTarget === undefined) {
+        diagnostics.unresolvedEntryLinks += 1;
+        continue;
+      }
+      if (attr(links[i], 'type') === 'selectionEntryGroup') {
+        const mergedBounds = mergeBounds(selectionBounds(links[i]), selectionBounds(resolvedTarget));
+        const defaultChildId = attr(links[i], 'defaultSelectionEntryId') ?? attr(resolvedTarget, 'defaultSelectionEntryId');
+        descendGroup(resolvedTarget, mergedBounds, defaultChildId, ownStats(links[i]));
+        continue;
+      }
+      if (attr(resolvedTarget, 'type') !== 'model') continue;
+      // Constraints declared on the link override the shared entry's own.
+      const merged: XmlNode = { ...resolvedTarget };
+      if (isNode(links[i].constraints)) merged.constraints = links[i].constraints;
+      const childNodes = consider(
+        merged,
+        depth + 1,
+        wrapperId,
+        wrapperBounds,
+        inherited,
+        wrapperPath,
+        wrapperBoundsPath,
+        insideOptionalUpgrade,
+        target,
+        links[i]
+      );
+      for (let c = 0; c < childNodes.length; c += 1) outNodes.push(childNodes[c]);
+    }
+    for (let i = 0; i < groups.length; i += 1) {
+      const groupName = attr(groups[i], 'name');
+      if (groupName !== undefined && META_SUBTREES.indexOf(groupName) !== -1) continue;
+      descendGroup(groups[i], selectionBounds(groups[i]), attr(groups[i], 'defaultSelectionEntryId'));
     }
     return outNodes;
   };
@@ -2366,6 +2384,126 @@ export const sharedMaxLimits = (
     if (!whole || rest.reduce((sum, id) => sum + rangeOf(id).max, 0) > max) out.uncarried.push({ wrapperId, max });
   });
   return out;
+};
+
+/**
+ * Adds branch-scoped shared max caps on `modelGroups` for nested groups inside `[1..1]`
+ * composition branches (e.g. Cadian Shock Troops' Special Weapon sub-pool capped at 2 in the
+ * 10-model branch and 4 in the 20-model branch).
+ */
+export const attachBranchGroupCaps = (
+  tree: SquadTree,
+  modelGroups: Record<string, ModelGroup>
+): void => {
+  const collectMemberIds = (nodes: ReadonlyArray<SquadNode>, out: string[]): void => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'model') {
+        if (out.indexOf(n.groupId) === -1) out.push(n.groupId);
+      } else if (n.kind === 'group') {
+        collectMemberIds(n.children, out);
+      }
+    }
+  };
+  const collectCappedGroups = (
+    nodes: ReadonlyArray<SquadNode>,
+    out: { groupNode: Extract<SquadNode, { kind: 'group' }>; memberIds: string[] }[]
+  ): void => {
+    for (let i = 0; i < nodes.length; i += 1) {
+      const n = nodes[i];
+      if (n.kind === 'group') {
+        if (n.bounds.max !== undefined) {
+          const memberIds: string[] = [];
+          collectMemberIds(n.children, memberIds);
+          if (memberIds.length >= 2) out.push({ groupNode: n, memberIds });
+        }
+        collectCappedGroups(n.children, out);
+      }
+    }
+  };
+  const addMod = (group: ModelGroup, mod: LimitModifier): void => {
+    const existing = group.limitModifiers ?? [];
+    const serialized = JSON.stringify(mod);
+    if (existing.some((m) => JSON.stringify(m) === serialized)) return;
+    group.limitModifiers = existing.concat([mod]);
+  };
+  const choices = collectChoicesInTree(tree.children);
+  for (let c = 0; c < choices.length; c += 1) {
+    const branches = choices[c].branches.slice().sort((a, b) => a.min - b.min);
+    if (branches.length < 2) continue;
+    let disjoint = true;
+    for (let k = 1; k < branches.length; k += 1) {
+      if (branches[k].min <= branches[k - 1].max) {
+        disjoint = false;
+        break;
+      }
+    }
+    if (!disjoint) continue;
+    for (let k = 0; k < branches.length; k += 1) {
+      const br = branches[k];
+      const whenBranch: LimitWhen =
+        k === 0
+          ? { count: { kind: 'models' }, op: 'lessThan', value: branches[1].min }
+          : k === branches.length - 1
+            ? { count: { kind: 'models' }, op: 'atLeast', value: br.min }
+            : {
+                all: [
+                  { count: { kind: 'models' }, op: 'atLeast', value: br.min },
+                  { count: { kind: 'models' }, op: 'lessThan', value: branches[k + 1].min },
+                ],
+              };
+      const capped: { groupNode: Extract<SquadNode, { kind: 'group' }>; memberIds: string[] }[] = [];
+      collectCappedGroups(br.children, capped);
+      for (let g = 0; g < capped.length; g += 1) {
+        const cap = capped[g].groupNode.bounds.max;
+        const memberIds = capped[g].memberIds;
+        if (cap === undefined || cap >= br.min) continue;
+        const maxById = new Map<string, number>();
+        let sumMax = 0;
+        let allWithinCap = true;
+        for (let m = 0; m < memberIds.length; m += 1) {
+          const mg = modelGroups[memberIds[m]];
+          if (mg === undefined) {
+            allWithinCap = false;
+            break;
+          }
+          const mMax = modelBoundsAt(mg, { __branchSize: br.min }).max;
+          if (mMax > cap) {
+            allWithinCap = false;
+            break;
+          }
+          maxById.set(memberIds[m], mMax);
+          sumMax += mMax;
+        }
+        if (!allWithinCap || sumMax <= cap) continue;
+        for (let m = 0; m < memberIds.length; m += 1) {
+          const id = memberIds[m];
+          const mg = modelGroups[id];
+          const mMax = maxById.get(id) ?? 0;
+          const others = memberIds.filter((other) => other !== id);
+          addMod(mg, {
+            field: 'max',
+            op: 'set',
+            value: 0,
+            when: {
+              all: [whenBranch, { count: { kind: 'models', modelGroupIds: others }, op: 'atLeast', value: cap }],
+            },
+          });
+          const upper = Math.min(mMax - 1, cap - 1);
+          for (let rem = 1; rem <= upper; rem += 1) {
+            addMod(mg, {
+              field: 'max',
+              op: 'set',
+              value: rem,
+              when: {
+                all: [whenBranch, { count: { kind: 'models', modelGroupIds: others }, op: 'equalTo', value: cap - rem }],
+              },
+            });
+          }
+        }
+      }
+    }
+  }
 };
 
 /**

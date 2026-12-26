@@ -203,6 +203,12 @@ export interface RunDiagnostics {
   upgradeDatasheets: Set<string>;
   /** Ids of the listed direct entries a model offered (`modelGroupLinks.ts`). */
   directOptions: Set<string>;
+  /** Ids of the listed unit-level weapon entries offered (`modelGroupLinks.ts`). */
+  unitWeaponOptions: Set<string>;
+  /** Group ids whose missing options were added (`modelGroupLinks.ts`). */
+  addedGroupOptions: Set<string>;
+  /** Entry ids whose display name was overridden (`modelGroupLinks.ts`). */
+  optionNameOverrides: Set<string>;
   /** Choices (options) that BSData's `defaultAmount` marks as selected by default, by amount. */
   defaultAmountOptions: { total: number; above1: string[]; list: string[] };
   /** Groups where defaultAmount and the group's defaultSelectionEntryId name different options. */
@@ -275,6 +281,9 @@ export const newDiagnostics = (): RunDiagnostics => ({
   excludedModels: new Set<string>(),
   upgradeDatasheets: new Set<string>(),
   directOptions: new Set<string>(),
+  unitWeaponOptions: new Set<string>(),
+  addedGroupOptions: new Set<string>(),
+  optionNameOverrides: new Set<string>(),
   defaultAmountOptions: { total: 0, above1: [], list: [] },
   defaultConflicts: [],
   defaultsOverMax: [],

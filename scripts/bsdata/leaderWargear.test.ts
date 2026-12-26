@@ -147,14 +147,14 @@ describe.runIf(HAS_REAL_DATA)('equipped and offered pairs', () => {
     gone.forEach((pair) => expect(pairs).not.toContain(pair));
   });
 
-  it('no longer has the optional additions that repeat a carried item (change D)', () => {
+  it('keeps the Ethereal Hover Drone replaced by its own default, while Chaos Rhino and Repressor keep their carried item separate from the additional-weapon slot (21.21)', () => {
+    expect(pairs).not.toContain('t-au-empire/ethereal/ethereal/hover-drone');
     [
       'chaos-space-marines/chaos-rhino/chaos-rhino/combi-bolter',
       "emperor-s-children/chaos-rhino/chaos-rhino/combi-bolter",
       'thousand-sons/chaos-rhino/chaos-rhino/inferno-combi-bolter',
       'adepta-sororitas/repressor-legends/repressor-legends/storm-bolter',
-      't-au-empire/ethereal/ethereal/hover-drone',
-    ].forEach((pair) => expect(pairs).not.toContain(pair));
+    ].forEach((pair) => expect(pairs).toContain(pair));
   });
 
   it('no longer has the two in-group min 1 items that task 16.10 settled', () => {
@@ -162,8 +162,8 @@ describe.runIf(HAS_REAL_DATA)('equipped and offered pairs', () => {
     expect(pairs).not.toContain('orks/tankbustas/boss-nob/rokkit-pistol');
   });
 
-  it('is 9 pairs now, from 26: the 4 Sister Superior bolt pistols and 5 slot-crossing items', () => {
-    expect(pairs).toHaveLength(9);
+  it('is 13 pairs now (9 prior plus the 4 Rhino/Repressor additional-weapon pairs kept out of Change D)', () => {
+    expect(pairs).toHaveLength(13);
     // 18.00: the Knight carries one heavy stubber and may swap another weapon for a second.
     expect(pairs).toContain('imperial-knights/knight-paladin/knight-paladin/questoris-heavy-stubber');
   });
@@ -180,26 +180,29 @@ describe.runIf(HAS_REAL_DATA)('the changed defaults on the data', () => {
     expect((group.wargearGroups ?? []).find((g) => g.id === 'pistols')).toMatchObject({ min: 0, max: 1, defaultOptionIds: [] });
   });
 
-  it('makes the Rhino\'s carried combi-bolter the default of its pintle group', () => {
+  it("keeps the Rhino's carried combi-bolter separate from its optional pintle slot (21.21)", () => {
     const group = groupOf(unitOf('chaos-space-marines', 'chaos-rhino'), 'chaos-rhino');
+    expect(group.equippedWargear).toContain('combi-bolter');
     expect((group.wargearGroups ?? []).find((g) => g.id === 'pintle-weapon')).toMatchObject({
       min: 0,
       max: 1,
-      defaultOptionIds: ['pintle-weapon-combi-bolter'],
-      replaces: ['combi-bolter'],
+      defaultOptionIds: [],
     });
   });
 
-  it('absorbs the redundant combi-bolter addition on Death Guard and World Eaters Chaos Rhino (task 9.43)', () => {
+  it('keeps the combi-bolter addition separate from the pintle weapon group on Death Guard and World Eaters Chaos Rhino (21.21)', () => {
     ['death-guard', 'world-eaters'].forEach((faction) => {
       const group = groupOf(unitOf(faction, 'chaos-rhino'), 'chaos-rhino');
-      expect((group.wargearGroups ?? []).find((g) => g.id === 'combi-bolter')).toBeUndefined();
-      expect(group.availableOptions.find((o) => o.id === 'combi-bolter')).toBeUndefined();
+      expect((group.wargearGroups ?? []).find((g) => g.id === 'combi-bolter')).toMatchObject({
+        min: 0,
+        max: 1,
+        defaultOptionIds: ['combi-bolter'],
+        replaces: ['combi-bolter'],
+      });
       expect((group.wargearGroups ?? []).find((g) => g.id === 'pintle-weapon')).toMatchObject({
         min: 0,
         max: 1,
-        defaultOptionIds: ['pintle-weapon-combi-bolter'],
-        replaces: ['combi-bolter'],
+        defaultOptionIds: [],
       });
     });
   });

@@ -8,6 +8,7 @@ import type { LimitModifier, ModelGroup, Unit } from '../../src/types/army';
 import { attr, isNode, newDiagnostics } from './common';
 import type { Bounds, IndexedNode, SourceIndex, XmlNode } from './common';
 import {
+  attachBranchGroupCaps,
   bindSquadTree,
   collectModelEntries,
   collectSquadLayout,
@@ -1673,5 +1674,135 @@ describe('mainStatlineIndex', () => {
   it('takes the first when every model is named apart, or there is none', () => {
     expect(mainStatlineIndex([{ otherStatline: true }, { otherStatline: true }])).toBe(0);
     expect(mainStatlineIndex([])).toBe(0);
+  });
+});
+
+describe('entryLink[type="selectionEntryGroup"] and branch group caps (task 21.21)', () => {
+  it('follows selectionEntryGroup entryLinks containing models, merges link bounds, guards cycles, and attaches branch group caps', () => {
+    const body =
+      '<sharedSelectionEntryGroups>' +
+      '<selectionEntryGroup id="g-special" name="Special Troopers">' +
+      '<selectionEntries>' +
+      '<selectionEntry type="model" id="m-flamer" name="Trooper A">' +
+      unitProfileXml('Trooper') +
+      '<constraints><constraint type="max" value="1" field="selections" scope="parent" shared="true" id="fa"/></constraints>' +
+      '</selectionEntry>' +
+      '<selectionEntry type="model" id="m-plasma" name="Trooper B">' +
+      unitProfileXml('Trooper') +
+      '<constraints><constraint type="max" value="1" field="selections" scope="parent" shared="true" id="fb"/></constraints>' +
+      '</selectionEntry>' +
+      '<selectionEntry type="model" id="m-melta" name="Trooper C">' +
+      unitProfileXml('Trooper') +
+      '<constraints><constraint type="max" value="1" field="selections" scope="parent" shared="true" id="fc"/></constraints>' +
+      '</selectionEntry>' +
+      '</selectionEntries>' +
+      '<entryLinks>' +
+      '<entryLink id="cycle-link" name="Cycle" type="selectionEntryGroup" targetId="g-special"/>' +
+      '</entryLinks>' +
+      '</selectionEntryGroup>' +
+      '</sharedSelectionEntryGroups>' +
+      '<selectionEntry type="unit" id="u-squad" name="Trooper Squad">' +
+      unitProfileXml('Trooper') +
+      '<selectionEntryGroups>' +
+      '<selectionEntryGroup id="g-comp" name="Unit Composition" defaultSelectionEntryId="br-10">' +
+      '<constraints>' +
+      '<constraint type="min" value="1" field="selections" scope="parent" shared="true" id="cmin"/>' +
+      '<constraint type="max" value="1" field="selections" scope="parent" shared="true" id="cmax"/>' +
+      '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry type="upgrade" id="br-10" name="10 Troopers">' +
+      '<selectionEntryGroups>' +
+      '<selectionEntryGroup id="g-9" name="9 Troopers">' +
+      '<constraints>' +
+      '<constraint type="min" value="9" field="selections" scope="parent" shared="true" id="g9min"/>' +
+      '<constraint type="max" value="9" field="selections" scope="parent" shared="true" id="g9max"/>' +
+      '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry type="model" id="m-base" name="Base Trooper">' +
+      unitProfileXml('Trooper') +
+      '<constraints><constraint type="min" value="6" field="selections" scope="parent" shared="true" id="bmin1"/>' +
+      '<constraint type="max" value="9" field="selections" scope="parent" shared="true" id="bmax1"/></constraints>' +
+      '</selectionEntry>' +
+      '</selectionEntries>' +
+      '<entryLinks>' +
+      '<entryLink id="lnk-sp-2" name="Special" type="selectionEntryGroup" targetId="g-special">' +
+      '<constraints><constraint type="max" value="2" field="selections" scope="parent" shared="true" id="l2max"/></constraints>' +
+      '</entryLink>' +
+      '</entryLinks>' +
+      '</selectionEntryGroup>' +
+      '</selectionEntryGroups>' +
+      '<selectionEntries>' +
+      '<selectionEntry type="model" id="m-sgt" name="Sergeant">' +
+      unitProfileXml('Sergeant') +
+      '<constraints><constraint type="min" value="1" field="selections" scope="parent" shared="true" id="smin1"/>' +
+      '<constraint type="max" value="1" field="selections" scope="parent" shared="true" id="smax1"/></constraints>' +
+      '</selectionEntry>' +
+      '</selectionEntries>' +
+      '</selectionEntry>' +
+      '<selectionEntry type="upgrade" id="br-20" name="20 Troopers">' +
+      '<selectionEntryGroups>' +
+      '<selectionEntryGroup id="g-18" name="18 Troopers">' +
+      '<constraints>' +
+      '<constraint type="min" value="18" field="selections" scope="parent" shared="true" id="g18min"/>' +
+      '<constraint type="max" value="18" field="selections" scope="parent" shared="true" id="g18max"/>' +
+      '</constraints>' +
+      '<selectionEntries>' +
+      '<selectionEntry type="model" id="m-base" name="Base Trooper">' +
+      unitProfileXml('Trooper') +
+      '<constraints><constraint type="min" value="12" field="selections" scope="parent" shared="true" id="bmin2"/>' +
+      '<constraint type="max" value="18" field="selections" scope="parent" shared="true" id="bmax2"/></constraints>' +
+      '</selectionEntry>' +
+      '</selectionEntries>' +
+      '<entryLinks>' +
+      '<entryLink id="lnk-sp-4" name="Special" type="selectionEntryGroup" targetId="g-special">' +
+      '<constraints><constraint type="max" value="4" field="selections" scope="parent" shared="true" id="l4max"/></constraints>' +
+      '</entryLink>' +
+      '</entryLinks>' +
+      '</selectionEntryGroup>' +
+      '</selectionEntryGroups>' +
+      '<selectionEntries>' +
+      '<selectionEntry type="model" id="m-sgt" name="Sergeant">' +
+      unitProfileXml('Sergeant') +
+      '<constraints><constraint type="min" value="2" field="selections" scope="parent" shared="true" id="smin2"/>' +
+      '<constraint type="max" value="2" field="selections" scope="parent" shared="true" id="smax2"/></constraints>' +
+      '</selectionEntry>' +
+      '</selectionEntries>' +
+      '</selectionEntry>' +
+      '</selectionEntries>' +
+      '</selectionEntryGroup>' +
+      '</selectionEntryGroups>' +
+      '</selectionEntry>';
+    const index = indexOf(body);
+    const unit = index.byId.get('u-squad');
+    if (unit === undefined) throw new Error('missing squad');
+    const diagnostics = newDiagnostics();
+    const layout = collectSquadLayout(index, unit.node as XmlNode, diagnostics);
+    expect(diagnostics.unresolvedEntryLinks).toBe(0);
+    expect(layout.entries).toHaveLength(5);
+    expect(layout.branchCandidateTotals).toEqual([10, 10, 20, 20]);
+
+    const groupIds = layout.entries.map((e) => {
+      const n = (attr(e.node, 'name') ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      return n;
+    });
+    const modelGroups: Record<string, ModelGroup> = {};
+    layout.entries.forEach((e, i) => {
+      const b = modelGroupBounds(e, layout.entries.length);
+      modelGroups[groupIds[i]] = {
+        id: groupIds[i],
+        name: groupIds[i],
+        category: 'follower',
+        stats: e.stats,
+        minQuantity: b.min,
+        maxQuantity: b.max,
+        availableOptions: [],
+        equippedWargear: [],
+      };
+    });
+    const tree = bindSquadTree(layout.draftTree, groupIds, modelGroups);
+    attachBranchGroupCaps(tree, modelGroups);
+    expect(modelBoundsAt(modelGroups['trooper-a'], { 'base-trooper': 8, sergeant: 1, 'trooper-b': 1, 'trooper-c': 1 }).max).toBe(0);
+    expect(modelBoundsAt(modelGroups['trooper-a'], { 'base-trooper': 8, sergeant: 1, 'trooper-b': 1 }).max).toBe(1);
+    expect(modelBoundsAt(modelGroups['trooper-a'], { 'base-trooper': 15, sergeant: 2, 'trooper-a': 1, 'trooper-b': 1, 'trooper-c': 1 }).max).toBe(1);
   });
 });

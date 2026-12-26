@@ -83,6 +83,7 @@ import type { CorrectionRun } from './bsdata/corrections';
 import { attachLimits } from './bsdata/limits';
 import type { LimitModelInput } from './bsdata/limits';
 import {
+  attachBranchGroupCaps,
   bindSquadTree,
   characteristics,
   collectSquadLayout,
@@ -101,11 +102,17 @@ import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoad
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, parseUnitsJson, validateUnit } from './bsdata/validate';
 import {
+  ADDED_GROUP_OPTIONS,
   attachSharedUnitCaps,
   DIRECT_OPTION_ENTRIES,
   MODEL_GROUP_LINKS,
+  OPTION_NAME_OVERRIDES,
+  UNIT_WEAPON_OPTIONS,
+  unusedAddedGroupOptions,
   unusedDirectOptions,
   unusedModelGroupLinks,
+  unusedOptionNameOverrides,
+  unusedUnitWeaponOptions,
 } from './bsdata/modelGroupLinks';
 import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
 import { buildWargear, optionPointsOf } from './bsdata/wargear';
@@ -313,7 +320,17 @@ const buildUnit = (
       bareGroups.length > 1 && max === 1 && maxGroupSize > 1 ? 'leader' : 'follower';
     const wargear: WargearBuild =
       crucible === undefined
-        ? buildWargear(index, entry.node, diagnostics, faction + ' / ' + name + ' / ' + groupName, attr(datasheet, 'id'))
+        ? buildWargear(
+            index,
+            entry.node,
+            diagnostics,
+            faction + ' / ' + name + ' / ' + groupName,
+            attr(datasheet, 'id'),
+            undefined,
+            undefined,
+            undefined,
+            sheet
+          )
         : { options: [], equipped: [], groups: [], names: {}, followed: [], baked: [], sources: { options: {}, groups: {} } };
     const group: ModelGroup = {
       id,
@@ -335,7 +352,7 @@ const buildUnit = (
     wargear.followed.forEach((followed) => usedModelGroupLinks.add(followed.entry));
     cappedModels.push({ group, build: wargear });
   }
-  if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
+  if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics, squadLayout.branchUpgradeMins);
   attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
   const optionPoints = crucible === undefined ? optionPointsOf(limitInputs, faction + ' / ' + name) : undefined;
 
@@ -399,6 +416,7 @@ const buildUnit = (
     shared.uncarried.forEach((u) =>
       diagnostics.uncarriedSharedMax.push(`${faction} / ${name}: group ${u.wrapperId}, max ${u.max}`)
     );
+    attachBranchGroupCaps(squadTree, modelGroups);
   }
 
   // --- model types (task 8.02) ----------------------------------------
@@ -1037,6 +1055,27 @@ const run = (): void => {
   if (unusedDirect.length > 0) {
     console.error('Direct option entries that no model offers (nothing written):');
     unusedDirect.forEach((id) => console.error('  - ' + id));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedUnitOpts = unusedUnitWeaponOptions(UNIT_WEAPON_OPTIONS, diagnostics.unitWeaponOptions);
+  if (unusedUnitOpts.length > 0) {
+    console.error('Unit weapon options that no unit offers (nothing written):');
+    unusedUnitOpts.forEach((u) => console.error('  - ' + u.entryId + ' -> ' + u.modelId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedAddedOpts = unusedAddedGroupOptions(ADDED_GROUP_OPTIONS, diagnostics.addedGroupOptions);
+  if (unusedAddedOpts.length > 0) {
+    console.error('Added group options whose group was not reached (nothing written):');
+    unusedAddedOpts.forEach((g) => console.error('  - ' + g.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedNameOverrides = unusedOptionNameOverrides(OPTION_NAME_OVERRIDES, diagnostics.optionNameOverrides);
+  if (unusedNameOverrides.length > 0) {
+    console.error('Option name overrides that matched nothing (nothing written):');
+    unusedNameOverrides.forEach((o) => console.error('  - ' + o.entryId));
     process.exitCode = 1;
     return;
   }

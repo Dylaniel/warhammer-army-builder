@@ -211,6 +211,8 @@ interface UnitContext {
    * option): counting one of them is counting that group's models.
    */
   carried: Map<string, string[]>;
+  branchUpgradeMins?: ReadonlyMap<string, number>;
+  minBranchMin?: number;
 }
 
 const ARMY_SCOPES = ['roster', 'force', 'primary-catalogue', 'primary-category'];
@@ -291,7 +293,23 @@ const testOf = (
   const scope = attr(condition, 'scope');
   if (attr(condition, 'field') === 'forces') return { ok: false, reason: 'army' };
   if (scope !== undefined && ARMY_SCOPES.indexOf(scope) !== -1) return { ok: false, reason: 'army' };
-  if (type === 'instanceOf' || type === 'notInstanceOf') return { ok: false, reason: 'identity' };
+  if (type === 'instanceOf' || type === 'notInstanceOf') {
+    const childId = attr(condition, 'childId');
+    const val = toNumber(attr(condition, 'value'));
+    const branchMin = childId === undefined ? undefined : ctx.branchUpgradeMins?.get(childId);
+    if (
+      type === 'instanceOf' &&
+      val === 1 &&
+      attr(condition, 'field') === 'selections' &&
+      (scope === 'ancestor' || scope === 'unit' || scope === 'root-entry' || scope === ctx.datasheetId) &&
+      branchMin !== undefined &&
+      ctx.minBranchMin !== undefined &&
+      branchMin > ctx.minBranchMin
+    ) {
+      return { ok: true, value: { count: { kind: 'models' }, op: 'atLeast', value: branchMin } };
+    }
+    return { ok: false, reason: 'identity' };
+  }
   const op = type === undefined ? undefined : OPS[type];
   const value = toNumber(attr(condition, 'value'));
   if (op === undefined || value === undefined || attr(condition, 'field') !== 'selections') return { ok: false, reason: 'unsupported' };
@@ -384,7 +402,8 @@ export const attachLimits = (
   datasheet: XmlNode,
   unit: { name: string; faction: string },
   models: LimitModelInput[],
-  diagnostics: RunDiagnostics
+  diagnostics: RunDiagnostics,
+  branchUpgradeMins?: ReadonlyMap<string, number>
 ): void => {
   const unitInfo = { key: unit.faction + ' / ' + unit.name, faction: unit.faction };
   const datasheetId = attr(datasheet, 'id');
@@ -392,7 +411,21 @@ export const attachLimits = (
   const dropped = (label: string, mod: XmlNode): void => stat(diagnostics.limits.notCarried, label, mod, unitInfo);
 
   // --- ids a condition can name -------------------------------------------------
-  const ctx: UnitContext = { datasheetId, models: [], options: new Map(), groups: new Map(), carried: new Map() };
+  let minBranchMin: number | undefined;
+  if (branchUpgradeMins !== undefined && branchUpgradeMins.size > 0) {
+    branchUpgradeMins.forEach((v) => {
+      if (minBranchMin === undefined || v < minBranchMin) minBranchMin = v;
+    });
+  }
+  const ctx: UnitContext = {
+    datasheetId,
+    models: [],
+    options: new Map(),
+    groups: new Map(),
+    carried: new Map(),
+    branchUpgradeMins,
+    minBranchMin,
+  };
   for (let m = 0; m < models.length; m += 1) {
     const ids: string[] = [];
     [models[m].node, models[m].linkNode].forEach((n) => {
@@ -491,7 +524,9 @@ export const attachLimits = (
       const optionId = source.addition ? build.options.filter((o) => o.groupId === groupId).map((o) => o.id)[0] : undefined;
       constraintsOf(source.nodes).forEach((c) => {
         if (c.field !== 'selections' || (c.type !== 'min' && c.type !== 'max')) return;
-        if (c.scope === 'parent' || c.scope === 'self') addSlot(c.id, { modelGroupId: mg, kind: 'group', field: c.type, groupId });
+        if (source.unitScoped && source.addition && optionId !== undefined && c.type === 'max' && (c.scope === 'parent' || isUnitScope(c.scope))) {
+          addSlot(c.id, { modelGroupId: mg, kind: 'option', field: 'unitMax', optionId, groupId });
+        } else if (c.scope === 'parent' || c.scope === 'self') addSlot(c.id, { modelGroupId: mg, kind: 'group', field: c.type, groupId });
         else if (source.addition && optionId !== undefined && c.type === 'max' && isUnitScope(c.scope)) {
           addSlot(c.id, { modelGroupId: mg, kind: 'option', field: 'unitMax', optionId, groupId });
         } else addSlot(c.id, { modelGroupId: mg, kind: 'other', note: 'constraint scope not expressed (' + c.scope + ')' });

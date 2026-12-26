@@ -489,3 +489,57 @@ describe('modelBoundsAt', () => {
     expect(modelBoundsAt(group, { special: 20 })).toEqual({ min: 0, max: 0 });
   });
 });
+
+describe('attachLimits: instanceOf on branchUpgradeMins (task 21.21)', () => {
+  const BRANCH_UNIT =
+    '<selectionEntry type="unit" id="u-br" name="Squad">' +
+    '<selectionEntryGroups>' +
+    '<selectionEntryGroup id="g-sp" name="Special">' +
+    '<selectionEntries>' +
+    '<selectionEntry type="model" id="m-sp" name="Specialist">' +
+    '<constraints>' + cons('c-sp-max', 'max', 1) + '</constraints>' +
+    '<modifiers>' +
+    mod('increment', 'c-sp-max', '1', '<conditions>' + test('instanceOf', 1, 'ancestor', 'br-20') + '</conditions>') +
+    mod('increment', 'c-sp-max', '1', '<conditions>' + test('instanceOf', 1, 'ancestor', 'br-10') + '</conditions>') +
+    '</modifiers>' +
+    '</selectionEntry>' +
+    '</selectionEntries>' +
+    '</selectionEntryGroup>' +
+    '</selectionEntryGroups>' +
+    '</selectionEntry>';
+
+  it('converts instanceOf for a strictly larger branch upgrade into an atLeast model-count test', () => {
+    const index = indexOf(BRANCH_UNIT);
+    const datasheet = index.byId.get('u-br')?.node;
+    const modelNode = index.byId.get('m-sp')?.node;
+    if (datasheet === undefined || modelNode === undefined) throw new Error('missing fixture');
+    const diagnostics = newDiagnostics();
+    const build = buildWargear(index, modelNode as XmlNode, diagnostics, 'Test unit', 'u-br');
+    const group: ModelGroup = {
+      id: 'specialist',
+      name: 'Specialist',
+      category: 'follower',
+      stats: STATS,
+      minQuantity: 0,
+      maxQuantity: 1,
+      availableOptions: build.options,
+      equippedWargear: build.equipped,
+    };
+    const branchMins = new Map<string, number>([
+      ['br-10', 10],
+      ['br-20', 20],
+    ]);
+    attachLimits(
+      index,
+      datasheet as XmlNode,
+      { name: 'Squad', faction: 'Test' },
+      [{ group, node: modelNode as XmlNode, wrapperId: 'g-sp', build }],
+      diagnostics,
+      branchMins
+    );
+    expect(group.limitModifiers).toEqual([
+      { field: 'max', op: 'add', value: 1, when: { count: { kind: 'models' }, op: 'atLeast', value: 20 } },
+    ]);
+    expect(statOf(diagnostics.limits.notCarried, 'identity test')).toBe(1);
+  });
+});
