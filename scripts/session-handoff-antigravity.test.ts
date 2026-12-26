@@ -107,6 +107,28 @@ describe('session-handoff-antigravity.mjs', () => {
     expect(fs.existsSync(path.join(root, 'openforge-handoff'))).toBe(false);
   });
 
+  it('handles the full 11-key live PreInvocation payload for main and sub-agent', () => {
+    const file = path.join(root, 'logs', 'transcript_full.jsonl');
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, compactions(5).map((text) => `${text}\n`).join(''));
+    const livePayload = {
+      artifactDirectoryPath: path.join(root, 'brain', 'main-conv'),
+      conversationId: 'main-conv',
+      cwd: root,
+      hookEventName: 'PreInvocation',
+      initialNumSteps: 0,
+      invocationNum: 1,
+      lastUserInput: 'continue',
+      modelName: 'gemini-4-hydrogen',
+      rootConversationId: 'main-conv',
+      transcriptPath: file,
+      workspacePaths: [root],
+    };
+    expect(run({ ...livePayload, conversationId: 'sub-conv' })).toEqual({});
+    expect(fs.existsSync(path.join(root, 'openforge-handoff'))).toBe(false);
+    expect(run(livePayload)).toEqual(hit(5));
+  });
+
   it.each(['../../escaped', 'C:\\x', 'n'.repeat(999)])('keeps the file for id %j inside', (id) => {
     const file = transcript(compactions(5));
     expect(run(call(file, { conversationId: id, rootConversationId: id }))).toEqual(hit(5));

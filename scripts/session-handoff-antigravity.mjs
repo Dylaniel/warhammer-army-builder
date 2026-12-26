@@ -4,7 +4,9 @@
 // It runs before every model call, so the message goes out once per compaction: the count last
 // announced is saved per conversation, and when that can't be read or saved it says nothing. It
 // always exits 0 with JSON, {} when there is nothing to say. It runs on load, because hooks.json
-// imports it. Not tried live yet.
+// imports it. Confirmed live 2026-12-26 (Antigravity hub-2.43.1): PreInvocation delivers
+// `rootConversationId` and `transcriptPath` (`transcript_full.jsonl`), `CHECKPOINT` lines match,
+// sub-agents return `{}`, and `injectSteps` reaches the model.
 //
 // Accepted limit: the whole log is read before every model call. Measured: about 0.2 s for the
 // largest of 130 real logs (4 MB), about 1 s at 20 MB. If logs grow, save the byte offset and read
