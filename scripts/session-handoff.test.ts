@@ -9,9 +9,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   AUTO_COMPACTION_LIMIT,
-  countAutoBoundaries,
   countInTranscript,
   handoffMessage,
+  isAutoBoundary,
   parseSavedCount,
   respond,
   stateFileName,
@@ -38,6 +38,9 @@ const mention = JSON.stringify({
   type: 'user',
   message: { content: `what is a compact_boundary? ${boundary('auto')}` },
 });
+// An automatic boundary with its isSidechain field set to `value` (undefined: no field at all).
+const autoWithSidechain = (value: boolean | undefined) =>
+  JSON.stringify({ ...JSON.parse(boundary('auto')), isSidechain: value });
 
 function transcript(lines: string[]) {
   const file = path.join(root, 'transcript.jsonl');
@@ -70,7 +73,7 @@ const context = (stdout: string): string =>
   JSON.parse(stdout).hookSpecificOutput.additionalContext;
 
 describe('counting', () => {
-  it('counts only automatic boundaries', () => {
+  it('counts only automatic boundaries', async () => {
     const lines = [
       boundary('auto'),
       boundary('manual'),
@@ -82,7 +85,15 @@ describe('counting', () => {
       JSON.stringify({ type: 'user', subtype: 'compact_boundary' }),
       boundary('auto'),
     ];
-    expect(countAutoBoundaries(lines)).toBe(2);
+    await expect(countInTranscript(transcript(lines))).resolves.toBe(2);
+  });
+
+  it.each([
+    [true, false],
+    [false, true],
+    [undefined, true],
+  ])('isSidechain %j: counts %j', (value, counts) => {
+    expect(isAutoBoundary(autoWithSidechain(value))).toBe(counts);
   });
 
   it('reads a file with very long lines and no final newline', async () => {
@@ -126,6 +137,14 @@ describe('respond', () => {
   it('does not count manual compactions', async () => {
     const file = transcript([...autos(4), boundary('manual'), boundary('manual'), mention]);
     expect(await respond(start(file), stateDir)).toBe('');
+  });
+
+  it('does not count a sub-agent boundary: 4 main plus 1 sidechain stay silent', async () => {
+    const file = transcript([...autos(4), autoWithSidechain(true)]);
+    expect(await respond(start(file), stateDir)).toBe('');
+    // A main boundary with isSidechain false is still counted.
+    const fifth = transcript([...autos(4), autoWithSidechain(true), autoWithSidechain(false)]);
+    expect(context(await respond(start(fifth), stateDir))).toMatch(/5 times/);
   });
 
   it('saves the number of the coming compaction, and prints nothing', async () => {

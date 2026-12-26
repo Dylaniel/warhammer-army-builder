@@ -11,6 +11,9 @@
 // Code's docs don't say whether that line is written before SessionStart runs, so PreCompact saves
 // "this will be compaction number n+1" in the temp folder, and SessionStart takes the larger of that
 // and the transcript's own count.
+//
+// Accepted limit: if a compaction is announced but then fails or is cancelled, the saved number is
+// one too high, so after a resume the message can come one compaction early.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,7 +23,10 @@ import { fileURLToPath } from 'node:url';
 export const AUTO_COMPACTION_LIMIT = 5;
 const MARKER = 'compact_boundary';
 
-/** Whether a transcript line records an automatic compaction, not just a mention of one. */
+/**
+ * Whether a transcript line records an automatic compaction of the main session: not a mention of
+ * one, and not a sub-agent's (its lines carry `isSidechain: true`; a line without the field counts).
+ */
 export function isAutoBoundary(line) {
   if (!line.includes(MARKER)) return false;
   try {
@@ -28,17 +34,12 @@ export function isAutoBoundary(line) {
     return (
       entry?.type === 'system' &&
       entry.subtype === MARKER &&
-      entry.compactMetadata?.trigger === 'auto'
+      entry.compactMetadata?.trigger === 'auto' &&
+      entry.isSidechain !== true
     );
   } catch {
     return false;
   }
-}
-
-export function countAutoBoundaries(lines) {
-  let count = 0;
-  for (const line of lines) if (isAutoBoundary(line)) count += 1;
-  return count;
 }
 
 /** The number PreCompact saved, or 0 when the text is no such number. */
