@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Army } from '../types/army';
 import ArmyNoteField from './ArmyNoteField';
 import FactionSelects from './FactionSelects';
@@ -23,6 +23,7 @@ interface EditArmyModalProps {
 // key it on army.id, so a cross-tab reload (new army object, same record) keeps the
 // typed text, while opening on another army or reopening starts from stored values.
 export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditArmyModalProps) {
+  const idPrefix = useId();
   const [formData, setFormData] = useState({
     armyName: army.armyName,
     faction: army.faction,
@@ -71,11 +72,11 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
         </h3>
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div className="flex items-center mb-2">
-            <label className={FORM_LABEL_CLASS} htmlFor="armyName">
+            <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-armyName`}>
               Army Name
             </label>
             <input
-              id="armyName"
+              id={`${idPrefix}-armyName`}
               name="armyName"
               type="text"
               value={formData.armyName}
@@ -104,11 +105,11 @@ export default function EditArmyModal({ isOpen, onClose, onSubmit, army }: EditA
             }}
           />
           <div className="flex items-center mb-2">
-            <label className={FORM_LABEL_CLASS} htmlFor="points">
+            <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-points`}>
               Points Limit
             </label>
             <input
-              id="points"
+              id={`${idPrefix}-points`}
               name="points"
               type="text"
               inputMode="numeric"

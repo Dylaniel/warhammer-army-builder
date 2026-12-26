@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Army, ArmyEdition } from '../types/army';
 import ArmyNoteField from './ArmyNoteField';
 import FactionSelects from './FactionSelects';
@@ -30,6 +30,7 @@ export default function NewArmyModal({
   edition,
   onSubmit,
 }: NewArmyModalProps) {
+  const idPrefix = useId();
   const [formData, setFormData] = useState({
     armyName: '',
     faction: '',
@@ -78,11 +79,11 @@ export default function NewArmyModal({
       </h3>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="flex items-center mb-2">
-          <label className={FORM_LABEL_CLASS} htmlFor="armyName">
+          <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-armyName`}>
             {'Army Name'}
           </label>
           <input
-            id="armyName"
+            id={`${idPrefix}-armyName`}
             name="armyName"
             type="text"
             value={formData.armyName}
@@ -105,11 +106,11 @@ export default function NewArmyModal({
           }}
         />
         <div className="flex items-center mb-2">
-          <label className={FORM_LABEL_CLASS} htmlFor="points">
+          <label className={FORM_LABEL_CLASS} htmlFor={`${idPrefix}-points`}>
             {'Points'}
           </label>
           <input
-            id="points"
+            id={`${idPrefix}-points`}
             name="points"
             type="text"
             inputMode="numeric"
