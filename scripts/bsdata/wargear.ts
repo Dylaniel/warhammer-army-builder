@@ -394,8 +394,9 @@ const canRise = (max: number | null | undefined, modifiers: LimitModifier[] | un
 /**
  * `Unit.wargearPoints` from the options whose BSData entry has a `pts` price of its own. An option
  * that can never be picked (its cap stays 0: only a detachment, which is not read, opens it) has
- * no price. The app prices an item by its name alone, so one name with two prices, or a priced
- * name the unit also carries as fixed gear, fails the run. Call after `attachLimits`.
+ * no price. The app prices an item by its name alone, so one name with two prices among the
+ * options that can be picked (free counts as a price), or a priced name the unit also carries as
+ * fixed gear, fails the run. Call after `attachLimits`.
  */
 export const optionPointsOf = (
   models: readonly { group: ModelGroup; build: WargearBuild }[],
@@ -407,9 +408,16 @@ export const optionPointsOf = (
       const pickable =
         group !== undefined && canRise(group.max, group.limitModifiers) && canRise(option.max, option.limitModifiers);
       const cost = (build.sources.options[option.id]?.nodes ?? []).map(ptsCostOf).find((c) => c > 0) ?? 0;
-      return { option, points: pickable ? cost : 0 };
+      return { option, pickable, points: pickable ? cost : 0 };
     })
   );
+  const prices = new Map<string, number>();
+  priced.forEach(({ option, pickable, points }) => {
+    if (!pickable) return;
+    const key = priceKey(option.name ?? option.id);
+    if ((prices.get(key) ?? points) !== points) throw new Error(context + ': two prices for ' + option.id);
+    prices.set(key, points);
+  });
   const points = wargearPointsOf(priced, context);
   const carried = models.flatMap(({ group }) => group.equippedWargear.map((id) => priceKey(group.wargearNames?.[id] ?? id)));
   const free = carried.find((key) => points[key] !== undefined);

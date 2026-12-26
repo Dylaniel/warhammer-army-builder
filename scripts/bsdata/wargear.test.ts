@@ -1022,6 +1022,49 @@ describe('optionPointsOf', () => {
     expect(optionPointsOf([{ group, build: result }], 'Test unit')).toEqual({ 'far anchor': 25 });
   });
 
+  /** One model per list of entries, each with the same gear carried. */
+  const modelsOf = (entries: string[], carried: Record<string, string> = {}) =>
+    entries.map((xml, i) => {
+      const { result } = build(
+        '<selectionEntry type="model" id="m" name="Barrow"><selectionEntryGroups><selectionEntryGroup id="w" name="Wargear">' +
+          '<selectionEntries>' + xml + '</selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntry>',
+        'm'
+      );
+      const group: ModelGroup = {
+        id: 'barrow-' + String(i),
+        name: 'Barrow',
+        category: 'follower',
+        stats: { movement: 0, toughness: 6, save: '3+', wounds: 8, leadership: '7+', objectiveControl: 0 },
+        minQuantity: 1,
+        maxQuantity: 1,
+        availableOptions: result.options,
+        equippedWargear: Object.keys(carried),
+        wargearNames: carried,
+      };
+      return { group, build: result };
+    });
+  const deck = (points: number, max = 1): string => paid('a', 'Gun Deck', points, limits(undefined, max));
+
+  it('fails on a priced item that is also carried gear', () => {
+    expect(() => optionPointsOf(modelsOf([deck(15)], { x: 'Gun Deck' }), 'Test unit')).toThrow(
+      'Test unit: a priced item is also carried gear: gun deck'
+    );
+  });
+
+  it('fails on one name with two prices', () => {
+    expect(() => optionPointsOf(modelsOf([deck(15), deck(20)]), 'Test unit')).toThrow('Test unit: two prices for ');
+  });
+
+  it('fails on a name that is free on one model and priced on another', () => {
+    for (const entries of [[deck(0), deck(15)], [deck(15), deck(0)]]) {
+      expect(() => optionPointsOf(modelsOf(entries), 'Test unit')).toThrow('Test unit: two prices for ');
+    }
+  });
+
+  it('ignores the price of an option that can never be picked', () => {
+    expect(optionPointsOf(modelsOf([deck(15), deck(0, 0)]), 'Test unit')).toEqual({ 'gun deck': 15 });
+  });
+
   it('has none when no entry has a price', () => {
     expect(pointsOf(upgrade('b', 'Flag', 1) + paid('a', 'Free deck', 0, limits(undefined, 1)))).toBeUndefined();
   });
