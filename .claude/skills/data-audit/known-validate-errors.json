@@ -1,57 +1,33 @@
 {
-  "asOf": "2026-12-23",
+  "asOf": "2026-12-25",
   "note": "Every error `npm run parse:bsdata -- --validate` reports on main (1,778 units), compared by faction + unit + message. Each entry is either a fault that belongs to a task (`task`, `wrong`) or accepted (`accepted`), and says in `print` what the printed datasheet shows and where that was checked. repro-check.mjs refuses a list that breaks this. No prices, stats or rules text here: this repo is public.",
   "errors": [
-    {
-      "faction": "Adepta Sororitas",
-      "unit": "Celestian Sacresant Aveline [Legends]",
-      "message": "pointTier 0 has non-positive/NaN points",
-      "task": "21.00",
-      "wrong": "Costs nothing in the app. BSData writes the price on the link that puts the unit in the faction, which the parser does not read (21.60 finding A-01).",
-      "print": "The datasheet has a normal price. Checked 2026-12-23 in the Wahapedia 10th edition export (private data repo, 10th/print-sources/wahapedia): Datasheets.csv, Datasheets_models_cost.csv."
-    },
-    {
-      "faction": "Chaos Space Marines",
-      "unit": "Kravek Morne",
-      "message": "pointTier 0 has non-positive/NaN points",
-      "task": "21.00",
-      "wrong": "Costs nothing in the app. BSData writes the price on the link that puts the unit in the faction, which the parser does not read (21.60 finding A-01).",
-      "print": "The datasheet has a normal price. Checked 2026-12-23 in the Wahapedia 10th edition export (private data repo, 10th/print-sources/wahapedia): Datasheets.csv, Datasheets_models_cost.csv."
-    },
     {
       "faction": "Genestealer Cults",
       "unit": "Ripper Swarms (Parasite of Mortrex)",
       "message": "pointTier 0 has non-positive/NaN points",
-      "accepted": "BSData's helper for models that Parasitic Infection (Parasite of Mortrex) adds during a battle, which costs nothing. Whether to hide it from the unit list is an open question for the owner in task 21.00.",
+      "accepted": "BSData's helper for models that Parasitic Infection (Parasite of Mortrex) adds during a battle, which costs nothing. The unit picker does not offer it (inPlayOnly; owner, 2026-12-24).",
       "print": "No datasheet of this name; the Ripper Swarms datasheet, filed under Tyranids, has a price. Checked 2026-12-23 in the Wahapedia 10th edition export (private data repo, 10th/print-sources/wahapedia): Datasheets.csv, Datasheets_models_cost.csv, Datasheets_abilities.csv."
-    },
-    {
-      "faction": "Space Marines",
-      "unit": "Land Speeder Storm [Legends]",
-      "message": "pointTier 0 has non-positive/NaN points",
-      "task": "21.00",
-      "wrong": "Costs nothing in the app. BSData writes the price on the link that puts the unit in the faction, which the parser does not read (21.60 finding A-01).",
-      "print": "The datasheet has a normal price. Checked 2026-12-23 in the Wahapedia 10th edition export (private data repo, 10th/print-sources/wahapedia): Datasheets.csv, Datasheets_models_cost.csv."
     },
     {
       "faction": "Tyranids",
       "unit": "Mucolid Spores (Sporocyst)",
       "message": "pointTier 0 has non-positive/NaN points",
-      "accepted": "BSData's helper for models that Seed Mucolids (Sporocyst) adds during a battle, which costs nothing. Whether to hide it from the unit list is an open question for the owner in task 21.00.",
+      "accepted": "BSData's helper for models that Seed Mucolids (Sporocyst) adds during a battle, which costs nothing. The unit picker does not offer it (inPlayOnly; owner, 2026-12-24).",
       "print": "No datasheet of this name; the Mucolid Spores datasheet has a price. Checked 2026-12-23 in the Wahapedia 10th edition export (private data repo, 10th/print-sources/wahapedia): Datasheets.csv, Datasheets_models_cost.csv, Datasheets_abilities.csv."
     },
     {
       "faction": "Tyranids",
       "unit": "Ripper Swarms (Parasite of Mortrex)",
       "message": "pointTier 0 has non-positive/NaN points",
-      "accepted": "BSData's helper for models that Parasitic Infection (Parasite of Mortrex) adds during a battle, which costs nothing. Whether to hide it from the unit list is an open question for the owner in task 21.00.",
+      "accepted": "BSData's helper for models that Parasitic Infection (Parasite of Mortrex) adds during a battle, which costs nothing. The unit picker does not offer it (inPlayOnly; owner, 2026-12-24).",
       "print": "No datasheet of this name; the Ripper Swarms datasheet has a price. Checked 2026-12-23 in the Wahapedia 10th edition export (private data repo, 10th/print-sources/wahapedia): Datasheets.csv, Datasheets_models_cost.csv, Datasheets_abilities.csv."
     },
     {
       "faction": "Tyranids",
       "unit": "Spore Mines (Biovore)",
       "message": "pointTier 0 has non-positive/NaN points",
-      "accepted": "BSData's helper for models that Seed Spore Mines (Biovores) adds during a battle, which costs nothing. Whether to hide it from the unit list is an open question for the owner in task 21.00.",
+      "accepted": "BSData's helper for models that Seed Spore Mines (Biovores) adds during a battle, which costs nothing. The unit picker does not offer it (inPlayOnly; owner, 2026-12-24).",
       "print": "No datasheet of this name; the Spore Mines datasheet has a price. Checked 2026-12-23 in the Wahapedia 10th edition export (private data repo, 10th/print-sources/wahapedia): Datasheets.csv, Datasheets_models_cost.csv, Datasheets_abilities.csv."
     }
   ]
