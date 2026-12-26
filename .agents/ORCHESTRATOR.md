@@ -40,6 +40,13 @@ Sub-agents use `reviewer-checklist`, `qa-browser-harness` (both preloaded by rol
 
 **Suggest a new session** after each batch, or every two or three tasks, once the work is archived and pushed. After a compaction a session restarts at 133,000 tokens or more; a fresh one starts at about 91,000 (measured 2026-12-21). `tasks/tasks.md` and `of-git.mjs status` are the handover, so first write down there anything else the next session needs.
 
+**Hand off after five auto compactions** (owner decision 2026-12-25). A session gets worse with every compaction.
+
+- A hook (`scripts/session-handoff.mjs`; in Antigravity `session-handoff-antigravity.mjs`) says when a session has compacted by itself five times. Finish the step in hand, then hand over at the next clean point, even inside a long task: no sub-agent still changing files, both repos committed and pushed, and `tasks/tasks.md` (and the batch file) saying what is done and what comes next.
+- Hand over only the unfinished tasks the owner gave this session. Never the next batch or a task nobody asked for. If nothing is left, or everything left waits for the owner, don't hand over: stop and report.
+- The new session's prompt carries the owner's task list and limits word for word, what is done (with commits), the next step, where it must stop, and this same rule. No hand-off without a finished step since the last one, and no more hand-offs in a chain than the owner gave tasks.
+- With the desktop app's `start_session`, start the new session yourself (a fresh session in this same folder, not a new worktree). Without it (Antigravity, a terminal), print the prompt for the owner to paste into a new conversation. Then stop: tell the owner where the work continues, and do nothing more in the old session, because two orchestrators must never work at once.
+
 ## Owner prompts
 
 - Some prompts are drafted by another LLM that can't see the repo. Verify every factual claim against the repo before acting, and say plainly when one is wrong.

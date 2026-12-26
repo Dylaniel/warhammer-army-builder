@@ -15,6 +15,7 @@
 - **Commands** run in Windows PowerShell 5.1, not Git Bash: translate the bash examples in the skills and RUNBOOK (no `&&`). There are no tools for deleting, moving or searching files, so those are commands too.
 - **Commits can fail.** With the permission setting on manual review, `git commit` stopped with "Permission denied" on `.git/index.lock`, probably because commands ran in a sandbox. Don't work around it: tell the owner.
 - **The agent guard runs here** (`.agents/hooks.json`) on every tool call, for sub-agents too. If it blocks you, do what its message says or report it; don't reach the same end another way. It misses some deletes (`scripts/README.md`, "The agent guard"), so stay careful near linked folders.
+- **The hand-off hook runs here too** (`.agents/hooks.json`, before every model call; `ORCHESTRATOR.md`, "Session start"). It hasn't been tried live.
 - **Browser:** RUNBOOK's `mcp__Claude_Browser__*` tools don't exist here. A browser sub-agent is offered; it is untested on `localhost:3000`.
 - **What loads by itself:** `AGENTS.md`, `.agents/AGENTS.md` and the skill stubs in `.agents/skills/`. Nothing carries over from earlier conversations.
 - **Manual context and role loading:** Antigravity doesn't auto-load Claude Code's folder `CLAUDE.md` imports, `.claude/rules/*.md` `paths:` rules or the `skills:` frontmatter of `.claude/agents/*.md`.
