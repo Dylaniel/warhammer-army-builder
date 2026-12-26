@@ -52,6 +52,8 @@ Started 2026-12-25: the whole section is in [`tasks.md`](tasks.md), under Batch 
 - **Shared maxima, the rest** *(from 21.00, 2026-12-25)*: about 45 more units have a BSData group whose shared maximum no limit carries. 21.00 built the way to carry one (`sharedMaxLimits` in `scripts/bsdata/modelEntries.ts`) but uses it only where a limit modifier raises the unit's size (Atalan Jackals). Widening that condition covers cause (1) above. Bike Squad [Legends] shows it in the price too: a sergeant with six bikers and no Attack Bike isn't legal, but it can be clicked, and since 21.00 it costs as much as the same number of models with an Attack Bike among them.
 - **Too much special gear in a small kill team** *(from 21.00, 2026-12-25; new, because the smaller sizes could not be taken before)*: at the smallest size Fortis Kill Team can take grenade launchers, Talonstrike Kill Team plasma pistols and Indomitor Kill Team gauntlets that print doesn't allow yet. The first two are "for every 5 models" limits, the third a shared minimum. Atalan Jackals' two weapon limits, listed before, now show at the largest size too. High priority.
 - **Death Korps Grenadier Squad [Legends] has only one of its two mixes** *(moved from 21.00, 2026-12-25)*: with the Heavy Weapons Team the squad is one model smaller in print. It needs a way to choose between two mixes, as cause (3) above does. Low priority.
+- **Reavers and Ynnari Reavers pass a weapon limit in two clicks** *(from 21.00 QA, 2026-12-25; there before)*: add a blaster, then give it to the champion as well: the plain Reaver with a blaster is then over its limit of none. The app warns.
+- **A price missing for one Wolf Guard Headtakers mix would pass every check** *(from 21.00 QA, 2026-12-25; today's data is right)*: with one tier taken out, neither `validateUnit` nor the print check says anything, and the app prices that mix by its size. Where a unit has more than one price at a size, require a tier for every legal mix.
 
 ## 21.20 Missing options and wrong starting gear
 
@@ -93,6 +95,7 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 - **Numbers and keywords BSData has wrong** *(A-04)*: 121 entries, one row each in `stat-corrections.json`. That file corrects numbers only, so keywords need it extended; close its small gaps in `parking-lot.md` at the same time.
 - **Keywords spelled so that nothing recognises them** *(A-05, low)*: 15 entries, corrected in one place.
 - **One dice value in lower case** *(from 22.00's QA; owner-approved for this task 2026-12-23)*: the superfrag profile of Hammerfall Bunker's missile launcher.
+- **Aircraft show a plain movement number** *(from 21.00 QA, 2026-12-25; there before)*: print gives it with a plus sign, as a least distance. The print check ignores the sign.
 - **The Deathstrike missile is listed as a melee weapon** *(A-09)*: a range that isn't a plain number becomes "Melee". Make the parser stop on a value it can't read, here and for the Zzap gun.
 - **Weapons print has and the unit lacks, and the reverse** *(A-10, A-11)*, **and weapons under another name** *(D-08, low)*: BSData's gaps; decide per unit whether a correction is worth it.
 - **Two versions of one weapon show as one** *(from 19.00, 2026-12-22; there before)*: where two profiles of the same kind share a name but not their numbers, the weapon table has only the first (46 units, most of them [Crucible] characters or Legends). Seen on Centurion Devastators (grav-cannon), the T'au Commanders (missile pod: suit and drone), Bike Squad [Legends], Deathwatch Terminator Squad [Legends]. Parser (`collectWeapons`).
@@ -116,6 +119,7 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 - **Rules lose their value** *(from 19.10, 2026-12-22; there before)*: "Deadly Demise", "Scouts" and "Feel No Pain" are listed without the number print gives. BSData adds it with a modifier on the name (about 830), which the parser doesn't read.
 - **Space Marines units list both Oath of Moment and Templar Vows** *(from 19.10; there before)*: a base unit keeps what any chapter could show, and the app doesn't narrow it to the army's chapter. Black Templars should see only the Vows, everyone else only the Oath.
 - **Canis Rex's pilot is shown nowhere** *(from 18.00 review)*: Sir Hekhtur's statline and weapons apply once the Knight is destroyed. He is left out as a model (`EXCLUDED_MODEL_ENTRIES`), or he would count as a second one. The comment there says he has his own datasheet: true in print, not in the app.
+- **The picker's preview shows the wrong model's statline** *(from 21.00 review and QA, 2026-12-25; there before)*: Outrider Squad shows its ATV's and Bike Squad [Legends] its Attack Bike's, with their guns, though a new squad has neither. `getDisplayStats` takes the first leader group in the data. On the unit screen every statline has its name, but the ATV's shows without one in the squad.
 - **Transport capacity and officers' Orders are shown nowhere** *(same)*: print has a box for each; BSData has them as profile types `Transport` (148 units) and `Orders` (28). The parser's run report counts them.
 
 **From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
@@ -149,6 +153,7 @@ The audit made this the largest task, so it runs as four subtasks, each with its
 
 - **Copies of a unit:** a copy over the limit is refused when added or duplicated, with the reason, where the points ceiling shows its message. Today `armyCompositionWarnings.ts` only warns. Look the limits up first: 3 per datasheet, 6 for Battleline and Dedicated Transports, and whether an Epic Hero may be taken only once, which the app doesn't check at all.
 - **A click that lowers a limit** (a smaller squad, another choice) leaves an ordinary unit's picks over it, with a warning. Take them off and name them, as 20.20 does for [Crucible] characters.
+- **A saved unit stays in the section it was saved in** *(from 21.00 QA, 2026-12-25)*: 21.00 moved six units between Characters and the other sections, for new units only. In a saved army Chaplain Grimaldus still can't be the Warlord, and the Wardens of Ultramar still can, until the unit is taken out and added again. Move such a unit on load, and say so.
 - A saved or imported army that breaks a limit still loads whole, with the warning, and can't be made worse. Reuse what 20.30 builds for its two army limits.
 
 ## Questions of the audit, answered
