@@ -30,21 +30,7 @@ From the dead-code scan of 2026-12-23 and the owner's decisions of that day. "Ob
 
 ## 21.00 Prices, unit sizes and statlines
 
-- [ ] **21.00 Prices, unit sizes and statlines** *(High tier: points maths and parser; review + data QA)*. Done when: Every price, legal size and statline matches print.
-
-- **Three units cost nothing** *(A-01, high)*: Kravek Morne, Celestian Sacresant Aveline [Legends], Land Speeder Storm [Legends]. BSData has the price on the link that puts the unit in the faction.
-- **The second kind of model shows the first one's statline** *(A-02, high)*: Wolf Guard Headtakers' wolves, Kroot Farstalkers' hounds, Grimaldus' servitors, four Wardens of Ultramar.
-- **The largest size is one model short** *(A-06, high)*: Neurogaunts, Atalan Jackals.
-- **The Tidewall Shieldline's platform is free** *(A-07, high)*: an option's own cost isn't read; the same family as the next item.
-- **Three optional extra models are never charged for their own cost** *(from 16.00, 2026-12-22)*: Outrider Squad's ATV, Bike Squad [Legends]' Attack Bike and Shadow Spectres [Legends]' Exarch. A model entry's own cost is ignored when the datasheet has one, and the squad's step is read as the size of the whole unit, so sizes with the extra model are priced wrongly. Crusader Squad [Legends]' price depends on two model counts with too many combinations to list, so it keeps its old steps.
-- **Smallest size above the printed minimum** *(from 16.00, 2026-12-22)*: where one price covers a range of sizes the only tier is the largest, and the app takes it as the minimum: Deathwatch Spectrus Kill Team, Victrix Honour Guard, the Sanctifiers above.
-- **Sanctifiers are built two models too large** *(from the 16.20 print check, 2026-12-22)*: the one size in `adepta-sororitas.json` and `agents-of-the-imperium.json` counts both optional loadout models on top of the four Sanctifiers, where print has them among the four. The plasma gun Missionary's extra weapon isn't offered either. Not traced into BSData.
-- **Units over their own group limits** *(from 16.00 QA, 2026-12-22; there before)*: a fresh Sanctifiers squad is over a limit when added (4 hand flamers, limit 2; see above), and Wolf Scouts [Legends] and Proteus Kill Team [Legends] can pass a group limit through the header buttons. Hand-edited storage only: load clamps each model group but not the unit's total.
-- **Allied prices** *(from 16.00)*: 15 Agents of the Imperium units have another price when another faction takes them as allies. The app doesn't model allies' prices.
-
-**From the print check** *(21.70, 2026-12-23; there before; placed here by the owner 2026-12-24)*. The title in bold is in the note of the check's entries, which hold every unit and value:
-- **A unit stands in the wrong section of the army**: Chaplain Grimaldus and Kill Team Cassius [Legends] (Agents of the Imperium, Deathwatch) stand under Other Datasheets, so they can't be the Warlord; print has them under Characters. Masters of the Maelstrom and Wardens of Ultramar are the reverse: the app lets them be the Warlord, though they are Epic Heroes without being Characters (the 11th edition captures agree on both). Cause: `roleFor` in `scripts/parse-bsdata.ts` reads the unit's keywords only, where BSData has Character on one model, and takes Epic Hero for a Character. High priority.
-- **Leadership slip in BSData (third source agrees with print)**: Corsair Voidscarred, Scourges with Shardcarbines. Low priority.
+Started 2026-12-25: the whole section is in [`tasks.md`](tasks.md), under Batch 18, until it is archived.
 
 ## 21.10 Wargear limits
 
