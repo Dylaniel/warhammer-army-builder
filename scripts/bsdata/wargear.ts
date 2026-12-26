@@ -22,7 +22,7 @@ import {
   uniqueId,
 } from './common';
 import type { Bounds, RunDiagnostics, SourceIndex, XmlNode } from './common';
-import { MODEL_GROUP_LINKS, withoutLeftOut } from './modelGroupLinks';
+import { DIRECT_OPTION_ENTRIES, MODEL_GROUP_LINKS, withoutLeftOut } from './modelGroupLinks';
 import type { FollowedLink, ModelGroupLink } from './modelGroupLinks';
 import { STARTING_LOADOUTS, choicesNamed, findStartingLoadout } from './startingLoadouts';
 import type { StartingLoadout } from './startingLoadouts';
@@ -408,7 +408,8 @@ export const buildWargear = (
   context: string,
   unitId: string | undefined,
   loadouts: readonly StartingLoadout[] = STARTING_LOADOUTS,
-  listedLinks: readonly ModelGroupLink[] = MODEL_GROUP_LINKS
+  listedLinks: readonly ModelGroupLink[] = MODEL_GROUP_LINKS,
+  directOptions: readonly string[] = DIRECT_OPTION_ENTRIES
 ): WargearBuild => {
   const options: WargearOption[] = [];
   const groups: WargearChoiceGroup[] = [];
@@ -473,6 +474,58 @@ export const buildWargear = (
     diagnostics.perModelsGroups += 1;
   };
 
+  /**
+   * An optional addition: a one-option group of its own. `ref` is the container it sits in; a
+   * listed entry placed directly on the model has none, and is never a default.
+   */
+  const addAddition = (entry: XmlNode, name: string, groupName: string, ref?: number): void => {
+    // The id is the item's own slug, not prefixed with the container's name
+    // (`hunter-killer-missile`, not `wargear-hunter-killer-missile`). When another option
+    // of this model group already has it, the container's name goes back in front.
+    const bareId = slug(name);
+    const optionId = uniqueId(usedOptionIds.has(bareId) ? slug(groupName + '-' + name) : bareId, usedOptionIds);
+    const bakedBounds = bakeStaticBounds(entryNodesOf(index, entry), entryBoundsOf(index, entry), diagnostics, context + ' / ' + groupName + ' / ' + name);
+    baked.push(...bakedBounds.baked);
+    const bounds = bakedBounds.bounds;
+    const choiceGroup: WargearChoiceGroup = {
+      id: uniqueId(optionId, usedGroupIds),
+      name,
+      min: bounds.min !== undefined && bounds.min > 0 ? bounds.min : 0,
+      max: bounds.max === undefined ? null : bounds.max,
+      defaultOptionIds: [],
+    };
+    applyPerModels(choiceGroup, perModelsOf(entryNodesOf(index, entry)), groupName + ' / ' + name);
+    const addition: WargearOption = {
+      id: optionId,
+      description: groupName + ': ' + name,
+      exclusiveWith: [],
+      name,
+      groupId: choiceGroup.id,
+    };
+    const additionNested = nestedNote(entry, groupName + ' / ' + name);
+    if (additionNested !== '') diagnostics.nestedChoiceOptions.push(additionNested);
+    const additionUnitMax = unitMaxOf(index, entry, diagnostics, 'option', unitId);
+    if (additionUnitMax !== undefined) addition.unitMax = additionUnitMax;
+    // BSData's defaultAmount: an addition that is on by default is part of the loadout.
+    const additionDefault = defaultAmountOf(index, entry);
+    if (additionDefault !== undefined && additionDefault > (choiceGroup.max === null ? additionDefault : choiceGroup.max)) {
+      diagnostics.defaultsOverMax.push(context + ' / ' + groupName + ' / ' + name + ' (' + String(additionDefault) + ' > ' + String(choiceGroup.max) + ', ignored)');
+    } else if (ref !== undefined && additionDefault !== undefined && additionDefault >= 1) {
+      choiceGroup.defaultOptionIds.push(optionId);
+      choiceGroup.replaces = [slug(name)];
+      noteAmountDefault(ref, name);
+      diagnostics.defaultAmountOptions.total += 1;
+      const label = context + ' / ' + groupName + ' / ' + name + ' x' + String(additionDefault);
+      diagnostics.defaultAmountOptions.list.push(label);
+      if (additionDefault > 1) diagnostics.defaultAmountOptions.above1.push(label);
+    }
+    groups.push(choiceGroup);
+    options.push(addition);
+    const additionNodes = entryNodesOf(index, entry);
+    sources.groups[choiceGroup.id] = { nodes: additionNodes, refIds: idsOf(additionNodes), addition: true };
+    sources.options[optionId] = { nodes: additionNodes, refIds: idsOf(additionNodes), addition: true };
+  };
+
   // --- options and groups ---------------------------------------------
   for (let g = 0; g < refs.length; g += 1) {
     const group = refs[g].node;
@@ -492,51 +545,7 @@ export const buildWargear = (
         const name = attr(entries[i], 'name');
         if (name === undefined || META_SUBTREES.indexOf(name) !== -1) continue;
         if (classifyContainerEntry(index, entries[i]) !== 'option') continue;
-        // The id is the item's own slug, not prefixed with the container's name
-        // (`hunter-killer-missile`, not `wargear-hunter-killer-missile`). When another option
-        // of this model group already has it, the container's name goes back in front.
-        const bareId = slug(name);
-        const optionId = uniqueId(usedOptionIds.has(bareId) ? slug(groupName + '-' + name) : bareId, usedOptionIds);
-        const bakedBounds = bakeStaticBounds(entryNodesOf(index, entries[i]), entryBoundsOf(index, entries[i]), diagnostics, context + ' / ' + groupName + ' / ' + name);
-        baked.push(...bakedBounds.baked);
-        const bounds = bakedBounds.bounds;
-        const choiceGroup: WargearChoiceGroup = {
-          id: uniqueId(optionId, usedGroupIds),
-          name,
-          min: bounds.min !== undefined && bounds.min > 0 ? bounds.min : 0,
-          max: bounds.max === undefined ? null : bounds.max,
-          defaultOptionIds: [],
-        };
-        applyPerModels(choiceGroup, perModelsOf(entryNodesOf(index, entries[i])), groupName + ' / ' + name);
-        const addition: WargearOption = {
-          id: optionId,
-          description: groupName + ': ' + name,
-          exclusiveWith: [],
-          name,
-          groupId: choiceGroup.id,
-        };
-        const additionNested = nestedNote(entries[i], groupName + ' / ' + name);
-        if (additionNested !== '') diagnostics.nestedChoiceOptions.push(additionNested);
-        const additionUnitMax = unitMaxOf(index, entries[i], diagnostics, 'option', unitId);
-        if (additionUnitMax !== undefined) addition.unitMax = additionUnitMax;
-        // BSData's defaultAmount: an addition that is on by default is part of the loadout.
-        const additionDefault = defaultAmountOf(index, entries[i]);
-        if (additionDefault !== undefined && additionDefault > (choiceGroup.max === null ? additionDefault : choiceGroup.max)) {
-          diagnostics.defaultsOverMax.push(context + ' / ' + groupName + ' / ' + name + ' (' + String(additionDefault) + ' > ' + String(choiceGroup.max) + ', ignored)');
-        } else if (additionDefault !== undefined && additionDefault >= 1) {
-          choiceGroup.defaultOptionIds.push(optionId);
-          choiceGroup.replaces = [slug(name)];
-          noteAmountDefault(g, name);
-          diagnostics.defaultAmountOptions.total += 1;
-          const label = context + ' / ' + groupName + ' / ' + name + ' x' + String(additionDefault);
-          diagnostics.defaultAmountOptions.list.push(label);
-          if (additionDefault > 1) diagnostics.defaultAmountOptions.above1.push(label);
-        }
-        groups.push(choiceGroup);
-        options.push(addition);
-        const additionNodes = entryNodesOf(index, entries[i]);
-        sources.groups[choiceGroup.id] = { nodes: additionNodes, refIds: idsOf(additionNodes), addition: true };
-        sources.options[optionId] = { nodes: additionNodes, refIds: idsOf(additionNodes), addition: true };
+        addAddition(entries[i], name, groupName, g);
       }
       continue;
     }
@@ -777,6 +786,16 @@ export const buildWargear = (
       uses.push(context + ' / ' + groupName);
       diagnostics.startingLoadouts.set(loadout, uses);
     }
+  }
+
+  // Listed optional weapons placed directly on the model (`modelGroupLinks.ts`).
+  for (const entry of listOf(modelNode, 'selectionEntries', 'selectionEntry')) {
+    const id = attr(entry, 'id');
+    const name = attr(entry, 'name');
+    if (id === undefined || name === undefined || !directOptions.includes(id)) continue;
+    if (classifyContainerEntry(index, entry) !== 'option') continue;
+    addAddition(entry, name, 'Wargear');
+    diagnostics.directOptions.add(id);
   }
 
   // --- default loadout ---------------------------------------------------

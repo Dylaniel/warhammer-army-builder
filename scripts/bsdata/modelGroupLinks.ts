@@ -49,6 +49,23 @@ export const unusedModelGroupLinks = (
   used: ReadonlySet<ModelGroupLink>
 ): ModelGroupLink[] => table.filter((entry) => !used.has(entry));
 
+/**
+ * Optional weapons BSData writes as a `selectionEntry` directly on a model entry (a max, no min),
+ * outside any group. Such entries are dropped; a listed one is offered as an optional addition,
+ * with its limit modifiers (task 21.00). More models have the same form, but each needs its print
+ * checked first (task 21.21). An id that is no optional entry of a model fails the run.
+ */
+export const DIRECT_OPTION_ENTRIES: readonly string[] = [
+  // Sanctifiers (Adepta Sororitas): the plasma-gun Missionary's Holy fire
+  'cc08-0b4e-b6a2-7f70',
+  // Sanctifiers (Agents of the Imperium): the same
+  '882e-6343-ba20-3dcb',
+];
+
+/** The listed ids no model offered. */
+export const unusedDirectOptions = (table: readonly string[], used: ReadonlySet<string>): string[] =>
+  table.filter((id) => !used.has(id));
+
 /** The group without its `leftOut` entries. The source is not modified. */
 export const withoutLeftOut = (group: XmlNode, entry: ModelGroupLink): XmlNode => {
   const leftOut = entry.leftOut;

@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { ModelGroup } from '../../src/types/army';
-import { effectiveOptionLimits } from '../../src/utils/wargearLimits';
+import type { ModelGroup, Unit } from '../../src/types/army';
+import { applyTypeWargearChange, getUnitTypeWarnings } from '../../src/utils/unitTypeWargear';
+import { effectiveGroupBounds, effectiveOptionLimits } from '../../src/utils/wargearLimits';
 import { attr, isNode, newDiagnostics } from './common';
 import type { IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './common';
-import { attachSharedUnitCaps, unusedModelGroupLinks } from './modelGroupLinks';
+import { attachLimits } from './limits';
+import { attachSharedUnitCaps, unusedDirectOptions, unusedModelGroupLinks } from './modelGroupLinks';
 import type { ModelGroupLink } from './modelGroupLinks';
 import { buildWargear } from './wargear';
 import type { WargearBuild } from './wargear';
@@ -865,5 +867,98 @@ describe('buildWargear: a listed group linked on the model (task 20.10)', () => 
       expect(() => capped(groupLink('l', 'gear'))).toThrow(/no single cap/);
       expect(() => capped(groupLink('l', 'gear', unitCap('set')))).toThrow(/not a plain change/);
     });
+  });
+});
+
+describe('buildWargear: an optional weapon placed directly on a model', () => {
+  // A weapon the model may add only while it holds the long gun: max 1, set to 0 without it.
+  const censer =
+    '<selectionEntry type="upgrade" id="censer" name="Blaze censer">' +
+    '<constraints><constraint type="max" value="1" field="selections" scope="parent" shared="true" id="censer-max"/></constraints>' +
+    '<modifiers><modifier type="set" value="0" field="censer-max"><conditions>' +
+    '<condition type="lessThan" value="1" field="selections" scope="parent" childId="a001-0001" shared="true" includeChildSelections="true"/>' +
+    '</conditions></modifier></modifiers></selectionEntry>';
+  const body =
+    '<selectionEntry type="unit" id="ds" name="Preachers"><selectionEntries>' +
+    '<selectionEntry type="model" id="m" name="Preacher">' +
+    '<selectionEntries>' + censer + '</selectionEntries>' +
+    '<selectionEntryGroups><selectionEntryGroup id="gun" name="Weapon" defaultSelectionEntryId="a001-0001">' +
+    limits(1, 1) +
+    '<selectionEntries>' + upgrade('a001-0001', 'Long gun', 1) + upgrade('short-gun', 'Short gun', 1) + '</selectionEntries>' +
+    '</selectionEntryGroup></selectionEntryGroups>' +
+    '</selectionEntry></selectionEntries></selectionEntry>';
+
+  const builtWith = (listed: readonly string[]): { unit: Unit; used: string[] } => {
+    const index = indexOf(body);
+    const node = index.byId.get('m')?.node as XmlNode;
+    const diagnostics = newDiagnostics();
+    const wargear = buildWargear(index, node, diagnostics, 'Test unit', undefined, [], [], listed);
+    const group: ModelGroup = {
+      id: 'preacher',
+      name: 'Preacher',
+      category: 'follower',
+      stats: { movement: 6, toughness: 3, save: '6+', wounds: 1, leadership: '7+', objectiveControl: 1 },
+      minQuantity: 1,
+      maxQuantity: 1,
+      availableOptions: wargear.options,
+      equippedWargear: wargear.equipped,
+      wargearGroups: wargear.groups,
+      wargearNames: wargear.names,
+      typeId: 'preacher',
+      typeName: 'Preacher',
+    };
+    attachLimits(index, index.byId.get('ds')?.node as XmlNode, { name: 'Preachers', faction: 'Test' }, [{ group, node, wrapperId: '', build: wargear }], diagnostics);
+    const unit: Unit = {
+      id: 'preachers',
+      name: 'Preachers',
+      faction: 'Test',
+      role: 'ELITES',
+      basePoints: 10,
+      stats: group.stats,
+      options: [],
+      weapons: [],
+      abilities: [],
+      modelGroups: { preacher: group },
+      pointTiers: [{ composition: { preacher: 1 }, points: 10 }],
+      composition: { preacher: 1 },
+    };
+    return { unit, used: Array.from(diagnostics.directOptions) };
+  };
+
+  it('offers a listed entry as an addition nobody starts with', () => {
+    const { unit, used } = builtWith(['censer']);
+    const group = unit.modelGroups?.preacher;
+    expect(group?.wargearGroups?.find((g) => g.id === 'blaze-censer')).toMatchObject({ min: 0, max: 1, defaultOptionIds: [] });
+    expect(group?.availableOptions.find((o) => o.id === 'blaze-censer')?.name).toBe('Blaze censer');
+    expect(group?.equippedWargear).not.toContain('blaze-censer');
+    expect(used).toEqual(['censer']);
+  });
+
+  it('drops an entry that is not listed', () => {
+    const { unit, used } = builtWith([]);
+    expect(unit.modelGroups?.preacher.availableOptions.map((o) => o.id)).not.toContain('blaze-censer');
+    expect(used).toEqual([]);
+  });
+
+  it('allows it only while the gun it needs is held', () => {
+    const { unit } = builtWith(['censer']);
+    const maxWith = (gun: string): number | null | undefined =>
+      effectiveGroupBounds(unit, 'preacher', 'blaze-censer', { composition: { preacher: 1 }, wargear: { preacher: { [gun]: 1 } } })?.max;
+    expect(maxWith('weapon-long-gun')).toBe(1);
+    expect(maxWith('weapon-short-gun')).toBe(0);
+  });
+
+  it('is warned about when the gun is swapped away, and refused beside the other gun', () => {
+    const { unit } = builtWith(['censer']);
+    const swap = (u: Unit): Unit => applyTypeWargearChange(u, 'preacher', 'weapon-short-gun', 'select');
+    const add = (u: Unit): Unit => applyTypeWargearChange(u, 'preacher', 'blaze-censer', 'add');
+    expect(getUnitTypeWarnings(add(unit))).toEqual([]);
+    expect(getUnitTypeWarnings(swap(add(unit))).join(' ')).toContain('Blaze censer');
+    const swapped = swap(unit);
+    expect(add(swapped)).toBe(swapped);
+  });
+
+  it('reports a listed id that no model offers', () => {
+    expect(unusedDirectOptions(['censer', 'gone'], new Set(['censer']))).toEqual(['gone']);
   });
 });

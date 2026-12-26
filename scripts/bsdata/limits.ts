@@ -438,9 +438,11 @@ export const attachLimits = (
       });
     }
     // Entries directly on the model that are not options (the default loadout).
+    // A listed direct entry is an option (`modelGroupLinks.ts`), with its own slot below.
+    const offered = new Set(Object.values(input.build.sources.groups).flatMap((source) => source.nodes));
     const direct = listOf(input.node, 'entryLinks', 'entryLink').concat(listOf(input.node, 'selectionEntries', 'selectionEntry'));
     direct.forEach((entry) => {
-      if (attr(entry, 'type') === 'selectionEntryGroup') return;
+      if (attr(entry, 'type') === 'selectionEntryGroup' || offered.has(entry)) return;
       const target = attr(entry, 'targetId') === undefined ? undefined : index.byId.get(attr(entry, 'targetId') as string);
       const nodes = target === undefined ? [entry] : [entry, target.node];
       nodes.forEach((n) => addHost(mg, n, 'loadout'));

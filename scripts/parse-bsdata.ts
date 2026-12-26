@@ -94,7 +94,13 @@ import { loadSchemaCheck } from './bsdata/schema';
 import { STARTING_LOADOUTS, unusedStartingLoadouts } from './bsdata/startingLoadouts';
 import type { SchemaCheck } from './bsdata/schema';
 import { isValidStats, parseUnitsJson, validateUnit } from './bsdata/validate';
-import { attachSharedUnitCaps, MODEL_GROUP_LINKS, unusedModelGroupLinks } from './bsdata/modelGroupLinks';
+import {
+  attachSharedUnitCaps,
+  DIRECT_OPTION_ENTRIES,
+  MODEL_GROUP_LINKS,
+  unusedDirectOptions,
+  unusedModelGroupLinks,
+} from './bsdata/modelGroupLinks';
 import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
 import { buildWargear } from './bsdata/wargear';
 import type { WargearBuild } from './bsdata/wargear';
@@ -1002,6 +1008,13 @@ const run = (): void => {
   if (unusedGroupLinks.length > 0) {
     console.error('Model group link entries that no model entry links (nothing written):');
     unusedGroupLinks.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedDirect = unusedDirectOptions(DIRECT_OPTION_ENTRIES, diagnostics.directOptions);
+  if (unusedDirect.length > 0) {
+    console.error('Direct option entries that no model offers (nothing written):');
+    unusedDirect.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }
