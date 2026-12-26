@@ -85,6 +85,8 @@ describe('parseChapterOverlays', () => {
     for (const top of [null, undefined, 42, 'string', true]) {
       expect(parseChapterOverlays(top)).toEqual({});
     }
+    const sparse: string[] = [];
+    sparse[1] = 'u1';
     const parsed = parseChapterOverlays({
       NullEntry: null,
       NumberEntry: 123,
@@ -93,6 +95,7 @@ describe('parseChapterOverlays', () => {
       MissingExcluded: { baseFaction: 'Space Marines' },
       NonArrayExcluded: { baseFaction: 'Space Marines', excludedBaseUnitIds: 'unit-a' },
       NonStringItem: { baseFaction: 'Space Marines', excludedBaseUnitIds: ['ok', 42] },
+      SparseExcluded: { baseFaction: 'Space Marines', excludedBaseUnitIds: sparse },
       Valid: { baseFaction: 'Space Marines', excludedBaseUnitIds: ['ok'] },
     });
     expect(Object.keys(parsed)).toEqual(['Valid']);

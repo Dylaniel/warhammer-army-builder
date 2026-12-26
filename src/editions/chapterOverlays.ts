@@ -4,8 +4,15 @@ export interface ChapterOverlay {
   excludedBaseUnitIds: string[];
 }
 
-const isStringArray = (value: unknown): value is string[] =>
-  Array.isArray(value) && value.every((item) => typeof item === 'string');
+const isStringArray = (value: unknown): value is string[] => {
+  if (!Array.isArray(value)) return false;
+  for (let i = 0; i < value.length; i += 1) {
+    if (!Object.prototype.hasOwnProperty.call(value, i) || typeof value[i] !== 'string') {
+      return false;
+    }
+  }
+  return true;
+};
 
 const isSafeKey = (key: string): boolean =>
   key !== '__proto__' && key !== 'constructor' && key !== 'prototype';
