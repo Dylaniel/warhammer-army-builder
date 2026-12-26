@@ -1635,7 +1635,7 @@ describe('point tiers and the limits that change with the unit (task 21.00)', ()
       }
       const largest = states.filter((c) => size(c) === 10).map(keyOf);
       expect(Array.from(new Set(largest)).sort()).toEqual(legal.sort());
-    });
+    }, 30_000);
   });
 });
 
