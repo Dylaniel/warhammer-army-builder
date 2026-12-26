@@ -149,7 +149,9 @@ describe.runIf(HAS_REAL_DATA)(
                 failures.push(`${where}: missing ${found.missing} vs ${old.missing}`);
               }
               const typeChoose = /^(?:Vector \d+: )?Choose/;
-              const typeLimits = typeW.filter((w) => !typeChoose.test(w) && !w.startsWith('Unit: ')).length;
+              const typeLimits = typeW.filter(
+                (w) => !typeChoose.test(w) && !w.startsWith('Unit: ')
+              ).length;
               if (typeLimits !== old.limits) {
                 failures.push(`${where}: limit sentences ${typeLimits} vs ${old.limits}`);
               }

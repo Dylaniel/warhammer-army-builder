@@ -128,7 +128,10 @@ describe.runIf(HAS_REAL_DATA)('item reasons', { timeout: 30_000 }, () => {
 
 describe.runIf(HAS_REAL_DATA)('unavailable types', { timeout: 30_000 }, () => {
   it('Death Korps Grenadier Squad: the Heavy Weapons Team type has no models and cannot get one', () => {
-    const unit = real(loadRealFactionSync('astra-militarum'), 'death-korps-grenadier-squad-legends');
+    const unit = real(
+      loadRealFactionSync('astra-militarum'),
+      'death-korps-grenadier-squad-legends'
+    );
     const dead = getUnitTypeView(unit).filter(isUnavailableType);
     expect(dead.map((v) => v.name)).toContain('Heavy Weapons Team');
   });

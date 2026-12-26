@@ -188,8 +188,20 @@ describe('collectFindings on a fixture', () => {
 });
 
 describe('tiers and the size ceiling (task 21.00)', () => {
-  const STATS = { movement: 6, toughness: 4, save: '3+', wounds: 2, leadership: '6+', objectiveControl: 1 };
-  const group = (id: string, typeId: string, maxQuantity: number, limitModifiers?: ModelGroup['limitModifiers']): ModelGroup => ({
+  const STATS = {
+    movement: 6,
+    toughness: 4,
+    save: '3+',
+    wounds: 2,
+    leadership: '6+',
+    objectiveControl: 1,
+  };
+  const group = (
+    id: string,
+    typeId: string,
+    maxQuantity: number,
+    limitModifiers?: ModelGroup['limitModifiers']
+  ): ModelGroup => ({
     id,
     name: id,
     category: 'follower',
@@ -215,7 +227,12 @@ describe('tiers and the size ceiling (task 21.00)', () => {
     abilities: [],
     modelGroups: {
       plain: group('plain', 'guard', 4, [
-        { field: 'max', op: 'add', value: -1, perCount: { kind: 'models', modelGroupIds: ['heavy'] } },
+        {
+          field: 'max',
+          op: 'add',
+          value: -1,
+          perCount: { kind: 'models', modelGroupIds: ['heavy'] },
+        },
       ]),
       heavy: group('heavy', 'guard', 4),
       other: group('other', 'other', 9),
@@ -226,7 +243,10 @@ describe('tiers and the size ceiling (task 21.00)', () => {
       { composition: { plain: 4, heavy: 0, other: 6 }, points: 20 },
     ],
   };
-  const at = (composition: Record<string, number>): Unit => ({ ...createArmyUnit(sheet), composition });
+  const at = (composition: Record<string, number>): Unit => ({
+    ...createArmyUnit(sheet),
+    composition,
+  });
   const guards = (unit: Unit): number => unit.composition!.plain + unit.composition!.heavy;
 
   it('finds a count over its limit although a tier holds that many', () => {
@@ -244,7 +264,9 @@ describe('tiers and the size ceiling (task 21.00)', () => {
 
   it('warns about a unit above its largest size, keeps it at load and lets it shrink only', () => {
     const stored = at({ plain: 4, heavy: 0, other: 8 });
-    expect(collectFindings(stored, stored.composition!, undefined)).toEqual([{ kind: 'totalOver', count: 12, limit: 10 }]);
+    expect(collectFindings(stored, stored.composition!, undefined)).toEqual([
+      { kind: 'totalOver', count: 12, limit: 10 },
+    ]);
     const loaded = normalizeStoredUnit(stored);
     expect(loaded.composition).toEqual(stored.composition);
     expect(getUnitTypeWarnings(loaded)).toEqual(['Unit: 12 models, over its limit of 10']);
