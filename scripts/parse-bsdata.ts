@@ -102,7 +102,7 @@ import {
   unusedModelGroupLinks,
 } from './bsdata/modelGroupLinks';
 import type { CappedModel, ModelGroupLink } from './bsdata/modelGroupLinks';
-import { buildWargear } from './bsdata/wargear';
+import { buildWargear, optionPointsOf } from './bsdata/wargear';
 import type { WargearBuild } from './bsdata/wargear';
 import { applyCrucible, crucibleRowOf, newCrucibleRun, unusedCrucibleRows } from './bsdata/crucible';
 import { chapterCopies } from './bsdata/crucibleChapters';
@@ -331,6 +331,7 @@ const buildUnit = (
   }
   if (crucible === undefined) attachLimits(index, sheet, { name, faction }, limitInputs, diagnostics);
   attachSharedUnitCaps(cappedModels, attr(datasheet, 'id'));
+  const optionPoints = crucible === undefined ? optionPointsOf(limitInputs, faction + ' / ' + name) : undefined;
 
   // The unit's own line is the datasheet's main one, not that of a model named apart (its hounds).
   const main = bareGroups.findIndex((b) => !b.entry.otherStatline);
@@ -478,7 +479,8 @@ const buildUnit = (
     modelGroups: finished?.modelGroups ?? built.modelGroups,
     pointTiers: built.pointTiers,
   };
-  if (finished?.wargearPoints !== undefined) unit.wargearPoints = finished.wargearPoints;
+  const wargearPoints = finished?.wargearPoints ?? optionPoints;
+  if (wargearPoints !== undefined) unit.wargearPoints = wargearPoints;
   if (crucible !== undefined) unit.crucible = true;
   return unit;
 };

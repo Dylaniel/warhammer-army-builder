@@ -9,7 +9,7 @@ import type { IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './common
 import { attachLimits } from './limits';
 import { attachSharedUnitCaps, unusedDirectOptions, unusedModelGroupLinks } from './modelGroupLinks';
 import type { ModelGroupLink } from './modelGroupLinks';
-import { buildWargear } from './wargear';
+import { buildWargear, optionPointsOf } from './wargear';
 import type { WargearBuild } from './wargear';
 import { unusedStartingLoadouts } from './startingLoadouts';
 import type { StartingLoadout } from './startingLoadouts';
@@ -960,5 +960,69 @@ describe('buildWargear: an optional weapon placed directly on a model', () => {
 
   it('reports a listed id that no model offers', () => {
     expect(unusedDirectOptions(['censer', 'gone'], new Set(['censer']))).toEqual(['gone']);
+  });
+});
+
+describe('optionPointsOf', () => {
+  const cost = (points: number): string => '<costs><cost name="pts" value="' + String(points) + '"/></costs>';
+  const paid = (id: string, name: string, points: number, bounds: string): string =>
+    '<selectionEntry type="upgrade" id="' + id + '" name="' + name + '">' + bounds + cost(points) + '</selectionEntry>';
+  const pointsOf = (entries: string): Record<string, number> | undefined => {
+    const { result } = build(
+      '<selectionEntry type="model" id="m" name="Barrow"><selectionEntryGroups>' +
+        '<selectionEntryGroup id="w" name="Wargear"><selectionEntries>' + entries + '</selectionEntries>' +
+        '</selectionEntryGroup></selectionEntryGroups></selectionEntry>',
+      'm'
+    );
+    const group = {
+      id: 'barrow',
+      name: 'Barrow',
+      category: 'follower',
+      stats: { movement: 0, toughness: 6, save: '3+', wounds: 8, leadership: '7+', objectiveControl: 0 },
+      minQuantity: 1,
+      maxQuantity: 1,
+      availableOptions: result.options,
+      equippedWargear: result.equipped,
+      wargearNames: result.names,
+    } satisfies ModelGroup;
+    return optionPointsOf([{ group, build: result }], 'Test unit');
+  };
+
+  it('prices an option by the price of its own entry', () => {
+    expect(pointsOf(paid('a', 'Gun Deck (Mk II)', 15, limits(undefined, 1)) + upgrade('b', 'Flag', 1))).toEqual({
+      'gun deck mk ii': 15,
+    });
+  });
+
+  it('gives no price to an option that can never be picked', () => {
+    expect(pointsOf(paid('a', 'Far Tether', 40, limits(0, 0)))).toBeUndefined();
+  });
+
+  it('prices an option a modifier can open', () => {
+    const opened =
+      '<selectionEntry type="upgrade" id="a" name="Far Tether">' +
+      '<constraints><constraint type="max" value="0" field="selections" scope="parent" shared="true" id="tether-max"/></constraints>' +
+      cost(40) + '</selectionEntry>';
+    const { result } = build(
+      '<selectionEntry type="model" id="m" name="Barrow"><selectionEntryGroups><selectionEntryGroup id="w" name="Wargear">' +
+        '<selectionEntries>' + opened + '</selectionEntries></selectionEntryGroup></selectionEntryGroups></selectionEntry>',
+      'm'
+    );
+    result.groups[0].limitModifiers = [{ field: 'max', op: 'set', value: 1 }];
+    const group: ModelGroup = {
+      id: 'barrow',
+      name: 'Barrow',
+      category: 'follower',
+      stats: { movement: 0, toughness: 6, save: '3+', wounds: 8, leadership: '7+', objectiveControl: 0 },
+      minQuantity: 1,
+      maxQuantity: 1,
+      availableOptions: result.options,
+      equippedWargear: result.equipped,
+    };
+    expect(optionPointsOf([{ group, build: result }], 'Test unit')).toEqual({ 'far tether': 40 });
+  });
+
+  it('has none when no entry has a price', () => {
+    expect(pointsOf(upgrade('b', 'Flag', 1) + paid('a', 'Free deck', 0, limits(undefined, 1)))).toBeUndefined();
   });
 });

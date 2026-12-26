@@ -4,7 +4,7 @@
  * it; this module has no side effects. The rules it models are in `scripts/README.md`.
  */
 
-import type { WargearChoiceGroup, WargearOption } from '../../src/types/army';
+import type { LimitModifier, ModelGroup, WargearChoiceGroup, WargearOption } from '../../src/types/army';
 import { bakeStaticBounds } from './limits';
 import {
   META_SUBTREES,
@@ -22,6 +22,8 @@ import {
   uniqueId,
 } from './common';
 import type { Bounds, RunDiagnostics, SourceIndex, XmlNode } from './common';
+import { priceKey, wargearPointsOf } from './cruciblePrices';
+import { ptsCostOf } from './modelEntries';
 import { DIRECT_OPTION_ENTRIES, MODEL_GROUP_LINKS, withoutLeftOut } from './modelGroupLinks';
 import type { FollowedLink, ModelGroupLink } from './modelGroupLinks';
 import { STARTING_LOADOUTS, choicesNamed, findStartingLoadout } from './startingLoadouts';
@@ -384,6 +386,36 @@ export interface WargearBuild {
   /** The listed groups followed from this model's own links (`modelGroupLinks.ts`). */
   followed: FollowedLink[];
 }
+
+/** Whether a cap can be above 0: as it stands, or once a modifier raises it. */
+const canRise = (max: number | null | undefined, modifiers: LimitModifier[] | undefined): boolean =>
+  max !== 0 || (modifiers ?? []).some((m) => m.field === 'max' && m.value > 0);
+
+/**
+ * `Unit.wargearPoints` from the options whose BSData entry has a `pts` price of its own. An option
+ * that can never be picked (its cap stays 0: only a detachment, which is not read, opens it) has
+ * no price. The app prices an item by its name alone, so one name with two prices, or a priced
+ * name the unit also carries as fixed gear, fails the run. Call after `attachLimits`.
+ */
+export const optionPointsOf = (
+  models: readonly { group: ModelGroup; build: WargearBuild }[],
+  context: string
+): Record<string, number> | undefined => {
+  const priced = models.flatMap(({ build }) =>
+    build.options.map((option) => {
+      const group = build.groups.find((g) => g.id === option.groupId);
+      const pickable =
+        group !== undefined && canRise(group.max, group.limitModifiers) && canRise(option.max, option.limitModifiers);
+      const cost = (build.sources.options[option.id]?.nodes ?? []).map(ptsCostOf).find((c) => c > 0) ?? 0;
+      return { option, points: pickable ? cost : 0 };
+    })
+  );
+  const points = wargearPointsOf(priced, context);
+  const carried = models.flatMap(({ group }) => group.equippedWargear.map((id) => priceKey(group.wargearNames?.[id] ?? id)));
+  const free = carried.find((key) => points[key] !== undefined);
+  if (free !== undefined) throw new Error(context + ': a priced item is also carried gear: ' + free);
+  return Object.keys(points).length > 0 ? points : undefined;
+};
 
 const defaultEntryName = (index: SourceIndex, group: XmlNode): string | undefined => {
   const defaultId = attr(group, 'defaultSelectionEntryId');
