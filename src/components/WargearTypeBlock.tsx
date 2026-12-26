@@ -22,8 +22,10 @@ interface WargearTypeBlockProps {
 /**
  * One model type of a unit (task 8.04): a header with the type's name and model counter, then
  * "Default Wargear" and every item once with the number of models that carry it. A one-model type
- * has no counter and keeps its choice groups as checkboxes (`WargearGroupBlock`). Everything it
- * shows or allows comes from the type view (`getUnitTypeView`).
+ * has no counter and keeps its choice groups as checkboxes (`WargearGroupBlock`). A `fixed` type
+ * shows a bare number, and the counter only while it holds more than that number
+ * (`view.showsCounter`). Everything it shows or allows comes from the type view
+ * (`getUnitTypeView`).
  *
  * Header effects of a one-model type (the optional single's toggle) are shown by the item names
  * the view gives, even when the item sits in a choice group rather than the item list.
@@ -45,11 +47,11 @@ export default function WargearTypeBlock({
   const hasBody = view.models > 0 || view.items.some((item) => item.count > 0);
   const increaseNote = view.canIncrease && view.increaseEffects.length > 0;
   const decreaseNote = view.canDecrease && view.decreaseEffects.length > 0;
-  // A pool header has both buttons; an optional single's checkbox has one action at a time (on when
+  // A counter header has both buttons; an optional single's checkbox has one action at a time (on when
   // it is off, off when it is on), so only that direction's reason exists. A reason text is
   // rendered only when some control's `aria-describedby` points at it.
-  const wantsIncrease = view.kind === 'pool' || (view.kind === 'optionalOne' && view.models === 0);
-  const wantsDecrease = view.kind === 'pool' || (view.kind === 'optionalOne' && view.models > 0);
+  const wantsIncrease = view.showsCounter || (view.kind === 'optionalOne' && view.models === 0);
+  const wantsDecrease = view.showsCounter || (view.kind === 'optionalOne' && view.models > 0);
   const increaseReason = wantsIncrease && !view.canIncrease ? reasons?.increase : undefined;
   const decreaseReason = wantsDecrease && !view.canDecrease ? reasons?.decrease : undefined;
   const increaseReasonId = `${baseId}-inc-reason`;
@@ -95,7 +97,7 @@ export default function WargearTypeBlock({
         ) : (
           <h3 className="text-sm font-bold text-of-ink dark:text-of-ink-dark">{label}</h3>
         )}
-        {view.kind === 'pool' && (
+        {view.showsCounter && (
           <div
             role="group"
             aria-label={`${label} models`}
@@ -132,7 +134,7 @@ export default function WargearTypeBlock({
             </StepperButton>
           </div>
         )}
-        {view.kind === 'fixed' && (
+        {view.kind === 'fixed' && !view.showsCounter && (
           <span className="min-w-[2ch] px-2 text-center text-base font-bold tabular-nums text-of-ink dark:text-of-ink-dark">
             {view.models}
             <span className="sr-only"> models</span>

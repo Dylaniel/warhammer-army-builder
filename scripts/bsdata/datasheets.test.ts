@@ -10,7 +10,12 @@ import type { Catalogue, IndexedNode, SourceIndex, XmlNode } from './common';
 import {
   DATASHEET_LIBRARIES,
   datasheetLibraryProblems,
+  datasheetPointsOf,
   discoverDatasheets,
+  markInPlayOnly,
+  modelCategoryNamesOf,
+  unusedInPlayOnly,
+  roleFor,
   unusedUpgradeDatasheets,
 } from './datasheets';
 import type { DatasheetLibrary, UpgradeDatasheet } from './datasheets';
@@ -189,4 +194,78 @@ describe.runIf(HAS_REAL_DATA && fs.existsSync(RAW_DIR))('the listed libraries in
       expect(roots.filter((name) => !names.has(name))).toEqual([]);
     }
   );
+});
+
+const priced = (points?: string): XmlNode =>
+  points === undefined ? {} : { costs: { cost: { '@_name': 'pts', '@_value': points } } };
+
+describe('datasheetPointsOf', () => {
+  it('takes the price of the root link when the datasheet has none of its own', () => {
+    expect(datasheetPointsOf(priced(), [priced('35')])).toBe(35);
+    expect(datasheetPointsOf(priced('0'), [priced(), priced('35')])).toBe(35);
+  });
+
+  it('keeps the datasheet price when it has one', () => {
+    expect(datasheetPointsOf(priced('50'), [priced('35')])).toBe(50);
+  });
+
+  it('is 0 when neither has a price', () => {
+    expect(datasheetPointsOf(priced(), [])).toBe(0);
+    expect(datasheetPointsOf(priced(), [priced('0')])).toBe(0);
+  });
+});
+
+describe('roleFor', () => {
+  it('puts a unit that is a Character in HQ', () => {
+    expect(roleFor(['Infantry', 'Character'], [])).toBe('HQ');
+  });
+
+  it('puts a unit with a Character model in HQ', () => {
+    expect(roleFor(['Infantry'], ['Infantry', 'Character'])).toBe('HQ');
+    expect(roleFor(['Vehicle'], ['Character'])).toBe('HQ');
+  });
+
+  it('goes by the other rules for an Epic Hero that is no Character', () => {
+    expect(roleFor(['Infantry', 'Epic Hero'], ['Infantry'])).toBe('ELITES');
+    expect(roleFor(['Monster', 'Epic Hero'], [])).toBe('HEAVY_SUPPORT');
+    expect(roleFor(['Mounted', 'Epic Hero'], [])).toBe('FAST_ATTACK');
+  });
+
+  it('keeps the earlier rules ahead of a Character', () => {
+    expect(roleFor(['Aircraft', 'Character'], [])).toBe('FLYER');
+    expect(roleFor(['Dedicated Transport', 'Character'], [])).toBe('DEDICATED_TRANSPORT');
+    expect(roleFor(['Battleline'], ['Character'])).toBe('TROOPS');
+  });
+
+  it('reads nothing but Character from a model', () => {
+    expect(roleFor(['Infantry'], ['Vehicle', 'Battleline', 'Aircraft'])).toBe('ELITES');
+  });
+});
+
+describe('modelCategoryNamesOf', () => {
+  const node = (...names: string[]): XmlNode => ({
+    categoryLinks: { categoryLink: names.map((name) => ({ '@_name': name })) },
+  });
+
+  it("reads each model's own categories and its link's", () => {
+    const entries = [{ node: node('Infantry') }, { node: node('Beast'), linkNode: node('Character') }];
+    expect(modelCategoryNamesOf(entries)).toEqual(['Infantry', 'Beast', 'Character']);
+  });
+});
+
+describe('in-play-only datasheets', () => {
+  const sheet = (): Unit => ({ id: 'mine', name: 'Mine' }) as unknown as Unit;
+
+  it('flags the unit of a listed datasheet and no other', () => {
+    const listed = sheet();
+    const other = sheet();
+    markInPlayOnly(listed, 'aaa1', ['aaa1']);
+    markInPlayOnly(other, 'bbb2', ['aaa1']);
+    expect(listed.inPlayOnly).toBe(true);
+    expect('inPlayOnly' in other).toBe(false);
+  });
+
+  it('reports a listed id that is no datasheet', () => {
+    expect(unusedInPlayOnly(new Set(['aaa1']), ['aaa1', 'ccc3'])).toEqual(['ccc3']);
+  });
 });

@@ -263,17 +263,6 @@ export const getUnitModelCeiling = (unit: Unit): number | undefined => {
 };
 
 /**
- * The most models of one ModelGroup that any of the unit's priced tiers has. A datasheet's own
- * priced compositions are legal whatever a limit modifier says (Sanctifiers' hand flamers: 4 in
- * the tier, 2 by the modifiers), so `getUnitWarnings` does not warn up to this count.
- */
-export const getTierGroupMax = (unit: Unit, groupId: string): number =>
-  getUsableTiers(unit).reduce((max, tier) => {
-    const count = tier.composition[groupId];
-    return typeof count === 'number' ? Math.max(max, count) : max;
-  }, 0);
-
-/**
  * The composition after one +/- click on a model group's counter. Starts from
  * the unit's normalised composition and keeps the new count inside the
  * group's effective [min, max] (`getModelGroupBounds`), the unit-wide ceiling

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { XMLParser } from 'fast-xml-parser';
 
-import type { LimitModifier, ModelGroup } from '../../src/types/army';
+import type { LimitCount, LimitModifier, LimitWhen, ModelGroup } from '../../src/types/army';
 import { attr, isNode, newDiagnostics } from './common';
 import type { IndexedNode, RunDiagnostics, SourceIndex, XmlNode } from './common';
-import { attachLimits } from './limits';
+import { attachLimits, modelBoundsAt } from './limits';
 import type { LimitModelInput } from './limits';
 import { buildWargear } from './wargear';
 import type { WargearBuild } from './wargear';
@@ -462,5 +462,30 @@ describe('attachLimits: a wrapper group counts the models at any depth below it'
     expect(r.groups.d.limitModifiers).toEqual([
       { field: 'max', op: 'set', value: 4, when: { count: { kind: 'models', modelGroupIds: ['a'] }, op: 'atLeast', value: 20 } },
     ]);
+  });
+});
+
+/** The parser's copy of the app's evaluation: the scratch copy of `repro-check` has no `src/utils`. */
+describe('modelBoundsAt', () => {
+  const group = {
+    minQuantity: 1,
+    maxQuantity: 8,
+    limitModifiers: [
+      { field: 'max', op: 'add', value: -1, perCount: { kind: 'models', modelGroupIds: ['special'] } },
+      { field: 'min', op: 'set', value: 0, when: { count: { kind: 'models' }, op: 'atLeast', value: 6 } },
+    ] as LimitModifier[],
+  };
+
+  it('reads model counts of the composition', () => {
+    expect(modelBoundsAt(group, { special: 3 })).toEqual({ min: 1, max: 5 });
+    expect(modelBoundsAt(group, { plain: 4, special: 2 })).toEqual({ min: 0, max: 6 });
+  });
+
+  it('counts no picks and never goes below 0', () => {
+    const picks = [
+      { field: 'max', op: 'set', value: 2, when: { count: { kind: 'group', refs: [] }, op: 'atLeast', value: 1 } },
+    ] as LimitModifier[];
+    expect(modelBoundsAt({ ...group, limitModifiers: picks }, { plain: 4 })).toEqual({ min: 1, max: 8 });
+    expect(modelBoundsAt(group, { special: 20 })).toEqual({ min: 0, max: 0 });
   });
 });

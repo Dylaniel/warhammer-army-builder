@@ -7,8 +7,8 @@
  * - **Aggregate on read.** A type's items (`typeItems.ts`) count what its members carry.
  * - **Edit by moves.** An item's "+" / "-" never changes the type's model count: it moves one
  *   model between the type's loadout groups (`moveModel`) and sets or clears a pick, so the price
- *   changes only through paid items. The header "+" / "-" changes the count, always on a plain
- *   member (`getMemberPriority`).
+ *   changes only through paid items. The header "+" / "-" changes the count, on a plain member
+ *   (`getMemberPriority`); only a unit above its size may lose a swapped model (`applyCount`).
  * - **The engine is the judge.** Every click is built as a candidate per-group state and asked
  *   of `changeWargear`, `moveModel` and `applyModelGroupDelta`, which stay the only judges of
  *   limits. On top, a multi-model item or header click is refused when its after-state has any
@@ -41,6 +41,7 @@ import {
   getBaseMember,
   getMemberPriority,
   getModelTypeKind,
+  getModelTypeTotals,
   getModelTypes,
   isPlainMember,
 } from './modelTypes';
@@ -58,7 +59,7 @@ import {
   optionsOfGroup,
 } from './typeFindings';
 import type { Finding } from './typeFindings';
-import { applyModelGroupDelta, moveModel } from './unitUtils';
+import { applyModelGroupDelta, getUnitModelCeiling, moveModel } from './unitUtils';
 import { effectiveGroupBounds, effectiveOptionLimits } from './wargearLimits';
 import type { LimitContext } from './wargearLimits';
 import {
@@ -118,6 +119,12 @@ export interface TypeView {
   memberIds: string[];
   /** Models of the type now. */
   models: number;
+  /**
+   * Whether the header has its "-" / number / "+" counter: every `pool` type, and a `fixed` or
+   * `oneModel` type only while it holds more than its number (a saved unit above its size), so it
+   * can be brought down.
+   */
+  showsCounter: boolean;
   /** Whether the header "+" / "-" would change the unit. */
   canIncrease: boolean;
   canDecrease: boolean;
@@ -502,6 +509,8 @@ export const changeTypeItem = (
  * effective bounds are those of `applyModelGroupDelta`. A type with no plain member (a one-model
  * type that must choose a weapon) uses its first member. A click that would put a count
  * further over a limit is refused (a "-" from 10 models with two Sternguard special weapons).
+ * On a unit above its size a "-" that finds no such model takes a swapped one, and a `fixed` or
+ * one-model type at its number refuses "+".
  */
 export const changeTypeCount = (
   unit: Unit,
@@ -522,6 +531,12 @@ const applyCount = (
   delta: 1 | -1,
   items: ItemModel[] = buildItems(unit, type)
 ): TypeState => {
+  // A fixed or one-model type never grows past its number, whatever room the unit and its groups leave.
+  const kind = delta > 0 ? getModelTypeKind(unit, type) : undefined;
+  if (kind === 'fixed' || kind === 'oneModel') {
+    const held = type.members.reduce((sum, m) => sum + modelsOf(state.composition, m.id), 0);
+    if (held >= getModelTypeTotals(unit, type).max) return state;
+  }
   const start = pruneStale(state, type);
   const priority = getMemberPriority(unit, type);
   const plain = priority.filter(isPlainMember);
@@ -533,15 +548,36 @@ const applyCount = (
   );
   const candidates = plain.length === 0 ? [priority[0]] : delta > 0 ? plain : plain.reverse();
   const judge = judgeFor(unit, start);
+  const tryMember = (member: ModelGroup): TypeState | null => {
+    const composition = applyModelGroupDelta(asUnit(unit, start), member, delta);
+    if (composition[member.id] === start.composition[member.id]) return null;
+    const next = normalizeTypeState(unit, { composition, wargear: start.wargear }, type);
+    return passes(judge, next, !isPlainMember(member)) ? next : null;
+  };
   for (let i = 0; i < candidates.length; i += 1) {
     const member = candidates[i];
     if (delta < 0 && carriers.has(member.id) && member !== getBaseMember(unit, type)) continue;
-    const composition = applyModelGroupDelta(asUnit(unit, start), member, delta);
-    if (composition[member.id] === start.composition[member.id]) continue;
-    const next = normalizeTypeState(unit, { composition, wargear: start.wargear }, type);
-    if (passes(judge, next, !isPlainMember(member))) return next;
+    const next = tryMember(member);
+    if (next !== null) return next;
+  }
+  // A saved unit above its size may hold nothing but swapped models, with no "Remove" that can
+  // move one back: there "-" takes a swapped model itself, so the unit can always come down.
+  if (delta < 0 && isOverSize(unit, start.composition)) {
+    const swapped = [...priority].reverse().filter((m) => carriers.has(m.id));
+    for (let i = 0; i < swapped.length; i += 1) {
+      const next = tryMember(swapped[i]);
+      if (next !== null) return next;
+    }
   }
   return state;
+};
+
+/** Whether the unit holds more models than its largest priced tier. */
+const isOverSize = (unit: Unit, composition: Record<string, number>): boolean => {
+  const ceiling = getUnitModelCeiling(unit);
+  return (
+    ceiling !== undefined && Object.values(composition).reduce((sum, n) => sum + n, 0) > ceiling
+  );
 };
 
 // ---------------------------------------------------------------------------
@@ -670,6 +706,7 @@ const typeViewOf = (
       ...(price === undefined ? {} : { points: price }),
     });
   });
+  const models = type.members.reduce((sum, m) => sum + modelsOf(state.composition, m.id), 0);
   const up = applyCount(unit, state, type, 1, items);
   const down = applyCount(unit, state, type, -1, items);
   const view: TypeView = {
@@ -677,7 +714,10 @@ const typeViewOf = (
     name: type.name,
     kind,
     memberIds: type.members.map((m) => m.id),
-    models: type.members.reduce((sum, m) => sum + modelsOf(state.composition, m.id), 0),
+    models,
+    showsCounter:
+      kind === 'pool' ||
+      ((kind === 'fixed' || kind === 'oneModel') && models > getModelTypeTotals(unit, type).max),
     canIncrease: up !== state,
     canDecrease: down !== state,
     increaseEffects: up === state ? [] : effectsBetween(unit, items, before, up),

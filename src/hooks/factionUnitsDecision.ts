@@ -15,8 +15,9 @@ export interface LoadedUnits {
 export interface UseFactionUnitsResult {
   /**
    * The picker's list: the roster with a datasheet identical to an earlier one (apart from `id`)
-   * left out (task 8.20, `dedupeIdenticalDatasheets`). The cached roster keeps both ids, so this
-   * is for choosing a unit to add, not for looking a unit up by id.
+   * left out (task 8.20, `dedupeIdenticalDatasheets`), as are the `inPlayOnly` datasheets
+   * (`withoutInPlayOnly`). The cached roster keeps them all, so this is for choosing a unit to
+   * add, not for looking a unit up by id.
    */
   units: Unit[];
   loading: boolean;
