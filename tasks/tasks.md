@@ -65,7 +65,7 @@ The other tasks of this batch, and what applies to all of them: [`batch-18-10th-
 - [/] **21.20 Missing options and wrong starting gear** *(High tier: parser, data shape and screens; review, then QA)*. Done when: Each unit named starts with print's gear and offers print's options. Full itemized fault lists: [`batch-18-10th-print-faults.md`](batch-18-10th-print-faults.md#2120-missing-options-and-wrong-starting-gear).
 
 The audit made this the largest task, so it runs as four subtasks, each with its own branch, review, QA, merge, doc sync and archive:
-- [ ] **21.22 Gear that belongs to the unit** *(parser, data shape, screens)*: instruments, icons, Furies [Legends] god choice, and other unit-level options (`D-02`, ~70 units; `batch-18-10th-print-faults.md`).
+- [/] **21.22 Gear that belongs to the unit** *(parser, data shape, screens)*: instruments, icons, Furies [Legends] god choice, and other unit-level options (`D-02`, ~70 units; `batch-18-10th-print-faults.md`). Design: [`tasks/taskImplDesign/21.22-unit-level-gear.md`](taskImplDesign/21.22-unit-level-gear.md).
 - [ ] **21.23 Choices inside a bundle** *(parser, data shape, screens)*: pistol/melee/psychic choices inside option bundles (`D-04`, 23 options; `batch-18-10th-print-faults.md`).
 - [ ] **21.24 Buttons and starting gear** *(app and starting loadouts)*: unreachable models/gear (`C-01`), fixed weapon hidden by name collision (`C-02`), two-weapon replacement (`C-04`), new units starting with warnings (`C-05`), un-undoable choices (`C-06`), wrong starting gear (`D-06`), `[0..1]` default snap-back, Crisis trades/drones, Grot Tanks, Gladiator Valiant double weapon, Deathwatch Veterans Watch Sergeant, E-COGs, Warlord-as-gear (`batch-18-10th-print-faults.md`).
 
