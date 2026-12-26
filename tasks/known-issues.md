@@ -22,6 +22,8 @@ The two entries on the rules page wait for someone to look in the physical book 
   - A saved or imported army that already holds such units loads whole, with a warning that names them.
   - If the new roster can't be loaded, the change is refused with a message that says so, and can be tried again.
 
+- **Crusader Squad [Legends] is priced wrongly at several sizes and can't reach its largest size** *(found in 16.00, 2026-12-22, confirmed again in 21.00, 2026-12-25; there before)*: Black Templars. Print prices this squad by how many Initiates and how many Neophytes it has; the app prices it by the number of models alone and stops it short of print's largest squad. Checked against the printed datasheet and BSData; the values are in the print check's entries. Likely cause: the parser prices a squad one combination of model loadouts at a time and gives up above 100 combinations, and this squad has far more; it then keeps the old steps (kept on purpose in 21.00). A way out: price it by the number of each kind of model, not by each loadout, which needs a small change to the tiers' shape and to the lookup in the app. Severity: medium for an army that uses it, but it is one Legends unit. Recommended task: a point of 21.10, which works on the same model groups.
+
 The 21 faults of 21.70 went to the tasks of [Batch 18](batch-18-10th-print-faults.md) on 2026-12-24.
 
 A fault the print check lists has its title here as `waiting` in the data repo's `.claude/skills/data-checks/print-differences/`, so **don't change a title here alone**: when an entry gets a task, change its groups there to that task in the same turn.
