@@ -193,6 +193,7 @@ const unit: Fields<TenthUnit> = {
   pointTiers: 'optional',
   wargearPoints: 'optional',
   crucible: 'optional',
+  inPlayOnly: 'optional',
 };
 const modelGroup: Fields<ModelGroup> = {
   id: 'required',
@@ -408,6 +409,7 @@ const unitTypes = {
   pointTiers: sArray(sRef('pointTier')),
   wargearPoints: sRecord(sInt),
   crucible: sBool,
+  inPlayOnly: sBool,
 } as const satisfies ValueMap<
   TenthUnit,
   | 'selectedOptions'

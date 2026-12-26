@@ -77,6 +77,17 @@ const unitForm = (unit: unknown): string | null =>
     : canonicalForm(unit, [], 0, 'id');
 
 /**
+ * The unit picker's list without the datasheets of models that only appear during a game
+ * (`Unit.inPlayOnly`, owner decision 2026-12-24). Only a flag that is `true` hides a unit; a
+ * missing or odd one means offered. For the picker only, as below. Returns the same array when
+ * nothing is dropped, and never throws on odd entries.
+ */
+export const withoutInPlayOnly = (units: Unit[]): Unit[] => {
+  const kept = units.filter((unit) => (unit as Unit | null | undefined)?.inPlayOnly !== true);
+  return kept.length === units.length ? units : kept;
+};
+
+/**
  * The unit picker's list (task 8.20):
  * a unit that is identical to an earlier one apart from its `id` is left out, so BSData's twin
  * datasheets (Space Wolves' Wolf Guard Headtakers and its Crusade variant) show once. The first

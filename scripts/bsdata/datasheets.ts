@@ -3,7 +3,7 @@
  * itself. No side effects, so tests can import it.
  */
 
-import type { UnitRole } from '../../src/types/army';
+import type { Unit, UnitRole } from '../../src/types/army';
 import { attr, listOf, resolve } from './common';
 import type { Catalogue, RunDiagnostics, SourceIndex, XmlNode } from './common';
 import { ptsCostOf } from './modelEntries';
@@ -150,6 +150,32 @@ export const datasheetPointsOf = (datasheet: XmlNode, rootLinks: readonly XmlNod
   if (own !== 0) return own;
   return rootLinks.map(ptsCostOf).find((cost) => cost !== 0) ?? 0;
 };
+
+/**
+ * Datasheets for models that only appear during a game, which the unit picker does not offer
+ * (`Unit.inPlayOnly`, owner decision 2026-12-24). An id that matches no datasheet fails the run.
+ */
+export const IN_PLAY_ONLY_DATASHEETS: readonly string[] = [
+  '4390-b3c7-64d2-c1b8', // Ripper Swarms (Parasite of Mortrex): Tyranids, Genestealer Cults
+  '9943-934a-221b-e0c0', // Mucolid Spores (Sporocyst)
+  '80c2-aecc-5b59-7345', // Spore Mines (Biovore)
+  'dd17-8cb8-ed8c-f6c8', // Chaos Spawn (Flesh Change): print has no such datasheet
+];
+
+/** Sets `inPlayOnly` on the unit of a listed datasheet. */
+export const markInPlayOnly = (
+  unit: Unit,
+  datasheetId: string,
+  listed: readonly string[] = IN_PLAY_ONLY_DATASHEETS
+): void => {
+  if (listed.includes(datasheetId)) unit.inPlayOnly = true;
+};
+
+/** The listed ids that are no datasheet of any faction. */
+export const unusedInPlayOnly = (
+  datasheetIds: ReadonlySet<string>,
+  listed: readonly string[] = IN_PLAY_ONLY_DATASHEETS
+): string[] => listed.filter((id) => !datasheetIds.has(id));
 
 /** The names of a node's categories. */
 export const categoryNamesOf = (node: XmlNode): string[] =>

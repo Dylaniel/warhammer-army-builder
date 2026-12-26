@@ -12,6 +12,8 @@ import {
   datasheetLibraryProblems,
   datasheetPointsOf,
   discoverDatasheets,
+  markInPlayOnly,
+  unusedInPlayOnly,
   roleFor,
   unusedUpgradeDatasheets,
 } from './datasheets';
@@ -236,5 +238,22 @@ describe('roleFor', () => {
 
   it('reads nothing but Character from a model', () => {
     expect(roleFor(['Infantry'], ['Vehicle', 'Battleline', 'Aircraft'])).toBe('ELITES');
+  });
+});
+
+describe('in-play-only datasheets', () => {
+  const sheet = (): Unit => ({ id: 'mine', name: 'Mine' }) as unknown as Unit;
+
+  it('flags the unit of a listed datasheet and no other', () => {
+    const listed = sheet();
+    const other = sheet();
+    markInPlayOnly(listed, 'aaa1', ['aaa1']);
+    markInPlayOnly(other, 'bbb2', ['aaa1']);
+    expect(listed.inPlayOnly).toBe(true);
+    expect('inPlayOnly' in other).toBe(false);
+  });
+
+  it('reports a listed id that is no datasheet', () => {
+    expect(unusedInPlayOnly(new Set(['aaa1']), ['aaa1', 'ccc3'])).toEqual(['ccc3']);
   });
 });

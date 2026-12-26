@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Unit } from '../types/army';
 import { SUB_FACTIONS } from '../data/subFactions';
-import { dedupeIdenticalDatasheets } from './uniqueDatasheets';
+import { dedupeIdenticalDatasheets, withoutInPlayOnly } from './uniqueDatasheets';
 import { SUPPORTED_FACTIONS } from './unitUtils';
 import { createRealDataLoader, HAS_REAL_DATA } from './testRealData';
 
@@ -254,5 +254,36 @@ describe('dedupeIdenticalDatasheets, hostile input', () => {
     const result: Unit[] = dedupeIdenticalDatasheets(units);
     expect(result).toHaveLength(1500);
     expect(Date.now() - started).toBeLessThan(2000);
+  });
+});
+
+describe('withoutInPlayOnly', () => {
+  it('leaves out a datasheet flagged true', () => {
+    const units = [unit('a'), unit('spore', { inPlayOnly: true }), unit('b')];
+    expect(ids(withoutInPlayOnly(units))).toEqual(['a', 'b']);
+  });
+
+  it('offers a unit whose flag is false, absent or odd', () => {
+    const units = [
+      unit('no', { inPlayOnly: false }),
+      unit('none'),
+      unit('text', { inPlayOnly: 'true' }),
+      unit('one', { inPlayOnly: 1 }),
+      unit('nothing', { inPlayOnly: null }),
+    ];
+    expect(withoutInPlayOnly(units)).toBe(units);
+  });
+
+  it('does not change its input, and survives odd entries', () => {
+    const odd = null as unknown as Unit;
+    const units = [unit('a'), odd, unit('spore', { inPlayOnly: true })];
+    const before = units.slice();
+    expect(withoutInPlayOnly(units)).toEqual([before[0], odd]);
+    expect(units).toEqual(before);
+  });
+
+  it('leaves the dedupe of the other units as it was', () => {
+    const units = [unit('a'), unit('a-2'), unit('spore', { inPlayOnly: true }), unit('b', { basePoints: 90 })];
+    expect(ids(withoutInPlayOnly(dedupeIdenticalDatasheets(units)))).toEqual(['a', 'b']);
   });
 });

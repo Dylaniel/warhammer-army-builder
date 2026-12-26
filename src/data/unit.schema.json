@@ -32,7 +32,8 @@
           "type": "object",
           "additionalProperties": { "$ref": "#/definitions/count" }
         },
-        "crucible": { "type": "boolean" }
+        "crucible": { "type": "boolean" },
+        "inPlayOnly": { "type": "boolean" }
       }
     },
     "modelGroup": {

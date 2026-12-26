@@ -53,6 +53,8 @@ import {
   importsRootEntries,
   roleFor,
   unusedUpgradeDatasheets,
+  markInPlayOnly,
+  unusedInPlayOnly,
 } from './bsdata/datasheets';
 import { unusedExcludedModels, withoutExcludedModels } from './bsdata/excludedModels';
 import {
@@ -482,6 +484,7 @@ const buildUnit = (
   const wargearPoints = finished?.wargearPoints ?? optionPoints;
   if (wargearPoints !== undefined) unit.wargearPoints = wargearPoints;
   if (crucible !== undefined) unit.crucible = true;
+  markInPlayOnly(unit, datasheetId);
   return unit;
 };
 
@@ -1031,6 +1034,13 @@ const run = (): void => {
   if (unused.length > 0) {
     console.error('Starting loadout entries that match no wargear group (nothing written):');
     unused.forEach((entry) => console.error('  - ' + entry.groupId));
+    process.exitCode = 1;
+    return;
+  }
+  const unusedHelpers = unusedInPlayOnly(diagnostics.datasheetIds);
+  if (unusedHelpers.length > 0) {
+    console.error('In-play-only datasheets that match no datasheet (nothing written):');
+    unusedHelpers.forEach((id) => console.error('  - ' + id));
     process.exitCode = 1;
     return;
   }
