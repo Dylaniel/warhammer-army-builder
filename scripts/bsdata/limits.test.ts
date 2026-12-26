@@ -616,3 +616,65 @@ describe('attachLimits: cross-modelGroup wargear-group min > 0 (Reiver Squad)', 
     expect(statOf(r.diagnostics.limits.notCarried, 'cross-model-group min on wargear group')).toBe(1);
   });
 });
+
+describe('attachLimits: unitScoped UNIT_WEAPON_OPTIONS with scope="parent"', () => {
+  const UNIT_SCOPED_MULTI_MODEL =
+    '<selectionEntry type="unit" id="u-scoped" name="Breachers">' +
+    '<selectionEntries>' +
+    '<selectionEntry type="model" id="m-leader" name="Leader"></selectionEntry>' +
+    '<selectionEntry type="model" id="m-trooper" name="Trooper"></selectionEntry>' +
+    '<selectionEntry type="upgrade" id="u-opt" name="Demolition charge">' +
+    '<constraints><constraint type="max" value="1" field="selections" scope="parent" shared="true" id="c-uopt-max"/></constraints>' +
+    '<modifiers><modifier type="increment" value="1" field="c-uopt-max">' +
+    '<conditions><condition type="atLeast" value="10" field="selections" scope="parent" childId="model"/></conditions>' +
+    '</modifier></modifiers>' +
+    '</selectionEntry>' +
+    '</selectionEntries>' +
+    '</selectionEntry>';
+
+  it('treats scope="parent" on a unitScoped option as unit-wide (undefined modelGroupIds) even with multiple model groups', () => {
+    const index = indexOf(UNIT_SCOPED_MULTI_MODEL);
+    const datasheet = index.byId.get('u-scoped')?.node as XmlNode | undefined;
+    const leaderNode = index.byId.get('m-leader')?.node as XmlNode | undefined;
+    const trooperNode = index.byId.get('m-trooper')?.node as XmlNode | undefined;
+    if (datasheet === undefined || leaderNode === undefined || trooperNode === undefined) throw new Error('missing fixture');
+    const diagnostics = newDiagnostics();
+    const unitWeaponOpts = [{ entryId: 'u-opt', modelId: 'm-trooper' }];
+    const leaderBuild = buildWargear(index, leaderNode, diagnostics, 'Test / Leader', 'u-scoped', [], [], [], datasheet, unitWeaponOpts);
+    const trooperBuild = buildWargear(index, trooperNode, diagnostics, 'Test / Trooper', 'u-scoped', [], [], [], datasheet, unitWeaponOpts);
+    const leaderGroup: ModelGroup = {
+      id: 'leader',
+      name: 'Leader',
+      category: 'leader',
+      stats: STATS,
+      minQuantity: 1,
+      maxQuantity: 1,
+      availableOptions: leaderBuild.options,
+      equippedWargear: leaderBuild.equipped,
+    };
+    const trooperGroup: ModelGroup = {
+      id: 'trooper',
+      name: 'Trooper',
+      category: 'follower',
+      stats: STATS,
+      minQuantity: 4,
+      maxQuantity: 9,
+      availableOptions: trooperBuild.options,
+      equippedWargear: trooperBuild.equipped,
+      wargearGroups: trooperBuild.groups,
+    };
+    attachLimits(
+      index,
+      datasheet,
+      { name: 'Breachers', faction: 'Test' },
+      [
+        { group: leaderGroup, node: leaderNode, wrapperId: '', build: leaderBuild },
+        { group: trooperGroup, node: trooperNode, wrapperId: '', build: trooperBuild },
+      ],
+      diagnostics
+    );
+    expect(trooperGroup.availableOptions[0].limitModifiers).toEqual([
+      { field: 'unitMax', op: 'add', value: 1, when: { count: { kind: 'models' }, op: 'atLeast', value: 10 } },
+    ]);
+  });
+});
